@@ -12,10 +12,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
+# The module reads these at import; set them only for the import so no later
+# test in the run sees a database configured (test_six_state_expansion g01).
+_saved = {k: os.environ.get(k) for k in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY")}
 os.environ.setdefault("SUPABASE_URL", "http://localhost")
 os.environ.setdefault("SUPABASE_SERVICE_KEY", "x")
-
-import enrich_property_details as E  # noqa: E402
+try:
+    import enrich_property_details as E  # noqa: E402
+finally:
+    for _k, _v in _saved.items():
+        if _v is None:
+            os.environ.pop(_k, None)
+        else:
+            os.environ[_k] = _v
 
 
 def test_sync_placeholders_are_not_addresses():
