@@ -4944,6 +4944,60 @@
   },
   {
    "call_sites": [
+    "scripts/fetch_rentcast_estimates.py"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-25",
+   "evidence_date": "2026-11-25",
+   "evidence_ref": "docs/mrv.md; owner decision 2026-11-25",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "US",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-11-25: MRV = median of the county value, RentCast and Zillow's official API)",
+   "source_id": "rentcast_avm",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/fetch_rentcast_estimates.py"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-25",
+   "evidence_date": "2026-11-25",
+   "evidence_ref": "docs/mrv.md; owner decision 2026-11-25",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "US",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-11-25: MRV = median of the county value, RentCast and Zillow's official API)",
+   "source_id": "rentcast_avm",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/fetch_rentcast_estimates.py"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-25",
+   "evidence_date": "2026-11-25",
+   "evidence_ref": "docs/mrv.md; owner decision 2026-11-25",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "US",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-11-25: MRV = median of the county value, RentCast and Zillow's official API)",
+   "source_id": "rentcast_avm",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7684,12 +7738,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 380
+   "2027-04-12": 383
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 73
   },
-  "records": 380,
-  "sources": 108
+  "records": 383,
+  "sources": 109
  }
 }

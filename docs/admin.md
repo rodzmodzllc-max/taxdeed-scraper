@@ -91,3 +91,9 @@ It prints PASS / FAIL lines only and never an address, password or token.
   - sign-up sends no role;
   - the error mapping;
   - the documented Dashboard setting.
+
+## Needs attention and source tracking (2026-11-30)
+
+- **Needs attention counts only live problems.** A broken-link record counts only when the daily link check saw it in the last 3 days (`ATTENTION_LINK_RECENT_DAYS`). `check_source_links.py` never deletes a row, so a link the sources stopped naming used to keep its BROKEN mark forever. The 83 Michigan rows that showed a dead tax-sale.info template link (removed from the registry CSV in audit B41) were the case that prompted this; production's registry was re-synced the same day (run #605).
+- **One source failing the same way in 3+ counties is one row** ("in 32 counties: ..."), not one row per county (`ATTENTION_GROUP_MIN`, `attentionGroupRepeats`). Only units whose single problem is that read failure are folded.
+- **Where accounts came from.** `boot.js` keeps the first `?ref=<code>` a browser arrives with (`localStorage` `tdw_ref_v1`, letters / digits / `-` / `_`, lowercased). app.js adds it to the account's `session_start` event props, and the Users & usage tab lists accounts, active, came back, properties opened and outside links per code. Visitors who never sign up are not counted (anonymous inserts are not allowed). Facebook group links use `fb-<group>` codes (see `out/ads/facebook-group-posts.md`).

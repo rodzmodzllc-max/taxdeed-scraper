@@ -687,7 +687,7 @@ const STUB_USAGE_EVENTS = (() => {
   const at = (daysAgo, h) => new Date(Date.now() - daysAgo * 86400000 - h * 3600000).toISOString();
   const ev = (user_id, event, daysAgo, h, props) => ({ user_id, event, state: "FL", props: props || {}, created_at: at(daysAgo, h) });
   return [
-    ev("u2", "session_start", 12, 2), ev("u2", "search_performed", 12, 2), ev("u2", "property_viewed", 12, 2),
+    ev("u2", "session_start", 12, 2, { ref: "fb-flland" }), ev("u2", "search_performed", 12, 2), ev("u2", "property_viewed", 12, 2),
     ev("u2", "session_start", 5, 3), ev("u2", "property_viewed", 5, 3), ev("u2", "official_source_opened", 5, 3),
     ev("u2", "session_start", 1, 1), ev("u2", "property_viewed", 1, 1), ev("u2", "application_opened", 1, 1), ev("u2", "property_saved", 1, 1),
     ev("u1", "session_start", 2, 4), ev("u1", "map_used", 2, 4)
@@ -844,6 +844,14 @@ class MockQuery {
       window.__stubLinkCheckReads = (window.__stubLinkCheckReads || 0) + 1;
       if (!LINK_CHECKS) result = { data: null, error: { message: "Could not find the table 'public.source_link_checks' in the schema cache", code: "PGRST205" } };
       else result = { data: LINK_CHECKS.filter(r => r.status === "BROKEN" && r.consecutive_failures >= 2), error: null };
+    } else if (this._op === "select" && this.table === "property_value_estimates") {
+      // MRV (2026-11-25, migration 045). Absent table unless ?mrv=demo, which
+      // serves a RentCast estimate for p3 (Available, Bay) and p1 (an auction).
+      if (new URLSearchParams(location.search).get("mrv") !== "demo") result = { data: null, error: { message: "Could not find the table 'public.property_value_estimates' in the schema cache", code: "PGRST205" } };
+      else result = { data: [
+        { property_id: "p3", source: "rentcast_avm", value: 70000, value_low: 60000, value_high: 80000, observed_at: "2026-11-25T13:20:00Z" },
+        { property_id: "p1", source: "rentcast_avm", value: 150000, value_low: 130000, value_high: 170000, observed_at: "2026-11-25T13:20:00Z" }
+      ], error: null };
     } else if (this._op === "select" && this.table === "parcel_boundaries") {
       // Which properties carry an outline (cards ask only for those). Follows
       // ?boundary=: absent = table not deployed (PGRST205); none = no rows;
@@ -913,9 +921,14 @@ class MockQuery {
           return { ...r, last_attempt_at: hoursAgo(1), last_attempt_status: o[1], last_success_at: success ? hoursAgo(1) : r.last_success_at,
             last_success_row_count: success ? (o[2] !== undefined ? Number(o[2]) : r.last_success_row_count) : r.last_success_row_count, last_error_category: success ? null : r.last_error_category };
         });
+        // ?attngroup=1 (2026-11-30): one source failing the same way in three
+        // counties - the admin Needs attention panel folds them into one row.
+        const grouped = new URLSearchParams(location.search).get("attngroup") === "1" ? ["Alachua", "Baker", "Clay"].map(c => ({
+          state: "FL", county: c, source_id: "fl_lienhub_certificates", ledgers: "LIENS_CERTIFICATES", verification_status: "PRODUCTION_VERIFIED",
+          last_attempt_at: hoursAgo(2), last_attempt_status: "FAILED", last_success_at: null, consecutive_failures: 33, last_error_category: "TRANSPORT_HTTP_403_BLOCKED" })) : [];
         result = rows === null
           ? { data: null, error: { message: "column county_source_registry.last_attempt_at does not exist", code: "42703" } }
-          : { data: rows, error: null };
+          : { data: rows.concat(grouped), error: null };
       }
       else if (this.table === "inventory_status_observations") {
         result = INVENTORY_HISTORY_ROWS === null
