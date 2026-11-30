@@ -223,3 +223,33 @@
   Cache-Control: no-cache
 /tn.html
   Cache-Control: no-cache
+# Card and page modules (2026-11-30): the Merged cards, placards, Buyer's Guide
+# and 3D map are drawn by these files. Missing from this list, they kept the
+# 4-hour default, so after the 2026-11-30 deploy returning visitors still saw
+# the case number #321 had removed from every card face.
+/home.css
+  Cache-Control: no-cache
+/motion.css
+  Cache-Control: no-cache
+/property.css
+  Cache-Control: no-cache
+/map-3d.js
+  Cache-Control: no-cache
+/legal.js
+  Cache-Control: no-cache
+/experience-tactile.js
+  Cache-Control: no-cache
+/experience-tactile.css
+  Cache-Control: no-cache
+/experience-terrain.js
+  Cache-Control: no-cache
+/experience-terrain.css
+  Cache-Control: no-cache
+/experience-merged.js
+  Cache-Control: no-cache
+/experience-merged.css
+  Cache-Control: no-cache
+/buyers-guide.js
+  Cache-Control: no-cache
+/buyers-guide.css
+  Cache-Control: no-cache
