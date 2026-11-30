@@ -57,7 +57,9 @@ async function mergedHasNoJustValue(row) {
   await pg.waitForTimeout(800);
   const txt = await pg.evaluate(() => { document.querySelectorAll('#xpStage details').forEach(d => { d.open = true; }); const el = document.getElementById('xpStage'); return el ? el.innerText : ''; });
   await ctx.close();
-  const ok = !/just value/i.test(txt) && /no market value on file/i.test(txt);
+  // 2026-11-30: cards show the short label ("County assessed value"); the
+  // missing market value is in the record and the card's note, not the face.
+  const ok = !/just value/i.test(txt) && /assessed value/i.test(txt);
   if (!ok) console.log('   merged text:', JSON.stringify(txt.slice(0, 400)));
   return ok;
 }

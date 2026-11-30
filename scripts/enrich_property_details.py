@@ -784,7 +784,12 @@ def dor_use_to_prop_type(dor_uc):
     return None
 
 
-_JUNK_MARKERS = ("UNASSIGNED", "UNKNOWN", "NO STREET", "NOT ASSIGNED", "N/A")
+_JUNK_MARKERS = ("UNASSIGNED", "UNKNOWN", "NO STREET", "NOT ASSIGNED", "N/A", "NOT PUBLISHED")
+# The syncs' own placeholders ("Parcel <p>", "Account <case>", "Case <c>" -
+# sync_value_guard.py) carry digits, so the house-number rule below read them
+# as real addresses and the tax roll's site address never replaced them
+# (2026-11-30: 96 active FL rows matched to the roll still showed "Parcel ...").
+_PLACEHOLDER_RX = re.compile(r"^\s*(PARCEL|ACCOUNT|CASE)\s*#?\s*\S+\s*$", re.I)
 def is_junk_address(address):
     if not address:
         return True
@@ -792,6 +797,8 @@ def is_junk_address(address):
     if not upper:
         return True
     if any(marker in upper for marker in _JUNK_MARKERS):
+        return True
+    if _PLACEHOLDER_RX.match(upper):
         return True
     # A genuine situs address almost always starts with a house number -
     # deliberately conservative (only used to decide whether it's SAFE to
@@ -963,6 +970,24 @@ def fetch_erased_rows(limit):
                 continue
             seen.add(r.get("id"))
             out.setdefault(r["county"], []).append(r)
+    # Rows matched before the placeholder rule existed: enriched once, never
+    # re-fetched, still showing a sync placeholder instead of the site address.
+    params = {
+        "select": select,
+        "state": f"eq.{ENRICH_STATE}",
+        "fdor_enriched_at": "not.is.null",
+        "or": "(address.ilike.Parcel *,address.ilike.Account *,address.ilike.Case *)",
+        "and": "(parcel.not.is.null,parcel.neq.\"\")",
+        "order": "id.asc",
+        "limit": str(limit),
+    }
+    resp = requests.get(f"{SUPABASE_URL}/rest/v1/properties", headers=HEADERS, params=params, timeout=30)
+    resp.raise_for_status()
+    for r in resp.json():
+        if r.get("id") in seen or not r.get("county") or not is_junk_address(r.get("address")):
+            continue
+        seen.add(r.get("id"))
+        out.setdefault(r["county"], []).append(r)
     return out
 
 
