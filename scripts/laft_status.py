@@ -108,6 +108,7 @@ EMPTY_SIGNALS = (
     "empty_layer",              # the layer / table answered with zero features
     "superseded_list",          # the county's own pages say this list's sale is over (config `superseded`; Albany WY 2026)
     "no_catalog_listed",        # Tax-Sale.info: the index lists no upcoming / surplus catalog for this county (2026-10-26)
+    "sale_concluded",           # the page itself states the sale is over and the list is no longer available (Oconee SC, 2026-11-30)
 )
 
 ERROR_CATEGORIES = (
