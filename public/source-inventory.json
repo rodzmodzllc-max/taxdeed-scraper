@@ -2437,7 +2437,7 @@
    "source_id": "FL:Lafayette:fl_laft_html",
    "source_type": "GOVERNMENT",
    "state": "FL",
-   "url": "https://www.lafayetteclerk.com/tax-deeds/"
+   "url": "https://www.lafayetteclerk.com/departments-services/clerk-services/tax-deeds/"
   },
   {
    "access": "ACCESSIBLE",
@@ -4806,9 +4806,9 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "production harvester harvest_laft_pioneer.py; last completeness FAILED",
+   "access_note": "production harvester harvest_laft_html.py; last completeness FAILED",
    "county": "Walton",
-   "evidence": "data/laft_pioneer_counties.csv",
+   "evidence": "data/laft_html_sources.csv",
    "governance": "APPROVED",
    "governance_reason": "",
    "last_checked": "2026-09-29",
@@ -4823,10 +4823,10 @@
     "lifecycle",
     "source_date"
    ],
-   "source_id": "FL:Walton:fl_laft_pioneer",
+   "source_id": "FL:Walton:fl_laft_html",
    "source_type": "GOVERNMENT",
    "state": "FL",
-   "url": "https://taxsmart.clerkofcourts.co.walton.fl.us/"
+   "url": "https://waltonclerkfl.gov/index.asp?SEC=406CDCD9-6953-4206-B40C-03D4D1E98FDF"
   },
   {
    "access": "ACCESSIBLE",

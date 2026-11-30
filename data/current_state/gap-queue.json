@@ -1408,9 +1408,9 @@
    "reason": "No official acquisition page identified yet",
    "requires": "the jurisdiction's process or product cannot yet be established authoritatively",
    "rule_verified": null,
-   "source": "registry source fl_laft_pioneer",
+   "source": "registry source fl_laft_html",
    "source_accessible": "unknown",
-   "source_id": "fl_laft_pioneer",
+   "source_id": "fl_laft_html",
    "state": "FL",
    "status": "NOT_FOUND"
   },

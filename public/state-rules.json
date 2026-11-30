@@ -1983,9 +1983,9 @@
        "county": "Walton",
        "sources": [
         {
-         "authority": "GOVERNMENT_PLATFORM",
+         "authority": "GOVERNMENT_DIRECT",
          "publication": "APPROVED_GRANDFATHERED",
-         "source_id": "fl_laft_pioneer"
+         "source_id": "fl_laft_html"
         }
        ]
       },

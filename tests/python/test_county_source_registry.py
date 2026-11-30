@@ -195,6 +195,20 @@ MOVED_SINCE_017 = {
         "https://www.pascoclerk.com/202/Purchasing-Property-off-the-Lists-of-Lan",
         "https://app.pascoclerk.com/public_records/tax-deeds/List%20of%20Lands%20Available%20for%20Taxes%2020260706.pdf",
     ),
+    # 2026-11-30: the site redesign moved the tax-deeds page (/tax-deeds/ now redirects).
+    ("Lafayette", "fl_laft_html"): (
+        "https://www.lafayetteclerk.com/tax-deeds/",
+        "https://www.lafayetteclerk.com/tax-deeds/",
+    ),
+}
+
+# Sources whose county moved to ANOTHER harvester since 017: registry key ->
+# the (source_id, source_authority, canonical_url, document_url) 017 recorded.
+#   Walton (2026-11-30): the Pioneer TaxSmart host answers 404; the Clerk's
+#   own "Tax Deed List of Lands" page (static HTML) is read instead.
+RESOURCED_SINCE_017 = {
+    ("Walton", "fl_laft_html"): ("fl_laft_pioneer", "GOVERNMENT_PLATFORM",
+                                 "https://taxsmart.clerkofcourts.co.walton.fl.us/", ""),
 }
 
 
@@ -203,10 +217,14 @@ def test_r08_migration_017_backfill_values_equal_the_registry():
     block = sql[sql.index("with fl_sources("):sql.index(")\nupdate public.properties p")]
     tuples = re.findall(r"\('([^']*)', '([^']*)', '([^']*)', '([^']*)', '([^']*)'\)", block)
     # Migration 017 was written (and applied) before the 2026-10-26 additions; it covers the 52 earlier sources.
-    expected = sorted((r.county, r.source_id, r.source_authority,
+    expected = sorted((r.county, *RESOURCED_SINCE_017[(r.county, r.source_id)])
+                      if (r.county, r.source_id) in RESOURCED_SINCE_017 else
+                      (r.county, r.source_id, r.source_authority,
                        *MOVED_SINCE_017.get((r.county, r.source_id), (r.canonical_url, r.document_url)))
                       for r in csr.production_rows(ROWS, "FL")
                       if "AVAILABLE" in r.ledger_set and r.county not in builder.FL_ADDED_2026_10_26)
+    for (county, sid), old in RESOURCED_SINCE_017.items():
+        assert csr.lookup(ROWS, "FL", county, sid) is not None and csr.lookup(ROWS, "FL", county, old[0]) is None
     for (county, sid), _old in MOVED_SINCE_017.items():
         now = csr.lookup(ROWS, "FL", county, sid)
         assert (now.canonical_url, now.document_url) != _old, f"{county} no longer moved - drop it from MOVED_SINCE_017"
