@@ -52,6 +52,6 @@ The **median** of the references on file for a property (app.js `mrvOf`):
 
 ## Production steps (owner)
 
-1. Apply migration `045_property_value_estimates.sql` (and `044_product_events_link_opened.sql`).
+1. ~~Apply migrations 044 and 045~~ - applied to production 2026-11-30 (owner approval), versions 20261130110306 / 20261130110317.
 2. Create a RentCast account, then add its key as the `RENTCAST_API_KEY` repository secret.
 3. Optional: `RENTCAST_MONTHLY_LIMIT` repository variable for a paid plan.

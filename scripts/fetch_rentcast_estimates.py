@@ -172,7 +172,7 @@ def main(argv=None) -> int:
         return 0
     perms = PERM.Permissions.from_file()
     for op in ("fetch", "store"):
-        d = perms.authorize(SOURCE, op, state="US")
+        d = perms.authorize("rentcast_avm", op, state="US")   # literal: the interim-permission inventory finds this gate by name
         if not d.allowed:
             print(f"::error title=source_permission::RentCast {op} not permitted ({d.reason_code}) - no lookups")
             return 3
@@ -208,7 +208,7 @@ def main(argv=None) -> int:
     counts = {"OK": 0, "NO_PRICE": 0, "LOCATION_MISMATCH": 0, "NOT_FOUND": 0, "ERROR": 0, "DENIED": 0}
     out = []
     for r in todo:
-        if not perms.authorize(SOURCE, "fetch", state=r.get("state") or "US").allowed:
+        if not perms.authorize("rentcast_avm", "fetch", state=r.get("state") or "US").allowed:
             counts["DENIED"] += 1
             continue
         try:
