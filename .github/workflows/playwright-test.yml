@@ -21,9 +21,19 @@ env:
   TZ: UTC
 
 jobs:
+  # 2026-11-30: split across parallel runners. Run back to back, the
+  # regression test (~17 min) and the 35 audit files (~19.5 min) took ~37
+  # min; now the regression test runs on one runner and the audit files are
+  # dealt round-robin to five more, so the wall time is set by the
+  # regression test alone. Each runner repeats the 20-second setup.
   test:
     if: "!contains(github.event.head_commit.message, 'Auto-sync: mirror public/ to repo root')"
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [regression, audit-0, audit-1, audit-2, audit-3, audit-4]
+    name: test (${{ matrix.part }})
     steps:
       - name: Check out repo
         uses: actions/checkout@v4
@@ -77,20 +87,31 @@ jobs:
           curl -sf http://localhost:8934/index.html > /dev/null
 
       - name: Run regression test
+        if: matrix.part == 'regression'
         run: node tests/run_test.mjs
 
       # 2026-10-29: one standalone file per audit fix theme (tests/audit/*.mjs).
-      - name: Run audit fix tests
+      # Each audit runner takes every 5th file (sorted, by index), so a new
+      # audit file is picked up with no list to maintain.
+      - name: Run audit fix tests (this runner's share)
+        if: startsWith(matrix.part, 'audit-')
         env:
           BASE_URL: http://localhost:8934/index.html
+          SHARD: ${{ matrix.part }}
         run: |
           set -e
-          for f in tests/audit/*.mjs; do echo "== $f"; node "$f"; done
+          n=5; k="${SHARD#audit-}"; i=0; ran=0
+          for f in $(ls tests/audit/*.mjs | sort); do
+            if [ $((i % n)) -eq "$k" ]; then echo "== $f"; node "$f"; ran=$((ran+1)); fi
+            i=$((i+1))
+          done
+          echo "ran $ran of $i audit files"
 
       # Password recovery against the REAL supabase-js (the site's own
       # supabase-js.umd.js) and a fake Supabase Auth server - no network,
       # no e-mail (tests/recovery_flow_test.mjs).
       - name: Run password-recovery test
+        if: matrix.part == 'audit-0'
         env:
           BASE_URL: http://localhost:8934/index.html
         run: node tests/recovery_flow_test.mjs
