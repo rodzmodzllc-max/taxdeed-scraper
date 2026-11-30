@@ -9,8 +9,8 @@ current practice continue until `expires_on`, and `permissions.authorize()` deni
 after (`EXPIRED`), with no fallback to a broader record. A window longer than
 210 days is a configuration error that denies every request.
 
-- Records: 380 across 108 sources
-- By expiry: 2027-04-12 (380)
+- Records: 383 across 109 sources
+- By expiry: 2027-04-12 (383)
 - Findings: REVIEWER_IS_NOT_A_DECISION (73)
 - Configuration: valid
 
@@ -258,6 +258,9 @@ found in the code for that source.
 | pa_pittsburgh_city_property | PA | * | link | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display)<br>harvesters/governance/discovery_guard.py (discover, by URL) | - |
 | pa_pittsburgh_city_property | PA | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display)<br>harvesters/governance/discovery_guard.py (discover, by URL) | - |
 | pa_pittsburgh_city_property | PA | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display)<br>harvesters/governance/discovery_guard.py (discover, by URL) | - |
+| rentcast_avm | US | * | display | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-25 | 2027-04-12 | - | scripts/fetch_rentcast_estimates.py | - |
+| rentcast_avm | US | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-25 | 2027-04-12 | - | scripts/fetch_rentcast_estimates.py | - |
+| rentcast_avm | US | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-25 | 2027-04-12 | - | scripts/fetch_rentcast_estimates.py | - |
 | sc_georgetown_forfeited_land | SC | * | display | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | sc_georgetown_forfeited_land | SC | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-02 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | sc_georgetown_forfeited_land | SC | * | link | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |

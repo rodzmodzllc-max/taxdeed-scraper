@@ -92,10 +92,51 @@ function showTab(tab, push) {
   document.querySelectorAll("#adminShell > section[data-tab]").forEach(s => { s.hidden = s.dataset.tab !== tab; });
   if (push && location.hash.slice(1) !== tab) history.replaceState(null, "", "#" + tab);
 }
+// Phone layout (2026-11-25, owner: the admin page "still needs work"): every
+// table cell carries its column name, so CSS can show a row as a card of
+// "label: value" lines on a phone instead of columns squeezed to one letter.
+function labelTableCells(root) {
+  (root || document).querySelectorAll("#adminShell table").forEach(t => {
+    const heads = [...t.querySelectorAll("thead th")].map(th => th.textContent.trim());
+    if (!heads.length) return;
+    t.classList.add("admin-cardable");
+    t.querySelectorAll("tbody tr").forEach(tr => {
+      [...tr.children].forEach((td, i) => { if (!td.dataset.label && heads[i]) td.dataset.label = heads[i]; });
+    });
+  });
+}
+function watchTables() {
+  const shell = document.getElementById("adminShell");
+  if (!shell || shell.dataset.tablesWatched) return;
+  shell.dataset.tablesWatched = "1";
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; labelTableCells(shell); });
+  }).observe(shell, { childList: true, subtree: true });
+  labelTableCells(shell);
+}
+// The long technical explanation under each heading (table names, migration
+// numbers) folds behind "About this section"; status lines stay visible.
+function foldSectionNotes() {
+  document.querySelectorAll("#adminShell > section").forEach(sec => {
+    if (sec.querySelector(":scope > details.admin-about")) return;
+    const notes = [...sec.querySelectorAll(":scope > p.admin-note")].filter(p => !p.hasAttribute("role") && !p.id);
+    if (!notes.length) return;
+    const d = document.createElement("details");
+    d.className = "admin-about";
+    d.innerHTML = "<summary>About this section</summary>";
+    notes[0].before(d);
+    notes.forEach(p => d.appendChild(p));
+  });
+}
 function initTabs() {
   const tabs = document.getElementById("adminTabs");
   if (!tabs || tabs.dataset.ready) return;
   tabs.dataset.ready = "1";
+  foldSectionNotes();
+  watchTables();
   // #pending keeps its exact markup (the approval e-mail links to it and a
   // test pins it), so its tab is set here rather than in admin.html.
   const pending = document.getElementById("pending");
@@ -173,7 +214,7 @@ function usageModel() {
   const ev = events.filter(e => !(hideAdmins && admins.has(e.user_id)));
   const people = new Map();
   const person = id => {
-    if (!people.has(id)) people.set(id, { id, sessions: 0, views: 0, searches: 0, links: 0, saves: 0, days: new Set(), first: null, last: null });
+    if (!people.has(id)) people.set(id, { id, sessions: 0, views: 0, searches: 0, links: 0, saves: 0, days: new Set(), first: null, last: null, ref: null, refAt: null });
     return people.get(id);
   };
   const daily = new Map();
@@ -184,14 +225,21 @@ function usageModel() {
     u.days.add(day);
     if (!u.first || e.created_at < u.first) u.first = e.created_at;
     if (!u.last || e.created_at > u.last) u.last = e.created_at;
-    if (e.event === "session_start") u.sessions++;
+    if (e.event === "session_start") {
+      u.sessions++;
+      // The earliest visit that names a ?ref= source is where the account came from.
+      const ref = e.props && typeof e.props === "object" && e.props.ref ? String(e.props.ref) : "";
+      if (ref && (!u.refAt || e.created_at < u.refAt)) { u.ref = ref; u.refAt = e.created_at; }
+    }
     else if (e.event === "property_viewed") u.views++;
     else if (e.event === "search_performed") u.searches++;
     else if (e.event === "property_saved" || e.event === "property_watched") u.saves++;
     if (LINK_EVENTS[e.event]) {
       u.links++;
       const host = e.props && typeof e.props === "object" && e.props.host ? String(e.props.host) : "";
-      const key = LINK_EVENTS[e.event] + (host ? " · " + host : "");
+      // An outside link reads as its website ("zillow.com"); the in-property
+      // acquisition / source links keep their kind.
+      const key = e.event === "link_opened" && host ? host : LINK_EVENTS[e.event] + (host ? " · " + host : "");
       links.set(key, (links.get(key) || 0) + 1);
     }
     const d = daily.get(day) || { users: new Set(), sessions: 0 };
@@ -208,8 +256,16 @@ function usageModel() {
   }).sort((a, b) => (b.last || "").localeCompare(a.last || "") || a.email.localeCompare(b.email));
   const active = rows.filter(r => r.activeDays);
   const week = Date.now() - 7 * USAGE_DAY_MS;
+  const sources = new Map();
+  rows.forEach(r => {
+    const k = r.ref || "";
+    const s = sources.get(k) || { ref: k, accounts: 0, active: 0, returned: 0, views: 0, links: 0 };
+    s.accounts++; if (r.activeDays) s.active++; if (r.ret === "returned") s.returned++;
+    s.views += r.views; s.links += r.links;
+    sources.set(k, s);
+  });
   return {
-    days, rows, links: [...links.entries()].sort((a, b) => b[1] - a[1]),
+    days, rows, sources: [...sources.values()].sort((a, b) => (!a.ref) - (!b.ref) || b.accounts - a.accounts || a.ref.localeCompare(b.ref)), links: [...links.entries()].sort((a, b) => b[1] - a[1]),
     daily: Array.from({ length: days }, (_, i) => { const k = localDay(new Date(Date.now() - (days - 1 - i) * USAGE_DAY_MS).toISOString()); const d = daily.get(k); return { day: k, users: d ? d.users.size : 0, sessions: d ? d.sessions : 0 }; }),
     totals: {
       accounts: rows.length, active: active.length, active7: active.filter(r => Date.parse(r.last) >= week).length,
@@ -243,12 +299,22 @@ function renderUsageAnalysis() {
   document.getElementById("adminUsageLinks").innerHTML = `<h3 class="ua-h">Outside links clicked</h3>` + (m.links.length
     ? `<ul class="ua-list">${m.links.map(([k, n]) => `<li><span>${esc(k)}</span><b>${n}</b></li>`).join("")}</ul>`
     : `<p class="admin-note">No outside link clicks recorded in this period.</p>`)
-    + `<p class="admin-note">Recorded today: county source pages, purchase instructions and application forms. Clicks on the appraiser, Zillow, maps and other outside links are not recorded yet.</p>`;
+    + `<p class="admin-note">Every outside link is counted by its website name (never the full address). Before Nov 25, 2026 only county source pages, purchase instructions and application forms were counted.</p>`;
+  let refBox = document.getElementById("adminUsageSources");
+  const linksBox = document.getElementById("adminUsageLinks");
+  if (!refBox && linksBox) { refBox = document.createElement("div"); refBox.id = "adminUsageSources"; refBox.className = linksBox.className; linksBox.after(refBox); }
+  if (refBox) {
+    const tagged = m.sources.filter(s => s.ref);
+    refBox.innerHTML = `<h3 class="ua-h">Where accounts came from</h3>` + (tagged.length
+      ? `<ul class="ua-list">${m.sources.map(s => `<li data-ref="${esc(s.ref)}"><span>${esc(s.ref || "No source link")}</span><b title="accounts · active · came back · properties opened · outside links">${s.accounts} · ${s.active} active · ${s.returned} back · ${s.views} opened · ${s.links} links</b></li>`).join("")}</ul>`
+      : `<p class="admin-note">No account has arrived through a tagged link yet.</p>`)
+      + `<p class="admin-note">From the <code>?ref=</code> code in the link a visitor first arrived with (for example taxacq.com/?ref=fb-flland for one Facebook group), recorded from Nov 30, 2026. Each row: accounts, active in this period, came back on another day, properties opened, outside links clicked. Visitors who never sign up are not counted here.</p>`;
+  }
   const people = document.getElementById("adminUsagePeople");
   const RET = { returned: "Came back", once: "One day only", none: "No activity" };
   const render = () => `<h3 class="ua-h">Every account</h3><ul class="ua-people">${m.rows.map(r => `<li class="ua-person" data-ret="${r.ret}">
       <div class="ua-person-head"><span class="ua-email">${esc(r.email)}</span>${r.admin ? `<span class="ua-chip">Admin</span>` : ""}<span class="ua-chip ua-ret-${r.ret}">${RET[r.ret]}</span></div>
-      <div class="ua-person-meta">Last active ${esc(agoText(r.last))}${r.joined ? ` · signed up ${esc(dateOnly(r.joined))}` : ""}</div>
+      <div class="ua-person-meta">Last active ${esc(agoText(r.last))}${r.joined ? ` · signed up ${esc(dateOnly(r.joined))}` : ""}${r.ref ? ` · came from ${esc(r.ref)}` : ""}</div>
       <dl class="ua-stats"><div><dt>Days active</dt><dd>${r.activeDays}</dd></div><div><dt>Visits</dt><dd>${r.sessions}</dd></div><div><dt>Properties</dt><dd>${r.views}</dd></div><div><dt>Searches</dt><dd>${r.searches}</dd></div><div><dt>Links</dt><dd>${r.links}</dd></div><div><dt>Saved</dt><dd>${r.saves}</dd></div></dl>
     </li>`).join("")}</ul>`;
   // E-mail addresses only on request (same rule as Customers & access).
@@ -343,6 +409,17 @@ function renderSources() {
       <td>${esc(s.access)}${s.access_note ? `<br><span class="admin-note">${esc(s.access_note)}</span>` : ""}</td>
       <td>${esc(s.last_checked || "")}</td><td>${esc(lastOk)}</td><td>${failure}</td><td>${esc(s.next_action || "")}</td></tr>`;
   }).join("")}</tbody></table>` : "";
+  // Phone: every row stays in the page, but only the first 15 show until
+  // "Show all" (CSS .admin-clip, phone widths only; desktop keeps its scroll box).
+  list.classList.toggle("admin-clip", rows.length > 15);
+  if (rows.length > 15) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "admin-btn admin-btn-quiet admin-show-all";
+    more.textContent = `Show all ${rows.length} sources`;
+    more.addEventListener("click", () => { list.classList.remove("admin-clip"); more.remove(); });
+    list.appendChild(more);
+  }
 }
 
 function esc(v) {
@@ -594,6 +671,14 @@ function renderFreshness() {
 // owner is read or shown.
 const ATTENTION_STALE_DAYS = 2;
 const ATTENTION_UNCONFIRMED_DAYS = 7;   // app.js UNCONFIRMED_DAYS
+// A BROKEN link record counts only while the daily link check still finds the
+// link (2026-11-30): check_source_links.py never deletes a row, so a link the
+// sources stopped naming kept its last BROKEN mark for weeks (83 Michigan rows
+// read COMPLETE but showed a dead template link from Oct 28).
+const ATTENTION_LINK_RECENT_DAYS = 3;
+// One source failing the same way in this many counties or more is one row
+// ("in 32 counties"), not 32: it is one cause and one decision.
+const ATTENTION_GROUP_MIN = 3;
 const ATTENTION_LEDGER_NAMES = { AUCTIONS: "Auctions", AVAILABLE: "Available", LIENS_CERTIFICATES: "Liens & Certificates", auction: "Auctions", laft: "Available", certificate: "Liens & Certificates" };
 // last_error_category -> [what happened, what is needed]. Keys cover
 // scripts/laft_status.py ERROR_CATEGORIES plus the categories the Texas and
@@ -655,7 +740,7 @@ function attentionReadProblem(u, now) {
   const lastGood = isNaN(success) ? "no complete read on record" : `last complete read ${attentionDate(u.last_success_at)}`;
   if (!u.last_attempt_at) {
     if (u.verification_status !== "PRODUCTION_VERIFIED") return null;   // a candidate is never harvested
-    return { kind: "read", start: null, text: "No read recorded for this source in this county", need: "check that the job reading this source records its reads" };
+    return { kind: "read", group: "noread", start: null, text: "No read recorded for this source in this county", need: "check that the job reading this source records its reads" };
   }
   const failing = st === "FAILED" || st === "INCOMPLETE" || st === "SOURCE_UNAVAILABLE";
   if (failing) {
@@ -668,11 +753,11 @@ function attentionReadProblem(u, now) {
     if (!cat && st === "SOURCE_UNAVAILABLE") { reason = "source could not be reached"; need = "a look at the site if it persists"; }
     const word = st === "INCOMPLETE" ? "List read incomplete" : "List read failing";
     const streak = Number(u.consecutive_failures) > 0 ? `${u.consecutive_failures} failed read${Number(u.consecutive_failures) === 1 ? "" : "s"} in a row` : "";
-    return { kind: "read", start: isNaN(success) ? null : success, text: [`${word}: ${reason}`, streak, lastGood].filter(Boolean).join(" · "), need };
+    return { kind: "read", group: `${st}|${cat}`, summary: `${word}: ${reason}`, start: isNaN(success) ? null : success, text: [`${word}: ${reason}`, streak, lastGood].filter(Boolean).join(" · "), need };
   }
   if (isNaN(success) || t - success > staleMs) {
     const days = isNaN(success) ? null : Math.floor((t - success) / 86400000);
-    return { kind: "read", start: isNaN(success) ? null : success,
+    return { kind: "read", group: "stale", summary: "No recent complete read", start: isNaN(success) ? null : success,
       text: days === null ? "No complete read on record" : `No complete read in ${days} days (${lastGood})`,
       need: "check the scheduled job is still reading this source" };
   }
@@ -689,7 +774,9 @@ async function attentionBrokenLinks() {
   let after = null;
   for (let i = 0; i < 50; i++) {
     let q = sb.from("source_link_checks").select("url,host,status,http_code,detail,first_failed_at,checked_at,consecutive_failures,referenced_by")
-      .eq("status", "BROKEN").gte("consecutive_failures", 2).order("url").limit(1000);
+      .eq("status", "BROKEN").gte("consecutive_failures", 2)
+      .gte("checked_at", new Date(Date.now() - ATTENTION_LINK_RECENT_DAYS * 86400000).toISOString())
+      .order("url").limit(1000);
     if (after !== null) q = q.gt("url", after);
     const { data, error } = await q;
     if (error) {
@@ -802,7 +889,7 @@ function attentionModel({ registry, links, owners, unconfirmed, evidence }, now)
       text: `${e.n} Available record${e.n === 1 ? "" : "s"} withheld from customers: ${when}${mixed}`,
       need: u.problems.some(p => p.kind === "read") ? "a successful read of this county's list (see above)" : "a read of this county's list that includes them, or confirmation they left the list" });
   });
-  const list = [...units.values()].filter(u => u.problems.length);
+  const list = attentionGroupRepeats([...units.values()].filter(u => u.problems.length));
   list.forEach(u => {
     const starts = u.problems.map(p => p.start).filter(x => typeof x === "number" && !isNaN(x));
     u.newest = starts.length ? Math.max(...starts) : null;
@@ -819,8 +906,33 @@ function attentionModel({ registry, links, owners, unconfirmed, evidence }, now)
   groups.sort((a, b) => (!a.state) - (!b.state) || (b.newest === null ? -Infinity : b.newest) - (a.newest === null ? -Infinity : a.newest) || a.state.localeCompare(b.state));
   return { total: list.length, groups };
 }
+// Units whose only problem is the same read failure of the same source in the
+// same state fold into one row naming the counties.
+function attentionGroupRepeats(units) {
+  const buckets = new Map();
+  units.forEach(u => {
+    const p = u.problems.length === 1 && u.problems[0].kind === "read" && u.problems[0].group ? u.problems[0] : null;
+    if (!p || !u.county) return;
+    const k = `${u.state}|${u.source_id}|${p.group}`;
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push(u);
+  });
+  const folded = new Set();
+  const out = [];
+  buckets.forEach(group => {
+    if (group.length < ATTENTION_GROUP_MIN) return;
+    group.forEach(u => folded.add(u));
+    const first = group[0], p = first.problems[0];
+    const names = group.map(u => u.county).sort();
+    const starts = group.map(u => u.problems[0].start).filter(x => typeof x === "number" && !isNaN(x));
+    out.push({ key: `${first.state}||${first.source_id}|${p.group}`, state: first.state, county: "", counties: names, source_id: first.source_id, ledger: first.ledger,
+      problems: [{ kind: "read", start: starts.length ? Math.max(...starts) : null,
+        text: `${p.summary || p.text} · in ${names.length} counties: ${names.join(", ")}`, need: p.need }] });
+  });
+  return units.filter(u => !folded.has(u)).concat(out);
+}
 function attentionRowHtml(u) {
-  const where = u.county ? `${u.county}, ${u.state}` : (u.state ? u.state : "Not tied to a county");
+  const where = u.county ? `${u.county}, ${u.state}` : u.counties ? `${u.counties.length} counties, ${u.state}` : (u.state ? u.state : "Not tied to a county");
   const head = [where, attentionLedgerLabel(u), u.source_id].filter(Boolean).join(" · ");
   const kinds = [...new Set(u.problems.map(p => p.kind))].join(",");
   return `<li class="attn-row" data-state="${esc(u.state)}" data-county="${esc(u.county)}" data-source="${esc(u.source_id)}" data-kinds="${esc(kinds)}">`
