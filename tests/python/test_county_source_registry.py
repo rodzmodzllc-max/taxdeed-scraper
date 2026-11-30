@@ -98,13 +98,14 @@ def test_r05_texas_rows_are_lgbs_production_search_candidates_or_blocked_only():
     # The AUCTIONS-only production rows (2026-09-30) are the 24 RealAuction counties.
     auctions_only = [r for r in tx if r.is_production and "AVAILABLE" not in r.ledger_set and r.source_id not in VENDORS | county_ids]
     assert len(auctions_only) == 24 and all(r.source_id == "tx_realauction" and r.ledger_set == {"AUCTIONS"} for r in auctions_only)
-    # The vendor rows mirror data/tx_vendor_counties.csv (the live roster of 2026-10-26): production
+    # The vendor rows mirror data/tx_vendor_counties.csv (the live roster of 2026-10-26, plus the
+    # 37 counties the vendors listed when read again on 2026-11-30): production
     # verified, APPROVED_GRANDFATHERED, the owner's decision in their restrictions.
     import csv
     with open(REPO / "data/tx_vendor_counties.csv", newline="", encoding="utf-8") as fh:
         roster = {(r["source_id"], r["county"]) for r in csv.DictReader(fh)}
     vend = [r for r in tx if r.source_id in VENDORS]
-    assert {(r.source_id, r.county) for r in vend} == roster and len(roster) == 61
+    assert {(r.source_id, r.county) for r in vend} == roster and len(roster) == 98
     assert all(r.is_production and r.publication_status == "APPROVED_GRANDFATHERED"
                and "Owner decision 2026-10-26" in r.restrictions for r in vend)
     cands = [r for r in tx if r.verification_status == "SEARCH_EVIDENCE_ONLY"]
