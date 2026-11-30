@@ -17435,7 +17435,9 @@ async function loadMonitoring() {
   // session_start per page load.
   if (!MONITOR.sessionTracked) {
     MONITOR.sessionTracked = true;
-    track("session_start", { returning, watched: ids.length, saved_searches: MONITOR.savedSearches.length });
+    let cameFrom = null;
+    try { const r = JSON.parse(localStorage.getItem("tdw_ref_v1") || "null"); cameFrom = r && /^[a-z0-9_-]{1,40}$/.test(r.ref) ? r.ref : null; } catch { cameFrom = null; }
+    track("session_start", Object.assign({ returning, watched: ids.length, saved_searches: MONITOR.savedSearches.length }, cameFrom ? { ref: cameFrom } : {}));
     let sw = null;
     try { sw = JSON.parse(sessionStorage.getItem("tdw_state_switch") || "null"); sessionStorage.removeItem("tdw_state_switch"); } catch { sw = null; }
     if (sw && sw.to === PAGE_STATE && STATE_META[sw.from]) track("state_selected", { from: sw.from });

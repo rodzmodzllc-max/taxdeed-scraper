@@ -6,6 +6,19 @@
 // there, the visitor sees an empty dark page with no explanation (the
 // production report that prompted this). This shows what went wrong instead,
 // with a reload and a cache reset, once the startup has clearly stalled.
+// Where a visitor came from (2026-11-30). A link like taxacq.com/?ref=fb-flland
+// (one per Facebook group or ad) is kept in this browser the first time it is
+// seen, and app.js adds it to the account's session_start event, so the admin
+// Users & usage view can count sign-ups and use per source. First touch only;
+// a short code of letters, digits, - and _; nothing else is stored.
+(function () {
+  try {
+    var m = /[?&]ref=([A-Za-z0-9_-]{1,40})(?:&|$)/.exec(location.search);
+    if (!m || localStorage.getItem("tdw_ref_v1")) return;
+    localStorage.setItem("tdw_ref_v1", JSON.stringify({ ref: m[1].toLowerCase(), at: new Date().toISOString() }));
+  } catch (e) { /* private mode */ }
+})();
+
 (function () {
   var errors = (window.__tdwBootErrors = window.__tdwBootErrors || []);
   function add(msg) { if (msg && errors.length < 20) errors.push(String(msg)); }
