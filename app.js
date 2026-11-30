@@ -9690,7 +9690,7 @@ async function hydrateInventoryHistory(container, p) {
 // Shell redesign (2026-10-04): the section nav reads as the page's tabs -
 // Overview / Acquisition / Tax & Value / ... / Map / Source - each a jump to a
 // section that actually rendered (never an empty tab).
-const DETAIL_NAV_LABELS = { acquire: "How to acquire", money: "Financial position", questions: "Open questions", research: "My research", diligence: "Due diligence", documents: "Documents", truth: "Source truth", summary: "Overview", decision: "Decision", inventory: "Inventory", financial: "Tax & Value", property: "Property", history: "History", timeline: "Timeline", events: "Sale events", monitor: "Watch", risk: "Risk & Legal", map: "Map", sources: "Source", provenance: "Provenance" };
+const DETAIL_NAV_LABELS = { acquire: "How to acquire", money: "Financial position", titleliens: "Title & liens", questions: "Open questions", research: "My research", diligence: "Due diligence", documents: "Documents", truth: "Source truth", summary: "Overview", decision: "Decision", inventory: "Inventory", financial: "Tax & Value", property: "Property", history: "History", timeline: "Timeline", events: "Sale events", monitor: "Watch", risk: "Risk & Legal", map: "Map", sources: "Source", provenance: "Provenance" };
 function detailNavHtml(bodyHtml) {
   const ids = [];
   bodyHtml.replace(/data-section="([a-z]+)"/g, (m, id) => { if (DETAIL_NAV_LABELS[id] && !ids.includes(id)) ids.push(id); return m; });
@@ -11578,6 +11578,7 @@ function detailHtml(p) {
     ${whySeeingHtml(p)}
     ${certStatusLinesHtml(p)}
     ${certificateDecisionHtml(p)}
+    ${titleLiensHtml(p)}
     <div class="detail-grid">
       ${stats.map(detailStatTileHtml).join("")}
     </div>
@@ -11591,6 +11592,7 @@ function detailHtml(p) {
     ${sourceReviewBannerHtml(p)}
     ${acquireBlockHtml(p)}
     ${financialPositionHtml(p)}
+    ${titleLiensHtml(p)}
     ${p.source === "auction" ? auctionLinkHtml(p, "detail-cta") : ""}
     ${detailStatusHtml(p)}
     ${mrvHtml(p, "detail-mrv")}
@@ -20661,3 +20663,67 @@ function syncAuthModeTabs(signUp) {
 }
 installAuthModeTabs();
 window.__tdwTiers = () => ({ account: accountTier(), selectable: tiersSelectable(), page: pageTier(), role: ACCESS && ACCESS.role });
+
+
+// ---- Check title & liens (owner, 2026-11-30) --------------------------------
+// The county's OWN public search for land records (deeds, mortgages, liens,
+// judgments, lis pendens) and for court records, from public/county-records.json
+// (data/county_records_offices.csv, built by scripts/build_county_records.py).
+// Entry pages only - never a deep link to one case or document. A county with
+// no online search shows the office, address and phone to visit. TAXACQ does
+// not check title; the box says so. `var` / function declarations only: the
+// property page can render during module start-up (TDZ).
+var COUNTY_RECORDS = null, COUNTY_RECORDS_PROMISE = null;
+function loadCountyRecords() {
+  if (COUNTY_RECORDS) return Promise.resolve(COUNTY_RECORDS);
+  if (!COUNTY_RECORDS_PROMISE) {
+    COUNTY_RECORDS_PROMISE = fetch("county-records.json", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null)).catch(() => null)
+      .then(d => {
+        COUNTY_RECORDS = d || { states: {} };
+        // Fill any box drawn before the file arrived.
+        document.querySelectorAll('[data-section="titleliens"][data-cr-pending]').forEach(el => {
+          const p = { state: el.dataset.state, county: el.dataset.county, source: el.dataset.ledger };
+          el.outerHTML = titleLiensHtml(p);
+        });
+        return COUNTY_RECORDS;
+      });
+  }
+  return COUNTY_RECORDS_PROMISE;
+}
+function countyRecordsFor(p) {
+  const doc = COUNTY_RECORDS;
+  const st = doc && doc.states ? doc.states[regionOf(p)] : null;
+  return st ? st[p.county] || null : null;
+}
+window.__tdwTitleLiensFor = p => titleLiensHtml(p);
+var TITLE_LIENS_ACCESS = { FREE: "Free to search", LOGIN: "Free account needed", PAID: "Paid account needed", IN_PERSON: "Searched in person" };
+function titleLiensLinkHtml(e, what) {
+  if (!e) return "";
+  const access = TITLE_LIENS_ACCESS[e.access] || "";
+  if (e.access === "IN_PERSON") {
+    return `<li class="tl-link tl-offline" data-kind="${esc(what)}"><b>${esc(what)}</b> · ${esc(e.office || "County office")}: ${esc(access)}${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener" data-tl-link="${esc(what)}">office page ↗</a>` : ""}</li>`;
+  }
+  return `<li class="tl-link" data-kind="${esc(what)}"><a href="${esc(e.url)}" target="_blank" rel="noopener" data-tl-link="${esc(what)}">${esc(what)} search ↗</a> <span class="tl-sub">${esc(e.office || "")}${access ? " · " + esc(access) : ""}</span></li>`;
+}
+function titleLiensHtml(p) {
+  if (!p || !p.county) return "";
+  if (!COUNTY_RECORDS) {
+    loadCountyRecords();
+    return `<div class="detail-section title-liens" data-section="titleliens" data-cr-pending="1" data-state="${esc(regionOf(p))}" data-county="${esc(p.county)}" data-ledger="${esc(p.source || "")}"><div class="detail-section-head">Check title &amp; liens</div><p class="tl-note">Loading the county's records search…</p></div>`;
+  }
+  const r = countyRecordsFor(p);
+  const unit = (typeof UNIT_WORD === "string" ? UNIT_WORD : "County").toLowerCase();
+  let body;
+  if (!r) {
+    body = `<p class="tl-note">This ${esc(unit)}'s records search is not on file yet. The ${esc(unit)} clerk or recorder's office keeps the land records (deeds, mortgages, liens) and the court records (judgments, foreclosures).</p>`;
+  } else {
+    const links = [titleLiensLinkHtml(r.land, "Land records"), titleLiensLinkHtml(r.court, "Court records")].join("");
+    const office = (r.office_address || r.office_phone)
+      ? `<p class="tl-office">${r.offline_note ? esc(r.offline_note) + "<br>" : ""}${r.office_address ? esc(r.office_address) : ""}${r.office_address && r.office_phone ? " · " : ""}${r.office_phone ? `<a href="tel:${esc(r.office_phone.replace(/[^\d+]/g, ""))}">${esc(r.office_phone)}</a>` : ""}</p>` : "";
+    body = `<ul class="tl-links">${links}</ul>${office}`;
+  }
+  const what = `<p class="tl-what"><b>What to look for</b> under the owner's name and the parcel: mortgages, IRS or state tax liens, code-enforcement and municipal liens, HOA liens, judgments, and lis pendens (pending lawsuits). Which of these survive a tax sale depends on state law - check before you buy.</p>`;
+  const disclaimer = `<p class="tl-disclaimer">TAXACQ does not check title. These are the ${esc(unit)}'s own searches${r && r.verified_on ? ` (links checked ${esc(dateOnly(r.verified_on))})` : ""}; a title company can do a full title search.</p>`;
+  return `<div class="detail-section title-liens" data-section="titleliens"><div class="detail-section-head">Check title &amp; liens</div>${body}${what}${disclaimer}</div>`;
+}

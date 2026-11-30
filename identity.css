@@ -2149,3 +2149,12 @@ html[data-shell="v3"] .hdr-nav .nav-item[data-nav-ledger] .nav-ledger-name{displ
 .xpt-mrv{display:block;margin-top:.35rem;font-size:.82rem;font-weight:600;color:#1F3A2E}
 :root[data-theme="dark"] .card-mrv,:root[data-theme="dark"] .xt-mrv,:root[data-theme="dark"] .detail-mrv{background:rgba(216,222,214,.1);color:#F8F8F5}
 :root[data-theme="dark"] .mrv-sub{color:#C5CEC5}
+
+/* Check title & liens (2026-11-30): the county's own land-records and
+   court-records search on every property page. */
+.title-liens .tl-links { list-style: none; margin: .4rem 0 .6rem; padding: 0; display: grid; gap: .45rem; }
+.title-liens .tl-link a { font-weight: 600; color: var(--forest, #1F3A2E); text-decoration: underline; text-underline-offset: 3px; }
+.title-liens .tl-sub, .title-liens .tl-note, .title-liens .tl-disclaimer { color: var(--ink-soft, #56695E); font-size: .9rem; }
+.title-liens .tl-office { margin: .2rem 0 .6rem; font-size: .92rem; }
+.title-liens .tl-what { margin: .4rem 0; font-size: .92rem; line-height: 1.45; }
+.title-liens .tl-disclaimer { margin-top: .4rem; }
