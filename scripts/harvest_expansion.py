@@ -521,8 +521,20 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         return "COMPLETE", recs, None, None, None
     if adapter.empty_statement:
         return "EMPTY", [], None, None, "empty_marker"
+    if getattr(cfg, "page_empty_patterns", ()) and page_states_empty(html, cfg.page_empty_patterns):
+        return "EMPTY", [], None, None, "sale_concluded"
     print(f"{cfg.source_id}: no table carrying the configured columns; page structure {table_header_digest(html)}")
     return "FAILED", [], "PARSE_NO_TABLE", "no table carrying the configured columns", None
+
+
+def page_states_empty(html: str, patterns) -> bool:
+    """The page's own words (tags, scripts and styles stripped) match one of
+    the source's configured "list no longer posted" statements."""
+    import html as _html  # noqa: PLC0415
+    text = re.sub(r"<(script|style)\b.*?</\1>", " ", html or "", flags=re.S | re.I)
+    text = _html.unescape(re.sub(r"<[^>]+>", " ", text))
+    text = re.sub(r"\s+", " ", text)
+    return any(re.search(p, text, re.I) for p in patterns)
 
 
 def table_header_digest(html: str, *, max_tables: int = 6, max_cells: int = 12) -> str:

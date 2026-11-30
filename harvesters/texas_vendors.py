@@ -199,7 +199,8 @@ class UnitBook:
     def stats(self) -> dict:
         return {k: self.units[k] for k in sorted(self.units)}
 
-    def county_entries(self, source_id: str, *, index_errors: dict | None = None) -> list[dict]:
+    def county_entries(self, source_id: str, *, index_errors: dict | None = None,
+                       roster: list[str] | None = None) -> list[dict]:
         """One entry per county in the status-file shape every reader uses
         (harvesters/ledgers/health.py reader_status): EMPTY carries the
         documents' own signal, a refused / unreachable read carries an
@@ -208,14 +209,24 @@ class UnitBook:
         When an index page (a whole list of counties' documents) could not be
         read, no county of the source is vouched for: a COMPLETE / EMPTY
         county is reported INCOMPLETE, so a close-out never removes rows of
-        the list that was not read."""
+        the list that was not read.
+
+        `roster`: the counties this source is known for (data/tx_vendor_counties.csv).
+        A roster county the vendor's own indexes no longer name is EMPTY -
+        the vendor publishes no list for it today - but only when every
+        index was read; otherwise it is INCOMPLETE (SOURCE_INDEX_UNREAD).
+        Without this, a county the vendor dropped was never attempted again
+        and its registry row stayed 'never read' (Cherokee / Comal / Gregg,
+        2026-11-30)."""
         out = []
         for county in sorted(self.units):
             u = self.units[county]
             signals = sorted({d["signal"] for d in u["documents"] if d.get("signal")})
             status = u["status"]
+            downgraded = False
             if index_errors and status in (COMPLETE, EMPTY):
                 status = INCOMPLETE
+                downgraded = True
                 signals.append("INDEX_UNREAD:" + ",".join(sorted(set(index_errors.values()))))
             e = {"source_id": source_id, "county": county, "status": status, "row_count": u["rows"],
                  "ledgers": dict(sorted(u["ledgers"].items())), "reason": ", ".join(signals)}
@@ -226,8 +237,56 @@ class UnitBook:
                 cat = failed[0] if failed else "TRANSPORT"
                 e["error_category"] = cat if cat.startswith(("ACCESS_", "TRANSPORT")) else f"TRANSPORT_{cat}"
                 e["transport_ok"] = False
+            if status == INCOMPLETE:
+                if downgraded:
+                    e["error_category"] = INDEX_UNREAD_CATEGORY
+                else:
+                    first = next((d["signal"] for d in u["documents"] if d["status"] == INCOMPLETE), "")
+                    e["error_category"] = incomplete_category(first)
             out.append(e)
+        if roster:
+            for county in sorted(set(roster) - set(self.units)):
+                e = {"source_id": source_id, "county": county, "row_count": 0, "ledgers": {}}
+                if index_errors:
+                    e.update(status=INCOMPLETE, error_category=INDEX_UNREAD_CATEGORY,
+                             reason="INDEX_UNREAD:" + ",".join(sorted(set(index_errors.values()))))
+                else:
+                    e.update(status=EMPTY, reason=NOT_LISTED_SIGNAL, empty_signal=NOT_LISTED_SIGNAL)
+                out.append(e)
         return out
+
+
+# Why a unit read INCOMPLETE, as the registry's last_error_category (the
+# admin "Needs attention" panel's ATTENTION_READ_REASONS in public/admin.js).
+# Before 2026-11-30 an INCOMPLETE vendor unit carried no category at all and
+# the panel read "reason not recorded".
+INDEX_UNREAD_CATEGORY = "SOURCE_INDEX_UNREAD"
+NOT_LISTED_SIGNAL = "NOT_LISTED_BY_VENDOR: the vendor's current index names no list for this county"
+_INCOMPLETE_CATEGORIES = {
+    "IMAGE_ONLY": "PARSE_UNREADABLE_DOCUMENT",
+    "NOT_A_PDF": "PARSE_UNREADABLE_DOCUMENT",
+    "ROWS_WITH_UNREAD": "PARSE_UNREAD_ROWS",
+    "UNREAD_ROWS": "PARSE_UNREAD_ROWS",
+    "UNRECOGNISED_LAYOUT": "PARSE_NO_TABLE",
+    "NO_LISTING_TABLE": "PARSE_NO_TABLE",
+}
+
+
+def incomplete_category(signal: str | None) -> str:
+    s = str(signal or "")
+    if s.startswith("PARSE_ERROR"):
+        return "PARSE_UNREADABLE_DOCUMENT"
+    return _INCOMPLETE_CATEGORIES.get(s, "PARSE_FORMAT_CHANGE")
+
+
+def vendor_roster(source_id: str) -> list[str]:
+    """The counties data/tx_vendor_counties.csv names for one source."""
+    path = REPO / "data" / "tx_vendor_counties.csv"
+    try:
+        with path.open(newline="", encoding="utf-8") as f:
+            return sorted({r["county"].strip() for r in csv.DictReader(f) if r.get("source_id") == source_id})
+    except OSError:
+        return []
 
 
 def _row(*, source_id: str, ledger: str, county: str, account: str, cause: str | None = None,
@@ -266,12 +325,17 @@ def document_status(res: "TABLES.TableReadResult") -> tuple[str, str]:
     notice that points elsewhere (another firm's site, GovEase) -> EMPTY; an
     image-only scan, an unrecognised layout or rows the reader could not
     identify -> INCOMPLETE (rows kept, nothing closed on it)."""
+    packages = getattr(res, "skipped_package", 0)
     if res.chars == 0:
         return INCOMPLETE, "IMAGE_ONLY"
-    if res.rows:
-        return (INCOMPLETE, "ROWS_WITH_UNREAD") if res.skipped_no_account else (COMPLETE, "ROWS")
     if res.skipped_no_account:
-        return INCOMPLETE, "UNREAD_ROWS"
+        return INCOMPLETE, ("ROWS_WITH_UNREAD" if res.rows else "UNREAD_ROWS")
+    if res.rows:
+        return COMPLETE, ("ROWS_WITH_PACKAGES" if packages else "ROWS")
+    if packages:
+        # Every offered entry read, each one a several-property package that
+        # is never stored under one id: the read is complete, with no row.
+        return COMPLETE, "PACKAGES_ONLY"
     if res.tables_used and not res.rows:
         return EMPTY, "LIST_WITHOUT_OFFERED_ROWS"
     if _REDIRECT_NOTICE.search(res.text or ""):
@@ -381,7 +445,8 @@ def harvest_pbfcm(fetcher: PoliteFetcher | None = None, stats: dict | None = Non
     if stats is not None:
         stats.update({"complete": not index_errors and book.complete(), "index_errors": index_errors,
                       "skipped_links": skipped_total, "units": book.stats(), "requests": fetcher.requests,
-                      "rows_kept": len(rows), "county_entries": book.county_entries("tx_pbfcm", index_errors=index_errors)})
+                      "rows_kept": len(rows), "county_entries": book.county_entries("tx_pbfcm", index_errors=index_errors,
+                      roster=vendor_roster("tx_pbfcm") if limit is None else None)})
     _log("harvest_pbfcm", rows, book, index_errors)
     return rows[:limit] if limit is not None else rows
 
@@ -573,7 +638,8 @@ def harvest_mvba(fetcher: PoliteFetcher | None = None, stats: dict | None = None
     if stats is not None:
         stats.update({"complete": not index_errors and book.complete(), "index_errors": index_errors,
                       "skipped_links": skipped_total, "online": online, "units": book.stats(),
-                      "requests": fetcher.requests, "rows_kept": len(rows), "county_entries": book.county_entries("tx_mvba", index_errors=index_errors)})
+                      "requests": fetcher.requests, "rows_kept": len(rows), "county_entries": book.county_entries("tx_mvba", index_errors=index_errors,
+                      roster=vendor_roster("tx_mvba") if limit is None else None)})
     _log("harvest_mvba", rows, book, index_errors)
     return rows[:limit] if limit is not None else rows
 
@@ -791,7 +857,8 @@ def harvest_govease(fetcher: PoliteFetcher | None = None, stats: dict | None = N
         stats.update({"complete": not index_errors and book.complete(), "index_errors": index_errors,
                       "unknown_counties": unknown if counties or unknown else [], "skipped_rows": skipped,
                       "units": book.stats(), "requests": fetcher.requests, "rows_kept": len(rows),
-                      "county_entries": book.county_entries("tx_govease", index_errors=index_errors)})
+                      "county_entries": book.county_entries("tx_govease", index_errors=index_errors,
+                      roster=vendor_roster("tx_govease") if limit is None and not county_slugs else None)})
     _log("harvest_govease", rows, book, index_errors)
     return rows[:limit] if limit is not None else rows
 

@@ -702,6 +702,8 @@ const ATTENTION_READ_REASONS = {
   PARSE_COUNT_MISMATCH: ["rows read do not match the count the source shows", "a parser check"],
   PARSE_TRUNCATED: ["source says more rows exist than were read", "a parser check of the paging"],
   PARSE_UNREADABLE_DOCUMENT: ["the list file could not be read (unreadable document)", "a look at the file: it may be a scan or a different format"],
+  PARSE_UNREAD_ROWS: ["some list entries carry no property account the reader could identify", "a parser check of those entries in the list file"],
+  SOURCE_INDEX_UNREAD: ["the vendor's page listing its counties could not be read, so this county's read is not vouched for", "nothing if it clears on the next run; a look at the vendor's site if it persists"],
   UNCONFIRMED_EMPTY: ["list could not be confirmed (zero rows and no 'none available' statement)", "check whether the county really lists nothing today"],
   SOURCE_LINK_MISSING: ["the page no longer links to the list file", "the current link to the county's list"],
   PERMISSION_DENIED: ["no recorded permission to read this source, so nothing was requested", "a permission record in data/source_permissions.csv"],

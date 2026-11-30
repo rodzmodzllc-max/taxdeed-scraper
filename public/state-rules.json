@@ -1983,9 +1983,9 @@
        "county": "Walton",
        "sources": [
         {
-         "authority": "GOVERNMENT_PLATFORM",
+         "authority": "GOVERNMENT_DIRECT",
          "publication": "APPROVED_GRANDFATHERED",
-         "source_id": "fl_laft_pioneer"
+         "source_id": "fl_laft_html"
         }
        ]
       },
@@ -4969,6 +4969,16 @@
     "AUCTIONS": {
      "coverage": [
       {
+       "county": "Anderson",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
        "county": "Angelina",
        "sources": [
         {
@@ -5039,7 +5049,27 @@
        ]
       },
       {
+       "county": "Baylor",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Bell",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Bowie",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -5055,6 +5085,16 @@
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Brazos",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
         }
        ]
       },
@@ -5090,6 +5130,16 @@
          "authority": "VENDOR_AUCTION",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_realauction"
+        }
+       ]
+      },
+      {
+       "county": "Calhoun",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
         }
        ]
       },
@@ -5162,9 +5212,24 @@
        "county": "Dallas",
        "sources": [
         {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        },
+        {
          "authority": "VENDOR_AUCTION",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_realauction"
+        }
+       ]
+      },
+      {
+       "county": "Dawson",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
         }
        ]
       },
@@ -5199,6 +5264,16 @@
        ]
       },
       {
+       "county": "Donley",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "El Paso",
        "sources": [
         {
@@ -5215,6 +5290,26 @@
          "authority": "VENDOR_AUCTION",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_realauction"
+        }
+       ]
+      },
+      {
+       "county": "Erath",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Falls",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
         }
        ]
       },
@@ -5301,6 +5396,36 @@
        ]
       },
       {
+       "county": "Grimes",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Guadalupe",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Hall",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Hardeman",
        "sources": [
         {
@@ -5317,6 +5442,11 @@
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_lgbs"
+        },
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
         }
        ]
       },
@@ -5340,7 +5470,47 @@
        ]
       },
       {
+       "county": "Harrison",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Haskell",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Hays",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Henderson",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Hidalgo",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -5352,6 +5522,11 @@
       {
        "county": "Hill",
        "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        },
         {
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
@@ -5371,6 +5546,16 @@
       },
       {
        "county": "Houston",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Howard",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -5415,6 +5600,11 @@
         {
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        },
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_pbfcm"
         }
        ]
@@ -5453,12 +5643,32 @@
        ]
       },
       {
+       "county": "Jones",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Kaufman",
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_realauction"
+        }
+       ]
+      },
+      {
+       "county": "Kent",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
         }
        ]
       },
@@ -5508,6 +5718,26 @@
        ]
       },
       {
+       "county": "Lubbock",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Lynn",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
        "county": "Matagorda",
        "sources": [
         {
@@ -5548,7 +5778,32 @@
        ]
       },
       {
+       "county": "Midland",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
        "county": "Milam",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        },
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Mitchell",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -5594,6 +5849,16 @@
       },
       {
        "county": "Newton",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Nolan",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -5661,6 +5926,16 @@
        ]
       },
       {
+       "county": "Potter",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Reeves",
        "sources": [
         {
@@ -5672,6 +5947,16 @@
       },
       {
        "county": "Runnels",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Rusk",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -5701,12 +5986,37 @@
        ]
       },
       {
+       "county": "Scurry",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Smith",
        "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        },
         {
          "authority": "VENDOR_AUCTION",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_realauction"
+        }
+       ]
+      },
+      {
+       "county": "Stonewall",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
         }
        ]
       },
@@ -5744,12 +6054,32 @@
        ]
       },
       {
+       "county": "Trinity",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Tyler",
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_realauction"
+        }
+       ]
+      },
+      {
+       "county": "Upshur",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
         }
        ]
       },
@@ -5849,6 +6179,16 @@
        ]
       },
       {
+       "county": "Williamson",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
        "county": "Wilson",
        "sources": [
         {
@@ -5891,6 +6231,16 @@
     "AVAILABLE": {
      "coverage": [
       {
+       "county": "Anderson",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
        "county": "Archer",
        "sources": [
         {
@@ -5931,6 +6281,16 @@
        ]
       },
       {
+       "county": "Baylor",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Bell",
        "sources": [
         {
@@ -5954,12 +6314,32 @@
        ]
       },
       {
+       "county": "Bowie",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
        "county": "Brazoria",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Brazos",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
         }
        ]
       },
@@ -5990,6 +6370,16 @@
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Calhoun",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
         }
        ]
       },
@@ -6058,7 +6448,23 @@
        "procedures": [
         "acquisition_procedure_available"
        ],
-       "sources": []
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Dawson",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
       },
       {
        "county": "Dickens",
@@ -6072,6 +6478,36 @@
       },
       {
        "county": "Dimmit",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Donley",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Erath",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Falls",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -6139,6 +6575,36 @@
        ]
       },
       {
+       "county": "Grimes",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Guadalupe",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Hall",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Hardeman",
        "sources": [
         {
@@ -6155,6 +6621,11 @@
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_lgbs"
+        },
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
         }
        ]
       },
@@ -6163,6 +6634,26 @@
        "procedures": [
         "acquisition_procedure_auctions_available"
        ],
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Harrison",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Haskell",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -6182,8 +6673,33 @@
        ]
       },
       {
+       "county": "Henderson",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Hidalgo",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Hill",
        "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        },
         {
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
@@ -6203,6 +6719,16 @@
       },
       {
        "county": "Houston",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Howard",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -6237,6 +6763,11 @@
         {
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        },
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_pbfcm"
         }
        ]
@@ -6260,6 +6791,26 @@
       },
       {
        "county": "Johnson",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Jones",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Kent",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -6304,6 +6855,26 @@
        ]
       },
       {
+       "county": "Lubbock",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Lynn",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
        "county": "Matagorda",
        "sources": [
         {
@@ -6329,7 +6900,32 @@
        ]
       },
       {
+       "county": "Midland",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
        "county": "Milam",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        },
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Mitchell",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -6384,6 +6980,16 @@
        ]
       },
       {
+       "county": "Nolan",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
        "county": "Orange",
        "procedures": [
         "acquisition_procedure_available"
@@ -6413,6 +7019,16 @@
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
+       "county": "Potter",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
         }
        ]
       },
@@ -6447,7 +7063,47 @@
        ]
       },
       {
+       "county": "Rusk",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
+        }
+       ]
+      },
+      {
        "county": "San Jacinto",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Scurry",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Smith",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Stonewall",
        "sources": [
         {
          "authority": "VENDOR_COUNSEL",
@@ -6480,9 +7136,24 @@
        "county": "Trinity",
        "sources": [
         {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
+        },
+        {
          "authority": "GOVERNMENT_DIRECT",
          "publication": "APPROVED",
          "source_id": "tx_trinity_cad_resale"
+        }
+       ]
+      },
+      {
+       "county": "Upshur",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_pbfcm"
         }
        ]
       },
@@ -6563,6 +7234,16 @@
          "authority": "VENDOR_COUNSEL",
          "publication": "APPROVED_GRANDFATHERED",
          "source_id": "tx_pbfcm"
+        }
+       ]
+      },
+      {
+       "county": "Williamson",
+       "sources": [
+        {
+         "authority": "VENDOR_COUNSEL",
+         "publication": "APPROVED_GRANDFATHERED",
+         "source_id": "tx_mvba"
         }
        ]
       },
@@ -8688,7 +9369,7 @@
     },
     {
      "check": "county_coverage",
-     "detail": "83 counties: Angelina, Aransas, Archer, Atascosa, Austin, Bandera, Bastrop, Bell, Brazoria, Brewster, Brown, Caldwell …",
+     "detail": "114 counties: Anderson, Angelina, Aransas, Archer, Atascosa, Austin, Bandera, Bastrop, Baylor, Bell, Bowie, Brazoria …",
      "state": "TX",
      "status": "PASS",
      "subject": "AUCTIONS"
@@ -8709,7 +9390,7 @@
     },
     {
      "check": "county_coverage",
-     "detail": "67 counties: Archer, Austin, Bandera, Bastrop, Bell, Bexar, Brazoria, Brewster, Brown, Caldwell, Cameron, Chambers …",
+     "detail": "98 counties: Anderson, Archer, Austin, Bandera, Bastrop, Baylor, Bell, Bexar, Bowie, Brazoria, Brazos, Brewster …",
      "state": "TX",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -8847,7 +9528,7 @@
     },
     {
      "check": "acquisition_path",
-     "detail": "1/69 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+     "detail": "1/106 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "TX",
      "status": "NOT_VERIFIED"
     },

@@ -98,13 +98,14 @@ def test_r05_texas_rows_are_lgbs_production_search_candidates_or_blocked_only():
     # The AUCTIONS-only production rows (2026-09-30) are the 24 RealAuction counties.
     auctions_only = [r for r in tx if r.is_production and "AVAILABLE" not in r.ledger_set and r.source_id not in VENDORS | county_ids]
     assert len(auctions_only) == 24 and all(r.source_id == "tx_realauction" and r.ledger_set == {"AUCTIONS"} for r in auctions_only)
-    # The vendor rows mirror data/tx_vendor_counties.csv (the live roster of 2026-10-26): production
+    # The vendor rows mirror data/tx_vendor_counties.csv (the live roster of 2026-10-26, plus the
+    # 37 counties the vendors listed when read again on 2026-11-30): production
     # verified, APPROVED_GRANDFATHERED, the owner's decision in their restrictions.
     import csv
     with open(REPO / "data/tx_vendor_counties.csv", newline="", encoding="utf-8") as fh:
         roster = {(r["source_id"], r["county"]) for r in csv.DictReader(fh)}
     vend = [r for r in tx if r.source_id in VENDORS]
-    assert {(r.source_id, r.county) for r in vend} == roster and len(roster) == 61
+    assert {(r.source_id, r.county) for r in vend} == roster and len(roster) == 98
     assert all(r.is_production and r.publication_status == "APPROVED_GRANDFATHERED"
                and "Owner decision 2026-10-26" in r.restrictions for r in vend)
     cands = [r for r in tx if r.verification_status == "SEARCH_EVIDENCE_ONLY"]
@@ -194,6 +195,20 @@ MOVED_SINCE_017 = {
         "https://www.pascoclerk.com/202/Purchasing-Property-off-the-Lists-of-Lan",
         "https://app.pascoclerk.com/public_records/tax-deeds/List%20of%20Lands%20Available%20for%20Taxes%2020260706.pdf",
     ),
+    # 2026-11-30: the site redesign moved the tax-deeds page (/tax-deeds/ now redirects).
+    ("Lafayette", "fl_laft_html"): (
+        "https://www.lafayetteclerk.com/tax-deeds/",
+        "https://www.lafayetteclerk.com/tax-deeds/",
+    ),
+}
+
+# Sources whose county moved to ANOTHER harvester since 017: registry key ->
+# the (source_id, source_authority, canonical_url, document_url) 017 recorded.
+#   Walton (2026-11-30): the Pioneer TaxSmart host answers 404; the Clerk's
+#   own "Tax Deed List of Lands" page (static HTML) is read instead.
+RESOURCED_SINCE_017 = {
+    ("Walton", "fl_laft_html"): ("fl_laft_pioneer", "GOVERNMENT_PLATFORM",
+                                 "https://taxsmart.clerkofcourts.co.walton.fl.us/", ""),
 }
 
 
@@ -202,10 +217,14 @@ def test_r08_migration_017_backfill_values_equal_the_registry():
     block = sql[sql.index("with fl_sources("):sql.index(")\nupdate public.properties p")]
     tuples = re.findall(r"\('([^']*)', '([^']*)', '([^']*)', '([^']*)', '([^']*)'\)", block)
     # Migration 017 was written (and applied) before the 2026-10-26 additions; it covers the 52 earlier sources.
-    expected = sorted((r.county, r.source_id, r.source_authority,
+    expected = sorted((r.county, *RESOURCED_SINCE_017[(r.county, r.source_id)])
+                      if (r.county, r.source_id) in RESOURCED_SINCE_017 else
+                      (r.county, r.source_id, r.source_authority,
                        *MOVED_SINCE_017.get((r.county, r.source_id), (r.canonical_url, r.document_url)))
                       for r in csr.production_rows(ROWS, "FL")
                       if "AVAILABLE" in r.ledger_set and r.county not in builder.FL_ADDED_2026_10_26)
+    for (county, sid), old in RESOURCED_SINCE_017.items():
+        assert csr.lookup(ROWS, "FL", county, sid) is not None and csr.lookup(ROWS, "FL", county, old[0]) is None
     for (county, sid), _old in MOVED_SINCE_017.items():
         now = csr.lookup(ROWS, "FL", county, sid)
         assert (now.canonical_url, now.document_url) != _old, f"{county} no longer moved - drop it from MOVED_SINCE_017"

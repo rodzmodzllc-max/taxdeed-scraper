@@ -273,3 +273,40 @@ def test_genesee_full_search_without_its_counter_is_retried_before_failing():
     assert res.outcome == "COMPLETE" and len(res.records) == 1
     never = PT.fetch_all(cfg_, lambda u, d: "<html>no counter</html>", retrieved_at=AT, sleep=lambda s: None)
     assert never.outcome == "FAILED" and "no page counter on the full search" in never.error_detail
+
+
+# 2026-11-30: the site's own "search unavailable" page (backend quota, HTTP 200) is
+# never an empty part: it fails the whole read at once, with no retry.
+QUOTA = ("<html><h2>The property search is temporarily unavailible.</h2>"
+         "<p>Sorry, API error 'Exceeded' (code 812) has occurred.</p></html>")
+
+
+def test_genesee_quota_page_fails_the_read_at_once_and_is_never_an_empty_part():
+    assert EX.MI_GENESEE_LANDBANK.unavailable_pattern
+    cfg_ = dataclasses.replace(EX.MI_GENESEE_LANDBANK, partition_values=("01", "02"))
+    full = _gpage(1, 1, 1, 25, [], 0)          # stated total 0: two quota "empty" parts would have added up
+    calls = []
+
+    def post(u, d):
+        calls.append(d.get("FindTWP"))
+        return full if "FindTWP" not in d else QUOTA
+    res = PT.fetch_all(cfg_, post, retrieved_at=AT, sleep=lambda s: None)
+    assert res.outcome == "FAILED" and res.error_category == "TRANSPORT_HTTP_5XX" and res.records == []
+    assert calls == [None, "01"]                # no retry, no further part: the quota is not spent further
+    # On the unfiltered search.
+    res = PT.fetch_all(cfg_, lambda u, d: QUOTA, retrieved_at=AT, sleep=lambda s: None)
+    assert res.outcome == "FAILED" and res.error_category == "TRANSPORT_HTTP_5XX"
+    # Mid-session, on "next".
+    post, _ = _scripted([P1, QUOTA])
+    res = PT.fetch_all(ONE, post, retrieved_at=AT, sleep=lambda s: None)
+    assert res.outcome == "FAILED" and res.error_category == "TRANSPORT_HTTP_5XX"
+    # Without the pattern the same page reads as a part with no listings (the old behaviour this closes).
+    plain = dataclasses.replace(cfg_, unavailable_pattern=None)
+    got = PT._read_search(plain, lambda u, d: QUOTA, {"FindTWP": "01"}, retrieved_at=AT, sleep=lambda s: None)
+    assert got[0] == [] and got[1] == 0
+
+
+def test_genesee_stays_held():
+    assert EX.MI_GENESEE_LANDBANK in EX.HELD_SERVER_ERRORS
+    assert all(s.config.source_id != "mi_genesee_landbank" for s in EX.SOURCES["MI"])
+    assert "mi_genesee_landbank" not in EX.NEW_SOURCE_IDS

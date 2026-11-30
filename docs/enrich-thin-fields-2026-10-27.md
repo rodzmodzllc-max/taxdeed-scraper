@@ -259,6 +259,25 @@ Per-part logging was not on yet.
 - **The largest part.** Quadrant 40 (3,061 listings, 123 pages), which failed on all three attempts on 2026-10-26, read
   completely.
 
+### 2026-11-30 re-check: still held (backend quota)
+
+Two live reads from a workstation (plain HTTPS, project User-Agent, the adapter's own pacing; counts only):
+
+| Run | Stated total | Listings read | Requests | Random HTTP 500s | Outcome |
+|---|---|---|---|---|---|
+| 1 | 10,582 | 4,131 (parts) | 218 in 22.8 min | 14 | FAILED (parts short of the stated total) |
+| 2 | (unfiltered search answered) | 0 | ~16, stopped | 1 | every part got the quota page |
+
+After about 200 requests the site answered every search, unfiltered and filtered, with HTTP 200 and "The property
+search is temporarily unavailible. Sorry, API error 'Exceeded' (code 812)". This is a usage quota on the site's backend.
+A full read is about 450 requests, so a daily read would use up the Land Bank's quota and take its public search offline
+for its own visitors. **Not scheduled.** It needs an export / bulk file from the Land Bank, or a stated request budget
+that a full read fits in.
+
+The reader used to count that page (no table, no counter) as a part with no listings; only the add-up check stopped the
+read. `PagedTableConfig.unavailable_pattern` now fails the read at once on it (`TRANSPORT_HTTP_5XX`, no retry, nothing
+written or closed).
+
 ## Applying it after merge (writes; owner-authorized runs only)
 
 - **Expansion legs (daily, automatic).** The next scheduled expansion run handles MO, MI, PA, CO, OK and SC:

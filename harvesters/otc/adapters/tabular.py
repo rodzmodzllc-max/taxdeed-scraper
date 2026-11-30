@@ -103,6 +103,11 @@ class TabularConfig:
     # row, are the source's own statement that no list is posted (e.g. "The
     # 2026 Tax Sale is scheduled for <date>." in place of the list).
     empty_patterns: tuple[str, ...] = ()
+    # 2026-11-30: a statement in the PAGE text (outside any table) that the
+    # list is no longer posted - Oconee SC after its sale: "The 2026
+    # Delinquent Tax Sale has concluded. The tax sale property list is no
+    # longer available." Read only when no row was read; never a guess.
+    page_empty_patterns: tuple[str, ...] = ()
     # The HTML id of the one table to read, when a page carries several
     # tables with the same columns (Dane County WI: available vs sold).
     table_id: str | None = None
