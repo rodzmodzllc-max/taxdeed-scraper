@@ -839,7 +839,10 @@ MI_GENESEE_LANDBANK = PagedTableConfig(
     # session's current page and "LRCpage=prev" steps back one, so a 500 on
     # "next" is recovered in place instead of restarting a 111-page part.
     total_pattern=r"(\d[\d,]*)\s+propert(?:y|ies)\s+found",
-    stay_data=(("LRCpage", ""),), prev_data=(("LRCpage", "prev"),))
+    stay_data=(("LRCpage", ""),), prev_data=(("LRCpage", "prev"),),
+    # 2026-11-30: the site's own "search unavailable" page (HTTP 200, "Sorry, API
+    # error 'Exceeded' (code 812)") fails the read at once - it is not an empty part.
+    unavailable_pattern=r"property search is temporarily unavail|API error 'Exceeded'")
 
 NEW_TABLE_SOURCES = (SC_HORRY_TAX_SALE, CO_SAGUACHE_TAX_SALE, MN_HUBBARD_TFL_OTC, MN_STPAUL_HRA, MN_WRIGHT_TAX_FORFEIT)
 # Wright County (MN) was configured and read live (38 'Open' rows, 2026-10-26)
@@ -862,6 +865,21 @@ NEW_TABLE_SOURCES = (SC_HORRY_TAX_SALE, CO_SAGUACHE_TAX_SALE, MN_HUBBARD_TFL_OTC
 # adding it to SOURCES["MI"] lengthens the MI expansion leg by ~15-50 minutes
 # of requests (runner vs sandbox latency) and needs the workflow change (owner / workflow
 # session), plus ledgers, permissions and the terms table.
+# 2026-11-30 (source audit, live from a workstation, plain HTTPS, project UA):
+# STILL HELD - the site now enforces a backend usage quota. Run 1 read the
+# unfiltered search (stated total 10,582), then the parts; after ~200
+# requests (14 random HTTP 500s on the way) every search - unfiltered and
+# filtered - answered HTTP 200 with "The property search is temporarily
+# unavailible. Sorry, API error 'Exceeded' (code 812)". The parts summed to
+# 4,131 of 10,582 and the read was FAILED (nothing would be written). Run 2,
+# minutes later: the unfiltered search answered, then every township part got
+# the quota page; a probe after that got it on the unfiltered search too. A
+# full read needs ~450
+# requests, so a daily read would exhaust the Land Bank's quota and take its
+# public search offline for its own visitors. Do not schedule it until the
+# Land Bank provides an export / bulk file or states a request budget a full
+# read fits in. The reader now FAILS on that page (unavailable_pattern) instead
+# of counting it as an empty part.
 HELD_SERVER_ERRORS = (MI_GENESEE_LANDBANK,)
 
 MI_TSI_SURPLUS = tuple(TSI.TaxSaleInfoConfig(

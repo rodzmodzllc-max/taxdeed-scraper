@@ -32,6 +32,15 @@ back to the page that was not read yet. Every page is still accepted only
 when its counter is exactly the next page number, so a recovery can never
 skip or repeat a page; a page that cannot be recovered in
 `recoveries_per_page` tries restarts the part (up to `attempts`).
+
+The site's own "search unavailable" page (2026-11-30). Genesee answers every
+search - unfiltered or filtered - with HTTP 200 and a page saying "The
+property search is temporarily unavailible" ("Sorry, API error 'Exceeded'
+(code 812)": a usage quota on the site's backend, reached after ~200 requests
+of one live read). That page has no table and no counter, which the reader
+used to accept as a part with no listings. With `unavailable_pattern`, such a
+page FAILS the whole read at once (TRANSPORT_HTTP_5XX; no retry - retrying
+only spends more of the site's quota): nothing written, nothing closed.
 """
 from __future__ import annotations
 
@@ -72,6 +81,8 @@ class PagedTableConfig:
     stay_data: tuple[tuple[str, str], ...] | None = None
     prev_data: tuple[tuple[str, str], ...] | None = None
     recoveries_per_page: int = 4
+    # The site's own statement that its search is unavailable (HTTP 200).
+    unavailable_pattern: str | None = None
 
     @property
     def source_id(self) -> str:
@@ -110,6 +121,20 @@ def stated_total(cfg: PagedTableConfig, html: str) -> int | None:
     return int(m.group(1).replace(",", "")) if m else None
 
 
+def _unavailable(cfg: PagedTableConfig, html: str) -> bool:
+    if not cfg.unavailable_pattern:
+        return False
+    from bs4 import BeautifulSoup  # noqa: PLC0415
+    return bool(re.search(cfg.unavailable_pattern, BeautifulSoup(html, "html.parser").get_text(" ", strip=True), re.I))
+
+
+def _check(cfg: PagedTableConfig, html: str) -> str:
+    """`html`, unless it is the site's own "search unavailable" page (raises, fatal)."""
+    if _unavailable(cfg, html):
+        raise _ReadError("TRANSPORT_HTTP_5XX", "the site states its property search is unavailable", fatal=True)
+    return html
+
+
 def _next_page(cfg: PagedTableConfig, post_text, want: int, sleep) -> tuple[str, int]:
     """The HTML of page `want` of the current session, and how many
     recoveries it took. A failed "next" is recovered in place when the
@@ -117,7 +142,9 @@ def _next_page(cfg: PagedTableConfig, post_text, want: int, sleep) -> tuple[str,
     page is re-requested and stepped back with "prev" when the failed request
     had already moved it. Raises _ReadError when the page cannot be reached."""
     try:
-        return post_text(cfg.next_url, dict(cfg.next_data)), 0
+        return _check(cfg, post_text(cfg.next_url, dict(cfg.next_data))), 0
+    except _ReadError:
+        raise
     except Exception as exc:  # noqa: BLE001
         if cfg.stay_data is None or cfg.prev_data is None:
             raise _ReadError("TRANSPORT_CONNECTION", type(exc).__name__) from exc
@@ -125,7 +152,7 @@ def _next_page(cfg: PagedTableConfig, post_text, want: int, sleep) -> tuple[str,
     for attempt in range(1, cfg.recoveries_per_page + 1):
         sleep(2.0 * attempt)
         try:
-            html = post_text(cfg.next_url, dict(cfg.stay_data))
+            html = _check(cfg, post_text(cfg.next_url, dict(cfg.stay_data)))
             c = counter(html)
             if c is None:
                 raise _ReadError("PARSE_FORMAT_CHANGE", "no page counter while recovering the session")
@@ -133,10 +160,10 @@ def _next_page(cfg: PagedTableConfig, post_text, want: int, sleep) -> tuple[str,
             if cur == want:
                 return html, attempt
             if cur == want - 1:
-                html = post_text(cfg.next_url, dict(cfg.next_data))
+                html = _check(cfg, post_text(cfg.next_url, dict(cfg.next_data)))
             elif cur > want:
                 for _ in range(cur - want):
-                    html = post_text(cfg.next_url, dict(cfg.prev_data))
+                    html = _check(cfg, post_text(cfg.next_url, dict(cfg.prev_data)))
             else:
                 raise _ReadError("PARSE_FORMAT_CHANGE", f"session at page {cur} while recovering page {want}")
             c = counter(html)
@@ -150,10 +177,11 @@ def _next_page(cfg: PagedTableConfig, post_text, want: int, sleep) -> tuple[str,
 
 
 class _ReadError(Exception):
-    def __init__(self, category: str, detail: str, first_page_server_error: bool = False):
+    def __init__(self, category: str, detail: str, first_page_server_error: bool = False, fatal: bool = False):
         super().__init__(detail)
         self.category, self.detail = category, detail
         self.first_page_server_error = first_page_server_error
+        self.fatal = fatal                # never retried: the whole read fails at once
 
 
 def _read_search(cfg: PagedTableConfig, post_text, extra: dict, *, retrieved_at, sleep):
@@ -165,6 +193,7 @@ def _read_search(cfg: PagedTableConfig, post_text, extra: dict, *, retrieved_at,
         status = getattr(getattr(exc, "response", None), "status_code", None)
         raise _ReadError("TRANSPORT_CONNECTION", type(exc).__name__ + (f" HTTP {status}" if status else ""),
                          first_page_server_error=bool(status and status >= 500)) from exc
+    _check(cfg, html)
     records, excluded, rejected, page_no, last, size = [], 0, 0, 0, 0, 0
     total = stated_total(cfg, html)
     for _ in range(cfg.max_pages):
@@ -224,6 +253,9 @@ def fetch_all(cfg: PagedTableConfig, post_text: Callable[[str, dict], str], *, r
                     return PagedResult("FAILED", error_category="TRANSPORT_CONNECTION", error_detail=type(exc).__name__)
                 sleep(3.0 * (attempt + 1))
                 continue
+            if _unavailable(cfg, full):
+                return PagedResult("FAILED", error_category="TRANSPORT_HTTP_5XX",
+                                   error_detail="the site states its property search is unavailable")
             c = counter(full)
             if c is not None:
                 break
@@ -242,6 +274,9 @@ def fetch_all(cfg: PagedTableConfig, post_text: Callable[[str, dict], str], *, r
                 got, n, ex, rj, pg, _ = _read_search(cfg, post_text, extra, retrieved_at=retrieved_at, sleep=sleep)
                 break
             except _ReadError as err:
+                if err.fatal:
+                    return PagedResult("FAILED", error_category=err.category,
+                                       error_detail=f"{err.detail}" + (f" (part {extra})" if extra else ""))
                 if attempt == cfg.attempts - 1:
                     if err.first_page_server_error and expect_pages is not None:
                         # Genesee (2026-10-26): a few township filters answer HTTP 500 on
