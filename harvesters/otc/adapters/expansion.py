@@ -244,6 +244,10 @@ SC_OCONEE = TabularConfig(
                       amount=("total tax due",)),
     amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, header_required=("map number",),
     empty_patterns=(r"tax sale is scheduled for",),
+    # The county's statement once the sale is over (page read 2026-11-30):
+    # "The 2026 Delinquent Tax Sale has concluded. The tax sale property list
+    # is no longer available." -> EMPTY (signal sale_concluded), not FAILED.
+    page_empty_patterns=(r"Delinquent Tax Sale has concluded\s*\.\s*The tax sale property list is no longer available",),
     list_url="https://oconeesc.com/delinquent-tax/sale-list", columns_verified=True, data_cells_expected=True,
     published_sale_date=("2026-11-09", "'The auction will be held at the Walhalla Performing Arts Center ... beginning at "
                                        "10:00 am on Monday, November 9, 2026' (the county's sale-list page, read 2026-10-29)"),
