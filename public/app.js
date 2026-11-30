@@ -3398,6 +3398,10 @@ function plainValueLabel(label) {
   let m = /^(\d{4}) County Just Value$/i.exec(s);
   if (m) return { label: `County market value (${m[1]})`, note: `The county property appraiser's “just value” for the ${m[1]} tax roll: its assessed market value, not an appraisal and not a sale price.` };
   if (/^County Just Value$/i.test(s)) return { label: "County market value", note: "The county property appraiser's “just value”: its assessed market value, not an appraisal and not a sale price." };
+  // "County assessed value - no just value on file": the card keeps the short
+  // name; the missing market value moves to the note (2026-11-30, card clean-up).
+  m = /^(.+?) - no (just|market) value on file$/i.exec(s);
+  if (m) return { label: m[1], note: `The county's assessed value - it publishes no ${m[2].toLowerCase() === "just" ? "just (market)" : "market"} value for this parcel. Not an appraisal and not a sale price.` };
   return { label: s, note: "" };
 }
 function plainPhase(phase) {
