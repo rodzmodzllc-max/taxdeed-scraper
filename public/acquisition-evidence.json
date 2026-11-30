@@ -1447,6 +1447,17 @@
   },
   {
    "state": "FL",
+   "source_id": "fl_laft_html",
+   "county": "Walton",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "county_clerk",
+   "authority": "Clerk of the Circuit Court",
+   "scope": "source"
+  },
+  {
+   "state": "FL",
    "source_id": "fl_laft_leon",
    "county": "Leon",
    "status": "VERIFIED",
@@ -1732,17 +1743,6 @@
    "state": "FL",
    "source_id": "fl_laft_pioneer",
    "county": "St. Johns",
-   "status": "NOT_FOUND",
-   "basis": "search_index",
-   "reason": "No official acquisition page identified yet",
-   "authority_type": "county_clerk",
-   "authority": "Clerk of the Circuit Court",
-   "scope": "source"
-  },
-  {
-   "state": "FL",
-   "source_id": "fl_laft_pioneer",
-   "county": "Walton",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
@@ -2541,6 +2541,15 @@
   {
    "state": "TX",
    "source_id": "tx_mvba",
+   "county": "Anderson",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
    "county": "Bandera",
    "status": "NOT_FOUND",
    "basis": "search_index",
@@ -2568,7 +2577,34 @@
   {
    "state": "TX",
    "source_id": "tx_mvba",
+   "county": "Bowie",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Brazos",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
    "county": "Brown",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Calhoun",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
@@ -2595,7 +2631,116 @@
   {
    "state": "TX",
    "source_id": "tx_mvba",
+   "county": "Erath",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
    "county": "Gregg",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Grimes",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Guadalupe",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Hardin",
+   "status": "NEEDS_REVIEW",
+   "basis": "search_index",
+   "reason": "Official pages identified; no capture recorded yet",
+   "scope": "source",
+   "candidates": [
+    {
+     "url": "https://www.co.hardin.tx.us/page/hardin.foreclosuresales",
+     "doc_kind": "SOURCE_PAGE"
+    },
+    {
+     "url": "https://newtools.cira.state.tx.us/upload/page/10643/Agenda%20Documents/11-12-2024/Resolution%2031-24%20Public%20Sale%20of%20Properties.pdf",
+     "doc_kind": "SOURCE_PAGE"
+    }
+   ]
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Harrison",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Henderson",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Hill",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Jasper",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Lynn",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Midland",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Milam",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
@@ -2622,7 +2767,25 @@
   {
    "state": "TX",
    "source_id": "tx_mvba",
+   "county": "Rusk",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
    "county": "Val Verde",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_mvba",
+   "county": "Williamson",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
@@ -2650,6 +2813,15 @@
    "state": "TX",
    "source_id": "tx_pbfcm",
    "county": "Austin",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Baylor",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
@@ -2721,6 +2893,24 @@
   {
    "state": "TX",
    "source_id": "tx_pbfcm",
+   "county": "Dallas",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Dawson",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
    "county": "Dickens",
    "status": "NOT_FOUND",
    "basis": "search_index",
@@ -2731,6 +2921,24 @@
    "state": "TX",
    "source_id": "tx_pbfcm",
    "county": "Dimmit",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Donley",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Falls",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
@@ -2780,6 +2988,15 @@
   {
    "state": "TX",
    "source_id": "tx_pbfcm",
+   "county": "Hall",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
    "county": "Hardeman",
    "status": "NOT_FOUND",
    "basis": "search_index",
@@ -2798,7 +3015,25 @@
   {
    "state": "TX",
    "source_id": "tx_pbfcm",
+   "county": "Haskell",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
    "county": "Hays",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Hidalgo",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
@@ -2817,6 +3052,15 @@
    "state": "TX",
    "source_id": "tx_pbfcm",
    "county": "Houston",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Howard",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
@@ -2861,6 +3105,24 @@
   {
    "state": "TX",
    "source_id": "tx_pbfcm",
+   "county": "Jones",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Kent",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
    "county": "Knox",
    "status": "NOT_FOUND",
    "basis": "search_index",
@@ -2885,6 +3147,15 @@
      "doc_kind": "SOURCE_PAGE"
     }
    ]
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Lubbock",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
   },
   {
    "state": "TX",
@@ -2914,6 +3185,15 @@
    "state": "TX",
    "source_id": "tx_pbfcm",
    "county": "Milam",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Mitchell",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
@@ -2958,7 +3238,25 @@
   {
    "state": "TX",
    "source_id": "tx_pbfcm",
+   "county": "Nolan",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
    "county": "Palo Pinto",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Potter",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
@@ -2985,6 +3283,33 @@
   {
    "state": "TX",
    "source_id": "tx_pbfcm",
+   "county": "Scurry",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Smith",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Stonewall",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
    "county": "Tarrant",
    "status": "NOT_FOUND",
    "basis": "search_index",
@@ -2995,6 +3320,24 @@
    "state": "TX",
    "source_id": "tx_pbfcm",
    "county": "Throckmorton",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Trinity",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "TX",
+   "source_id": "tx_pbfcm",
+   "county": "Upshur",
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",

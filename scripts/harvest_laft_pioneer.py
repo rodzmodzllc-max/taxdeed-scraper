@@ -132,14 +132,35 @@ ROWS_PER_PAGE = 100
 # `bid` - the opening bid the property failed to attract at auction.
 BID_KIND = "OPENING_BID"
 
-# Transport retry (2026-09-29, master LAFT audit Phase A6): Walton's
-# deployment reset the connection on the 2026-09-29 run and the county was
-# reported as ERROR / 0 rows. A connection-level failure (reset, refused,
-# DNS, timeout) is retried a couple of times with a short backoff before
-# the county is recorded FAILED. HTTP error responses (4xx/5xx) are NOT
-# retried - those are answers, not transport noise.
-TRANSPORT_ATTEMPTS = 3
-TRANSPORT_RETRY_DELAY_SECONDS = 3
+# Bounded retry (2026-09-29, master LAFT audit Phase A6; widened 2026-11-30).
+# A connection-level failure (reset, refused, DNS, timeout) AND an HTTP 5xx
+# answer are retried with a growing backoff before the county is recorded
+# FAILED. 2026-11-30: Bay, Clay, Levy, Martin, Palm Beach and St. Johns had
+# read TRANSPORT_HTTP_5XX for 1-4 runs in a row; a transient 5xx must not fail
+# the county, while a deployment that stays down (St. Johns "Maintenance
+# Mode", Palm Beach "taken offline temporarily by the IT Department", Clay /
+# Bay / Martin IIS "Service Unavailable", Levy Cloudflare 522 - all read
+# 2026-11-30) still ends FAILED with its category after the last retry. A
+# 4xx is an answer, never retried. Every retry goes through LIMITER first, so
+# an office's own minimum spacing (Citrus: 60 s) always wins over a shorter
+# backoff and the retries count against its daily budget.
+RETRY_BACKOFF_SECONDS = (5, 15, 45)
+TRANSPORT_ATTEMPTS = 1 + len(RETRY_BACKOFF_SECONDS)
+# A Retry-After the server sends is honoured when it is longer than the
+# backoff, capped so one county can never stall the job.
+RETRY_AFTER_CAP_SECONDS = 60
+
+
+def _retry_delay(attempt: int, resp=None) -> float:
+    """Seconds to wait after failed attempt `attempt` (1-based)."""
+    delay = float(RETRY_BACKOFF_SECONDS[min(attempt, len(RETRY_BACKOFF_SECONDS)) - 1])
+    raw = (getattr(resp, "headers", None) or {}).get("Retry-After") if resp is not None else None
+    try:
+        asked = float(str(raw).strip()) if raw not in (None, "") else 0.0
+    except ValueError:
+        asked = 0.0
+    return max(delay, min(asked, float(RETRY_AFTER_CAP_SECONDS)))
+
 
 # Request limits an office set in its own reply (data/office_replies.csv;
 # 2026-10-29 Citrus County Clerk: at most 2,000 requests a day, at least 60
@@ -187,11 +208,15 @@ def _parse_rows(payload: dict, county: str, base_url: str) -> tuple[list[dict], 
 
 
 def _get_grid(session: requests.Session, base_url: str) -> requests.Response:
+    """GET the grid, retrying transport failures and 5xx answers with
+    RETRY_BACKOFF_SECONDS. The last 5xx response is returned as-is so the
+    caller's raise_for_status() records TRANSPORT_HTTP_5XX."""
     last_exc: Exception | None = None
+    resp = None
     for attempt in range(1, TRANSPORT_ATTEMPTS + 1):
         LIMITER.before_request(_grid_url(base_url))
         try:
-            return session.get(
+            resp = session.get(
                 _grid_url(base_url),
                 params={
                     "SearchType": SEARCH_TYPE,
@@ -205,10 +230,18 @@ def _get_grid(session: requests.Session, base_url: str) -> requests.Response:
                 timeout=30,
             )
         except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
-            last_exc = exc
+            last_exc, resp = exc, None
             print(f"    transport failure on attempt {attempt}/{TRANSPORT_ATTEMPTS}: {type(exc).__name__}", flush=True)
-            if attempt < TRANSPORT_ATTEMPTS:
-                time.sleep(TRANSPORT_RETRY_DELAY_SECONDS)
+        else:
+            status = getattr(resp, "status_code", 200) or 200
+            if status < 500:
+                return resp
+            last_exc = None
+            print(f"    HTTP {status} on attempt {attempt}/{TRANSPORT_ATTEMPTS}", flush=True)
+        if attempt < TRANSPORT_ATTEMPTS:
+            time.sleep(_retry_delay(attempt, resp))
+    if resp is not None:
+        return resp
     assert last_exc is not None
     raise last_exc
 

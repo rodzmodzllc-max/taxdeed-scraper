@@ -40,7 +40,7 @@ _FIELD_PATTERNS: tuple[tuple[str, re.Pattern], ...] = (
     ("min_bid", re.compile(r"minimum|min\.?\s*bid|starting\s+bid|target\s+bid|orig\.?\s*min|\bbid\b", re.I)),
     ("value", re.compile(r"adjudged|appraised|market\s+value|tax\s+appraised", re.I)),
     ("cause", re.compile(r"cause|suit\s*(?:no\.?|#|number)|case\s*(?:no\.?|#|number)", re.I)),
-    ("account", re.compile(r"account|acct|parcel|geographic|prop(?:erty)?\.?\s*id|app\.?\s*dist|cad\b|tax\s+account", re.I)),
+    ("account", re.compile(r"account|acct|parcel|geographic|geo\s*code|prop(?:erty)?\.?\s*(?:id|number|no\b\.?|#)|app\.?\s*dist|cad\b|tax\s+account", re.I)),
     ("legal", re.compile(r"legal|property\s+description", re.I)),
     ("address", re.compile(r"address|location|situs", re.I)),
     ("item", re.compile(r"^\s*(item|tract|no\.?|#)\b", re.I)),
@@ -54,9 +54,9 @@ _STATUS_WORDS = re.compile(r"\b(PULLED|CANCELL?ED|CANCEL|WITHDRAWN|WITHDRAWAL|SO
                            r"PAID\s+IN\s+FULL|BANKRUPTCY|STAYED)\b", re.I)
 _MONEY = re.compile(r"\$\s*([0-9][0-9,]*(?:\.\d{1,2})?)")
 _ACCOUNT_LABEL = re.compile(
-    r"(?:CAD\s+)?(?:\bAccount|\bAcct\.?|\bPID|\bGeographic\s+ID|\bProp(?:erty)?\s+ID|\bParcel\s+(?:ID|No\.?|Number|#)|\bGEO\b)\s*(?:No\.?|Number|#|ID)?\s*[:#]?\s*"
+    r"(?:CAD\s+)?(?:\bAccountt?|\bAcct\.?|\bPID|\bGeographic\s+ID|\bProp(?:erty)?\s+ID|\bParcel\s+(?:ID|No\.?|Number|#)|\bGEO\b)\s*(?:No\.?|Number|#|ID)?\s*[:#]?\s*"
     r"([A-Z0-9][A-Z0-9\-\./]{2,40})", re.I)
-_TRAILING_R_ACCOUNT = re.compile(r"(?:[,;]\s*|\s)(R\d{4,8})\s*(?:\([^()]*\))?\s*$")
+_TRAILING_R_ACCOUNT = re.compile(r"(?:[,;.]\s*|\s)(R\d{3,8})\s*(?:\([^()]*\))?\s*$")
 _CAUSE_LABEL = re.compile(r"\b(?:Cause|Suit|Case)\s*(?:No\.?|Number|#)\s*[:#]?\s*([A-Z0-9][A-Z0-9,\-\./]{2,30})", re.I)
 _VALUE_LABEL = re.compile(r"(?:Adjudged|Appraised|Market)\s+(?:Aggregate\s+)?Value[^$\d]{0,30}\$?\s*([0-9][0-9,]*(?:\.\d{1,2})?)", re.I)
 _ADDRESS_LABEL = re.compile(r"(?:Approximate\s+)?(?:Property\s+)?Address(?:\s+per\s+CAD)?\s*:\s*([^\n;]{4,120})", re.I)
@@ -82,6 +82,8 @@ def address_in_cell(cell: str | None) -> str | None:
     m = _ADDRESS_TX.search(re.sub(r"\s+", " ", str(cell)))
     return m.group(1).strip() if m else None
 _ID_TOKEN = re.compile(r"^[A-Z0-9][A-Z0-9\-\./]{2,40}$", re.I)
+_BARE_YEAR = re.compile(r"(?:19|20)\d\d")
+_TAX_YEAR_PHRASE = re.compile(r"(?:Judgment\s+Through\s+)?Tax\s+Years?\s*:?\s*(?:(?:19|20)\d\d\s*(?:[-–,&]|and)?\s*)+", re.I)
 
 
 def classify_header(text: str) -> set[str]:
@@ -176,7 +178,8 @@ def first_cause(text: str | None) -> str | None:
     for line in str(text).split("\n"):
         for tok in line.split():
             tok = tok.strip().strip(";:").rstrip(".,/-")
-            if re.fullmatch(r"[A-Z0-9][A-Z0-9,\-\./]{1,30}", tok, re.I) and sum(c.isdigit() for c in tok) >= 3:
+            if (re.fullmatch(r"[A-Z0-9][A-Z0-9,\-\./]{1,30}", tok, re.I) and sum(c.isdigit() for c in tok) >= 3
+                    and not re.fullmatch(r"\d{1,2}[-/]\w{2,3}[-/]\d{2,4}", tok)):  # a judgment date, not a cause
                 return tok
         break
     return first_id(text)
@@ -200,6 +203,11 @@ class TableReadResult:
     rows: list[SaleTableRow] = field(default_factory=list)
     skipped_status: int = 0        # PULLED / CANCELLED / ... rows
     skipped_no_account: int = 0    # data-looking rows with no identifiable account
+    # Entries the document sells as one package of several properties
+    # ('Accounts #R1 and #R2', 'PARCEL 15906 AND 15907', one PID cell naming
+    # two ids): read and understood, but one bid covers several accounts, so
+    # they are counted, never split or stored under one id.
+    skipped_package: int = 0
     tables_seen: int = 0
     tables_used: int = 0
     chars: int = 0                 # extractable text characters (0 = image-only document)
@@ -248,6 +256,15 @@ def _is_header(row: list) -> bool:
         fields |= classify_header(_flat(c))
     if any(_MONEY.search(_flat(c)) for c in row):
         return False
+    # A header names columns; it never carries an identifier or a paragraph.
+    # A data row that wrapped onto the next page ('..., CAUSE #4733, ...' /
+    # '63030-00303-01600-000900', Chambers County's sale list, 2026-11-30)
+    # names two fields by its words but is data; taking it for a header
+    # re-labelled every column of the rest of the document.
+    for c in row:
+        t = _flat(c)
+        if len(t) > 150 or any(sum(ch.isdigit() for ch in tok) >= 5 for tok in t.split()):
+            return False
     return len(fields & _HEADER_FIELDS) >= 2 or ("legal" in fields and ("style" in fields or "cause" in fields))
 
 
@@ -267,7 +284,7 @@ def _column_map(head: list[str]) -> dict[int, set[str]]:
     return out
 
 
-def _extract_row(cells: list, colmap: dict[int, set[str]]) -> tuple[SaleTableRow | None, str]:
+def _extract_row(cells: list, colmap: dict[int, set[str]], _shifted: bool = False) -> tuple[SaleTableRow | None, str]:
     texts = [_norm(c) for c in cells]
     joined = "\n".join(t for t in texts if t)
     if not joined.strip():
@@ -287,6 +304,11 @@ def _extract_row(cells: list, colmap: dict[int, set[str]]) -> tuple[SaleTableRow
                 m = _STATUS_WORDS.fullmatch(line.strip(" *-()"))
                 if m:
                     status = m.group(1).upper()
+            # A starred status marker after the description on the same line
+            # ('..., R32238 ***** PULLED *****', Trinity County's sale list).
+            m = re.search(r"\*{2,}\s*" + _STATUS_WORDS.pattern + r"\s*\*{2,}", t, re.I)
+            if m:
+                status = m.group(1).upper()
             continue
         m = _STATUS_WORDS.search(t)
         if m:
@@ -319,7 +341,11 @@ def _extract_row(cells: list, colmap: dict[int, set[str]]) -> tuple[SaleTableRow
                 break
             continue
         # "Parcel Number & Cause Number" columns: the first id is the parcel.
-        account = first_id(t)
+        # A tax year printed in the column ('Judgment Through Tax Year: 2025',
+        # '2026 TAXES' under a bid drawn one column off) is never an account.
+        account = first_id(_TAX_YEAR_PHRASE.sub(" ", t))
+        if account and _BARE_YEAR.fullmatch(account):
+            account = None
         if account:
             break
     if account is None:
@@ -330,6 +356,34 @@ def _extract_row(cells: list, colmap: dict[int, set[str]]) -> tuple[SaleTableRow
             if _looks_like_id(m.group(1)):
                 account = m.group(1)
                 break
+    lone_id_cells = []
+    # Only for an entry that prints a figure: a wrapped line that is just a
+    # ZIP code ('75401') is never an account.
+    if account is None and any(_MONEY.search(t) for t in texts if t):
+        # The table drew its columns one off (Brazoria County's sale list,
+        # 2026-11-30: the Geographic ID under 'Legal Description', the bid
+        # under 'Geographic ID'): a cell that holds nothing but one
+        # identifier, outside the cause / item / money columns, is the
+        # account. A cell of two or more such ids is a package (below).
+        for i, t in enumerate(texts):
+            if not t or colmap.get(i, set()) & {"cause", "item", "min_bid", "value"}:
+                continue
+            lines = [l.strip() for l in t.split("\n") if l.strip()]
+            if lines and all(len(l.split()) == 1 and _looks_like_id(l) and not _BARE_YEAR.fullmatch(l)
+                             and not _MONEY.search(l) for l in lines):
+                if len(lines) == 1:
+                    if not _shifted and "account" not in colmap.get(i, set()):
+                        # Read the row again with the columns moved over by
+                        # the offset that puts this id under the account
+                        # header and a dollar figure under the bid header.
+                        for k in (1, 2, 3):
+                            moved = {c: colmap.get(c + k, set()) for c in range(len(texts))}
+                            if "account" in moved[i] and any(
+                                    texts[c] and _MONEY.search(texts[c]) and "min_bid" in moved[c] for c in moved):
+                                return _extract_row(cells, moved, _shifted=True)
+                    account = lines[0]
+                    break
+                lone_id_cells.append(t)
     if account is None and legal:
         # A description that ends in the appraisal district's real-property
         # account, unlabelled ('..., Volume 123 and Page 456, R12345'), with
@@ -394,9 +448,61 @@ def _extract_row(cells: list, colmap: dict[int, set[str]]) -> tuple[SaleTableRow
         address = address[:160]
 
     if not account:
+        if _is_package(joined, cols("account") + lone_id_cells):
+            return None, "package"
         return None, "no_account"
     return SaleTableRow(account=account, cause=cause, legal=_flat(legal) if legal else None,
                         address=address, min_bid=min_bid, value=value), "row"
+
+
+_PACKAGE_LABELLED = re.compile(
+    r"\b(?:Accounts|Accts|Parcels?|PIDs?|Prop(?:erty)?\s*IDs?|Tax\s*IDs?)\s*(?:No\.?|Numbers?|#)?\s*[:#]?\s*#?\s*"
+    r"[A-Z]?\d[A-Z0-9\-./]*\s*,?\s*(?:and|&)\s*#?\s*[A-Z]?\d", re.I)
+
+
+def _is_package(joined: str, account_cells: list[str]) -> bool:
+    """An entry that sells several properties under one bid: the source's
+    own words name two or more accounts ('Accounts #R21199 and #R58604',
+    Grimes County; 'PARCEL 15906 AND 15907', Nacogdoches County), or the
+    account cell lists several ids, one per line ('Tract 78: 6010' ...,
+    Chambers County's resale list). Never split, never stored under one id."""
+    if _PACKAGE_LABELLED.search(re.sub(r"\s+", " ", joined or "")):
+        return True
+    for cell in account_cells:
+        lines = [l for l in str(cell).split("\n") if l.strip()]
+        with_id = [l for l in lines if any(_looks_like_id(t.strip(",;:")) for t in l.split())]
+        if len(with_id) >= 2:
+            return True
+    return False
+
+
+_ITEM_NUMBER = re.compile(r"\d{1,4}\.?")
+
+
+def _starts_entry(row: list, colmap: dict[int, set[str]]) -> bool:
+    """A row that opens a new list entry: an item number in the item
+    column, or a cause number in a cause column."""
+    for i, f in colmap.items():
+        if i >= len(row):
+            continue
+        t = _flat(row[i])
+        if not t:
+            continue
+        if "item" in f and _ITEM_NUMBER.fullmatch(t):
+            return True
+        if "cause" in f and "account" not in f and (_ITEM_NUMBER.fullmatch(t) or first_cause(_norm(row[i]))):
+            return True
+    return False
+
+
+def _bid_money(row: list, colmap: dict[int, set[str]]) -> bool:
+    return any(i < len(row) and "min_bid" in f and _MONEY.search(_flat(row[i])) for i, f in colmap.items())
+
+
+def _merge_rows(rows: list[list]) -> list[str]:
+    """One entry drawn over several table rows, column by column, in order."""
+    width = max(len(r) for r in rows)
+    return ["\n".join(_norm(r[i]) for r in rows if i < len(r) and _norm(r[i])) for i in range(width)]
 
 
 def read_tables(tables: list[list[list]]) -> TableReadResult:
@@ -406,6 +512,30 @@ def read_tables(tables: list[list[list]]) -> TableReadResult:
     res = TableReadResult()
     colmap: dict[int, set[str]] | None = None
     width = None
+    # The entry being read. One entry can be drawn over several table rows,
+    # even across a page break: its item / cause number opens it, and its
+    # minimum bid, adjudged value or account can sit on the rows under it
+    # (Harris Pct 4, Brazoria, Calhoun sale lists, read 2026-11-30).
+    group: list[list] = []
+    group_map: dict[int, set[str]] | None = None
+
+    def flush():
+        nonlocal group, group_map
+        if group and group_map is not None:
+            merged = _merge_rows(group) if len(group) > 1 else group[0]
+            r, why = _extract_row(merged, group_map)
+            if why == "status":
+                res.skipped_status += 1
+            elif why == "package":
+                res.skipped_package += 1
+            elif why == "no_account":
+                # A wrapped continuation of the previous row carries no id: not a property.
+                if any(_MONEY.search(_flat(c)) for c in merged):
+                    res.skipped_no_account += 1
+            elif r is not None:
+                res.rows.append(r)
+        group, group_map = [], None
+
     for table in tables:
         res.tables_seen += 1
         if not table:
@@ -424,27 +554,60 @@ def read_tables(tables: list[list[list]]) -> TableReadResult:
             cm = _column_map(head)
             allf = set().union(*cm.values()) if cm else set()
             if "form" in allf and "legal" not in allf:
+                flush()
                 colmap, width = None, None  # a blank bid form, not a list
                 continue
+            flush()   # a header of its own: the entry above it is complete
             colmap, width = cm, len(head)
             body = table[first:]
+            carried = False
         elif colmap is not None and len(table[0]) == width:
-            body = table
+            body = table   # the same list continued on the next page
+            carried = True   # its first rows may finish the entry the last page began
         else:
+            flush()
             continue
         res.tables_used += 1
+        fields = set().union(*colmap.values()) if colmap else set()
+        # Rows are grouped into entries only where the list numbers its entries
+        # (an item or cause column) and prints a minimum bid. A row that opens
+        # no entry is the rest of the entry above it when it adds no second
+        # bid and either the entry has no account yet (the account sits on a
+        # later row) or the row has none of its own (a wrapped value, bid or
+        # description). A row with its own account and no item number - one
+        # tract of a several-tract item - stays its own row, as it always was.
+        groupable = "min_bid" in fields and any(
+            ("item" in f) or ("cause" in f and "account" not in f) for f in colmap.values())
         for row in body:
-            if _is_header(row):
+            if _is_header(row) or not any(_flat(c) for c in row):
                 continue
-            r, why = _extract_row(row, colmap)
-            if why == "status":
-                res.skipped_status += 1
-            elif why == "no_account":
-                # A wrapped continuation of the previous row carries no id: not a property.
-                if any(_MONEY.search(_flat(c)) for c in row):
-                    res.skipped_no_account += 1
-            elif r is not None:
-                res.rows.append(r)
+            if (groupable and group and group_map is colmap and not _starts_entry(row, colmap)
+                    and not (_bid_money(row, colmap) and any(_bid_money(g, colmap) for g in group))):
+                current = _extract_row(_merge_rows(group), colmap)[1]
+                own = _extract_row(row, colmap)[1]
+                # ... and never when the row would cost the entry the account
+                # it already has (a next entry's 'No. 11 PULLED' line drawn in
+                # the description column, Scurry County's sale list).
+                # A page that opens with the rest of the last page's entry - its
+                # second tract's account and description (Chambers County) -
+                # belongs to that entry even with an account of its own.
+                # A status line with no figure of its own under an entry that
+                # already reads is the next entry's status, not this one's.
+                # Nor does a row that reads on its own join an entry the list
+                # marked PULLED / CANCELLED ('Tract 11. PULLED' / 'Tract 12. ...').
+                if (current == "row" and own == "status"
+                        and not any(_MONEY.search(_flat(c)) for c in row)) or (current == "status" and own == "row"):
+                    pass
+                elif (current != "row" or own != "row" or carried) and not (
+                        current == "row" and _extract_row(_merge_rows(group + [row]), colmap)[1] == "no_account"):
+                    group.append(row)
+                    continue
+            flush()
+            carried = False
+            group, group_map = [row], colmap
+            if not groupable:
+                flush()
+    flush()
     return res
 
 
@@ -470,10 +633,10 @@ def read_pdf(data: bytes, max_pages: int = 80) -> TableReadResult:
     if not res.rows and chars and _LOT_LIST_HEADER.search("\n".join(plain_parts)):
         # The header sits in the page text, above header-less tables.
         lot_res = read_lot_list(tables)
-        if lot_res.rows or lot_res.skipped_status or lot_res.skipped_no_account:
+        if lot_res.rows or lot_res.skipped_status or lot_res.skipped_no_account or lot_res.skipped_package:
             lot_res.tables_seen = res.tables_seen
             res = lot_res
-    if not res.rows and chars:
+    if not res.rows and not res.skipped_package and chars:
         # No ruled table: the 'CASE # / JUDGMENT AMOUNT / VALUE AT TIME OF
         # JUDGMENT / ACCOUNT #' resale layout is plain positioned text.
         text_res = read_case_layout("\n".join(layout_parts))
@@ -555,7 +718,8 @@ def read_lot_list(tables: list[list[list]]) -> TableReadResult:
     is the list's own subdivision / section / block / lots, nothing added;
     'Value' is the list's value; the list publishes no price (min_bid None).
     A row naming two PIDs ('123456 and 123457') is one package for two
-    properties: counted as unread, never split or stored under one id."""
+    properties: counted as a package (skipped_package), never split or
+    stored under one id."""
     res = TableReadResult()
     for table in tables:
         res.tables_seen += 1
@@ -571,7 +735,10 @@ def read_lot_list(tables: list[list[list]]) -> TableReadResult:
                 continue
             subdivision, section, block, lots, pid, value, _cost, suit = cells
             if len(pid.split()) != 1 or not _looks_like_id(pid):
-                if pid or _MONEY.search(value):
+                ids = [t for t in re.split(r"\s+(?:and|&)\s+|\s*,\s*", pid) if t.strip()]
+                if len(ids) >= 2 and all(_looks_like_id(t) for t in ids):
+                    res.skipped_package += 1   # one package for several properties
+                elif pid or _MONEY.search(value):
                     res.skipped_no_account += 1
                 continue
             legal = ", ".join(x for x in (subdivision, section and f"Section {section}", block and f"Blk {block}",

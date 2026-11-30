@@ -6520,7 +6520,8 @@ function card(p, showCounty, ctx) {
   // Simpler card (owner, 2026-11-22): customers get no status stamp on the
   // face; an administrator still sees it (e.g. "Listing never confirmed by
   // source", which flags a row withheld from customers).
-  const stamp = IS_ADMIN ? cardStamp(p) : null;
+  // Customers see only the "Verified: property link" stamp (owner, 2026-11-30).
+  const stamp = IS_ADMIN ? cardStamp(p) : (st => st && st.key === "verified" ? st : null)(p.source === "laft" ? cardStamp(p) : null);
   el.innerHTML = `
     ${propertyVisual(p, "prop-card-photo", cx && cx.inGroup ? { omitCounty: true } : null)}
     <div class="prop-body">
@@ -6620,10 +6621,14 @@ function cardStamp(p) {
     // confirmed. Keys and titles are unchanged.
     const unc = IS_ADMIN && unconfirmedRecord(p);
     if (unc) return { key: "unconfirmed", cls: "stamp-closed", label: unc.never ? "Listing never confirmed by source" : "Listing not re-confirmed by source", title: `${unconfirmedText(unc)} · withheld from customers` };
-    const a = acquisitionOf(p);
-    if (a.verified && a.mode !== "none") return { key: "verified", cls: "stamp-verified", label: "How to buy: confirmed", title: "How to acquire was read from the source's own page or document" };
+    // Owner, 2026-11-30: a "how to buy" stamp only when it is verified AND we
+    // hold the final link to this property at the source (recordSourceLink
+    // scope "property"). A county-wide process, or nothing verified, shows no
+    // stamp on the card - the record still explains the path in full.
+    const own = recordSourceLink(p);
+    if (own && own.scope === "property") return { key: "verified", cls: "stamp-verified", label: "Verified: property link", title: "This property's own page at the source is on file - open it from the record" };
     if (isDatedList(p)) return { key: "dated", cls: "stamp-muted", label: "Dated list", title: datedListText(p) + " - not verified available now" };
-    return { key: "unverified", cls: "stamp-muted", label: "How to buy: not yet confirmed", title: "No verified acquisition path on file for this record" };
+    return null;
   }
   if (p.source === "certificate") {
     const s = String(p.inventory_status || "");

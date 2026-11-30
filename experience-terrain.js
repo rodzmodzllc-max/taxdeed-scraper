@@ -559,7 +559,7 @@ function availableCard(p, api, i, headTrail) {
       ${titleBlock(p, api, "h4")}
       ${(() => { const ids = idRow(p, api); return ids ? `<div class="xt-ids">${ids}</div>` : ""; })()}
       ${sizeLine(p, api)}
-      ${window.__tdwIsAdmin ? cardStampHtml(p, api) : ""}
+      ${cardStampHtml(p, api, !window.__tdwIsAdmin)}
       <div class="xt-figs">
         <div class="xt-fig xt-fig-main"><span class="xt-lbl">${api.esc(amt.label)}</span><span class="xt-num-row"><span class="xt-num${amt.state === "not_published" ? " np" : ""}">${api.esc(amt.text)}</span>${amountNoteHtml(note, api)}</span></div>
         <div class="xt-fig">${valueLabelHtml(pf, api)}<span class="xt-num xt-num-s${pf.value ? "" : " np"}">${api.esc(pf.value || "Not published")}</span></div>
@@ -576,11 +576,14 @@ function availableCard(p, api, i, headTrail) {
 // list / Path not yet verified / No longer listed. Shown under the card's
 // identifiers, so the two looks never disagree (2026-11-10).
 const STAMP_KIND = { "stamp-verified": "verified", "stamp-closed": "closed", "stamp-muted": "muted", "stamp-sold": "closed", "stamp-redeemed": "closed", "stamp-soon": "muted", "stamp-date": "muted" };
-function cardStampHtml(p, api) {
+// onlyVerified (customers, owner 2026-11-30): the one stamp a customer sees is
+// "Verified: property link" - this property's own page at the source.
+function cardStampHtml(p, api, onlyVerified) {
   if (typeof api.cardStamp !== "function") return "";
   let st = null;
   try { st = api.cardStamp(p); } catch { st = null; }
   if (!st || !st.label) return "";
+  if (onlyVerified && st.key !== "verified") return "";
   return `<span class="xt-stamp k-${STAMP_KIND[st.cls] || "muted"}" data-stamp="${api.esc(st.key || "")}"${st.title ? ` title="${api.esc(st.title)}"` : ""}>${api.esc(st.label)}</span>`;
 }
 
@@ -603,17 +606,10 @@ function amountNoteHtml(note, api) {
 
 function trailInfo(p, api) {
   const a = api.acquisitionOf(p) || { verified: false, label: "Not yet verified", steps: [] };
-  if (!a.verified) {
-    const none = a.mode === "none";
-    // Plain language (owner, 2026-11-12): "How to buy: not yet confirmed".
-    return { hoistable: true, html: `<div class="xt-trail unverified" aria-label="How to acquire: ${api.esc(none ? "no purchase path stated by the source" : "how to buy not yet confirmed")}">
-      <div class="xt-trail-k">How to acquire</div>
-      <ol>
-        <li class="wp done"><span class="wp-n">1</span><span class="wp-t">On the source's list</span></li>
-        <li class="wp q"><span class="wp-n">?</span><span class="wp-t">${api.esc(none ? "No purchase path (stated by the source)" : "How to buy: not yet confirmed")}</span></li>
-      </ol>
-    </div>` };
-  }
+  // Owner, 2026-11-30: nothing about "how to buy" on a card unless it is
+  // verified - an unverified listing shows no How to acquire box at all (the
+  // property page still explains the source's process in full).
+  if (!a.verified) return { hoistable: true, html: "" };
   const steps = (a.steps || []).filter(Boolean);
   const nodes = [];
   if (steps.length) {

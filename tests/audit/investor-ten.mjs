@@ -163,7 +163,9 @@ for (const route of ['auctions', 'certificates']) {
   check('recordOpensWideOnDesktop', r.open && r.w >= 1000 && r.w <= 1110 && !r.panelRecord, r);
   check('recordTwoColumns', r.sideBySide && r.leftHas && r.leftHas.every(Boolean) && r.rightSections >= 2, r);
   check('recordTitleNeverLegal', !/BEG|FT S/.test(r.title) && r.published.includes(LEGAL), { title: r.title, published: r.published });
-  check('recordHeaderPlainStamp', /^How to buy: (not yet )?confirmed$/.test(r.stamp), r.stamp);
+  // Owner, 2026-11-30: a how-to-buy stamp only with the property's own link on
+  // file ("Verified: property link"); otherwise no stamp at all.
+  check('recordHeaderPlainStamp', (r.stamp === '' || r.stamp === 'Verified: property link') && !/How to buy/.test(r.stamp), r.stamp);
   check('noFloatingBarOnDesktop', r.float === false || r.float === null, r.float);
   await ctx.close();
 }

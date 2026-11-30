@@ -229,8 +229,8 @@ def test_r03_expected_units_are_scoped_per_ledger():
     assert len(csr.expected_harvest_units(ROWS, "FL", ledger=None)) == 56 + 47 + 32 + 1
     # 2026-10-26: PBFCM (45 counties) and MVBA (10) feed AUCTIONS and AVAILABLE, GovEase (6) AUCTIONS; the county lists
     # add 6 AVAILABLE and 2 AUCTIONS units.
-    assert len(csr.expected_harvest_units(ROWS, "TX", ledger="AVAILABLE")) == 8 + 45 + 10 + 6  # LGBS + PBFCM + MVBA + county lists
-    assert len(csr.expected_harvest_units(ROWS, "TX", ledger="AUCTIONS")) == 24 + 8 + 45 + 10 + 6 + 2  # + Harris, Jefferson
+    assert len(csr.expected_harvest_units(ROWS, "TX", ledger="AVAILABLE")) == 8 + 45 + 10 + 6 + 37  # LGBS + PBFCM + MVBA + county lists
+    assert len(csr.expected_harvest_units(ROWS, "TX", ledger="AUCTIONS")) == 24 + 8 + 45 + 10 + 6 + 2 + 37  # + Harris, Jefferson
     assert csr.expected_harvest_units(ROWS, "TX", ledger="LIENS_CERTIFICATES") == []           # no TX certificate ledger
     # A county name shared by two ledgers is two units, never one.
     assert ("fl_laft_realtdm", "Alachua") in csr.expected_harvest_units(ROWS, "FL", ledger="AVAILABLE")

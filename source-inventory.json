@@ -2437,7 +2437,7 @@
    "source_id": "FL:Lafayette:fl_laft_html",
    "source_type": "GOVERNMENT",
    "state": "FL",
-   "url": "https://www.lafayetteclerk.com/tax-deeds/"
+   "url": "https://www.lafayetteclerk.com/departments-services/clerk-services/tax-deeds/"
   },
   {
    "access": "ACCESSIBLE",
@@ -4806,9 +4806,9 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "production harvester harvest_laft_pioneer.py; last completeness FAILED",
+   "access_note": "production harvester harvest_laft_html.py; last completeness FAILED",
    "county": "Walton",
-   "evidence": "data/laft_pioneer_counties.csv",
+   "evidence": "data/laft_html_sources.csv",
    "governance": "APPROVED",
    "governance_reason": "",
    "last_checked": "2026-09-29",
@@ -4823,10 +4823,10 @@
     "lifecycle",
     "source_date"
    ],
-   "source_id": "FL:Walton:fl_laft_pioneer",
+   "source_id": "FL:Walton:fl_laft_html",
    "source_type": "GOVERNMENT",
    "state": "FL",
-   "url": "https://taxsmart.clerkofcourts.co.walton.fl.us/"
+   "url": "https://waltonclerkfl.gov/index.asp?SEC=406CDCD9-6953-4206-B40C-03D4D1E98FDF"
   },
   {
    "access": "ACCESSIBLE",
@@ -8448,6 +8448,30 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Anderson",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Anderson:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness UNKNOWN",
    "county": "Angelina",
    "evidence": "data/tx_realauction_counties.csv; harvesters/governance/registry.py tx_realauction",
@@ -8657,6 +8681,30 @@
    "url": "https://mvbalaw.com/tax-sales/month-sales/"
   },
   {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Baylor",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Baylor:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
    "access": "NOT_CHECKED",
    "access_note": "verification SEARCH_EVIDENCE_ONLY",
    "county": "Bee",
@@ -8773,6 +8821,30 @@
    "url": "https://www.bexar.org/DocumentCenter/View/41851/Bexar-County-Tax-Foreclosure-Struck-Off-Properties-General-Information"
   },
   {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Bowie",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Bowie:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.mvbataxsales.com/"
+  },
+  {
    "access": "NOT_CHECKED",
    "access_note": "verification SEARCH_EVIDENCE_ONLY",
    "county": "Brazoria",
@@ -8819,6 +8891,30 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Brazos",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Brazos:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
   },
   {
    "access": "ACCESSIBLE",
@@ -8913,6 +9009,30 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Calhoun",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Calhoun:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
   },
   {
    "access": "ACCESSIBLE",
@@ -9243,6 +9363,54 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Dallas",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Dallas:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Dawson",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Dawson:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
    "county": "Denton",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_govease",
    "governance": "APPROVED",
@@ -9312,6 +9480,30 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Donley",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Donley:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness UNKNOWN",
    "county": "El Paso",
    "evidence": "data/tx_realauction_counties.csv; harvesters/governance/registry.py tx_realauction",
@@ -9353,6 +9545,54 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://ellis.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Erath",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Erath:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness INCOMPLETE",
+   "county": "Falls",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Falls:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
   },
   {
    "access": "NOT_CHECKED",
@@ -9816,6 +10056,78 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Grimes",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Grimes:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Guadalupe",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Guadalupe:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Hall",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Hall:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness EMPTY",
    "county": "Hardeman",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
@@ -9930,6 +10242,30 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://taxsales.lgbs.com/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Hardin",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Hardin:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
   },
   {
    "access": "NOT_CHECKED",
@@ -10093,6 +10429,54 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Harrison",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Harrison:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.mvbataxsales.com/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness INCOMPLETE",
+   "county": "Haskell",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Haskell:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
    "county": "Hays",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
    "governance": "APPROVED",
@@ -10113,6 +10497,78 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://www.pbfcm.com/taxresale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Henderson",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Henderson:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.mvbataxsales.com/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Hidalgo",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Hidalgo:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Hill",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Hill:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
   },
   {
    "access": "ACCESSIBLE",
@@ -10211,6 +10667,30 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Howard",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Howard:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
    "county": "Hunt",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
    "governance": "APPROVED",
@@ -10277,6 +10757,30 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://jackson.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Jasper",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Jasper:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
   },
   {
    "access": "ACCESSIBLE",
@@ -10558,6 +11062,30 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Jones",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Jones:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness UNKNOWN",
    "county": "Kaufman",
    "evidence": "data/tx_realauction_counties.csv; harvesters/governance/registry.py tx_realauction",
@@ -10577,6 +11105,30 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://kaufman.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Kent",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Kent:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
   },
   {
    "access": "ACCESSIBLE",
@@ -10855,6 +11407,54 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Lubbock",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Lubbock:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Lynn",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Lynn:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness UNKNOWN",
    "county": "Matagorda",
    "evidence": "data/tx_realauction_counties.csv; harvesters/governance/registry.py tx_realauction",
@@ -10994,6 +11594,54 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Midland",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Midland:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Milam",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Milam:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
    "county": "Milam",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
    "governance": "APPROVED",
@@ -11014,6 +11662,30 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://www.pbfcm.com/taxresale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Mitchell",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Mitchell:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
   },
   {
    "access": "NOT_CHECKED",
@@ -11222,6 +11894,30 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://www.pbfcm.com/taxresale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Nolan",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Nolan:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
   },
   {
    "access": "ACCESSIBLE",
@@ -11495,6 +12191,30 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness EMPTY",
+   "county": "Potter",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Potter:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester scripts/harvest_tx_county_sales.py; last completeness UNKNOWN",
    "county": "Randall",
    "evidence": "LIVE READ 2026-10-26 by scripts/harvest_tx_county_sales.py (docs/county-sources-2026-10-26.md)",
@@ -11564,6 +12284,30 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://mvbalaw.com/tax-sales/trust-properties-for-sale/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Rusk",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Rusk:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
   },
   {
    "access": "NOT_CHECKED",
@@ -11708,6 +12452,30 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Scurry",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Scurry:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness UNKNOWN",
    "county": "Smith",
    "evidence": "data/tx_realauction_counties.csv; harvesters/governance/registry.py tx_realauction",
@@ -11727,6 +12495,54 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://smith.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Smith",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Smith:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness EMPTY",
+   "county": "Stonewall",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Stonewall:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
   },
   {
    "access": "NOT_CHECKED",
@@ -11960,6 +12776,30 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Trinity",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Trinity:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness UNKNOWN",
    "county": "Tyler",
    "evidence": "data/tx_realauction_counties.csv; harvesters/governance/registry.py tx_realauction",
@@ -11979,6 +12819,30 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://tylercounty.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness EMPTY",
+   "county": "Upshur",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "PBFCM tax sale lists (taxsale.html, AUCTIONS) and resale lists of struck-off property (taxresale.html, AVAILABLE): cause, CAD account, legal description, adjudged value, 'Minimum Bid' / 'Estimated Minimum' / judgment amount",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Perdue Brandon Fielder Collins & Mott, LLP (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Upshur:tx_pbfcm",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://www.pbfcm.com/taxsale.html"
   },
   {
    "access": "ACCESSIBLE",
@@ -12259,6 +13123,30 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
+   "county": "Williamson",
+   "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-11-30",
+   "legacy_status": "APPROVED_GRANDFATHERED",
+   "name": "MVBA monthly sale bid sheets and online auctions (mvbataxsales.com) (AUCTIONS) and trust property lists (AVAILABLE): suit #, account #, property description, 'MIN BID'",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "McCreary, Veselka, Bragg & Allen, P.C. (delinquent-tax counsel to the taxing units; vendor listing)",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "TX:Williamson:tx_mvba",
+   "source_type": "THIRD_PARTY",
+   "state": "TX",
+   "url": "https://mvbalaw.com/tax-sales/month-sales/"
   },
   {
    "access": "ACCESSIBLE",
@@ -12775,7 +13663,7 @@
    "sources": 2
   },
   "TX": {
-   "APPROVED": 114,
+   "APPROVED": 151,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 54,
    "by_type": {
@@ -12785,9 +13673,9 @@
     "GIS": 7,
     "GOVERNMENT": 36,
     "PUBLIC_NOTICE": 1,
-    "THIRD_PARTY": 64
+    "THIRD_PARTY": 101
    },
-   "sources": 168
+   "sources": 205
   },
   "UT": {
    "APPROVED": 1,

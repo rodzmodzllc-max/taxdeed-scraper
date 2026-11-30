@@ -493,7 +493,7 @@ def test_f03_filters_read_stored_fields_and_the_admin_panel_is_admin_gated():
     for f in ("public/index.html", "public/tx.html"):
         html = (REPO / f).read_text(encoding="utf-8")
         assert 'id="adminPublication" hidden' in html and 'id="availLandUseFilter"' in html and 'id="availGeocoded"' in html and 'id="availValues"' in html
-    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v195"') == 1
+    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v196"') == 1
 
 
 # ==================== 8. regressions ====================
@@ -540,4 +540,4 @@ def test_r01_fl_tx_al_ar_la_az_regressions_hold():
     assert not any(r.runnable for r in ROWS if r.source_id in BLOCKED_SOURCE_IDS)
     # The AVAILABLE harvest units the registry expects (the laft job's own
     # "52 unit entries this run"): FL 52 (+4 on 2026-10-26); TX LGBS 8 + PBFCM 45 + MVBA 10 + 6 county lists (2026-10-26).
-    assert len(csr.expected_harvest_units(ROWS, "FL")) == 56 and len(csr.expected_harvest_units(ROWS, "TX")) == 69
+    assert len(csr.expected_harvest_units(ROWS, "FL")) == 56 and len(csr.expected_harvest_units(ROWS, "TX")) == 69 + 37  # 2026-11-30: + 37 PBFCM / MVBA counties the vendors list (data/tx_vendor_counties.csv re-read)

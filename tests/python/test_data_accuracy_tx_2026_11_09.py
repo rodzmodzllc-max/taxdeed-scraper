@@ -175,7 +175,9 @@ def test_a_place_name_does_not_hide_the_account_label():
     assert [x.account for x in r.rows] == ["R123456"] and r.skipped_no_account == 0
     plural = desc.replace("Account #R123456", "Accounts #R123456 and #R123457")
     r = TT.read_tables([[head, ["2", "26-0002-T426", "The County of Synth Texas vs. Synth", plural, "$1.00"]]])
-    assert r.rows == [] and r.skipped_no_account == 1   # a two-account package is never stored under one
+    # a two-account package is never stored under one id; since 2026-11-30 it is counted as a
+    # package (read and understood), not as an unread row that keeps the document INCOMPLETE
+    assert r.rows == [] and r.skipped_no_account == 0 and r.skipped_package == 1
 
 
 LOT_HEADER = "Subdivision Name Section Blk Lots PID# Value Court Cost Suit #"
@@ -189,7 +191,7 @@ def test_lot_list_with_the_header_in_the_page_text():
         ["Synth Hills", "B", "3", "8 & 9", "123458 and 123459", "$ 9,000.00", "N/A", "Gift"],
     ]]
     r = TT.read_lot_list(tables)
-    assert [x.account for x in r.rows] == ["123456", "123457"] and r.skipped_no_account == 1
+    assert [x.account for x in r.rows] == ["123456", "123457"] and r.skipped_no_account == 0 and r.skipped_package == 1
     a, b = r.rows
     assert a.legal == "Synth Acres, Section A, Blk 1A, Lots 5" and a.value == 12000.0 and a.cause is None
     assert b.legal == "Synth Ranch Estates, Section 2, Lot 7" and b.cause == "21-123"

@@ -321,6 +321,9 @@ EMPTY_MARKERS = (
     # County Does Not Have Any Property On The List Of Lands."
     "no available properties", "no lola files",
     "does not have any property on the list of lands",
+    # Walton's Clerk page (waltonclerkfl.gov "Tax Deed List of Lands", read
+    # 2026-11-30): "No list of available land is currently available."
+    "no list of available land",
 )
 
 # Several clerk sites built on one WordPress theme (Franklin, Taylor,
@@ -589,6 +592,14 @@ def extract_rows_with_outcome(html: bytes, county: str, source_url: str) -> tupl
     # harvester reads off the document text). Recorded on the county's
     # status entry as list_as_of; never the retrieval time.
     outcome["list_as_of"] = extract_list_as_of(page_text)
+    # A page whose tax-deed component carries entries, none of them in the
+    # Lands Available post type (Lafayette's redesigned tax-deeds page,
+    # 2026-11-30: one sale entry, no List of Lands anywhere on the site) is
+    # a sale page, not a list - recorded so the county reads INCOMPLETE as
+    # UNCONFIRMED_EMPTY rather than as a vanished table.
+    _arrays = vue_taxdeed_entries(html.decode("utf-8", "replace") if isinstance(html, (bytes, bytearray)) else str(html or ""))
+    outcome["sale_component_only"] = bool(_arrays) and any(_arrays) and not any(
+        _vue_post_type(e.get("link")) == _VUE_LAFT_POST_TYPE for arr in _arrays for e in arr)
     if looks_empty(page_text):
         outcome["empty_marker"] = True
         return [], outcome
@@ -790,6 +801,15 @@ def main() -> int:
                 elif outcome["header_table_found"]:
                     print("    no properties currently listed (recognised table, zero data rows)", flush=True)
                     recorder.empty(county, "empty_table", **status_kw, **doc_kw)
+                elif outcome.get("sale_component_only"):
+                    # The page lists tax-deed SALES only and states nothing
+                    # about the List of Lands: never EMPTY (no statement),
+                    # never a parse failure (nothing to parse).
+                    print("    0 rows - the page carries tax-deed sale entries only and no List of Lands "
+                          "statement - INCOMPLETE (unconfirmed empty)", flush=True)
+                    recorder.incomplete(county, "UNCONFIRMED_EMPTY",
+                                        "page publishes tax-deed sale entries only; no Lands Available entries and no empty-list statement",
+                                        **status_kw, **doc_kw)
                 else:
                     print("    0 rows, no recognised table and no empty marker - INCOMPLETE (unconfirmed empty)", flush=True)
                     recorder.incomplete(county, "PARSE_NO_TABLE",
