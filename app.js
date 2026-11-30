@@ -20723,7 +20723,7 @@ function titleLiensHtml(p) {
       ? `<p class="tl-office">${r.offline_note ? esc(r.offline_note) + "<br>" : ""}${r.office_address ? esc(r.office_address) : ""}${r.office_address && r.office_phone ? " · " : ""}${r.office_phone ? `<a href="tel:${esc(r.office_phone.replace(/[^\d+]/g, ""))}">${esc(r.office_phone)}</a>` : ""}</p>` : "";
     body = `<ul class="tl-links">${links}</ul>${office}`;
   }
-  const what = `<p class="tl-what"><b>What to look for</b> under the owner's name and the parcel: mortgages, IRS or state tax liens, code-enforcement and municipal liens, HOA liens, judgments, and lis pendens (pending lawsuits). Which of these survive a tax sale depends on state law - check before you buy.</p>`;
+  const what = `<p class="tl-what"><b>What to look for</b> under the owner's name and the parcel: mortgages, federal (IRS) or state liens, code-enforcement and municipal liens, HOA liens, judgments, and lis pendens (pending lawsuits). Which of these survive a tax sale depends on state law - check before you buy.</p>`;
   const disclaimer = `<p class="tl-disclaimer">TAXACQ does not check title. These are the ${esc(unit)}'s own searches${r && r.verified_on ? ` (links checked ${esc(dateOnly(r.verified_on))})` : ""}; a title company can do a full title search.</p>`;
   return `<div class="detail-section title-liens" data-section="titleliens"><div class="detail-section-head">Check title &amp; liens</div>${body}${what}${disclaimer}</div>`;
 }
