@@ -85,7 +85,14 @@ COLUMN_TYPES = {
     "assessed": "num", "market": "num", "land_value": "num", "improvement_value": "num", "taxable_value": "num",
     "acreage": "num", "year_built": "int", "living_area": "int", "value_year": "int", "homestead": "bool",
     "lot_sqft": "int",
+    # 047 (2026-11-30, owner: "It should be for all that show a house"): the
+    # county record's own bedroom / bathroom counts. bathrooms = full + 0.5 per
+    # half bath (bath_half_field). Outside BED_BATH_RANGE (a whole building's
+    # count, e.g. 449 bedrooms on a Miami-Dade multifamily folio) is not a house:
+    # never written.
+    "bedrooms": "int", "bathrooms": "num",
 }
+BED_BATH_RANGE = {"bedrooms": (1, 20), "bathrooms": (0.5, 20)}
 # The provenance wording of a lot area computed from the matched parcel's own
 # polygon (thin-fields sprint, 2026-10-27). The app shows it as "Derived by our
 # system - <this>", so a reader never takes it for the deed / assessed area.
@@ -205,6 +212,8 @@ class ParcelSourceConfig:
     # attribute matches is a unit in a shared parcel (a condominium) - its
     # polygon is the whole building's land, so no area is derived for it.
     derived_area_skip: tuple = ()
+    # 047: the layer's half-bath count, added as 0.5 each to the mapped bathrooms.
+    bath_half_field: str | None = None
     # socrata transport: the dataset column holding the parcel geometry
     # (GeoJSON), read only for derived_lot_area and / or centroid.
     geometry_field: str | None = None
@@ -265,8 +274,8 @@ class ParcelSourceConfig:
             raise ValueError(f"{self.source_id}: the identifier attribute cannot also fill {sorted(forbidden)}")
         if not self.id_field:
             raise ValueError(f"{self.source_id}: id_field required")
-        if self.row_id_column not in ("parcel", "case_no", "certificate_no"):
-            raise ValueError(f"{self.source_id}: row_id_column must be parcel, case_no or certificate_no")
+        if self.row_id_column not in ("parcel", "case_no", "certificate_no", "fdor_alt_key"):
+            raise ValueError(f"{self.source_id}: row_id_column must be parcel, case_no, certificate_no or fdor_alt_key")
         overlap = {"owner_name", "address"} & {c for c, a in self.field_map.items() if a in self.alt_id_fields}
         if overlap:
             raise ValueError(f"{self.source_id}: an identifier attribute cannot also fill {sorted(overlap)}")
@@ -686,6 +695,13 @@ def plan_update(cfg: ParcelSourceConfig, row: dict, match: MatchResult, *, recor
         v = _coerce(column, attrs.get(attr))
         if v is not None and not _is_no_value(cfg, column, v):
             fields[column] = v
+    if cfg.bath_half_field and "bathrooms" in fields:
+        half = _coerce("bathrooms", attrs.get(cfg.bath_half_field))
+        if half:
+            fields["bathrooms"] = round(fields["bathrooms"] + 0.5 * half, 1)
+    for column, (lo, hi) in BED_BATH_RANGE.items():
+        if column in fields and not lo <= fields[column] <= hi:
+            del fields[column]
     for column, (attr, cond, accepted) in cfg.conditional_map.items():
         if str(attrs.get(cond) or "").strip().upper() not in {str(a).upper() for a in accepted}:
             continue

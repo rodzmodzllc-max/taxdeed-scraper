@@ -47,7 +47,8 @@ from scripts import write_diff as WD  # noqa: E402
 from scripts import enrichment_queue as EQ  # noqa: E402
 
 USER_AGENT = "taxdeed-scraper statewide-parcel-enrichment (+https://github.com/rodzmodzllc-max/taxdeed-scraper)"
-READ_COLUMNS = ["id", "state", "source", "source_id", "harvester_source", "county", "parcel", "case_no", "field_provenance", "latitude", "longitude", *sorted(P.COLUMN_TYPES)]
+READ_COLUMNS = ["id", "state", "source", "source_id", "harvester_source", "county", "parcel", "case_no", "fdor_alt_key",
+                "field_provenance", "latitude", "longitude", *sorted(P.COLUMN_TYPES)]
 
 
 def http_json(url: str, *, headers: dict | None = None, method: str = "GET", body: bytes | None = None, timeout: int = 60):
