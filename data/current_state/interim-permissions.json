@@ -1122,6 +1122,78 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_broward_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_broward_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_broward_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_broward_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_broward_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_broward_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_broward_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_broward_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "harvesters/governance/discovery_guard.py (discover, by URL)"
    ],
    "conditions": [],
@@ -1314,6 +1386,78 @@
    "operation": "discover",
    "reviewer": "product owner (internal risk acceptance 2026-10-26; ToS/licensing risk accepted pending legal review)",
    "source_id": "fl_hernando_tc_certificates",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_hillsborough_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_hillsborough_pa_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_hillsborough_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_hillsborough_pa_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_hillsborough_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_hillsborough_pa_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_hillsborough_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_hillsborough_pa_parcels",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -2414,6 +2558,78 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_lee_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_lee_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_lee_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_lee_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_lee_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_lee_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_lee_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_lee_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/harvest_lienhub_certificates.ps1",
     "scripts/stamp_seen.py",
     "scripts/sync-certificates-to-supabase.ps1",
@@ -2528,6 +2744,78 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_miami_dade_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_miami_dade_pa_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_miami_dade_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_miami_dade_pa_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_miami_dade_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_miami_dade_pa_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_miami_dade_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_miami_dade_pa_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "harvesters/governance/discovery_guard.py (discover, by URL)"
    ],
    "conditions": [],
@@ -2560,6 +2848,78 @@
    "operation": "discover",
    "reviewer": "product owner (internal risk acceptance 2026-10-26; ToS/licensing risk accepted pending legal review)",
    "source_id": "fl_nassau_tc_certificates",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_orange_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_orange_pa_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_orange_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_orange_pa_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_orange_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_orange_pa_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_orange_pa_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_orange_pa_parcels",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -3077,6 +3437,78 @@
    "operation": "parse",
    "reviewer": "product owner (decision 2026-10-26: try one value-free read; a refusal ends it)",
    "source_id": "fl_taxsys_county_held",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_volusia_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_volusia_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_volusia_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_volusia_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_volusia_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_volusia_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py fl_volusia_parcels (owner instruction 2026-11-30: bedrooms / bathrooms)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "FL",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'It should be for all that show a house')",
+   "source_id": "fl_volusia_parcels",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -8602,12 +9034,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 430
+   "2027-04-12": 454
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 73
   },
-  "records": 430,
-  "sources": 120
+  "records": 454,
+  "sources": 126
  }
 }

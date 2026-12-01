@@ -970,3 +970,75 @@ TX_BOWIE_PARCELS = _tx_cad_layer(
     "(polygon-derived) not mapped.")
 TX_COUNTY_SIZE_SOURCE_IDS = ("tx_tarrant_parcels", "tx_hunt_cad_parcels", "tx_harrison_cad_parcels", "tx_grimes_cad_parcels",
                              "tx_bandera_cad_parcels", "tx_smith_parcels", "tx_bowie_parcels")
+
+
+# ---------------------------------------------------------------------------
+# Florida bedrooms / bathrooms (owner, 2026-11-30: "It should be for all that
+# show a house"; migration 047). Six county property-appraiser parcel layers
+# that publish bedroom and bathroom counts, read live 2026-11-30 (no token).
+# Each was matched with sampled parcels of our own records: Hillsborough 3 of
+# 3 (FOLIO = parcel), Lee 3 of 3 (STRAP = parcel without separators),
+# Miami-Dade 2 of 2 (FOLIO = parcel digits), Volusia 2 of 2 (PID = parcel),
+# Orange 2 of 2 (PARCEL = the FDOR alternate key - our listing parcel is the
+# section-first form), Broward 1 of 3 (folios with letters are not on the
+# layer and stay unmatched). Only bedrooms / bathrooms are written; a count
+# outside 1..20 (a whole building) is never written. No layer grants reuse in
+# writing (warranty disclaimers or no text): interim internal risk acceptance.
+# ---------------------------------------------------------------------------
+OWNER_2026_11_30_BEDBATH = ("Owner instruction 2026-11-30 ('It should be for all that show a house'): a county "
+                            "property-appraiser layer used to fill bedrooms / bathrooms on records the product already "
+                            "holds; interim internal risk acceptance, legal review pending.")
+
+
+def _fl_bedbath(source_id, county, agency, dataset, layer_url, id_field, id_rule, id_query, beds, baths, licence, notes,
+                row_id_column="parcel", half=None):
+    return register(ParcelSourceConfig(
+        source_id=source_id, state="FL", agency=agency, dataset=dataset,
+        landing_url=layer_url.rsplit("/", 1)[0], layer_url=layer_url,
+        id_field=id_field, id_rule=id_rule, id_query=id_query, row_id_column=row_id_column,
+        field_map={"bedrooms": beds, "bathrooms": baths}, bath_half_field=half,
+        licence=licence + " " + OWNER_2026_11_30_BEDBATH,
+        publication_status="APPROVED", counties=(county,), centroid=False, columns_verified=True, fill_blank_only=True,
+        batch_size=50, notes=notes))
+
+
+FL_HILLSBOROUGH_BEDBATH = _fl_bedbath(
+    "fl_hillsborough_pa_parcels", "Hillsborough", "Hillsborough County Property Appraiser", "HCPA_Parcels_All FeatureServer layer 0",
+    "https://services.arcgis.com/apTfC6SUmnNfnxuF/arcgis/rest/services/HCPA_Parcels_All/FeatureServer/0",
+    "FOLIO", "exact", "string", "tBEDS", "tBATHS", "No licence text on the layer.",
+    "Read 2026-11-30: FOLIO (10 digits) equals our parcel (3 of 3 sampled); tBEDS / tBATHS (2/2, 2/1, 3/2).")
+FL_LEE_BEDBATH = _fl_bedbath(
+    "fl_lee_parcels", "Lee", "Lee County Property Appraiser data (Lee County GIS)", "Lee_County_Parcels FeatureServer layer 0",
+    "https://services2.arcgis.com/LvWGAAhHwbCJ2GMP/arcgis/rest/services/Lee_County_Parcels/FeatureServer/0",
+    "STRAP", "alnum", "normalized", "BEDROOMS", "BATHROOMS",
+    "'provided these GIS data sets as a public information resource ... makes no warranty'.",
+    "Read 2026-11-30: STRAP equals our parcel without its dashes and dots (3 of 3 sampled); BEDROOMS / BATHROOMS.")
+FL_MIAMI_DADE_BEDBATH = _fl_bedbath(
+    "fl_miami_dade_pa_parcels", "Miami-Dade", "Miami-Dade County Property Appraiser", "PaParcelView FeatureServer layer 0",
+    "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/PaParcelView_gdb/FeatureServer/0",
+    "FOLIO", "digits", "normalized", "BEDROOM_COUNT", "BATHROOM_COUNT",
+    "Provided 'as is' ... 'not suitable for site-specific decision making'.",
+    "Read 2026-11-30: FOLIO (13 digits) equals our parcel's digits (2 of 2 sampled); BEDROOM_COUNT, BATHROOM_COUNT plus "
+    "HALF_BATHROOM_COUNT as 0.5 each. A multifamily folio carries hundreds of bedrooms - outside 1..20, never written.",
+    half="HALF_BATHROOM_COUNT")
+FL_VOLUSIA_BEDBATH = _fl_bedbath(
+    "fl_volusia_parcels", "Volusia", "Volusia County (Property Appraiser data, county open data)",
+    "Open_Data_3 FeatureServer layer 34 (Parcel Ownership)",
+    "https://maps5.vcgov.org/arcgis/rest/services/Open_Data/Open_Data_3/FeatureServer/34",
+    "PID", "exact", "string", "RES_BEDROOM", "RES_BATHROOM", "No licence text on the layer.",
+    "Read 2026-11-30: PID equals our parcel (2 of 2 sampled); RES_BEDROOM / RES_BATHROOM.")
+FL_ORANGE_BEDBATH = _fl_bedbath(
+    "fl_orange_pa_parcels", "Orange", "Orange County Property Appraiser", "DYNAMIC/Dynamic_Parcels MapServer layer 0",
+    "https://vgispublic.ocpafl.org/server/rest/services/DYNAMIC/Dynamic_Parcels/MapServer/0",
+    "PARCEL", "exact", "string", "BEDS", "BATH", "No licence text on the layer.",
+    "Read 2026-11-30: PARCEL (15 digits) equals the record's FDOR alternate key (2 of 2 sampled; our listing parcel is the "
+    "section-first form and never matches); BEDS / BATH (BATH already counts halves, e.g. 2.5). 1,000 records a request.",
+    row_id_column="fdor_alt_key")
+FL_BROWARD_BEDBATH = _fl_bedbath(
+    "fl_broward_parcels", "Broward", "Broward County (BCPA tax roll on the county GIS)", "PARCEL_POLY_BCPA_TAXROLL FeatureServer layer 0",
+    "https://services.arcgis.com/JMAJrTsHNLrSsWf5/arcgis/rest/services/PARCEL_POLY_BCPA_TAXROLL/FeatureServer/0",
+    "FOLIO", "alnum", "normalized", "BEDS", "BATHS", "No licence text on the layer.",
+    "Read 2026-11-30: FOLIO equals our parcel without dashes on numeric folios (1 of 3 sampled; folios with letters are "
+    "not on the layer and stay unmatched); BEDS / BATHS.")
+FL_BEDBATH_SOURCE_IDS = ("fl_hillsborough_pa_parcels", "fl_lee_parcels", "fl_miami_dade_pa_parcels", "fl_volusia_parcels",
+                         "fl_orange_pa_parcels", "fl_broward_parcels")
