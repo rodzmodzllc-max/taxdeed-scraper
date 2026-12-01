@@ -462,6 +462,16 @@
    "quote": "No price is published on the HRA layer; sales follow the HRA's disposition policy.",
    "evidence": "new-sources live structure read 2026-10-26 (docs/new-sources-2026-10-26.md)",
    "observed_on": "2026-10-26"
+  },
+  {
+   "state": "AZ",
+   "source_id": "az_maricopa_tax_deeded_land",
+   "basis": "OFFER_NEGOTIATED",
+   "figure_label": "Total due at conveyance to State (county list)",
+   "figure_note": "The back taxes and costs the State took the parcel for - not a minimum bid or a price. Offers go on the county's Parcel Offer Form and the Board of Supervisors decides.",
+   "quote": "Parcel Offer Form - Previously Offered/Unsold; list column TOTAL DUE AT CONVEYANCE TO STATE",
+   "evidence": "docs/arizona.md (Maricopa tax-deeded land)",
+   "observed_on": "2026-11-30"
   }
  ]
 }

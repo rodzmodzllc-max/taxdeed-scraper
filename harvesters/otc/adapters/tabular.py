@@ -158,6 +158,20 @@ class TabularConfig:
     property_page: PropertyPage | None = None
     property_page_listed_url: str | None = None
     property_page_listed_column: str | None = None
+    # Arizona (2026-11-30). A PDF whose rows are text lines, not a table
+    # (Navajo's back-tax list): `line_pattern` is a regex whose groups are the
+    # cells named by `line_columns` (the source's own column labels). A line the
+    # pattern does not match is not a row - never a guess.
+    line_pattern: str | None = None
+    line_columns: tuple[str, ...] = ()
+    # A list file the page builds in the browser (Maricopa's Blazor page:
+    # a blob: download, no static URL). `browser_clicks` are the visible link
+    # texts clicked in order to reach the button; `browser_button` is the
+    # button's text and `browser_button_context` text its parent must carry
+    # (so a different file's button is never clicked).
+    browser_clicks: tuple[str, ...] = ()
+    browser_button: str | None = None
+    browser_button_context: str | None = None
 
 
 def listed_ids(text: str, column: str) -> set[str]:
@@ -195,7 +209,7 @@ def attach_property_pages(records: list[OtcRecord], cfg: TabularConfig, listed: 
 
 
 # Cell tokens a source uses for "no value here" (never a published value).
-NOT_A_VALUE = frozenset({"na", "none", ""})   # after _norm: "N/A" -> "na", "-" / "--" -> ""
+NOT_A_VALUE = frozenset({"na", "none", "", "situs not available"})   # after _norm: "N/A" -> "na", "-" / "--" -> ""; Maricopa AZ: "SITUS NOT AVAILABLE"
 
 def _norm(label: str) -> str:
     key = re.sub(r"[^a-z0-9()#. ]", "", (label or "").strip().lower())
@@ -452,6 +466,23 @@ def pdf_table_rows(data: bytes) -> list[list[str]]:
         for page in pdf.pages:
             for table in page.extract_tables() or []:
                 rows.extend([[c if c is not None else "" for c in r] for r in table])
+    return rows
+
+
+def pdf_text_line_rows(data: bytes, pattern: str, columns: tuple[str, ...]) -> list[list[str]]:
+    """The rows of a text PDF whose list is printed as lines: a header row
+    (`columns`, the source's own labels) then one row per line `pattern`
+    matches in full, its groups as the cells. A scanned PDF yields only the
+    header - no rows, never a guess."""
+    import pdfplumber  # noqa: PLC0415 - only the PDF sources need it
+    rx = re.compile(pattern)
+    rows: list[list[str]] = [list(columns)]
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        for page in pdf.pages:
+            for line in (page.extract_text() or "").splitlines():
+                m = rx.fullmatch(line.strip())
+                if m:
+                    rows.append([g or "" for g in m.groups()])
     return rows
 
 

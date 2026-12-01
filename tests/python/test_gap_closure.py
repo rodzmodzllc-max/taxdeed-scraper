@@ -201,7 +201,7 @@ def test_acquisition_unit_counts_after_the_sprint():
     # DeSoto / Wakulla / Charlotte, TX county lists), none with acquisition evidence yet.
     # + 15 new-sources sprint units (5 ePropertyPlus land banks, 8 Tax-Sale.info surplus counties, Hubbard, Saint Paul HRA).
     # 2026-11-09: the City of Pittsburgh's Real Estate Division page is a candidate -> NEEDS_REVIEW (not captured yet).
-    assert len(ACQ["status"]) == 194 and by == {"VERIFIED": 29, "NEEDS_REVIEW": 11, "UNAVAILABLE": 6, "NOT_FOUND": 148}
+    assert len(ACQ["status"]) == 195 and by == {"VERIFIED": 30, "NEEDS_REVIEW": 11, "UNAVAILABLE": 6, "NOT_FOUND": 148}   # + Maricopa tax-deeded land (2026-11-30): its Parcel Offer Form is a verified registry purchase document
 
 
 # ------------------------------------------------------------------ A2 county procedure rules
@@ -261,11 +261,11 @@ def test_gap_queue_is_generated_from_the_records_and_pinned():
     doc = json.loads((ROOT / "data/current_state/gap-queue.json").read_text(encoding="utf-8"))
     assert doc == GQ.build()
     # 46 before the 2026-10-26 LRA / Ramsey / Fayette reads; then the PBFCM / MVBA and county-source units of the same day.
-    assert doc["denominators"]["acquisition_units"] == 194 and doc["denominators"]["acquisition_unresolved"] == 165   # + 15 new-sources units
-    assert doc["denominators"]["state_ledger_units"] == 39
+    assert doc["denominators"]["acquisition_units"] == 195 and doc["denominators"]["acquisition_unresolved"] == 165   # + 15 new-sources units
+    assert doc["denominators"]["state_ledger_units"] == 42   # + Arizona's three ledgers (2026-11-30)
     assert set(doc["summary"]["by_category"]) <= set(GQ.CATEGORIES)
     # one queue entry per unresolved acquisition unit plus one per non-current state x ledger unit.
-    assert sum(doc["summary"]["by_category"].values()) == len(doc["units"]) == 165 + 27   # + 37 PBFCM / MVBA vendor counties (2026-11-30)
+    assert sum(doc["summary"]["by_category"].values()) == len(doc["units"]) == 165 + 30   # + Arizona's three state x ledger units (2026-11-30); + 37 PBFCM / MVBA vendor counties (2026-11-30)
     for u in doc["units"]:
         assert u["category"] in GQ.CATEGORIES and u["next_action"] and u["source_accessible"] and "reason" in u
         assert u["completable_now"] == (u["category"] == "A")

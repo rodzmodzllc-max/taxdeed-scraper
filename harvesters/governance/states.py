@@ -183,16 +183,6 @@ LA = _register(StateConfig(
                               "(dataset a4h4-zi7e description, read live 2026-09-30)",
     production=True, activation=ALL_REQUIREMENTS))
 
-# Arizona (2026-09-30): the first state whose only concrete source is a
-# LIENS & CERTIFICATES product - the Maricopa County Treasurer's "Current
-# State CP Listing" (certificates of purchase held by the State, bought by
-# assignment). No AVAILABLE inventory type; no auction source configured.
-# Search-index evidence (harvesters/otc/adapters/arizona.py MARICOPA_EVIDENCE);
-# registered, NOT production.
-AZ = _register(StateConfig(
-    code="AZ", name="Arizona", publishing_units=(PublishingUnit.COUNTY.value,),
-    production_inventory_types=frozenset({""}),
-    lifecycle_inventory_type=None, production=False, activation=frozenset()))
 
 # ---- Six-state expansion (2026-10-01) -------------------------------------
 # Each source below was read LIVE by the manual evidence job (runs
@@ -379,6 +369,43 @@ UT = _register(StateConfig(
     activation=frozenset({"governance_approved"})))
 
 # States whose rows may exist in public.properties: exactly the activated ones.
+# Arizona (2026-11-30, owner: "add arizona"; docs/arizona.md). Registered
+# 2026-09-30 as a gated state on search-index evidence only (the Maricopa
+# State CP adapter, harvesters/otc/adapters/arizona.py, whose CSV hosts no
+# longer resolve). Activated with three sources read LIVE on 2026-11-30 and
+# configured in harvesters/otc/adapters/expansion.py (AZ_*): Maricopa's
+# available State CP list (LIENS & CERTIFICATES), Maricopa's unsold
+# tax-deeded land (AVAILABLE, POST_SALE) and Navajo's back-tax land auction
+# list (AUCTIONS).
+EXPANSION_EVIDENCE["AZ"] = {
+    "source_of_record_identified": "Maricopa County Treasurer (Tax Lien Information > Assignments Purchasing), Maricopa "
+                                   "County Tax Deeded Land Sales page, Navajo County Back Tax Land page",
+    "live_source_verified": "read live from a workstation 2026-11-30 (plain HTTPS, project User-Agent; the Maricopa list by "
+                            "a headless click on the page's own CSV button)",
+    "publishing_unit_coverage_established": "two counties (Maricopa, Navajo); the other 13 are not covered",
+    "identifier_format_established": "Maricopa State CP: Certificate Number (7-8 digits) with the undashed APN; Maricopa "
+                                     "tax-deeded and Navajo: dashed APN 999-99-999[A]",
+    "inventory_semantics_established": "State CP = unsold tax liens struck to the State, sold by assignment; Maricopa "
+                                       "tax-deeded = parcels held by the State after an unsuccessful auction, offered "
+                                       "on the Parcel Offer Form; Navajo = parcels deeded to the State in 2026, sold at "
+                                       "the January 25, 2027 online auction",
+    "purchase_path_established": "Maricopa assignments need a bidder number; Maricopa tax-deeded land: Parcel Offer "
+                                 "Form and Board approval; Navajo: publicsurplus.com online auction",
+    "amount_semantics_established": "State CP Total Amount and Maricopa Total Due at Conveyance to State kept as "
+                                    "PUBLISHED_AMOUNT_KIND_UNSPECIFIED; Navajo Minimum Due -> OPENING_BID ('The minimum "
+                                    "bid is the total amount due')",
+    "parser_fixture_validated": "tests/python/fixtures/arizona/ carries the LIVE column names and line shapes verbatim "
+                                "with synthetic values; the shared adapter parses them deterministically",
+    "governance_approved": "owner instruction 2026-11-30 ('add arizona'): published, legal review pending (no reuse "
+                           "licence published; an internal risk acceptance)",
+    "production_registry_authorized": "owner instruction 2026-11-30 ('add arizona'); merging the PR is the decision",
+}
+AZ = _register(StateConfig(
+    code="AZ", name="Arizona", publishing_units=(PublishingUnit.COUNTY.value,),
+    production_inventory_types=frozenset({"", "POST_SALE"}), lifecycle_inventory_type=None,
+    production=True, activation=ALL_REQUIREMENTS))
+
+
 PRODUCTION_STATES = frozenset(code for code, cfg in _STATES.items() if cfg.activated)
 
 
