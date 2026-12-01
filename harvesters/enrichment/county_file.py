@@ -61,7 +61,7 @@ def read_county_zip(zip_path, cfg: ParcelSourceConfig, county: str, keys: Iterab
         dbf_name, shp_name, shx_name, prj_name = (_member(names, e) for e in (".dbf", ".shp", ".shx", ".prj"))
         if not dbf_name:
             raise ValueError("county file holds no single .dbf attribute table")
-        geo = bool(cfg.centroid and shp_name and shx_name and prj_name
+        geo = bool((cfg.centroid or cfg.derived_lot_area) and shp_name and shx_name and prj_name
                    and is_wgs84_geographic(z.read(prj_name).decode("utf-8", "replace")))
         # Extracted to disk, never read into memory: one county's table can
         # exceed a gigabyte (Dallas, 2026).

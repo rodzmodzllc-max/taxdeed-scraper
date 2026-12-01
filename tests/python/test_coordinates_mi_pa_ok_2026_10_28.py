@@ -34,7 +34,7 @@ def row(**kw):
 def test_wayne_county_layer_is_a_cleared_scoped_coordinate_source():
     c = cfg("mi_wayne_county_parcels")
     assert (c.state, c.counties, c.id_field, c.id_rule, c.centroid) == ("MI", ("Wayne",), "pnum", "exact", True)
-    assert c.field_map == {}                       # coordinates only
+    assert c.field_map == {"acreage": "Acerage"} and c.fill_blank_only   # 2026-11-30: + the published acreage, fill-blank only
     assert c.row_source_ids == ("mi_wayne_county_landbank",)
     assert c.layer_url.startswith("https://services1.arcgis.com/b6rkZNtCd6Mx2gvB/")
     assert P.enrichment_allowed(c)[0]
