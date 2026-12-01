@@ -394,7 +394,7 @@ PA_FAYETTE_PARCELS = register(ParcelSourceConfig(
     layer_url="https://mapservices.pasda.psu.edu/server/rest/services/pasda/FayetteCounty/MapServer/2",
     id_field="TAXIDNUM", id_rule="exact", field_map={},
     licence="PASDA metadata: access constraints 'None', use constraints 'None'; originator Fayette County, PA. " + OWNER_2026_10_25,
-    publication_status="APPROVED", centroid=True, columns_verified=True, batch_size=25,
+    publication_status="APPROVED", centroid=True, columns_verified=True, batch_size=25, derived_lot_area=True,
     counties=("Fayette",),
     notes="Fields read live 2026-10-25 (TAXIDNUM, TAXSHORT, geometry only). Sample of 20 repository parcels: 12 matched exactly. "
           "Coordinates only.",
@@ -452,8 +452,10 @@ SC_HORRY_ASSESSOR = register(ParcelSourceConfig(
                "land_value": "MarketLand", "improvement_value": "MarketImprv", "taxable_value": "TaxableProp"},
     licence="Layer copyright blank; no licence or terms published on the service. " + OWNER_2026_10_27,
     publication_status="APPROVED", centroid=False, columns_verified=True, batch_size=100,
-    counties=("Horry",),
-    notes="Fields read live 2026-10-27 (maxRecordCount 2,000); sample of 300: Acreage 276, LegalDescr 299, AssessedProp 295, "
+    counties=("Horry",), derived_lot_area=True, derived_area_skip=("LegalDescr", r"\bUNIT\b|CONDO|\bHPR\b"),
+    notes="Acreage is published as 0.0 on platted lots and condo units (2026-11-30: three sampled tax-sale PINs all 0.0); "
+          "a zero is never stored, so the polygon area is used, never for a unit ('UNIT' / 'CONDO' / 'HPR' in LegalDescr). "
+          "Fields read live 2026-10-27 (maxRecordCount 2,000); sample of 300: Acreage 276, LegalDescr 299, AssessedProp 295, "
           "MarketProp 298, MarketLand 298, MarketImprv 147, TaxableProp 298 filled; PIN 11 digits (as the FLC list's PIN).",
 ))
 
@@ -611,9 +613,14 @@ MI_WAYNE_COUNTY_PARCELS = register(ParcelSourceConfig(
     dataset="Parcels_AssessmentData FeatureServer layer 0 (ParcelsFINAL5)",
     landing_url="https://services1.arcgis.com/b6rkZNtCd6Mx2gvB/ArcGIS/rest/services/Parcels_AssessmentData/FeatureServer",
     layer_url="https://services1.arcgis.com/b6rkZNtCd6Mx2gvB/ArcGIS/rest/services/Parcels_AssessmentData/FeatureServer/0",
+    # 2026-11-30: the layer's Acerage is Shape__Area / 43,560 exactly (checked on
+    # sampled parcels) - an area computed from the outline, not an assessed or
+    # deeded acreage - so it is NOT mapped as published acreage; the factory's
+    # own outline area (derived_lot_area, labelled as such) is used instead.
     id_field="pnum", id_rule="exact", field_map={},
     licence="Item licenseInfo, accessInformation and description blank; no licence or terms found. " + OWNER_2026_10_27_FIELDS,
-    publication_status="APPROVED", centroid=True, columns_verified=True, batch_size=50,
+    publication_status="APPROVED", centroid=True, columns_verified=True, batch_size=50, derived_lot_area=True,
+    fill_blank_only=True,   # 2026-11-30: never replaces the City of Detroit layer's values
     counties=("Wayne",),
     row_source_ids=("mi_wayne_county_landbank",),
     notes="Fields read live 2026-10-28 (maxRecordCount 2,000; data edited 2026-10-26). The 153 Wayne County Land Bank "
@@ -836,6 +843,7 @@ TX_STRATMAP = register(ParcelSourceConfig(
                "improvement_value": "IMP_VALUE", "market": "MKT_VALUE"},
     conditional_map={"acreage": ("LEGAL_AREA", "LGL_AREA_U", ("ACRE", "ACRES", "AC"))},
     value_year_field="TAX_YEAR", provenance_attrs=("SOURCE", "DATE_ACQ", "LGL_AREA_U"),
+    derived_lot_area=True,
     licence=("TxGIO StratMap Land Parcels: county appraisal district data compiled for TxGIO; TWDB Copyright Policy 'freely "
              "grants permission to copy and distribute its materials' (read 2026-10-27); the appraisal districts' own reuse "
              "terms were not read - interim internal risk acceptance (data/source_permissions.csv)."),
@@ -845,7 +853,7 @@ TX_STRATMAP = register(ParcelSourceConfig(
            "column and rule measured against a sample of the rows' accounts for every county with TX rows (counts only); "
            "the shapefiles' .prj is geographic WGS 84, so the centroid is the matched parcel polygon's own. 2026-10-28: 23 "
            "counties added for the PBFCM / MVBA / GovEase listings and the county lists (Trinity, Randall), and the "
-           "county lists whose case_no is the CAD account joined the matched sources."),
+           "county lists whose case_no is the CAD account joined the matched sources. " + '2026-11-30 (owner: "lets find the sizes there has to be property records and gis maps"): when the layer publishes no size for the matched parcel, lot_sqft is the area of the parcel\'s own polygon, labelled derived (a GIS area, not the deed or assessed size).'),
 ))
 
 
@@ -877,6 +885,6 @@ TX_HCAD = register(ParcelSourceConfig(
     licence=("Harris Central Appraisal District parcel layer (copyright 'Harris County Appraisal District'); no licence or "
              "terms stated on the layer - interim internal risk acceptance (data/source_permissions.csv)."),
     publication_status="APPROVED", counties=("Harris",), centroid=True, columns_verified=True, fill_blank_only=True,
-    row_source_ids=TX_CAD_ACCOUNT_ROW_SOURCES, batch_size=50,
+    row_source_ids=TX_CAD_ACCOUNT_ROW_SOURCES, batch_size=50, derived_lot_area=True,
     notes="TX enrichment 2026-10-27: fields read live; 7 of 10 sampled Harris accounts matched HCAD_NUM exactly.",
 ))
