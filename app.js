@@ -6720,6 +6720,52 @@ function cardLotSizeText(p) {
   const ac = Number(p.acreage);
   return ac > 0 ? acreageText(ac, `${ac < 10 ? ac.toFixed(2) : Math.round(ac).toLocaleString()} acres`) : cardLotSize(p);
 }
+// A building's line on the card (owner, 2026-11-30: "If happens to have a
+// property as a building house or condo we should place a simple 2bd 2bt or
+// 3/2 if empty acreage"). No source this product reads publishes bedroom or
+// bathroom counts, so the line says what the county record does publish: the
+// type, the living area and the year built - "House · 1,840 sq ft · built
+// 1958". A record that is land, or that the source does not call a building,
+// gets "" and the card keeps its lot size. Function declarations + var: the
+// card renderers can run during module init (TDZ).
+var HOME_LAND_RX = /vacant|undeveloped|unimproved|\bland\b|\blots?\b|side lot|sliver|acreage|farm/i;
+var HOME_TYPES = [
+  [/condo/i, "Condo"],
+  [/mobile|manufactured/i, "Mobile home"],
+  [/multi.?fam|duplex|triplex|fourplex|apartment/i, "Multi-family"],
+  [/single.?fam|\bhouse\b|\bhome\b|dwelling|townhou/i, "House"],
+  [/commercial/i, "Commercial building"],
+  [/industrial/i, "Industrial building"],
+  [/residential.*(improved|structure)|res improved/i, "Residential building"],
+  [/improved|structure|building/i, "Building"],
+];
+// Texas state property-category codes (the Comptroller's PTAD classes) as a
+// source publishes them in prop_type: A1 single-family, A2 mobile home, B
+// multi-family, F1 commercial, F2 industrial; C (vacant lots) and D / E
+// (acreage, rural) are land.
+var HOME_TX_CODES = { A1: "House", A2: "Mobile home", A3: "House", A4: "Condo", B: "Multi-family", B1: "Multi-family",
+  B2: "Multi-family", F1: "Commercial building", F2: "Industrial building" };
+function cardHomeType(p) {
+  const raw = String(p.prop_type || p.land_use || "").trim();
+  const code = raw.toUpperCase();
+  if (/^[A-Z]\d?$/.test(code)) return HOME_TX_CODES[code] || (/^[CDE]/.test(code) ? "" : null);
+  if (!raw) return null;                      // no type published
+  if (HOME_LAND_RX.test(raw)) return "";      // the source calls it land
+  for (const [rx, label] of HOME_TYPES) if (rx.test(raw)) return label;
+  return null;                                // a type we cannot read as building or land
+}
+function cardHomeLine(p) {
+  const sq = Number(p.living_area) > 0 ? Number(p.living_area) : 0;
+  const built = Number(p.year_built) > 1700 ? Number(p.year_built) : 0;
+  const type = cardHomeType(p);
+  if (type === "" && !sq) return "";                  // land, as the source says
+  if (!type && !sq) return "";                        // nothing says it is a building
+  const parts = [type || "Building"];
+  if (sq) parts.push(`${sq.toLocaleString("en-US")} sq ft`);
+  if (built) parts.push(`built ${built}`);
+  return parts.join(" · ");
+}
+
 function cardLotLineHtml(p) {
   const size = cardLotSizeText(p);
   return size ? `<div class="card-lot" data-card-lot="1"><span class="card-lot-label">Lot size</span> <span class="card-lot-val">${esc(size)}</span></div>` : "";
@@ -18690,6 +18736,7 @@ function experienceApi() {
     // not showing size"): the Classic card's own rule - source acreage, else
     // the stored lot area, else nothing.
     cardLotSize: cardLotSizeText,
+    cardHomeLine: cardHomeLine,
     // MRV (2026-11-25): the card line with its (i), and a plain-text form for faces that are buttons.
     mrvHtml, mrvText: p => { const m = mrvOf(p); return m ? `MRV ${mrvMoney(m.value)} · median of ${m.n}` : ""; },
     listCardCtx: () => LIST_CARD_CTX,
