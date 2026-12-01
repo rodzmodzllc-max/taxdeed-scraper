@@ -70,8 +70,11 @@ async function gate() {
     if (st) st.textContent = "Could not build the Needs attention list: " + (e && e.message ? e.message : e);
   });
   await refreshPending();
+  initAccountActions();
+  await refreshOpenAccess();     // first: the account list names who the free period admits
   await refreshCustomers();
   await refreshUsage();
+  initRunJob();
   await refreshSources();
   await refreshFreshness();
   initInventory();
@@ -501,14 +504,29 @@ async function refreshCustomers() {
   if (error) {
     const missing = error.code === "PGRST202" || error.code === "42883" || /could not find the function/i.test(error.message || "");
     if (!missing) { status.textContent = "Could not load accounts: " + error.message; list.innerHTML = ""; return; }
-    const { data: profs, error: pErr } = await sb.from("profiles").select("email,approved,is_admin,requested_at").order("requested_at");
+    let { data: profs, error: pErr } = await sb.from("profiles").select("id,email,approved,is_admin,requested_at,trial_ends_at,access_revoked_at").order("requested_at");
+    if (pErr && (pErr.code === "42703" || /access_revoked_at|trial_ends_at/.test(String(pErr.message || "")))) {
+      ({ data: profs, error: pErr } = await sb.from("profiles").select("id,email,approved,is_admin,requested_at").order("requested_at"));
+    }
     if (pErr) { status.textContent = "Could not load accounts: " + pErr.message; list.innerHTML = ""; return; }
-    const rows = (profs || []).map(p => ({ email: p.email, role: p.is_admin ? "admin" : p.approved ? "tester" : "inactive",
-      state: p.is_admin ? "admin_override" : p.approved ? "tester_beta" : "inactive", access: !!(p.is_admin || p.approved),
-      reason: p.is_admin ? "Administrator" : p.approved ? "Approved by an administrator" : "Waiting for approval" }));
+    const now = Date.now();
+    const rows = (profs || []).map(p => {
+      const trialEnd = p.trial_ends_at ? Date.parse(p.trial_ends_at) : NaN;
+      const onTrial = !p.approved && !p.is_admin && trialEnd > now;
+      const cancelled = !!p.access_revoked_at;
+      return { user_id: p.id, email: p.email, is_admin: !!p.is_admin, approved: !!p.approved, trial_ends_at: p.trial_ends_at || null,
+        cancelled, joined: p.requested_at,
+        role: p.is_admin ? "admin" : p.approved && !cancelled ? "tester" : "inactive",
+        state: p.is_admin ? "admin_override" : cancelled ? "cancelled" : p.approved ? "tester_beta" : onTrial ? "trial" : "inactive",
+        access: !!(p.is_admin || (!cancelled && (p.approved || onTrial || OPEN_ACCESS_ON))),
+        reason: p.is_admin ? "Administrator" : cancelled ? "Cancelled by an administrator " + dateOnly(p.access_revoked_at)
+          : p.approved ? "Approved by an administrator" : onTrial ? "Trial until " + dateOnly(p.trial_ends_at)
+          : OPEN_ACCESS_ON ? "Free period (open access)" : "Waiting for approval" };
+    });
     const c = rows.reduce((m, r) => { m[r.role] = (m[r.role] || 0) + 1; return m; }, {});
     status.textContent = "Billing is not installed yet (migration 027 is not applied): access comes from approval only. " +
       ["admin", "tester", "inactive"].map(k => `${c[k] || 0} ${ROLE_LABELS[k].toLowerCase()}`).join(" · ") + ".";
+    CUSTOMER_ROWS = rows;
     revealable(list, () => customersTable(rows, false));
     return;
   }
@@ -520,13 +538,17 @@ async function refreshCustomers() {
 }
 // Account e-mail addresses are not on screen until asked for: this page shows
 // no e-mail by default (screen sharing, shoulder surfing).
+// Once shown, a refresh after an account action keeps the list open.
+var CUSTOMERS_SHOWN = false;
+var CUSTOMER_ROWS = [];
 function revealable(list, render) {
+  if (CUSTOMERS_SHOWN) { list.innerHTML = render(); return; }
   list.innerHTML = `<button class="admin-btn admin-btn-quiet" type="button" id="adminCustomersShow">Show accounts</button>`;
-  document.getElementById("adminCustomersShow").addEventListener("click", () => { list.innerHTML = render(); });
+  document.getElementById("adminCustomersShow").addEventListener("click", () => { CUSTOMERS_SHOWN = true; list.innerHTML = render(); });
 }
 function customersTable(rows, billing) {
   if (!rows.length) return "";
-  const head = `<tr><th>Account</th><th>Access</th><th>Why</th>${billing ? "<th>Subscription</th><th>Period end</th><th>Problem</th>" : ""}</tr>`;
+  const head = `<tr><th>Account</th><th>Access</th><th>Why</th>${billing ? "<th>Subscription</th><th>Period end</th><th>Problem</th>" : ""}<th>Actions</th></tr>`;
   const body = rows.map(r => {
     const problem = r.state === "payment_failed" || r.state === "payment_failed_grace" ? "Payment failed" + (r.payment_failed_at ? " " + dateOnly(r.payment_failed_at) : "")
       : r.cancel_at_period_end ? "Cancels at period end" : r.last_payment_status === "failed" ? "Last payment failed" : "";
@@ -536,9 +558,171 @@ function customersTable(rows, billing) {
       <td>${esc(r.reason || "")}</td>
       ${billing ? `<td>${esc(r.subscription_status || "None")}${r.stripe_subscription_id ? `<br><span class="admin-sub">${esc(r.stripe_subscription_id)}</span>` : ""}</td>
       <td>${esc(dateOnly(r.current_period_end))}</td><td>${esc(problem)}</td>` : ""}
+      <td>${accountActionsHtml(r)}</td>
     </tr>`;
   }).join("");
   return `<table class="admin-usage-table admin-customers-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
+// ---- Account actions (2026-11-30, owner; migration 046) ---------------------
+// "would like the admin page to be more inclusive including deleting users or
+// extending trial or canceling them". The server decides every action:
+// admin_account_action / admin_delete_account raise for anyone but an
+// administrator, and refuse the caller's own account and other administrators.
+// The buttons below are only a way to ask; nothing here grants anything.
+var ACCOUNT_ACTIONS_MISSING = "Account actions need migration 046 (scripts/migrations/046_admin_account_actions.sql) applied on the server.";
+function accountActionsHtml(r) {
+  const id = r.user_id || r.id;
+  if (!id || r.is_admin || r.role === "admin") return `<span class="admin-sub">-</span>`;
+  const b = (action, label, extra = "") => `<button class="mini-btn admin-acct-btn" type="button" data-acct-action="${action}" data-id="${esc(id)}" data-email="${esc(r.email || "")}"${extra}>${label}</button>`;
+  return [
+    b("extend_trial", "+7 days", ' data-days="7"'),
+    b("extend_trial", "+30 days", ' data-days="30"'),
+    r.approved ? "" : b("approve", "Approve"),
+    r.cancelled || r.state === "cancelled" ? b("restore", "Restore") : b("cancel", "Cancel access"),
+    b("delete", "Delete"),
+  ].join(" ");
+}
+function rpcMissing(error) {
+  return !!error && (error.code === "PGRST202" || error.code === "42883" || /could not find the function/i.test(error.message || ""));
+}
+var ACCOUNT_ACTIONS_WIRED = false;
+function initAccountActions() {
+  const list = document.getElementById("adminCustomersList");
+  if (!list || ACCOUNT_ACTIONS_WIRED) return;
+  ACCOUNT_ACTIONS_WIRED = true;
+  list.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".admin-acct-btn");
+    if (!btn) return;
+    const status = document.getElementById("adminAccountActionStatus");
+    const { acctAction: action, id, email, days } = btn.dataset;
+    const who = email || "this account";
+    if (action === "delete") {
+      if (!window.confirm(`Delete ${who}? This removes the account and everything it saved (watchlist, research, notes). It cannot be undone.`)) return;
+      if (window.prompt(`Type the account's e-mail to confirm deleting it:`, "") !== email) { status.textContent = "Not deleted: the e-mail did not match."; return; }
+    } else if (action === "cancel") {
+      if (!window.confirm(`Cancel access for ${who}? They keep their sign-in but see nothing until you restore them, even during the free period.`)) return;
+    }
+    btn.disabled = true;
+    const { error } = action === "delete"
+      ? await sb.rpc("admin_delete_account", { p_user: id })
+      : await sb.rpc("admin_account_action", { p_user: id, p_action: action, p_days: Number(days) || 7 });
+    if (error) {
+      btn.disabled = false;
+      status.textContent = rpcMissing(error) ? ACCOUNT_ACTIONS_MISSING : "Could not update the account: " + error.message;
+      return;
+    }
+    status.textContent = { extend_trial: `Trial extended by ${days} days for ${who}.`, approve: `${who} approved.`,
+      cancel: `Access cancelled for ${who}.`, restore: `Access restored for ${who}.`, delete: `${who} deleted.` }[action] || "Done.";
+    if (action === "approve") sendApprovalNotifications();
+    await refreshCustomers();
+    await refreshPending();
+  });
+}
+
+// The free period (migration 043's open_access switch): while it is on, every
+// signed-in account reads the app, approval or not. Admin-only read and write
+// (admin_open_access_state / admin_set_open_access, migration 046).
+var OPEN_ACCESS_ON = false;
+async function refreshOpenAccess() {
+  const box = document.getElementById("adminOpenAccess");
+  if (!box) return;
+  const { data, error } = await sb.rpc("admin_open_access_state");
+  if (error) { box.hidden = true; return; }
+  OPEN_ACCESS_ON = data === true;
+  box.hidden = false;
+  document.getElementById("adminOpenAccessText").textContent = OPEN_ACCESS_ON
+    ? "Free period is ON: every signed-in account can use TAXACQ without approval (cancelled accounts excepted)."
+    : "Free period is OFF: an account needs approval or an unexpired trial.";
+  const btn = document.getElementById("adminOpenAccessToggle");
+  btn.textContent = OPEN_ACCESS_ON ? "Turn off free period" : "Turn on free period";
+  btn.onclick = async () => {
+    const turnOn = !OPEN_ACCESS_ON;
+    if (!window.confirm(turnOn ? "Turn the free period ON? Every signed-in account will be able to use the app."
+      : "Turn the free period OFF? Accounts without approval or an active trial will lose access right away.")) return;
+    btn.disabled = true;
+    const { error: e } = await sb.rpc("admin_set_open_access", { p_enabled: turnOn });
+    btn.disabled = false;
+    const st = document.getElementById("adminAccountActionStatus");
+    if (e) { st.textContent = "Could not change the free period: " + e.message; return; }
+    st.textContent = turnOn ? "Free period turned on." : "Free period turned off.";
+    await refreshOpenAccess();
+    await refreshCustomers();
+  };
+}
+
+// ---- Sources: refresh and run a harvest (2026-11-30, owner) ------------------
+// "need a refresh button for sources or something along those lines". Refresh
+// re-reads the inventory and every unit's last read. Run asks the
+// admin-run-job function (admin JWT checked on the server) to start ONE
+// allow-listed job of the harvest workflow; the list is the function's own
+// (supabase/functions/_shared/admin_run_job_core.js JOBS - a test pins this
+// copy equal to it).
+var RUN_JOBS = {
+  laft: "Available (Lands Available / LAFT lists)",
+  deeds: "Auctions (Florida tax deed sales)",
+  certificates: "Liens & certificates (Florida)",
+  texas: "Texas (vendor and county lists)",
+  expansion: "Other states (MI, WY, SC, CO, WI, MO, OK, PA, MN, TN, AZ)",
+  outcomes: "Auction results",
+  publication: "Publication gate (re-check what customers see)",
+};
+var RUN_ACTIONS_URL = "https://github.com/rodzmodzllc-max/taxdeed-scraper/actions/workflows/harvest-and-sync.yml";
+async function runJobCall(body) {
+  try {
+    const { data, error } = await sb.functions.invoke("admin-run-job", { body });
+    if (error) {
+      let detail = "";
+      try { detail = (await error.context.json()).error || ""; } catch { /* not JSON */ }
+      return { error: detail || error.message || "error", status: error.context && error.context.status };
+    }
+    return { data };
+  } catch (e) { return { error: e && e.message ? e.message : String(e) }; }
+}
+function runJobErrorText(r) {
+  if (r.error === "not_configured") return "Starting a harvest from here needs the GITHUB_DISPATCH_TOKEN secret on the admin-run-job function. Until then, start it on GitHub: ";
+  if (r.status === 404 || /not found|Failed to send/i.test(r.error || "")) return "The admin-run-job function is not deployed yet. Start the harvest on GitHub instead: ";
+  return "Could not start the harvest (" + r.error + "). Start it on GitHub instead: ";
+}
+async function refreshRuns() {
+  const list = document.getElementById("adminRunList");
+  if (!list) return;
+  const r = await runJobCall({ action: "runs" });
+  if (r.error || !r.data) { list.innerHTML = ""; return; }
+  const runs = r.data.runs || [];
+  list.innerHTML = runs.length ? `<table class="admin-usage-table admin-runs-table"><thead><tr><th>Started</th><th>Run</th><th>Status</th></tr></thead><tbody>${runs.map(x =>
+    `<tr><td>${esc(agoText(x.created_at))}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title || "Harvest")}</a> <span class="admin-sub">${esc(x.event === "workflow_dispatch" ? "started by hand" : "scheduled")}</span></td>
+    <td>${esc(x.status === "completed" ? (x.conclusion || "done") : x.status)}</td></tr>`).join("")}</tbody></table>` : "";
+}
+var RUN_WIRED = false;
+function initRunJob() {
+  const sel = document.getElementById("adminRunJob");
+  if (!sel || RUN_WIRED) return;
+  RUN_WIRED = true;
+  Object.entries(RUN_JOBS).forEach(([k, v]) => sel.add(new Option(v, k)));
+  const status = document.getElementById("adminRunStatus");
+  document.getElementById("adminSourcesRefresh").addEventListener("click", async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true; b.textContent = "Refreshing";
+    try { await refreshSources(); await refreshFreshness(); await refreshRuns(); }
+    finally { b.disabled = false; b.textContent = "Refresh"; }
+    status.textContent = "Refreshed " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + ".";
+  });
+  document.getElementById("adminRunStart").addEventListener("click", async (e) => {
+    const job = sel.value;
+    if (!window.confirm(`Start the "${RUN_JOBS[job]}" harvest now? It runs on GitHub Actions and updates the live data when it finishes (usually 5-45 minutes).`)) return;
+    const b = e.currentTarget;
+    b.disabled = true;
+    const r = await runJobCall({ action: "dispatch", job });
+    b.disabled = false;
+    if (r.error) {
+      status.innerHTML = esc(runJobErrorText(r)) + `<a href="${RUN_ACTIONS_URL}" target="_blank" rel="noopener noreferrer">harvest workflow</a> (Run workflow, job = ${esc(job)}).`;
+      return;
+    }
+    status.textContent = `Started "${RUN_JOBS[job]}". It appears in the list below within a minute; press Refresh when it finishes.`;
+    setTimeout(refreshRuns, 4000);
+  });
+  refreshRuns();
 }
 
 // ---- Operator diagnostics (moved here from the customer Dashboard, 2026-10-10) ----

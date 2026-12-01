@@ -1204,6 +1204,19 @@ export function createClient() {
           return { data: null, error: { name: "FunctionsHttpError", message: "Edge Function returned a non-2xx status code",
             context: { status: 503, json: async () => ({ error: "billing_not_configured", message: "Subscriptions are not open yet." }) } } };
         }
+        // Admin "Run a harvest now" (2026-11-30): ?runjob=ok deploys admin-run-job with its token;
+        // ?runjob=notoken answers not_configured; without the flag it is not deployed (404).
+        if (name === "admin-run-job") {
+          const rj = new URLSearchParams(location.search).get("runjob");
+          const b = (opts && opts.body) || {};
+          window.__stubRunJobCalls = (window.__stubRunJobCalls || []).concat([b]);
+          const fail = (status, json) => ({ data: null, error: { name: "FunctionsHttpError", message: "Edge Function returned a non-2xx status code", context: { status, json: async () => json } } });
+          if (!rj) return fail(404, {});
+          if (rj === "notoken" && b.action !== "jobs") return fail(503, { error: "not_configured" });
+          if (b.action === "runs") return { data: { runs: [{ id: 1, event: "schedule", status: "completed", conclusion: "success", created_at: new Date(Date.now() - 3600000).toISOString(), url: "https://github.com/rodzmodzllc-max/taxdeed-scraper/actions/runs/1", title: "Harvest FL tax deed data and sync to Supabase" }] }, error: null };
+          if (b.action === "dispatch") return { data: { started: b.job }, error: null };
+          return fail(400, { error: "unknown_action" });
+        }
         const mode = new URLSearchParams(location.search).get("selfsignup");
         const body = (opts && opts.body) || {};
         window.__stubFnCalls = (window.__stubFnCalls || []).concat([{ name, email: body.email, fields: Object.keys(body).sort() }]);
@@ -1471,6 +1484,27 @@ export function createClient() {
         // activating: the webhook has not landed for the first two reads.
         if (mode === "activating") return { data: window.__stubEntitlementCalls > 2 ? paid : table.inactive, error: null };
         return { data: table[mode] || table.inactive, error: null };
+      }
+      // Migration 046 (admin account actions). ?acctfns=1 "applies" it; without
+      // the flag the functions are missing (PGRST202), as before 046.
+      if (["admin_account_action", "admin_delete_account", "admin_set_open_access", "admin_open_access_state"].includes(fnName)) {
+        const q = new URLSearchParams(location.search);
+        if (!q.get("acctfns")) return { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
+        window.__stubAcctCalls = (window.__stubAcctCalls || []).concat([{ fn: fnName, args }]);
+        if (window.__stubOpenAccess === undefined) window.__stubOpenAccess = q.get("openaccess") !== "off";
+        if (fnName === "admin_open_access_state") return { data: window.__stubOpenAccess, error: null };
+        if (fnName === "admin_set_open_access") { window.__stubOpenAccess = !!(args && args.p_enabled); return { data: window.__stubOpenAccess, error: null }; }
+        const rows = PROFILES_TABLE || [];
+        const row = rows.find(r => r.id === (args && args.p_user));
+        if (!row) return { data: null, error: { message: "no such account", code: "P0002" } };
+        if (row.is_admin) return { data: null, error: { message: "not on an administrator", code: "22023" } };
+        if (fnName === "admin_delete_account") { rows.splice(rows.indexOf(row), 1); return { data: null, error: null }; }
+        const now = Date.now(), days = Number(args.p_days) || 7;
+        if (args.p_action === "extend_trial") { const base = Math.max(now, row.trial_ends_at ? Date.parse(row.trial_ends_at) : now); row.trial_ends_at = new Date(base + days * 86400000).toISOString(); row.access_revoked_at = null; }
+        else if (args.p_action === "cancel") { row.approved = false; row.trial_ends_at = new Date(now).toISOString(); row.access_revoked_at = new Date(now).toISOString(); }
+        else if (args.p_action === "restore") row.access_revoked_at = null;
+        else if (args.p_action === "approve") { row.approved = true; row.access_revoked_at = null; }
+        return { data: [{ user_id: row.id, approved: row.approved, trial_ends_at: row.trial_ends_at || null, access_revoked_at: row.access_revoked_at || null }], error: null };
       }
       if (fnName === "admin_billing_overview") {
         if (!new URLSearchParams(location.search).get("entitlement")) return { data: null, error: { message: "Could not find the function public.admin_billing_overview without parameters in the schema cache", code: "PGRST202" } };
