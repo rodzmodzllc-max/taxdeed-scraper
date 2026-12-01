@@ -45,6 +45,9 @@ COUNTY_SOURCES_2026_10_26 = {"fl_laft_portals", "tx_hctax", "tx_bexar_resale", "
 
 
 def _day(source_id: str) -> date:
+    # Arizona (owner instruction 2026-11-30): INTERIM records effective that day.
+    if source_id in EX.AZ_SOURCE_IDS:
+        return date(2026, 11, 30)
     # Sarasota Tax Collector county-held certificates: also the owner's 2026-10-26 decision.
     return OWNER_DAY if (source_id in OWNER_IDS or source_id in COUNTY_SOURCES_2026_10_26
                          or source_id == "fl_sarasota_tc_certificates"

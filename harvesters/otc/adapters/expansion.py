@@ -892,6 +892,98 @@ MI_TSI_SURPLUS = tuple(TSI.TaxSaleInfoConfig(
 NEW_SOURCE_IDS = frozenset(c.source_id for c in NEW_EPP_SOURCES + NEW_TABLE_SOURCES + MI_TSI_AUCTIONS + MI_TSI_SURPLUS)
 
 
+
+# ---------------------------------------------------------------------------
+# Arizona (2026-11-30, owner: "add arizona"; docs/arizona.md). Every source
+# below was read LIVE from a workstation on 2026-11-30 (plain HTTPS, UA
+# taxdeed-scraper/1.0; no form submitted, no login, no challenge). No page
+# states a reuse licence: published on the owner's internal risk acceptance,
+# INTERIM permission records, legal review pending. The counties' February
+# lien sales run on RealAuction (*.arizonataxsale.com), which has refused
+# automated collection - never read.
+# ---------------------------------------------------------------------------
+AZ_EVIDENCE_RUNS: tuple[str, ...] = ("live read 2026-11-30 (workstation, docs/arizona.md)",)
+OWNER_APPROVED_2026_11_30_AZ = ("Owner approved customer publication 2026-11-30 ('add arizona'); legal review "
+                                "pending. The source publishes no explicit reuse licence; this is the owner's internal "
+                                "risk acceptance, not the source's permission. Show only what the source publishes.")
+
+# Maricopa County Treasurer - the available State CP list ("assignments"):
+# "Review available assignments for purchase (updated daily): Click here to
+# download the available State CP as a CSV file or PDF file" (Tax Lien
+# Information > Assignments Purchasing > Assignment Purchasing Instructions).
+# The page is a Blazor app that builds the file in the browser, so the
+# harvester opens the page headless and clicks that button (no form, no
+# login). Read 2026-11-30: 5,731 rows, 5,719 distinct certificate numbers,
+# 1,595 parcels. Columns NA1-NA5 / City / State / Zip Code are the owner's
+# name and mailing address and are never mapped. "Total Amount" = Tax +
+# Interest + Fee as published; the page does not say it is the assignment
+# price, so its kind stays unspecified.
+AZ_MARICOPA_LIEN_PAGE = "https://treasurer.maricopa.gov/TaxLienInformation/"
+AZ_MARICOPA_STATE_CP = TabularConfig(
+    source_id="az_maricopa_state_cp_list", state="AZ", county="Maricopa",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="certificate",
+    columns=ColumnMap(case_no=("Certificate Number",), certificate_no=("Certificate Number",), parcel=("Parcel Number",),
+                      address=("Situs Address",), amount=("Total Amount",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED,
+    header_required=("Parcel Number", "Certificate Number", "Total Amount", "Situs Address"),
+    id_pattern=r"\d{6,10}",
+    list_url=AZ_MARICOPA_LIEN_PAGE, columns_verified=True,
+    browser_clicks=("Assignment Purchasing Instructions",), browser_button="CSV file",
+    browser_button_context="available State CP",
+    notes="Maricopa County Treasurer's available State CP (assignments) list, 'updated daily'. 'Assignments are unsold "
+          "tax liens that are struck to the State of Arizona, and available for purchase by bidders through an "
+          "assignment. The interest earned on an assignment is the 16% statutory maximum.' 'Assignment purchasers must "
+          "have a bidder number.' Total Amount = Tax + Interest + Fee as published. Owner / mailing columns never read "
+          "into a record.")
+
+# Maricopa County - "Tax Deeded Land Sales": parcels offered at a past
+# tax-deeded land auction and not sold, held by the State ("Listing of
+# Previously Offered Tax Deeded Land - NOT SOLD", a text PDF; 38 parcels on
+# the list dated 10-05-2026). Offers on the Parcel Offer Form; the Board of
+# Supervisors decides. "TOTAL DUE AT CONVEYANCE TO STATE" is the back tax and
+# cost total as published - no minimum bid is stated, so its kind stays
+# unspecified. PREVIOUS OWNER is never mapped.
+AZ_MARICOPA_TAX_DEEDED = TabularConfig(
+    source_id="az_maricopa_tax_deeded_land", state="AZ", county="Maricopa",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("parcel number",), parcel=("parcel number",), legal_desc=("property description",),
+                      amount=("total due at conveyance to",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED,
+    header_required=("parcel number", "total due at conveyance to"),
+    id_pattern=r"\d{3}-\d{2}-\d{3}[A-Z]?\d?",
+    list_url="https://www.maricopa.gov/780/Tax-Deeded-Land-Sales",
+    document_url="https://www.maricopa.gov/DocumentCenter/View/2241/Listing-of-Previously-Offered-Tax-Deeded-Land---NOT-SOLD-PDF",
+    purchase_url="https://www.maricopa.gov/DocumentCenter/View/57822/Parcel-Offer-Form---Tax-Deeded-Land-Previously-Offered-Parcel-Sale",
+    purchase_url_kind=PurchaseUrlKind.OFFER_FORM, columns_verified=True,
+    notes="Maricopa County 'Unsold Previously Offered Parcel List' (tax-deeded land held by the State after an "
+          "unsuccessful auction). Offers on the county's Parcel Offer Form; the Board of Supervisors approves a sale. "
+          "The amount is the list's 'Total Due at Conveyance to State', kept as published - not a minimum bid or price.")
+
+# Navajo County - "Back Tax Land": "29-Oct. 26 Parcels Deeded to the State in
+# 2026" (a text PDF printed as lines, not a table; about 170 parcels).
+# "The Back Tax Land On-Line Auction will begin on January 25, 2027 at 9:00
+# a.m. and can be viewed at www.publicsurplus.com ... The minimum bid is the
+# total amount due." Each line is APN, previous owner, legal description and
+# the Minimum Due; owner and legal description run together on the line, so
+# only the APN and the Minimum Due are read.
+AZ_NAVAJO_BACK_TAX = TabularConfig(
+    source_id="az_navajo_back_tax_auction", state="AZ", county="Navajo",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="auction",
+    columns=ColumnMap(case_no=("PARCEL #",), parcel=("PARCEL #",), amount=("Minimum Due",)),
+    amount_kind=AmountKind.OPENING_BID,
+    id_pattern=r"\d{3}-\d{2}-\d{3}[A-Z]?\d?",
+    line_pattern=r"(\d{3}-\d{2}-\d{3}[A-Z]?\d?)\s.*\s\$([\d,]+\.\d{2})",
+    line_columns=("PARCEL #", "Minimum Due"),
+    published_sale_date=("2027-01-25", "The Back Tax Land On-Line Auction will begin on January 25, 2027 at 9:00 a.m."),
+    list_url="https://www.navajocountyaz.gov/197/Back-Tax-Land",
+    document_url="https://www.navajocountyaz.gov/DocumentCenter/View/10859/2026-Back-Tax-Parcels",
+    columns_verified=True,
+    notes="Navajo County Board of Supervisors back-tax land online auction (publicsurplus.com, Arizona region, Navajo "
+          "County), beginning January 25, 2027. 'The minimum bid is the total amount due.' 'All sales are final. The "
+          "title conveyed by Treasurer's deed may or may not be marketable.'")
+AZ_SOURCE_IDS = frozenset({"az_maricopa_state_cp_list", "az_maricopa_tax_deeded_land", "az_navajo_back_tax_auction"})
+
+
 HELD_AVAILABLE = ("AVAILABLE source read live; no reuse licence or owner decision yet: collected and synced for "
                   "development, labelled UNREVIEWED; not customer-published until an admin review approves it.")
 # Owner decision, 2026-10-26 (quoted in docs/publish-all-sources.md): every
@@ -920,13 +1012,14 @@ PUBLICATION = {
 } | {sid: ("APPROVED", OWNER_APPROVED_2026_10_26) for sid in sorted(OWNER_APPROVED_2026_10_26_SOURCE_IDS)
      # New-sources sprint (owner decision 2026-10-26, "Do not block vendors. Post their shit"): published to
      # customers on the same internal risk acceptance - INTERIM display / link records, legal review pending.
-     } | {sid: ("APPROVED", OWNER_APPROVED_2026_10_26) for sid in sorted(NEW_SOURCE_IDS)}
+     } | {sid: ("APPROVED", OWNER_APPROVED_2026_10_26) for sid in sorted(NEW_SOURCE_IDS)} | {sid: ("APPROVED", OWNER_APPROVED_2026_11_30_AZ) for sid in sorted(AZ_SOURCE_IDS)}
 
 
 @dataclass(frozen=True)
 class ExpansionSource:
     kind: str                     # "arcgis" | "html_table" | "csv" | "pdf_table" | "xlsx_flc_lists" | "sc_flc_pdf" | "epropertyplus"
                                   # | "latest_dated_document"
+                                  # | "browser_csv" | "pdf_text_lines" (Arizona 2026-11-30)
     config: object
     url: str                      # what is fetched
 
@@ -965,6 +1058,9 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("arcgis", MN_STPAUL_HRA, MN_STPAUL_HRA.layer_url),
            ExpansionSource("arcgis", MN_WRIGHT_TAX_FORFEIT, MN_WRIGHT_TAX_FORFEIT.layer_url)),
     "TN": (ExpansionSource("epropertyplus", TN_SHELBY_LANDBANK, TN_SHELBY_LANDBANK.portal),),
+    "AZ": (ExpansionSource("browser_csv", AZ_MARICOPA_STATE_CP, AZ_MARICOPA_STATE_CP.list_url),
+           ExpansionSource("pdf_table", AZ_MARICOPA_TAX_DEEDED, AZ_MARICOPA_TAX_DEEDED.document_url),
+           ExpansionSource("pdf_text_lines", AZ_NAVAJO_BACK_TAX, AZ_NAVAJO_BACK_TAX.document_url)),
 }
 
 

@@ -277,7 +277,7 @@ def test_g01_publication_decisions_per_source():
     for sid in new:
         assert pub.effective_publication(reg[sid]) == "APPROVED" and SP.publishable(reg[sid]), sid
         assert pub.publication_problems(reg[sid]) == [] and "legal review pending" in reg[sid].restrictions, sid
-    assert set(EX.PUBLICATION) == approved | owner | new
+    assert set(EX.PUBLICATION) == approved | owner | new | set(EX.AZ_SOURCE_IDS)   # + Arizona (2026-11-30)
 
 
 def test_g02_unreviewed_sources_make_no_request_and_write_no_row():

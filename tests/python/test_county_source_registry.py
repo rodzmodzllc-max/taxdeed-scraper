@@ -159,7 +159,7 @@ def test_r07_to_db_rows_uses_nulls_and_the_migration_018_column_set():
     # New-sources sprint (2026-10-26): every registry row it added is outside FL / TX.
     from harvesters.otc.adapters import expansion as EX
     new = sum(1 for r in ROWS if r.source_id in EX.NEW_SOURCE_IDS)
-    assert len(rows) == len(fl_tx) == len(ROWS) - 4 - 6 - 5 - 5 - 4 - 1 - new and all(set(r) == set(csr.COLUMNS) for r in rows)
+    assert len(rows) == len(fl_tx) == len(ROWS) - 4 - 6 - 5 - 5 - 4 - 1 - new - len(EX.AZ_SOURCE_IDS) and all(set(r) == set(csr.COLUMNS) for r in rows)
     with pytest.raises(ValueError, match="migration 018"):
         csr.to_db_rows(ROWS)
     dallas = next(r for r in rows if r["county"] == "Dallas" and r["state"] == "TX" and r["source_id"] is None)

@@ -20,6 +20,171 @@
   "TRACKED": "Tracked"
  },
  "states": {
+  "AZ": {
+   "county_procedures": [],
+   "county_rules": [
+    {
+     "changed_on": "2026-11-30",
+     "county": "Maricopa",
+     "depends_on": "harvesters/otc/adapters/expansion.py (az_maricopa_state_cp_list): every listed certificate is a LIENS & CERTIFICATES record",
+     "evidence": "docs/arizona.md (live read 2026-11-30)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "SOURCE",
+     "ledger": "LIENS_CERTIFICATES",
+     "office": "Maricopa County Treasurer",
+     "related_sources": "az_maricopa_state_cp_list",
+     "scope": "county",
+     "source_title": "Maricopa County Treasurer - Tax Lien Information",
+     "source_url": "https://treasurer.maricopa.gov/TaxLienInformation/",
+     "state": "AZ",
+     "statement": "The Maricopa County Treasurer's page: 'Also known as a State CP, assignments are unsold tax liens that are struck to the State of Arizona, and available for purchase by bidders through an assignment. The interest earned on an assignment is the 16% statutory maximum.' and 'Assignment purchasers must have a bidder number.' The available State CP list is 'updated daily'.",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_arizona_sources.py",
+     "topic": "state_cp_assignment",
+     "verified_on": "2026-11-30",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-11-30",
+     "county": "Maricopa",
+     "depends_on": "harvesters/otc/adapters/expansion.py (az_maricopa_tax_deeded_land): every listed parcel is AVAILABLE (POST_SALE)",
+     "evidence": "docs/arizona.md (live read 2026-11-30)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "SOURCE",
+     "ledger": "AVAILABLE",
+     "office": "Maricopa County",
+     "related_sources": "az_maricopa_tax_deeded_land",
+     "scope": "county",
+     "source_title": "Maricopa County - Tax Deeded Land Sales",
+     "source_url": "https://www.maricopa.gov/780/Tax-Deeded-Land-Sales",
+     "state": "AZ",
+     "statement": "Maricopa County's Tax Deeded Land Sales page links an 'Unsold Previously Offered Parcel List' (parcels held by the State by tax deed and eligible for sale) and a 'Parcel Offer Form - Previously Offered/Unsold'. The list's 'Total Due at Conveyance to State' is shown as published; no minimum bid is stated.",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_arizona_sources.py",
+     "topic": "tax_deeded_land_offer",
+     "verified_on": "2026-11-30",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-11-30",
+     "county": "Navajo",
+     "depends_on": "harvesters/otc/adapters/expansion.py (az_navajo_back_tax_auction): every listed parcel is an AUCTIONS record dated 2027-01-25",
+     "evidence": "docs/arizona.md (live read 2026-11-30)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "SOURCE",
+     "ledger": "AUCTIONS",
+     "office": "Navajo County Board of Supervisors",
+     "related_sources": "az_navajo_back_tax_auction",
+     "scope": "county",
+     "source_title": "Navajo County - Back Tax Land",
+     "source_url": "https://www.navajocountyaz.gov/197/Back-Tax-Land",
+     "state": "AZ",
+     "statement": "Navajo County's Back Tax Land list: 'the Board of Supervisors of Navajo County, AZ will sell to the highest bidder the following described real properties held in the name of the State of Arizona by Treasurer's Deed. The Back Tax Land On-Line Auction will begin on January 25, 2027 at 9:00 a.m.' (publicsurplus.com) and 'The minimum bid is the total amount due.'",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_arizona_sources.py",
+     "topic": "back_tax_land_auction",
+     "verified_on": "2026-11-30",
+     "version": "1"
+    }
+   ],
+   "history": [],
+   "ledgers": {
+    "AUCTIONS": {
+     "coverage": [
+      {
+       "county": "Navajo",
+       "procedures": [
+        "back_tax_land_auction"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "az_navajo_back_tax_auction"
+        }
+       ]
+      }
+     ],
+     "eligibility": "COUNTY_DEPENDENT",
+     "eligibility_basis": "Navajo County's own Back Tax Land list names the parcels deeded to the State in 2026 and the January 25, 2027 online auction; 'The minimum bid is the total amount due' (read live 2026-11-30). The counties' February tax-lien sales (RealAuction) are not collected. No statute has been read.",
+     "eligibility_source_url": "https://www.navajocountyaz.gov/197/Back-Tax-Land",
+     "eligibility_verified_on": "2026-11-30",
+     "meaning": "A county Board of Supervisors' public auction of land deeded to the State for unpaid taxes (Navajo County).",
+     "note": "Navajo County's back-tax land online auction list (collected since 2026-11-30; owner-approved publication; legal review pending).",
+     "office": "Navajo County Board of Supervisors",
+     "status": "TRACKED"
+    },
+    "AVAILABLE": {
+     "coverage": [
+      {
+       "county": "Maricopa",
+       "procedures": [
+        "tax_deeded_land_offer"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "az_maricopa_tax_deeded_land"
+        }
+       ]
+      }
+     ],
+     "eligibility": "COUNTY_DEPENDENT",
+     "eligibility_basis": "Maricopa County's own 'Unsold Previously Offered Parcel List' names parcels held by the State after an unsuccessful auction, offered on the county's Parcel Offer Form (read live 2026-11-30). No statute has been read.",
+     "eligibility_source_url": "https://www.maricopa.gov/780/Tax-Deeded-Land-Sales",
+     "eligibility_verified_on": "2026-11-30",
+     "meaning": "Tax-deeded land the State holds after an auction found no buyer; offers go to the county and the Board of Supervisors decides.",
+     "note": "Maricopa County's unsold tax-deeded land list (collected since 2026-11-30; owner-approved publication; legal review pending).",
+     "office": "Maricopa County (tax-deeded land)",
+     "status": "TRACKED"
+    },
+    "LIENS_CERTIFICATES": {
+     "coverage": [
+      {
+       "county": "Maricopa",
+       "procedures": [
+        "state_cp_assignment"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "az_maricopa_state_cp_list"
+        }
+       ]
+      }
+     ],
+     "eligibility": "COUNTY_DEPENDENT",
+     "eligibility_basis": "The Maricopa County Treasurer's own page: 'assignments are unsold tax liens that are struck to the State of Arizona, and available for purchase by bidders through an assignment' and 'Assignment purchasers must have a bidder number' (read live 2026-11-30). No statute has been read.",
+     "eligibility_source_url": "https://treasurer.maricopa.gov/TaxLienInformation/",
+     "eligibility_verified_on": "2026-11-30",
+     "meaning": "A tax lien certificate the State holds after the lien sale found no buyer, sold by assignment. A certificate is a lien, not the property.",
+     "note": "Maricopa County Treasurer's available State CP (assignment) list (collected since 2026-11-30; owner-approved publication; legal review pending).",
+     "office": "Maricopa County Treasurer",
+     "status": "TRACKED"
+    }
+   },
+   "name": "Arizona",
+   "rules": [
+    {
+     "changed_on": "2026-11-30",
+     "depends_on": "Shown on the State rules page; no computation depends on it",
+     "implementation_status": "DISPLAY_ONLY",
+     "kind": "UNRESOLVED",
+     "ledger": "ALL",
+     "scope": "statewide",
+     "source_title": "Arizona Revised Statutes",
+     "source_url": "https://www.azleg.gov/arstitle/",
+     "state": "AZ",
+     "statement": "Arizona's tax lien and tax-deeded land statutes (A.R.S. Title 42, Chapter 18) have not been read and recorded here.",
+     "status": "NOT_VERIFIED",
+     "test_ref": "tests/python/test_state_rules.py",
+     "topic": "tax_sale_law",
+     "version": "1"
+    }
+   ]
+  },
   "CO": {
    "county_procedures": [
     {
@@ -7630,6 +7795,170 @@
   "VERIFIED": "Verified"
  },
  "verification": {
+  "AZ": {
+   "by_status": {
+    "BLOCKED": 0,
+    "FAIL": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_VERIFIED": 2,
+    "PASS": 21
+   },
+   "findings": [
+    {
+     "check": "rules_valid",
+     "detail": "4 rule(s) recorded",
+     "state": "AZ",
+     "status": "PASS"
+    },
+    {
+     "check": "state_law_recorded",
+     "detail": "no statute has been read and recorded for this state; unresolved: tax_sale_law",
+     "state": "AZ",
+     "status": "NOT_VERIFIED"
+    },
+    {
+     "check": "ledger_eligibility",
+     "detail": "COUNTY_DEPENDENT: 1 source(s) (az_navajo_back_tax_auction) read 2026-11-30",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "AUCTIONS"
+    },
+    {
+     "check": "county_coverage",
+     "detail": "1 county: Navajo",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "AUCTIONS"
+    },
+    {
+     "check": "ledger_tracking",
+     "detail": "TRACKED: az_navajo_back_tax_auction",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "AUCTIONS"
+    },
+    {
+     "check": "ledger_copy",
+     "detail": "customer copy agrees with tracking",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "AUCTIONS"
+    },
+    {
+     "check": "ledger_eligibility",
+     "detail": "COUNTY_DEPENDENT: 1 source(s) (az_maricopa_tax_deeded_land) read 2026-11-30",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "AVAILABLE"
+    },
+    {
+     "check": "county_coverage",
+     "detail": "1 county: Maricopa",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "AVAILABLE"
+    },
+    {
+     "check": "ledger_tracking",
+     "detail": "TRACKED: az_maricopa_tax_deeded_land",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "AVAILABLE"
+    },
+    {
+     "check": "ledger_copy",
+     "detail": "customer copy agrees with tracking",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "AVAILABLE"
+    },
+    {
+     "check": "ledger_eligibility",
+     "detail": "COUNTY_DEPENDENT: 1 source(s) (az_maricopa_state_cp_list) read 2026-11-30",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "LIENS_CERTIFICATES"
+    },
+    {
+     "check": "county_coverage",
+     "detail": "1 county: Maricopa",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "LIENS_CERTIFICATES"
+    },
+    {
+     "check": "ledger_tracking",
+     "detail": "TRACKED: az_maricopa_state_cp_list",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "LIENS_CERTIFICATES"
+    },
+    {
+     "check": "ledger_copy",
+     "detail": "customer copy agrees with tracking",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "LIENS_CERTIFICATES"
+    },
+    {
+     "check": "rule_history",
+     "detail": "every rule is at version 1",
+     "state": "AZ",
+     "status": "PASS"
+    },
+    {
+     "check": "source_classification",
+     "detail": "LIENS_CERTIFICATES",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "az_maricopa_state_cp_list"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "az_maricopa_tax_deeded_land"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AUCTIONS",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "az_navajo_back_tax_auction"
+    },
+    {
+     "check": "available_terms",
+     "detail": "every AVAILABLE source has a terms row (1)",
+     "state": "AZ",
+     "status": "PASS"
+    },
+    {
+     "check": "acquisition_path",
+     "detail": "1/1 AVAILABLE unit(s) with a verified official process",
+     "state": "AZ",
+     "status": "PASS"
+    },
+    {
+     "check": "state_page",
+     "detail": "az.html",
+     "state": "AZ",
+     "status": "PASS"
+    },
+    {
+     "check": "customer_rules",
+     "detail": "rules page data present (public/state-rules.json)",
+     "state": "AZ",
+     "status": "PASS"
+    },
+    {
+     "check": "rule_links",
+     "detail": "1 official link(s) for unresolved rules were not opened from this environment",
+     "state": "AZ",
+     "status": "NOT_VERIFIED"
+    }
+   ]
+  },
   "CO": {
    "by_status": {
     "BLOCKED": 0,
