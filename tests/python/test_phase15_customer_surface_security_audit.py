@@ -59,7 +59,8 @@ def _005_sql() -> str:
 
 
 def _returns_table_columns(sql: str) -> set[str]:
-    block = sql.split("returns table (")[1].split(")\nlanguage sql")[0]
+    # 047 (2026-11-30) writes "returns table(...)\n language sql"; earlier files "returns table (...)\nlanguage sql".
+    block = re.search(r"returns table ?\((.*?)\)\n ?language sql", sql, re.S).group(1)
     # Comment lines inside the block are prose, not columns.
     block = "\n".join(l for l in block.splitlines() if not l.strip().startswith("--"))
     entries = [e.strip() for e in block.replace("\n", " ").split(",") if e.strip()]
@@ -76,7 +77,7 @@ def _005_returns_table_columns() -> set[str]:
     latest = None
     for path in sorted((REPO_ROOT / "scripts" / "migrations").glob("*.sql")):
         text = path.read_text(encoding="utf-8")
-        if "create function public.get_properties(" in text and "returns table (" in text:
+        if "create function public.get_properties(" in text and re.search(r"returns table ?\(", text):
             latest = text
     assert latest is not None
     return _returns_table_columns(latest)

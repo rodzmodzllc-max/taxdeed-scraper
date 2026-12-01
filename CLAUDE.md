@@ -2749,6 +2749,29 @@ Full description: `docs/arizona.md`. Stable facts:
   e-mail typed back), the free-period switch, and Sources Refresh / Run. `RUN_JOBS` is pinned equal to the
   function's `JOBS`. Stub knobs: `?acctfns=1`, `?runjob=ok|notoken`.
 
+## Lot sizes, bedrooms and bathrooms from county records (2026-11-30, migration 047 APPLIED)
+
+Owner: "lets find the sizes there has to be property records and gis maps"; "It should be for all that show a house".
+- **Lot size fallback** (parcels.py `derived_lot_area`): when a matched layer publishes no size, `lot_sqft` is the
+  parcel outline's own area, labelled `DERIVED_AREA_NOTE`. It is never used when acreage or a lot area was published,
+  and never for a unit in a shared parcel (`derived_area_skip`, e.g. Horry's UNIT / CONDO / HPR). It also works on
+  `county_file` sources (StratMap).
+  - Wayne MI's `Acerage` is the outline area / 43,560, so it is NOT mapped as published acreage.
+- **Seven Texas county layers** outside StratMap (`TX_COUNTY_SIZE_SOURCE_IDS`): Tarrant, Hunt, Harrison, Grimes,
+  Bandera, Smith (outline area only) and Bowie.
+- **Migration 047 is APPLIED** (2026-11-30, owner instruction):
+  - `properties.bedrooms` (0..20) and `bathrooms` (0..20; full + 0.5 per half);
+  - `get_properties` / `get_properties_list` recreated from the live definitions with the two columns appended last;
+    grants are unchanged (authenticated + service_role).
+- **Bed/bath sources:** six FL county appraiser layers (`FL_BEDBATH_SOURCE_IDS`: Hillsborough, Lee, Miami-Dade,
+  Volusia, Orange via `fdor_alt_key`, Broward).
+  - `bath_half_field` adds half baths as 0.5.
+  - A count outside 1..20 (a whole building) is never written.
+  - Never estimated.
+- **App:** the Auctions building line is `cardHomeLine()` ("House · 3 bd · 2 ba · 1,840 sq ft"; land keeps its
+  acreage). `bedsOf` / `bathsOf` feed the classic card and the property page.
+- **Not covered:** Harris / Dallas TX (bulk files), Pittsburgh (WPRDC CKAN), Shelby TN, Calhoun / Saginaw MI.
+
 ## Where to look for more
 
 - `claude/improvement-roadmap.md` in the "tax florida app" claude.ai Project — the full dated log of every fix, audit finding, and open decision. This is where new findings should be appended, not here.
