@@ -77,10 +77,10 @@ row-level security) whether the signed-in account is an admin. Anyone else
     <p class="admin-label" id="adminCustomersLabel">Customers &amp; access</p>
     <p class="admin-note">Who can use the product and why: administrator, approved tester, paying customer or no access - from the server's single access decision. Card details never reach this page; Stripe holds them.</p>
     <p class="admin-note" id="adminCustomersStatus" role="status">Loading accounts</p>
-    <!-- 2026-11-30 (owner): account actions - extend a trial, cancel / restore,
-         approve, delete - and the free-period switch (migration 046). Every
-         action is checked by the server (admin_account_action /
-         admin_delete_account raise for anyone but an administrator). -->
+    <!-- 2026-11-30 (owner): account actions (extend a trial, cancel / restore,
+         approve, remove an account) and the free-period switch, migration 046.
+         The buttons are drawn by admin.js; every action is checked by the
+         server, which refuses anyone but an administrator. -->
     <p class="admin-filters admin-open-access" id="adminOpenAccess" hidden>
       <span id="adminOpenAccessText"></span>
       <button class="admin-btn admin-btn-quiet" type="button" id="adminOpenAccessToggle"></button>
