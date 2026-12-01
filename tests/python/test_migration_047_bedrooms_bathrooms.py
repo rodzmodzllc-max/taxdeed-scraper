@@ -126,3 +126,11 @@ def test_l02_last_columns_and_grants(db):
 
 def test_l03_a_building_count_is_refused(db):
     assert "properties_bedrooms_range" in db("update public.properties set bedrooms = 449 where case_no = 'A-1';")
+
+
+def test_new_columns_are_granted_to_authenticated():
+    # authenticated holds column-level SELECT on properties only; an ungranted new
+    # column makes every list read fail with HTTP 403 (2026-12-01 outage).
+    import pathlib
+    sql = next(pathlib.Path(__file__).resolve().parents[2].glob("scripts/migrations/047_*.sql")).read_text(encoding="utf-8")
+    assert "grant select (bedrooms, bathrooms) on public.properties to authenticated;" in sql
