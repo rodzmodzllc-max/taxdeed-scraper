@@ -2712,6 +2712,23 @@ Full description: `docs/source-permissions.md` "Office replies". Stable facts:
   - Citrus Clerk: `scripts/host_limits.py` (2,000 requests a day, 60 s apart, read from the register) runs before
     every Pioneer request. `sw.js` -> `tdw-shell-v166`.
 
+## Admin account actions and harvest runs (2026-11-30, PR open, migration 046 NOT applied, function NOT deployed)
+
+- **Migration 046** (`scripts/migrations/046_admin_account_actions.sql`) adds `profiles.access_revoked_at` and
+  admin-only SECURITY DEFINER functions. Each checks `is_admin()` first and refuses the caller and other admins:
+  - `admin_account_action(user, 'extend_trial'|'cancel'|'restore'|'approve', days)`;
+  - `admin_delete_account(user)`: deletes `auth.users`; every user table cascades from it (pg_constraint read 2026-11-30);
+  - `admin_set_open_access(bool)` / `admin_open_access_state()`: 043's free-period switch.
+- **`open_access()`** refuses an account with `access_revoked_at`, so a cancel blocks even during the free period.
+  `is_approved()` is unchanged.
+- **Edge function `admin-run-job`** (admin JWT; core in `_shared/admin_run_job_core.js`, node-tested) starts one
+  allow-listed job of `harvest-and-sync.yml` on main (laft / deeds / certificates / texas / expansion / outcomes /
+  publication; never `all`) or lists recent runs. It needs the secret `GITHUB_DISPATCH_TOKEN` (fine-grained,
+  Actions read/write on this repo only). Without it, the admin area links to the workflow page instead.
+- **admin.js:** per-account buttons (+7 / +30 days, Approve, Cancel access / Restore, Delete; Delete needs the
+  e-mail typed back), the free-period switch, and Sources Refresh / Run. `RUN_JOBS` is pinned equal to the
+  function's `JOBS`. Stub knobs: `?acctfns=1`, `?runjob=ok|notoken`.
+
 ## Where to look for more
 
 - `claude/improvement-roadmap.md` in the "tax florida app" claude.ai Project — the full dated log of every fix, audit finding, and open decision. This is where new findings should be appended, not here.

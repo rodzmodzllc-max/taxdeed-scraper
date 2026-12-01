@@ -45,7 +45,8 @@ row-level security) whether the signed-in account is an admin. Anyone else
     <h2 class="admin-label admin-attention-head" id="adminAttentionLabel">Needs attention</h2>
     <p class="admin-note" id="adminAttentionStatus" role="status">Checking every source</p>
     <div class="admin-attention-list" id="adminAttentionList"></div>
-  </section>  <!-- Users & usage (2026-11-25): who uses the product and how - sessions,
+  </section>
+  <!-- Users & usage (2026-11-25): who uses the product and how - sessions,
        return visits, property views, searches and outside links opened, per
        account and per day, read from public.product_events (admin read RLS).
        admin.js refreshUsageAnalysis. -->
@@ -76,7 +77,16 @@ row-level security) whether the signed-in account is an admin. Anyone else
     <p class="admin-label" id="adminCustomersLabel">Customers &amp; access</p>
     <p class="admin-note">Who can use the product and why: administrator, approved tester, paying customer or no access - from the server's single access decision. Card details never reach this page; Stripe holds them.</p>
     <p class="admin-note" id="adminCustomersStatus" role="status">Loading accounts</p>
+    <!-- 2026-11-30 (owner): account actions - extend a trial, cancel / restore,
+         approve, delete - and the free-period switch (migration 046). Every
+         action is checked by the server (admin_account_action /
+         admin_delete_account raise for anyone but an administrator). -->
+    <p class="admin-filters admin-open-access" id="adminOpenAccess" hidden>
+      <span id="adminOpenAccessText"></span>
+      <button class="admin-btn admin-btn-quiet" type="button" id="adminOpenAccessToggle"></button>
+    </p>
     <div class="admin-customers" id="adminCustomersList"></div>
+    <p class="admin-note" id="adminAccountActionStatus" role="status" aria-live="polite"></p>
   </section>
   <section class="admin-card" data-tab="usage" aria-labelledby="adminUsageLabel">
     <p class="admin-label" id="adminUsageLabel">Every in-app action, last 30 days</p>
@@ -92,6 +102,18 @@ row-level security) whether the signed-in account is an admin. Anyone else
       <label>Governance <select id="adminSourcesGov"><option value="">All</option><option>APPROVED</option><option>REVIEW_REQUIRED</option><option>HARD_BLOCKED</option></select></label>
       <label>Type <select id="adminSourcesType"><option value="">All types</option></select></label>
     </p>
+    <!-- 2026-11-30 (owner): "need a refresh button for sources". Refresh
+         re-reads the inventory and every unit's last read; Run starts one
+         allow-listed harvest job through the admin-run-job function. -->
+    <div class="admin-run" id="adminRun">
+      <p class="admin-filters">
+        <button class="admin-btn" type="button" id="adminSourcesRefresh">Refresh</button>
+        <label>Run a harvest now <select id="adminRunJob"></select></label>
+        <button class="admin-btn admin-btn-quiet" type="button" id="adminRunStart">Run</button>
+      </p>
+      <p class="admin-note" id="adminRunStatus" role="status" aria-live="polite"></p>
+      <div class="admin-runs" id="adminRunList"></div>
+    </div>
     <p class="admin-note" id="adminSourcesStatus" role="status">Loading sources</p>
     <div class="admin-sources" id="adminSourcesList"></div>
   </section>
