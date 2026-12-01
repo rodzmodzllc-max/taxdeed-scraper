@@ -7,6 +7,13 @@
    "NOT_VERIFIED": 0,
    "PASS": 6
   },
+  "AZ": {
+   "BLOCKED": 0,
+   "FAIL": 0,
+   "NOT_APPLICABLE": 0,
+   "NOT_VERIFIED": 2,
+   "PASS": 21
+  },
   "CO": {
    "BLOCKED": 0,
    "FAIL": 0,
@@ -100,6 +107,159 @@
   }
  },
  "findings": [
+  {
+   "check": "rules_valid",
+   "detail": "4 rule(s) recorded",
+   "state": "AZ",
+   "status": "PASS"
+  },
+  {
+   "check": "state_law_recorded",
+   "detail": "no statute has been read and recorded for this state; unresolved: tax_sale_law",
+   "state": "AZ",
+   "status": "NOT_VERIFIED"
+  },
+  {
+   "check": "ledger_eligibility",
+   "detail": "COUNTY_DEPENDENT: 1 source(s) (az_navajo_back_tax_auction) read 2026-11-30",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "AUCTIONS"
+  },
+  {
+   "check": "county_coverage",
+   "detail": "1 county: Navajo",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "AUCTIONS"
+  },
+  {
+   "check": "ledger_tracking",
+   "detail": "TRACKED: az_navajo_back_tax_auction",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "AUCTIONS"
+  },
+  {
+   "check": "ledger_copy",
+   "detail": "customer copy agrees with tracking",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "AUCTIONS"
+  },
+  {
+   "check": "ledger_eligibility",
+   "detail": "COUNTY_DEPENDENT: 1 source(s) (az_maricopa_tax_deeded_land) read 2026-11-30",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "AVAILABLE"
+  },
+  {
+   "check": "county_coverage",
+   "detail": "1 county: Maricopa",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "AVAILABLE"
+  },
+  {
+   "check": "ledger_tracking",
+   "detail": "TRACKED: az_maricopa_tax_deeded_land",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "AVAILABLE"
+  },
+  {
+   "check": "ledger_copy",
+   "detail": "customer copy agrees with tracking",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "AVAILABLE"
+  },
+  {
+   "check": "ledger_eligibility",
+   "detail": "COUNTY_DEPENDENT: 1 source(s) (az_maricopa_state_cp_list) read 2026-11-30",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "LIENS_CERTIFICATES"
+  },
+  {
+   "check": "county_coverage",
+   "detail": "1 county: Maricopa",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "LIENS_CERTIFICATES"
+  },
+  {
+   "check": "ledger_tracking",
+   "detail": "TRACKED: az_maricopa_state_cp_list",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "LIENS_CERTIFICATES"
+  },
+  {
+   "check": "ledger_copy",
+   "detail": "customer copy agrees with tracking",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "LIENS_CERTIFICATES"
+  },
+  {
+   "check": "rule_history",
+   "detail": "every rule is at version 1",
+   "state": "AZ",
+   "status": "PASS"
+  },
+  {
+   "check": "source_classification",
+   "detail": "LIENS_CERTIFICATES",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "az_maricopa_state_cp_list"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "az_maricopa_tax_deeded_land"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AUCTIONS",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "az_navajo_back_tax_auction"
+  },
+  {
+   "check": "available_terms",
+   "detail": "every AVAILABLE source has a terms row (1)",
+   "state": "AZ",
+   "status": "PASS"
+  },
+  {
+   "check": "acquisition_path",
+   "detail": "1/1 AVAILABLE unit(s) with a verified official process",
+   "state": "AZ",
+   "status": "PASS"
+  },
+  {
+   "check": "state_page",
+   "detail": "az.html",
+   "state": "AZ",
+   "status": "PASS"
+  },
+  {
+   "check": "customer_rules",
+   "detail": "rules page data present (public/state-rules.json)",
+   "state": "AZ",
+   "status": "PASS"
+  },
+  {
+   "check": "rule_links",
+   "detail": "1 official link(s) for unresolved rules were not opened from this environment",
+   "state": "AZ",
+   "status": "NOT_VERIFIED"
+  },
   {
    "check": "rules_valid",
    "detail": "5 rule(s) recorded",
@@ -2244,7 +2404,7 @@
   "BLOCKED": 0,
   "FAIL": 0,
   "NOT_APPLICABLE": 24,
-  "NOT_VERIFIED": 50,
-  "PASS": 247
+  "NOT_VERIFIED": 52,
+  "PASS": 268
  }
 }

@@ -352,8 +352,10 @@ def test_t01_an_unsold_auction_becoming_available_keeps_its_auction_event_and_ge
 # ==================== 5. Arizona: first non-FL certificate source, gated ====================
 
 def test_a01_arizona_is_registered_not_production_and_the_registry_row_mirrors_the_adapter():
-    assert states.is_supported("AZ") and "AZ" not in states.PRODUCTION_STATES and not states.is_activated("AZ")
-    az = [r for r in ROWS if r.state == "AZ"]
+    # 2026-11-30 (docs/arizona.md): AZ is production on three live sources; this search-index
+    # candidate row stays as it was and never runs.
+    assert states.is_supported("AZ") and "AZ" in states.PRODUCTION_STATES and states.is_activated("AZ")
+    az = [r for r in ROWS if r.state == "AZ" and r.source_id == "az_maricopa_state_cp"]
     assert len(az) == 1
     row = az[0]
     assert row.county == "Maricopa" and row.source_id == AZ.MARICOPA_SOURCE.source_id == "az_maricopa_state_cp"
@@ -364,7 +366,7 @@ def test_a01_arizona_is_registered_not_production_and_the_registry_row_mirrors_t
     assert row.harvester == "" and not row.is_production and not row.runnable and row.publishing_unit == "COUNTY"
     assert "not activated" in row.notes and "Nothing fetched" in row.notes
     assert not AZ.can_run(AZ.MARICOPA_SOURCE).allowed
-    assert csr.production_rows(ROWS, "AZ") == []
+    assert {r.source_id for r in csr.production_rows(ROWS, "AZ")} == {"az_maricopa_state_cp_list", "az_maricopa_tax_deeded_land", "az_navajo_back_tax_auction"}
 
 
 def test_a02_arizona_parser_yields_certificate_records_from_the_synthetic_fixture_and_never_completes():
@@ -418,7 +420,7 @@ def test_a03_arizona_harvest_refuses_before_the_first_request_and_the_script_wri
 
 def test_x01_fl_and_tx_behaviour_is_unchanged():
     # FL / TX unchanged; LA joined the production states on 2026-09-30 (state-expansion sprint).
-    assert states.PRODUCTION_STATES == {"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN"} and states.is_activated("FL") and states.is_activated("TX")
+    assert states.PRODUCTION_STATES == {"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ"} and states.is_activated("FL") and states.is_activated("TX")
     # The AVAILABLE rows are byte-for-byte the 109 rows the LAFT / struck-off machinery has always read.
     TXV = {"tx_pbfcm", "tx_mvba", "tx_govease"}  # unblocked 2026-10-26 (owner decision); pinned separately below
     avail = [r for r in ROWS if r.state in ("FL", "TX") and not (r.ledger_set and "AVAILABLE" not in r.ledger_set)

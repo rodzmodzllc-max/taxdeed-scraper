@@ -10,7 +10,18 @@ Built by `scripts/build_state_coverage.py` from the registry, the rules, the led
 | RECORDS_WITHHELD_NO_PATH | 1 |
 | RULES_NOT_VERIFIED | 18 |
 | SOURCE_FAILED_OR_STALE | 4 |
-| SOURCE_IMPLEMENTED_NEVER_READ | 2 |
+| SOURCE_IMPLEMENTED_NEVER_READ | 5 |
+
+## AZ
+
+| Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
+|---|---|---|---|---|---|---|---|---|
+| AUCTIONS | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 1 / 1 / 1 | - | - | - | 0 of 0 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
+| AVAILABLE | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 1 / 1 / 1 | - | - | - | 1 of 1 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
+| LIENS_CERTIFICATES | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 2 / 1 / 1 | - | - | - | 0 of 0 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
+AZ - AUCTIONS: no row and no read recorded in the snapshot
+AZ - AVAILABLE: no row and no read recorded in the snapshot
+AZ - LIENS_CERTIFICATES: no row and no read recorded in the snapshot
 
 ## CO
 

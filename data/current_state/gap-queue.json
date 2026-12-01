@@ -12,9 +12,9 @@
    "NEEDS_REVIEW": 11,
    "NOT_FOUND": 148,
    "UNAVAILABLE": 6,
-   "VERIFIED": 29
+   "VERIFIED": 30
   },
-  "acquisition_units": 194,
+  "acquisition_units": 195,
   "acquisition_unresolved": 165,
   "state_ledger_by_classification": {
    "CURRENT": 12,
@@ -23,9 +23,9 @@
    "RECORDS_WITHHELD_NO_PATH": 1,
    "RULES_NOT_VERIFIED": 18,
    "SOURCE_FAILED_OR_STALE": 4,
-   "SOURCE_IMPLEMENTED_NEVER_READ": 2
+   "SOURCE_IMPLEMENTED_NEVER_READ": 5
   },
-  "state_ledger_units": 39
+  "state_ledger_units": 42
  },
  "generated_from": {
   "acquisition": "public/acquisition-evidence.json",
@@ -39,13 +39,13 @@
   "by_category": {
    "A": 2,
    "B": 4,
-   "C": 33,
+   "C": 36,
    "D": 7,
    "E": 2,
    "F": 144
   },
   "completable_now": 2,
-  "state_ledger_units_queued": 27
+  "state_ledger_units_queued": 30
  },
  "units": [
   {
@@ -401,6 +401,60 @@
    "source_id": "tx_pbfcm",
    "state": "TX",
    "status": "NEEDS_REVIEW"
+  },
+  {
+   "approved_for_customers": true,
+   "category": "C",
+   "completable_now": false,
+   "county": "*",
+   "eligibility": "COUNTY_DEPENDENT",
+   "kind": "state_ledger",
+   "ledger": "AUCTIONS",
+   "next_action": "The next scheduled read (or job=evidence) records the first read; nothing to change until it runs",
+   "process_verified": false,
+   "reason": "no row and no read recorded in the snapshot",
+   "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
+   "rule_verified": false,
+   "source": "1 production source(s) of 1 known",
+   "source_accessible": "yes",
+   "state": "AZ",
+   "status": "SOURCE_IMPLEMENTED_NEVER_READ"
+  },
+  {
+   "approved_for_customers": true,
+   "category": "C",
+   "completable_now": false,
+   "county": "*",
+   "eligibility": "COUNTY_DEPENDENT",
+   "kind": "state_ledger",
+   "ledger": "AVAILABLE",
+   "next_action": "The next scheduled read (or job=evidence) records the first read; nothing to change until it runs",
+   "process_verified": true,
+   "reason": "no row and no read recorded in the snapshot",
+   "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
+   "rule_verified": false,
+   "source": "1 production source(s) of 1 known",
+   "source_accessible": "yes",
+   "state": "AZ",
+   "status": "SOURCE_IMPLEMENTED_NEVER_READ"
+  },
+  {
+   "approved_for_customers": true,
+   "category": "C",
+   "completable_now": false,
+   "county": "*",
+   "eligibility": "COUNTY_DEPENDENT",
+   "kind": "state_ledger",
+   "ledger": "LIENS_CERTIFICATES",
+   "next_action": "The next scheduled read (or job=evidence) records the first read; nothing to change until it runs",
+   "process_verified": false,
+   "reason": "no row and no read recorded in the snapshot",
+   "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
+   "rule_verified": false,
+   "source": "1 production source(s) of 2 known",
+   "source_accessible": "yes",
+   "state": "AZ",
+   "status": "SOURCE_IMPLEMENTED_NEVER_READ"
   },
   {
    "approved_for_customers": true,

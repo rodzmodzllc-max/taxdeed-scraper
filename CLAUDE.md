@@ -2712,6 +2712,26 @@ Full description: `docs/source-permissions.md` "Office replies". Stable facts:
   - Citrus Clerk: `scripts/host_limits.py` (2,000 requests a day, 60 s apart, read from the register) runs before
     every Pioneer request. `sw.js` -> `tdw-shell-v166`.
 
+## Arizona activated: Maricopa State CP, Maricopa tax-deeded land, Navajo back-tax auction (2026-11-30, PR open, no migration)
+
+Full description: `docs/arizona.md`. Stable facts:
+- **AZ is a production state** (owner: "add arizona"), with three sources read live 2026-11-30, configured in
+  `harvesters/otc/adapters/expansion.py` (`AZ_*`). All are APPROVED on INTERIM records (internal risk acceptance,
+  expiring 2027-04-12; never `redistribute`):
+  - `az_maricopa_state_cp_list` (LIENS & CERTIFICATES): the Treasurer's available State CP list, ~5,700 certificates;
+  - `az_maricopa_tax_deeded_land` (AVAILABLE, POST_SALE): the unsold tax-deeded land PDF;
+  - `az_navajo_back_tax_auction` (AUCTIONS): the back-tax land PDF, sale 2027-01-25.
+- **Two new runner kinds** (`scripts/harvest_expansion.py`):
+  - `browser_csv`: Maricopa's Blazor page builds the CSV in the browser. `browser_download_text()` opens it headless
+    and clicks the one button whose text is `browser_button` and whose parent carries `browser_button_context`. The
+    expansion job's AZ leg installs Chromium.
+  - `pdf_text_lines`: `tabular.pdf_text_line_rows()` with `line_pattern` / `line_columns`, for PDFs printed as lines.
+    A line the pattern does not match fully is never a row.
+- **Owner columns are never mapped**: Maricopa NA1-NA5 and mailing address, PREVIOUS OWNER, Navajo's owner text.
+  "SITUS NOT AVAILABLE" is in `tabular.NOT_A_VALUE`.
+- **The counties' February lien sales** run on RealAuction (`*.arizonataxsale.com`) and are never read. The old
+  search-index adapter `arizona.py` / `az_maricopa_state_cp` stays as it was (its CSV hosts no longer resolve).
+- `sw.js` -> `tdw-shell-v197`.
 ## Admin account actions and harvest runs (2026-11-30, PR open, migration 046 NOT applied, function NOT deployed)
 
 - **Migration 046** (`scripts/migrations/046_admin_account_actions.sql`) adds `profiles.access_revoked_at` and

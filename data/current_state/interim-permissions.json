@@ -3,6 +3,366 @@
  "entries": [
   {
    "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_state_cp_list",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "discover",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_state_cp_list",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_state_cp_list restrictions",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "display",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_state_cp_list",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_state_cp_list",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_state_cp_list",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_state_cp_list restrictions",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "link",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_state_cp_list",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_state_cp_list",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_state_cp_list",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_state_cp_list",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_state_cp_list",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_tax_deeded_land",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "discover",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_tax_deeded_land",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_tax_deeded_land restrictions",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "display",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_tax_deeded_land",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_tax_deeded_land",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_tax_deeded_land",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_tax_deeded_land restrictions",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "link",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_tax_deeded_land",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_tax_deeded_land",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_tax_deeded_land",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_tax_deeded_land",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_maricopa_tax_deeded_land",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_navajo_back_tax_auction",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "discover",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_navajo_back_tax_auction",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_navajo_back_tax_auction restrictions",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "display",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_navajo_back_tax_auction",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_navajo_back_tax_auction",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_navajo_back_tax_auction",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_navajo_back_tax_auction restrictions",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "link",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_navajo_back_tax_auction",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_navajo_back_tax_auction",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_navajo_back_tax_auction",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_navajo_back_tax_auction",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
+   "source_id": "az_navajo_back_tax_auction",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/governance/discovery_guard.py (discover, by URL)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "data/buyers_guide_answers.csv; docs/arizona.md (owner instruction 2026-11-30: 'add arizona')",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "discover",
+   "reviewer": "product owner (instruction 2026-11-30: 'add arizona')",
+   "source_id": "buyers_guide_az",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "harvesters/governance/discovery_guard.py (discover, by URL)"
    ],
    "conditions": [],
@@ -7738,12 +8098,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 383
+   "2027-04-12": 402
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 73
   },
-  "records": 383,
-  "sources": 109
+  "records": 402,
+  "sources": 113
  }
 }

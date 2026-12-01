@@ -49,13 +49,17 @@
   },
   {
    "candidates": [],
-   "last_reads": {},
-   "production_counties": [],
-   "production_sources": 0,
+   "last_reads": {
+    "UNKNOWN": 1
+   },
+   "production_counties": [
+    "Maricopa"
+   ],
+   "production_sources": 1,
    "rejected": [],
    "research": {},
    "state": "AZ",
-   "status": "NO_SOURCE_DISCOVERED"
+   "status": "SOURCE_TRACKED"
   },
   {
    "candidates": [],

@@ -468,12 +468,17 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         return ("COMPLETE", recs, None, None, None) if recs else ("EMPTY", [], None, None, "no_list_past_redemption")
     if src.kind == "latest_dated_document":
         return run_latest_dated_document(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
-    if src.kind in ("csv", "pdf_table"):
+    if src.kind in ("csv", "pdf_table", "browser_csv", "pdf_text_lines"):
         # AVAILABLE expansion (2026-10-04): a published CSV file (St. Louis LRA)
-        # or a text PDF's tables (Fayette PA repository list).
+        # or a text PDF's tables (Fayette PA repository list). Arizona
+        # (2026-11-30): a CSV the page builds in the browser (Maricopa State CP,
+        # read by a headless click - browser_download_text) and a text PDF
+        # printed as lines (Navajo back-tax list - pdf_text_line_rows).
         try:
             if src.kind == "csv":
                 text = Path(fixture).read_text(encoding="utf-8-sig") if fixture else fetch_text(src.url)
+            elif src.kind == "browser_csv":
+                text = Path(fixture).read_text(encoding="utf-8-sig") if fixture else browser_download_text(cfg)
             else:
                 data = Path(fixture).read_bytes() if fixture else fetch_bytes(src.url)
         except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
@@ -482,8 +487,12 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         adapter = TabularListAdapter(cfg)
         name = src.url.rsplit("/", 1)[-1]
         try:
-            if src.kind == "csv":
+            if src.kind in ("csv", "browser_csv"):
                 recs = adapter.parse_csv(text.lstrip("\ufeff"), retrieved_at=retrieved_at, document_name=name)
+            elif src.kind == "pdf_text_lines":
+                from harvesters.otc.adapters.tabular import pdf_text_line_rows  # noqa: PLC0415
+                recs = adapter.parse_rows(pdf_text_line_rows(data, cfg.line_pattern, cfg.line_columns),
+                                          retrieved_at=retrieved_at, document_name=name)
             else:
                 from harvesters.otc.adapters.tabular import pdf_table_rows  # noqa: PLC0415
                 recs = adapter.parse_rows(pdf_table_rows(data), retrieved_at=retrieved_at, document_name=name)
@@ -525,6 +534,35 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         return "EMPTY", [], None, None, "sale_concluded"
     print(f"{cfg.source_id}: no table carrying the configured columns; page structure {table_header_digest(html)}")
     return "FAILED", [], "PARSE_NO_TABLE", "no table carrying the configured columns", None
+
+
+def browser_download_text(cfg, *, timeout_ms: int = 120_000) -> str:
+    """The text of a file a page builds in the browser (Arizona 2026-11-30:
+    Maricopa's Blazor page offers the State CP list only as a blob: download).
+    Opens cfg.list_url headless with the project's User-Agent, clicks the
+    visible links in cfg.browser_clicks, then the one button whose text is
+    cfg.browser_button AND whose parent text carries cfg.browser_button_context
+    - never another file's button. No form is filled, nothing is logged in.
+    Any failure raises: the read is FAILED, never zero rows."""
+    from playwright.sync_api import sync_playwright  # noqa: PLC0415 - only this source kind needs it
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            page = browser.new_page(user_agent=USER_AGENT, accept_downloads=True)
+            page.goto(cfg.list_url, wait_until="load", timeout=timeout_ms)
+            for text in cfg.browser_clicks:
+                page.locator("a", has_text=text).first.click(timeout=timeout_ms)
+                page.wait_for_timeout(2_000)
+            buttons = [b for b in page.get_by_text(cfg.browser_button, exact=True).all()
+                       if cfg.browser_button_context.lower() in (b.evaluate("e => e.parentElement.innerText") or "").lower()]
+            if len(buttons) != 1:
+                raise RuntimeError(f"{len(buttons)} '{cfg.browser_button}' button(s) beside '{cfg.browser_button_context}'")
+            with page.expect_download(timeout=timeout_ms) as dl:
+                buttons[0].click()
+            path = dl.value.path()
+            return Path(path).read_text(encoding="utf-8-sig")
+        finally:
+            browser.close()
 
 
 def page_states_empty(html: str, patterns) -> bool:

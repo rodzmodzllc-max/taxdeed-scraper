@@ -2,9 +2,9 @@
 
 Generated from public/acquisition-evidence.json, data/current_state/state-coverage.json, data/acquisition_candidate_pages.csv and the registry. Counts only.
 
-- Acquisition-path units: 194 total, 165 unresolved (NEEDS_REVIEW 11, NOT_FOUND 148, UNAVAILABLE 6, VERIFIED 29).
-- State x ledger units: 39 total (CURRENT 12, OFFERED_SOURCE_NOT_IMPLEMENTED 1, OFFERED_VERIFIED_EMPTY 1, RECORDS_WITHHELD_NO_PATH 1, RULES_NOT_VERIFIED 18, SOURCE_FAILED_OR_STALE 4, SOURCE_IMPLEMENTED_NEVER_READ 2).
-- Queue: 192 entries - by category A 2, B 4, C 33, D 7, E 2, F 144; completable now from the repository: 2.
+- Acquisition-path units: 195 total, 165 unresolved (NEEDS_REVIEW 11, NOT_FOUND 148, UNAVAILABLE 6, VERIFIED 30).
+- State x ledger units: 42 total (CURRENT 12, OFFERED_SOURCE_NOT_IMPLEMENTED 1, OFFERED_VERIFIED_EMPTY 1, RECORDS_WITHHELD_NO_PATH 1, RULES_NOT_VERIFIED 18, SOURCE_FAILED_OR_STALE 4, SOURCE_IMPLEMENTED_NEVER_READ 5).
+- Queue: 195 entries - by category A 2, B 4, C 36, D 7, E 2, F 144; completable now from the repository: 2.
 
 ## A. implementable now from repository data or an accessible official source (2)
 
@@ -22,7 +22,7 @@ Generated from public/acquisition-evidence.json, data/current_state/state-covera
 | TN Shelby (tn_shelby_landbank) | AVAILABLE | NEEDS_REVIEW | yes | yes | n/a | no | Implement OCR extraction of the scanned process packet, then record the evidence row |
 | WY * | LIENS_CERTIFICATES | OFFERED_SOURCE_NOT_IMPLEMENTED | yes | no | no | no | Implement the adapter for the known source (registry candidate), gated and fixture-validated first |
 
-## C. needs official evidence through the approved capture mechanism (job=evidence) (33)
+## C. needs official evidence through the approved capture mechanism (job=evidence) (36)
 
 | Unit | Ledger | Status | Source reachable | Approved | Rule verified | Process verified | Next action |
 |---|---|---|---|---|---|---|---|
@@ -38,6 +38,9 @@ Generated from public/acquisition-evidence.json, data/current_state/state-covera
 | TX Hardin (tx_mvba) | AVAILABLE | NEEDS_REVIEW | yes | yes | n/a | no | Capture the identified official page(s) with job=evidence (acquisition_candidates scope), read the digest, record a verified evidence row |
 | TX Liberty (tx_pbfcm) | AVAILABLE | NEEDS_REVIEW | yes | yes | n/a | no | Capture the identified official page(s) with job=evidence (acquisition_candidates scope), read the digest, record a verified evidence row |
 | TX Maverick (tx_pbfcm) | AVAILABLE | NEEDS_REVIEW | yes | yes | n/a | no | Capture the identified official page(s) with job=evidence (acquisition_candidates scope), read the digest, record a verified evidence row |
+| AZ * | AUCTIONS | SOURCE_IMPLEMENTED_NEVER_READ | yes | yes | no | no | The next scheduled read (or job=evidence) records the first read; nothing to change until it runs |
+| AZ * | AVAILABLE | SOURCE_IMPLEMENTED_NEVER_READ | yes | yes | no | yes | The next scheduled read (or job=evidence) records the first read; nothing to change until it runs |
+| AZ * | LIENS_CERTIFICATES | SOURCE_IMPLEMENTED_NEVER_READ | yes | yes | no | no | The next scheduled read (or job=evidence) records the first read; nothing to change until it runs |
 | CO * | AUCTIONS | SOURCE_IMPLEMENTED_NEVER_READ | yes | yes | no | no | The next scheduled read (or job=evidence) records the first read; nothing to change until it runs |
 | CO * | AVAILABLE | RULES_NOT_VERIFIED | not from the sandbox (statute hosts are DNS-blocked); unverified from the GitHub runner | no | no | no | Read the state's enabling statute / sale-authority page through the approved capture job, record a VERIFIED LAW rule and the ledger's eligibility |
 | LA * | AUCTIONS | RULES_NOT_VERIFIED | not from the sandbox (statute hosts are DNS-blocked); unverified from the GitHub runner | no | no | no | Read the state's enabling statute / sale-authority page through the approved capture job, record a VERIFIED LAW rule and the ledger's eligibility |
