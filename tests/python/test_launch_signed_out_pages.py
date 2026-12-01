@@ -26,6 +26,11 @@ STATE_PAGES = {
     "tn.html": "Tennessee",
     "az.html": "Arizona",
 }
+# A state with no live listings is not offered on the landing page or in the
+# sitemap (owner, 2026-11-30: "Wyoming and Arizona ... are not populating why
+# do we even have them on the site"). Wyoming's only list (Albany County's 2026
+# sale) is over until its 2027 sale.
+NO_LISTINGS = {"wy.html"}
 LEGAL_PAGES = ("terms.html", "privacy.html", "acceptable-use.html", "source-disclaimer.html")
 STATES = re.compile(r"Florida|Texas|Louisiana|Michigan|Wyoming|South Carolina|Colorado|Wisconsin")
 
@@ -89,6 +94,9 @@ def test_index_carries_the_product_section_after_the_gates():
     assert 'id="authLearnMore"' in gate
     section = html[landing:app]
     for state, page in ((s, p) for p, s in STATE_PAGES.items()):
+        if page in NO_LISTINGS:
+            assert f'href="{page}"' not in section, state
+            continue
         assert f'<a href="{page}">{state}</a>' in section, state
     assert "data-landing-signup" in section and "data-landing-signin" in section
     for word in ("score", "guarantee", "ROI", "profit"):
@@ -110,6 +118,9 @@ def test_sitemap_and_robots_name_the_product_pages_only():
     locs = re.findall(r"<loc>([^<]+)</loc>", sitemap)
     assert locs[0] == "https://taxacq.com/"
     for page in list(STATE_PAGES) + list(LEGAL_PAGES):
+        if page in NO_LISTINGS:
+            assert _final(page) not in locs, page
+            continue
         assert _final(page) in locs, page
         assert f"https://taxacq.com/{page}" not in locs or page == "index.html", page   # never a redirecting address
     assert "admin.html" not in sitemap

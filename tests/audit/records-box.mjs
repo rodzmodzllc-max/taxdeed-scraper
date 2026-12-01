@@ -30,7 +30,7 @@ const navHas = await pg.evaluate(() => [...document.querySelectorAll('.detail-na
 check('sectionNavListsIt', navHas, navHas);
 // A county with nothing on file says so plainly.
 const missing = await pg.evaluate(() => window.__tdwTitleLiensFor ? window.__tdwTitleLiensFor({ state: 'FL', county: 'Nowhere', source: 'laft' }) : '');
-check('unknownCountyExplains', /not on file yet/.test(missing), missing);
+check('unknownCountyHasNoBox', missing === '', missing);   // 2026-11-30: no 'not on file' wording
 check('noPageErrors', errors.length === 0, errors);
 await b.close();
 process.exit(fail ? 1 : 0);

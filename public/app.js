@@ -2415,10 +2415,9 @@ function locationLookupLink(p) {
 }
 function locationPanelHtml(p, cls, omitCounty) {
   const link = locationLookupLink(p);
-  const where = omitCounty ? "" : `<span class="loc-county">${esc(unitLabelOf(p.county))}</span>`;
   return `<div class="${cls} no-photo loc-panel" data-imagery="location_panel">` +
     `<span class="loc-thumb minimap minimap-county" data-county="${esc(p.county)}" data-frame="state" aria-hidden="true"></span>` +
-    `<span class="loc-text"><span class="loc-main">Exact location not yet mapped</span>${where}` +
+    `<span class="loc-text"><span class="loc-main">${omitCounty ? "Location" : esc(unitLabelOf(p.county))}</span>` +
     (link ? `<a class="loc-link" href="${esc(link.url)}" target="_blank" rel="noopener">${esc(link.label)} <span aria-hidden="true">↗</span></a>${link.note ? `<span class="loc-note">${esc(link.note)}</span>` : ""}` : "") +
     `</span></div>`;
 }
@@ -12884,8 +12883,12 @@ function syncStateSelectOptions() {
     const meta = STATE_META[o.value];
     if (!meta) return;
     const none = stateHasNoListings(o.value);
+    // Owner, 2026-11-30: "Wyoming and Arizona ... are not populating why do we
+    // even have them on the site" - a state with nothing listed is not offered
+    // to customers; administrators still see it, labelled.
     o.disabled = none;
-    o.textContent = none ? meta.name + " - no listings yet" : meta.name;
+    o.hidden = none && !IS_ADMIN;
+    o.textContent = none && IS_ADMIN ? meta.name + " - no listings yet" : meta.name;
   });
   const allBtn = document.getElementById("homeAllStates");
   if (allBtn) {
@@ -13342,7 +13345,8 @@ function saleDayEventsHtml(day) {
   const many = day.events.length > 1;
   const word = (ledgerCopy("auction").nav || "Auction").replace(/s$/, "");
   const li = e => {
-    const facts = [`${e.bids} of ${e.count} with a published bid`, e.process ? "Sale process verified" : "Sale process not yet verified"];
+    // Only what is known (owner, 2026-11-30: no "not verified" wording).
+    const facts = [`${e.bids} of ${e.count} with a published bid`].concat(e.process ? ["Sale process verified"] : []);
     if (e.watched) facts.unshift(`${e.watched} watched`);
     return `<li class="cc-event${e.days <= 3 ? " cc-soon" : ""}"><button type="button" class="desk-event sales-event" data-action="dossierlist" data-county="${esc(e.county)}" data-ledger="auction" data-date="${esc(String(e.date || day.date).slice(0, 10))}">
       <span class="desk-event-where">${esc(unitLabelOf(e.county))}<span class="pp-nw"> · ${esc(PAGE_STATE)}</span></span>
@@ -18554,8 +18558,9 @@ function renderStatePicker() {
   const q = ((document.getElementById("statePickerSearch") || {}).value || "").trim().toLowerCase();
   const codes = STATE_CODES.filter(st => !q || STATE_META[st].name.toLowerCase().includes(q) || st.toLowerCase() === q)
     .sort((a, b) => STATE_META[a].name.localeCompare(STATE_META[b].name));
-  const withAvail = codes.filter(hasAvailable), others = codes.filter(st => !hasAvailable(st));
-  body.innerHTML = (codes.length ? "" : `<div class="dash-empty">No supported state matches “${esc(q)}”.</div>`) +
+  const listed = IS_ADMIN ? codes : codes.filter(st => !stateHasNoListings(st));
+  const withAvail = listed.filter(hasAvailable), others = listed.filter(st => !hasAvailable(st));
+  body.innerHTML = (listed.length ? "" : `<div class="dash-empty">No supported state matches “${esc(q)}”.</div>`) +
     (withAvail.length ? `<h3 class="state-group-head">States with Available properties</h3>${withAvail.map(statePickerRowHtml).join("")}` : "") +
     (others.length ? `<h3 class="state-group-head">${withAvail.length ? "Other states" : "States"}</h3>${others.map(statePickerRowHtml).join("")}` : "") +
     coverageExplorerHtml(q) +
@@ -20852,9 +20857,10 @@ function titleLiensHtml(p) {
   const r = countyRecordsFor(p);
   const unit = (typeof UNIT_WORD === "string" ? UNIT_WORD : "County").toLowerCase();
   let body;
-  if (!r) {
-    body = `<p class="tl-note">This ${esc(unit)}'s records search is not on file yet. The ${esc(unit)} clerk or recorder's office keeps the land records (deeds, mortgages, liens) and the court records (judgments, foreclosures).</p>`;
-  } else {
+  // A county whose records search is not on file gets no box (owner,
+  // 2026-11-30: no "not on file" wording).
+  if (!r) return "";
+  {
     const links = [titleLiensLinkHtml(r.land, "Land records"), titleLiensLinkHtml(r.court, "Court records")].join("");
     const office = (r.office_address || r.office_phone)
       ? `<p class="tl-office">${r.offline_note ? esc(r.offline_note) + "<br>" : ""}${r.office_address ? esc(r.office_address) : ""}${r.office_address && r.office_phone ? " · " : ""}${r.office_phone ? `<a href="tel:${esc(r.office_phone.replace(/[^\d+]/g, ""))}">${esc(r.office_phone)}</a>` : ""}</p>` : "";
@@ -20864,3 +20870,91 @@ function titleLiensHtml(p) {
   const disclaimer = `<p class="tl-disclaimer">TAXACQ does not check title. These are the ${esc(unit)}'s own searches${r && r.verified_on ? ` (links checked ${esc(dateOnly(r.verified_on))})` : ""}; a title company can do a full title search.</p>`;
   return `<div class="detail-section title-liens" data-section="titleliens"><div class="detail-section-head">Check title &amp; liens</div>${body}${what}${disclaimer}</div>`;
 }
+
+
+// ==================== Answers only, everywhere (owner, 2026-11-30) ====================
+// "Dont show extra unnecesary wording such as not verified not published not
+// listed etc". The full record already drops rows whose only answer is filler
+// (proCleanupHtml); this applies the same rule to every surface a customer
+// sees - cards, auction tiles, the map preview, the Guided / Free pages: an
+// element whose whole text is filler ("Not published", "Not yet verified",
+// "Not tracked", "Size not on record"...) is removed together with its label.
+// Text that merely CONTAINS such words is untouched. "Show every field"
+// (fullFieldsOn: ?fields=all, the admins' toggle, the test harness) keeps
+// everything. var + function declarations only (TDZ).
+var FILLER_EXTRA_RX = /^(not listed|size not on record|not on record|no (?:photo|image) available|not yet confirmed|not stated|not provided|not applicable|—|-)\.?$/i;
+// The Buyer's Guide (#pageGuide) is a reference of questions: its unanswered
+// rows ("Where to look") are the point, so it is left as written.
+var FILLER_SKIP = "input,select,textarea,button,option,[contenteditable],script,style,.full-fields-note,[data-keep-filler],.open-q,.tier-switch,#pageGuide";
+var FILLER_ROOTS = ["#app", "#xpStage", "#detailModal", "#detailPanel", "#pendingGate", "#pageMap"];
+// A short status phrase that only says something is missing ("Sale process
+// not yet verified", "Parcel # not published", "Lot size not on record").
+var FILLER_PHRASE_RX = /^[A-Za-z#&'\/ -]{1,40}(not yet verified|not verified|not published|not tracked|not recorded|not on file|not on record|not listed|not yet confirmed)\.?$/i;
+function isFillerText(t) {
+  const x = String(t || "").replace(/\s+/g, " ").trim();
+  return !!x && (FILLER_VALUE_RX.test(x) || FILLER_EXTRA_RX.test(x) || (x.length <= 60 && FILLER_PHRASE_RX.test(x)));
+}
+function fillerRowOf(el, root) {
+  if (el.tagName === "DD") return el;
+  const td = el.closest("td");
+  if (td && root.contains(td)) {
+    // A label / value row goes; in a wider table only the empty cell is blanked.
+    const tr = td.closest("tr");
+    return tr && tr.cells.length <= 2 ? tr : { blank: td };
+  }
+  // Climb while the parent is only "label + this value" (short text beside it, no links or buttons).
+  let row = el;
+  for (let i = 0; i < 3; i++) {
+    const p = row.parentElement;
+    if (!p || p === root || !root.contains(p) || p.matches(FILLER_ROOTS.join(","))) break;
+    if (p.querySelector("a, button, input, select, img, svg:not([aria-hidden])")) break;
+    const rest = p.textContent.replace(row.textContent, "").replace(/\s+/g, " ").trim();
+    if (rest.length > 48 || p.children.length > 4) break;
+    row = p;
+  }
+  return row;
+}
+function sweepFiller(root) {
+  if (!root || !root.querySelectorAll || fullFieldsOn()) return;
+  const hits = [];
+  root.querySelectorAll("span,div,dd,td,p,b,strong,em,small,li").forEach(el => {
+    if (el.closest(FILLER_SKIP)) return;
+    if (!isFillerText(el.textContent)) return;
+    // The innermost element carrying the whole filler text.
+    if ([...el.children].some(c => isFillerText(c.textContent))) return;
+    hits.push(el);
+  });
+  hits.forEach(el => {
+    if (!el.isConnected) return;
+    const row = fillerRowOf(el, root);
+    if (row && row.blank) { row.blank.textContent = ""; return; }
+    if (row.tagName === "DD") { const dt = row.previousElementSibling; if (dt && dt.tagName === "DT") dt.remove(); }
+    row.remove();
+  });
+}
+var FILLER_QUEUE = new Set();
+var FILLER_SCHEDULED = false;
+function queueFillerSweep(node) {
+  FILLER_QUEUE.add(node);
+  if (FILLER_SCHEDULED) return;
+  FILLER_SCHEDULED = true;
+  requestAnimationFrame(() => {
+    FILLER_SCHEDULED = false;
+    const nodes = [...FILLER_QUEUE]; FILLER_QUEUE.clear();
+    nodes.forEach(n => { if (n.isConnected) sweepFiller(n); });
+  });
+}
+function installFillerSweep() {
+  if (window.__tdwFillerSweep) return;
+  window.__tdwFillerSweep = true;
+  const obs = new MutationObserver(muts => {
+    for (const m of muts) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      if (FILLER_ROOTS.some(sel => n.matches(sel) || n.closest(sel))) queueFillerSweep(n.parentElement || n);
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+  FILLER_ROOTS.forEach(sel => { const r = document.querySelector(sel); if (r) queueFillerSweep(r); });
+}
+window.__tdwSweepFiller = sweepFiller;
+if (document.body) installFillerSweep(); else document.addEventListener("DOMContentLoaded", installFillerSweep);
