@@ -550,9 +550,19 @@ def browser_download_text(cfg, *, timeout_ms: int = 120_000) -> str:
         try:
             page = browser.new_page(user_agent=USER_AGENT, accept_downloads=True)
             page.goto(cfg.list_url, wait_until="load", timeout=timeout_ms)
+            # A Blazor page ignores clicks until its circuit has connected (2026-12-01: the
+            # first run clicked at once and found no button). Settle, click, and wait for
+            # the button to appear; one more click if the first was swallowed.
+            page.wait_for_timeout(6_000)
+            target = page.get_by_text(cfg.browser_button, exact=True).first
             for text in cfg.browser_clicks:
-                page.locator("a", has_text=text).first.click(timeout=timeout_ms)
-                page.wait_for_timeout(2_000)
+                for attempt in range(3):
+                    page.locator("a", has_text=text).first.click(timeout=timeout_ms)
+                    try:
+                        target.wait_for(state="visible", timeout=20_000)
+                        break
+                    except Exception:  # noqa: BLE001 - retried; the count check below decides
+                        page.wait_for_timeout(3_000)
             buttons = [b for b in page.get_by_text(cfg.browser_button, exact=True).all()
                        if cfg.browser_button_context.lower() in (b.evaluate("e => e.parentElement.innerText") or "").lower()]
             if len(buttons) != 1:
