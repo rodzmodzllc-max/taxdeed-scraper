@@ -121,7 +121,8 @@ def test_admin_detroit_subset_rule_matches_the_customer_page():
 
 def test_service_worker_cache_is_bumped():
     sw = (REPO / "public/sw.js").read_text(encoding="utf-8")
-    assert re.search(r'const CACHE = "tdw-shell-v1[2-9][0-9]"', sw), "cache not bumped"
+    m = re.search(r'const CACHE = "tdw-shell-v(\d+)"', sw)
+    assert m and int(m.group(1)) >= 120, "cache not bumped"
 
 
 def test_acquisition_card_and_dashboard_share_one_verified_rule():

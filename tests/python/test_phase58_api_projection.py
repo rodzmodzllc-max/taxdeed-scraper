@@ -221,7 +221,11 @@ def test_p58_19_residential_units_are_not_labelled_bedrooms():
     at all, and mislabelling it would invent one."""
     js = APP_JS.read_text(encoding="utf-8")
     assert "Residential Units" in js
-    assert '"Bedrooms"' not in js
+    # 2026-11-30 (migration 047): real bedroom counts exist (p.bedrooms, from county
+    # appraiser layers) - but the unit count is still never labelled bedrooms.
+    assert not re.search(r'"Bedrooms",\s*p\s*=>\s*p\.num_res_units', js)
+    at = js.find("function bedsOf")
+    assert at > 0 and "num_res_units" not in js[at:at + 200]
 
 
 def test_p58_20_taxable_value_is_shown_beside_assessed_not_instead_of_it():
