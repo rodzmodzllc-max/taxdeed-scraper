@@ -8,7 +8,8 @@ dashboard only.
 
 - **Buttons.** `public/app.js` `renderOAuthButtons()` adds "Continue with
   Google / Apple / Microsoft" above the email form, only for the providers
-  listed in `config.js` `oauthProviders`. The list ships empty. A provider
+  listed in `config.js` `oauthProviders` (since 2026-11-30: `["google"]`, the fallback when the
+  app cannot read Supabase's provider settings - see below). A provider
   that is not enabled in Supabase answers with a raw error page, so a button
   must never appear before its provider is switched on.
 - **Return page.** A click calls

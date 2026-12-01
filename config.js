@@ -36,7 +36,12 @@ window.TDW_CONFIG = {
   // "apple", "azure" (Microsoft). Example once all three are enabled:
   //   oauthProviders: ["google", "apple", "azure"],
   // New accounts still wait for approval. See docs/social-sign-in.md.
-  oauthProviders: [],
+  // 2026-11-30: Google is enabled in Supabase (auth/v1/settings external.google
+  // = true, read that day). app.js asks Supabase which providers are on and
+  // follows its answer; this list is the fallback when that request fails (an
+  // in-app browser, a content blocker, a slow phone connection). It was empty,
+  // so a failed request left the sign-in page without the Google button.
+  oauthProviders: ["google"],
 
   // Tester preview (2026-10-05, owner's decision): every approved account,
   // not only admins, also sees rows from sources still awaiting publication

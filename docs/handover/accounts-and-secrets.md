@@ -16,7 +16,7 @@ should be added. Where a value must be set, the column says where.
 | Google Cloud (Maps) | Google basemap (admins only since `sw.js` v156); a Street View step that the permission register blocks | root `config.js` `googleMapsApiKey`; Actions secret `GOOGLE_MAPS_API_KEY` |
 | ScraperAPI | Proxy fallback for three Florida LAFT counties when blocked directly | Actions secret `SCRAPERAPI_KEY` |
 | Stripe | Billing. **Off**: `config.js` `billing.enabled: false`, migration 027 not applied | `supabase/functions/billing-*`, `stripe-webhook` |
-| OAuth providers (Google / Apple / Microsoft) | Optional sign-in. **None enabled**: `config.js` `oauthProviders: []` | `docs/social-sign-in.md` |
+| OAuth providers (Google / Apple / Microsoft) | Optional sign-in. **Google enabled** in Supabase; `config.js` `oauthProviders: ["google"]` is the fallback when the app cannot read Supabase's provider settings (2026-11-30) | `docs/social-sign-in.md` |
 
 ## GitHub Actions secrets and variables
 
@@ -65,7 +65,7 @@ design and are only as safe as the restrictions set in each provider's console.
 | `supportEmail` | Support mailbox shown to users | - |
 | `legal.*` (`operatorName`, `governingLaw`, `effectiveDate`, `contactEmail`) | Shown on the legal pages; blank today, so the pages say "not configured" | - |
 | `billing.*` | Billing switch and plan display; `enabled: false` | - |
-| `oauthProviders` | Social sign-in buttons; empty | - |
+| `oauthProviders` | Social sign-in fallback list: `["google"]` (2026-11-30) | - |
 | `publicationMode` | `"preview"` today: testers see sources awaiting review, labelled | set to `"enforced"` before selling (see known-limitations) |
 | `availableGate`, `defaultLook` | Product switches (`"off"`, `"merged"`) | - |
 
