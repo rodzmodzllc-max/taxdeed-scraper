@@ -223,8 +223,9 @@ def test_a_placeholder_is_refilled_even_under_an_enrichment_provenance_and_an_un
 
 def test_main_refuses_a_non_positive_limit_and_skips_states_without_a_cleared_layer(capsys):
     assert ESP.main(["--state", "SC", "--all-layers", "--limit", "0"]) == 2
-    assert ESP.main(["--state", "FL", "--all-layers"]) == 0
-    assert "skip: FL has no cleared parcel layer" in capsys.readouterr().out
+    # FL gained county bed / bath layers (2026-11-30); TN has no parcel layer.
+    assert ESP.main(["--state", "TN", "--all-layers"]) == 0
+    assert "skip: TN has no cleared parcel layer" in capsys.readouterr().out
 
 
 # ------------------------------------------------------------------ sync guard

@@ -888,3 +888,157 @@ TX_HCAD = register(ParcelSourceConfig(
     row_source_ids=TX_CAD_ACCOUNT_ROW_SOURCES, batch_size=50, derived_lot_area=True,
     notes="TX enrichment 2026-10-27: fields read live; 7 of 10 sampled Harris accounts matched HCAD_NUM exactly.",
 ))
+
+
+# ---------------------------------------------------------------------------
+# Texas lot sizes (owner, 2026-11-30: "lets find the sizes there has to be
+# property records and gis maps"). Seven counties with vendor / county-list
+# rows that StratMap does not cover, each with a public appraisal-district
+# (or city / utility) parcel layer read live 2026-11-30 (no token; polygons;
+# maxRecordCount 2,000). Every sampled account matched exactly on the stated
+# attribute. Sizes are the layers' own acreage columns (acres) - except Smith,
+# whose only size is "Acres (Approximate)" computed by the GIS office, so it
+# gets the factory's own outline area (labelled derived) instead. Owner /
+# mailing columns are never mapped. No licence text on any layer except
+# Tarrant ("Public - Read only"): interim internal risk acceptance, recorded
+# in data/source_permissions.csv. Scoped to the rows whose case_no is the
+# appraisal-district account (TX_CAD_ACCOUNT_ROW_SOURCES); fill-blank only.
+# ---------------------------------------------------------------------------
+OWNER_2026_11_30_SIZES = ("Owner instruction 2026-11-30 ('lets find the sizes'): a public appraisal-district parcel layer "
+                          "used to fill lot size on records the product already holds; interim internal risk acceptance, "
+                          "legal review pending.")
+
+
+def _tx_cad_layer(source_id, county, agency, dataset, layer_url, id_field, id_rule, id_query, field_map, licence, notes,
+                  derived=False):
+    return register(ParcelSourceConfig(
+        source_id=source_id, state="TX", agency=agency, dataset=dataset,
+        landing_url=layer_url.rsplit("/", 1)[0], layer_url=layer_url,
+        id_field=id_field, id_rule=id_rule, id_query=id_query, row_id_column="case_no",
+        field_map=field_map, licence=licence + " " + OWNER_2026_11_30_SIZES,
+        publication_status="APPROVED", counties=(county,), centroid=True, columns_verified=True, fill_blank_only=True,
+        derived_lot_area=derived, row_source_ids=TX_CAD_ACCOUNT_ROW_SOURCES, batch_size=50, notes=notes))
+
+
+TX_TARRANT_PARCELS = _tx_cad_layer(
+    "tx_tarrant_parcels", "Tarrant", "Tarrant Appraisal District parcels (published by the City of Fort Worth)",
+    "Parcels_Public_Vview FeatureServer layer 0 (ArcGIS item c1c7c1d338514fc4b9e1d24b6e28808b)",
+    "https://services5.arcgis.com/3ddLCBXe1bRt7mzj/arcgis/rest/services/Parcels_Public_Vview/FeatureServer/0",
+    "ACCOUNT", "exact", "string", {"acreage": "LAND_ACRE"},
+    "Item licence 'Public - Read only'; copyright 'IT Solutions, Denton, Johnson, Parker, Wise, and Tarrant Appraisal Districts'.",
+    "Read 2026-11-30: ACCOUNT equals the LGBS account exactly, leading zeros kept (4 of 4 sampled); LAND_ACRE in acres "
+    "(0.71, 0.6899, 0.0929, 0.1599); LAND_SQFT and CalcAcres blank on all four; tax year 2026.")
+TX_HUNT_CAD = _tx_cad_layer(
+    "tx_hunt_cad_parcels", "Hunt", "Hunt Central Appraisal District (GIS hosted by BIS Consultants)", "HuntCADWebService - Parcels",
+    "https://services3.arcgis.com/GIIiqmeq0npieHV9/arcgis/rest/services/HuntCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number", {"acreage": "legal_acreage"}, "No licence text on the layer.",
+    "Read 2026-11-30: prop_id (integer) equals the account (3 of 3 sampled); legal_acreage in acres (2.25, 0.2894, 8.06).")
+TX_HARRISON_CAD = _tx_cad_layer(
+    "tx_harrison_cad_parcels", "Harrison", "Harrison Central Appraisal District (GIS hosted by BIS Consultants)",
+    "HarrisonCADWebService - Parcels",
+    "https://services5.arcgis.com/9EzFuq4pvjRgSIO3/arcgis/rest/services/HarrisonCADWebService/FeatureServer/0",
+    "prop_id", "r_account", "number", {"acreage": "legal_acreage"}, "No licence text on the layer.",
+    "Read 2026-11-30: prop_id equals the account's digits after its 'R' real-property prefix, leading zeros dropped (2 of 2 "
+    "sampled); legal_acreage in acres (0.25, 2.91).")
+TX_GRIMES_CAD = _tx_cad_layer(
+    "tx_grimes_cad_parcels", "Grimes", "Grimes Central Appraisal District (GIS hosted by BIS Consultants)",
+    "GrimesCADWebService - Parcels",
+    "https://services8.arcgis.com/fpr21jaV02YtR7tv/arcgis/rest/services/GrimesCADWebService/FeatureServer/0",
+    "prop_id", "r_account", "number", {"acreage": "legal_acreage"}, "No licence text on the layer.",
+    "Read 2026-11-30: prop_id equals the account's digits after 'R' (2 of 2 sampled); legal_acreage in acres (0.93, 5).")
+TX_BANDERA_CAD = _tx_cad_layer(
+    "tx_bandera_cad_parcels", "Bandera", "Bandera Central Appraisal District (GIS hosted by BIS Consultants)",
+    "BanderaCADWebService - Parcels",
+    "https://services7.arcgis.com/ZbeB5GO8asJXJb2R/arcgis/rest/services/BanderaCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number", {"acreage": "legal_acreage"}, "No licence text on the layer.",
+    "Read 2026-11-30: prop_id equals the account (2 of 2 sampled); legal_acreage in acres (0.127, 0.115).")
+TX_SMITH_PARCELS = _tx_cad_layer(
+    "tx_smith_parcels", "Smith", "Smith County 9-1-1 District parcels (SCAD tax accounts)", "Parcels FeatureServer layer 0",
+    "https://services5.arcgis.com/KgTmADyzXWOLUPKd/arcgis/rest/services/Parcels/FeatureServer/0",
+    "ACCOUNT", "digits", "string", {},
+    "Licence 'No use limitations defined at this time'; the description says boundaries are approximate and not for legal "
+    "or survey use.",
+    "Read 2026-11-30: ACCOUNT ('SCAD Tax Account') equals the 18-digit account (2 of 2 sampled). Its only size is CALC_ACRE "
+    "('Acres (Approximate)', computed by the GIS office) - not mapped as published acreage; the outline area, labelled "
+    "derived, is used instead.", derived=True)
+TX_BOWIE_PARCELS = _tx_cad_layer(
+    "tx_bowie_parcels", "Bowie", "Bowie Central Appraisal District parcels (published through Texarkana Water Utilities)",
+    "Parcel_Publishing_Public FeatureServer layer 3 (Tax Parcels)",
+    "https://utility.arcgis.com/usrsvcs/servers/272b76538ed545d7b63f9b447f0a626c/rest/services/Parcel_Publishing_Public/FeatureServer/3",
+    "PARCELID", "exact", "string", {"acreage": "ACRES"}, "No licence text on the layer.",
+    "Read 2026-11-30: PARCELID equals the account exactly (2 of 2 sampled); ACRES in acres (1.45, 0.15); CalculatedArea "
+    "(polygon-derived) not mapped.")
+TX_COUNTY_SIZE_SOURCE_IDS = ("tx_tarrant_parcels", "tx_hunt_cad_parcels", "tx_harrison_cad_parcels", "tx_grimes_cad_parcels",
+                             "tx_bandera_cad_parcels", "tx_smith_parcels", "tx_bowie_parcels")
+
+
+# ---------------------------------------------------------------------------
+# Florida bedrooms / bathrooms (owner, 2026-11-30: "It should be for all that
+# show a house"; migration 047). Six county property-appraiser parcel layers
+# that publish bedroom and bathroom counts, read live 2026-11-30 (no token).
+# Each was matched with sampled parcels of our own records: Hillsborough 3 of
+# 3 (FOLIO = parcel), Lee 3 of 3 (STRAP = parcel without separators),
+# Miami-Dade 2 of 2 (FOLIO = parcel digits), Volusia 2 of 2 (PID = parcel),
+# Orange 2 of 2 (PARCEL = the FDOR alternate key - our listing parcel is the
+# section-first form), Broward 1 of 3 (folios with letters are not on the
+# layer and stay unmatched). Only bedrooms / bathrooms are written; a count
+# outside 1..20 (a whole building) is never written. No layer grants reuse in
+# writing (warranty disclaimers or no text): interim internal risk acceptance.
+# ---------------------------------------------------------------------------
+OWNER_2026_11_30_BEDBATH = ("Owner instruction 2026-11-30 ('It should be for all that show a house'): a county "
+                            "property-appraiser layer used to fill bedrooms / bathrooms on records the product already "
+                            "holds; interim internal risk acceptance, legal review pending.")
+
+
+def _fl_bedbath(source_id, county, agency, dataset, layer_url, id_field, id_rule, id_query, beds, baths, licence, notes,
+                row_id_column="parcel", half=None):
+    return register(ParcelSourceConfig(
+        source_id=source_id, state="FL", agency=agency, dataset=dataset,
+        landing_url=layer_url.rsplit("/", 1)[0], layer_url=layer_url,
+        id_field=id_field, id_rule=id_rule, id_query=id_query, row_id_column=row_id_column,
+        field_map={"bedrooms": beds, "bathrooms": baths}, bath_half_field=half,
+        licence=licence + " " + OWNER_2026_11_30_BEDBATH,
+        publication_status="APPROVED", counties=(county,), centroid=False, columns_verified=True, fill_blank_only=True,
+        batch_size=50, notes=notes))
+
+
+FL_HILLSBOROUGH_BEDBATH = _fl_bedbath(
+    "fl_hillsborough_pa_parcels", "Hillsborough", "Hillsborough County Property Appraiser", "HCPA_Parcels_All FeatureServer layer 0",
+    "https://services.arcgis.com/apTfC6SUmnNfnxuF/arcgis/rest/services/HCPA_Parcels_All/FeatureServer/0",
+    "FOLIO", "exact", "string", "tBEDS", "tBATHS", "No licence text on the layer.",
+    "Read 2026-11-30: FOLIO (10 digits) equals our parcel (3 of 3 sampled); tBEDS / tBATHS (2/2, 2/1, 3/2).")
+FL_LEE_BEDBATH = _fl_bedbath(
+    "fl_lee_parcels", "Lee", "Lee County Property Appraiser data (Lee County GIS)", "Lee_County_Parcels FeatureServer layer 0",
+    "https://services2.arcgis.com/LvWGAAhHwbCJ2GMP/arcgis/rest/services/Lee_County_Parcels/FeatureServer/0",
+    "STRAP", "alnum", "normalized", "BEDROOMS", "BATHROOMS",
+    "'provided these GIS data sets as a public information resource ... makes no warranty'.",
+    "Read 2026-11-30: STRAP equals our parcel without its dashes and dots (3 of 3 sampled); BEDROOMS / BATHROOMS.")
+FL_MIAMI_DADE_BEDBATH = _fl_bedbath(
+    "fl_miami_dade_pa_parcels", "Miami-Dade", "Miami-Dade County Property Appraiser", "PaParcelView FeatureServer layer 0",
+    "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/PaParcelView_gdb/FeatureServer/0",
+    "FOLIO", "digits", "normalized", "BEDROOM_COUNT", "BATHROOM_COUNT",
+    "Provided 'as is' ... 'not suitable for site-specific decision making'.",
+    "Read 2026-11-30: FOLIO (13 digits) equals our parcel's digits (2 of 2 sampled); BEDROOM_COUNT, BATHROOM_COUNT plus "
+    "HALF_BATHROOM_COUNT as 0.5 each. A multifamily folio carries hundreds of bedrooms - outside 1..20, never written.",
+    half="HALF_BATHROOM_COUNT")
+FL_VOLUSIA_BEDBATH = _fl_bedbath(
+    "fl_volusia_parcels", "Volusia", "Volusia County (Property Appraiser data, county open data)",
+    "Open_Data_3 FeatureServer layer 34 (Parcel Ownership)",
+    "https://maps5.vcgov.org/arcgis/rest/services/Open_Data/Open_Data_3/FeatureServer/34",
+    "PID", "exact", "string", "RES_BEDROOM", "RES_BATHROOM", "No licence text on the layer.",
+    "Read 2026-11-30: PID equals our parcel (2 of 2 sampled); RES_BEDROOM / RES_BATHROOM.")
+FL_ORANGE_BEDBATH = _fl_bedbath(
+    "fl_orange_pa_parcels", "Orange", "Orange County Property Appraiser", "DYNAMIC/Dynamic_Parcels MapServer layer 0",
+    "https://vgispublic.ocpafl.org/server/rest/services/DYNAMIC/Dynamic_Parcels/MapServer/0",
+    "PARCEL", "exact", "string", "BEDS", "BATH", "No licence text on the layer.",
+    "Read 2026-11-30: PARCEL (15 digits) equals the record's FDOR alternate key (2 of 2 sampled; our listing parcel is the "
+    "section-first form and never matches); BEDS / BATH (BATH already counts halves, e.g. 2.5). 1,000 records a request.",
+    row_id_column="fdor_alt_key")
+FL_BROWARD_BEDBATH = _fl_bedbath(
+    "fl_broward_parcels", "Broward", "Broward County (BCPA tax roll on the county GIS)", "PARCEL_POLY_BCPA_TAXROLL FeatureServer layer 0",
+    "https://services.arcgis.com/JMAJrTsHNLrSsWf5/arcgis/rest/services/PARCEL_POLY_BCPA_TAXROLL/FeatureServer/0",
+    "FOLIO", "alnum", "normalized", "BEDS", "BATHS", "No licence text on the layer.",
+    "Read 2026-11-30: FOLIO equals our parcel without dashes on numeric folios (1 of 3 sampled; folios with letters are "
+    "not on the layer and stay unmatched); BEDS / BATHS.")
+FL_BEDBATH_SOURCE_IDS = ("fl_hillsborough_pa_parcels", "fl_lee_parcels", "fl_miami_dade_pa_parcels", "fl_volusia_parcels",
+                         "fl_orange_pa_parcels", "fl_broward_parcels")

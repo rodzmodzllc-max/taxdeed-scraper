@@ -19,7 +19,7 @@ const check = (name, ok, info) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}
 const day = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10);
 const now = new Date().toISOString();
 const lots = Array.from({ length: 30 }, (_, i) => ({ id: 'au' + i, source: 'auction', state: 'FL', county: 'Leon', case_no: 'AU-' + i, parcel: '55' + i, address: (i + 1) + ' Audit St',
-  bid: i % 2 ? 2400 : 2386.16, lot_sqft: i === 0 ? 87120 : i === 1 ? 7500 : null, ...(i === 3 ? { prop_type: 'Condo', living_area: 1120, year_built: 1985, lot_sqft: 43560 } : {}), status: 'active', sale_date: day, ledger_type: 'auctions', url_auction: 'https://leon.realtaxdeed.com/index.cfm?zaction=AUCTION&zmethod=PREVIEW&AuctionDate=' + day,
+  bid: i % 2 ? 2400 : 2386.16, lot_sqft: i === 0 ? 87120 : i === 1 ? 7500 : null, ...(i === 3 ? { prop_type: 'Condo', living_area: 1120, year_built: 1985, lot_sqft: 43560, bedrooms: 2, bathrooms: 2.5 } : {}), status: 'active', sale_date: day, ledger_type: 'auctions', url_auction: 'https://leon.realtaxdeed.com/index.cfm?zaction=AUCTION&zmethod=PREVIEW&AuctionDate=' + day,
   url_auction_kind: 'sale', last_seen_at: now, updated_at: now, lien_level: 'unscreened', publication_status: 'APPROVED' }));
 // Eight more sale days so the rail overflows a phone screen.
 const extraDays = Array.from({ length: 8 }, (_, i) => {
@@ -132,7 +132,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     home: (document.querySelector('.xpt-mini[data-pid="au3"] .mini-size') || {}).textContent || '' }));
   check(`tileShowsLotSize_${tag}`, size.big === '2.00 acres' && size.small === '7,500 sq ft' && size.none === 'Size not on record', size);
   // A building shows what the county record says it is (2026-11-30), never an invented bed / bath count.
-  check(`tileShowsBuilding_${tag}`, size.home === 'Condo · 1,120 sq ft · built 1985', size);
+  check(`tileShowsBuilding_${tag}`, size.home === 'Condo · 2 bd · 2.5 ba · 1,120 sq ft', size);
   check(`tileShowsExactBid_${tag}`, /\$2,386\.16/.test(tiles.cents) && /\$2,400(?!\.)/.test(tiles.whole) && !/\$2,386(?!\.)/.test(tiles.cents), tiles);
 
   // Swipe left on the top placard moves one lot.

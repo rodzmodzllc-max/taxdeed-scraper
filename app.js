@@ -6374,6 +6374,8 @@ function previewFacts(p) {
   if (hasNum(p.land_value)) more.push(["Land value", fmtShort(p.land_value)]);
   if (p.prop_type) more.push(["Type", String(p.prop_type)]);
   if (hasNum(p.year_built)) more.push(["Year built", String(p.year_built)]);
+  if (bedsOf(p)) more.push(["Bedrooms", String(bedsOf(p))]);
+  if (bathsOf(p)) more.push(["Bathrooms", String(bathsOf(p))]);
   if (hasNum(p.living_area)) more.push(["Living area", fmtSqft(p.living_area)]);
   if (hasNum(p.lot_sqft)) more.push(["Lot size", lotSize(p)]);
   const sale = lastSaleText(p);
@@ -6745,6 +6747,18 @@ var HOME_TYPES = [
 // (acreage, rural) are land.
 var HOME_TX_CODES = { A1: "House", A2: "Mobile home", A3: "House", A4: "Condo", B: "Multi-family", B1: "Multi-family",
   B2: "Multi-family", F1: "Commercial building", F2: "Industrial building" };
+// 047 (owner, 2026-11-30: "It should be for all that show a house"): the
+// county record's own bedroom / bathroom counts, where one is published
+// (bathrooms: full + 0.5 per half). Never estimated; "" when not published.
+function bedsOf(p) { const n = Number(p.bedrooms); return n > 0 ? n : 0; }
+function bathsOf(p) { const n = Number(p.bathrooms); return n > 0 ? n : 0; }
+function bedBathText(p) {
+  const bd = bedsOf(p), ba = bathsOf(p);
+  const parts = [];
+  if (bd) parts.push(`${bd} bd`);
+  if (ba) parts.push(`${Number.isInteger(ba) ? ba : ba.toFixed(1)} ba`);
+  return parts.join(" · ");
+}
 function cardHomeType(p) {
   const raw = String(p.prop_type || p.land_use || "").trim();
   const code = raw.toUpperCase();
@@ -6758,11 +6772,13 @@ function cardHomeLine(p) {
   const sq = Number(p.living_area) > 0 ? Number(p.living_area) : 0;
   const built = Number(p.year_built) > 1700 ? Number(p.year_built) : 0;
   const type = cardHomeType(p);
-  if (type === "" && !sq) return "";                  // land, as the source says
-  if (!type && !sq) return "";                        // nothing says it is a building
+  const bb = bedBathText(p);
+  if (type === "" && !sq && !bb) return "";           // land, as the source says
+  if (!type && !sq && !bb) return "";                 // nothing says it is a building
   const parts = [type || "Building"];
+  if (bb) parts.push(bb);
   if (sq) parts.push(`${sq.toLocaleString("en-US")} sq ft`);
-  if (built) parts.push(`built ${built}`);
+  if (built && !bb) parts.push(`built ${built}`);
   return parts.join(" · ");
 }
 
@@ -6778,8 +6794,8 @@ function cardStatsHtml(p) {
   const sq = Number(p.living_area) > 0 ? fmtSqft(p.living_area) : "";
   const lot = cardLotSize(p);
   return `<div class="prop-stats">`
-    + cell("Beds", "Not tracked", true)
-    + cell("Baths", "Not tracked", true)
+    + cell("Beds", bedsOf(p) ? esc(String(bedsOf(p))) : "Not published", !bedsOf(p))
+    + cell("Baths", bathsOf(p) ? esc(String(bathsOf(p))) : "Not published", !bathsOf(p))
     + cell("Building sq ft", sq ? esc(sq) : "Not published", !sq)
     + cell(lot && !/acres$/.test(lot) ? "Lot size" : "Acres", lot ? esc(lot) : "Not published", !lot)
     + `</div>`;
@@ -11581,6 +11597,8 @@ function detailHtml(p) {
     if (hasNum(p.effective_year_built) && p.effective_year_built !== p.year_built) {
       stats.push(["Effective Year Built", String(p.effective_year_built), "property"]);
     }
+    if (bedsOf(p)) stats.push(["Bedrooms", String(bedsOf(p)), "property"]);
+    if (bathsOf(p)) stats.push(["Bathrooms", String(bathsOf(p)), "property"]);
     if (hasNum(p.living_area)) stats.push(["Living Area", fmtSqft(p.living_area), "property"]);
     if (hasNum(p.lot_sqft)) stats.push(["Lot Size", lotSize(p), "property"]);
     // Phase 52, derived from LND_SQFOOT - a unit conversion, not a second
@@ -14362,6 +14380,8 @@ if (exportCsvBtn) exportCsvBtn.addEventListener("click", () => {
     ["Land Use", p => p.land_use || ""],
     ["Property Type", p => p.prop_type || ""],
     ["Lot Size (sq ft)", p => p.lot_sqft ?? ""],
+    ["Bedrooms", p => p.bedrooms ?? ""],
+    ["Bathrooms", p => p.bathrooms ?? ""],
     ["Year Built", p => p.year_built ?? ""],
     ["Legal Description", p => p.legal_desc || ""],
     ["Name Assessed", p => p.owner_name || ""],
@@ -14442,6 +14462,8 @@ if (exportCsvBtn) exportCsvBtn.addEventListener("click", () => {
     // filtering or sorting on exactly these - lot size, age, what it last
     // sold for - so leaving them out of the export while showing them on the
     // card would have been the more annoying half of the job.
+    ["Bedrooms", p => p.bedrooms ?? ""],
+    ["Bathrooms", p => p.bathrooms ?? ""],
     ["Year Built", p => p.year_built ?? ""],
     ["Living Area (sq ft)", p => p.living_area ?? ""],
     ["Lot Size (sq ft)", p => p.lot_sqft ?? ""],
