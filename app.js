@@ -14368,9 +14368,9 @@ if (exportCsvBtn) exportCsvBtn.addEventListener("click", () => {
     ["Land Use", p => p.land_use || ""],
     ["Property Type", p => p.prop_type || ""],
     ["Lot Size (sq ft)", p => p.lot_sqft ?? ""],
-    ["Year Built", p => p.year_built ?? ""],
     ["Bedrooms", p => p.bedrooms ?? ""],
     ["Bathrooms", p => p.bathrooms ?? ""],
+    ["Year Built", p => p.year_built ?? ""],
     ["Legal Description", p => p.legal_desc || ""],
     ["Name Assessed", p => p.owner_name || ""],
     ["Certificate #", p => p.certificate_no || ""],
@@ -14450,9 +14450,9 @@ if (exportCsvBtn) exportCsvBtn.addEventListener("click", () => {
     // filtering or sorting on exactly these - lot size, age, what it last
     // sold for - so leaving them out of the export while showing them on the
     // card would have been the more annoying half of the job.
-    ["Year Built", p => p.year_built ?? ""],
     ["Bedrooms", p => p.bedrooms ?? ""],
     ["Bathrooms", p => p.bathrooms ?? ""],
+    ["Year Built", p => p.year_built ?? ""],
     ["Living Area (sq ft)", p => p.living_area ?? ""],
     ["Lot Size (sq ft)", p => p.lot_sqft ?? ""],
     ["Buildings", p => p.num_buildings ?? ""],
