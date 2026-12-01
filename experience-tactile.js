@@ -511,6 +511,11 @@ function lotAmount(p, api) {
 // lot area); "" when the record has neither (owner, 2026-11-30: "at least show
 // size of property").
 function lotSizeOf(p, api) { return typeof api.cardLotSize === "function" ? (api.cardLotSize(p) || "") : ""; }
+// A building shows what it is instead (2026-11-30): "House · 1,840 sq ft ·
+// built 1958" - app.js's own rule, never a bedroom / bathroom count no source
+// publishes. Land keeps its lot size.
+function homeLineOf(p, api) { return typeof api.cardHomeLine === "function" ? (api.cardHomeLine(p) || "") : ""; }
+function sizeOrHome(p, api) { return homeLineOf(p, api) || lotSizeOf(p, api); }
 
 // Phones (owner, 2026-11-30): "the top preview property card should stay as
 // you scroll so if you click one of the numbers you dont scroll back". The
@@ -521,7 +526,7 @@ function peekHtml(p, idx, n, api) {
   if (!p) return "";
   const t = titleHtml(p, api);
   const a = lotAmount(p, api);
-  const size = lotSizeOf(p, api);
+  const size = sizeOrHome(p, api);
   return `<div class="xpt-peek" data-k="peek">
     <button type="button" class="xpt-peek-main" data-xa="open" data-pid="${api.esc(idOf(p))}"
       aria-label="${api.esc(`Lot ${idx + 1} of ${n}${size ? `, ${size}` : ""}. ${a.label}: ${a.text}. Open the property.`)}">
@@ -537,7 +542,7 @@ function miniPlacardHtml(p, i, api, on) {
   const id = idOf(p);
   const t = titleHtml(p, api);
   const a = lotAmount(p, api);
-  const size = lotSizeOf(p, api);
+  const size = sizeOrHome(p, api);
   const isW = watched(p, api);
   return `<button type="button" class="xpt-mini xpt-obj${on ? " on" : ""}" data-xa="pick" data-pid="${api.esc(id)}" data-k="pick-${api.esc(id)}" style="--i:${Math.min(i, 16)}" aria-current="${on}"
       aria-label="${api.esc(`Lot ${i + 1}${size ? `, ${size}` : ""}. ${a.label}: ${a.text}. Show this placard on top of the deck.`)}">

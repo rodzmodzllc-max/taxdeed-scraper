@@ -163,7 +163,10 @@ function titleBlock(p, api, tag) {
 // else the stored lot area); a record with neither shows no line.
 function sizeLine(p, api) {
   const s = typeof api.cardLotSize === "function" ? api.cardLotSize(p) : "";
-  return s ? `<div class="xt-size"><span class="xt-size-l">Lot size</span> ${api.esc(s)}</div>` : "";
+  // A building (2026-11-30): what the county record says it is, then the lot.
+  const h = typeof api.cardHomeLine === "function" ? api.cardHomeLine(p) : "";
+  return (h ? `<div class="xt-size xt-home"><span class="xt-size-l">Building</span> ${api.esc(h)}</div>` : "")
+    + (s ? `<div class="xt-size"><span class="xt-size-l">Lot size</span> ${api.esc(s)}</div>` : "");
 }
 function idRow(p, api) {
   const parts = [];
