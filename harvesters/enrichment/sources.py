@@ -888,3 +888,85 @@ TX_HCAD = register(ParcelSourceConfig(
     row_source_ids=TX_CAD_ACCOUNT_ROW_SOURCES, batch_size=50, derived_lot_area=True,
     notes="TX enrichment 2026-10-27: fields read live; 7 of 10 sampled Harris accounts matched HCAD_NUM exactly.",
 ))
+
+
+# ---------------------------------------------------------------------------
+# Texas lot sizes (owner, 2026-11-30: "lets find the sizes there has to be
+# property records and gis maps"). Seven counties with vendor / county-list
+# rows that StratMap does not cover, each with a public appraisal-district
+# (or city / utility) parcel layer read live 2026-11-30 (no token; polygons;
+# maxRecordCount 2,000). Every sampled account matched exactly on the stated
+# attribute. Sizes are the layers' own acreage columns (acres) - except Smith,
+# whose only size is "Acres (Approximate)" computed by the GIS office, so it
+# gets the factory's own outline area (labelled derived) instead. Owner /
+# mailing columns are never mapped. No licence text on any layer except
+# Tarrant ("Public - Read only"): interim internal risk acceptance, recorded
+# in data/source_permissions.csv. Scoped to the rows whose case_no is the
+# appraisal-district account (TX_CAD_ACCOUNT_ROW_SOURCES); fill-blank only.
+# ---------------------------------------------------------------------------
+OWNER_2026_11_30_SIZES = ("Owner instruction 2026-11-30 ('lets find the sizes'): a public appraisal-district parcel layer "
+                          "used to fill lot size on records the product already holds; interim internal risk acceptance, "
+                          "legal review pending.")
+
+
+def _tx_cad_layer(source_id, county, agency, dataset, layer_url, id_field, id_rule, id_query, field_map, licence, notes,
+                  derived=False):
+    return register(ParcelSourceConfig(
+        source_id=source_id, state="TX", agency=agency, dataset=dataset,
+        landing_url=layer_url.rsplit("/", 1)[0], layer_url=layer_url,
+        id_field=id_field, id_rule=id_rule, id_query=id_query, row_id_column="case_no",
+        field_map=field_map, licence=licence + " " + OWNER_2026_11_30_SIZES,
+        publication_status="APPROVED", counties=(county,), centroid=True, columns_verified=True, fill_blank_only=True,
+        derived_lot_area=derived, row_source_ids=TX_CAD_ACCOUNT_ROW_SOURCES, batch_size=50, notes=notes))
+
+
+TX_TARRANT_PARCELS = _tx_cad_layer(
+    "tx_tarrant_parcels", "Tarrant", "Tarrant Appraisal District parcels (published by the City of Fort Worth)",
+    "Parcels_Public_Vview FeatureServer layer 0 (ArcGIS item c1c7c1d338514fc4b9e1d24b6e28808b)",
+    "https://services5.arcgis.com/3ddLCBXe1bRt7mzj/arcgis/rest/services/Parcels_Public_Vview/FeatureServer/0",
+    "ACCOUNT", "exact", "string", {"acreage": "LAND_ACRE"},
+    "Item licence 'Public - Read only'; copyright 'IT Solutions, Denton, Johnson, Parker, Wise, and Tarrant Appraisal Districts'.",
+    "Read 2026-11-30: ACCOUNT equals the LGBS account exactly, leading zeros kept (4 of 4 sampled); LAND_ACRE in acres "
+    "(0.71, 0.6899, 0.0929, 0.1599); LAND_SQFT and CalcAcres blank on all four; tax year 2026.")
+TX_HUNT_CAD = _tx_cad_layer(
+    "tx_hunt_cad_parcels", "Hunt", "Hunt Central Appraisal District (GIS hosted by BIS Consultants)", "HuntCADWebService - Parcels",
+    "https://services3.arcgis.com/GIIiqmeq0npieHV9/arcgis/rest/services/HuntCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number", {"acreage": "legal_acreage"}, "No licence text on the layer.",
+    "Read 2026-11-30: prop_id (integer) equals the account (3 of 3 sampled); legal_acreage in acres (2.25, 0.2894, 8.06).")
+TX_HARRISON_CAD = _tx_cad_layer(
+    "tx_harrison_cad_parcels", "Harrison", "Harrison Central Appraisal District (GIS hosted by BIS Consultants)",
+    "HarrisonCADWebService - Parcels",
+    "https://services5.arcgis.com/9EzFuq4pvjRgSIO3/arcgis/rest/services/HarrisonCADWebService/FeatureServer/0",
+    "prop_id", "r_account", "number", {"acreage": "legal_acreage"}, "No licence text on the layer.",
+    "Read 2026-11-30: prop_id equals the account's digits after its 'R' real-property prefix, leading zeros dropped (2 of 2 "
+    "sampled); legal_acreage in acres (0.25, 2.91).")
+TX_GRIMES_CAD = _tx_cad_layer(
+    "tx_grimes_cad_parcels", "Grimes", "Grimes Central Appraisal District (GIS hosted by BIS Consultants)",
+    "GrimesCADWebService - Parcels",
+    "https://services8.arcgis.com/fpr21jaV02YtR7tv/arcgis/rest/services/GrimesCADWebService/FeatureServer/0",
+    "prop_id", "r_account", "number", {"acreage": "legal_acreage"}, "No licence text on the layer.",
+    "Read 2026-11-30: prop_id equals the account's digits after 'R' (2 of 2 sampled); legal_acreage in acres (0.93, 5).")
+TX_BANDERA_CAD = _tx_cad_layer(
+    "tx_bandera_cad_parcels", "Bandera", "Bandera Central Appraisal District (GIS hosted by BIS Consultants)",
+    "BanderaCADWebService - Parcels",
+    "https://services7.arcgis.com/ZbeB5GO8asJXJb2R/arcgis/rest/services/BanderaCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number", {"acreage": "legal_acreage"}, "No licence text on the layer.",
+    "Read 2026-11-30: prop_id equals the account (2 of 2 sampled); legal_acreage in acres (0.127, 0.115).")
+TX_SMITH_PARCELS = _tx_cad_layer(
+    "tx_smith_parcels", "Smith", "Smith County 9-1-1 District parcels (SCAD tax accounts)", "Parcels FeatureServer layer 0",
+    "https://services5.arcgis.com/KgTmADyzXWOLUPKd/arcgis/rest/services/Parcels/FeatureServer/0",
+    "ACCOUNT", "digits", "string", {},
+    "Licence 'No use limitations defined at this time'; the description says boundaries are approximate and not for legal "
+    "or survey use.",
+    "Read 2026-11-30: ACCOUNT ('SCAD Tax Account') equals the 18-digit account (2 of 2 sampled). Its only size is CALC_ACRE "
+    "('Acres (Approximate)', computed by the GIS office) - not mapped as published acreage; the outline area, labelled "
+    "derived, is used instead.", derived=True)
+TX_BOWIE_PARCELS = _tx_cad_layer(
+    "tx_bowie_parcels", "Bowie", "Bowie Central Appraisal District parcels (published through Texarkana Water Utilities)",
+    "Parcel_Publishing_Public FeatureServer layer 3 (Tax Parcels)",
+    "https://utility.arcgis.com/usrsvcs/servers/272b76538ed545d7b63f9b447f0a626c/rest/services/Parcel_Publishing_Public/FeatureServer/3",
+    "PARCELID", "exact", "string", {"acreage": "ACRES"}, "No licence text on the layer.",
+    "Read 2026-11-30: PARCELID equals the account exactly (2 of 2 sampled); ACRES in acres (1.45, 0.15); CalculatedArea "
+    "(polygon-derived) not mapped.")
+TX_COUNTY_SIZE_SOURCE_IDS = ("tx_tarrant_parcels", "tx_hunt_cad_parcels", "tx_harrison_cad_parcels", "tx_grimes_cad_parcels",
+                             "tx_bandera_cad_parcels", "tx_smith_parcels", "tx_bowie_parcels")

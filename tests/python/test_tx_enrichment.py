@@ -438,7 +438,8 @@ def test_workflow_applies_texas_enrichment_and_paths_to_both_ledgers():
     # job=enrich, enrich_kinds=parcels runs every cleared layer of the state (--all-layers): for
     # TX that is the HCAD layer and the StratMap county files.
     assert 'enrich_statewide_parcels.py --state "$st" --all-layers $LIMIT_ARG' in wf
+    # + the seven county appraisal-district layers added for lot sizes (2026-11-30).
     assert {c.source_id for c in ESP.layers_for_state("TX") if P.enrichment_allowed(c)[0]} == {
-        "tx_txgio_stratmap_parcels", "tx_hcad_parcels"}
+        "tx_txgio_stratmap_parcels", "tx_hcad_parcels", *S.TX_COUNTY_SIZE_SOURCE_IDS}
     assert wf.count("apply_acquisition_paths.py --state TX --ledgers laft,auction") == 2
     assert "--source-id tx_lgbs --report out/public/acquisition-apply-tx.json" not in wf

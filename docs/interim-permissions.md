@@ -9,8 +9,8 @@ current practice continue until `expires_on`, and `permissions.authorize()` deni
 after (`EXPIRED`), with no fallback to a broader record. A window longer than
 210 days is a configuration error that denies every request.
 
-- Records: 402 across 113 sources
-- By expiry: 2027-04-12 (402)
+- Records: 430 across 120 sources
+- By expiry: 2027-04-12 (430)
 - Findings: REVIEWER_IS_NOT_A_DECISION (73)
 - Configuration: valid
 
@@ -318,12 +318,20 @@ found in the code for that source.
 | tn_shelby_landbank | TN | * | link | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display)<br>harvesters/governance/discovery_guard.py (discover, by URL) | - |
 | tn_shelby_landbank | TN | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-02 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display)<br>harvesters/governance/discovery_guard.py (discover, by URL) | - |
 | tn_shelby_landbank | TN | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-02 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display)<br>harvesters/governance/discovery_guard.py (discover, by URL) | - |
+| tx_bandera_cad_parcels | TX | * | enrich | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_bandera_cad_parcels | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_bandera_cad_parcels | TX | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_bandera_cad_parcels | TX | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
 | tx_bexar_resale | TX | * | display | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_bexar_resale | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_bexar_resale | TX | * | link | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_bexar_resale | TX | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_bexar_resale | TX | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_bexar_resale | TX:Bexar | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
+| tx_bowie_parcels | TX | * | enrich | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_bowie_parcels | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_bowie_parcels | TX | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_bowie_parcels | TX | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
 | tx_brazoria_tax_resale | TX:Brazoria | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_collin_constable_sale | TX:Collin | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_county_sale_process | TX | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | harvesters/governance/discovery_guard.py (discover, by URL) | - |
@@ -335,6 +343,14 @@ found in the code for that source.
 | tx_govease | TX | * | store | LEGAL_REVIEW_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_grayson_struck_off | TX:Grayson | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_gregg_tax_resale | TX:Gregg | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
+| tx_grimes_cad_parcels | TX | * | enrich | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_grimes_cad_parcels | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_grimes_cad_parcels | TX | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_grimes_cad_parcels | TX | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_harrison_cad_parcels | TX | * | enrich | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_harrison_cad_parcels | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_harrison_cad_parcels | TX | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_harrison_cad_parcels | TX | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
 | tx_hcad_parcels | TX | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
 | tx_hcad_parcels | TX | * | enrich | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
 | tx_hcad_parcels | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
@@ -352,6 +368,10 @@ found in the code for that source.
 | tx_hood_cad_struck_off | TX | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/texas_closeout.py<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_hood_cad_struck_off | TX | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/texas_closeout.py<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_hood_cad_struck_off | TX:Hood | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/texas_closeout.py<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
+| tx_hunt_cad_parcels | TX | * | enrich | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_hunt_cad_parcels | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_hunt_cad_parcels | TX | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_hunt_cad_parcels | TX | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
 | tx_jefferson_county_resale | TX:Jefferson | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_jefferson_sheriff_sale | TX | * | display | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_jefferson_sheriff_sale | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
@@ -398,6 +418,14 @@ found in the code for that source.
 | tx_realauction | TX | * | fetch | LEGAL_REVIEW_REQUIRED | GRANDFATHERED_PRACTICE | 2026-09-14 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/tx_realauction_check.py<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |
 | tx_realauction | TX | * | parse | LEGAL_REVIEW_REQUIRED | GRANDFATHERED_PRACTICE | 2026-09-14 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/tx_realauction_check.py<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |
 | tx_realauction | TX | * | store | LEGAL_REVIEW_REQUIRED | GRANDFATHERED_PRACTICE | 2026-09-14 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/tx_realauction_check.py<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |
+| tx_smith_parcels | TX | * | enrich | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_smith_parcels | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_smith_parcels | TX | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_smith_parcels | TX | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_tarrant_parcels | TX | * | enrich | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_tarrant_parcels | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_tarrant_parcels | TX | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
+| tx_tarrant_parcels | TX | * | store | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
 | tx_trinity_cad_resale | TX | * | display | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_trinity_cad_resale | TX | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | tx_trinity_cad_resale | TX | * | link | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
