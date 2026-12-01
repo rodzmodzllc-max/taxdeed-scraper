@@ -1,0 +1,28 @@
+# County-guide "notify me" alerts (migration 048, supabase/functions/guide-notify).
+# Runs after the daily harvests: asks the function to e-mail every CONFIRMED request
+# whose state / county / list now has customer-visible listings. Each request is
+# alerted once; the call takes no input that chooses a recipient, so it needs no secret.
+name: Guide alerts
+
+on:
+  schedule:
+    - cron: "40 14 * * *"   # after the 12:00 UTC laft / certificates / expansion jobs
+    - cron: "40 23 * * *"   # after the evening deeds run
+  workflow_dispatch:
+
+concurrency:
+  group: guide-alerts
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send due alerts (counts only)
+        run: |
+          curl -sS --fail-with-body -X POST \
+            "https://cqnnnvpbocafuvpzfbzu.supabase.co/functions/v1/guide-notify?action=process"

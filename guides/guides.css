@@ -74,6 +74,18 @@ padding:.05rem .45rem;border-radius:3px;margin-left:.3rem;vertical-align:middle;
 font-family:Montserrat,sans-serif;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;min-height:44px;line-height:1.6}
 .g-cta .g-primary{background:var(--ivory);color:var(--forest)}
 .g-cta .g-secondary{color:var(--ivory);border:1px solid var(--ivory)}
+.g-notify{margin:1.1rem 0 0;padding:1rem 0 0;border-top:1px solid rgba(248,248,245,.35)}
+.g-notify h3{color:inherit;margin:0 0 .3rem;font-size:1rem}
+.g-notify .g-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end}
+.g-notify label{display:flex;flex-direction:column;font-size:.8rem;gap:.2rem;flex:1 1 200px}
+.g-notify input,.g-notify select{min-height:44px;border-radius:999px;border:1px solid #D8DED6;padding:0 .9rem;font:inherit;
+background:#F8F8F5;color:#202925}
+.g-notify button{min-height:44px;border-radius:999px;border:0;padding:0 1.2rem;background:#F8F8F5;color:#1F3A2E;
+font-family:Montserrat,sans-serif;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.g-notify .g-fine{font-size:.78rem;margin:.5rem 0 0;opacity:.9}
+.g-notify .g-fine a{display:inline;padding:0;margin:0;min-height:0;text-transform:none;letter-spacing:0;font-size:inherit;
+color:inherit;text-decoration:underline}
+.g-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .g-disclaimer{font-size:.85rem;color:var(--ink-soft)}
 .g-list{list-style:none;padding:0;margin:.5rem 0;display:flex;flex-wrap:wrap;gap:.5rem}
 .g-list a{display:inline-block;padding:.45rem .8rem;border:1px solid var(--mist);border-radius:4px;background:var(--white);
