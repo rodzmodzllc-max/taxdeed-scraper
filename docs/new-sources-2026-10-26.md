@@ -73,3 +73,24 @@ COMPLETE, the rest EMPTY `no_catalog_listed`; surplus: 7 COMPLETE, Presque Isle 
   points (`LAND_BANK_GIS`), the Tax-Sale.info catalogs their own lat/long; the two tables are pinned equal, so they were
   left unchanged - rows read "Origin not recorded" until both are updated.
 - `AVAILABLE_PROGRAMS` (program names per source id) and the MN auctions copy above.
+
+## Added 2026-12-01: Sauk County, WI (Available)
+
+- `wi_sauk_tax_foreclosure_otp`: the Sauk County Treasurer's "Properties for Sale by Offer to Purchase"
+  (www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase). The page's map draws the
+  TaxParcelsForSale service, whose layer 0 is the whole county parcel layer (50,916 features); the parcels
+  offered carry PSTLADDRESS = 'OFFER TO PURCHASE' (2 on 2026-12-01; the 'SEALED BID' mark: 0). Read live
+  read-only 2026-12-01: COMPLETE, 2 rows. Same owner decision as this sprint (INTERIM records, APPROVED,
+  legal review pending). No price is mapped: an offer must meet or exceed the appraised value "listed for the
+  parcel", but the layer's only figure sits unlabelled at the start of the land-records note (LRSNOTES), which
+  is never mapped. The map service returns no geometry, so no coordinates. The Offer to Purchase form, office
+  and payment terms are a verified acquisition evidence row; Wisconsin's Available ledger is now TRACKED.
+
+Not added the same day:
+- Teller County, CO county-held liens (DocumentCenter/View/4497): the only list is dated 12/11/25, so its
+  "Current Purchase Price" column is almost a year old, and it is an OCR'd scan whose identifiers are garbled
+  on several rows ("NOD26608", "RD056853", dates like "11/15102"). The site also began answering with a
+  Cloudflare challenge during the read; nothing was bypassed.
+- St. Croix County, WI (sccwi.gov/708/Tax-Deed-Property): two parcels published as free text, not a table or
+  layer; needs its own parser. Morgan County, CO county-held certificates were already collected
+  (`co_morgan_county_held_certificates`).

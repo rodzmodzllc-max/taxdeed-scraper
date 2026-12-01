@@ -774,9 +774,13 @@
      "url": "https://www.woodcountywi.gov/Departments/Treasurer/TaxDeed.aspx"
     }
    ],
-   "last_reads": {},
-   "production_counties": [],
-   "production_sources": 0,
+   "last_reads": {
+    "UNKNOWN": 1
+   },
+   "production_counties": [
+    "Sauk"
+   ],
+   "production_sources": 1,
    "rejected": [],
    "research": {
     "checked_on": "2026-10-02",
@@ -787,7 +791,7 @@
     "next_action": "Capture Wood / Burnett / Marathon pages; review before any adapter"
    },
    "state": "WI",
-   "status": "REVIEW_REQUIRED"
+   "status": "SOURCE_TRACKED"
   },
   {
    "candidates": [

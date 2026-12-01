@@ -286,7 +286,7 @@ def test_g02_unreviewed_sources_make_no_request_and_write_no_row():
     # Dane is published since 2026-10-26; the rule is pinned on Dane as it stood before.
     reg = dict(reg, wi_dane_tax_deed_auction=dataclasses.replace(reg["wi_dane_tax_deed_auction"], publication_status="UNREVIEWED"))
     run, gated = HX2.runnable_sources("WI", reg)
-    assert {s.config.source_id for s in run} == {"wi_green_tax_deed_sales"} and gated == [("wi_dane_tax_deed_auction", "UNREVIEWED")]
+    assert {s.config.source_id for s in run} == {"wi_green_tax_deed_sales", "wi_sauk_tax_foreclosure_otp"} and gated == [("wi_dane_tax_deed_auction", "UNREVIEWED")]
     rows = [r.to_properties_row() for r in TabularListAdapter(EX.WI_DANE_AVAILABLE).parse_html_table((FIX / "wi_dane.html").read_text(), retrieved_at=T)]
     sent, counts = SY.plan("WI", rows, reg, {"Dane": "COMPLETE"})
     assert sent == [] and counts["withheld_not_publishable"] == 2

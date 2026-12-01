@@ -89,10 +89,9 @@ def test_only_current_inventory_counts_and_rejected_pages_are_never_candidates()
     # A confirmed identifier is a column the list itself publishes.
     assert {sid for sid, e in ev.items() if e["identifier_confirmed"] == "yes"} == {
         "sc_georgetown_forfeited_land", "sc_spartanburg_forfeited_land"}
-    # Still REVIEW_REQUIRED: a read is not a publication review. MI / SC carry production
-    # AVAILABLE sources the owner approved on 2026-10-26.
-    assert cov["WI"]["status"] == "REVIEW_REQUIRED" and cov["WI"]["production_sources"] == 0
-    for st in ("SC", "MI"):
+    # MI / SC carry production AVAILABLE sources the owner approved on 2026-10-26; WI since
+    # 2026-12-01 (Sauk County's offer-to-purchase parcels, same owner decision).
+    for st in ("SC", "MI", "WI"):
         assert cov[st]["status"] == "SOURCE_TRACKED" and cov[st]["production_sources"] > 0
 
 
@@ -145,8 +144,7 @@ def test_no_discovered_candidate_becomes_a_registry_source_of_rows():
 
 def test_zero_states_are_named_and_correct():
     cov = {c["state"]: c for c in AC.coverage()}
-    assert cov["WI"]["status"] == "REVIEW_REQUIRED" and cov["WI"]["production_sources"] == 0 and cov["WI"]["candidates"]
-    for st in ("MI", "SC"):     # owner decision 2026-10-26: their AVAILABLE sources are published
+    for st in ("MI", "SC", "WI"):     # owner decision 2026-10-26: their AVAILABLE sources are published (WI: Sauk, 2026-12-01)
         assert cov[st]["status"] == "SOURCE_TRACKED" and cov[st]["production_sources"] > 0 and cov[st]["candidates"]
     for st in ("CO", "WY"):
         assert cov[st]["status"] == "NO_QUALIFYING_PROGRAM" and cov[st]["research"]["mechanism"] == "COUNTY_HELD_LIEN"
