@@ -549,7 +549,7 @@ function miniPlacardHtml(p, i, api, on) {
     <span class="band" aria-hidden="true"></span>
     <span class="mini-top"><span class="numeral-s">${i + 1}</span>${isW ? `<span class="rib" aria-label="On your watchlist"><svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span>` : ""}</span>
     <span class="mini-title${t.parcel ? " parcel" : ""}">${t.html}</span>
-    ${size ? `<span class="mini-size">${api.esc(size)}</span>` : `<span class="mini-size none">Size not on record</span>`}
+    ${size ? `<span class="mini-size">${api.esc(size)}</span>` : ""}
     <span class="mini-fig"><span class="xpt-caps">${api.esc(a.label)}</span><span class="${a.state === "not_published" ? "nf" : "f"}">${api.esc(a.text)}</span></span>
   </button>`;
 }

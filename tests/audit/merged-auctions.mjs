@@ -128,9 +128,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
   const tiles = await pg.evaluate(() => ({ cents: document.querySelector('.xpt-mini[data-pid="au0"] .mini-fig').textContent, whole: document.querySelector('.xpt-mini[data-pid="au1"] .mini-fig').textContent }));
   const size = await pg.evaluate(() => ({ big: (document.querySelector('.xpt-mini[data-pid="au0"] .mini-size') || {}).textContent || '',
     small: (document.querySelector('.xpt-mini[data-pid="au1"] .mini-size') || {}).textContent || '',
-    none: (document.querySelector('.xpt-mini[data-pid="au2"] .mini-size.none') || {}).textContent || '',
+    none: !!document.querySelector('.xpt-mini[data-pid="au2"] .mini-size'),
     home: (document.querySelector('.xpt-mini[data-pid="au3"] .mini-size') || {}).textContent || '' }));
-  check(`tileShowsLotSize_${tag}`, size.big === '2.00 acres' && size.small === '7,500 sq ft' && size.none === 'Size not on record', size);
+  check(`tileShowsLotSize_${tag}`, size.big === '2.00 acres' && size.small === '7,500 sq ft' && size.none === false   /* 2026-11-30: no 'Size not on record' wording */, size);
   // A building shows what the county record says it is (2026-11-30), never an invented bed / bath count.
   check(`tileShowsBuilding_${tag}`, size.home === 'Condo · 1,120 sq ft · built 1985', size);
   check(`tileShowsExactBid_${tag}`, /\$2,386\.16/.test(tiles.cents) && /\$2,400(?!\.)/.test(tiles.whole) && !/\$2,386(?!\.)/.test(tiles.cents), tiles);
