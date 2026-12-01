@@ -24,6 +24,10 @@ do $$ begin
     alter table public.properties add constraint properties_bathrooms_range check (bathrooms is null or bathrooms between 0 and 20);
   end if;
 end $$;
+-- authenticated reads properties through COLUMN grants (no table-level SELECT), so a new
+-- column must be granted explicitly. Without this every get_properties*/list read is
+-- refused with 42501 / HTTP 403 (production outage 2026-12-01).
+grant select (bedrooms, bathrooms) on public.properties to authenticated;
 comment on column public.properties.bedrooms is '047: bedrooms as the county record publishes them (never estimated); NULL = not published.';
 comment on column public.properties.bathrooms is '047: full baths + 0.5 per half bath, as the county record publishes them; NULL = not published.';
 
