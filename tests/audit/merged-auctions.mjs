@@ -19,7 +19,7 @@ const check = (name, ok, info) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}
 const day = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10);
 const now = new Date().toISOString();
 const lots = Array.from({ length: 30 }, (_, i) => ({ id: 'au' + i, source: 'auction', state: 'FL', county: 'Leon', case_no: 'AU-' + i, parcel: '55' + i, address: (i + 1) + ' Audit St',
-  bid: i % 2 ? 2400 : 2386.16, status: 'active', sale_date: day, ledger_type: 'auctions', url_auction: 'https://leon.realtaxdeed.com/index.cfm?zaction=AUCTION&zmethod=PREVIEW&AuctionDate=' + day,
+  bid: i % 2 ? 2400 : 2386.16, lot_sqft: i === 0 ? 87120 : i === 1 ? 7500 : null, status: 'active', sale_date: day, ledger_type: 'auctions', url_auction: 'https://leon.realtaxdeed.com/index.cfm?zaction=AUCTION&zmethod=PREVIEW&AuctionDate=' + day,
   url_auction_kind: 'sale', last_seen_at: now, updated_at: now, lien_level: 'unscreened', publication_status: 'APPROVED' }));
 // Eight more sale days so the rail overflows a phone screen.
 const extraDays = Array.from({ length: 8 }, (_, i) => {
@@ -94,10 +94,14 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
   check(`watchTapKeepsPage_${tag}`, w1.y === w0.y && w1.top === w0.top && w1.pressed === 'true' && w1.flipped, { w0, w1 });
   check(`watchTapPatchesInPlace_${tag}`, w1.sameRoot && w1.sameCard && w1.tileRibbon, w1);
 
-  // A lot picked from the grid while the deck is above the screen lands
-  // below the sticky header.
+  // A lot picked from the grid while the deck is above the screen. Wide
+  // screens: the deck column is sticky and lands below the header. Phones
+  // (owner, 2026-11-30: "if you click one of the numbers you dont scroll
+  // back"): the page stays where it is and the bar pinned under the header
+  // shows the picked lot.
   await pg.evaluate(() => document.querySelector('.xpt-mini[data-pid="au20"]').scrollIntoView({ block: 'center' }));
   await pg.waitForTimeout(400);
+  const yBefore = await pg.evaluate(() => Math.round(scrollY));
   await tap(pg, '.xpt-mini[data-pid="au20"]', touch);
   await pg.waitForTimeout(1200);
   const pk = await pg.evaluate(() => {
@@ -105,13 +109,27 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     document.querySelectorAll('.topbar, .quick-controls, header').forEach(el => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
       if ((cs.position === 'sticky' || cs.position === 'fixed') && r.height && r.top <= 1 && r.bottom < innerHeight / 2) hdr = Math.max(hdr, r.bottom); });
     const d = document.querySelector('.xpt-deck').getBoundingClientRect();
-    return { pid: document.querySelector('.xpt-deck .xpt-placard').dataset.pid, deckTop: Math.round(d.top), hdr: Math.round(hdr), inView: d.top < innerHeight };
+    const peek = document.querySelector('.xpt-peek');
+    const pr = peek && getComputedStyle(peek).display !== 'none' ? peek.getBoundingClientRect() : null;
+    return { pid: document.querySelector('.xpt-deck .xpt-placard').dataset.pid, deckTop: Math.round(d.top), hdr: Math.round(hdr), inView: d.top < innerHeight,
+      y: Math.round(scrollY), peekTop: pr ? Math.round(pr.top) : null, peekPid: peek ? peek.querySelector('[data-pid]').dataset.pid : null,
+      peekText: peek ? peek.innerText.replace(/\s+/g, ' ') : '' };
   });
-  check(`pickLandsBelowHeader_${tag}`, pk.pid === 'au20' && pk.deckTop >= pk.hdr && pk.inView, pk);
+  if (touch) {
+    check(`pickKeepsThePlace_${tag}`, pk.pid === 'au20' && Math.abs(pk.y - yBefore) <= 2, { ...pk, yBefore });
+    check(`pinnedBarShowsThePick_${tag}`, pk.peekPid === 'au20' && pk.peekTop !== null && pk.peekTop >= pk.hdr - 1 && pk.peekTop <= pk.hdr + 24 && /21 Audit St/.test(pk.peekText) && /OPENING BID/i.test(pk.peekText), pk);
+  } else {
+    check(`pickLandsBelowHeader_${tag}`, pk.pid === 'au20' && pk.deckTop >= pk.hdr && pk.inView, pk);
+    check(`noPinnedBarOnWideScreens_${tag}`, pk.peekTop === null, pk);
+  }
 
   // Lot tiles: a bid with cents is shown exactly, a whole-dollar bid without
   // cents; the tile and the placard agree.
   const tiles = await pg.evaluate(() => ({ cents: document.querySelector('.xpt-mini[data-pid="au0"] .mini-fig').textContent, whole: document.querySelector('.xpt-mini[data-pid="au1"] .mini-fig').textContent }));
+  const size = await pg.evaluate(() => ({ big: (document.querySelector('.xpt-mini[data-pid="au0"] .mini-size') || {}).textContent || '',
+    small: (document.querySelector('.xpt-mini[data-pid="au1"] .mini-size') || {}).textContent || '',
+    none: (document.querySelector('.xpt-mini[data-pid="au2"] .mini-size.none') || {}).textContent || '' }));
+  check(`tileShowsLotSize_${tag}`, size.big === '2.00 acres' && size.small === '7,500 sq ft' && size.none === 'Size not on record', size);
   check(`tileShowsExactBid_${tag}`, /\$2,386\.16/.test(tiles.cents) && /\$2,400(?!\.)/.test(tiles.whole) && !/\$2,386(?!\.)/.test(tiles.cents), tiles);
 
   // Swipe left on the top placard moves one lot.

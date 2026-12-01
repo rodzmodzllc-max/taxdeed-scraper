@@ -138,6 +138,7 @@ function draw(detail) {
   const keepY = window.scrollY;
   stage.innerHTML = `<div class="xpt xpt-${ledger}${enter ? " xpt-enter" : ""}" data-ledger="${ledger}">${html}</div>`;
   Object.keys(keepScroll).forEach(sel => { const el = stage.querySelector(sel); if (el) el.scrollLeft = keepScroll[sel]; });
+  setPeekTop(stage);
   if (!enter && Math.abs(window.scrollY - keepY) > 1) { try { window.scrollTo({ top: keepY, behavior: "instant" }); } catch { window.scrollTo(0, keepY); } }
   try { api.hydrateVisuals(stage); } catch {}
   // The shared "Now showing" county bar (app.js). Called on every ledger so a
@@ -155,6 +156,10 @@ function draw(detail) {
 }
 
 function redraw() { if (S.last) draw(S.last); }
+function setPeekTop(stage) {
+  if (stage) stage.style.setProperty("--xpt-peek-top", Math.round(stickyBottom()) + "px");
+}
+addEventListener("resize", () => setPeekTop(stageEl()), { passive: true });
 
 // Swap only the watchlist marks (buttons, tile and folder ribbons) whose
 // markup changed; everything else - pictures, flips, scroll - stays put.
@@ -215,6 +220,9 @@ function updateDeck() {
   const grid = stage.querySelector(".xpt-lot-grid"), newGrid = tmp.querySelector(".xpt-lot-grid");
   if (grid && newGrid && grid.children.length !== newGrid.children.length) grid.replaceWith(newGrid);
   else if (grid) grid.querySelectorAll(".xpt-mini").forEach(m => { const on = m.dataset.pid === S.deckId; m.classList.toggle("on", on); m.setAttribute("aria-current", String(on)); });
+  const peek = stage.querySelector(".xpt-peek"), newPeek = tmp.querySelector(".xpt-peek");
+  if (peek && newPeek) peek.replaceWith(newPeek);
+  setPeekTop(stage);
   const more = stage.querySelector(".xpt-lots .xpt-more"), newMore = tmp.querySelector(".xpt-lots .xpt-more");
   if (more && newMore) more.replaceWith(newMore); else if (more && !newMore) more.remove();
   try { api.hydrateVisuals(newDeck); } catch {}
@@ -390,6 +398,7 @@ function auctionsHtml(rows, api) {
   // The List title carries the lot count; the rail label carries the number
   // of sale days; each day badge carries that day's lots.
   const lotsGrid = lots.length > 1 ? `<section class="xpt-lots" aria-label="Every lot on this sale day">
+        ${peekHtml(top, idx, lots.length, api)}
         <h3 class="xpt-caps xpt-lots-h">All lots this sale day</h3>
         <div class="xpt-lot-grid">${minis}</div>
         ${moreButton("auction", lim, lots.length)}
@@ -489,21 +498,53 @@ function flipIcon() {
   return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>`;
 }
 
+// Lot tiles show the bid as published (2026-10-29): the short figure rounds to
+// whole dollars, so a bid with cents ($2,386.16) read $2,386 on the tile and
+// $2,386.16 on its placard - two figures for one lot.
+function lotAmount(p, api) {
+  const a = api.amountShort(p);
+  const cents = a.state === "bid" && Number.isFinite(Number(p.bid)) && Math.round(Number(p.bid) * 100) % 100 !== 0;
+  if (cents) a.text = api.fmtMoney(p.bid);
+  return a;
+}
+// The lot's size, by app.js's own card rule (source acreage, else the stored
+// lot area); "" when the record has neither (owner, 2026-11-30: "at least show
+// size of property").
+function lotSizeOf(p, api) { return typeof api.cardLotSize === "function" ? (api.cardLotSize(p) || "") : ""; }
+
+// Phones (owner, 2026-11-30): "the top preview property card should stay as
+// you scroll so if you click one of the numbers you dont scroll back". The
+// full placard is too tall to pin, so the lot on top of the deck is repeated
+// in one slim bar pinned above the grid; picking a number swaps it in place.
+// Hidden once the deck column itself is sticky (wider screens, explore CSS).
+function peekHtml(p, idx, n, api) {
+  if (!p) return "";
+  const t = titleHtml(p, api);
+  const a = lotAmount(p, api);
+  const size = lotSizeOf(p, api);
+  return `<div class="xpt-peek" data-k="peek">
+    <button type="button" class="xpt-peek-main" data-xa="open" data-pid="${api.esc(idOf(p))}"
+      aria-label="${api.esc(`Lot ${idx + 1} of ${n}${size ? `, ${size}` : ""}. ${a.label}: ${a.text}. Open the property.`)}">
+      <span class="numeral-s" aria-hidden="true">${idx + 1}</span>
+      <span class="peek-body"><span class="peek-t${t.parcel ? " parcel" : ""}">${t.html}</span>
+        <span class="peek-sub">${size ? `<span class="peek-size">${api.esc(size)}</span>` : ""}<span class="peek-fig"><span class="xpt-caps">${api.esc(a.label)}</span> ${api.esc(a.text)}</span></span></span>
+      <span class="peek-go" aria-hidden="true">Open<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+    </button>
+  </div>`;
+}
+
 function miniPlacardHtml(p, i, api, on) {
   const id = idOf(p);
   const t = titleHtml(p, api);
-  const a = api.amountShort(p);
-  // Lot tiles show the bid as published (2026-10-29): the short figure
-  // rounds to whole dollars, so a bid with cents ($2,386.16) read $2,386 on
-  // the tile and $2,386.16 on its placard - two figures for one lot.
-  const cents = a.state === "bid" && Number.isFinite(Number(p.bid)) && Math.round(Number(p.bid) * 100) % 100 !== 0;
-  if (cents) a.text = api.fmtMoney(p.bid);
+  const a = lotAmount(p, api);
+  const size = lotSizeOf(p, api);
   const isW = watched(p, api);
   return `<button type="button" class="xpt-mini xpt-obj${on ? " on" : ""}" data-xa="pick" data-pid="${api.esc(id)}" data-k="pick-${api.esc(id)}" style="--i:${Math.min(i, 16)}" aria-current="${on}"
-      aria-label="${api.esc(`Lot ${i + 1}. ${a.label}: ${a.text}. Show this placard on top of the deck.`)}">
+      aria-label="${api.esc(`Lot ${i + 1}${size ? `, ${size}` : ""}. ${a.label}: ${a.text}. Show this placard on top of the deck.`)}">
     <span class="band" aria-hidden="true"></span>
     <span class="mini-top"><span class="numeral-s">${i + 1}</span>${isW ? `<span class="rib" aria-label="On your watchlist"><svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span>` : ""}</span>
     <span class="mini-title${t.parcel ? " parcel" : ""}">${t.html}</span>
+    ${size ? `<span class="mini-size">${api.esc(size)}</span>` : `<span class="mini-size none">Size not on record</span>`}
     <span class="mini-fig"><span class="xpt-caps">${api.esc(a.label)}</span><span class="${a.state === "not_published" ? "nf" : "f"}">${api.esc(a.text)}</span></span>
   </button>`;
 }
@@ -931,8 +972,11 @@ function onClick(e) {
       S.deckAnim = { id: pid, cls: "landing" };
       updateDeck();
       {
-        // Bring the deck back into view when it is above the screen, clear
-        // of the sticky header (it used to land under it).
+        // The pinned bar shows the picked lot where the reader is (phones):
+        // no scroll. Otherwise bring the deck back into view when it is above
+        // the screen, clear of the sticky header (it used to land under it).
+        const peek = stage.querySelector(".xpt-peek");
+        if (peek && getComputedStyle(peek).display !== "none") break;
         const deck = stage.querySelector(".xpt-deck");
         const top = deck ? deck.getBoundingClientRect().top : 0;
         const room = stickyBottom() + 12;
