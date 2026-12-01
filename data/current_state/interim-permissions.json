@@ -6093,6 +6093,78 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_bandera_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_bandera_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_bandera_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_bandera_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_bandera_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_bandera_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_bandera_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_bandera_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -6203,6 +6275,78 @@
    "operation": "discover",
    "reviewer": "product owner (internal risk acceptance 2026-10-26; ToS/licensing risk accepted pending legal review)",
    "source_id": "tx_bexar_resale",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_bowie_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_bowie_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_bowie_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_bowie_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_bowie_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_bowie_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_bowie_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_bowie_parcels",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -6411,6 +6555,150 @@
    "operation": "discover",
    "reviewer": "product owner (internal risk acceptance 2026-10-26; ToS/licensing risk accepted pending legal review)",
    "source_id": "tx_gregg_tax_resale",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_grimes_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_grimes_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_grimes_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_grimes_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_grimes_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_grimes_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_grimes_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_grimes_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_harrison_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_harrison_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_harrison_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_harrison_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_harrison_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_harrison_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_harrison_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_harrison_cad_parcels",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -6735,6 +7023,78 @@
    "operation": "discover",
    "reviewer": "product owner (internal risk acceptance 2026-10-26; ToS/licensing risk accepted pending legal review)",
    "source_id": "tx_hood_cad_struck_off",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_hunt_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_hunt_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_hunt_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_hunt_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_hunt_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_hunt_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_hunt_cad_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_hunt_cad_parcels",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -7645,6 +8005,150 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_smith_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_smith_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_smith_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_smith_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_smith_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_smith_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_smith_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_smith_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_tarrant_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "enrich",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_tarrant_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_tarrant_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_tarrant_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_tarrant_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "parse",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_tarrant_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-11-30",
+   "evidence_date": "2026-11-30",
+   "evidence_ref": "harvesters/enrichment/sources.py tx_tarrant_parcels (owner instruction 2026-11-30: lot sizes)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "product owner (instruction 2026-11-30: 'lets find the sizes there has to be property records and gis maps')",
+   "source_id": "tx_tarrant_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -8098,12 +8602,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 402
+   "2027-04-12": 430
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 73
   },
-  "records": 402,
-  "sources": 113
+  "records": 430,
+  "sources": 120
  }
 }
