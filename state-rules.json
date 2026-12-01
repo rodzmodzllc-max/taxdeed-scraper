@@ -7557,6 +7557,18 @@
      "source_id": "wi_green_tax_deed_sales",
      "source_title": "Current Tax Deed Sales | Green County, WI",
      "steps": "Complete the county's Tax Deed Bid Form | Return it to the Green County Clerk's Office in a sealed envelope labeled with the site address / parcel number | Pay in full within the business days the county states after the bid is awarded"
+    },
+    {
+     "county": "Sauk",
+     "evidence": "The Sauk County Treasurer's 'Sauk County Properties for Sale by Offer to Purchase' page says the county offers for sale parcels acquired by in rem tax foreclosure; parcels not sold by sealed bid are sold by Offer to Purchase, which must meet or exceed the appraised value; buyers send the Offer to Purchase form with a money order or cashier's check for the full offer to the Treasurer, plus a $30 recording fee to the Register of Deeds; the page links the Offer to Purchase Fillable Form with Instructions (PDF)",
+     "evidence_url": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase",
+     "instructions": "Send Money Order or Cashier's Check in the full amount of the offer (which meets or exceeds the appraised value) made payable to 'Sauk County Treasurer'. Availability of these parcels must be verified with the Sauk County Treasurer. Please complete a separate offer for each tax parcel.",
+     "observed_on": "2026-12-01",
+     "office": "Sauk County Treasurer's Office",
+     "path_type": "application_download",
+     "source_id": "wi_sauk_tax_foreclosure_otp",
+     "source_title": "Sauk County Properties for Sale by Offer to Purchase | Sauk County, WI",
+     "steps": "Verify the parcel is still available with the Sauk County Treasurer | Complete a separate Offer to Purchase form for each tax parcel, at or above the appraised value | Mail or deliver it with a money order or cashier's check for the full offer payable to 'Sauk County Treasurer', and a $30 money order or cashier's check payable to 'Register of Deeds' for recording | If approved, a Quit Claim Deed is recorded and forwarded to you"
     }
    ],
    "county_rules": [
@@ -7601,6 +7613,27 @@
      "topic": "acquisition_procedure_auctions",
      "verified_on": "2026-09-30",
      "version": "1"
+    },
+    {
+     "changed_on": "2026-12-01",
+     "county": "Sauk",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: WI/wi_sauk_tax_foreclosure_otp/Sauk (application_download; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Sauk County Treasurer's Office",
+     "related_sources": "wi_sauk_tax_foreclosure_otp",
+     "scope": "county",
+     "source_title": "Sauk County Properties for Sale by Offer to Purchase | Sauk County, WI",
+     "source_url": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase",
+     "state": "WI",
+     "statement": "The Sauk County Treasurer's 'Sauk County Properties for Sale by Offer to Purchase' page says the county offers for sale parcels acquired by in rem tax foreclosure; parcels not sold by sealed bid are sold by Offer to Purchase, which must meet or exceed the appraised value; buyers send the Offer to Purchase form with a money order or cashier's check for the full offer to the Treasurer, plus a $30 recording fee to the Register of Deeds; the page links the Offer to Purchase Fillable Form with Instructions (PDF)",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-01",
+     "version": "1"
     }
    ],
    "history": [],
@@ -7644,12 +7677,29 @@
      "status": "TRACKED"
     },
     "AVAILABLE": {
-     "coverage": [],
-     "eligibility": "NOT_VERIFIED",
-     "eligibility_basis": "No Wisconsin post-sale source is tracked and no statute has been read.",
-     "meaning": "Tax-deeded land held by the county outside a sale (not tracked).",
-     "note": "No Wisconsin post-sale available source is tracked.",
-     "status": "NOT_TRACKED"
+     "coverage": [
+      {
+       "county": "Sauk",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "wi_sauk_tax_foreclosure_otp"
+        }
+       ]
+      }
+     ],
+     "eligibility": "COUNTY_DEPENDENT",
+     "eligibility_basis": "Sauk County Treasurer publishes the parcels it offers by Offer to Purchase after its sealed-bid sale (read 2026-12-01; collected, approved 2026-10-26 decision). Wis. Stat. 75.521 / 75.69 have not been read (lead only).",
+     "eligibility_source_url": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase",
+     "eligibility_verified_on": "2026-12-01",
+     "meaning": "Tax-foreclosed land the county owns after an in rem judgment, offered for sale by offer to purchase once the sealed-bid sale has passed.",
+     "note": "Sauk County tax foreclosure property offered by Offer to Purchase (approved for customer publication by the owner's 2026-10-26 decision; legal review pending).",
+     "office": "County Treasurer",
+     "status": "TRACKED"
     },
     "LIENS_CERTIFICATES": {
      "coverage": [],
@@ -9898,14 +9948,14 @@
    "by_status": {
     "BLOCKED": 0,
     "FAIL": 0,
-    "NOT_APPLICABLE": 4,
-    "NOT_VERIFIED": 4,
-    "PASS": 14
+    "NOT_APPLICABLE": 1,
+    "NOT_VERIFIED": 3,
+    "PASS": 19
    },
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "3 rule(s) recorded",
+     "detail": "4 rule(s) recorded",
      "state": "WI",
      "status": "PASS"
     },
@@ -9945,21 +9995,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "No Wisconsin post-sale source is tracked and no statute has been read.",
+     "detail": "COUNTY_DEPENDENT: 1 source(s) (wi_sauk_tax_foreclosure_otp) read 2026-12-01",
      "state": "WI",
-     "status": "NOT_VERIFIED",
+     "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "no county source feeds this ledger",
+     "detail": "1 county: Sauk",
      "state": "WI",
-     "status": "NOT_APPLICABLE",
+     "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "NOT_TRACKED",
+     "detail": "TRACKED: wi_sauk_tax_foreclosure_otp",
      "state": "WI",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -10020,16 +10070,23 @@
      "subject": "wi_green_tax_deed_sales"
     },
     {
-     "check": "available_terms",
-     "detail": "no AVAILABLE source tracked",
+     "check": "source_classification",
+     "detail": "AVAILABLE",
      "state": "WI",
-     "status": "NOT_APPLICABLE"
+     "status": "PASS",
+     "subject": "wi_sauk_tax_foreclosure_otp"
+    },
+    {
+     "check": "available_terms",
+     "detail": "every AVAILABLE source has a terms row (1)",
+     "state": "WI",
+     "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "no AVAILABLE source tracked",
+     "detail": "1/1 AVAILABLE unit(s) with a verified official process",
      "state": "WI",
-     "status": "NOT_APPLICABLE"
+     "status": "PASS"
     },
     {
      "check": "state_page",

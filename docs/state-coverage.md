@@ -8,9 +8,9 @@ Built by `scripts/build_state_coverage.py` from the registry, the rules, the led
 | OFFERED_SOURCE_NOT_IMPLEMENTED | 1 |
 | OFFERED_VERIFIED_EMPTY | 1 |
 | RECORDS_WITHHELD_NO_PATH | 1 |
-| RULES_NOT_VERIFIED | 18 |
+| RULES_NOT_VERIFIED | 17 |
 | SOURCE_FAILED_OR_STALE | 4 |
-| SOURCE_IMPLEMENTED_NEVER_READ | 5 |
+| SOURCE_IMPLEMENTED_NEVER_READ | 6 |
 
 ## AZ
 
@@ -181,10 +181,10 @@ TX - LIENS_CERTIFICATES: eligibility NOT_VERIFIED; no production source
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
 | AUCTIONS | COUNTY_DEPENDENT | OFFERED_VERIFIED_EMPTY | 2 / 2 / 2 | 0 | 0 | 0 | 0 of 0 | Nothing to publish; the next scheduled read re-checks the list. |
-| AVAILABLE | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
+| AVAILABLE | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 1 / 1 / 1 | - | - | - | 1 of 1 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
 | LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
 WI - AUCTIONS: 0 active rows; last read 2026-10-09 18:15:46+00
-WI - AVAILABLE: eligibility NOT_VERIFIED; no production source
+WI - AVAILABLE: no row and no read recorded in the snapshot
 WI - LIENS_CERTIFICATES: eligibility NOT_VERIFIED; no production source
 
 ## WY

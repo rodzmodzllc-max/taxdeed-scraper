@@ -1152,6 +1152,39 @@
     "evidence_url": "https://www.greencountywi.org/492/Current-Tax-Deed-Sales",
     "observed_on": "2026-09-30"
    }
+  },
+  {
+   "state": "WI",
+   "source_id": "wi_sauk_tax_foreclosure_otp",
+   "county": "Sauk",
+   "path_type": "application_download",
+   "process_url": "https://www.co.sauk.wi.us/sites/default/files/fileattachments/treasurer/page/2105/offer_to_purchase_form_instructions_fillable_form.pdf",
+   "purchase_evidence_url": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Sauk County Properties for Sale by Offer to Purchase | Sauk County, WI",
+   "purchase_instructions": "Send Money Order or Cashier's Check in the full amount of the offer (which meets or exceeds the appraised value) made payable to 'Sauk County Treasurer'. Availability of these parcels must be verified with the Sauk County Treasurer. Please complete a separate offer for each tax parcel.",
+   "purchase_path_observed_on": "2026-12-01",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "application",
+     "phone",
+     "in_person"
+    ],
+    "office": "Sauk County Treasurer's Office",
+    "address": "Sauk County West Square Building, Room #148, 505 Broadway, Baraboo, WI 53913",
+    "phone": "(608) 355-3275",
+    "application_url": "https://www.co.sauk.wi.us/sites/default/files/fileattachments/treasurer/page/2105/offer_to_purchase_form_instructions_fillable_form.pdf",
+    "payment": "Money order or cashier's check only (no cash or personal checks): full offer to 'Sauk County Treasurer'; $30 recording fee to 'Register of Deeds'",
+    "steps": [
+     "Verify the parcel is still available with the Sauk County Treasurer",
+     "Complete a separate Offer to Purchase form for each tax parcel, at or above the appraised value",
+     "Mail or deliver it with a money order or cashier's check for the full offer payable to 'Sauk County Treasurer', and a $30 money order or cashier's check payable to 'Register of Deeds' for recording",
+     "If approved, a Quit Claim Deed is recorded and forwarded to you"
+    ],
+    "evidence_url": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase",
+    "observed_on": "2026-12-01"
+   }
   }
  ],
  "status": [
@@ -3457,6 +3490,19 @@
    "status": "NOT_FOUND",
    "basis": "search_index",
    "reason": "No official acquisition page identified yet",
+   "scope": "source"
+  },
+  {
+   "state": "WI",
+   "source_id": "wi_sauk_tax_foreclosure_otp",
+   "county": "Sauk",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Sauk County Properties for Sale by Offer to Purchase | Sauk County, WI",
+   "attempted_on": "2026-12-01",
+   "authority_type": "county_treasurer",
+   "authority": "Sauk County Treasurer",
+   "path_type": "application_download",
    "scope": "source"
   }
  ]

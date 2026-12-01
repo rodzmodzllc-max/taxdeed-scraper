@@ -686,7 +686,7 @@ def expansion_rows() -> list[dict]:
             # five-state sprint's sources in its own three passes; the AVAILABLE
             # sprint's in the available_sources / sc_available captures.
             new = cfg.source_id not in EX.SIX_STATE_SOURCE_IDS
-            runs = (EX.AZ_EVIDENCE_RUNS if az else EX.NEW_SOURCES_EVIDENCE_RUNS if nsrc else EX.TN_EVIDENCE_RUNS if tn else EX.AVAILABLE_FIVE_EVIDENCE_RUNS if five else EX.AVAILABLE_SPRINT_EVIDENCE_RUNS if available
+            runs = (EX.SOURCE_READ_EVIDENCE[cfg.source_id] if cfg.source_id in EX.SOURCE_READ_EVIDENCE else EX.AZ_EVIDENCE_RUNS if az else EX.NEW_SOURCES_EVIDENCE_RUNS if nsrc else EX.TN_EVIDENCE_RUNS if tn else EX.AVAILABLE_FIVE_EVIDENCE_RUNS if five else EX.AVAILABLE_SPRINT_EVIDENCE_RUNS if available
                     else EX.FIVE_STATE_EVIDENCE_RUNS if new else EX.EVIDENCE_RUNS)
             decision = ("OWNER INSTRUCTION 2026-11-30 ('add arizona'; published, legal review pending; INTERIM permission)" if az
                         else "OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission)" if nsrc
@@ -696,6 +696,7 @@ def expansion_rows() -> list[dict]:
                          else "NO PUBLICATION DECISION YET (UNREVIEWED)") if new else "OWNER PUBLICATION DECISION 2026-09-30")
             latest = cfg is EX.PA_FAYETTE_REPOSITORY    # Fayette PA: newest dated file, read live 2026-10-26
             day = "2026-11-30" if az else "2026-10-26" if nsrc else "2026-10-08" if tn else "2026-10-04" if five else "2026-10-02" if available else "2026-10-01" if new else "2026-09-30"
+            day = EX.SOURCE_READ_DAYS.get(cfg.source_id, day)   # a source added later, read live on its own day
             doc = {"arcgis": getattr(cfg, "layer_url", ""), "sc_flc_pdf": getattr(cfg, "document_url", ""),
                    "csv": getattr(cfg, "document_url", ""), "pdf_table": getattr(cfg, "document_url", ""),
                    "pdf_text_lines": getattr(cfg, "document_url", ""), "browser_csv": "",

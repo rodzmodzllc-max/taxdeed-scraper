@@ -216,7 +216,8 @@ def _expansion(code: str, name: str, source_of_record: str, coverage: str, ident
     # banks) and SC (Horry / Georgetown Forfeited Land Commissions) also carry
     # AVAILABLE sources - government-held property offered without a fixed
     # price (POST_SALE, storable since migration 020).
-    types = frozenset({"", "POST_SALE"}) if code in ("MI", "SC") else frozenset({""})
+    # WI: Sauk County tax-foreclosed land offered by Offer to Purchase (2026-12-01).
+    types = frozenset({"", "POST_SALE"}) if code in ("MI", "SC", "WI") else frozenset({""})
     return _register(StateConfig(code=code, name=name, publishing_units=(PublishingUnit.COUNTY.value,),
                                  production_inventory_types=types, lifecycle_inventory_type=None,
                                  production=True, activation=ALL_REQUIREMENTS))

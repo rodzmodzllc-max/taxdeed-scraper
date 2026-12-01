@@ -210,6 +210,7 @@ AVAILABLE_OFFERED_WORDINGS: dict[str, tuple[str, ...]] = {
     "pa_pittsburgh_city_property": ("Available for Sale",),
     "mn_hubbard_tfl_otc": ("OTC",),
     "mn_stpaul_hra_properties": ("5 - Available on the open market, subject to disposition policy",),
+    "wi_sauk_tax_foreclosure_otp": ("OFFER TO PURCHASE",),
 }
 
 

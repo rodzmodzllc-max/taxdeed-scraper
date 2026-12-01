@@ -201,7 +201,7 @@ def test_acquisition_unit_counts_after_the_sprint():
     # DeSoto / Wakulla / Charlotte, TX county lists), none with acquisition evidence yet.
     # + 15 new-sources sprint units (5 ePropertyPlus land banks, 8 Tax-Sale.info surplus counties, Hubbard, Saint Paul HRA).
     # 2026-11-09: the City of Pittsburgh's Real Estate Division page is a candidate -> NEEDS_REVIEW (not captured yet).
-    assert len(ACQ["status"]) == 195 and by == {"VERIFIED": 30, "NEEDS_REVIEW": 11, "UNAVAILABLE": 6, "NOT_FOUND": 148}   # + Maricopa tax-deeded land (2026-11-30): its Parcel Offer Form is a verified registry purchase document
+    assert len(ACQ["status"]) == 196 and by == {"VERIFIED": 31, "NEEDS_REVIEW": 11, "UNAVAILABLE": 6, "NOT_FOUND": 148}   # + Maricopa tax-deeded land (2026-11-30): its Parcel Offer Form is a verified registry purchase document; + Sauk WI (2026-12-01, verified evidence row)
 
 
 # ------------------------------------------------------------------ A2 county procedure rules
@@ -212,7 +212,7 @@ def test_every_applicable_evidence_row_has_its_procedure_rule_and_nothing_is_inv
     expected = PR.expected_rules(changed_on="2026-10-11")
     # 29 before this sprint + the DLBA policy row; Morgan CO: one county, two ledgers;
     # + the LRA, Ramsey and Fayette process rows (2026-10-26)
-    assert len(expected) == len(PR.applicable_evidence()) == 42   # + 9 Texas county processes (TX enrichment 2026-10-27, run 40430155571)
+    assert len(expected) == len(PR.applicable_evidence()) == 43   # + Sauk WI offer to purchase (2026-12-01); + 9 Texas county processes (TX enrichment 2026-10-27, run 40430155571)
     by_key = {(r.state, r.county, r.topic): r for r in rules}
     for r in expected:
         cur = by_key[(r.state, r.county, r.topic)]
@@ -261,7 +261,7 @@ def test_gap_queue_is_generated_from_the_records_and_pinned():
     doc = json.loads((ROOT / "data/current_state/gap-queue.json").read_text(encoding="utf-8"))
     assert doc == GQ.build()
     # 46 before the 2026-10-26 LRA / Ramsey / Fayette reads; then the PBFCM / MVBA and county-source units of the same day.
-    assert doc["denominators"]["acquisition_units"] == 195 and doc["denominators"]["acquisition_unresolved"] == 165   # + 15 new-sources units
+    assert doc["denominators"]["acquisition_units"] == 196 and doc["denominators"]["acquisition_unresolved"] == 165   # + 15 new-sources units
     assert doc["denominators"]["state_ledger_units"] == 42   # + Arizona's three ledgers (2026-11-30)
     assert set(doc["summary"]["by_category"]) <= set(GQ.CATEGORIES)
     # one queue entry per unresolved acquisition unit plus one per non-current state x ledger unit.
