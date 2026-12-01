@@ -613,10 +613,14 @@ MI_WAYNE_COUNTY_PARCELS = register(ParcelSourceConfig(
     dataset="Parcels_AssessmentData FeatureServer layer 0 (ParcelsFINAL5)",
     landing_url="https://services1.arcgis.com/b6rkZNtCd6Mx2gvB/ArcGIS/rest/services/Parcels_AssessmentData/FeatureServer",
     layer_url="https://services1.arcgis.com/b6rkZNtCd6Mx2gvB/ArcGIS/rest/services/Parcels_AssessmentData/FeatureServer/0",
-    id_field="pnum", id_rule="exact", field_map={"acreage": "Acerage"},
+    # 2026-11-30: the layer's Acerage is Shape__Area / 43,560 exactly (checked on
+    # sampled parcels) - an area computed from the outline, not an assessed or
+    # deeded acreage - so it is NOT mapped as published acreage; the factory's
+    # own outline area (derived_lot_area, labelled as such) is used instead.
+    id_field="pnum", id_rule="exact", field_map={},
     licence="Item licenseInfo, accessInformation and description blank; no licence or terms found. " + OWNER_2026_10_27_FIELDS,
     publication_status="APPROVED", centroid=True, columns_verified=True, batch_size=50, derived_lot_area=True,
-    fill_blank_only=True,   # 2026-11-30: acreage too - never replaces the City of Detroit layer's
+    fill_blank_only=True,   # 2026-11-30: never replaces the City of Detroit layer's values
     counties=("Wayne",),
     row_source_ids=("mi_wayne_county_landbank",),
     notes="Fields read live 2026-10-28 (maxRecordCount 2,000; data edited 2026-10-26). The 153 Wayne County Land Bank "

@@ -7285,7 +7285,6 @@
    "origin": "parcel_config",
    "publisher": "Wayne County, Michigan (County GIS)",
    "roles": [
-    "acreage",
     "coordinates",
     "identity"
    ],

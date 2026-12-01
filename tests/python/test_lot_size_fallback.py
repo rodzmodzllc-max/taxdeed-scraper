@@ -33,7 +33,8 @@ def test_the_matched_layers_now_carry_a_size():
     for sid in ("tx_txgio_stratmap_parcels", "tx_hcad_parcels", "sc_horry_assessor_parcels", "pa_fayette_pasda_parcels",
                 "mi_wayne_county_parcels"):
         assert cfg_of(sid).derived_lot_area, sid
-    assert cfg_of("mi_wayne_county_parcels").field_map.get("acreage") == "Acerage"
+    # Wayne's Acerage is the outline area / 43,560 - never mapped as published acreage.
+    assert "acreage" not in cfg_of("mi_wayne_county_parcels").field_map
 
 
 def test_a_published_acreage_wins_and_no_area_is_derived():
