@@ -136,7 +136,7 @@ def test_coordinates_are_the_land_banks_own_points():
 
 def test_workflow_collects_tn_and_validates_it_read_only():
     wf = (ROOT / ".github/workflows/harvest-and-sync.yml").read_text()
-    assert "state: [MI, WY, SC, CO, WI, MO, OK, PA, MN, TN]" in wf
+    assert "state: [MI, WY, SC, CO, WI, MO, OK, PA, MN, TN, AZ]" in wf
     assert 'for st in MI SC TN; do python3 scripts/harvest_expansion.py' in wf
 
 

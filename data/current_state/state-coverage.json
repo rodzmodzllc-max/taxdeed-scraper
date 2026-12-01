@@ -24,6 +24,220 @@
  },
  "stale_hours": 36,
  "states": {
+  "AZ": {
+   "ledgers": {
+    "AUCTIONS": {
+     "acquisition": {
+      "by_status": {},
+      "units": 0,
+      "verified_units": []
+     },
+     "classification": "SOURCE_IMPLEMENTED_NEVER_READ",
+     "classification_reasons": [
+      "no row and no read recorded in the snapshot"
+     ],
+     "counties": [],
+     "eligibility": "COUNTY_DEPENDENT",
+     "eligibility_basis": "Navajo County's own Back Tax Land list names the parcels deeded to the State in 2026 and the January 25, 2027 online auction; 'The minimum bid is the total amount due' (read live 2026-11-30). The counties' February tax-lien sales (RealAuction) are not collected. No statute has been read.",
+     "eligibility_verified_on": "2026-11-30",
+     "fields": {},
+     "next_action": "Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list.",
+     "records": null,
+     "rules": {
+      "by_status": {
+       "NOT_VERIFIED": 1,
+       "VERIFIED": 1
+      },
+      "count": 2,
+      "county_rules": [
+       "Navajo"
+      ],
+      "unresolved": [
+       "tax_sale_law"
+      ],
+      "verified_law": []
+     },
+     "sources": {
+      "approved_for_customers": 1,
+      "counties": [
+       "Navajo"
+      ],
+      "implemented": 1,
+      "known": 1,
+      "restricted": 1,
+      "rows": [
+       {
+        "amount_kind": "OPENING_BID",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.navajocountyaz.gov/197/Back-Tax-Land",
+        "county": "Navajo",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state AZ",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-11-30",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Navajo County",
+        "restrictions": "Owner approved customer publication 2026-11-30 ('add arizona'); legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes.",
+        "source_id": "az_navajo_back_tax_auction",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       }
+      ],
+      "with_evidence": 1
+     },
+     "tracked": "TRACKED",
+     "withheld": null
+    },
+    "AVAILABLE": {
+     "acquisition": {
+      "by_status": {
+       "VERIFIED": 1
+      },
+      "units": 1,
+      "verified_units": [
+       "Maricopa (az_maricopa_tax_deeded_land)"
+      ]
+     },
+     "classification": "SOURCE_IMPLEMENTED_NEVER_READ",
+     "classification_reasons": [
+      "no row and no read recorded in the snapshot"
+     ],
+     "counties": [],
+     "eligibility": "COUNTY_DEPENDENT",
+     "eligibility_basis": "Maricopa County's own 'Unsold Previously Offered Parcel List' names parcels held by the State after an unsuccessful auction, offered on the county's Parcel Offer Form (read live 2026-11-30). No statute has been read.",
+     "eligibility_verified_on": "2026-11-30",
+     "fields": {},
+     "next_action": "Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list.",
+     "records": null,
+     "rules": {
+      "by_status": {
+       "NOT_VERIFIED": 1,
+       "VERIFIED": 1
+      },
+      "count": 2,
+      "county_rules": [
+       "Maricopa"
+      ],
+      "unresolved": [
+       "tax_sale_law"
+      ],
+      "verified_law": []
+     },
+     "sources": {
+      "approved_for_customers": 1,
+      "counties": [
+       "Maricopa"
+      ],
+      "implemented": 1,
+      "known": 1,
+      "restricted": 1,
+      "rows": [
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.maricopa.gov/780/Tax-Deeded-Land-Sales",
+        "county": "Maricopa",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state AZ",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-11-30",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Maricopa County",
+        "restrictions": "Owner approved customer publication 2026-11-30 ('add arizona'); legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes.",
+        "source_id": "az_maricopa_tax_deeded_land",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       }
+      ],
+      "with_evidence": 1
+     },
+     "tracked": "TRACKED",
+     "withheld": null
+    },
+    "LIENS_CERTIFICATES": {
+     "acquisition": {
+      "by_status": {},
+      "units": 0,
+      "verified_units": []
+     },
+     "classification": "SOURCE_IMPLEMENTED_NEVER_READ",
+     "classification_reasons": [
+      "no row and no read recorded in the snapshot"
+     ],
+     "counties": [],
+     "eligibility": "COUNTY_DEPENDENT",
+     "eligibility_basis": "The Maricopa County Treasurer's own page: 'assignments are unsold tax liens that are struck to the State of Arizona, and available for purchase by bidders through an assignment' and 'Assignment purchasers must have a bidder number' (read live 2026-11-30). No statute has been read.",
+     "eligibility_verified_on": "2026-11-30",
+     "fields": {},
+     "next_action": "Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list.",
+     "records": null,
+     "rules": {
+      "by_status": {
+       "NOT_VERIFIED": 1,
+       "VERIFIED": 1
+      },
+      "count": 2,
+      "county_rules": [
+       "Maricopa"
+      ],
+      "unresolved": [
+       "tax_sale_law"
+      ],
+      "verified_law": []
+     },
+     "sources": {
+      "approved_for_customers": 1,
+      "counties": [
+       "Maricopa"
+      ],
+      "implemented": 1,
+      "known": 2,
+      "restricted": 1,
+      "rows": [
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": false,
+        "canonical_url": "https://treasurer.maricopa.gov/TaxAssignment/statecpdata",
+        "county": "Maricopa",
+        "governance_status": "TERMS_NOT_VERIFIED",
+        "harvester": "",
+        "has_evidence": true,
+        "implemented": false,
+        "last_checked": "2026-09-30",
+        "publication_status": "UNREVIEWED",
+        "publishing_unit_name": "Maricopa County Treasurer",
+        "restrictions": "",
+        "source_id": "az_maricopa_state_cp",
+        "update_frequency": "not established",
+        "verification_status": "SEARCH_EVIDENCE_ONLY"
+       },
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://treasurer.maricopa.gov/TaxLienInformation/",
+        "county": "Maricopa",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state AZ",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-11-30",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Maricopa County",
+        "restrictions": "Owner approved customer publication 2026-11-30 ('add arizona'); legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes.",
+        "source_id": "az_maricopa_state_cp_list",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       }
+      ],
+      "with_evidence": 2
+     },
+     "tracked": "TRACKED",
+     "withheld": null
+    }
+   }
+  },
   "CO": {
    "ledgers": {
     "AUCTIONS": {
@@ -15446,6 +15660,6 @@
   "RECORDS_WITHHELD_NO_PATH": 1,
   "RULES_NOT_VERIFIED": 18,
   "SOURCE_FAILED_OR_STALE": 4,
-  "SOURCE_IMPLEMENTED_NEVER_READ": 2
+  "SOURCE_IMPLEMENTED_NEVER_READ": 5
  }
 }

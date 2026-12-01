@@ -115,6 +115,12 @@ PAGES = {
                       "portal marks for sale and available are read. The figure shown is the portal's asking price, before "
                       "any offer; it is not a fixed price. No fee or closing-cost rule is tracked. Confirm terms with the "
                       "Land Bank and a title company or attorney before making an offer."),
+    # Arizona (2026-11-30): Maricopa State CP liens and unsold tax-deeded land, Navajo back-tax auction (docs/arizona.md).
+    "AZ": dict(name="Arizona",
+               notice="<b>Arizona coverage is Maricopa County's State CP lien list and unsold tax-deeded land, and Navajo "
+                      "County's back-tax land auction list.</b> Figures are shown as each list publishes them. The counties' "
+                      "February tax-lien sales are not tracked. No fee or closing-cost rule is tracked. Confirm terms with "
+                      "the county and a title company or attorney before buying."),
 }
 
 

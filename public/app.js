@@ -70,7 +70,9 @@ const STATE_META = {
   PA: { name: "Pennsylvania", page: "pa.html", basemap: "pa-counties.svg", cities: "pa-cities.json", zips: "pa-zips.json" },
   MN: { name: "Minnesota", page: "mn.html", basemap: "mn-counties.svg", cities: "mn-cities.json", zips: "mn-zips.json" },
   // 2026-10-08 (Tennessee): the Shelby County Land Bank (UNREVIEWED then; APPROVED for customer publication 2026-10-26, legal review pending).
-  TN: { name: "Tennessee", page: "tn.html", basemap: "tn-counties.svg", cities: "tn-cities.json", zips: "tn-zips.json" }
+  TN: { name: "Tennessee", page: "tn.html", basemap: "tn-counties.svg", cities: "tn-cities.json", zips: "tn-zips.json" },
+  // 2026-11-30 (Arizona): basemap from scripts/build_state_basemap.py (us-atlas, FIPS 04).
+  AZ: { name: "Arizona", page: "az.html", basemap: "az-counties.svg", cities: "az-cities.json", zips: "az-zips.json" }
 };
 // Unified navigation (2026-09-30): the states a person can switch between are
 // exactly STATE_META's keys - the states this app has a page, a basemap and
@@ -1451,6 +1453,11 @@ const EXPANSION_LEDGER_COPY = {
       "sub": "No Tennessee auction source is tracked.",
       "how": "Tennessee auction inventory is not harvested by this app.",
       "empty": "No Tennessee auction records are tracked. Tennessee coverage is the Shelby County Land Bank's inventory (see Available)."
+    },
+    "AZ": {
+      "sub": "Parcels deeded to the State for unpaid taxes that Navajo County's Board of Supervisors lists for its back-tax land online auction.",
+      "how": "Bid at the county's online auction on publicsurplus.com (Arizona region, Navajo County). The county states: 'The minimum bid is the total amount due.' All sales are final; title by Treasurer's deed may or may not be marketable. The counties' February tax-lien sales are not tracked.",
+      "empty": "No Arizona auction parcels match. Arizona auction coverage is Navajo County's back-tax land auction list."
     }
   },
   "laft": {
@@ -1503,6 +1510,11 @@ const EXPANSION_LEDGER_COPY = {
       "sub": "County-owned parcels the Shelby County Land Bank's own portal marks 'FOR SALE' and available. Sold, pending, donation and redemption parcels are not shown.",
       "how": "Make an offer through the Land Bank's Offer to Purchase and Sales Agreement packet. The figure shown is the portal's own Asking Price. The portal publishes no per-parcel purchase link.",
       "empty": "No Tennessee available parcels match. Tennessee coverage is the Shelby County Land Bank's inventory."
+    },
+    "AZ": {
+      "sub": "Tax-deeded land the State holds after an auction found no buyer, from Maricopa County's own unsold parcel list.",
+      "how": "Make an offer on Maricopa County's Parcel Offer Form; the Board of Supervisors decides. The figure shown is the list's 'Total Due at Conveyance to State' - the back taxes and costs, not a minimum bid or a price.",
+      "empty": "No Arizona available parcels match. Arizona Available coverage is Maricopa County's unsold tax-deeded land list."
     }
   },
   "certificate": {
@@ -1551,6 +1563,11 @@ const EXPANSION_LEDGER_COPY = {
       "how": "Minnesota certificate inventory is not harvested by this app.",
       "empty": "No Minnesota certificate records are tracked. Minnesota coverage is Wright County's auction parcels (see Auctions) and tax-forfeited and HRA land (see Available)."
     },
+    "AZ": {
+      "sub": "Tax liens the State holds after the county's lien sale found no buyer ('State CP'), which the Maricopa County Treasurer sells by assignment. A certificate is a lien on the property, not the property.",
+      "how": "Buy an assignment from the Maricopa County Treasurer; the Treasurer says 'Assignment purchasers must have a bidder number'. The figure shown is the list's Total Amount (tax, interest and fee as published). You are buying the lien, not the land.",
+      "empty": "No Arizona State CP liens match. Arizona certificate coverage is the Maricopa County Treasurer's available State CP list."
+    },
     "TN": {
       "sub": "No Tennessee certificate source is tracked.",
       "how": "Tennessee certificate inventory is not harvested by this app. Whether Tennessee tax sales sell certificates at all has not been verified from statute here - see State rules.",
@@ -1589,6 +1606,7 @@ const isDatedList = p => p && p.source === "laft" && p.inventory_type === "ADJUD
 // Function declaration + var: reached from render() during module init (TDZ).
 var AVAILABLE_PROGRAMS = {
   tn_shelby_landbank: "Land bank inventory",
+  az_maricopa_tax_deeded_land: "Tax-deeded land (unsold at auction)",
   mi_detroit_landbank_lots: "Land bank inventory", mi_detroit_landbank_programs: "Land bank inventory",
   mi_oceana_landbank: "Land bank inventory",
   mo_stl_lra_inventory: "Land Reutilization Authority inventory",
@@ -2428,7 +2446,8 @@ const MINIMAP_PROJ = {
   OK: { x: { lon: 0.112002542, lat: 0, c: 11.556716219 }, y: { lon: 0, lat: -0.271783884, c: 10.096205637 }, baseW: 1000, baseH: 505 },
   PA: { x: { lon: 0.164794867, lat: 0, c: 13.289401314 }, y: { lon: 0, lat: -0.365727205, c: 15.492773054 }, baseW: 1000, baseH: 597 },
   MN: { x: { lon: 0.123882385, lat: 0, c: 12.066279913 }, y: { lon: 0, lat: -0.163731421, c: 8.104039826 }, baseW: 1000, baseH: 1098 },
-  TN: { x: { lon: 0.110842134, lat: 0, c: 10.030011741 }, y: { lon: 0, lat: -0.50263163, c: 18.509220566 }, baseW: 1000, baseH: 272 }
+  TN: { x: { lon: 0.110842134, lat: 0, c: 10.030011741 }, y: { lon: 0, lat: -0.50263163, c: 18.509220566 }, baseW: 1000, baseH: 272 },
+  AZ: { x: { lon: 0.166435638, lat: 0, c: 19.128947313 }, y: { lon: 0, lat: -0.170327471, c: 6.319718643 }, baseW: 1000, baseH: 1181 }
 };
 function minimapProject(lat, lon) {
   const p = MINIMAP_PROJ[PAGE_STATE];   // PAGE_STATE is always a STATE_META key; each has its own fit
@@ -3674,7 +3693,10 @@ const HARVESTER_SOURCE_NAMES = {
   sc_georgetown_forfeited_land: "Georgetown County Forfeited Land Commission - property list (PDF)",
   sc_horry_tax_sale: "Horry County Treasurer - Real Estate Delinquent tax sale list",
   co_saguache_tax_sale: "Saguache County - 2026 Tax Sale (San Luis Valley GIS layer)",
-  tn_shelby_landbank: "Shelby County Land Bank (ePropertyPlus portal)"
+  tn_shelby_landbank: "Shelby County Land Bank (ePropertyPlus portal)",
+  az_maricopa_state_cp_list: "Maricopa County Treasurer - available State CP (assignments) list",
+  az_maricopa_tax_deeded_land: "Maricopa County - Unsold Previously Offered Parcel List (tax-deeded land)",
+  az_navajo_back_tax_auction: "Navajo County - Back Tax Land auction list"
 };
 // The source a row is attributed to, for display (remediation). harvester_source
 // is the harvester's display name; when a row has only its source_id (the
@@ -15355,7 +15377,8 @@ const SOURCE_ID_LEDGERS = {
   mi_wayne_county_landbank: ["laft"], mi_saginaw_landbank: ["laft"], mi_calhoun_landbank: ["laft"],
   mi_tax_sale_info_auction: ["auction"], mi_tax_sale_info_surplus: ["laft"], sc_horry_tax_sale: ["auction"],
   co_saguache_tax_sale: ["auction"], mn_hubbard_tfl_otc: ["laft"], mn_wright_tax_forfeit: ["auction"],
-  mn_stpaul_hra_properties: ["laft"]
+  mn_stpaul_hra_properties: ["laft"], az_maricopa_state_cp_list: ["certificate"],
+  az_maricopa_tax_deeded_land: ["laft"], az_navajo_back_tax_auction: ["auction"]
 };
 function unitLedgerKeys(u) {
   if (u && u.ledgers) {
@@ -17508,6 +17531,7 @@ var LEDGER_OFFICIAL_NAMES = {
   PA: { laft: "Repository & city property" },
   MN: { laft: "Tax-forfeited land", auction: "Tax-forfeited land auctions" },
   TN: { laft: "Land bank property" },
+  AZ: { laft: "Tax-deeded land", auction: "Back-tax land auctions", certificate: "State-held tax liens (State CP)" },
 };
 function ledgerOfficialName(k) {
   const m = LEDGER_OFFICIAL_NAMES[PAGE_STATE] || {};
@@ -19560,6 +19584,7 @@ var AUCTION_SALE_KINDS = {
   mi_eaton_treasurer_sale: { kind: "County treasurer's foreclosure sale", how: "Bid at the county treasurer's sale on the terms its sale page states." },
   mi_lenawee_tax_sale: { kind: "County treasurer's foreclosure sale", how: "Bid at the county treasurer's sale on the terms its sale page states." },
   mi_tax_sale_info_auction: { kind: "County treasurer's foreclosure auction", how: "Register and bid on the auction service the county treasurer uses (Tax-Sale.info), on the catalog's terms." },
+  az_navajo_back_tax_auction: { kind: "County back-tax land auction", how: "Bid at the county's online auction on publicsurplus.com; the county states the minimum bid is the total amount due. All sales are final." },
   mn_wright_tax_forfeit: { kind: "County tax-forfeited land auction", how: "Bid at the county's online auction (its Public Surplus page); the starting price is the opening bid, not the final price." },
   tx_realauction: { kind: "Sheriff's / constable's tax sale", how: "Register on the county's designated online sale site, follow its deposit rules and bid on sale day." },
   tx_govease: { kind: "Sheriff's / constable's tax sale (online)", how: "Register on the online sale site the county uses (GovEase), follow its deposit rules and bid on sale day." },

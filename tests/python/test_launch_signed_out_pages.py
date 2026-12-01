@@ -24,6 +24,7 @@ STATE_PAGES = {
     "wy.html": "Wyoming", "sc.html": "South Carolina", "co.html": "Colorado", "wi.html": "Wisconsin",
     "mo.html": "Missouri", "ok.html": "Oklahoma", "pa.html": "Pennsylvania", "mn.html": "Minnesota",
     "tn.html": "Tennessee",
+    "az.html": "Arizona",
 }
 LEGAL_PAGES = ("terms.html", "privacy.html", "acceptable-use.html", "source-disclaimer.html")
 STATES = re.compile(r"Florida|Texas|Louisiana|Michigan|Wyoming|South Carolina|Colorado|Wisconsin")
