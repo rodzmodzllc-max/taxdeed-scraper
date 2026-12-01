@@ -200,6 +200,11 @@ class ParcelSourceConfig:
     # (DERIVED_AREA_NOTE). Never replaces a value any source published (the
     # shared precedence rule: equal rank never overwrites, a blank only).
     derived_lot_area: bool = False
+    # Lot sizes (owner, 2026-11-30: "lets find the sizes there has to be property
+    # records and gis maps"). (attribute, regex): a matched feature whose
+    # attribute matches is a unit in a shared parcel (a condominium) - its
+    # polygon is the whole building's land, so no area is derived for it.
+    derived_area_skip: tuple = ()
     # socrata transport: the dataset column holding the parcel geometry
     # (GeoJSON), read only for derived_lot_area and / or centroid.
     geometry_field: str | None = None
@@ -224,8 +229,8 @@ class ParcelSourceConfig:
                     raise ValueError(f"{self.source_id}: bad identifier rule for {c}")
         if self.transport == "socrata" and self.centroid and not self.geometry_field:
             raise ValueError(f"{self.source_id}: a socrata centroid needs the parcel polygon column (geometry_field)")
-        if self.derived_lot_area and not (self.transport == "arcgis" or (self.transport == "socrata" and self.geometry_field)):
-            raise ValueError(f"{self.source_id}: a derived lot area needs the parcel polygon (arcgis, or socrata with geometry_field)")
+        if self.derived_lot_area and not (self.transport in ("arcgis", "county_file") or (self.transport == "socrata" and self.geometry_field)):
+            raise ValueError(f"{self.source_id}: a derived lot area needs the parcel polygon (arcgis, county_file, or socrata with geometry_field)")
         if self.geometry_field and not (self.transport == "socrata" and (self.derived_lot_area or self.centroid)):
             raise ValueError(f"{self.source_id}: geometry_field is read only for a socrata derived lot area or centroid")
         if self.derived_lot_area and ("lot_sqft" in self.field_map or "lot_sqft" in self.conditional_map):
@@ -636,6 +641,15 @@ def polygon_area_sqft(geometry) -> int | None:
     return int(round(sqft)) if sqft >= 1 else None
 
 
+def _skip_derived_area(cfg: ParcelSourceConfig, attrs: dict) -> bool:
+    """True when the matched feature is a unit in a shared parcel (the
+    config's derived_area_skip pattern matches): its polygon is not the lot."""
+    if not cfg.derived_area_skip:
+        return False
+    attr, pattern = cfg.derived_area_skip
+    return bool(re.search(pattern, str(attrs.get(attr) or ""), re.I))
+
+
 def _is_no_value(cfg: ParcelSourceConfig, column: str, value) -> bool:
     text = str(value).strip().upper()
     if text in {str(v).upper() for v in cfg.no_value.get(column, ())}:
@@ -705,7 +719,7 @@ def plan_update(cfg: ParcelSourceConfig, row: dict, match: MatchResult, *, recor
         c = polygon_centroid(match.feature.get("geometry"))
         if c:
             fields["latitude"], fields["longitude"] = c
-    if cfg.derived_lot_area and "lot_sqft" not in fields:
+    if cfg.derived_lot_area and "lot_sqft" not in fields and "acreage" not in fields and not _skip_derived_area(cfg, attrs):
         area = polygon_area_sqft(match.feature.get("geometry"))
         if area:
             fields["lot_sqft"] = area
