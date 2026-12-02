@@ -1019,6 +1019,18 @@
    "reason": "Owner-approved for publication 2026-09-30; previous-sale rows closed with a result only where the county published one; bid-form process recorded. No active rows at the moment."
   },
   {
+   "source_id": "wi_sauk_tax_foreclosure_otp",
+   "state": "WI",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "wy_albany_tax_sale",
    "state": "WY",
    "publication_status": "APPROVED",

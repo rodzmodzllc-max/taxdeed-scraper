@@ -78,6 +78,7 @@ NEW_SOURCE_HOSTS = {   # new-sources sprint 2026-10-26 (owner decision; docs/new
     "mn_hubbard_tfl_otc": "https://services.arcgis.com/auNjCUvKlkSqV04X/",
     "mn_stpaul_hra_properties": "https://services1.arcgis.com/9meaaHE3uiba0zr8/",
     "mn_wright_tax_forfeit": "https://services2.arcgis.com/CiQCvRGImIxsaFnM/",
+    "wi_sauk_tax_foreclosure_otp": "https://gis.co.sauk.wi.us/arcgis/rest/services/Sauk/",  # added 2026-12-01
     "mi_tax_sale_info_auction": "https://www.tax-sale.info/",
     "mi_tax_sale_info_surplus": "https://www.tax-sale.info/",
 }

@@ -545,6 +545,12 @@ TN_SHELBY_LANDBANK = EppConfig(
 # Structure read live 2026-10-26 (field names, counts, status vocabularies -
 # docs/new-sources-2026-10-26.md); evidence run ids in NEW_SOURCES_EVIDENCE_RUNS.
 NEW_SOURCES_EVIDENCE_RUNS: tuple[str, ...] = ("live structure read 2026-10-26",)
+# Sources added to NEW_TABLE_SOURCES after the 2026-10-26 sprint (same owner decision), each read live on its own day.
+SOURCE_READ_DAYS: dict[str, str] = {"wi_sauk_tax_foreclosure_otp": "2026-12-01"}
+SOURCE_READ_EVIDENCE: dict[str, tuple[str, ...]] = {
+    "wi_sauk_tax_foreclosure_otp": ("live structure read 2026-12-01: layer 0 fields, 2 parcels marked 'OFFER TO PURCHASE'; "
+                                    "the Treasurer's Offer to Purchase page",),
+}
 OWNER_INTERIM_2026_10_26 = ("Owner decision 2026-10-26 (collect every property from every source; terms / licensing risk "
                             "accepted, legal review to follow): collected and synced under INTERIM permission records expiring "
                             "2027-04-12, labelled UNREVIEWED; not customer-published until an admin review approves it.")
@@ -844,7 +850,35 @@ MI_GENESEE_LANDBANK = PagedTableConfig(
     # error 'Exceeded' (code 812)") fails the read at once - it is not an empty part.
     unavailable_pattern=r"property search is temporarily unavail|API error 'Exceeded'")
 
-NEW_TABLE_SOURCES = (SC_HORRY_TAX_SALE, CO_SAGUACHE_TAX_SALE, MN_HUBBARD_TFL_OTC, MN_STPAUL_HRA, MN_WRIGHT_TAX_FORFEIT)
+# Sauk County (WI) Treasurer - "Sauk County Properties for Sale by Offer to
+# Purchase" (www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase,
+# read 2026-12-01): "Sauk County hereby offers for sale the following described
+# parcels of property ... as acquired by Order of In Rem Judgement of Tax
+# Foreclosure"; parcels not sold by sealed bid "are then sold by Offer to
+# Purchase", and "An Offer to Purchase must meet or exceed the appraised value".
+# The page's map (gis.co.sauk.wi.us/TaxDeedPropertiesForSale) draws the
+# TaxParcelsForSale service: layer 0 is the county's whole parcel layer (50,916
+# features) with the parcels offered marked by PSTLADDRESS = 'OFFER TO PURCHASE'
+# (2 on 2026-12-01; layer 1 'Sealed Bid' marks 'SEALED BID': 0). LRSNOTES is
+# the land-records system's free-text note (it begins with a dollar figure,
+# unlabelled, followed by mailing-address notes) - never mapped: the appraised
+# value is not labelled as such on the layer.
+WI_SAUK_OFFER_PAGE = "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase"
+WI_SAUK_OFFER_TO_PURCHASE = ArcGisLayerConfig(
+    source_id="wi_sauk_tax_foreclosure_otp", state="WI", county="Sauk",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    layer_url="https://gis.co.sauk.wi.us/arcgis/rest/services/Sauk/TaxParcelsForSale/MapServer/0",
+    fields=ArcGisFieldMap(case_no="PARCELID", parcel="PARCELID", address="SITEADDRESS", acreage="TOTALACREAGE",
+                          status="PSTLADDRESS"),
+    where="PSTLADDRESS = 'OFFER TO PURCHASE'", require=(("PSTLADDRESS", "OFFER TO PURCHASE"),),
+    # No centroid: the map service answers returnGeometry=true with attributes only (read 2026-12-01).
+    list_url=WI_SAUK_OFFER_PAGE, columns_verified=True,
+    notes="Sauk County tax-foreclosed parcels offered by Offer to Purchase (the parcel layer's own 'OFFER TO PURCHASE' "
+          "mark). An offer must meet or exceed the appraised value set by the Public Works & Infrastructure Committee; "
+          "no price is published per parcel. The land-records note (LRSNOTES) and owner columns are never mapped.")
+
+NEW_TABLE_SOURCES = (SC_HORRY_TAX_SALE, CO_SAGUACHE_TAX_SALE, MN_HUBBARD_TFL_OTC, MN_STPAUL_HRA, MN_WRIGHT_TAX_FORFEIT,
+                     WI_SAUK_OFFER_TO_PURCHASE)
 # Wright County (MN) was configured and read live (38 'Open' rows, 2026-10-26)
 # but held until the Minnesota page's customer copy (app.js
 # EXPANSION_LEDGER_COPY) named it - the state-rules engine fails a tracked
@@ -1047,7 +1081,8 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
     "WI": (ExpansionSource("html_table", WI_GREEN_CURRENT, WI_GREEN_CURRENT.list_url),
            ExpansionSource("html_table", WI_GREEN_PREVIOUS, WI_GREEN_PREVIOUS.list_url),
            ExpansionSource("html_table", WI_DANE_AVAILABLE, WI_DANE_AVAILABLE.list_url),
-           ExpansionSource("html_table", WI_DANE_SOLD, WI_DANE_SOLD.list_url)),
+           ExpansionSource("html_table", WI_DANE_SOLD, WI_DANE_SOLD.list_url),
+           ExpansionSource("arcgis", WI_SAUK_OFFER_TO_PURCHASE, WI_SAUK_OFFER_TO_PURCHASE.layer_url)),
     "MO": (ExpansionSource("csv", MO_STL_LRA, MO_STL_LRA.document_url),
            ExpansionSource("epropertyplus", MO_KC_LANDBANK, MO_KC_LANDBANK.portal)),
     "OK": (ExpansionSource("html_table", OK_OKLAHOMA_COUNTY_OWNED, OK_OKLAHOMA_COUNTY_OWNED.list_url),),

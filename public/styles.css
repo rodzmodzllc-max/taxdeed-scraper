@@ -2248,6 +2248,22 @@ a.ledger-badge:hover{text-decoration:underline}
 .attn-where{margin:0 0 .15rem;font-weight:600}
 .attn-problem{font-size:.9rem;margin:.1rem 0;overflow-wrap:anywhere}
 .attn-need{color:var(--ink-soft)}
+/* Admin command center (2026-12-01): Overview tiles open their tab; inline fix buttons; tester marks. */
+.ov-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:.8rem 0}
+.ov-tile[data-goto-tab]{cursor:pointer}
+.ov-tile[data-goto-tab]:hover,.ov-tile[data-goto-tab]:focus-visible{border-color:var(--accent);outline:none}
+.ov-block{margin:1.1rem 0 0}
+.attn-fix{margin:.3rem 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.attn-fix-status{font-size:.85rem;color:var(--ink-soft)}
+.attn-person{padding:.45rem 0;border-top:1px solid var(--card-line)}
+.attn-people:empty{display:none}
+.attn-people{margin:.4rem 0 .8rem}
+.attn-more{margin:.3rem 0}
+.attn-more>summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--accent);padding:.3rem 0}
+tr.acct-tester{opacity:.55}
+.acct-tester-chip{background:var(--card-line)}
+.acct-activity{display:inline-block;margin-top:.15rem}
+@media (max-width:900px){.ov-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Home first-run guide (2026-10-05). */
 .home-guide{margin:0 0 1rem;padding:.8rem 1rem;border:1px solid var(--card-line);border-radius:10px;background:var(--card)}

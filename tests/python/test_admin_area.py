@@ -32,8 +32,27 @@ def _code(js: str) -> str:
     return "\n".join(line.split("//", 1)[0] if not line.lstrip().startswith("//") else "" for line in js.splitlines())
 
 
+def _without_tester_marks(js: str) -> str:
+    """admin.js keeps one browser-storage list on purpose (2026-12-01): the
+    accounts the owner marked as testers, used only to leave them out of the
+    Overview counts. That block is checked on its own below; everything else
+    must still hold no client-side state of any kind."""
+    start, end = js.index("// ---- Tester marks"), js.index("// ---- end tester marks")
+    return js[:start] + js[end:]
+
+
+def test_a01b_tester_marks_never_touch_access():
+    block = ADMIN_JS[ADMIN_JS.index("// ---- Tester marks"):ADMIN_JS.index("// ---- end tester marks")]
+    code = _code(block)
+    assert 'var TESTER_KEY = "tdw_admin_testers_v1";' in code
+    for forbidden in ("is_admin", "approved", "sb.", "rpc(", "leave(", "adminShell", "IS_ADMIN"):
+        assert forbidden not in code, forbidden
+    gate = ADMIN_JS[ADMIN_JS.index("async function serverSaysAdmin()"):ADMIN_JS.index("// ---- Tabs")]
+    assert "isTester" not in gate and "testerIds" not in gate and "localStorage" not in gate
+
+
 def test_a01_admin_access_is_decided_by_the_servers_row_level_security_answer_only():
-    code = _code(ADMIN_JS)
+    code = _code(_without_tester_marks(ADMIN_JS))
     assert 'sb.from("profiles").select("is_admin").eq("id", user.id).maybeSingle()' in code
     assert "data.is_admin === true" in code and "!error" in code              # strict, fails closed on an error
     assert "sb.auth.getSession()" in code

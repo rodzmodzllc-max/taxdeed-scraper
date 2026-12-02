@@ -1482,9 +1482,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Colorado post-sale available records are tracked. Colorado coverage is the Saguache, Morgan and Douglas county sale lists (see Auctions) and the Morgan and Douglas county-held certificates (see Liens & Certificates)."
     },
     "WI": {
-      "sub": "No Wisconsin post-sale available source is tracked.",
-      "how": "Wisconsin post-sale available inventory is not harvested by this app.",
-      "empty": "No Wisconsin post-sale available records are tracked. Wisconsin coverage is Dane County's tax deed auction page and Green County's tax deed sale page (see Auctions)."
+      "sub": "Tax-foreclosed parcels Sauk County offers by Offer to Purchase after its sealed-bid sale, from the county's own map layer.",
+      "how": "Send the Sauk County Treasurer an Offer to Purchase form with a money order or cashier's check for the full offer, which must meet or exceed the appraised value the county sets; no price is published per parcel. The county asks buyers to verify a parcel is still available with the Treasurer first.",
+      "empty": "No Wisconsin available parcels match. Wisconsin Available coverage is Sauk County's tax foreclosure property offered by Offer to Purchase."
     },
     "MO": {
       "sub": "Parcels the St. Louis Land Reutilization Authority lists as Available in its own inventory (City of St. Louis open data; only rows whose own status reads 'Available'), and the Land Bank of Kansas City, Missouri's published inventory.",
@@ -1623,6 +1623,7 @@ var AVAILABLE_PROGRAMS = {
   pa_pittsburgh_city_property: "City-owned property",
   mn_hubbard_tfl_otc: "Tax-forfeited land (over the counter)",
   mn_stpaul_hra_properties: "HRA land held for resale",
+  wi_sauk_tax_foreclosure_otp: "Tax-foreclosed land (offer to purchase)",
   la_ebr_adjudicated: "Adjudicated property",
   al_ador_state_land: "State-held tax land", ar_cosl_post_auction: "Post-auction state land",
   // Texas: struck-off / resale / trust property, as each list names it.
@@ -3687,6 +3688,7 @@ const HARVESTER_SOURCE_NAMES = {
   mn_ramsey_tax_forfeit: "Ramsey County - tax-forfeited land (public data layer)",
   mn_hubbard_tfl_otc: "Hubbard County - tax-forfeited land sales (TFL Sales layer)",
   mn_stpaul_hra_properties: "Saint Paul Housing and Redevelopment Authority - HRA properties for sale",
+  wi_sauk_tax_foreclosure_otp: "Sauk County Treasurer - tax foreclosure property for sale by offer to purchase",
   mn_wright_tax_forfeit: "Wright County - Tax Forfeited Parcels (ArcGIS layer)",
   sc_horry_forfeited_land: "Horry County Forfeited Land Commission - bid lists",
   sc_georgetown_forfeited_land: "Georgetown County Forfeited Land Commission - property list (PDF)",
@@ -15450,7 +15452,8 @@ const SOURCE_ID_LEDGERS = {
   mi_tax_sale_info_auction: ["auction"], mi_tax_sale_info_surplus: ["laft"], sc_horry_tax_sale: ["auction"],
   co_saguache_tax_sale: ["auction"], mn_hubbard_tfl_otc: ["laft"], mn_wright_tax_forfeit: ["auction"],
   mn_stpaul_hra_properties: ["laft"], az_maricopa_state_cp_list: ["certificate"],
-  az_maricopa_tax_deeded_land: ["laft"], az_navajo_back_tax_auction: ["auction"]
+  az_maricopa_tax_deeded_land: ["laft"], az_navajo_back_tax_auction: ["auction"],
+  wi_sauk_tax_foreclosure_otp: ["laft"]
 };
 function unitLedgerKeys(u) {
   if (u && u.ledgers) {
@@ -17597,7 +17600,7 @@ var LEDGER_OFFICIAL_NAMES = {
   WY: { auction: "Tax lien sale" },
   SC: { laft: "Forfeited land", auction: "Tax sales" },
   CO: { auction: "Tax lien sale & treasurer's deeds", certificate: "County-held tax liens" },
-  WI: { auction: "Tax deed sales" },
+  WI: { laft: "Tax-foreclosed land (offer to purchase)", auction: "Tax deed sales" },
   MO: { laft: "Land bank & LRA property" },
   OK: { laft: "County-owned property" },
   PA: { laft: "Repository & city property" },

@@ -13759,6 +13759,52 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state WI; last completeness UNKNOWN",
+   "county": "Sauk",
+   "evidence": "LIVE CAPTURE 2026-12-01 (live structure read 2026-12-01: layer 0 fields, 2 parcels marked 'OFFER TO PURCHASE'; the Treasurer's Offer to Purchase page): Sauk County - wi_sauk_tax_foreclosure_otp; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-01",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Sauk County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "WI:Sauk:wi_sauk_tax_foreclosure_otp",
+   "source_type": "GOVERNMENT",
+   "state": "WI",
+   "url": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-01",
+   "county": "Sauk",
+   "evidence": "Read 2026-12-01 from the Treasurer's own page and the linked form (two pages; 'An offer to purchase must meet or exceed the appraised value listed for the parcel, and be accompanied by full payment of your offer amount.'). Office address an",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-01",
+   "legacy_status": "",
+   "name": "Sauk County Properties for Sale by Offer to Purchase | Sauk County, WI",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Sauk County Treasurer's Office",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:WI:Sauk:42",
+   "source_type": "GOVERNMENT",
+   "state": "WI",
+   "url": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "read by the value-free capture, run 37010171899; finding in data/available_discovery_evidence.csv",
    "county": "Wood",
    "evidence": "data/available_discovery_pages.csv (web search 2026-10-02): Tax-deeded parcels offered by closed bid that did not sell are offered over the counter at the Treasurer's office",
@@ -14043,14 +14089,14 @@
    "sources": 1
   },
   "WI": {
-   "APPROVED": 4,
+   "APPROVED": 6,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 4,
    "by_type": {
     "GIS": 1,
-    "GOVERNMENT": 7
+    "GOVERNMENT": 9
    },
-   "sources": 8
+   "sources": 10
   },
   "WV": {
    "APPROVED": 0,

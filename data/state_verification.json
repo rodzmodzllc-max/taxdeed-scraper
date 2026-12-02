@@ -94,9 +94,9 @@
   "WI": {
    "BLOCKED": 0,
    "FAIL": 0,
-   "NOT_APPLICABLE": 4,
-   "NOT_VERIFIED": 4,
-   "PASS": 14
+   "NOT_APPLICABLE": 1,
+   "NOT_VERIFIED": 3,
+   "PASS": 19
   },
   "WY": {
    "BLOCKED": 0,
@@ -2076,7 +2076,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "3 rule(s) recorded",
+   "detail": "4 rule(s) recorded",
    "state": "WI",
    "status": "PASS"
   },
@@ -2116,21 +2116,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "No Wisconsin post-sale source is tracked and no statute has been read.",
+   "detail": "COUNTY_DEPENDENT: 1 source(s) (wi_sauk_tax_foreclosure_otp) read 2026-12-01",
    "state": "WI",
-   "status": "NOT_VERIFIED",
+   "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "no county source feeds this ledger",
+   "detail": "1 county: Sauk",
    "state": "WI",
-   "status": "NOT_APPLICABLE",
+   "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "NOT_TRACKED",
+   "detail": "TRACKED: wi_sauk_tax_foreclosure_otp",
    "state": "WI",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -2191,16 +2191,23 @@
    "subject": "wi_green_tax_deed_sales"
   },
   {
-   "check": "available_terms",
-   "detail": "no AVAILABLE source tracked",
+   "check": "source_classification",
+   "detail": "AVAILABLE",
    "state": "WI",
-   "status": "NOT_APPLICABLE"
+   "status": "PASS",
+   "subject": "wi_sauk_tax_foreclosure_otp"
+  },
+  {
+   "check": "available_terms",
+   "detail": "every AVAILABLE source has a terms row (1)",
+   "state": "WI",
+   "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "no AVAILABLE source tracked",
+   "detail": "1/1 AVAILABLE unit(s) with a verified official process",
    "state": "WI",
-   "status": "NOT_APPLICABLE"
+   "status": "PASS"
   },
   {
    "check": "state_page",
@@ -2403,8 +2410,8 @@
  "summary": {
   "BLOCKED": 0,
   "FAIL": 0,
-  "NOT_APPLICABLE": 24,
-  "NOT_VERIFIED": 52,
-  "PASS": 268
+  "NOT_APPLICABLE": 21,
+  "NOT_VERIFIED": 51,
+  "PASS": 273
  }
 }

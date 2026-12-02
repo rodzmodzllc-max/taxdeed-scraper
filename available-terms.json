@@ -472,6 +472,15 @@
    "quote": "Parcel Offer Form - Previously Offered/Unsold; list column TOTAL DUE AT CONVEYANCE TO STATE",
    "evidence": "docs/arizona.md (Maricopa tax-deeded land)",
    "observed_on": "2026-11-30"
+  },
+  {
+   "state": "WI",
+   "source_id": "wi_sauk_tax_foreclosure_otp",
+   "basis": "OFFER_NEGOTIATED",
+   "figure_note": "No price is published per parcel. An Offer to Purchase must meet or exceed the appraised value the county sets; the full offer and a separate $30 recording fee are sent with the form.",
+   "quote": "'An Offer to Purchase must meet or exceed the appraised value. This value is set by the Sauk County Public Works & Infrastructure Committee.' 'Make Money Order or Cashier's Check in the amount of $30.00 made payable to 'Register of Deeds' for recording fees.'",
+   "evidence": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase (read 2026-12-01)",
+   "observed_on": "2026-12-01"
   }
  ]
 }

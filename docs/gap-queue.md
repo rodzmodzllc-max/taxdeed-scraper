@@ -2,8 +2,8 @@
 
 Generated from public/acquisition-evidence.json, data/current_state/state-coverage.json, data/acquisition_candidate_pages.csv and the registry. Counts only.
 
-- Acquisition-path units: 195 total, 165 unresolved (NEEDS_REVIEW 11, NOT_FOUND 148, UNAVAILABLE 6, VERIFIED 30).
-- State x ledger units: 42 total (CURRENT 12, OFFERED_SOURCE_NOT_IMPLEMENTED 1, OFFERED_VERIFIED_EMPTY 1, RECORDS_WITHHELD_NO_PATH 1, RULES_NOT_VERIFIED 18, SOURCE_FAILED_OR_STALE 4, SOURCE_IMPLEMENTED_NEVER_READ 5).
+- Acquisition-path units: 196 total, 165 unresolved (NEEDS_REVIEW 11, NOT_FOUND 148, UNAVAILABLE 6, VERIFIED 31).
+- State x ledger units: 42 total (CURRENT 12, OFFERED_SOURCE_NOT_IMPLEMENTED 1, OFFERED_VERIFIED_EMPTY 1, RECORDS_WITHHELD_NO_PATH 1, RULES_NOT_VERIFIED 17, SOURCE_FAILED_OR_STALE 4, SOURCE_IMPLEMENTED_NEVER_READ 6).
 - Queue: 195 entries - by category A 2, B 4, C 36, D 7, E 2, F 144; completable now from the repository: 2.
 
 ## A. implementable now from repository data or an accessible official source (2)
@@ -59,7 +59,7 @@ Generated from public/acquisition-evidence.json, data/current_state/state-covera
 | TN * | AVAILABLE | RECORDS_WITHHELD_NO_PATH | yes | yes | no | no | Capture the county's acquisition process with job=evidence and record the evidence row |
 | TN * | LIENS_CERTIFICATES | RULES_NOT_VERIFIED | not from the sandbox (statute hosts are DNS-blocked); unverified from the GitHub runner | no | no | no | Read the state's enabling statute / sale-authority page through the approved capture job, record a VERIFIED LAW rule and the ledger's eligibility |
 | TX * | LIENS_CERTIFICATES | RULES_NOT_VERIFIED | not from the sandbox (statute hosts are DNS-blocked); unverified from the GitHub runner | no | no | no | Read the state's enabling statute / sale-authority page through the approved capture job, record a VERIFIED LAW rule and the ledger's eligibility |
-| WI * | AVAILABLE | RULES_NOT_VERIFIED | not from the sandbox (statute hosts are DNS-blocked); unverified from the GitHub runner | no | no | no | Read the state's enabling statute / sale-authority page through the approved capture job, record a VERIFIED LAW rule and the ledger's eligibility |
+| WI * | AVAILABLE | SOURCE_IMPLEMENTED_NEVER_READ | yes | yes | no | yes | The next scheduled read (or job=evidence) records the first read; nothing to change until it runs |
 | WI * | LIENS_CERTIFICATES | RULES_NOT_VERIFIED | not from the sandbox (statute hosts are DNS-blocked); unverified from the GitHub runner | no | no | no | Read the state's enabling statute / sale-authority page through the approved capture job, record a VERIFIED LAW rule and the ledger's eligibility |
 | WY * | AVAILABLE | RULES_NOT_VERIFIED | not from the sandbox (statute hosts are DNS-blocked); unverified from the GitHub runner | no | no | no | Read the state's enabling statute / sale-authority page through the approved capture job, record a VERIFIED LAW rule and the ledger's eligibility |
 
