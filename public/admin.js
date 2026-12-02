@@ -69,6 +69,12 @@ async function gate() {
     const st = document.getElementById("adminAttentionStatus");
     if (st) st.textContent = "Could not build the Needs attention list: " + (e && e.message ? e.message : e);
   });
+  initAttentionFixes();
+  // Overview waits for the attention list (it counts the sources needing attention).
+  const overview = attention.then(() => refreshOverview()).catch(e => {
+    const st = document.getElementById("adminOverviewStatus");
+    if (st) st.textContent = "Could not build the overview: " + (e && e.message ? e.message : e);
+  });
   await refreshPending();
   initAccountActions();
   await refreshOpenAccess();     // first: the account list names who the free period admits
@@ -79,18 +85,22 @@ async function gate() {
   await refreshFreshness();
   initInventory();
   await attention;
+  await overview;
   await analysis;
 }
 
 // ---- Tabs (2026-11-25) ------------------------------------------------------
 // One area on screen at a time (the page was ~10,000px tall on a phone). The
 // old in-page anchors still work: #pending -> People, #freshness -> Health.
-const TAB_OF_HASH = { usage: "usage", people: "people", pending: "people", attention: "attention",
+// 2026-12-01: Overview is the first tab and the default (owner: "I can't really
+// see what's going on").
+const TAB_OF_HASH = { overview: "overview", usage: "usage", people: "people", pending: "people", attention: "attention",
   sources: "sources", health: "health", freshness: "health", inventory: "inventory" };
+const DEFAULT_TAB = "overview";
 function showTab(tab, push) {
   const tabs = document.getElementById("adminTabs");
   if (!tabs) return;
-  if (!tabs.querySelector(`[data-tab="${tab}"]`)) tab = "usage";
+  if (!tabs.querySelector(`[data-tab="${tab}"]`)) tab = DEFAULT_TAB;
   tabs.querySelectorAll("[data-tab]").forEach(b => { const on = b.dataset.tab === tab; b.setAttribute("aria-selected", String(on)); b.classList.toggle("on", on); });
   document.querySelectorAll("#adminShell > section[data-tab]").forEach(s => { s.hidden = s.dataset.tab !== tab; });
   if (push && location.hash.slice(1) !== tab) history.replaceState(null, "", "#" + tab);
@@ -145,8 +155,18 @@ function initTabs() {
   const pending = document.getElementById("pending");
   if (pending && !pending.dataset.tab) pending.dataset.tab = "people";
   tabs.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { showTab(b.dataset.tab, true); window.scrollTo(0, 0); } });
-  window.addEventListener("hashchange", () => showTab(TAB_OF_HASH[location.hash.slice(1)] || "usage", false));
-  showTab(TAB_OF_HASH[location.hash.slice(1)] || "usage", false);
+  window.addEventListener("hashchange", () => showTab(TAB_OF_HASH[location.hash.slice(1)] || DEFAULT_TAB, false));
+  showTab(TAB_OF_HASH[location.hash.slice(1)] || DEFAULT_TAB, false);
+  // Any button marked data-goto-tab opens that tab (the Overview tiles use it).
+  const shell = document.getElementById("adminShell");
+  shell.addEventListener("click", e => {
+    const g = e.target.closest("[data-goto-tab]");
+    if (g) { showTab(g.dataset.gotoTab, true); window.scrollTo(0, 0); }
+  });
+  shell.addEventListener("keydown", e => {
+    const g = e.target.closest("[data-goto-tab]");
+    if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showTab(g.dataset.gotoTab, true); window.scrollTo(0, 0); }
+  });
 }
 
 // ---- Users & usage (2026-11-25) ---------------------------------------------
@@ -456,6 +476,15 @@ async function approvalNotificationStatus() {
   return line("account_approved", "approval e-mail", "approval e-mails") + line("admin_new_signup", "new sign-up alert", "new sign-up alerts");
 }
 
+// The one approval write on this page (Pending sign-ups and the Needs attention
+// Approve button both use it): the same server-checked update the app's own
+// admin panel makes.
+function approveAccount(id) {
+  return sb.from("profiles")
+      .update({ approved: true, approved_at: new Date().toISOString() })
+      .eq("id", id);
+}
+
 async function refreshPending() {
   const status = document.getElementById("adminPendingStatus");
   const list = document.getElementById("adminPendingList");
@@ -473,12 +502,11 @@ async function refreshPending() {
   list.querySelectorAll(".admin-approve-btn").forEach(btn => btn.addEventListener("click", async () => {
     btn.disabled = true;
     btn.textContent = "Approving";
-    const { error: updErr } = await sb.from("profiles")
-      .update({ approved: true, approved_at: new Date().toISOString() })
-      .eq("id", btn.dataset.id);
+    const { error: updErr } = await approveAccount(btn.dataset.id);
     if (updErr) { btn.disabled = false; btn.textContent = "Approve"; status.textContent = "Could not approve: " + updErr.message; return; }
     sendApprovalNotifications();
     await refreshPending();
+    await refreshPeopleState();
   }));
 }
 
@@ -546,14 +574,18 @@ function revealable(list, render) {
   list.innerHTML = `<button class="admin-btn admin-btn-quiet" type="button" id="adminCustomersShow">Show accounts</button>`;
   document.getElementById("adminCustomersShow").addEventListener("click", () => { CUSTOMERS_SHOWN = true; list.innerHTML = render(); });
 }
+var LAST_CUSTOMERS = null;   // { rows, billing } - the table re-draws after a tester mark without a server read
 function customersTable(rows, billing) {
+  LAST_CUSTOMERS = { rows, billing };
   if (!rows.length) return "";
   const head = `<tr><th>Account</th><th>Access</th><th>Why</th>${billing ? "<th>Subscription</th><th>Period end</th><th>Problem</th>" : ""}<th>Actions</th></tr>`;
   const body = rows.map(r => {
     const problem = r.state === "payment_failed" || r.state === "payment_failed_grace" ? "Payment failed" + (r.payment_failed_at ? " " + dateOnly(r.payment_failed_at) : "")
       : r.cancel_at_period_end ? "Cancels at period end" : r.last_payment_status === "failed" ? "Last payment failed" : "";
-    return `<tr data-role="${esc(r.role)}" data-state="${esc(r.state)}">
-      <td>${esc(r.email || r.user_id || "")}</td>
+    const id = r.user_id || r.id;
+    const tester = !r.is_admin && r.role !== "admin" && isTester(id);
+    return `<tr data-role="${esc(r.role)}" data-state="${esc(r.state)}" data-user="${esc(id || "")}"${tester ? ' class="acct-tester"' : ""}>
+      <td>${esc(r.email || r.user_id || "")}${tester ? ` <span class="ua-chip acct-tester-chip">tester</span>` : ""}<br><span class="admin-sub acct-activity">${esc(activityLine(id))}</span></td>
       <td><b>${esc(ROLE_LABELS[r.role] || r.role)}</b>${r.access ? "" : " (no access)"}<br><span class="admin-sub">${esc(STATE_LABELS[r.state] || r.state || "")}</span></td>
       <td>${esc(r.reason || "")}</td>
       ${billing ? `<td>${esc(r.subscription_status || "None")}${r.stripe_subscription_id ? `<br><span class="admin-sub">${esc(r.stripe_subscription_id)}</span>` : ""}</td>
@@ -581,6 +613,7 @@ function accountActionsHtml(r) {
     r.approved ? "" : b("approve", "Approve"),
     r.cancelled || r.state === "cancelled" ? b("restore", "Restore") : b("cancel", "Cancel access"),
     b("delete", "Delete"),
+    `<button class="mini-btn admin-tester-btn" type="button" data-id="${esc(id)}" aria-pressed="${isTester(id) ? "true" : "false"}">${isTester(id) ? "Unmark tester" : "Mark as tester"}</button>`,
   ].join(" ");
 }
 function rpcMissing(error) {
@@ -592,6 +625,13 @@ function initAccountActions() {
   if (!list || ACCOUNT_ACTIONS_WIRED) return;
   ACCOUNT_ACTIONS_WIRED = true;
   list.addEventListener("click", async (e) => {
+    const tb = e.target.closest(".admin-tester-btn");
+    if (tb) {
+      setTester(tb.dataset.id, !isTester(tb.dataset.id));
+      if (LAST_CUSTOMERS) list.innerHTML = customersTable(LAST_CUSTOMERS.rows, LAST_CUSTOMERS.billing);
+      renderOverview();
+      return;
+    }
     const btn = e.target.closest(".admin-acct-btn");
     if (!btn) return;
     const status = document.getElementById("adminAccountActionStatus");
@@ -617,6 +657,7 @@ function initAccountActions() {
     if (action === "approve") sendApprovalNotifications();
     await refreshCustomers();
     await refreshPending();
+    await refreshPeopleState();
   });
 }
 
@@ -1121,9 +1162,50 @@ function attentionRowHtml(u) {
   const where = u.county ? `${u.county}, ${u.state}` : u.counties ? `${u.counties.length} counties, ${u.state}` : (u.state ? u.state : "Not tied to a county");
   const head = [where, attentionLedgerLabel(u), u.source_id].filter(Boolean).join(" · ");
   const kinds = [...new Set(u.problems.map(p => p.kind))].join(",");
-  return `<li class="attn-row" data-state="${esc(u.state)}" data-county="${esc(u.county)}" data-source="${esc(u.source_id)}" data-kinds="${esc(kinds)}">`
+  // A read problem (or records a read would re-confirm) is fixed by reading the
+  // source again: one button starts the harvest job that feeds this unit. A
+  // dead link alone needs a person to find the new address, so it gets none.
+  const job = u.problems.some(p => p.kind === "read" || p.kind === "unconfirmed") ? jobForUnit(u) : null;
+  const fix = job ? `<p class="attn-fix"><button class="mini-btn attn-fix-btn" type="button" data-job="${esc(job)}">Run refresh</button> <span class="admin-sub">${esc(RUN_JOBS[job] || job)}</span> <span class="attn-fix-status" role="status" aria-live="polite"></span></p>` : "";
+  return `<li class="attn-row" data-state="${esc(u.state)}" data-county="${esc(u.county)}" data-source="${esc(u.source_id)}" data-kinds="${esc(kinds)}"${job ? ` data-job="${esc(job)}"` : ""}>`
     + `<p class="attn-where">${esc(head)}</p><ul class="attn-problems">${u.problems.map(p =>
-      `<li class="attn-problem" data-kind="${esc(p.kind)}">${esc(p.text)} <span class="attn-need">· what's needed: ${esc(p.need)}</span></li>`).join("")}</ul></li>`;
+      `<li class="attn-problem" data-kind="${esc(p.kind)}">${esc(p.text)} <span class="attn-need">· what's needed: ${esc(p.need)}</span></li>`).join("")}</ul>${fix}</li>`;
+}
+// The harvest job (RUN_JOBS) that reads a unit's source: Florida has one job per
+// ledger, Texas and Louisiana their own, every other state the expansion job.
+function jobForUnit(u) {
+  const st = String(u.state || "");
+  if (!st) return null;
+  const led = String(u.ledger || "");
+  const ledger = /^(AUCTIONS|auction|auctions)$/.test(led) ? "auction" : /^(LIENS_CERTIFICATES|certificate|lien)$/.test(led) ? "certificate" : "laft";
+  if (st === "FL") return ledger === "auction" ? "deeds" : ledger === "certificate" ? "certificates" : "laft";
+  if (st === "TX") return "texas";
+  if (st === "LA") return "laft";
+  return "expansion";
+}
+var ATTENTION_FIX_WIRED = false;
+function initAttentionFixes() {
+  const box = document.getElementById("attention");
+  if (!box || ATTENTION_FIX_WIRED) return;
+  ATTENTION_FIX_WIRED = true;
+  box.addEventListener("click", async (e) => {
+    const run = e.target.closest(".attn-fix-btn");
+    if (run) {
+      const job = run.dataset.job;
+      const out = run.parentElement.querySelector(".attn-fix-status");
+      if (!window.confirm(`Start the "${RUN_JOBS[job] || job}" harvest now? It reads this source again on GitHub Actions (usually 5-45 minutes); this list updates on the next refresh after it finishes.`)) return;
+      run.disabled = true;
+      const r = await runJobCall({ action: "dispatch", job });
+      run.disabled = false;
+      if (r.error) { out.innerHTML = esc(runJobErrorText(r)) + `<a href="${RUN_ACTIONS_URL}" target="_blank" rel="noopener noreferrer">harvest workflow</a> (job = ${esc(job)}).`; return; }
+      run.textContent = "Started";
+      run.disabled = true;
+      out.textContent = "Started - check back when the run finishes.";
+      return;
+    }
+    const pb = e.target.closest(".attn-person-btn");
+    if (pb) await personFix(pb);
+  });
 }
 function renderAttention(model, gaps) {
   const head = document.getElementById("adminAttentionLabel");
@@ -1133,10 +1215,20 @@ function renderAttention(model, gaps) {
   head.textContent = `Needs attention (${model.total})`;
   const gapText = gaps.length ? `Could not check ${gaps.join("; ")} - this list may be missing items.` : "";
   status.textContent = model.total ? gapText : (gapText || "Nothing needs attention.");
-  list.innerHTML = model.groups.map(g => `<section class="attn-state" data-state="${esc(g.state)}"><p class="attn-state-head">${esc(g.state || "Links not tied to a county")} (${g.units.length})</p><ul class="attn-list">${g.units.map(attentionRowHtml).join("")}</ul></section>`).join("");
+  // A state with many units shows its first ATTENTION_FIRST rows; the rest fold
+  // behind "Show N more" (still in the page, so counts and searches see them).
+  const ATTENTION_FIRST = 8;
+  list.innerHTML = model.groups.map(g => `<section class="attn-state" data-state="${esc(g.state)}"><p class="attn-state-head">${esc(g.state || "Links not tied to a county")} (${g.units.length})</p><ul class="attn-list">${g.units.slice(0, ATTENTION_FIRST).map(attentionRowHtml).join("")}</ul>${g.units.length > ATTENTION_FIRST
+    ? `<details class="attn-more"><summary>Show ${g.units.length - ATTENTION_FIRST} more in ${esc(g.state || "this group")}</summary><ul class="attn-list">${g.units.slice(ATTENTION_FIRST).map(attentionRowHtml).join("")}</ul></details>` : ""}</section>`).join("");
   document.getElementById("attention").dataset.count = String(model.total);
+  ATTENTION_MODEL = model;
+  updateAttentionTabCount();
+}
+var ATTENTION_MODEL = null;
+function updateAttentionTabCount() {
   const tabCount = document.getElementById("adminTabAttention");
-  if (tabCount) tabCount.textContent = model.total ? String(model.total) : "";
+  const n = (ATTENTION_MODEL ? ATTENTION_MODEL.total : 0) + PEOPLE_ATTENTION.length;
+  if (tabCount) tabCount.textContent = n ? String(n) : "";
 }
 async function refreshAttention() {
   const status = document.getElementById("adminAttentionStatus");
@@ -1231,6 +1323,186 @@ async function loadInventory(st) {
   status.textContent = `${st}: ${rows.length.toLocaleString("en-US")} collected row${rows.length === 1 ? "" : "s"} across ${summary.length} source${summary.length === 1 ? "" : "s"}; ${pending.length} source${pending.length === 1 ? "" : "s"} awaiting customer-publication review.`;
   list.innerHTML = summary.length ? `<table class="admin-usage-table admin-sources-table admin-inventory-table"><thead><tr><th>Source</th><th>Ledger</th><th>Source review</th><th>Collected</th><th>Active</th><th>Counties</th><th>Customer-visible</th><th>Detroit subset</th><th>Last read</th></tr></thead><tbody>${summary.map(e =>
     `<tr data-source-id="${esc(e.source)}"><td>${esc(e.source)}</td><td>${esc(LEDGER_NAMES[e.ledger] || e.ledger)}</td><td>${esc(e.status ? (REVIEW_LABELS[e.status] || e.status) : "Not classified")}</td><td>${e.rows}</td><td>${e.active}</td><td>${e.counties.size}</td><td>${e.customer}</td><td>${e.detroit ? `${e.subset} of ${e.structure} with a verified structure` : ""}</td><td>${e.lastSeen ? esc(dateOnly(e.lastSeen)) : "not recorded"}</td></tr>`).join("")}</tbody></table>` : "";
+}
+
+// ---- Tester marks (2026-12-01) ----------------------------------------------
+// Owner: the accounts on file are friends and family who tested the app. There
+// is no column for that, so the mark lives in THIS BROWSER only (one list of
+// account ids) and does one thing: leave those accounts out of the Overview
+// counts and grey them in the account list. It grants, removes or decides
+// nothing - access is still the server's answer above.
+var TESTER_KEY = "tdw_admin_testers_v1";
+function testerIds() {
+  try { const v = JSON.parse(window.localStorage.getItem(TESTER_KEY) || "[]"); return new Set(Array.isArray(v) ? v.map(String) : []); }
+  catch { return new Set(); }
+}
+function isTester(id) { return !!id && testerIds().has(String(id)); }
+function setTester(id, on) {
+  const ids = [...testerIds()].filter(x => x !== String(id)).concat(on ? [String(id)] : []);
+  try { window.localStorage.setItem(TESTER_KEY, JSON.stringify(ids)); } catch { /* private mode: the mark lasts this page view only */ }
+}
+// ---- end tester marks
+
+// ---- Accounts and their activity (2026-12-01) --------------------------------
+// One read of every profile and of the last 30 days of in-app events, shared by
+// the Overview, the account activity lines and the people fixes in Needs
+// attention. Admins read every row under RLS ("profiles: admin full access",
+// "product_events: admin read"). Counts only; no search text exists.
+var PEOPLE = { profiles: null, events: null, eventsError: null };
+async function refreshPeopleState() {
+  let { data, error } = await sb.from("profiles").select("id,email,is_admin,approved,requested_at,trial_ends_at,access_revoked_at,first_name,last_name");
+  if (error && (error.code === "42703" || /column/i.test(String(error.message || "")))) {
+    ({ data, error } = await sb.from("profiles").select("id,email,is_admin,approved,requested_at"));
+  }
+  PEOPLE.profiles = error ? [] : (data || []);
+  if (PEOPLE.events === null && !PEOPLE.eventsError) {
+    try { PEOPLE.events = await usageEvents(30); }
+    catch (e) { PEOPLE.events = []; PEOPLE.eventsError = e && (e.code === "PGRST205" || /schema cache/i.test(e.message || "")) ? "not enabled" : (e && e.message ? e.message : String(e)); }
+  }
+  renderAttentionPeople();
+  if (CUSTOMERS_SHOWN && LAST_CUSTOMERS) {
+    const list = document.getElementById("adminCustomersList");
+    if (list) list.innerHTML = customersTable(LAST_CUSTOMERS.rows, LAST_CUSTOMERS.billing);
+  }
+}
+function activityOf(id) {
+  const ev = (PEOPLE.events || []).filter(e => e.user_id === id);
+  let last = null, sessions = 0, searches = 0;
+  ev.forEach(e => {
+    if (!last || e.created_at > last) last = e.created_at;
+    if (e.event === "session_start") sessions++;
+    else if (e.event === "search_performed") searches++;
+  });
+  return { last, sessions, searches };
+}
+function activityLine(id) {
+  if (!id || PEOPLE.events === null) return "";
+  if (PEOPLE.eventsError) return "Activity not recorded on this deployment";
+  const a = activityOf(id);
+  if (!a.last) return "No activity in the last 30 days";
+  return `Last seen ${agoText(a.last)} · ${a.sessions} visit${a.sessions === 1 ? "" : "s"} and ${a.searches} search${a.searches === 1 ? "" : "es"} in 30 days`;
+}
+// A name for an account without its e-mail (this page shows no address unless asked).
+function accountName(p) {
+  const n = [p.first_name, p.last_name].filter(x => x && String(x).trim()).join(" ").trim();
+  return n || "An account";
+}
+
+// People waiting on you: sign-ups not yet approved, and trials that ended.
+var PEOPLE_ATTENTION = [];
+function renderAttentionPeople() {
+  const box = document.getElementById("adminAttentionPeople");
+  if (!box) return;
+  const now = Date.now();
+  PEOPLE_ATTENTION = (PEOPLE.profiles || []).filter(p => !p.is_admin && !p.access_revoked_at).map(p => {
+    const trialEnd = p.trial_ends_at ? Date.parse(p.trial_ends_at) : NaN;
+    const pending = !p.approved;
+    const ended = !p.approved && !isNaN(trialEnd) && trialEnd < now;
+    return pending || ended ? { p, pending, ended, trialEnd } : null;
+  }).filter(Boolean);
+  updateAttentionTabCount();
+  if (!PEOPLE_ATTENTION.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<p class="attn-state-head">Accounts (${PEOPLE_ATTENTION.length})</p><ul class="attn-list">${PEOPLE_ATTENTION.map(({ p, pending, ended, trialEnd }) => {
+    const what = [pending ? "Waiting for approval" : "", ended ? "trial ended " + dateOnly(new Date(trialEnd).toISOString()) : ""].filter(Boolean).join(" · ");
+    return `<li class="attn-person" data-user="${esc(p.id)}"><p class="attn-where">${esc(accountName(p))}${isTester(p.id) ? ` <span class="ua-chip acct-tester-chip">tester</span>` : ""}</p>
+      <p class="attn-problem">${esc(what)} <span class="attn-need">· signed up ${esc(requestedOn(p.requested_at))} · ${esc(activityLine(p.id) || "activity loading")}</span></p>
+      <p class="attn-fix">${pending ? `<button class="mini-btn attn-person-btn" type="button" data-fix="approve" data-id="${esc(p.id)}">Approve</button> ` : ""}<button class="mini-btn attn-person-btn" type="button" data-fix="extend" data-id="${esc(p.id)}">Extend 30 days</button>
+      <span class="attn-fix-status" role="status" aria-live="polite"></span></p></li>`;
+  }).join("")}</ul>`;
+}
+async function personFix(btn) {
+  const out = btn.parentElement.querySelector(".attn-fix-status");
+  btn.disabled = true;
+  if (btn.dataset.fix === "approve") {
+    const { error } = await approveAccount(btn.dataset.id);
+    if (error) { btn.disabled = false; out.textContent = "Could not approve: " + error.message; return; }
+    sendApprovalNotifications();
+    out.textContent = "Approved.";
+  } else {
+    const { error } = await sb.rpc("admin_account_action", { p_user: btn.dataset.id, p_action: "extend_trial", p_days: 30 });
+    if (error) { btn.disabled = false; out.textContent = rpcMissing(error) ? ACCOUNT_ACTIONS_MISSING : "Could not extend the trial: " + error.message; return; }
+    out.textContent = "Trial extended by 30 days.";
+  }
+  await refreshPending();
+  await refreshCustomers();
+  await refreshPeopleState();
+  renderOverview();
+}
+
+// ---- Overview (2026-12-01) ---------------------------------------------------
+// Owner: "I can't really see what's going on." One screen: accounts (real vs
+// testers / admins), sign-ups, who is using it, listings live, guide alert
+// requests, and what needs fixing - with a link to the tab that fixes it.
+// Accounts marked as testers on this device and administrators are left out.
+var CLOUDFLARE_ANALYTICS_URL = "https://dash.cloudflare.com/034a933895684350f21db794718af09c/web-analytics/sites";
+var SEARCH_CONSOLE_URL = "https://search.google.com/search-console?resource_id=https%3A%2F%2Ftaxacq.com%2F";
+var OVERVIEW = { listings: null, alerts: null };
+async function refreshOverview() {
+  const status = document.getElementById("adminOverviewStatus");
+  if (!status) return;
+  status.textContent = "Loading the overview";
+  if (PEOPLE.profiles === null) await refreshPeopleState();
+  const countLedger = async (ledger) => {
+    try {
+      const { data, error, count } = await sb.from("properties").select("id", { count: "exact", head: true })
+        .eq("ledger_type", ledger).in("status", ["active", "available"]);
+      if (error) return null;
+      return typeof count === "number" ? count : (data || []).length;
+    } catch { return null; }
+  };
+  const [auctions, buy, lien] = await Promise.all([countLedger("auctions"), countLedger("buy"), countLedger("lien")]);
+  OVERVIEW.listings = { auctions, buy, lien };
+  try {
+    const { data, error } = await sb.from("guide_notify_requests").select("created_at,confirmed_at,notified_at,unsubscribed_at");
+    OVERVIEW.alerts = error ? null : (data || []);
+  } catch { OVERVIEW.alerts = null; }
+  renderOverview();
+}
+function renderOverview() {
+  const status = document.getElementById("adminOverviewStatus");
+  const tiles = document.getElementById("adminOverviewTiles");
+  if (!status || !tiles || PEOPLE.profiles === null) return;
+  const now = Date.now(), day = 86400000;
+  const profiles = PEOPLE.profiles;
+  const admins = profiles.filter(p => p.is_admin);
+  const testers = profiles.filter(p => !p.is_admin && isTester(p.id));
+  const real = profiles.filter(p => !p.is_admin && !isTester(p.id));
+  const realIds = new Set(real.map(p => p.id));
+  const since = (iso, days) => iso && now - Date.parse(iso) <= days * day;
+  const signups7 = real.filter(p => since(p.requested_at, 7)).length;
+  const signups30 = real.filter(p => since(p.requested_at, 30)).length;
+  const ev7 = (PEOPLE.events || []).filter(e => realIds.has(e.user_id) && since(e.created_at, 7));
+  const n = name => ev7.filter(e => e.event === name).length;
+  const active7 = new Set(ev7.map(e => e.user_id)).size;
+  const attn = ATTENTION_MODEL ? ATTENTION_MODEL.total : null;
+  const people = PEOPLE_ATTENTION.length;
+  const tile = (value, label, sub, tab) => `<div class="ua-tile ov-tile"${tab ? ` data-goto-tab="${tab}" role="button" tabindex="0"` : ""}><b>${esc(value)}</b><span>${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</div>`;
+  const evNote = PEOPLE.eventsError ? "activity not recorded" : "";
+  tiles.innerHTML = [
+    tile(real.length, "Real accounts", `${testers.length} tester${testers.length === 1 ? "" : "s"} and ${admins.length} admin${admins.length === 1 ? "" : "s"} left out`, "people"),
+    tile(signups7, "New sign-ups, 7 days", `${signups30} in 30 days`, "people"),
+    tile(evNote ? "-" : active7, "People active, 7 days", evNote, "usage"),
+    tile(evNote ? "-" : n("session_start"), "Visits, 7 days", evNote || `${n("map_used")} map uses`, "usage"),
+    tile(evNote ? "-" : n("search_performed"), "Searches, 7 days", evNote || `${n("county_selected")} county picks`, "usage"),
+    tile(evNote ? "-" : n("property_viewed"), "Properties opened, 7 days", evNote || `${n("property_saved")} saved · ${n("link_opened")} outside links`, "usage"),
+    tile(attn === null ? "-" : attn, "Sources needing attention", attn === null ? "could not be checked" : (attn ? "open the list to refresh them" : "all reading normally"), "attention"),
+    tile(people, "Accounts waiting on you", people ? "approve or extend" : "none", "attention"),
+  ].join("");
+  // Listings live per ledger, and the guide "notify me" requests.
+  const L = OVERVIEW.listings || {};
+  const fmt = v => v === null || v === undefined ? "not available" : Number(v).toLocaleString("en-US");
+  const alerts = OVERVIEW.alerts;
+  const alertsText = alerts === null ? "The guide alert table is not available on this deployment."
+    : `${alerts.length} request${alerts.length === 1 ? "" : "s"} · ${alerts.filter(a => a.confirmed_at).length} confirmed · ${alerts.filter(a => a.notified_at).length} alerted · ${alerts.filter(a => a.unsubscribed_at).length} unsubscribed`;
+  document.getElementById("adminOverviewListings").innerHTML = `<h3 class="ua-h">Listings live</h3>
+    <ul class="ua-list"><li><span>Auctions</span><b>${fmt(L.auctions)}</b></li><li><span>Available</span><b>${fmt(L.buy)}</b></li><li><span>Liens &amp; certificates</span><b>${fmt(L.lien)}</b></li></ul>
+    <h3 class="ua-h">County guide "notify me" alerts</h3><p class="admin-note ov-alerts">${esc(alertsText)}</p>`;
+  document.getElementById("adminOverviewTraffic").innerHTML = `<h3 class="ua-h">Visitors who have not signed in</h3>
+    <p class="admin-note">The counts above are signed-in accounts only. Anonymous visits to the site and the county guides are counted by Cloudflare Web Analytics; Google searches that found the guides are in Google Search Console.</p>
+    <p class="admin-actions"><a class="admin-btn admin-btn-quiet" href="${CLOUDFLARE_ANALYTICS_URL}" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>
+    <a class="admin-btn admin-btn-quiet" href="${SEARCH_CONSOLE_URL}" target="_blank" rel="noopener noreferrer">Google Search Console</a></p>`;
+  status.textContent = `${real.length} real account${real.length === 1 ? "" : "s"}; ${active7} active in the last 7 days.`
+    + (testers.length ? ` Mark or unmark testers in People (kept on this device).` : ` Mark friends-and-family accounts as testers in People to leave them out.`);
 }
 
 document.getElementById("adminSignOut").addEventListener("click", async () => {
