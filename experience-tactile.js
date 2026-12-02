@@ -531,6 +531,7 @@ function peekHtml(p, idx, n, api) {
     <button type="button" class="xpt-peek-main" data-xa="open" data-pid="${api.esc(idOf(p))}"
       aria-label="${api.esc(`Lot ${idx + 1} of ${n}${size ? `, ${size}` : ""}. ${a.label}: ${a.text}. Open the property.`)}">
       <span class="numeral-s" aria-hidden="true">${idx + 1}</span>
+      <span class="peek-photo" aria-hidden="true">${api.propertyVisual(p, "peek-pic", { compact: true })}</span>
       <span class="peek-body"><span class="peek-t${t.parcel ? " parcel" : ""}">${t.html}</span>
         <span class="peek-sub">${size ? `<span class="peek-size">${api.esc(size)}</span>` : ""}<span class="peek-fig"><span class="xpt-caps">${api.esc(a.label)}</span> ${api.esc(a.text)}</span></span></span>
       <span class="peek-go" aria-hidden="true">Open<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
