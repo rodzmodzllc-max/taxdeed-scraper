@@ -28,12 +28,13 @@ row-level security) whether the signed-in account is an admin. Anyone else
        at a time; admin.js initTabs() shows the sections whose data-tab matches.
        Old anchors (#pending, #attention, #freshness, #inventory) open their tab. -->
   <nav class="admin-tabs" id="adminTabs" role="tablist" aria-label="Admin areas">
-    <button type="button" role="tab" data-tab="usage">Usage</button>
+    <button type="button" role="tab" data-tab="overview">Overview</button>
+    <button type="button" role="tab" data-tab="attention">Needs attention <span class="admin-tab-count" id="adminTabAttention"></span></button>
     <button type="button" role="tab" data-tab="people">People</button>
-    <button type="button" role="tab" data-tab="attention">Attention <span class="admin-tab-count" id="adminTabAttention"></span></button>
     <button type="button" role="tab" data-tab="sources">Sources</button>
     <button type="button" role="tab" data-tab="health">Health</button>
     <button type="button" role="tab" data-tab="inventory">Inventory</button>
+    <button type="button" role="tab" data-tab="usage">Usage</button>
   </nav>
 
   <!-- Needs attention (2026-10-29): every place a person has to act - a
@@ -44,7 +45,25 @@ row-level security) whether the signed-in account is an admin. Anyone else
   <section class="admin-card admin-attention" id="attention" data-tab="attention" aria-labelledby="adminAttentionLabel">
     <h2 class="admin-label admin-attention-head" id="adminAttentionLabel">Needs attention</h2>
     <p class="admin-note" id="adminAttentionStatus" role="status">Checking every source</p>
+    <!-- 2026-12-01 (owner: "if there's an issue with one of the clients, I want
+         to be able to do something"): accounts waiting on you - sign-ups to
+         approve, trials that ended - each with its fix button (admin.js
+         renderAttentionPeople). Sources below carry a Run refresh button. -->
+    <div class="attn-people" id="adminAttentionPeople"></div>
     <div class="admin-attention-list" id="adminAttentionList"></div>
+  </section>
+  <!-- Overview (2026-12-01, owner: "I can't really see what's going on"): one
+       screen answering who signed up, who is using it, what is listed and what
+       is broken, from the same server reads as the other tabs (admin.js
+       refreshOverview). Accounts marked as testers on this device are left out
+       of the counts. Visitors who never sign in are counted by Cloudflare Web
+       Analytics and Google Search Console, linked from the card. -->
+  <section class="admin-card admin-overview" id="overview" data-tab="overview" aria-labelledby="adminOverviewLabel">
+    <h2 class="admin-label" id="adminOverviewLabel">Overview</h2>
+    <p class="admin-note" id="adminOverviewStatus" role="status">Loading the overview</p>
+    <div class="ov-tiles" id="adminOverviewTiles"></div>
+    <div class="ov-block" id="adminOverviewListings"></div>
+    <div class="ov-block" id="adminOverviewTraffic"></div>
   </section>
   <!-- Users & usage (2026-11-25): who uses the product and how - sessions,
        return visits, property views, searches and outside links opened, per
