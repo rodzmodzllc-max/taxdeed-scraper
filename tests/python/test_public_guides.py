@@ -45,7 +45,7 @@ class Checker(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "script":
-            self.scripts.append(a.get("type"))
+            self.scripts.append(a.get("type") or a.get("src"))
         if tag in ("a", "link") and a.get("href"):
             self.hrefs.append(a["href"])
             if tag == "a" and a["href"].startswith("http"):
@@ -83,7 +83,8 @@ def test_pages_are_well_formed_script_free_and_links_resolve():
         c = Checker()
         c.feed(text)
         assert not c.errors and c.stack == [], (p, c.errors, c.stack)
-        assert set(c.scripts) <= {"application/ld+json"}, p
+        # JSON-LD data blocks, plus the one Cloudflare Web Analytics beacon (cookieless page views, 2026-12-02).
+        assert set(c.scripts) <= {"application/ld+json", "https://static.cloudflareinsights.com/beacon.min.js"}, p
         for href in c.hrefs:
             if href.startswith("/guides/"):
                 assert target(href).exists(), (p, href)

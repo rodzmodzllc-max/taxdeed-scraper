@@ -4094,3 +4094,14 @@ Stable facts:
 - `.github/workflows/guide-alerts.yml` calls `?action=process` twice a day; the call chooses no recipient.
 - Deploy `guide-notify` with JWT verification OFF and include `_shared/guide_notify_core.js` and
   `_shared/approval_notify_core.js`. Until 048 is applied and the function deployed, the form returns an error page.
+
+## Visitor analytics: Cloudflare Web Analytics (2026-12-02, PR open)
+
+- Every public page (index / tx / la / generated state pages / legal pages) and every guide and alert page loads the
+  Cloudflare Web Analytics beacon (`static.cloudflareinsights.com/beacon.min.js`, public site token in the tag;
+  cookieless page views only). CSP allows `static.cloudflareinsights.com` (script) and `cloudflareinsights.com`
+  (connect). Dashboard: Cloudflare account -> Web Analytics -> taxacq.com (set to "Enable with JS Snippet installation";
+  the automatic injection never reached the page). admin.html is deliberately not tracked.
+- Signed-in usage stays in `product_events` (session_start, search_performed, property_viewed, ...).
+- taxacq.com is verified in Google Search Console (root-only `google31d1c092e406323e.html`, never delete it) with
+  `sitemap.xml` submitted.

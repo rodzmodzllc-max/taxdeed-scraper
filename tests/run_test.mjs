@@ -120,6 +120,8 @@ async function newPage(opts) {
   });
   await raw.route(THIRD_PARTY_EMBED, route => route.fulfill({
     status: 200, contentType: 'text/html', body: '<!doctype html><title>embed stubbed by the suite</title>' }));
+  // Cloudflare Web Analytics beacon (2026-12-02): the sandbox cannot reach it, so serve an empty script.
+  await raw.route(/static\.cloudflareinsights\.com/, route => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   const pg = new Proxy(raw, {
     get(target, prop) {
       const v = Reflect.get(target, prop, target);

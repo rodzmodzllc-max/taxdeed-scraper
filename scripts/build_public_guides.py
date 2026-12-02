@@ -250,6 +250,7 @@ def head(title: str, description: str, rel: str, jsonld: list[dict], toc_layout:
 <link rel="stylesheet" href="{esc(FONTS)}">
 <link rel="stylesheet" href="/guides/guides.css">
 {ld}
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "db5605bc34624f0ea18e3dc4a2734c73"}}'></script>
 </head>
 <body>
 <header class="g-top"><div class="g-top-inner">
@@ -543,6 +544,7 @@ def alert_page(title: str, body: str) -> str:
 <link rel="icon" href="/icons/icon-192.png?v=3">
 <link rel="stylesheet" href="{esc(FONTS)}">
 <link rel="stylesheet" href="/guides/guides.css">
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "db5605bc34624f0ea18e3dc4a2734c73"}}'></script>
 </head>
 <body>
 <header class="g-top"><div class="g-top-inner">
