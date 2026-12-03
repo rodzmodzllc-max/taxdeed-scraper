@@ -52,16 +52,12 @@ async function open(q) {
     actions: [...tr.querySelectorAll('.admin-acct-btn')].map(x => x.dataset.acctAction) })).find(r => /newperson/.test(r.text)));
   check('cancelShowsCancelledAndRestore', after && /Cancelled by an administrator/.test(after.text) && after.actions.includes('restore') && !after.actions.includes('cancel'), after);
 
-  // Delete needs the e-mail typed back; a wrong answer deletes nothing.
-  pg.__promptAnswer = 'wrong@example.com';
-  await pg.click('#adminCustomersList .admin-acct-btn[data-acct-action="delete"]');
-  await pg.waitForTimeout(400);
-  st = await pg.textContent('#adminAccountActionStatus');
-  const deletes0 = await pg.evaluate(() => (window.__stubAcctCalls || []).filter(c => c.fn === 'admin_delete_account').length);
-  check('deleteRefusedWithoutTheEmail', deletes0 === 0 && /did not match/.test(st), st);
-  pg.__promptAnswer = 'newperson@example.com';
+  // Delete asks two plain confirmations (owner, 2026-12-02): no e-mail typing.
+  await pg.evaluate(() => { window.__confirms = []; window.confirm = (m) => { window.__confirms.push(m); return true; }; });
   await pg.click('#adminCustomersList .admin-acct-btn[data-acct-action="delete"]');
   await pg.waitForTimeout(700);
+  const asked = await pg.evaluate(() => window.__confirms.length);
+  check('deleteAsksTwice', asked === 2, asked);
   const gone = await pg.evaluate(() => !document.getElementById('adminCustomersList').innerText.includes('newperson@example.com'));
   check('deleteRemovesTheAccount', gone, null);
 

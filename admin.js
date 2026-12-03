@@ -638,8 +638,10 @@ function initAccountActions() {
     const { acctAction: action, id, email, days } = btn.dataset;
     const who = email || "this account";
     if (action === "delete") {
+      // Two plain confirmations (owner, 2026-12-02): no e-mail typing. The account is
+      // deleted for good, so both prompts say so.
       if (!window.confirm(`Delete ${who}? This removes the account and everything it saved (watchlist, research, notes). It cannot be undone.`)) return;
-      if (window.prompt(`Type the account's e-mail to confirm deleting it:`, "") !== email) { status.textContent = "Not deleted: the e-mail did not match."; return; }
+      if (!window.confirm(`Are you sure? ${who} will be permanently deleted.`)) return;
     } else if (action === "cancel") {
       if (!window.confirm(`Cancel access for ${who}? They keep their sign-in but see nothing until you restore them, even during the free period.`)) return;
     }
