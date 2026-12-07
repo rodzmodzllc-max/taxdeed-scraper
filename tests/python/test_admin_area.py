@@ -168,7 +168,10 @@ def test_s01_the_admin_area_uses_the_existing_approval_mechanism():
     assert "is_admin: true" not in code and "is_admin:true" not in code
     # The pending list loads only after the server said admin.
     gate_body = code.split("async function gate()", 1)[1].split("\n}\n", 1)[0]
-    assert gate_body.index("if (!user || !admin) { leave(); return; }") < gate_body.index("await refreshPending();")
+    # (2026-12-07: each tab's data is read by loadTab, which initTabs / gate call.)
+    refused = gate_body.index("if (!user || !admin) { leave(); return; }")
+    assert refused < gate_body.index("initTabs();") < gate_body.index('await loadTab("people");')
+    assert "refreshPending()" in code.split("const TAB_LOADERS = {", 1)[1].split("const TAB_LOADS", 1)[0]
     assert 'id="adminPendingList"' in ADMIN_HTML and 'id="adminPendingStatus"' in ADMIN_HTML
 
 

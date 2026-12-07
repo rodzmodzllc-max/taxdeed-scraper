@@ -1768,8 +1768,37 @@ body[data-page="admin"]{background:var(--paper);color:var(--ink);min-height:100v
 
 /* Admin tabs + phone layout + Users & usage (2026-11-25, owner: "view in
    mobile is garbage cant read anything"). One area on screen at a time. */
-body[data-page="admin"]{--accent:#1F3A2E;background:#F8F8F5}
-body[data-page="admin"] .admin-shell{max-width:980px;padding:1.2rem 1rem 3rem}
+/* 2026-12-07 (owner: "everything is too dark and can't read anything"): always
+   light, whatever the computer's own setting. Dark mode used to turn the cards
+   near-black on an ivory page, with the title in near-white. TAXACQ brand
+   colours; every text colour is at least 4.5:1 on its background. admin.html
+   carries data-theme="light", which keeps the dark blocks above off this page. */
+body[data-page="admin"]{--accent:#1F3A2E;--ink:#202925;--ink-soft:#4A5850;--paper:#F8F8F5;--paper-line:#E4E8E1;--card:#FFFFFF;--card-line:#CFD7CE;
+  --ok:#1F6B3F;--ok-bg:#E6F2E9;--warn:#7A4B00;--warn-bg:#FBF1DD;--bad:#A3241C;--bad-bg:#FBE9E7;--shadow:0 1px 2px rgba(32,41,37,.06);
+  color-scheme:light;background:#F8F8F5;color:var(--ink);font-size:16px}
+body[data-page="admin"] a:not(.admin-btn){color:#1F3A2E;text-decoration:underline;text-underline-offset:2px}
+body[data-page="admin"] .admin-filters select{background:#fff;color:var(--ink);border:1px solid #8CA498;border-radius:8px;padding:.3rem .5rem}
+body[data-page="admin"] .mini-btn{min-height:36px;padding:.35rem .75rem;font-size:.85rem;text-transform:none;letter-spacing:0;font-weight:600;border:1px solid #4C685A;border-radius:8px;background:#fff;color:#1F3A2E}
+body[data-page="admin"] .mini-btn:hover{background:#EEF2EC}
+body[data-page="admin"] .mini-btn:disabled{opacity:.6}
+body[data-page="admin"] .health-badge{font-size:.8rem;letter-spacing:0;text-transform:none;white-space:nowrap}
+body[data-page="admin"] .admin-sub{font-size:.85rem}
+body[data-page="admin"] .ua-stats dt{font-size:.82rem}
+body[data-page="admin"] .admin-usage-table th{color:var(--ink);background:#EEF2EC;font-weight:700}
+body[data-page="admin"] .admin-btn-quiet{border-color:#4C685A}
+body[data-page="admin"] .ua-tile b{color:#1F3A2E}
+body[data-page="admin"] .admin-tabs button:hover:not(.on){background:#EEF2EC}
+body[data-page="admin"] .admin-filters[hidden]{display:none}
+body[data-page="admin"] .ua-list + .ua-h{margin-top:1.1rem}
+body[data-page="admin"] .admin-approval-name{font-size:1rem}
+body[data-page="admin"] .admin-approval-when{font-size:.88rem}
+body[data-page="admin"] .admin-eyebrow{font-size:.82rem}
+@media (min-width:701px){
+  body[data-page="admin"] .admin-sources-table td{overflow-wrap:break-word}
+  body[data-page="admin"] #adminSourcesList td:nth-child(3),body[data-page="admin"] #adminSourcesList td:nth-child(5){min-width:15rem}
+  body[data-page="admin"] .admin-sources-table td .admin-note{font-size:.85rem}
+}
+body[data-page="admin"] .admin-shell{max-width:1200px;padding:1.2rem 1rem 3rem}
 body[data-page="admin"] .admin-title{color:var(--ink);font-size:1.5rem;font-weight:600}
 .admin-tabs{position:sticky;top:0;z-index:5;display:flex;gap:.3rem;overflow-x:auto;scrollbar-width:none;margin:0 -1rem 1rem;padding:.5rem 1rem;background:var(--paper);border-bottom:1px solid var(--card-line)}
 .admin-tabs::-webkit-scrollbar{display:none}
@@ -1814,8 +1843,7 @@ body[data-page="admin"] .attn-problem{font-size:.92rem;line-height:1.45}
 .ua-stats dt{font-size:.72rem;color:var(--ink-soft)}
 .ua-stats dd{margin:0;font-size:1.1rem;font-weight:700}
 /* "About this section": the technical explanation, folded (admin.js foldSectionNotes). */
-.admin-show-all{display:none;margin-top:.4rem}
-@media (max-width:700px){ .admin-clip .admin-show-all{display:inline-flex} }
+.admin-show-all{margin:.6rem 0 .2rem}
 .admin-about{margin:.1rem 0 .5rem}
 .admin-about > summary{cursor:pointer;font-size:.88rem;font-weight:600;color:var(--ink-soft);min-height:32px;display:flex;align-items:center}
 .admin-about[open] > summary{margin-bottom:.2rem}
@@ -1832,10 +1860,10 @@ body[data-page="admin"] .attn-problem{font-size:.92rem;line-height:1.45}
   body[data-page="admin"] table.admin-cardable td:empty{display:none}
   body[data-page="admin"] table.admin-cardable td:first-child{font-weight:700}
   body[data-page="admin"] .admin-sources{max-height:none}
-  body[data-page="admin"] .admin-clip tbody tr:nth-child(n+16){display:none}
-  body[data-page="admin"] .admin-filters{display:grid;grid-template-columns:1fr;gap:.5rem}
+  body[data-page="admin"] .admin-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+  body[data-page="admin"] .admin-filters .admin-btn{justify-content:center}
   body[data-page="admin"] .admin-filters label{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
-  body[data-page="admin"] .admin-filters select{flex:1 1 auto;max-width:65%}
+  body[data-page="admin"] .admin-filters select{flex:1 1 auto;min-width:0;max-width:65%}
 }
 @media (max-width:640px){
   .ua-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
