@@ -253,3 +253,8 @@
   Cache-Control: no-cache
 /buyers-guide.css
   Cache-Control: no-cache
+# Signed-out listings pages (2026-12-07): revalidated like the other shell files.
+/listings/listings.js
+  Cache-Control: no-cache
+/listings/listings.css
+  Cache-Control: no-cache

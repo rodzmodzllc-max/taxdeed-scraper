@@ -11,11 +11,18 @@
 // seen, and app.js adds it to the account's session_start event, so the admin
 // Users & usage view can count sign-ups and use per source. First touch only;
 // a short code of letters, digits, - and _; nothing else is stored.
+// 2026-12-07: a link tagged utm_source / utm_campaign and no ref is kept as
+// "source-campaign" (facebook-dec26_dyk1). The guide and listings pages load
+// this file too, so a link to one of them is no longer lost.
 (function () {
   try {
-    var m = /[?&]ref=([A-Za-z0-9_-]{1,40})(?:&|$)/.exec(location.search);
-    if (!m || localStorage.getItem("tdw_ref_v1")) return;
-    localStorage.setItem("tdw_ref_v1", JSON.stringify({ ref: m[1].toLowerCase(), at: new Date().toISOString() }));
+    var code = function (k) {
+      var m = new RegExp("[?&]" + k + "=([A-Za-z0-9_-]{1,40})(?:&|$)").exec(location.search);
+      return m ? m[1].toLowerCase() : "";
+    };
+    var ref = code("ref") || [code("utm_source"), code("utm_campaign")].filter(Boolean).join("-").slice(0, 40);
+    if (!ref || localStorage.getItem("tdw_ref_v1")) return;
+    localStorage.setItem("tdw_ref_v1", JSON.stringify({ ref: ref, at: new Date().toISOString() }));
   } catch (e) { /* private mode */ }
 })();
 
