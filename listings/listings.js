@@ -27,6 +27,8 @@
   function place(county, st) { return /City$/.test(county) ? county + ", " + st : county + (st === "LA" ? " Parish, " : " County, ") + st; }
   function totals(s) {
     var parts = [];
+    // A dated list is never called available (Louisiana's adjudicated property).
+    if ((s.listings || []).some(function (c) { return c.dated_list; })) return num(s.available) + " properties on the adjudicated property list";
     if (s.auctions) parts.push(num(s.auctions) + (s.auctions === 1 ? " property going to auction" : " properties going to auction"));
     if (s.available) parts.push(num(s.available) + (s.available === 1 ? " property on an available list" : " properties on available lists"));
     return parts.join(" and ");
@@ -84,7 +86,8 @@
       return box.replaceChildren(grid(list, state));
     }
     var all = 0, out = [];
-    Object.keys(NAMES).forEach(function (st) {
+    // Florida and Texas first: the most lists, and where most links point.
+    ["FL", "TX"].concat(Object.keys(NAMES).filter(function (k) { return k !== "FL" && k !== "TX"; })).forEach(function (st) {
       var s = doc.states[st], list = s ? open(s.listings) : [];
       if (!list.length) return;
       all += s.available + s.auctions;

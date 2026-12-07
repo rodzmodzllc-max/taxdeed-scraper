@@ -42,6 +42,7 @@ if (!fs.existsSync(new URL('../../listings/index.html', import.meta.url))) { con
   const pg = await open('listings/index.html?utm_source=Facebook&utm_medium=organic&utm_campaign=dec26_dyk1', { w: 375 });
   check('indexStates', (await pg.locator('.l-state h2').allInnerTexts()).join() === 'Florida,Louisiana', await pg.locator('.l-state h2').allInnerTexts());
   check('parishAndNoPrice', /East Baton Rouge Parish, LA[\s\S]*No price published/.test(await pg.locator('#listings').innerText()));
+  check('datedListNotCalledAvailable', (await pg.locator('.l-state').nth(1).innerText()).includes('4,520 properties on the adjudicated property list'));
   check('noSidewaysScroll', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   check('utmKept', (await pg.evaluate(() => JSON.parse(localStorage.getItem('tdw_ref_v1')).ref)) === 'facebook-dec26_dyk1');
 }

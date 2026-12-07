@@ -97,3 +97,13 @@ It prints PASS / FAIL lines only and never an address, password or token.
 - **Needs attention counts only live problems.** A broken-link record counts only when the daily link check saw it in the last 3 days (`ATTENTION_LINK_RECENT_DAYS`). `check_source_links.py` never deletes a row, so a link the sources stopped naming used to keep its BROKEN mark forever. The 83 Michigan rows that showed a dead tax-sale.info template link (removed from the registry CSV in audit B41) were the case that prompted this; production's registry was re-synced the same day (run #605).
 - **One source failing the same way in 3+ counties is one row** ("in 32 counties: ..."), not one row per county (`ATTENTION_GROUP_MIN`, `attentionGroupRepeats`). Only units whose single problem is that read failure are folded.
 - **Where accounts came from.** `boot.js` keeps the first `?ref=<code>` a browser arrives with (`localStorage` `tdw_ref_v1`, letters / digits / `-` / `_`, lowercased). app.js adds it to the account's `session_start` event props, and the Users & usage tab lists accounts, active, came back, properties opened and outside links per code. Visitors who never sign up are not counted (anonymous inserts are not allowed). Facebook group links use `fb-<group>` codes (see `out/ads/facebook-group-posts.md`).
+
+## Public listings (2026-12-07)
+
+`taxacq.com/listings/` shows up to 12 real listings per state to a visitor with no account.
+`scripts/publish_public_listings.py` (workflow `public-listings.yml`, 08:10 and 15:10 UTC) writes the sample to the
+public Storage bucket `public-listings` (migration 050). The rules for what may appear are at the top of that script.
+To stop the page at once, delete `v1.json` from the bucket and disable the workflow.
+
+`boot.js` now also keeps `utm_source` + `utm_campaign` as the account's source (`facebook-dec26_dyk1`) when a link has
+no `ref`, and the guide and listings pages load it. Sign-ups from those links before this date have no source.

@@ -14,8 +14,9 @@ Which rows (stricter than the signed-in app wherever the two differ):
   - never a homestead property, never an amount under $100;
   - never a source in SAMPLE_EXCLUDED: lists whose publisher's terms are disputed stay behind sign-in.
 Which fields: address, county, kind, size, the published amount under the name its source gives it, the
-sale date, the official link, when it was read, and the stored public aerial image. Never an owner, parcel,
-case number, coordinate, value, or internal id. Logs carry counts only.
+sale date, the official link, when it was read, and the stored public aerial image. Never an owner, case number,
+coordinate, assessed value or internal id; a parcel number only where the list names the property by nothing else.
+Logs carry counts only.
 """
 from __future__ import annotations
 
@@ -104,6 +105,7 @@ def listing(r: dict) -> dict | None:
     if r.get("homestead") or (r.get("source_id") or "") in SAMPLE_EXCLUDED or r["source"] not in ("laft", "auction"):
         return None
     address = re.sub(r"\s+", " ", str(r.get("address") or "")).strip()
+    address = re.sub(r"^0+ (?=[A-Za-z])", "", address)      # "0000000 Pine St": the source has no house number
     link = official_link(r)
     if not link or not (4 <= len(address) <= 90) or not r.get("county"):
         return None

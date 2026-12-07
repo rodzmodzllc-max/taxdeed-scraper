@@ -47,6 +47,10 @@ def test_rows_that_never_reach_the_public_page():
     assert "amount" not in no_price
 
 
+def test_a_zero_house_number_is_dropped():
+    assert pub.listing(row(address="0000000 Pine St"))["address"] == "Pine St"
+
+
 def test_auction_amounts_and_links():
     a = pub.listing(row(source="auction", purchase_amount=None, purchase_amount_kind=None, bid=5000, sale_date="2026-12-20",
                         url_auction="https://leon.realtaxdeed.com/x"))
