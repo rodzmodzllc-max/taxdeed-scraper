@@ -59,34 +59,47 @@ async function gate() {
   document.getElementById("adminIdentity").textContent = "Admin";
   document.getElementById("adminShell").hidden = false;
   document.body.dataset.admin = "verified";
-  initTabs();
-  const analysis = refreshUsageAnalysis().catch(e => {
-    const st = document.getElementById("adminAnalysisStatus");
-    if (st) st.textContent = "Could not load usage: " + (e && e.message ? e.message : e);
-  });
-  sendApprovalNotifications();          // sweep: send any approval e-mail whose retry is due
-  const attention = refreshAttention().catch(e => {
-    const st = document.getElementById("adminAttentionStatus");
-    if (st) st.textContent = "Could not build the Needs attention list: " + (e && e.message ? e.message : e);
-  });
   initAttentionFixes();
-  // Overview waits for the attention list (it counts the sources needing attention).
-  const overview = attention.then(() => refreshOverview()).catch(e => {
-    const st = document.getElementById("adminOverviewStatus");
-    if (st) st.textContent = "Could not build the overview: " + (e && e.message ? e.message : e);
-  });
-  await refreshPending();
-  initAccountActions();
-  await refreshOpenAccess();     // first: the account list names who the free period admits
-  await refreshCustomers();
-  await refreshUsage();
-  initRunJob();
-  await refreshSources();
-  await refreshFreshness();
-  initInventory();
-  await attention;
-  await overview;
-  await analysis;
+  initTabs();
+  // 2026-12-07 (owner: "laggy and still loads crappy"): the Overview no longer
+  // waits for the source checks (it took 30 s), and a tab's data is read when
+  // the tab is opened. Only what the Overview and the tab counts show is read
+  // at start; the two light tabs (People, Usage) follow once that is done.
+  await loadTab("overview");
+  await loadTab("attention");
+  sendApprovalNotifications();          // sweep: send any approval e-mail whose retry is due
+  await loadTab("people");
+  await loadTab("usage");
+}
+
+// ---- One load per tab ---------------------------------------------------------
+// Each loader runs once, the first time its tab is needed. A loader that throws
+// says so on its own status line and is allowed to run again on the next open.
+const TAB_LOADERS = {
+  overview: { status: "adminOverviewStatus", what: "build the overview", run: () => refreshOverview() },
+  attention: { status: "adminAttentionStatus", what: "build the Needs attention list", run: () => refreshAttention() },
+  people: { status: "adminCustomersStatus", what: "load the accounts", run: async () => {
+    initAccountActions();
+    await Promise.all([refreshPending(), refreshOpenAccess()]);   // open access first: the account list names who the free period admits
+    await refreshCustomers();
+  } },
+  usage: { status: "adminAnalysisStatus", what: "load usage", run: () => Promise.all([refreshUsageAnalysis(), refreshUsage()]) },
+  sources: { status: "adminSourcesStatus", what: "load the sources", run: () => { initRunJob(); return refreshSources(); } },
+  health: { status: "adminFreshnessStatus", what: "load freshness", run: () => refreshFreshness() },
+  inventory: { status: "adminInventoryStatus", what: "prepare the inventory", run: async () => { await loadSourceData(); initInventory(); } },
+};
+const TAB_LOADS = {};
+function loadTab(tab) {
+  const t = TAB_LOADERS[tab];
+  if (!t) return Promise.resolve();
+  if (!TAB_LOADS[tab]) {
+    TAB_LOADS[tab] = (async () => t.run())().catch(e => {
+      TAB_LOADS[tab] = null;
+      const st = document.getElementById(t.status);
+      if (st) st.textContent = `Could not ${t.what}: ` + (e && e.message ? e.message : e);
+    });
+  }
+  return TAB_LOADS[tab];
 }
 
 // ---- Tabs (2026-11-25) ------------------------------------------------------
@@ -104,12 +117,13 @@ function showTab(tab, push) {
   tabs.querySelectorAll("[data-tab]").forEach(b => { const on = b.dataset.tab === tab; b.setAttribute("aria-selected", String(on)); b.classList.toggle("on", on); });
   document.querySelectorAll("#adminShell > section[data-tab]").forEach(s => { s.hidden = s.dataset.tab !== tab; });
   if (push && location.hash.slice(1) !== tab) history.replaceState(null, "", "#" + tab);
+  loadTab(tab);
 }
 // Phone layout (2026-11-25, owner: the admin page "still needs work"): every
 // table cell carries its column name, so CSS can show a row as a card of
 // "label: value" lines on a phone instead of columns squeezed to one letter.
 function labelTableCells(root) {
-  (root || document).querySelectorAll("#adminShell table").forEach(t => {
+  (root || document).querySelectorAll("#adminShell table:not(.admin-cardable)").forEach(t => {
     const heads = [...t.querySelectorAll("thead th")].map(th => th.textContent.trim());
     if (!heads.length) return;
     t.classList.add("admin-cardable");
@@ -217,7 +231,9 @@ async function refreshUsageAnalysis() {
   status.textContent = "Loading usage";
   let events, profiles;
   try {
-    const [ev, pr] = await Promise.all([usageEvents(days),
+    // The Overview has already read the last 30 days and every profile.
+    const have = days === 30 && PEOPLE.events !== null && !PEOPLE.eventsError && PEOPLE.profiles !== null;
+    const [ev, pr] = have ? [PEOPLE.events, { data: PEOPLE.profiles }] : await Promise.all([usageEvents(days),
       sb.from("profiles").select("id,email,is_admin,approved,requested_at")]);
     if (pr.error) throw pr.error;
     events = ev; profiles = pr.data || [];
@@ -385,24 +401,43 @@ let FRESHNESS = new Map();
 let REGISTRY_UNITS = null;   // every county_source_registry row with its freshness columns (null = the columns are not live)
 const TYPE_LABELS = { GOVERNMENT: "Government", DOCUMENT: "PDF / document", GIS: "GIS / parcel", COURT_PUBLIC_RECORD: "Court / public record",
   PUBLIC_NOTICE: "Public notice", AUCTION_VENDOR: "Auction vendor", THIRD_PARTY: "Third party", FEDERAL_DATASET: "Federal dataset" };
+// One read of the registry per refresh, shared by Needs attention, Sources,
+// Health and Inventory (it used to be read twice).
+let REGISTRY_READ = null;
+function registryRead() {
+  if (!REGISTRY_READ) {
+    REGISTRY_READ = (async () => sb.from("county_source_registry")
+      .select("state,county,source_id,ledgers,inventory_type,verification_status,canonical_url,document_url,purchase_url,last_attempt_at,last_attempt_status,last_success_at,last_success_row_count,consecutive_failures,last_error_category"))();
+    REGISTRY_READ.then(r => { if (r.error) REGISTRY_READ = null; }, () => { REGISTRY_READ = null; });
+  }
+  return REGISTRY_READ;
+}
+async function loadRegistryUnits() {
+  const { data, error } = await registryRead();
+  REGISTRY_UNITS = error ? null : (data || []);
+  FRESHNESS = new Map((REGISTRY_UNITS || []).map(r => [`${r.state}:${r.county}:${r.source_id || "unharvested_list"}`, r]));
+}
+async function loadSourceData() {
+  const inventory = async () => {
+    if (SOURCES) return;
+    try {
+      const resp = await fetch("source-inventory.json", { cache: "no-cache" });   // re-checked with the server, re-sent only when it changed
+      SOURCES = resp.ok ? await resp.json() : null;
+    } catch { SOURCES = null; }
+  };
+  await Promise.all([inventory(), loadRegistryUnits()]);
+}
 async function refreshSources() {
   const status = document.getElementById("adminSourcesStatus");
   if (!status) return;
-  try {
-    const resp = await fetch("source-inventory.json", { cache: "no-store" });
-    SOURCES = resp.ok ? await resp.json() : null;
-  } catch { SOURCES = null; }
+  await loadSourceData();
   if (!SOURCES) { status.textContent = "The source inventory could not be loaded."; return; }
-  const { data, error } = await sb.from("county_source_registry")
-    .select("state,county,source_id,ledgers,last_attempt_at,last_attempt_status,last_success_at,last_success_row_count,consecutive_failures,last_error_category");
-  REGISTRY_UNITS = error ? null : (data || []);
-  FRESHNESS = new Map((REGISTRY_UNITS || []).map(r => [`${r.state}:${r.county}:${r.source_id || "unharvested_list"}`, r]));
   const stSel = document.getElementById("adminSourcesState");
   const tySel = document.getElementById("adminSourcesType");
   if (stSel.options.length === 1) {
     [...new Set(SOURCES.sources.map(s => s.state))].sort().forEach(st => stSel.add(new Option(st, st)));
     Object.entries(TYPE_LABELS).forEach(([k, v]) => tySel.add(new Option(v, k)));
-    ["adminSourcesState", "adminSourcesGov", "adminSourcesType"].forEach(id => document.getElementById(id).addEventListener("change", renderSources));
+    ["adminSourcesState", "adminSourcesGov", "adminSourcesType"].forEach(id => document.getElementById(id).addEventListener("change", () => renderSources()));
   }
   renderSources();
 }
@@ -410,7 +445,10 @@ function sourceDate(iso) {
   const d = iso ? new Date(iso) : null;
   return d && !isNaN(d) ? d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }) : "";
 }
-function renderSources() {
+// The table is 600+ rows of ten cells: the first SOURCES_FIRST are drawn, the
+// rest when "Show all" is pressed. The status line always counts every row.
+const SOURCES_FIRST = 40;
+function renderSources(all) {
   const status = document.getElementById("adminSourcesStatus");
   const list = document.getElementById("adminSourcesList");
   const st = document.getElementById("adminSourcesState").value;
@@ -420,7 +458,7 @@ function renderSources() {
   const counts = { APPROVED: 0, REVIEW_REQUIRED: 0, HARD_BLOCKED: 0 };
   rows.forEach(s => { counts[s.governance] += 1; });
   status.textContent = `${rows.length} source(s): ${counts.APPROVED} approved, ${counts.REVIEW_REQUIRED} review required, ${counts.HARD_BLOCKED} hard blocked.`;
-  list.innerHTML = rows.length ? `<table class="admin-usage-table admin-sources-table"><thead><tr><th>State</th><th>County</th><th>Source</th><th>Type</th><th>Governance</th><th>Access</th><th>Last checked</th><th>Last successful read</th><th>Last failure</th><th>Next action</th></tr></thead><tbody>${rows.map(s => {
+  list.innerHTML = rows.length ? `<table class="admin-usage-table admin-sources-table"><thead><tr><th>State</th><th>County</th><th>Source</th><th>Type</th><th>Governance</th><th>Access</th><th>Last checked</th><th>Last successful read</th><th>Last failure</th><th>Next action</th></tr></thead><tbody>${(all ? rows : rows.slice(0, SOURCES_FIRST)).map(s => {
     const f = FRESHNESS.get(s.source_id);
     const lastOk = f ? (sourceDate(f.last_success_at) || "never") : "not tracked";
     const failure = f && Number(f.consecutive_failures) > 0 ? `${esc(f.last_attempt_status || "FAILED")} (${esc(f.last_error_category || "error")}) ×${esc(f.consecutive_failures)}` : (f ? "none" : "not tracked");
@@ -432,15 +470,13 @@ function renderSources() {
       <td>${esc(s.access)}${s.access_note ? `<br><span class="admin-note">${esc(s.access_note)}</span>` : ""}</td>
       <td>${esc(s.last_checked || "")}</td><td>${esc(lastOk)}</td><td>${failure}</td><td>${esc(s.next_action || "")}</td></tr>`;
   }).join("")}</tbody></table>` : "";
-  // Phone: every row stays in the page, but only the first 15 show until
-  // "Show all" (CSS .admin-clip, phone widths only; desktop keeps its scroll box).
-  list.classList.toggle("admin-clip", rows.length > 15);
-  if (rows.length > 15) {
+  if (!all && rows.length > SOURCES_FIRST) {
     const more = document.createElement("button");
     more.type = "button";
+    more.id = "adminSourcesShowAll";
     more.className = "admin-btn admin-btn-quiet admin-show-all";
     more.textContent = `Show all ${rows.length} sources`;
-    more.addEventListener("click", () => { list.classList.remove("admin-clip"); more.remove(); });
+    more.addEventListener("click", () => renderSources(true));
     list.appendChild(more);
   }
 }
@@ -747,7 +783,7 @@ function initRunJob() {
   document.getElementById("adminSourcesRefresh").addEventListener("click", async (e) => {
     const b = e.currentTarget;
     b.disabled = true; b.textContent = "Refreshing";
-    try { await refreshSources(); await refreshFreshness(); await refreshRuns(); }
+    try { REGISTRY_READ = null; SOURCES = null; await refreshSources(); await Promise.all([refreshFreshness(), refreshRuns()]); }
     finally { b.disabled = false; b.textContent = "Refresh"; }
     status.textContent = "Refreshed " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + ".";
   });
@@ -837,7 +873,7 @@ let HEALTH_ROWS = null;
 async function refreshFreshness() {
   const status = document.getElementById("adminFreshnessStatus");
   if (!status) return;
-  const { data, error } = await sb.from("source_health").select("*").order("source");
+  const [{ data, error }] = await Promise.all([sb.from("source_health").select("*").order("source"), loadRegistryUnits()]);
   HEALTH_ROWS = error ? null : (data || []);
   const sel = document.getElementById("adminFreshnessState");
   if (sel && sel.options.length === 1) {
@@ -993,8 +1029,7 @@ function attentionReadProblem(u, now) {
   return null;
 }
 async function attentionRegistry() {
-  const { data, error } = await sb.from("county_source_registry")
-    .select("state,county,source_id,ledgers,inventory_type,verification_status,canonical_url,document_url,purchase_url,last_attempt_at,last_attempt_status,last_success_at,consecutive_failures,last_error_category");
+  const { data, error } = await registryRead();
   if (error) throw new Error("the county read status (" + (error.message || error.code) + ")");
   return data || [];
 }
@@ -1018,12 +1053,21 @@ async function attentionBrokenLinks() {
   }
   return out;
 }
-// The active rows that carry one of `urls` in a link column: which units a
-// dead link belongs to. Units only - no row identity is kept.
-async function attentionLinkOwners(urls) {
+// The active rows that carry one of the dead links in a link column: which units
+// a dead link belongs to. Units only - no row identity is kept. The link check
+// records where each address was found (referenced_by, "properties.<column>"),
+// so only that column is searched; a link found only in the registry or the
+// evidence file needs no read of the properties table at all. A check with no
+// recorded place is looked for in every link column.
+const ATTENTION_LINK_COLUMNS = ["document_url", "list_url", "purchase_url", "url_auction"];
+async function attentionLinkOwners(links) {
   const owners = new Map();   // url -> Map(unitKey -> unit)
   const add = (url, unit) => { if (!owners.has(url)) owners.set(url, new Map()); owners.get(url).set(unit.key, unit); };
-  for (const col of ["document_url", "list_url", "purchase_url", "url_auction"]) {
+  for (const col of ATTENTION_LINK_COLUMNS) {
+    const urls = [...new Set(links.filter(l => {
+      const refs = Array.isArray(l.referenced_by) ? l.referenced_by : [];
+      return !refs.length || refs.includes("properties." + col);
+    }).map(l => l.url))];
     for (let i = 0; i < urls.length; i += 20) {
       const chunk = urls.slice(i, i + 20);
       const { data, error } = await sb.from("properties").select(`state,county,source,source_id,harvester_source,${col}`)
@@ -1034,26 +1078,53 @@ async function attentionLinkOwners(urls) {
   }
   return owners;
 }
-async function attentionUnconfirmed() {
+// The Available records nobody has confirmed for a week. One read over the whole
+// table passed the server's 8 s limit and failed, so it is asked per group of
+// states (each group up to ATTENTION_GROUP_ROWS listed rows, by the registry's
+// own row counts). A state larger than that is asked only about the counties
+// whose list has not been read completely within the week: a complete read
+// confirms or closes every record of its county. With no registry to go by,
+// the whole table is asked, and a failure is named as before.
+const ATTENTION_GROUP_ROWS = 6000;
+function attentionUnconfirmedScopes(registry, cutoff) {
+  const byState = new Map();
+  (registry || []).filter(r => r.state && (!r.ledgers || /AVAILABLE/.test(r.ledgers))).forEach(r => {
+    if (!byState.has(r.state)) byState.set(r.state, { rows: 0, stale: new Set() });
+    const s = byState.get(r.state);
+    s.rows += Number(r.last_success_row_count) || 0;
+    if (r.county && (!r.last_success_at || Date.parse(r.last_success_at) < Date.parse(cutoff))) s.stale.add(r.county);
+  });
+  if (!byState.size) return [{}];
+  const scopes = [];
+  let group = null;
+  [...byState].sort((a, b) => b[1].rows - a[1].rows).forEach(([state, s]) => {
+    if (s.rows > ATTENTION_GROUP_ROWS) { if (s.stale.size) scopes.push({ states: [state], counties: [...s.stale] }); return; }
+    if (!group || group.rows + s.rows > ATTENTION_GROUP_ROWS) { group = { states: [], rows: 0 }; scopes.push(group); }
+    group.states.push(state); group.rows += s.rows;
+  });
+  return scopes;
+}
+async function attentionUnconfirmed(registry) {
   const cutoff = new Date(Date.now() - ATTENTION_UNCONFIRMED_DAYS * 86400000).toISOString();
   const rows = [];
-  let after = null;
-  for (let i = 0; i < 200; i++) {
-    let q = sb.from("properties").select("id,state,county,source,source_id,harvester_source,last_seen_at")
-      .eq("source", "laft").in("status", ["active", "available"])
-      .or(`last_seen_at.is.null,last_seen_at.lt.${cutoff}`).order("id").limit(1000);
-    if (after !== null) q = q.gt("id", after);
-    const { data, error } = await q;
-    if (error) throw new Error("the unconfirmed Available records (" + (error.message || error.code) + ")");
-    rows.push(...(data || []));
-    if (!data || data.length < 1000) break;
-    after = data[data.length - 1].id;
+  for (const scope of attentionUnconfirmedScopes(registry, cutoff)) {
+    for (let from = 0; from < 200000; from += 1000) {
+      let q = sb.from("properties").select("id,state,county,source,source_id,harvester_source,last_seen_at")
+        .eq("source", "laft").in("status", ["active", "available"]);
+      if (scope.states) q = q.in("state", scope.states);
+      if (scope.counties) q = q.in("county", scope.counties);
+      // Ordered by last_seen_at first: ordering by id alone makes the server walk every row.
+      const { data, error } = await q.or(`last_seen_at.is.null,last_seen_at.lt.${cutoff}`).order("last_seen_at").order("id").range(from, from + 999);
+      if (error) throw new Error("the unconfirmed Available records (" + (error.message || error.code) + ")");
+      rows.push(...(data || []));
+      if (!data || data.length < 1000) break;
+    }
   }
   return rows;
 }
 async function attentionEvidence() {
   try {
-    const resp = await fetch("acquisition-evidence.json", { cache: "no-store" });
+    const resp = await fetch("acquisition-evidence.json", { cache: "no-cache" });
     return resp.ok ? await resp.json() : null;
   } catch { return null; }
 }
@@ -1237,14 +1308,16 @@ async function refreshAttention() {
   if (!status) return;
   const gaps = [];
   const safe = async (fn, fallback) => { try { return await fn(); } catch (e) { gaps.push(e && e.message ? e.message : String(e)); return fallback; } };
+  const registryFirst = safe(attentionRegistry, []);
   const [registry, links, unconfirmed, evidence] = await Promise.all([
-    safe(attentionRegistry, []), safe(attentionBrokenLinks, []), safe(attentionUnconfirmed, []), attentionEvidence()
+    registryFirst, safe(attentionBrokenLinks, []), registryFirst.then(r => safe(() => attentionUnconfirmed(r), [])), attentionEvidence()
   ]);
   if (links === null) gaps.push("the link checks (migration 036 is not on this deployment)");
   const linkList = links || [];
-  const owners = linkList.length ? await safe(() => attentionLinkOwners([...new Set(linkList.map(l => l.url))]), new Map()) : new Map();
+  const owners = linkList.length ? await safe(() => attentionLinkOwners(linkList), new Map()) : new Map();
   const model = attentionModel({ registry, links: linkList, owners, unconfirmed, evidence });
   renderAttention(model, gaps);
+  renderOverview();      // its "Sources needing attention" tile was waiting for this
 }
 
 // Collected inventory by source: what is collected in a state against what a
@@ -1352,15 +1425,20 @@ function setTester(id, on) {
 // "product_events: admin read"). Counts only; no search text exists.
 var PEOPLE = { profiles: null, events: null, eventsError: null };
 async function refreshPeopleState() {
-  let { data, error } = await sb.from("profiles").select("id,email,is_admin,approved,requested_at,trial_ends_at,access_revoked_at,first_name,last_name");
-  if (error && (error.code === "42703" || /column/i.test(String(error.message || "")))) {
-    ({ data, error } = await sb.from("profiles").select("id,email,is_admin,approved,requested_at"));
-  }
-  PEOPLE.profiles = error ? [] : (data || []);
-  if (PEOPLE.events === null && !PEOPLE.eventsError) {
+  const readProfiles = async () => {
+    let { data, error } = await sb.from("profiles").select("id,email,is_admin,approved,requested_at,trial_ends_at,access_revoked_at,first_name,last_name");
+    if (error && (error.code === "42703" || /column/i.test(String(error.message || "")))) {
+      ({ data, error } = await sb.from("profiles").select("id,email,is_admin,approved,requested_at"));
+    }
+    return error ? [] : (data || []);
+  };
+  const readEvents = async () => {
+    if (PEOPLE.events !== null || PEOPLE.eventsError) return;
     try { PEOPLE.events = await usageEvents(30); }
     catch (e) { PEOPLE.events = []; PEOPLE.eventsError = e && (e.code === "PGRST205" || /schema cache/i.test(e.message || "")) ? "not enabled" : (e && e.message ? e.message : String(e)); }
-  }
+  };
+  const [profiles] = await Promise.all([readProfiles(), readEvents()]);
+  PEOPLE.profiles = profiles;
   renderAttentionPeople();
   if (CUSTOMERS_SHOWN && LAST_CUSTOMERS) {
     const list = document.getElementById("adminCustomersList");
@@ -1438,27 +1516,32 @@ async function personFix(btn) {
 // Accounts marked as testers on this device and administrators are left out.
 var CLOUDFLARE_ANALYTICS_URL = "https://dash.cloudflare.com/034a933895684350f21db794718af09c/web-analytics/sites";
 var SEARCH_CONSOLE_URL = "https://search.google.com/search-console?resource_id=https%3A%2F%2Ftaxacq.com%2F";
-var OVERVIEW = { listings: null, alerts: null };
+var OVERVIEW = { listings: {}, alerts: undefined };   // a missing key / undefined = still being counted; null = could not be read
 async function refreshOverview() {
   const status = document.getElementById("adminOverviewStatus");
   if (!status) return;
   status.textContent = "Loading the overview";
   if (PEOPLE.profiles === null) await refreshPeopleState();
-  const countLedger = async (ledger) => {
+  renderOverview();      // accounts and activity now; the listing counts fill in as they arrive
+  const countLedger = async (key, ledger) => {
+    let n = null;
     try {
       const { data, error, count } = await sb.from("properties").select("id", { count: "exact", head: true })
         .eq("ledger_type", ledger).in("status", ["active", "available"]);
-      if (error) return null;
-      return typeof count === "number" ? count : (data || []).length;
-    } catch { return null; }
+      if (!error) n = typeof count === "number" ? count : (data || []).length;
+    } catch { n = null; }
+    OVERVIEW.listings = { ...OVERVIEW.listings, [key]: n };
+    renderOverview();
   };
-  const [auctions, buy, lien] = await Promise.all([countLedger("auctions"), countLedger("buy"), countLedger("lien")]);
-  OVERVIEW.listings = { auctions, buy, lien };
-  try {
-    const { data, error } = await sb.from("guide_notify_requests").select("created_at,confirmed_at,notified_at,unsubscribed_at");
-    OVERVIEW.alerts = error ? null : (data || []);
-  } catch { OVERVIEW.alerts = null; }
-  renderOverview();
+  const alerts = async () => {
+    try {
+      const { data, error } = await sb.from("guide_notify_requests").select("created_at,confirmed_at,notified_at,unsubscribed_at");
+      OVERVIEW.alerts = error ? null : (data || []);
+    } catch { OVERVIEW.alerts = null; }
+    renderOverview();
+  };
+  // Not awaited: a slow count never holds up the rest of the page.
+  countLedger("auctions", "auctions"); countLedger("buy", "buy"); countLedger("lien", "lien"); alerts();
 }
 function renderOverview() {
   const status = document.getElementById("adminOverviewStatus");
@@ -1487,14 +1570,14 @@ function renderOverview() {
     tile(evNote ? "-" : n("session_start"), "Visits, 7 days", evNote || `${n("map_used")} map uses`, "usage"),
     tile(evNote ? "-" : n("search_performed"), "Searches, 7 days", evNote || `${n("county_selected")} county picks`, "usage"),
     tile(evNote ? "-" : n("property_viewed"), "Properties opened, 7 days", evNote || `${n("property_saved")} saved · ${n("link_opened")} outside links`, "usage"),
-    tile(attn === null ? "-" : attn, "Sources needing attention", attn === null ? "could not be checked" : (attn ? "open the list to refresh them" : "all reading normally"), "attention"),
+    tile(attn === null ? "…" : attn, "Sources needing attention", attn === null ? "checking every source" : (attn ? "open the list to refresh them" : "all reading normally"), "attention"),
     tile(people, "Accounts waiting on you", people ? "approve or extend" : "none", "attention"),
   ].join("");
   // Listings live per ledger, and the guide "notify me" requests.
   const L = OVERVIEW.listings || {};
-  const fmt = v => v === null || v === undefined ? "not available" : Number(v).toLocaleString("en-US");
+  const fmt = v => v === undefined ? "counting…" : v === null ? "not available" : Number(v).toLocaleString("en-US");
   const alerts = OVERVIEW.alerts;
-  const alertsText = alerts === null ? "The guide alert table is not available on this deployment."
+  const alertsText = alerts === undefined ? "Loading" : alerts === null ? "The guide alert table is not available on this deployment."
     : `${alerts.length} request${alerts.length === 1 ? "" : "s"} · ${alerts.filter(a => a.confirmed_at).length} confirmed · ${alerts.filter(a => a.notified_at).length} alerted · ${alerts.filter(a => a.unsubscribed_at).length} unsubscribed`;
   document.getElementById("adminOverviewListings").innerHTML = `<h3 class="ua-h">Listings live</h3>
     <ul class="ua-list"><li><span>Auctions</span><b>${fmt(L.auctions)}</b></li><li><span>Available</span><b>${fmt(L.buy)}</b></li><li><span>Liens &amp; certificates</span><b>${fmt(L.lien)}</b></li></ul>
