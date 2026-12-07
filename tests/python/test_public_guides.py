@@ -84,7 +84,10 @@ def test_pages_are_well_formed_script_free_and_links_resolve():
         c.feed(text)
         assert not c.errors and c.stack == [], (p, c.errors, c.stack)
         # JSON-LD data blocks, plus the one Cloudflare Web Analytics beacon (cookieless page views, 2026-12-02).
-        assert set(c.scripts) <= {"application/ld+json", "https://static.cloudflareinsights.com/beacon.min.js"}, p
+        # /boot.js (2026-12-07) keeps the link's ?ref= / utm code; without it every guide link's code was lost.
+        assert set(c.scripts) <= {"application/ld+json", "/boot.js",
+                                  "https://static.cloudflareinsights.com/beacon.min.js"}, p
+        assert "/boot.js" in c.scripts, p
         for href in c.hrefs:
             if href.startswith("/guides/"):
                 assert target(href).exists(), (p, href)

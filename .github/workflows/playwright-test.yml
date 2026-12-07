@@ -56,6 +56,8 @@ jobs:
           cp -r public/. /tmp/serve/
           cp -r tests/vendor /tmp/serve/vendor
           cp tests/config.js /tmp/serve/config.js
+          # Root-only public pages (tests/audit/public-listings.mjs).
+          cp -r guides listings /tmp/serve/
           # fl-counties.svg lives at repo root (not mirrored into public/,
           # same as config.js) but app.js fetches it at runtime for the
           # county map - without it the map never renders and the map

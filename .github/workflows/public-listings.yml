@@ -1,0 +1,36 @@
+# Publishes the small public sample of real listings (taxacq.com/listings/) to Supabase
+# Storage after the harvests. No property record is committed, logged or uploaded as an
+# artifact; the log carries counts only. scripts/publish_public_listings.py holds the rules.
+name: Public listings
+
+on:
+  schedule:
+    - cron: "10 8 * * *"    # after the overnight reads
+    - cron: "10 15 * * *"   # after the 11:37 UTC laft / expansion / texas jobs
+  push:
+    paths:
+      - scripts/publish_public_listings.py
+      - .github/workflows/public-listings.yml
+  workflow_dispatch:
+
+concurrency:
+  group: public-listings
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read the customer-visible listings and publish the sample
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python scripts/publish_public_listings.py
