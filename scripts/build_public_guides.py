@@ -18,7 +18,8 @@ What a page carries (and never carries):
   - every other question of the ledger as a plain "Not yet verified" line - no URL, no guess;
   - never a property record, parcel, owner, property address, listing count or price.
 
-The pages are script-free (JSON-LD is a data block, not a script), so the site CSP in _headers is satisfied.
+The only scripts are the analytics beacon and /boot.js, which keeps a link's ?ref= / utm code so a sign-up can be
+traced to the post it came from (2026-12-07; before that, every guide link's code was lost). No inline script.
 Cloudflare Pages serves guides/x/y.html at /guides/x/y (and guides/x/index.html at /guides/x/), so every
 canonical URL and internal link is extensionless. Deterministic: no timestamps beyond the dates in the JSON.
 """
@@ -64,6 +65,8 @@ a:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
 .g-brand{font-family:Montserrat,sans-serif;font-weight:500;letter-spacing:.18em;color:var(--ivory);text-decoration:none}
 .g-brand small{display:block;font-size:.62rem;letter-spacing:.14em;font-weight:400;text-transform:uppercase;opacity:.8}
 .g-top-cta{color:var(--ivory);font-family:Montserrat,sans-serif;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.g-top-nav{display:flex;gap:1.2rem}
+.g-top-nav a{display:inline-flex;align-items:center;min-height:44px}
 .g-main{padding-top:1.4rem;padding-bottom:3rem}
 .g-crumbs{font-size:.85rem;color:var(--ink-soft);margin:0 0 1rem}
 .g-crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
@@ -250,12 +253,13 @@ def head(title: str, description: str, rel: str, jsonld: list[dict], toc_layout:
 <link rel="stylesheet" href="{esc(FONTS)}">
 <link rel="stylesheet" href="/guides/guides.css">
 {ld}
+<script defer src="/boot.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "db5605bc34624f0ea18e3dc4a2734c73"}}'></script>
 </head>
 <body>
 <header class="g-top"><div class="g-top-inner">
 <a class="g-brand" href="/">{BRAND}<small>Tax Acquisition Intelligence</small></a>
-<a class="g-top-cta" href="/guides/">County guides</a>
+<nav class="g-top-nav" aria-label="TAXACQ"><a class="g-top-cta" href="/listings/">Listings</a> <a class="g-top-cta" href="/guides/">County guides</a></nav>
 </div></header>
 <main class="{main_cls}" id="main">
 """
@@ -286,7 +290,7 @@ def foot() -> str:
     return f"""</main>
 <footer class="g-foot"><div class="g-foot-inner">
 <p class="g-disclaimer">{esc(DISCLAIMER)}</p>
-<p><a href="/guides/">All county guides</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/source-disclaimer">Source &amp; research disclaimer</a> · <a href="mailto:info@taxacq.com">info@taxacq.com</a></p>
+<p><a href="/listings/">Current listings</a> · <a href="/guides/">All county guides</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/source-disclaimer">Source &amp; research disclaimer</a> · <a href="mailto:info@taxacq.com">info@taxacq.com</a></p>
 </div></footer>
 </body>
 </html>
@@ -408,8 +412,8 @@ def cta(state_name: str, place: str | None, st: str, county: str = "", rel: str 
     return f"""<section class="g-cta" aria-labelledby="g-cta-h">
 <h2 id="g-cta-h">See what is listed in {esc(where)}</h2>
 <p>TAXACQ shows each listing with its official source, when that source was last read, and the office's own process for acquiring it. TAXACQ is free during early access - no approval wait, no card.</p>
-<a class="g-primary" href="/">Create a free account</a>
-<a class="g-secondary" href="{esc(app_page(st))}">See current listings in {esc(where)}</a>
+<a class="g-primary" href="{esc(app_page(st))}?signup=1">Create a free account</a>
+<a class="g-secondary" href="/listings/{st.lower() if state_name != "your county" else ""}">See real {esc(state_name)} listings, no account needed</a>
 {form}</section>
 """
 
@@ -520,8 +524,7 @@ def index_page(doc: dict, plan: dict[str, list[str]]) -> str:
             '<p class="g-lead">Who runs each tax sale, when and where it happens, how to register and pay, and what '
             "you get - answered from each office's own official pages, every answer linked and dated. Questions not "
             "yet confirmed are marked as such, never guessed.</p>",
-            *blocks, cta("your county", None, "FL").replace("See current listings in your county",
-                                                           "See current listings"), foot()]
+            *blocks, cta("your county", None, "FL").replace("real your county listings", "real listings"), foot()]
     return "\n".join(body)
 
 

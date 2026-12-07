@@ -3911,6 +3911,10 @@ if (authModeToggle) {
   };
   document.querySelectorAll("[data-landing-signup]").forEach(b => b.addEventListener("click", () => toCard("signup")));
   document.querySelectorAll("[data-landing-signin]").forEach(b => b.addEventListener("click", () => toCard("signin")));
+  // "Create a free account" on the public guide and listings pages (2026-12-07)
+  // opens the card in create mode. After this script has run: setAuthMode uses
+  // parts declared further down.
+  if (/[?&]signup=1(?:&|$)/.test(location.search)) setTimeout(() => setAuthMode("signup"), 0);
 }
 
 // Supabase Auth's raw sign-up errors are written for developers. The one a
