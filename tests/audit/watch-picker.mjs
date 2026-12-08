@@ -48,6 +48,7 @@ const save = async pg => { await pg.click('#watchSave'); await pg.waitForSelecto
   await settle(again);
   check('notAskedTwice', !(await shown(again)));
   await again.click('#accountBtn');
+  await again.click('#accountGoto [data-goto="saved"]'); await again.waitForTimeout(500);
   await again.click('#watchMenuItem');
   check('stillInTheMenu', await waitShown(again));
   await ctx.close();

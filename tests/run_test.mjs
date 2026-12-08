@@ -163,11 +163,13 @@ async function clickInFilters(pg, sel) {
   await pg.click(sel);
   if (await pg.locator('#filtersPanel').evaluate(el => el.classList.contains('open')).catch(() => false)) { await pg.click('#filtersToggle').catch(() => {}); await pg.waitForTimeout(150); }
 }
-// The workspace entries (Saved searches, My Research, Watchlist, County
-// Intelligence, About) live in the account menu's "Go to" group.
+// Simpler app (2026-12-08): the account menu goes to Home, Saved, Counties,
+// the Guide and Help; what a person keeps is opened from the Saved page.
 async function gotoVia(pg, go) {
+  const kept = ['searches', 'research', 'watchlist', 'watch'].includes(go);
   await pg.click('#accountBtn');
-  await pg.click(`#accountGoto [data-goto="${go}"]`);
+  await pg.click(`#accountGoto [data-goto="${kept ? 'saved' : go}"]`);
+  if (kept) { await pg.waitForSelector('#pageSaved:not([hidden])'); await pg.waitForTimeout(150); await pg.click(`#pageSaved [data-goto="${go}"]`); }
   await pg.waitForTimeout(500);
 }
 // Phone: the header search sits behind a search button (2026-10-25).
@@ -396,6 +398,7 @@ results.heartTextAfter = await page.locator(`#main .prop-card[data-pid="${await 
 const themeBefore = await page.locator('#themeLabel').textContent();
 await page.click('#accountBtn');
 await page.waitForTimeout(150);
+await page.click('#acctSettingsBtn');
 await page.click('#themeBtn');
 await page.waitForTimeout(150);
 const themeAfter = await page.locator('#themeLabel').textContent();
@@ -1101,10 +1104,10 @@ results.decGapNamesRegistration = (await glancePage.locator('#detailPanel .decis
 results.detailNavLabels = await glancePage.locator('#detailPanel .detail-nav button').allTextContents();
 // Jumping to Risk & Legal scrolls the modal's own scroll box, and marks the pill.
 const scrollBefore = await glancePage.locator('#detailPanel').evaluate(el => el.scrollTop);
-await glancePage.click('#detailPanel .detail-nav button[data-target="risk"]');
+await glancePage.click('#detailPanel .detail-nav button[data-covers~="risk"]');
 await page.waitForTimeout(500);
 results.detailNavJumpScrolled = (await glancePage.locator('#detailPanel').evaluate(el => el.scrollTop)) > scrollBefore;
-results.detailNavJumpMarksPill = await glancePage.locator('#detailPanel .detail-nav button[data-target="risk"]').evaluate(el => el.classList.contains('on'));
+results.detailNavJumpMarksPill = await glancePage.locator('#detailPanel .detail-nav button[data-covers~="risk"]').evaluate(el => el.classList.contains('on'));
 results.showOnMapBtnText = ((await glancePage.locator('#detailPanel .show-on-map-btn').textContent()) || '').trim();
 await glancePage.locator('#detailPanel').evaluate(el => { el.scrollTop = 0; });
 await glancePage.close();
@@ -1439,10 +1442,8 @@ results.bidListChipTextAfterAdd = (await page.locator('#gotoWatchlistCount').tex
 
 // The Watchlist is a page (remediation, 2026-10-10): the List's chip opens
 // it, its own "Back" returns to the List, and no modal is involved.
-// Header revision (2026-10-25): reached from the account menu's Go to group.
-await page.click('#accountBtn');
-await page.click('#accountGoto [data-goto="watchlist"]');
-await page.waitForTimeout(500);
+// Reached from the Saved page (2026-12-08).
+await gotoVia(page, 'watchlist');
 await page.waitForTimeout(200);
 results.bidListModalVisible = await page.locator('#pageWatchlist').isVisible();
 results.bidListPageHash = await page.evaluate(() => location.hash);
@@ -1470,7 +1471,7 @@ results.freshnessBadgesForNormalUser = await page.locator('.freshness-badge').co
 results.countyGroupsPresentForThatCheck = (await page.locator('.county-group').count()) > 0;
 
 // The watchlist rename reaches the chip, not just the modal.
-results.watchlistChipLabel = ((await page.locator('#accountGoto [data-goto="watchlist"]').textContent()) || '').replace(/\s+/g, ' ').trim();
+results.watchlistChipLabel = ((await page.locator('#pageSaved .simple-row:has([data-goto="watchlist"]) h3').textContent()) || '').replace(/\s+/g, ' ').trim();
 
 // Walk the three ledgers and record what makes each one a distinct page.
 const ledgerPages = {};
@@ -2200,7 +2201,7 @@ results.eventItemsP1 = await evPage.locator('#detailModalInner .event-item').cou
 results.eventLifecycleP1 = ((await evPage.locator('#detailModalInner .event-item .ev-life').first().textContent()) || '').trim();
 results.eventOutcomeP1 = ((await evPage.locator('#detailModalInner .event-item .ev-outcome').first().textContent()) || '').replace(/\s+/g, ' ').trim();
 results.eventBidChangeP1 = ((await evPage.locator('#detailModalInner .event-item .ev-meta').nth(1).textContent()) || '').trim();
-results.eventNavPill = await evPage.locator('#detailModalInner .detail-nav button[data-target="events"]').count();
+results.eventNavPill = await evPage.locator('#detailModalInner .detail-nav button[data-covers~="events"]').count();
 await evPage.close();
 const evPage2 = await newPage({ viewport: { width: 1200, height: 900 } });
 await evPage2.goto(BASE_URL + '#/auctions/p13', { waitUntil: 'networkidle' });
@@ -2623,6 +2624,7 @@ await daPage.goto(BASE_URL + '#/auctions', { waitUntil: 'networkidle' });
 await daPage.waitForTimeout(500);
 await daPage.click('#accountBtn');
 await daPage.waitForTimeout(100);
+await daPage.click('#acctSettingsBtn');
 await daPage.click('#deleteAccountBtn');
 await daPage.waitForTimeout(150);
 results.deleteModalVisible = await daPage.locator('#deleteAccountModal').isVisible();
@@ -2644,6 +2646,7 @@ await daMissingPage.goto(BASE_URL + '?rpcmissing=1' + '#/auctions', { waitUntil:
 await daMissingPage.waitForTimeout(500);
 await daMissingPage.click('#accountBtn');
 await daMissingPage.waitForTimeout(100);
+await daMissingPage.click('#acctSettingsBtn');
 await daMissingPage.click('#deleteAccountBtn');
 await daMissingPage.waitForTimeout(150);
 await daMissingPage.fill('#daConfirm', 'DELETE');
@@ -2800,7 +2803,7 @@ results.purchasePathNoneHasNoAnchorInPurchaseGroup = purchaseUi.none.anchors.len
 results.purchasePathListPageIsOnlySourceListLink = purchaseUi.none.allAnchors === 1;
 results.inventoryCardGroups = purchaseUi.none.groups;
 results.purchasePathNoneAcquire = purchaseUi.none.acquire;
-results.flInventoryNavHasInventory = (await flInvPage.locator('#detailModalInner .detail-nav button').allTextContents()).includes('Inventory');
+results.flInventoryNavHasInventory = (await flInvPage.locator('#detailModalInner .detail-nav button[data-covers~="inventory"]').count()) === 1;
 results.flInventoryNoAiBadge = !/score|confidence|AI /i.test((await flInvPage.locator('#detailModalInner .inventory-card').textContent()) || '');
 await flInvPage.close();
 const flLandsPage = await newPage({ viewport: { width: 1200, height: 900 } });
@@ -2831,7 +2834,7 @@ const decPage = await newPage({ viewport: { width: 1200, height: 900 } });
 await decPage.goto(BASE_URL + '#/lands/p3', { waitUntil: 'networkidle' });
 await decPage.waitForTimeout(700);
 results.decQuestions = await decPage.locator('#detailModalInner .decision-card .dec-q').allTextContents();
-results.decNavHasDecision = await decPage.locator('#detailModalInner .detail-nav button[data-target="decision"]').count();
+results.decNavHasDecision = await decPage.locator('#detailModalInner .detail-nav button[data-covers~="decision"]').count();
 results.decP3How = await decA(decPage, 'how');
 results.decP3HowLinkCount = await decPage.locator('#detailModalInner .decision-card .dec-row[data-q="how"] a').count();
 results.decP3Available = await decA(decPage, 'available');
@@ -2990,7 +2993,7 @@ results.certDecAmount = await decA(certDec, 'amount');
 results.certDecTerms = await decA(certDec, 'terms');
 results.certDecRedemption = await decA(certDec, 'redemption');
 results.certDecRelated = await decA(certDec, 'related');
-results.certDecNavHasDecision = await certDec.locator('#detailModalInner .detail-nav button[data-target="decision"]').count();
+results.certDecNavHasDecision = await certDec.locator('#detailModalInner .detail-nav button[data-covers~="decision"]').count();
 await certDec.close();
 // The certificate export: the certificate's own published facts plus the
 // two app-computed figures the card shows, and nothing internal.
@@ -4176,6 +4179,7 @@ await navMap.close();
       // Change the filters, then replace the saved criteria with them.
       await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
       await pg.evaluate(() => { const el = document.getElementById('sourceFilter'); el.value = 'any'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+      await pg.evaluate(() => { location.hash = '#/auctions'; }); await pg.waitForTimeout(400);   // the searches open from the Saved page
       await pg.selectOption('#countyQuick', { index: 1 });
       const countyPicked = await pg.evaluate(() => document.getElementById('countyQuick').value);
       await pg.waitForTimeout(200);
@@ -4340,7 +4344,7 @@ await navMap.close();
       const s = document.querySelector(m + '[data-section="truth"]');
       if (!s) return null;
       return { labels: [...s.querySelectorAll('dt')].map(e => e.textContent.trim()), health: (s.querySelector('[data-health]') || {}).dataset?.health || null,
-        dossierBtn: !!s.querySelector('[data-action="countyintel"][data-county="Citrus"]'), navPill: !!document.querySelector(m + '.detail-nav [data-target="truth"]') };
+        dossierBtn: !!s.querySelector('[data-action="countyintel"][data-county="Citrus"]'), navPill: !!document.querySelector(m + '.detail-nav [data-covers~="truth"]') };
     }, m);
     // Shared vectors: the same function as scripts/unit_freshness.customer_health().
     const hv = JSON.parse(fs.readFileSync(new URL('./python/fixtures/source_health_cases.json', import.meta.url), 'utf8'));
@@ -5023,7 +5027,8 @@ await navMap.close();
     await mp.waitForSelector('#accountBtn', { timeout: 10000 });
     const viaGoto = async (go, sel) => {
       await mp.click('#accountBtn');
-      await mp.click(`#accountGoto [data-goto="${go}"]`);
+      await mp.click(`#accountGoto [data-goto="${go === 'research' ? 'saved' : go}"]`);
+      if (go === 'research') { await mp.waitForSelector('#pageSaved:not([hidden])'); await mp.waitForTimeout(150); await mp.click('#pageSaved [data-goto="research"]'); }
       return mp.waitForSelector(sel, { timeout: 5000 }).then(async () => ({ hash: await mp.evaluate(() => location.hash), menuClosed: await mp.evaluate(() => document.getElementById('accountMenu').hidden) }), () => null);
     };
     await mp.click('#accountBtn');
@@ -5215,7 +5220,7 @@ await navMap.close();
       items: [...document.querySelectorAll((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '.parcel-timeline li')].map(li => `${li.dataset.ledger}:${li.dataset.kind}${li.dataset.self ? ':self' : ''}`),
       note: /appears in 2 ledgers/.test(document.querySelector((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '[data-section="timeline"]').textContent),
       neverSold: /never a sale, a redemption or a forfeiture/.test(document.querySelector((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '[data-section="timeline"]').textContent),
-      navPill: [...document.querySelectorAll((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '.detail-nav button')].some(b => b.textContent === 'Timeline'),
+      navPill: [...document.querySelectorAll((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '.detail-nav button')].some(b => (b.dataset.covers || '').split(' ').includes('timeline')),
       countyLink: !!document.querySelector((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '.related-county [data-action="countypage"]')
     }));
     // Certificate -> the same parcel's auction record, from the timeline.
@@ -6527,7 +6532,7 @@ results.monDetailHistory = await monDetail.locator('#detailModalInner .change-hi
 results.monDetailNeverSold = await monDetail.locator('#detailModalInner [data-section="monitor"]').evaluate(el => /never as a sale/.test(el.textContent) && !/\bsold\b/i.test(el.textContent.replace(/never as a sale|not a sale/g, '')));
 // The section nav is hidden on phones by design (identity.css), and newPage()
 // rewrites locator selectors to :visible, so count the pill in the DOM directly.
-results.monDetailNavPill = await monDetail.evaluate(() => document.querySelectorAll('#detailModalInner .detail-nav [data-target="monitor"]').length);
+results.monDetailNavPill = await monDetail.evaluate(() => document.querySelectorAll('#detailModalInner .detail-nav [data-covers~="monitor"]').length);
 // 7. Alerts inbox: two alerts, one unread; mark read clears the badge.
 await monDetail.evaluate(() => { document.getElementById('detailModal').hidden = true; });
 await monDetail.locator('#alertsMenuItem').evaluate(el => el.click());
@@ -7082,7 +7087,7 @@ await big.press('#globalSearchInput', 'Enter');
   });
   const menuBilling = async pg => {
     await pg.click('#accountBtn'); await pg.waitForTimeout(100);
-    await pg.click('#billingBtnMenu'); await pg.waitForTimeout(150);
+    await pg.click('#acctSettingsBtn'); await pg.click('#billingBtnMenu'); await pg.waitForTimeout(150);
     return pg.evaluate(() => [...document.querySelectorAll('#billingList .billing-row')].map(r => r.querySelector('dt').textContent + ': ' + r.querySelector('dd').textContent.replace(/\s+/g, ' ').trim().replace(/[A-Z][a-z]{2} \d{1,2}, \d{4}/g, '<date>')));
   };
 
@@ -7505,7 +7510,7 @@ await big.press('#globalSearchInput', 'Enter');
     });
     const jumped = await pg.evaluate(() => {
       const host = document.querySelector('#detailModal:not([hidden]) #detailModalInner') || document.getElementById('detailPanel');
-      const b = host && host.querySelector('.detail-nav button[data-target="risk"]');
+      const b = host && host.querySelector('.detail-nav button[data-covers~="risk"]');
       if (!b) return null; b.click();
       return host.querySelector('[data-section="risk"]').closest('details.detail-fold').open;
     });
@@ -7802,7 +7807,7 @@ await big.press('#globalSearchInput', 'Enter');
     const leftovers = [...m.querySelectorAll('.kv-val, .ck-val, .dd-state, .detail-stat-val, dd')].filter(el => !el.closest('.open-q-card') && FILL.test(el.textContent.trim())).length;
     return { questions: [...m.querySelectorAll('.open-q li b')].map(b => b.textContent), leftovers,
       checklist: !!m.querySelector('.acq-checklist'), decisionHow: !!m.querySelector('[data-section="decision"] .dec-row[data-q="how"]'),
-      risk: !!m.querySelector('[data-section="risk"]'), navQuestions: !!m.querySelector('.detail-nav button[data-target="questions"]'),
+      risk: !!m.querySelector('[data-section="risk"]'), navQuestions: !!m.querySelector('.detail-nav button[data-covers~="questions"]'),
       showAll: !!m.querySelector('[data-full-fields="1"]') };
   });
   await tf.goto(cleanUrl('/lands/p15'), { waitUntil: 'networkidle' });
@@ -8053,7 +8058,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v212"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v213"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -8403,7 +8408,7 @@ const EXPECTED = {
   // Phone ledger bar (2026-10-29): Home is the header logo and the account
   // sheet's "Go to"; Watchlist is there too. The bar keeps Map as a page
   // entry and carries the three ledgers (navBottomLedgerEntries).
-  navBottomItems: ['map'],
+  navBottomItems: ['map', 'saved'],   // Saved is the fifth entry (2026-12-08)
   navBottomLedgerEntries: ['laft', 'auction', 'certificate'],
   navLedgerEntriesGone: 0,
   navDashboardLit: ['dashboard'],
@@ -8454,7 +8459,7 @@ const EXPECTED = {
   rdPickerEscape: true,
   rdPickerAdminMI: "MI=laft|auction",
   rdPickerProbeFail: "WY=laft|auction|certificate!unchecked",
-  rdPhoneBottom: ["Available2", "Auctions9", "Liens1", "Map"],
+  rdPhoneBottom: ["Available2", "Auctions9", "Liens1", "Map", "Saved"],
   rdPhoneAccount: true,
   rdPhoneSearchVisible: false,   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   landCO: { hash: '#/certificates', cards: 2, issue: 0 },
@@ -9345,7 +9350,7 @@ const EXPECTED = {
   researchEmptyToCounties: "#/counties",
   researchPipeline: ["DISCOVERED=1", "RESEARCHING=0", "DUE_DILIGENCE=1", "ACQUISITION_READY=0", "PASSED=0", "ACQUIRED=0"],
   researchPipelineFilter: ["DUE_DILIGENCE"],
-  accountGotoPhone: {"labels": ["Home", "Saved searches", "My Research 0", "Watchlist 0/10", "County Intelligence", "Buyer's Guide", "About"], "research": {"hash": "#/research", "menuClosed": true}, "counties": {"hash": "#/counties", "menuClosed": true}, "desktopHidden": false},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
+  accountGotoPhone: {"labels": ["Home", "Saved", "Counties", "Buyer's Guide", "How TAXACQ works"], "research": {"hash": "#/research", "menuClosed": true}, "counties": {"hash": "#/counties", "menuClosed": true}, "desktopHidden": false},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   countyRecords: {"auction": ["p1"], "certificate": ["p4"]},
   countyRecordOpens: "#/auctions/p1",
   // Current acquisition amounts (2026-10-06).

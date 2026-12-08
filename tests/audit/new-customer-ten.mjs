@@ -195,13 +195,15 @@ for (const [mode, note] of [['absent', 'coming'], ['error', 'unavailable']]) {
   const r2 = await open('?look=merged&newuser=1', { ctx });
   check('welcome-shown-once', await r2.pg.evaluate(() => !document.getElementById('welcomeIntro')), null);
   await r2.pg.click('#accountBtn'); await r2.pg.waitForTimeout(200);
-  await r2.pg.click('#accountMenu [data-welcome-open]'); await r2.pg.waitForTimeout(300);
-  check('welcome-reopens-from-account-menu', await r2.pg.evaluate(() => !!document.getElementById('welcomeIntro')), null);
+  await r2.pg.click('#accountGoto [data-goto="help"]'); await r2.pg.waitForTimeout(500);
+  await r2.pg.evaluate(() => { document.querySelector('#pageHelp [data-welcome-open]').closest('details').open = true; });
+  await r2.pg.click('#pageHelp [data-welcome-open]'); await r2.pg.waitForTimeout(300);
+  check('welcome-reopens-from-help', await r2.pg.evaluate(() => !!document.getElementById('welcomeIntro')), null);
   await r2.pg.keyboard.press('Escape'); await r2.pg.waitForTimeout(150);
   check('welcome-closes-on-escape', await r2.pg.evaluate(() => !document.getElementById('welcomeIntro')), null);
   await ctx.close();
   const { ctx: c3, pg: p3 } = await open('?look=merged');
-  check('welcome-not-forced-on-established-account', await p3.evaluate(() => !document.getElementById('welcomeIntro') && !!document.querySelector('#accountMenu [data-welcome-open]')), null);
+  check('welcome-not-forced-on-established-account', await p3.evaluate(() => !document.getElementById('welcomeIntro') && !!document.querySelector('#accountMenu [data-goto="help"]')), null);
   await c3.close();
   // pending: the lighter inline card
   const pctx = await b.newContext({ viewport: DESK, serviceWorkers: 'block' });

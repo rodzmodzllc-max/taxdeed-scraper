@@ -171,7 +171,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   }));
   check('countyIndexChips', r.chips > 0, r);
   check('countyIndexZeroLabels', r.zeroLabels, r);
-  check('countyIndexSegmented', r.seg.length === 2 && r.seg[0].startsWith('true:On file') && r.seg[1].startsWith('false:All'), r.seg);
+  check('countyIndexSegmented', r.seg.length === 2 && r.seg[0].startsWith('true:With listings') && r.seg[1].startsWith('false:All'), r.seg);
   await pg.context().close();
 }
 

@@ -174,7 +174,7 @@ for (const [lg, hash] of RECORDS) {
   const target = lg === 'lien' ? 'truth' : 'risk';
   const jumped = await clean.evaluate(new Function(`
     const h = ${HOST};
-    const b = h.querySelector('.detail-nav button[data-target="${target}"]');
+    const b = h.querySelector('.detail-nav button[data-covers~="${target}"]');
     if (!b) return { button: false };
     b.click();
     const s = h.querySelector('[data-section="${target}"]');
@@ -194,7 +194,7 @@ for (const [lg, hash] of RECORDS) {
   const ph = await open('#/lands/p3', PHONE, '?look=merged&fields=clean');
   const r = await ph.evaluate(new Function(`
     const h = ${HOST};
-    const b = h.querySelector('.detail-nav button[data-target="truth"]'); if (!b) return null; b.click();
+    const b = h.querySelector('.detail-nav button[data-covers~="truth"]'); if (!b) return null; b.click();
     const s = h.querySelector('[data-section="truth"]');
     return s.closest('details.detail-fold').open;`));
   check('phone-contents-jump-opens-block', r === true, r);

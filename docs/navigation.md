@@ -74,3 +74,26 @@ one card with the other ledger's record folded underneath
 `#map`, `#/auctions`, `#/lands`, `#/certificates`, `#/<slug>/<pid>` all
 keep working; `showPage("auctions")` is accepted as `list`. `#pageAuctions`
 was renamed `#pageList`.
+
+## Simpler app (2026-12-08)
+
+The owner found the features scattered and unexplained. No feature or data was
+removed; they were put in fewer places and explained.
+
+- **Saved** (`#/saved`, `renderSavedPage()`): the one page for Watchlist,
+  Favorites, My Research, Watch a county, Saved searches and Alerts. It is in
+  the phone bar and the desktop header, and stays lit on Watchlist and
+  My Research.
+- **How TAXACQ works** (`#/help`, `renderHelpPage()`, topics in
+  `helpTopics()`): every feature in plain words, with a button that opens it.
+  A new feature needs a topic here.
+- **Account menu:** Home, Saved, Alerts, Counties, Buyer's Guide, How TAXACQ
+  works. Profile, password, billing, theme and account deletion fold under
+  **Settings** (`#acctSettings`).
+- **"How this page works"** (`#pageHow`, `pageHowLines()`): one folded line per
+  page, not on Map, Saved or Help. Hidden with `tdw_pagehow_hidden`, brought
+  back from Help.
+- **Counties** is the new name of County Intelligence. It opens on the places
+  that have listings; "All" is beside it.
+- **Property contents** have at most seven buttons (`detailNavGroups()`).
+  `data-target` is the first section, `data-covers` every section it stands for.

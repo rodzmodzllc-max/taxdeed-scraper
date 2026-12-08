@@ -4954,7 +4954,7 @@ async function showApp() {
   // List on its landing ledger - Available first wherever it has rows (see
   // landingLedger). Home stays one click away (#/dashboard) and in the nav.
   else if (route && route.page === "list") showPage("list");
-  else if (route && route.page === "watchlist") showPage("watchlist");
+  else if (route && (route.page === "watchlist" || route.page === "saved" || route.page === "help")) showPage(route.page);
   else if (route && route.page === "dashboard") showPage("dashboard");
   else showPage("list");
   startIdleWatch();
@@ -8176,7 +8176,7 @@ function countyPageHtml(c, st) {
   rows.live.forEach(p => { if (p.source in counts) counts[p.source]++; });
   const stName = STATE_META[st] ? STATE_META[st].name : st;
   return `<article class="cty" data-county="${esc(c.county)}" data-state="${esc(st)}">
-    <nav class="cty-crumbs" aria-label="Breadcrumb"><button type="button" class="link-btn" data-action="countyindex">County Intelligence</button> / <span>${esc(stName)}</span></nav>
+    <nav class="cty-crumbs" aria-label="Breadcrumb"><button type="button" class="link-btn" data-action="countyindex">${esc(unitPlural())}</button> / <span>${esc(stName)}</span></nav>
     <header class="cty-head">
       <h2 class="cty-title">${esc(unitLabelOf(c.county))}</h2>
       <p class="cty-lede">What this app knows before you buy tax-sale or government-held property here - and what it does not. <button type="button" class="link-btn" data-action="buyersguide" data-county="${esc(c.county)}">Buyer's guide for ${esc(unitLabelOf(c.county))} →</button></p>
@@ -8204,6 +8204,11 @@ function countyIndexHtml(doc, st) {
   const recorded = new Set(names);
   if (COUNTY_PAGE.showAll && COUNTY_PAGE.centroids && COUNTY_PAGE.centroids[st]) Object.keys(COUNTY_PAGE.centroids[st]).forEach(n => names.add(n));
   const q = COUNTY_PAGE.filter.trim().toLowerCase();
+  // Simpler app (2026-12-08): places with something listed come first; the rest
+  // are under "All". A typed name is looked for in every place on file.
+  const withRows = new Set(ALL.filter(p => regionOf(p) === st && p.county && countsToward(p) && !isGone(p) && !HIDDEN.has(p.id)).map(p => p.county));
+  const listingsFirst = withRows.size > 0;
+  if (!COUNTY_PAGE.showAll && !q && listingsFirst) Array.from(names).forEach(n => { if (!withRows.has(n)) names.delete(n); });
   const today = new Date().toISOString().slice(0, 10);
   const items = Array.from(names).filter(n => !q || n.toLowerCase().includes(q)).sort((a, b) => a.localeCompare(b)).map(name => {
     const c = countyIntelFor(doc, st, name);
@@ -8217,17 +8222,17 @@ function countyIndexHtml(doc, st) {
       <button type="button" class="cty-row-btn" data-action="countypage" data-county="${esc(name)}">
         <span class="cty-row-name">${esc(name)}</span>
         <span class="cty-row-status"><span class="cty-status-chip" data-reached="${esc(rs.reached || "NONE")}">${esc(countyResearchLabel(rs.reached))}</span>${unavailable ? ' <span class="cty-status-chip warn">Source unavailable</span>' : ""}</span>
-        <span class="cty-row-counts">${["laft", "auction", "certificate"].map(k => `<span data-ledger="${k}" class="${n(k) ? "" : "is-zero"}" aria-label="${n(k)} ${esc(ledgerNavName(k))}">${n(k)}</span>`).join("")}</span>
+        <span class="cty-row-counts">${["laft", "auction", "certificate"].map(k => `<span data-ledger="${k}" class="${n(k) ? "" : "is-zero"}" aria-label="${n(k)} ${esc(ledgerNavName(k))}">${n(k)}<i class="cty-count-word" aria-hidden="true"> ${esc(n(k) === 1 ? barLedgerShortName(k).replace(/s$/, "") : barLedgerShortName(k))}</i></span>`).join("")}</span>
         <span class="cty-row-next">${next ? `Next sale ${esc(fmtDate(next))}` : ""}</span>
       </button></li>`;
   }).join("");
   const total = s ? s.county_total : null;
   return `<div class="cty-index" data-state="${esc(st)}">
-    <header class="cty-head"><p class="cty-kicker">${esc(stName)}</p><h2 class="cty-title">County Intelligence</h2>
-      <p class="cty-lede">Research a ${esc(UNIT_WORD.toLowerCase())} before you buy: its Available inventory and acquisition process, its auctions and their results, its liens and certificates, and what is still unknown.</p></header>
+    <header class="cty-head"><p class="cty-kicker">${esc(stName)}</p><h2 class="cty-title">${esc(unitPlural())}</h2>
+      <p class="cty-lede">Pick a ${esc(UNIT_WORD.toLowerCase())} to see what is for sale there, how it sells, its next auction and which office to call.</p></header>
     <div class="cty-index-tools">
       <input type="search" id="countyIndexSearch" placeholder="Find a ${esc(UNIT_WORD.toLowerCase())}" aria-label="Find a ${esc(UNIT_WORD.toLowerCase())}" value="${esc(COUNTY_PAGE.filter)}">
-      <div class="cty-seg" role="group" aria-label="Which ${esc(unitWordFor(2))}"><button type="button" aria-pressed="${COUNTY_PAGE.showAll ? "false" : "true"}"${COUNTY_PAGE.showAll ? ' data-action="countyshowall"' : ""}>On file (${recorded.size})</button><button type="button" aria-pressed="${COUNTY_PAGE.showAll ? "true" : "false"}"${COUNTY_PAGE.showAll ? "" : ' data-action="countyshowall"'}>All${total ? ` ${total}` : ""}</button></div>
+      <div class="cty-seg" role="group" aria-label="Which ${esc(unitWordFor(2))}"><button type="button" aria-pressed="${COUNTY_PAGE.showAll ? "false" : "true"}"${COUNTY_PAGE.showAll ? ' data-action="countyshowall"' : ""}>${listingsFirst ? `With listings (${withRows.size})` : `On file (${recorded.size})`}</button><button type="button" aria-pressed="${COUNTY_PAGE.showAll ? "true" : "false"}"${COUNTY_PAGE.showAll ? "" : ' data-action="countyshowall"'}>All${total ? ` ${total}` : ""}</button></div>
       <button type="button" class="link-btn" data-action="countystates">Other states & coverage →</button>
     </div>
     <div class="cty-index-legend"><span>${esc(UNIT_WORD)}</span><span>Research status</span><span class="cty-row-counts"><span data-ledger="laft">${esc(ledgerNavName("laft"))}</span><span data-ledger="auction">${esc(ledgerNavName("auction"))}</span><span data-ledger="certificate">${esc(ledgerNavName("certificate"))}</span></span><span>Upcoming</span></div>
@@ -8243,7 +8248,7 @@ function ensureCountySection() {
   sec.className = "page county-page";
   sec.id = "pageCounty";
   sec.hidden = true;
-  sec.setAttribute("aria-label", "County Intelligence");
+  sec.setAttribute("aria-label", unitPlural());
   if (map && map.parentNode) map.parentNode.insertBefore(sec, map.nextSibling);
   else (document.getElementById("app") || document.body).appendChild(sec);
   return sec;
@@ -8544,7 +8549,7 @@ var GUIDE_PAGE = GUIDE_PAGE || { county: null, ledger: null };
 var LIST_GUIDE_LINK_TEXT = { laft: "Buyer's Guide: how to acquire Available property", auction: "Buyer's Guide: how tax-sale auctions work",
   certificate: "Buyer's Guide: how liens and certificates work" };
 var BOOT_PAGE_NAME = "";
-var BOOT_PAGE_NAMES = { watchlist: "Watchlist", map: "Map", dashboard: "Home", guide: "Buyer's Guide", county: "Counties", research: "My research", rules: "State rules" };
+var BOOT_PAGE_NAMES = { saved: "Saved", help: "How TAXACQ works", watchlist: "Watchlist", map: "Map", dashboard: "Home", guide: "Buyer's Guide", county: "Counties", research: "My research", rules: "State rules" };
 var GUIDE_LEDGER_FOR_SOURCE = { auction: "AUCTIONS", laft: "AVAILABLE", certificate: "LIENS_CERTIFICATES" };
 function ensureGuideSection() {
   let sec = document.getElementById("pageGuide");
@@ -8858,12 +8863,12 @@ function researchEmptyHtml() {
   return `<div class="research-empty research-start">
     <h3>Start your research</h3>
     <ol class="research-start-steps">
-      <li><b>Find a property</b> in Available, Auctions or Liens &amp; Certificates - or start from a ${esc(UNIT_WORD.toLowerCase())} on County Intelligence.</li>
+      <li><b>Find a property</b> in Available, Auctions or Liens &amp; Certificates - or start from a ${esc(UNIT_WORD.toLowerCase())} in ${esc(unitPlural())}.</li>
       <li><b>Save it to a research list</b> from the “My research” section on its page (for example “October Florida Auction”).</li>
       <li><b>Track your own state</b> - Discovered, Researching, Due diligence, Acquisition ready, Passed, Acquired - beside the property's official status.</li>
       <li><b>Work its due-diligence checklist</b>: what the records verify, what is not published and what is not verified yet.</li>
     </ol>
-    <p class="research-start-go"><button type="button" class="detail-btn" data-action="researchbrowse" data-ledger="laft">Browse Available →</button> <button type="button" class="link-btn" data-action="countyindex">County Intelligence →</button></p>
+    <p class="research-start-go"><button type="button" class="detail-btn" data-action="researchbrowse" data-ledger="laft">Browse Available →</button> <button type="button" class="link-btn" data-action="countyindex">${esc(unitPlural())} →</button></p>
   </div>`;
 }
 async function renderResearchPage() {
@@ -9851,13 +9856,23 @@ async function hydrateInventoryHistory(container, p) {
 // Overview / Acquisition / Tax & Value / ... / Map / Source - each a jump to a
 // section that actually rendered (never an empty tab).
 const DETAIL_NAV_LABELS = { acquire: "How to acquire", money: "Financial position", titleliens: "Title & liens", questions: "Open questions", research: "My research", diligence: "Due diligence", documents: "Documents", truth: "Source truth", summary: "Overview", decision: "Decision", inventory: "Inventory", financial: "Tax & Value", property: "Property", history: "History", timeline: "Timeline", events: "Sale events", monitor: "Watch", risk: "Risk & Legal", map: "Map", sources: "Source", provenance: "Provenance" };
+// Simpler app (2026-12-08): the page has up to 20 sections and had one button
+// for each. The row is now at most seven plain names; each jumps to the first
+// of its sections on this page (data-covers lists them all). No section moved.
+function detailNavGroups() {
+  return [["How to buy", ["acquire", "inventory"]], ["Money", ["money", "financial"]], ["Check first", ["titleliens", "decision", "questions"]],
+    ["Property", ["summary", "property", "risk", "map"]], ["Your notes", ["research", "diligence"]],
+    ["History", ["history", "timeline", "events", "monitor"]], ["Sources", ["truth", "documents", "sources", "provenance"]]];
+}
 function detailNavHtml(bodyHtml) {
   const ids = [];
   bodyHtml.replace(/data-section="([a-z]+)"/g, (m, id) => { if (DETAIL_NAV_LABELS[id] && !ids.includes(id)) ids.push(id); return m; });
   if (ids.length < 2) return "";
+  const groups = detailNavGroups().map(([label, of]) => ({ label, ids: ids.filter(id => of.includes(id)) }))
+    .filter(g => g.ids.length).sort((a, b) => ids.indexOf(a.ids[0]) - ids.indexOf(b.ids[0]));
   // "Contents" names the row on a phone, where it is a sticky horizontal
   // scroller (property.css); desktop hides the word.
-  return `<nav class="detail-nav" aria-label="Contents"><span class="detail-nav-label" aria-hidden="true">Contents</span>${ids.map(id => `<button type="button" data-action="jump" data-target="${id}">${DETAIL_NAV_LABELS[id]}</button>`).join("")}</nav>`;
+  return `<nav class="detail-nav" aria-label="Contents"><span class="detail-nav-label" aria-hidden="true">Contents</span>${groups.map(g => `<button type="button" data-action="jump" data-target="${g.ids[0]}" data-covers="${g.ids.join(" ")}" title="${esc(g.ids.map(id => DETAIL_NAV_LABELS[id]).join(", "))}">${g.label}</button>`).join("")}</nav>`;
 }
 // Always rendered for a deed/LAFT property (never for a certificate) - the
 // point is to make the absence of this data visible and honest, not to
@@ -12296,7 +12311,7 @@ function renderBidListModal() {
       <div class="bidlist-pending-head">Waiting for a slot (${pendingRows.length}) - added automatically, oldest first, as you remove items above</div>
       ${pendingRows.map(p => `<div class="bidlist-pending-row"><span>${shortPropLabel(p)}</span><button class="reset-btn" data-action="bidlist" data-pid="${p.id}" type="button">Cancel</button></div>`).join("")}
     </div>` : "";
-  const backName = WATCHLIST_FROM === "dashboard" ? "Home" : WATCHLIST_FROM === "map" ? "Map" : WATCHLIST_FROM === "research" ? "My Research" : WATCHLIST_FROM === "county" ? "County Intelligence" : "the list";
+  const backName = WATCHLIST_FROM === "dashboard" ? "Home" : WATCHLIST_FROM === "map" ? "Map" : WATCHLIST_FROM === "research" ? "My Research" : WATCHLIST_FROM === "county" ? unitPlural() : WATCHLIST_FROM === "saved" ? "Saved" : "the list";
   inner.innerHTML = `
     <div class="watchlist-head">
       <button class="link-btn watchlist-back" data-action="closebidlist" type="button">&larr; Back to ${esc(backName)}</button>
@@ -12781,8 +12796,11 @@ document.addEventListener("click", async e => {
     // side panel) - both are their own scroll boxes.
     const host = btn.closest(".detail-modal-inner, .detail-panel");
     const target = host && host.querySelector(`[data-section="${btn.dataset.target}"]`);
-    const fold = target && target.closest("details.detail-more");
-    if (fold && !fold.open) fold.open = true;
+    // A Contents button covers a few sections: each one's folded block opens.
+    (btn.dataset.covers || btn.dataset.target).split(" ").forEach(id => {
+      const sec = host && host.querySelector(`[data-section="${id}"]`), fold = sec && sec.closest("details.detail-more");
+      if (fold && !fold.open) fold.open = true;
+    });
     if (target) target.scrollIntoView({ block: "start", behavior: "smooth" });
     if (host) host.querySelectorAll(".detail-nav button").forEach(b => b.classList.toggle("on", b === btn));
   } else if (action === "openacq") {
@@ -13941,7 +13959,7 @@ function routeFromHash() {
   try { new URLSearchParams(qs).forEach((v, k) => { params[k] = v; }); } catch { /* malformed query */ }
   if (SLUG_TO_LEDGER[seg]) return { page: "list", ledger: SLUG_TO_LEDGER[seg], pid: sub, params };
   if (seg === "list") return { page: "list", ledger: sub && SLUG_TO_LEDGER[sub] ? SLUG_TO_LEDGER[sub] : null, pid: null, params };
-  if (seg === "dashboard" || seg === "map" || seg === "watchlist") return { page: seg, ledger: null, pid: null, params };
+  if (seg === "dashboard" || seg === "map" || seg === "watchlist" || seg === "saved" || seg === "help") return { page: seg, ledger: null, pid: null, params };
   // County Intelligence (2026-10-06): #/counties (the state's index) and
   // #/county/<name> (one county's page). The county belongs to PAGE_STATE.
   if (seg === "counties") return { page: "county", county: null, ledger: null, pid: null, params };
@@ -13998,7 +14016,7 @@ function pageHash(name) {
   if (name === "research") return "#/research";
   if (name === "rules") return rulesPageHash();
   if (name === "guide") return guidePageHash();
-  if (name === "watchlist") return "#/watchlist";
+  if (name === "watchlist" || name === "saved" || name === "help") return "#/" + name;
   return "#/" + (LEDGERS[state.ledger] || LEDGERS.auction).slug;
 }
 // replaceState, never pushState: the Android-back stack (BACK_LAYERS) owns
@@ -14297,8 +14315,8 @@ window.addEventListener("hashchange", () => {
   } else if (r.page === "county") {
     if (r.county) { if (shellPage !== "county" || COUNTY_PAGE.county !== r.county) openCountyPage(r.county, PAGE_STATE); }
     else if (shellPage !== "county" || COUNTY_PAGE.view !== "index") openCountyIndex();
-  } else if (r.page === "watchlist") {
-    if (shellPage !== "watchlist") showPage("watchlist");
+  } else if (r.page === "watchlist" || r.page === "saved" || r.page === "help") {
+    if (shellPage !== r.page) showPage(r.page);
   } else if (r.page === "guide") {
     // Buyer's Guide sprint (2026-11-12): #/guide typed or linked while a record
     // was open left the List showing under a #/guide address - this route had
@@ -15297,6 +15315,7 @@ function openAccountMenu() {
   const mailEl = document.getElementById("accountEmail");
   if (nameEl) nameEl.textContent = name || "Signed in";
   if (mailEl) mailEl.textContent = (ME && ME.email) || "";
+  setAcctSettings(false);
   accountMenu.hidden = false;
   accountBtn.setAttribute("aria-expanded", "true");
   pushBackLayer("account", closeAccountMenu);
@@ -15324,7 +15343,8 @@ if (accountBtn) {
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeAccountMenu(); });
   // Any menu item closes the menu; each one's own handler does the work.
   if (accountMenu) accountMenu.addEventListener("click", e => {
-    if (e.target.closest(".account-item")) closeAccountMenu();
+    const it = e.target.closest(".account-item");
+    if (it && it.id !== "acctSettingsBtn") closeAccountMenu();
   });
 }
 
@@ -16169,7 +16189,7 @@ let shellPage = "list";
 // Intelligence, My Research and State rules, and since the 2026-10-10 remediation the
 // Watchlist too - a page of its own (#/watchlist), no longer a layer over the
 // List. "auctions" is accepted as the List page's old name.
-const SHELL_PAGES = { dashboard: "pageDashboard", list: "pageList", map: "pageMap", county: "pageCounty", research: "pageResearch", rules: "pageRules", guide: "pageGuide", watchlist: "pageWatchlist" };
+const SHELL_PAGES = { dashboard: "pageDashboard", list: "pageList", map: "pageMap", county: "pageCounty", research: "pageResearch", rules: "pageRules", guide: "pageGuide", watchlist: "pageWatchlist", saved: "pageSaved", help: "pageHelp" };
 
 // Browser title per route (remediation): the title follows the page on
 // screen - Home, Map, County, Research, the List's ledger, or an open
@@ -16183,7 +16203,9 @@ function applyPageTitle(propertyLabel) {
   if (propertyLabel) head = propertyLabel;
   else if (page === "dashboard") head = "Home";
   else if (page === "map") head = "Map";
-  else if (page === "county") head = "County Intelligence";
+  else if (page === "county") head = unitPlural();
+  else if (page === "saved") head = "Saved";
+  else if (page === "help") head = "How TAXACQ works";
   else if (page === "guide") head = "Buyer's Guide";
   else if (page === "rules") head = "State rules";   // audit F98
   else if (page === "research") head = "My Research";
@@ -16198,6 +16220,7 @@ function showPage(name) {
   if (name === "research") ensureResearchSection();
   if (name === "rules") ensureRulesSection();
   if (name === "guide") ensureGuideSection();
+  if (name === "saved" || name === "help") ensureSimplePage(name);
   // Watchlist (remediation, 2026-10-10): a page of its own, reached from the
   // rail, the phone bar, the List chip and #/watchlist - no longer a modal
   // over the List. The page remembers where it was opened from so "Back"
@@ -16231,6 +16254,9 @@ function showPage(name) {
   if (name === "rules") renderRulesPage();
   if (name === "guide") renderGuidePage();
   if (name === "watchlist") renderWatchlistPage();
+  if (name === "saved") renderSavedPage();
+  if (name === "help") renderHelpPage();
+  renderPageHow(name);
   syncPageHash();
   applyPageTitle();
   // Home's own hero search is the search for that page; the header search
@@ -16267,7 +16293,8 @@ function syncLedgerNav(pageName) {
     let on;
     if (btn.dataset.navLedger) on = name === "list" && btn.dataset.navLedger === ledgerNow;
     else if (btn.classList.contains("nav-item") && btn.dataset.page === "list" && railLedger) on = false;
-    else on = btn.dataset.page === name;
+    // Saved is the way in to the Watchlist and My Research: it stays lit there.
+    else on = btn.dataset.page === name || (btn.dataset.page === "saved" && (name === "watchlist" || name === "research"));
     btn.classList.toggle("on", on);
     if (on) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
   });
@@ -18078,7 +18105,7 @@ function renderWatchPicker() {
     <fieldset class="watch-kinds"><legend class="watch-label">What kind?</legend>
       ${WATCH_KINDS.map(([k, name, sub]) => `<label class="watch-row"><input type="checkbox" data-watch-kind="${k}"${WATCH.kinds.has(k) ? " checked" : ""}> <span><b>${esc(name)}</b> <span class="watch-sub">${esc(sub)}</span></span></label>`).join("")}</fieldset>
     ${ssServer() ? "" : watchTellHtml()}
-    <p class="watch-later">You can do this any time: account menu, ${esc(watchMenuLabel())}.</p>
+    <p class="watch-later">You can do this any time: Saved, ${esc(watchMenuLabel())}.</p>
     <div class="watch-actions"><p class="watch-error" id="watchError" role="alert"></p><button type="submit" class="detail-btn" id="watchSave">Start watching</button><button type="button" class="watch-quiet" id="watchSkip">Not now</button></div></form>`;
 }
 function refreshWatchChosen() { const el = document.getElementById("watchChosen"); if (el) el.innerHTML = watchChosenHtml(); }
@@ -18166,11 +18193,6 @@ function maybeOfferWatchPicker() {
 }
 function installWatchPicker() {
   WATCH.ui = simpleModal("watchpicker", { modal: "watchPickerModal", close: "watchPickerCloseBtn", onClose: markWatchAsked });
-  const alertsItem = document.getElementById("alertsMenuItem");
-  if (alertsItem && !document.getElementById("watchMenuItem")) {
-    alertsItem.insertAdjacentHTML("beforebegin", `<button class="account-item" id="watchMenuItem" type="button" role="menuitem">${esc(watchMenuLabel())}</button>`);
-    document.getElementById("watchMenuItem").addEventListener("click", () => { closeAccountMenu(); afterSelfBack(() => openWatchPicker(document.getElementById("accountBtn"))); });
-  }
   const modal = document.getElementById("watchPickerModal");
   if (!modal) return;
   modal.addEventListener("submit", e => { e.preventDefault(); saveWatchPicker(); });
@@ -19043,7 +19065,7 @@ function renderFilterChips() {
   const chips = filterChipList();
   host.hidden = !chips.length;
   host.innerHTML = chips.map(c => `<span class="filter-chip" data-chip="${esc(c.key)}">${esc(c.label)}<button type="button" class="filter-chip-x" data-chip-remove="${esc(c.key)}" aria-label="Remove filter: ${esc(c.label)}">&times;</button></span>`).join("") +
-    (chips.length ? `<button type="button" class="filter-chip-clear" id="filterChipsClear">Clear all</button>` : "");
+    (chips.length ? `<button type="button" class="filter-chip-clear" id="filterChipsSave">Save this search</button><button type="button" class="filter-chip-clear" id="filterChipsClear">Clear all</button>` : "");
 }
 function removeFilterChip(key) {
   const fire = el => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
@@ -19078,6 +19100,8 @@ function removeFilterChip(key) {
   if (host) host.addEventListener("click", e => {
     const x = e.target.closest("[data-chip-remove]");
     if (x) { removeFilterChip(x.dataset.chipRemove); return; }
+    const keep = e.target.closest("#filterChipsSave");
+    if (keep) { openSavedSearches(keep); return; }
     if (e.target.closest("#filterChipsClear")) { const r = document.getElementById("resetBtn"); if (r) r.click(); }
   });
   // The filter panel is a bottom sheet on a phone / tablet; its own close
@@ -19275,31 +19299,17 @@ function openStatePicker(returnEl) {
     // Header revision (2026-10-25): the account menu is the one home of the
     // workspace entries at every width - the separate utility row is gone.
     // Each count appears once on screen: here.
-    g.innerHTML = `<p class="account-goto-head">Go to</p>`
-      + `<button class="account-item" type="button" role="menuitem" data-goto="dashboard">Home</button>`
-      + `<button class="account-item" type="button" role="menuitem" data-goto="searches">Saved searches</button>`
-      + `<button class="account-item" type="button" role="menuitem" data-goto="research">My Research <b class="goto-count" id="gotoResearchCount">0</b></button>`
-      + `<button class="account-item" type="button" role="menuitem" data-goto="watchlist">Watchlist <b class="goto-count" id="gotoWatchlistCount">0/10</b></button>`
-      + `<button class="account-item" type="button" role="menuitem" data-goto="counties">County Intelligence</button>`
-      + `<button class="account-item" type="button" role="menuitem" data-goto="guide">Buyer's Guide</button>`
-      + `<button class="account-item" type="button" role="menuitem" data-goto="about">About</button>`;
+    // Simpler app (2026-12-08): what you keep is one entry (Saved) and the
+    // explanations are one entry (How TAXACQ works).
+    g.innerHTML = [["dashboard", "Home"], ["saved", "Saved"], ["counties", unitPlural()], ["guide", "Buyer's Guide"], ["help", "How TAXACQ works"]]
+      .map(([k, t]) => `<button class="account-item" type="button" role="menuitem" data-goto="${k}">${esc(t)}</button>`).join("");
     head.after(g);
     // "About" opens the same guide "How to read this data" did; one entry.
     const helpItem = document.getElementById("helpBtnMenu");
     if (helpItem) helpItem.hidden = true;
     g.addEventListener("click", e => {
       const b = e.target.closest("[data-goto]");
-      if (!b) return;
-      const go = b.dataset.goto;
-      afterSelfBack(() => {
-        if (go === "dashboard") showPage("dashboard");
-        else if (go === "research") openResearchPage("all");
-        else if (go === "counties") openCountyIndex();
-        else if (go === "guide") openGuidePage(null, null);
-        else if (go === "searches" && saved) saved.click();
-        else if (go === "watchlist") showPage("watchlist");
-        else if (go === "about" && about) about.click();
-      });
+      if (b) afterSelfBack(() => goFeature(b.dataset.goto, b));
     });
   }
 })();
@@ -19904,6 +19914,13 @@ function installShellV3() {
     g.addEventListener("click", () => openGuidePage(null, null));
     nav.appendChild(g);
   }
+  if (!document.getElementById("hdrSavedBtn")) {
+    const sv = document.createElement("button");
+    sv.type = "button"; sv.className = "nav-item hdr-guide"; sv.id = "hdrSavedBtn"; sv.dataset.page = "saved"; sv.textContent = "Saved";
+    sv.title = "Favorites, Watchlist, research lists and saved searches";
+    sv.addEventListener("click", () => showPage("saved"));
+    nav.appendChild(sv);
+  }
   // One ink line under the lit entry, in that ledger's colour.
   const ink = document.createElement("span");
   ink.className = "hdr-ink"; ink.setAttribute("aria-hidden", "true");
@@ -20047,7 +20064,7 @@ function installBottomBarV3() {
   // The bar is the phone's ledger switch, so the List's own ledger tabs are
   // a second copy there: has-bottombar hides #ledgerTabs below 1024px.
   document.documentElement.classList.add("has-bottombar");
-  bar.setAttribute("aria-label", "Ledgers and map");
+  bar.setAttribute("aria-label", "Ledgers, map and saved");
   bar.querySelectorAll('.nav-bottom-item[data-page="dashboard"], .nav-bottom-item[data-page="list"], .nav-bottom-item[data-page="watchlist"]').forEach(b => b.remove());
   const mapBtn = bar.querySelector('.nav-bottom-item[data-page="map"]');
   ["laft", "auction", "certificate"].forEach(k => {
@@ -20081,6 +20098,12 @@ function installBottomBarV3() {
     if (svg && !svg.parentElement.classList.contains("nb-ico")) { const ico = document.createElement("span"); ico.className = "nb-ico"; ico.setAttribute("aria-hidden", "true"); svg.replaceWith(ico); ico.appendChild(svg); }
     mapBtn.addEventListener("click", () => focusNavItem(mapBtn));
   }
+  // Saved, the fifth entry (2026-12-08): what a person keeps is one tap away.
+  const sv = document.createElement("button");
+  sv.type = "button"; sv.className = "nav-bottom-item"; sv.dataset.page = "saved";
+  sv.innerHTML = `<span class="nb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg></span><span class="nb-name">Saved</span>`;
+  sv.addEventListener("click", () => { showPage("saved"); focusNavItem(sv); });
+  bar.appendChild(sv);
   try { syncLedgerNav(); } catch { /* before the router is ready */ }
   // The bar's real height drives the page's bottom padding, the toasts and the
   // property sheet's bottom edge (--nav-bottom-h); 0 wherever it is not shown.
@@ -21364,7 +21387,7 @@ function openWelcome(kind) {
     <p class="welcome-eyebrow">Welcome to TAXACQ</p>
     <h2 id="welcomeHead">Three steps from a listing to the official source</h2>
     ${welcomeStepsHtml("full")}
-    <p class="welcome-note">You can open this again from the account menu: How TAXACQ works.</p>
+    <p class="welcome-note">Every feature is explained under How TAXACQ works, in the account menu.</p>
     <button type="button" class="welcome-go" data-welcome-close>Get started</button>
   </div>`;
   document.body.appendChild(wrap);
@@ -21383,20 +21406,6 @@ function closeWelcome(mark) {
   setTimeout(watchOfferTick, 0);   // the county picker follows the welcome on a first visit
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("welcomeIntro")) closeWelcome(true); });
-function installWelcomeMenuItem() {
-  const menu = document.getElementById("accountMenu");
-  if (!menu || menu.querySelector("[data-welcome-open]")) return;
-  const item = document.createElement("button");
-  item.type = "button";
-  item.className = "account-item";
-  item.setAttribute("role", "menuitem");
-  item.dataset.welcomeOpen = "1";
-  item.textContent = "How TAXACQ works";
-  const support = document.getElementById("supportBtnMenu");
-  if (support && support.parentNode === menu) support.before(item); else menu.appendChild(item);
-  item.addEventListener("click", () => setTimeout(() => openWelcome("full"), 0));
-}
-installWelcomeMenuItem();
 function installCustomerPreviewItem() {
   const menu = document.getElementById("accountMenu");
   if (!menu) return;
@@ -21418,6 +21427,197 @@ function installCustomerPreviewItem() {
   item.hidden = !IS_ADMIN;
 }
 installCustomerPreviewItem();
+
+// ==================== Simpler app (owner, 2026-12-08) ====================
+// "We have too many features, all over the place, with no guidance." Nothing
+// is removed. Two pages hold the rest together:
+//   #/saved - everything a person keeps: Favorites, Watchlist, research lists,
+//             saved searches, watched counties and Alerts, with one line each;
+//   #/help  - "How TAXACQ works": every feature, what it is for and how to use it.
+// The account menu is those two, the Guide, the Counties and a folded Settings.
+// Function declarations only: showPage() can run before this point.
+function unitPlural() { const w = unitWordFor(2); return w.charAt(0).toUpperCase() + w.slice(1); }
+function goFeature(k, btn) {
+  if (LEDGERS[k]) goToLedger(k);
+  else if (k === "research") openResearchPage("all");
+  else if (k === "counties") openCountyIndex();
+  else if (k === "guide") openGuidePage(null, null);
+  else if (k === "rules") openRulesPage(null);
+  else if (k === "searches") openSavedSearches(btn);
+  else if (k === "watch") openWatchPicker(btn);
+  else if (k === "alerts") openAlerts(btn);
+  else if (k === "words") helpUi.open(btn);
+  else if (k === "welcome") openWelcome("full");
+  else if (k === "support") { const b = document.getElementById("supportBtnMenu"); if (b) b.click(); }
+  else if (SHELL_PAGES[k]) showPage(k);
+}
+function ensureSimplePage(name) {
+  const id = SHELL_PAGES[name];
+  let sec = document.getElementById(id);
+  if (sec) return sec;
+  const map = document.getElementById("pageMap");
+  sec = document.createElement("section");
+  sec.className = "page simple-page";
+  sec.id = id; sec.hidden = true;
+  sec.setAttribute("aria-label", name === "saved" ? "Saved" : "How TAXACQ works");
+  if (map && map.parentNode) map.parentNode.insertBefore(sec, map.nextSibling);
+  else (document.getElementById("app") || document.body).appendChild(sec);
+  sec.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.savedFav) openFavorites(b.dataset.savedFav);
+    else if (b.dataset.pageHowShow) { setPageHowHidden(false); renderPageHow("help"); renderHelpPage(); }
+    else if (b.dataset.goto) goFeature(b.dataset.goto, b);
+  });
+  return sec;
+}
+// Favorites have no page of their own: the List, showing favorites only.
+function openFavorites(k) {
+  goToLedger(k);
+  const box = document.getElementById("favOnly");
+  if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event("change", { bubbles: true })); }
+}
+// The Saved page is built once and then only its counts change, so the counts
+// other code writes by id (Watchlist, My Research) always have their element.
+function renderSavedPage() {
+  const sec = ensureSimplePage("saved");
+  if (!sec.firstElementChild) {
+    const row = (title, count, what, buttons) => `<li class="simple-row"><div class="simple-row-text"><h3>${title}${count}</h3><p>${what}</p></div><div class="simple-row-go">${buttons}</div></li>`;
+    const open = (k, t, id) => `<button type="button" class="detail-btn" data-goto="${k}"${id ? ` id="${id}"` : ""}>${t}</button>`;
+    sec.innerHTML = `<header class="cty-head"><h1 class="cty-title">Saved</h1>
+      <p class="cty-lede">Everything you keep, in one place.</p></header>
+      <h2 class="simple-group">Properties</h2><ul class="simple-list">
+      ${row("Watchlist", ` <b class="goto-count" id="gotoWatchlistCount"></b>`, `The few you are serious about, up to ${BID_LIST_MAX}. We tell you when one changes. Press <b>Watch</b> (⚐) on a property to add it.`, open("watchlist", "Open"))}
+      ${row("Favorites", ` <b class="goto-count" id="savedFavCount"></b>`, `Anything you like, no limit. Press the heart ♡ on a property to add it.`, `<span id="savedFavGo"></span>`)}
+      ${row("My Research", ` <b class="goto-count" id="gotoResearchCount"></b>`, `Your own lists with notes and progress. On a property's full record, use <b>My research</b> to add it.`, open("research", "Open"))}
+      </ul><h2 class="simple-group">New listings</h2><ul class="simple-list">
+      ${row(esc(watchMenuLabel()), "", `Pick places and we tell you when something new is listed there.`, open("watch", "Choose", "watchMenuItem"))}
+      ${row("Saved searches", ` <b class="goto-count" id="savedSearchCount"></b>`, `Keep the filters you set on the list and see what is new since you last looked.`, open("searches", "Open"))}
+      ${row("Alerts", ` <b class="goto-count" id="savedAlertCount"></b>`, `What has changed, and how we tell you: in the app, by e-mail or on your phone.`, open("alerts", "Open"))}
+      </ul><p class="simple-foot"><button type="button" class="link-btn" data-goto="help">How all of this works →</button></p>`;
+  }
+  const put = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  put("gotoWatchlistCount", `${BIDLIST.size}/${BID_LIST_MAX}`);
+  put("gotoResearchCount", String((RESEARCH && RESEARCH.items || []).length));
+  const favs = ALL.filter(p => FAVS.has(p.id) && !HIDDEN.has(p.id) && countsToward(p) && !isGone(p));
+  put("savedFavCount", String(favs.length));
+  const searches = (MONITOR.savedSearches || []).filter(s => s.state === PAGE_STATE).length;
+  put("savedSearchCount", String(searches));
+  const unread = (MONITOR.alerts || []).filter(a => !a.read_at).length;
+  put("savedAlertCount", unread ? `${unread} new` : "");
+  const go = document.getElementById("savedFavGo");
+  if (go) go.innerHTML = ["laft", "auction", "certificate"].map(k => [k, favs.filter(p => p.source === k).length]).filter(x => x[1])
+    .map(([k, n]) => `<button type="button" class="detail-btn" data-saved-fav="${k}">${esc(barLedgerShortName(k))} (${n})</button>`).join("") || `<span class="muted">None in ${esc(STATE_INFO.name)} yet</span>`;
+}
+window.addEventListener("tdw:ledgersupdated", () => { let here; try { here = shellPage; } catch { return; } if (here === "saved") renderSavedPage(); });
+
+// Every feature: [key to open, name, what it is for, how to use it, button].
+function helpTopics() {
+  const unit = UNIT_WORD.toLowerCase(), units = unitWordFor(2), L = k => ledgerNavName(k);
+  return [
+    ["Find a property", [
+      ["laft", L("laft"), "Property you can ask the office about now, without waiting for an auction.", ["Open the list and pick a property.", "Read How to buy on its page: it names the office and the steps.", "Contact that office. You buy from them, never from TAXACQ."]],
+      ["auction", L("auction"), "Property going to a public sale on a set date.", ["Check the sale date and the opening bid.", "Press Check before you bid on the property.", "Register and bid on the official auction site. The link is on the property."]],
+      ["certificate", L("certificate"), "Tax debts rather than houses. What a buyer receives depends on the state.", ["Read the Buyer's Guide for this list first.", "Open a record to see the amount and the year.", "Buy through the office or site named on the record."]],
+      ["map", "Map", "The same listings, by place.", [`Tap a ${unit} to zoom in.`, "Tap a pin to see the property.", "Use the buttons above the map to show one list only."]],
+      ["list", "Search and filters", "Cut a long list down to what suits you.", ["Type an address, a parcel number or a place in the search box.", "Open Filters on the list to set a price, a place or a type.", "Change state with the selector at the top."]]
+    ]],
+    ["Check it before you buy", [
+      ["", "The property page", "What the public record says about one property, and what it does not say.", ["Use the Contents buttons to jump: How to buy, Money, Check first, Property.", "“Not published” means the source does not say. It never means there is no problem.", "Open the official source link and confirm everything there."]],
+      ["", "Check before you bid, or buy", "One checklist for one property: title, liens, access, flood and dates.", ["Press the button on the property page.", "Tick what you have checked. Your ticks are kept.", "Print it, or add the sale date to your calendar."]],
+      ["counties", unitPlural(), `One page per ${unit}: what is listed, how it sells, the next sale and the office.`, [`Pick a ${unit} with listings, or press All to see every one.`, "Read its page before you choose a property there."]],
+      ["rules", "State rules", "The state's own rules on tax sales, with the sources.", ["Open it when you are new to a state.", "Treat it as reading, not legal advice."]]
+    ]],
+    ["Keep track", [
+      ["saved", "Saved", "One page for everything below.", ["Use the Saved button in the menu."]],
+      ["watchlist", "Watchlist", `The few you are serious about, up to ${BID_LIST_MAX}.`, ["Press Watch, or Add to Watchlist, on a property.", "We tell you when its date, price or status changes."]],
+      ["saved", "Favorites", "A quick bookmark, with no limit.", ["Press the heart ♡ on a property.", "Find them again under Saved."]],
+      ["research", "My Research", "Your own lists, with notes and progress.", ["Open a property's full record and find My research.", "Name a list and save the property to it.", "Set how far you are: Researching, Due diligence, Passed."]],
+      ["watch", watchMenuLabel(), `Hear about new listings in the ${units} you pick.`, [`Choose the ${units} and the kind of sale.`, "Say if you want e-mail or a message on your phone."]],
+      ["searches", "Saved searches", "Keep a set of filters and see what is new.", ["Set your filters on the list.", "Press Save this search, beside the filters, and give it a name.", "Find it again under Saved."]],
+      ["alerts", "Alerts", "Changes to what you watch, and new matches.", ["Open it from the menu.", "Choose there what you are told about, and how."]]
+    ]],
+    ["Learn how buying works", [
+      ["guide", "Buyer's Guide", "The questions to settle before you pay, answered for each kind of sale.", [`Choose the kind of sale, then a ${unit}.`, "Read the answer. Its official source is next to it."]],
+      ["words", "What the words mean", "How to read the figures, the dates and the labels.", ["Open it whenever a label is unclear."]],
+      ["welcome", "The three-step introduction", "The short version shown when you joined.", []],
+      ["support", "Ask us", "Something is wrong, missing or hard to follow.", ["Write to us. Say which property or page it is about."]]
+    ]]
+  ];
+}
+function renderHelpPage() {
+  const sec = ensureSimplePage("help");
+  const topic = ([k, name, what, how]) => `<details class="help-topic"><summary><b>${esc(name)}</b><span>${esc(what)}</span></summary>
+      ${how.length ? `<ol>${how.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
+      ${k ? `<button type="button" class="detail-btn" data-goto="${k}"${k === "welcome" ? ` data-welcome-open="1"` : ""}>Open ${esc(k === "saved" ? "Saved" : k === "list" ? "the list" : name)}</button>` : ""}</details>`;
+  sec.innerHTML = `<header class="cty-head"><h1 class="cty-title">How TAXACQ works</h1>
+    <p class="cty-lede">TAXACQ shows what public offices publish about tax sales. You buy from the office, not from us. Tap a name to see how to use it.</p></header>
+    <ol class="help-path"><li><b>Find</b> a property on a list or the map.</li><li><b>Check</b> it against the official source.</li><li><b>Watch</b> it so we tell you when it changes.</li><li><b>Buy</b> from the office or the auction site.</li></ol>
+    ${helpTopics().map(([g, items]) => `<h2 class="simple-group">${esc(g)}</h2>${items.map(topic).join("")}`).join("")}
+    ${pageHowHidden() ? `<p class="simple-foot"><button type="button" class="link-btn" data-page-how-show="1">Show the “How this page works” line again</button></p>` : ""}`;
+}
+
+// One folded line at the top of each page that needs it. Not on the Map (it
+// fills the screen) and not on Saved or Help, which explain themselves.
+function pageHowHidden() { try { return localStorage.getItem("tdw_pagehow_hidden") === "1"; } catch { return false; } }
+function setPageHowHidden(on) { try { if (on) localStorage.setItem("tdw_pagehow_hidden", "1"); else localStorage.removeItem("tdw_pagehow_hidden"); } catch { /* private mode */ } }
+function pageHowLines(name) {
+  const unit = UNIT_WORD.toLowerCase();
+  return {
+    dashboard: ["Search for an address or a place, or open one of the lists.", "Below are the next sales and what changed on things you watch."],
+    list: ["Each card is one property. Tap it to see everything on record.", "Filters cut the list down. ♡ keeps a property; Watch tells you when it changes.", "You buy from the office or the auction site named on the property."],
+    county: [`Tap a ${unit} to see what is for sale there, how it sells and which office to call.`, "The numbers are how many are listed now.", `A ${unit} with nothing listed may still sell property. Ask its office.`],
+    rules: ["The state's own rules on tax sales, with the official sources.", "Open only the part you need. This is reading, not legal advice."],
+    guide: [`Choose the kind of sale, then a ${unit} if you have one in mind.`, "Each answer names its official source. Confirm it there before you pay."],
+    watchlist: [`The few properties you are serious about, up to ${BID_LIST_MAX}.`, "Press Watch on a property to add it here. Press it again to remove it."],
+    research: ["Make a list, save properties to it, and mark how far you are with each.", "Your notes are yours: they never change the public record."]
+  }[name] || null;
+}
+function renderPageHow(name) {
+  let el = document.getElementById("pageHow");
+  const lines = pageHowHidden() ? null : pageHowLines(name);
+  if (!el) {
+    const first = document.getElementById("pageDashboard");
+    if (!first || !lines) return;
+    el = document.createElement("details");
+    el.id = "pageHow"; el.className = "page-how";
+    first.before(el);
+    el.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.howAll) showPage("help"); else { setPageHowHidden(true); el.hidden = true; }
+    });
+  }
+  el.hidden = !lines;
+  if (!lines || el.dataset.page === name) return;
+  el.dataset.page = name; el.open = false;
+  el.innerHTML = `<summary>How this page works</summary><ul>${lines.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <p><button type="button" class="link-btn" data-how-all="1">Every feature explained →</button> <button type="button" class="link-btn" data-how-hide="1">Hide this line</button></p>`;
+}
+
+// The account menu: the profile, password, billing, theme, look and delete
+// entries fold under Settings. The buttons MOVE, so each keeps its handler.
+function setAcctSettings(open) {
+  const b = document.getElementById("acctSettingsBtn"), box = document.getElementById("acctSettings");
+  if (!b || !box) return;
+  box.hidden = !open; b.setAttribute("aria-expanded", String(open));
+}
+function installSimpleMenu() {
+  const menu = document.getElementById("accountMenu"), g = document.getElementById("accountGoto");
+  if (!menu || !g || document.getElementById("acctSettings")) return;
+  const alerts = document.getElementById("alertsMenuItem"), saved = g.querySelector('[data-goto="saved"]');
+  if (alerts && saved) saved.after(alerts);
+  const head = g.querySelector(".account-goto-head"); if (head) head.remove();
+  menu.querySelectorAll(":scope > .account-group-head, :scope > .account-divider").forEach(h => h.remove());
+  g.insertAdjacentHTML("afterend", `<button class="account-item" id="acctSettingsBtn" type="button" role="menuitem" aria-expanded="false" aria-controls="acctSettings">Settings</button><div class="acct-settings" id="acctSettings" role="group" aria-label="Settings" hidden></div>`);
+  const box = document.getElementById("acctSettings");
+  ["editProfileBtn", "changePasswordBtn", "billingBtnMenu", "themeBtn", "lookMenuInAccount", "deleteAccountBtn"].forEach(id => { const el = document.getElementById(id); if (el) box.appendChild(el); });
+  document.getElementById("acctSettingsBtn").addEventListener("click", () => setAcctSettings(box.hidden));
+  const out = document.getElementById("signOutBtn");
+  if (out) out.insertAdjacentHTML("beforebegin", `<hr class="account-divider" role="separator">`);
+  renderSavedPage();
+}
+installSimpleMenu();
 
 // ---- Sign in / Create account at equal weight ----
 function installAuthModeTabs() {
