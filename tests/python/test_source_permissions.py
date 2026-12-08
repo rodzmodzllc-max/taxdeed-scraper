@@ -353,7 +353,7 @@ def test_every_guarded_source_id_has_a_record():
     assert named <= known, named - known
 
 
-@pytest.mark.parametrize("name", ["harvest_all_counties.ps1", "harvest_okaloosa_bid4assets.ps1", "harvest_lienhub_certificates.ps1",
+@pytest.mark.parametrize("name", ["harvest_all_counties.ps1", "harvest_lienhub_certificates.ps1",
                                   "sync-harvest-to-supabase.ps1", "sync-certificates-to-supabase.ps1", "sync-laft-to-supabase.ps1"])
 def test_powershell_guard_command_allows_today_and_fails_closed(name, tmp_path):
     from ps1_permission_guard import guard_args

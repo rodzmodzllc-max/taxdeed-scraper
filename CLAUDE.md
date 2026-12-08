@@ -4123,3 +4123,11 @@ Stable facts:
 - **Sources:** `texas_closeout.DATED_LIST_SOURCE_IDS` closes a row still printed on a list dated to a held sale, never as
   sold. PBFCM "Results" PDFs are never inventory. A withdrawn ArcGIS list gets `superseded`. The accuracy watchdog
   saves its baseline after red runs too.
+
+## Okaloosa is link-only (2026-12-07, owner decision)
+
+- The Okaloosa Clerk's reply (received 2026-11-23, `data/office_replies.csv`) does not authorize automated access to its own
+  or its providers' systems. `fl_bid4assets_okaloosa` is RESTRICTED and the workflow step is gone; the app links to the
+  official sale page. Restore only on a written authorization.
+- Never put a stopped source in a shared store gate (`sync-harvest-to-supabase.ps1`, `stamp_seen.py`,
+  `auction_events_writer.py`): one denied source there stops the sync of every Florida county.

@@ -62,7 +62,7 @@ STAMP_ELIGIBLE = frozenset({"COMPLETE", "EMPTY"})
 # `store` permission (data/source_permissions.csv) before anything is written;
 # a pair not listed here is never stamped (fail closed).
 STORE_SOURCES = {
-    ("FL", "auction"): (("fl_realauction", "fl_bid4assets_okaloosa"), "sale_calendar"),
+    ("FL", "auction"): (("fl_realauction",), "sale_calendar"),
     ("FL", "certificate"): (("fl_lienhub_certificates",), "county_held_certificates"),
     # Texas (2026-10-26): the LGBS / RealAuction sync never set last_seen_at,
     # so every Texas row read as never-read ("unknown") after each harvest.

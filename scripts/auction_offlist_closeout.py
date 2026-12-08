@@ -81,7 +81,7 @@ GRACE = timedelta(hours=36)          # app.js OFF_LIST_GRACE_MS
 PAGE_SIZE = 10                       # RealAuction items per Waiting page (realauction_results.PAGE_SIZE)
 SALE_DAY_UTC_OFFSET = timedelta(hours=-6)
 HOSTS_PATH = REPO / "data" / "realauction_counties.csv"
-OTHER_DEED_COUNTIES = frozenset({"Okaloosa"})   # harvest_okaloosa_bid4assets.ps1
+OTHER_DEED_COUNTIES: frozenset[str] = frozenset()   # none: Okaloosa (Bid4Assets) is not read since 2026-12-07
 SELECT = "id,county,case_no,status,sale_date,last_seen_at"
 BATCH = 100
 
@@ -173,7 +173,7 @@ def day_reads(status_entries) -> dict[tuple[str, str], dict]:
 
 def covered_counties(path: Path | str = HOSTS_PATH) -> set[str]:
     """Every county a deeds harvester reads: the RealAuction host list plus
-    Okaloosa's Bid4Assets feed. An unreadable or empty list gives an empty
+    OTHER_DEED_COUNTIES. An unreadable or empty list gives an empty
     set, which disables the past-sale rule (fail closed)."""
     try:
         with open(path, newline="", encoding="utf-8") as fh:

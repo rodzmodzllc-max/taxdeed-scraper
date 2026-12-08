@@ -1547,7 +1547,7 @@
       }
      ],
      "eligibility": "OFFERED",
-     "eligibility_basis": "F.S. 197.502(6) and 197.542(1), read 2026-10-05, provide for the clerk's public sale of tax deeds with a statutory opening bid; 46 county sale sites are read in production (fl_realauction, fl_bid4assets_okaloosa).",
+     "eligibility_basis": "F.S. 197.502(6) and 197.542(1), read 2026-10-05, provide for the clerk's public sale of tax deeds with a statutory opening bid; 46 county sale sites are read in production (fl_realauction).",
      "eligibility_verified_on": "2026-10-05",
      "fields": {
       "amount": {
@@ -1654,7 +1654,7 @@
       ]
      },
      "sources": {
-      "approved_for_customers": 47,
+      "approved_for_customers": 46,
       "counties": [
        "Alachua",
        "Baker",
@@ -1706,7 +1706,7 @@
       ],
       "implemented": 47,
       "known": 47,
-      "restricted": 0,
+      "restricted": 1,
       "rows": [
        {
         "amount_kind": "OPENING_BID",
@@ -2203,17 +2203,17 @@
        },
        {
         "amount_kind": "OPENING_BID",
-        "approved_for_customers": true,
+        "approved_for_customers": false,
         "canonical_url": "https://www.bid4assets.com/OkaloosaFLTax/listings",
         "county": "Okaloosa",
         "governance_status": "APPROVED_GRANDFATHERED",
         "harvester": "harvest_okaloosa_bid4assets.ps1",
         "has_evidence": true,
         "implemented": true,
-        "last_checked": "2026-09-30",
-        "publication_status": "APPROVED_GRANDFATHERED",
+        "last_checked": "2026-12-07",
+        "publication_status": "RESTRICTED",
         "publishing_unit_name": "Okaloosa County Clerk of the Circuit Court (Bid4Assets platform)",
-        "restrictions": "",
+        "restrictions": "Okaloosa County Clerk written reply (received 2026-11-23): automated access to the Clerk's or its providers' systems is not authorized. Owner decision 2026-12-07: not read and not shown; link to the official pages only, until a written authorization is on file.",
         "source_id": "fl_bid4assets_okaloosa",
         "update_frequency": "not published by the source; the sale calendar is read twice daily by the deeds job (10:00 / 22:00 UTC)",
         "verification_status": "PRODUCTION_VERIFIED"
@@ -2512,8 +2512,8 @@
      },
      "tracked": "TRACKED",
      "withheld": {
-      "basis": "every production source of the ledger is customer-approved",
-      "source_not_approved": 0
+      "basis": "the ledger mixes approved and unreviewed sources; the snapshot does not split rows by source",
+      "source_not_approved": null
      }
     },
     "AVAILABLE": {

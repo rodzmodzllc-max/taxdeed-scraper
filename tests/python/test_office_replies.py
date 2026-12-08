@@ -274,3 +274,26 @@ def test_citrus_limits_are_read_from_the_register_and_enforced(tmp_path):
     # The Pioneer harvester calls the limiter before every request, retries included.
     assert "LIMITER.before_request(_grid_url(base_url))" in (REPO / "scripts" / "harvest_laft_pioneer.py").read_text()
     assert isinstance(pioneer.LIMITER, HL.HostLimiter)
+
+
+def test_okaloosa_refused_automation_stops_only_okaloosa():
+    r = _reply("Okaloosa County Clerk of Court (Tax Deeds)")
+    assert r.automated_collection == "PROHIBITED" and not r.pending and r.commercial_use == "NOT_ANSWERED"
+    assert O.prohibits_reuse("fl_bid4assets_okaloosa", "FL", "Okaloosa")
+    for op in ("fetch", "parse", "store", "display"):
+        assert not P.authorize("fl_bid4assets_okaloosa", op, state="FL", county="Okaloosa", dataset="sale_calendar").allowed
+    # The old reader stops at its guard, before any request.
+    import subprocess, sys  # noqa: PLC0415, E401
+    from ps1_permission_guard import guard_args  # noqa: PLC0415
+    args = guard_args((REPO / "scripts" / "harvest_okaloosa_bid4assets.ps1").read_text(encoding="utf-8"))
+    res = subprocess.run([sys.executable, str(REPO / "scripts" / "source_permission_check.py"), *args],
+                         capture_output=True, text=True, cwd=str(REPO))
+    assert res.returncode == 3 and "RESTRICTED" in res.stdout
+    # The other counties' sync must never wait on the stopped source.
+    for name in ("sync-harvest-to-supabase.ps1", "auction_events_writer.py"):
+        assert "fl_bid4assets_okaloosa" not in (REPO / "scripts" / name).read_text(encoding="utf-8"), name
+    stamp = (REPO / "scripts" / "stamp_seen.py").read_text(encoding="utf-8")
+    assert '("FL", "auction"): (("fl_realauction",), "sale_calendar")' in stamp
+    assert P.authorize("fl_realauction", "store", state="FL", dataset="sale_calendar").allowed
+    # The official sale page stays a link.
+    assert O.restricted_link_reason("https://www.bid4assets.com/OkaloosaFLTax/listings") is None
