@@ -4105,3 +4105,21 @@ Stable facts:
 - Signed-in usage stays in `product_events` (session_start, search_performed, property_viewed, ...).
 - taxacq.com is verified in Google Search Console (root-only `google31d1c092e406323e.html`, never delete it) with
   `sitemap.xml` submitted.
+
+## Requests from the tax deed groups (2026-12-07, migration 053 NOT applied)
+
+- **Check before you bid + calendar:** `public/bid-sheet.js` (pure helpers, the sheet and the .ics file), opened from the
+  property page. It reuses the app's own facts and links; TAXACQ does not check title. No calendar file for past sales.
+- **Low-amount pages:** `publish_public_listings.py` also writes `under-v1.json` (same row rules as `v1.json`) for
+  `/listings/1000-or-less` and `/listings/5000-or-less`. Opening bids are never shown as prices.
+- **Florida sold prices are OFF** (`SOLD_PRICES_PUBLIC = False`, test-pinned to `data/source_permissions.csv`, which marks
+  display of RealAuction results LEGAL_REVIEW_REQUIRED). Switch steps: `docs/admin.md`.
+- **Guides:** `/guides/start` and "After you win" come from `build_public_guides.py` (`KIND_OF_SALE`, `AFTER_TOPICS`);
+  a new state needs a `KIND_OF_SALE` entry. `deed_when` is in `JOURNEY_MAP` and `DEFAULT_JOURNEY`; keep them equal.
+  The listings pages share the guide footer, so rebuild both.
+- **Saved-search e-mails are written and OFF:** migration 053, function `saved-search-email`, three switches (function
+  secret and repository variable `SAVED_SEARCH_EMAIL`, `config.js` `savedSearchEmail`). Owner approval first;
+  activation order in `docs/customer-monitoring.md` section 5.
+- **Sources:** `texas_closeout.DATED_LIST_SOURCE_IDS` closes a row still printed on a list dated to a held sale, never as
+  sold. PBFCM "Results" PDFs are never inventory. A withdrawn ArcGIS list gets `superseded`. The accuracy watchdog
+  saves its baseline after red runs too.

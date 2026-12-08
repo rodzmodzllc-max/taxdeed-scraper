@@ -85,4 +85,4 @@ def test_saved_property_reuses_the_existing_watchlist():
 
 
 def test_service_worker_cache_bumped():
-    assert 'const CACHE = "tdw-shell-v205"' in SW
+    assert 'const CACHE = "tdw-shell-v207"' in SW
