@@ -286,10 +286,19 @@ DISCLAIMER = ("TAXACQ is not affiliated with any county, parish, state office or
               "page linked with each answer governs; this guide is research help, not legal advice.")
 
 
+# TAXACQ's own public accounts, on every guide and listings page (and, by hand, on public/index.html's landing).
+FOLLOW = ('Follow TAXACQ for tax sale rules, state by state: '
+          '<a href="https://www.facebook.com/profile.php?id=61596716684328" rel="noopener">Facebook</a>'
+          ' · <a href="https://www.youtube.com/@taxacq" rel="noopener">YouTube</a>'
+          ' · <a href="https://x.com/Taxacq" rel="noopener">X</a>'
+          ' · <a href="https://www.instagram.com/taxacq/" rel="noopener">Instagram</a>')
+
+
 def foot() -> str:
     return f"""</main>
 <footer class="g-foot"><div class="g-foot-inner">
 <p class="g-disclaimer">{esc(DISCLAIMER)}</p>
+<p>{FOLLOW}</p>
 <p><a href="/listings/">Current listings</a> · <a href="/guides/">All county guides</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/source-disclaimer">Source &amp; research disclaimer</a> · <a href="mailto:info@taxacq.com">info@taxacq.com</a></p>
 </div></footer>
 </body>
