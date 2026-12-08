@@ -40,17 +40,14 @@ M020 = REPO / "scripts/migrations/020_state_extensible_vocabulary.sql"
 # ==================== 1. registration without activation ====================
 
 
-def test_r01_alabama_is_registered_representable_and_not_production():
+def test_r01_alabama_is_registered_and_activated_on_the_transcripts():
     cfg = states.get_state("AL")
-    assert cfg is states.AL and cfg.name == "Alabama" and cfg.production is False and cfg.activated is False
+    assert cfg is states.AL and cfg.name == "Alabama" and cfg.production is True and cfg.activated is True   # 2026-12-07, docs/alabama.md
     assert set(cfg.publishing_units) == {"STATE", "COUNTY"} and cfg.production_inventory_types == {"STATE_HELD_TAX_LAND"}
-    # The lifecycle type is DECLARED (what would be stamped once activated
-    # and storable) but lifecycle_inventory("AL") still refuses (x02).
-    assert cfg.lifecycle_inventory_type == "STATE_HELD_TAX_LAND" and "State inventory" in cfg.lifecycle_inventory_basis
-    assert cfg.activation == frozenset()
+    assert cfg.lifecycle_inventory_type == "STATE_HELD_TAX_LAND" and cfg.lifecycle_inventory_basis
+    assert cfg.activation == states.ALL_REQUIREMENTS and len(states.ACTIVATION_REQUIREMENTS) == 10
     assert states.state_problems("AL") == []                       # the model may represent it
-    assert not states.is_activated("AL") and "AL" not in states.PRODUCTION_STATES
-    assert states.activation_blockers("AL") == list(states.ACTIVATION_REQUIREMENTS) and len(states.ACTIVATION_REQUIREMENTS) == 10
+    assert states.is_activated("AL") and "AL" in states.PRODUCTION_STATES and states.activation_blockers("AL") == []
     # FL / TX unchanged: production, activated, no blockers.
     for code in ("FL", "TX"):
         assert states.is_activated(code) and states.activation_blockers(code) == [] and states.get_state(code).activation == states.ALL_REQUIREMENTS
@@ -122,8 +119,8 @@ def _al_kwargs(**over):
     return base
 
 
-def test_g01_committed_registry_has_exactly_one_alabama_candidate_that_is_not_production():
-    al = [r for r in ROWS if r.state == "AL"]
+def test_g01_the_2026_09_30_statewide_candidate_is_still_one_non_production_row():
+    al = [r for r in ROWS if r.state == "AL" and r.source_id == "al_ador_state_land"]
     assert len(al) == 1 and AL_ROW is al[0]
     assert AL_ROW.publishing_unit == "STATE" and AL_ROW.county == STATEWIDE_UNIT
     assert "Alabama Department of Revenue" in AL_ROW.publishing_unit_name
@@ -150,7 +147,7 @@ def test_g01_committed_registry_has_exactly_one_alabama_candidate_that_is_not_pr
         filled = (r.publishing_unit_name != "", r.amount_kind != "", r.update_frequency != "", r.source_terminology != "")
         assert all(filled) if r.is_production else not any(filled), (r.state, r.county, r.source_id)
     # TX AVAILABLE units: LGBS 8 + PBFCM 45 + MVBA 10 + 6 county lists since the owner's decisions of 2026-10-26.
-    assert len(csr.expected_harvest_units(ROWS, "FL")) == 56 and len(csr.expected_harvest_units(ROWS, "TX")) == 69 + 37 and csr.production_rows(ROWS, "AL") == []  # + 37 vendor counties (2026-11-30)
+    assert len(csr.expected_harvest_units(ROWS, "FL")) == 56 and len(csr.expected_harvest_units(ROWS, "TX")) == 69 + 37 and len(csr.production_rows(ROWS, "AL")) == 67  # AL: one row per county (2026-12-07); + 37 vendor counties (2026-11-30)
     with open(csr.REGISTRY_PATH, newline="", encoding="utf-8") as fh:
         assert csv.DictReader(fh).fieldnames == csr.EXTENDED_COLUMNS
 
@@ -160,7 +157,7 @@ def test_g02_registry_validation_for_the_new_columns(monkeypatch):
     assert csr.validate_row(csr.CountySourceRow(**_al_kwargs(publishing_unit_name=""))) == ["STATE-level row must name its publishing unit (publishing_unit_name)"]
     assert csr.validate_row(csr.CountySourceRow(**_al_kwargs(amount_kind="QUOTE"))) == ["amount_kind 'QUOTE'"]
     assert csr.validate_row(csr.CountySourceRow(**_al_kwargs(publishing_unit="PARISH", county="Mobile", publishing_unit_name=""))) == ["publishing_unit 'PARISH' is not one AL publishes by"]
-    # A production Alabama row is refused through the gate (state not activated). Since
+    # Since
     # migration 020 its inventory type is storable, so the storability rule no longer
     # fires for it - but the rule itself still refuses anything outside the storable set.
     prod = csr.CountySourceRow(**_al_kwargs(verification_status="PRODUCTION_VERIFIED", governance_status="APPROVED", harvester="x",
@@ -169,8 +166,8 @@ def test_g02_registry_validation_for_the_new_columns(monkeypatch):
     assert msg not in csr.validate_row(prod)
     monkeypatch.setattr(csr, "DB_SUPPORTED_INVENTORY_TYPES", csr.DB_SUPPORTED_INVENTORY_TYPES - {"STATE_HELD_TAX_LAND"})
     assert msg in csr.validate_row(prod)
-    assert not prod.runnable
-    assert evaluate_source(prod).layer == "state_activation" and not evaluate_source(prod).allowed
+    inactive = csr.CountySourceRow(**{**prod.__dict__, "state": "AR"})       # a state that is not activated never runs
+    assert not inactive.runnable and evaluate_source(inactive).layer == "state_activation" and not evaluate_source(inactive).allowed
 
 
 def test_g03_to_db_rows_keeps_the_live_shape_for_fl_tx_and_needs_020_for_alabama():
@@ -185,7 +182,7 @@ def test_g03_to_db_rows_keeps_the_live_shape_for_fl_tx_and_needs_020_for_alabama
     # 022 (AVAILABLE commercialization) carries the publication and purchase-path columns too.
     ext22 = csr.to_db_rows(ROWS, schema="022")
     assert all(set(d) == set(csr.EXTENDED_COLUMNS) and d["publication_status"] for d in ext22)
-    al = next(d for d in ext if d["state"] == "AL")
+    al = next(d for d in ext if d["source_id"] == "al_ador_state_land")
     assert al["publishing_unit"] == "STATE" and al["canonical_url"] == ala.ADOR_SEARCH_URL and al["amount_kind"] == "QUOTED_ON_APPLICATION"
     assert all(d["publishing_unit"] == "COUNTY" for d in ext if d["state"] in ("FL", "TX"))
     # 2026-10-11: production FL / TX rows carry their amount kind; candidates that were never read carry none.
@@ -304,14 +301,11 @@ def test_a04_a_published_amount_is_carried_only_with_a_declared_kind_and_a_count
 # ==================== 5. gates: an inactive state cannot run anywhere ====================
 
 
-def test_x01_adapter_can_never_run_today_and_has_no_transport():
+def test_x01_the_old_adapter_is_not_enabled_and_has_no_transport():
     d = ala.can_run(_cfg())
-    assert not d.allowed and d.reason.startswith("state AL is not activated")
+    assert not d.allowed and d.reason == "source configuration is not enabled"
     with pytest.raises(RuntimeError, match="may not run"):
         ala.harvest(_cfg(), lambda url: "", retrieved_at=T)
-    # Even a configuration that claims full verification is refused while the state is inactive.
-    verified = _cfg(live_verified=True, identifier_format_established=True, parser_fixture_validated=True, enabled=True)
-    assert not ala.can_run(verified).allowed
     src = (REPO / "harvesters/otc/adapters/alabama.py").read_text(encoding="utf-8")
     for node in ast.walk(ast.parse(src)):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -323,18 +317,18 @@ def test_x01_adapter_can_never_run_today_and_has_no_transport():
     # The only hosts the module names are the agency's own (the evidence ledger).
     hosts = set(re.findall(r"https://([^/\s\"']+)", src))
     assert hosts == {ala.ADOR_HOST}, hosts
-    # The one ADOR row of the registry carries exactly those URLs and nothing else names the host.
-    csv_text = (REPO / "data/county_source_registry.csv").read_text(encoding="utf-8")
-    assert csv_text.count("https://www.revenue.alabama.gov/") == 2 and csv_text.count("\nAL,") == 1
+    # Every Alabama row of the registry names only the agency's own pages: one per county and the old statewide row.
+    al = [r for r in ROWS if r.state == "AL"]
+    assert len(al) == 68 and all(r.canonical_url.startswith(f"https://{ala.ADOR_HOST}/") for r in al)
 
 
-def test_x02_the_gate_registry_and_lifecycle_all_refuse_alabama():
-    assert evaluate_source(AL_ROW).layer == "state_activation" and not evaluate_source(AL_ROW).allowed
+def test_x02_the_old_statewide_row_is_refused_and_an_inactive_state_has_no_lifecycle():
+    assert evaluate_source(AL_ROW).layer == "verification" and not evaluate_source(AL_ROW).allowed
     assert not AL_ROW.runnable
     with pytest.raises(ValueError, match="not activated"):
-        L.lifecycle_inventory("AL")
-    assert L.load_expected_units(csr.REGISTRY_PATH, "AL") == []               # nothing expected of a candidate
-    assert L.load_registry_purchase_paths(csr.REGISTRY_PATH, "AL") == {}
+        L.lifecycle_inventory("AR")
+    assert L.load_expected_units(csr.REGISTRY_PATH, "AR") == []               # nothing expected of a candidate
+    assert L.load_registry_purchase_paths(csr.REGISTRY_PATH, "AR") == {}
 
 
 def test_x03_activating_the_hypothetical_state_in_a_fixture_is_the_only_way_through_and_fl_tx_are_unchanged():

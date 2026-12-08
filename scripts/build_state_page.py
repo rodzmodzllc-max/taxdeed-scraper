@@ -121,6 +121,13 @@ PAGES = {
                       "County's back-tax land auction list.</b> Figures are shown as each list publishes them. The counties' "
                       "February tax-lien sales are not tracked. No fee or closing-cost rule is tracked. Confirm terms with "
                       "the county and a title company or attorney before buying."),
+    # Alabama (2026-12-07): the Department of Revenue's county transcripts (docs/alabama.md).
+    "AL": dict(name="Alabama",
+               notice="<b>Alabama coverage is the Department of Revenue's own list of tax-delinquent property the State holds, "
+                      "for all 67 counties.</b> The list gives no street address and no price: the State e-mails a price quote "
+                      "after you apply. A buyer receives an assignment of the tax sale certificate or a tax deed, and the State "
+                      "says neither gives clear title. County tax auctions and lien sales are not tracked. Confirm terms with "
+                      "the Department and a title company or attorney before buying."),
 }
 
 

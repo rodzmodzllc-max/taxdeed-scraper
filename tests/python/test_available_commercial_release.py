@@ -32,7 +32,7 @@ import outcome_ingest as OI  # noqa: E402
 import publication_gate as PG  # noqa: E402
 import purchase_path_engine as PE  # noqa: E402
 
-EXPANSION_STATES = {"MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ"}   # + AVAILABLE expansion 2026-10-04; AZ 2026-11-30
+EXPANSION_STATES = {"MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"}   # + AVAILABLE expansion 2026-10-04; AZ 2026-11-30
 ROWS = csr.load_registry()
 MIG = REPO / "scripts/migrations/023_available_commercial_release.sql"
 APP = (REPO / "public/app.js").read_text(encoding="utf-8")
@@ -493,14 +493,14 @@ def test_f03_filters_read_stored_fields_and_the_admin_panel_is_admin_gated():
     for f in ("public/index.html", "public/tx.html"):
         html = (REPO / f).read_text(encoding="utf-8")
         assert 'id="adminPublication" hidden' in html and 'id="availLandUseFilter"' in html and 'id="availGeocoded"' in html and 'id="availValues"' in html
-    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v208"') == 1
+    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v210"') == 1
 
 
 # ==================== 8. regressions ====================
 
 def test_r01_fl_tx_al_ar_la_az_regressions_hold():
     assert states.is_activated("FL") and states.is_activated("TX") and states.is_activated("LA")   # LA: 2026-09-30
-    for code in ("AL", "AR"):   # AZ activated 2026-11-30 (docs/arizona.md)
+    for code in ("AR",):   # AZ activated 2026-11-30 (docs/arizona.md), AL 2026-12-07 (docs/alabama.md)
         assert not states.is_activated(code)
     for r in ROWS:
         eff = pub.effective_publication(r)
@@ -519,8 +519,11 @@ def test_r01_fl_tx_al_ar_la_az_regressions_hold():
         elif r.source_id in EX.AZ_SOURCE_IDS:
             # Arizona (owner instruction 2026-11-30, docs/arizona.md): published, legal review pending.
             assert eff == "APPROVED" and r.is_production and "Owner approved customer publication 2026-11-30" in r.restrictions, r.source_id
-        elif r.source_id == "az_maricopa_state_cp":
-            # The 2026-09-30 search-index candidate: unchanged, never runnable.
+        elif r.source_id in EX.AL_SOURCE_IDS:
+            # Alabama (owner decision 2026-12-07, docs/alabama.md): the same kind of record.
+            assert eff == "APPROVED" and r.is_production and "Owner approved customer publication 2026-12-07" in r.restrictions, r.county
+        elif r.source_id in ("az_maricopa_state_cp", "al_ador_state_land"):
+            # The 2026-09-30 search-index candidates: unchanged, never runnable.
             assert eff == "UNREVIEWED" and not r.runnable
         elif r.state in EXPANSION_STATES:
             # Five-state sprint (2026-10-01): APPROVED only on a licence the source states (quoted), else UNREVIEWED.

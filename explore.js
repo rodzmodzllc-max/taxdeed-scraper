@@ -87,7 +87,8 @@ const STATE_ASSETS = {
   PA: { basemap: "pa-counties.svg", cities: "pa-cities.json", zips: "pa-zips.json" },
   MN: { basemap: "mn-counties.svg", cities: "mn-cities.json", zips: "mn-zips.json" },
   TN: { basemap: "tn-counties.svg", cities: "tn-cities.json", zips: "tn-zips.json" },
-  AZ: { basemap: "az-counties.svg", cities: "az-cities.json", zips: "az-zips.json" }
+  AZ: { basemap: "az-counties.svg", cities: "az-cities.json", zips: "az-zips.json" },
+  AL: { basemap: "al-counties.svg", cities: "al-cities.json", zips: "al-zips.json" }
 };
 const PAGE_STATE = STATE_ASSETS[document.body.dataset.state] ? document.body.dataset.state : "FL";
 const STATE_INFO = STATE_ASSETS[PAGE_STATE];
@@ -352,6 +353,12 @@ const PROJ = {
     y: { lon: 0, lat: -0.170327471, c: 6.319718643 },
     baseW: 1000,
     baseH: 1181
+  },
+  AL: {
+    x: { lon: 0.267998066, lat: 0, c: 23.731020373 },
+    y: { lon: 0, lat: -0.2035645, c: 7.13924761 },
+    baseW: 1000,
+    baseH: 1563
   }
 };
 

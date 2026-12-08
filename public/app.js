@@ -72,7 +72,9 @@ const STATE_META = {
   // 2026-10-08 (Tennessee): the Shelby County Land Bank (UNREVIEWED then; APPROVED for customer publication 2026-10-26, legal review pending).
   TN: { name: "Tennessee", page: "tn.html", basemap: "tn-counties.svg", cities: "tn-cities.json", zips: "tn-zips.json" },
   // 2026-11-30 (Arizona): basemap from scripts/build_state_basemap.py (us-atlas, FIPS 04).
-  AZ: { name: "Arizona", page: "az.html", basemap: "az-counties.svg", cities: "az-cities.json", zips: "az-zips.json" }
+  AZ: { name: "Arizona", page: "az.html", basemap: "az-counties.svg", cities: "az-cities.json", zips: "az-zips.json" },
+  // 2026-12-07 (Alabama): the Department of Revenue's county transcripts (docs/alabama.md); basemap FIPS 01.
+  AL: { name: "Alabama", page: "al.html", basemap: "al-counties.svg", cities: "al-cities.json", zips: "al-zips.json" }
 };
 // Unified navigation (2026-09-30): the states a person can switch between are
 // exactly STATE_META's keys - the states this app has a page, a basemap and
@@ -1465,6 +1467,11 @@ const EXPANSION_LEDGER_COPY = {
       "sub": "Parcels deeded to the State for unpaid taxes that Navajo County's Board of Supervisors lists for its back-tax land online auction.",
       "how": "Bid at the county's online auction on publicsurplus.com (Arizona region, Navajo County). The county states: 'The minimum bid is the total amount due.' All sales are final; title by Treasurer's deed may or may not be marketable. The counties' February tax-lien sales are not tracked.",
       "empty": "No Arizona auction parcels match. Arizona auction coverage is Navajo County's back-tax land auction list."
+    },
+    "AL": {
+      "sub": "No Alabama auction source is tracked.",
+      "how": "Alabama auction inventory is not harvested by this app. The Department of Revenue says a public tax auction is held every year, usually the first Monday in May.",
+      "empty": "No Alabama auction records are tracked. Alabama coverage is the State's own list of tax-delinquent property it holds (see Available)."
     }
   },
   "laft": {
@@ -1522,6 +1529,11 @@ const EXPANSION_LEDGER_COPY = {
       "sub": "Tax-deeded land the State holds after an auction found no buyer, from Maricopa County's own unsold parcel list.",
       "how": "Make an offer on Maricopa County's Parcel Offer Form; the Board of Supervisors decides. The figure shown is the list's 'Total Due at Conveyance to State' - the back taxes and costs, not a minimum bid or a price.",
       "empty": "No Arizona available parcels match. Arizona Available coverage is Maricopa County's unsold tax-deeded land list."
+    },
+    "AL": {
+      "sub": "Tax-delinquent property the State of Alabama holds and offers for sale, from the Department of Revenue's weekly list for each county. The list gives no street address and no price.",
+      "how": "Apply to the Department of Revenue online; it e-mails you a price quote, and you have 10 calendar days from the date on the quote to pay. If the State has held the tax sale certificate less than three years you receive an assignment of the certificate; over three years, a tax deed. The State says neither one gives clear title.",
+      "empty": "No Alabama State-held property matches. Coverage is the Department of Revenue's list for every county; some counties' lists are empty."
     }
   },
   "certificate": {
@@ -1574,6 +1586,11 @@ const EXPANSION_LEDGER_COPY = {
       "sub": "Tax liens the State holds after the county's lien sale found no buyer ('State CP'), which the Maricopa County Treasurer sells by assignment. A certificate is a lien on the property, not the property.",
       "how": "Buy an assignment from the Maricopa County Treasurer; the Treasurer says 'Assignment purchasers must have a bidder number'. The figure shown is the list's Total Amount (tax, interest and fee as published). You are buying the lien, not the land.",
       "empty": "No Arizona State CP liens match. Arizona certificate coverage is the Maricopa County Treasurer's available State CP list."
+    },
+    "AL": {
+      "sub": "No Alabama certificate source is tracked.",
+      "how": "Alabama certificate inventory is not harvested by this app. Certificates the State itself holds are on its Available list.",
+      "empty": "No Alabama certificate records are tracked. Property the State holds, including certificates held less than three years, is under Available."
     },
     "TN": {
       "sub": "No Tennessee certificate source is tracked.",
@@ -1632,7 +1649,7 @@ var AVAILABLE_PROGRAMS = {
   mn_stpaul_hra_properties: "HRA land held for resale",
   wi_sauk_tax_foreclosure_otp: "Tax-foreclosed land (offer to purchase)",
   la_ebr_adjudicated: "Adjudicated property",
-  al_ador_state_land: "State-held tax land", ar_cosl_post_auction: "Post-auction state land",
+  al_ador_state_land: "State-held tax land", al_ador_transcripts: "State-held tax-delinquent property", ar_cosl_post_auction: "Post-auction state land",
   // Texas: struck-off / resale / trust property, as each list names it.
   tx_lgbs: "Struck-off / future-sale inventory (vendor listing)",
   tx_pbfcm: "Resale list of struck-off property (vendor listing)",
@@ -1646,6 +1663,21 @@ var AVAILABLE_PROGRAMS = {
 };
 function availableProgram(p) {
   return AVAILABLE_PROGRAMS[(p && (p.source_id || p.harvester_source)) || ""] || "Government-held property";
+}
+// Alabama (docs/alabama.md): the State's list names the year a property was
+// sold to it, and the Department of Revenue says what a buyer receives by how
+// long the State has held it (under / over three years). The exact sale date is
+// not published, so a property sold three years before the list could be
+// either - the text says so. Null for every other row.
+function alabamaStateHeld(p) {
+  if (!p || (p.source_id || p.harvester_source) !== "al_ador_transcripts") return null;
+  const prov = p.otc_provenance && typeof p.otc_provenance === "object" ? p.otc_provenance : {};
+  const year = Number(prov.year_sold_to_state), list = Number(String(p.list_as_of || "").slice(0, 4));
+  if (!Number.isInteger(year) || year < 1900 || !list || year > list) return null;
+  const age = list - year;
+  return { year, receives: age > 3 ? "Tax deed (held over three years)"
+    : age < 3 ? "Assignment of the tax sale certificate, not a deed (held less than three years)"
+    : "Assignment of the certificate or a tax deed, depending on the date it was sold to the State" };
 }
 const datedListText = p => `Adjudicated · list as of ${p.list_as_of ? fmtDate(p.list_as_of) : "date not published"}`;
 
@@ -2454,7 +2486,8 @@ const MINIMAP_PROJ = {
   PA: { x: { lon: 0.164794867, lat: 0, c: 13.289401314 }, y: { lon: 0, lat: -0.365727205, c: 15.492773054 }, baseW: 1000, baseH: 597 },
   MN: { x: { lon: 0.123882385, lat: 0, c: 12.066279913 }, y: { lon: 0, lat: -0.163731421, c: 8.104039826 }, baseW: 1000, baseH: 1098 },
   TN: { x: { lon: 0.110842134, lat: 0, c: 10.030011741 }, y: { lon: 0, lat: -0.50263163, c: 18.509220566 }, baseW: 1000, baseH: 272 },
-  AZ: { x: { lon: 0.166435638, lat: 0, c: 19.128947313 }, y: { lon: 0, lat: -0.170327471, c: 6.319718643 }, baseW: 1000, baseH: 1181 }
+  AZ: { x: { lon: 0.166435638, lat: 0, c: 19.128947313 }, y: { lon: 0, lat: -0.170327471, c: 6.319718643 }, baseW: 1000, baseH: 1181 },
+  AL: { x: { lon: 0.267998066, lat: 0, c: 23.731020373 }, y: { lon: 0, lat: -0.2035645, c: 7.13924761 }, baseW: 1000, baseH: 1563 }
 };
 function minimapProject(lat, lon) {
   const p = MINIMAP_PROJ[PAGE_STATE];   // PAGE_STATE is always a STATE_META key; each has its own fit
@@ -3677,6 +3710,7 @@ const HARVESTER_SOURCE_NAMES = {
   tx_hood_cad_struck_off: "Hood Central Appraisal District - Struck Off Property List",
   la_ebr_adjudicated: "East Baton Rouge Parish open data - Adjudicated Parcel",
   al_ador_state_land: "Alabama Department of Revenue - state-held tax land",
+  al_ador_transcripts: "Alabama Department of Revenue - county transcripts of tax-delinquent property",
   ar_cosl_post_auction: "Arkansas Commissioner of State Lands - Post Auction Sales List",
   az_maricopa_state_cp: "Maricopa County Treasurer - State CP liens",
   mi_detroit_landbank_lots: "Detroit Land Bank Authority - lots (ArcGIS layer)",
@@ -7425,11 +7459,13 @@ function acquisitionOf(p) {
     : (ACQUISITION_MODE_FOR_TYPE[tp.type] || "contact");
   const mode = (acq && ACQUISITION_MODE_LABELS[acq.mode]) ? acq.mode : typeMode;
   const str = k => acq && acq[k] ? String(acq[k]) : "";
+  // State-held property is sold by the State, not the county.
+  const seller = t => p.inventory_type === "STATE_HELD_TAX_LAND" ? t.replace("county", "State") : t;
   return {
     // Verified only with a source attached - the same rule hasVerifiedPath()
     // counts by, so a card and the dashboard can never disagree.
     verified: tp.type !== "none_published" && !!p.source_id,
-    mode, label: ACQUISITION_MODE_LABELS[mode], short: ACQUISITION_MODE_SHORT[mode],
+    mode, label: seller(ACQUISITION_MODE_LABELS[mode]), short: ACQUISITION_MODE_SHORT[mode],
     channels: acq && Array.isArray(acq.channels) ? acq.channels.map(String) : [],
     steps: acq && Array.isArray(acq.steps) ? acq.steps.map(String) : [],
     office: str("office"), address: str("address"), phone: str("phone"), email: str("email"), mailing: str("mailing_address"),
@@ -7470,7 +7506,7 @@ function acquisitionHtml(p) {
     (a.steps.length ? `<span class="acq-first"><b>First step:</b> ${esc(a.steps[0])}</span>` : "");
   const steps = a.steps.length ? `<ol class="acq-steps">${a.steps.map(st => `<li>${esc(st)}</li>`).join("")}</ol>` : "";
   const docs = [];
-  if (a.applicationUrl) docs.push(`<a href="${esc(a.applicationUrl)}" target="_blank" rel="noopener">Application / instructions document →</a>`);
+  if (a.applicationUrl) docs.push(`<a href="${esc(a.applicationUrl)}" target="_blank" rel="noopener">${applicationLinkText(a.applicationUrl)} →</a>`);
   if (a.url) docs.push(`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.typeLabel)} →</a>`);
   const docLine = docs.length ? sub(docs.join(" · ")) : "";
   const instr = a.instructions && !a.steps.length ? sub(`<span class="dec-instructions">Instructions published by the source: ${esc(a.instructions)}</span>`) : "";
@@ -7944,8 +7980,8 @@ function countyAvailableHtml(c, st, sources, rows, seeAll) {
     const rows2 = [
       ["Evidence status", `<span class="acq-ev-status" data-status="${esc(status)}">${esc(ACQ_EVIDENCE_STATUS_LABELS[status] || status)}</span>${u && u.reason && status !== "VERIFIED" ? `<span class="kv-sub">${esc(u.reason)}</span>` : ""}`],
       ["Acquisition authority", office ? esc(office) : '<span class="muted">Not recorded</span>'],
-      ["How it is acquired", status === "VERIFIED" && mode ? esc(ACQUISITION_MODE_LABELS[mode] || mode) : '<span class="muted">Not yet verified</span>'],
-      ["Application / purchase document", appUrl ? `<a href="${esc(appUrl)}" target="_blank" rel="noopener" data-acq-link="form">Application / instructions document →</a>` : '<span class="muted">Not published</span>'],
+      ["How it is acquired", status === "VERIFIED" && mode ? esc((ra && ra.mode === mode && ra.label) || ACQUISITION_MODE_LABELS[mode] || mode) : '<span class="muted">Not yet verified</span>'],
+      ["Application / purchase document", appUrl ? `<a href="${esc(appUrl)}" target="_blank" rel="noopener" data-acq-link="form">${applicationLinkText(appUrl)} →</a>` : '<span class="muted">Not published</span>'],
       ["Official process page", evUrl ? `<a href="${esc(evUrl)}" target="_blank" rel="noopener" data-acq-link="instructions">${esc(evTitle)} →</a>${observed ? `<span class="kv-sub">Last verified ${esc(dateOnly(observed))}</span>` : ""}` : '<span class="muted">Not yet verified</span>']
     ];
     const stepsHtml = status === "VERIFIED" && steps.length ? `<ol class="acq-steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : "";
@@ -9168,11 +9204,17 @@ function availableWhy(p) {
   return { text: "On the source's Available list", basis: "" };
 }
 // The primary action: the most direct thing the evidence lets a customer do.
+// A site address with no path is an online portal (Alabama's application), not a form to download.
+function isPortalUrl(u) {
+  try { return new URL(u).pathname === "/"; } catch (_) { return false; }
+}
+function applicationLinkText(u) { return isPortalUrl(u) ? "Online application" : "Application / instructions document"; }
 function acquisitionCta(a) {
   if (!a || !a.verified) return null;
   if (a.type === "direct_property_url" && a.url) return { label: "Open county acquisition page", href: a.url };
   if (a.type === "application_page" && a.url) return { label: "Start application", href: a.url };
   if (a.type === "application_download" && a.url) return { label: a.mode === "bid" ? "Download bid form" : "Download application", href: a.url };
+  if (isPortalUrl(a.applicationUrl)) return { label: "Start application", href: a.applicationUrl };
   if (a.applicationUrl) return { label: "Download application", href: a.applicationUrl };
   if (a.type === "county_instructions" && a.url) return { label: "View purchase instructions", href: a.url };
   if (a.email) return { label: "Contact county to purchase", href: `mailto:${a.email}`, sub: a.email };
@@ -9424,6 +9466,8 @@ function acquireBlockHtml(p) {
   } else {
     cta = acquisitionCta(a);
     howRows.push(["Method", esc(a.label)]);
+    const held = alabamaStateHeld(p);
+    if (held) howRows.push(["What you receive", `${esc(held.receives)}<span class="acq-sub">Sold to the State in ${esc(String(held.year))}. The State says neither an assignment nor a tax deed gives clear title.</span>`]);
     if (a.steps.length) howRows.push(["Instructions", `<ol class="acq-steps">${a.steps.map(st => `<li>${esc(st)}</li>`).join("")}</ol>`]);
     else if (a.instructions) howRows.push(["Instructions", esc(a.instructions)]);
     if (state === "partial") howRows.push(["Additional acquisition details", notYet]);
@@ -9616,7 +9660,7 @@ function availableDecisionHtml(p) {
   // the county's process / evidence page, the application document.
   const docs = [];
   if (acq.evidenceUrl) docs.push(link(acq.evidenceUrl, acq.evidenceTitle ? `${acq.evidenceTitle} (acquisition evidence)` : "Acquisition evidence page"));
-  if (acq.applicationUrl) docs.push(link(acq.applicationUrl, "Application / instructions document"));
+  if (acq.applicationUrl) docs.push(link(acq.applicationUrl, applicationLinkText(acq.applicationUrl)));
   rows.push(q("source", "Where did the data come from?", `${src.join(" · ")}${docs.length ? sub(docs.join(" · ")) : ""}${sub(esc("Field-by-field origin is in the Data Quality & Provenance card below."))}`));
   // 9. How fresh is it?
   const fresh = [];
@@ -9869,7 +9913,8 @@ const INVENTORY_TYPE_LABELS = {
   POST_SALE_FIXED_PRICE: "Lands Available - over the counter from the clerk, no bidding (F.S. 197.502(7))",
   STRUCK_OFF_HELD_IN_TRUST: "Struck off to the taxing units, held in trust (Texas)",
   FUTURE_RESALE: "Awaiting a future resale (Texas)",
-  ADJUDICATED_PROPERTY: "Adjudicated to the parish after no one bought it at the tax sale (Louisiana)"
+  ADJUDICATED_PROPERTY: "Adjudicated to the parish after no one bought it at the tax sale (Louisiana)",
+  STATE_HELD_TAX_LAND: "Held by the State after a county tax sale, offered by application"
 };
 const AMOUNT_KIND_LABELS = {
   MINIMUM_PURCHASE_AMOUNT: "Minimum purchase amount", OPENING_BID: "Opening bid", ORIGINAL_OPENING_BID: "Original opening bid",
@@ -10599,6 +10644,11 @@ function inventoryCardHtml(p) {
   if (p.inventory_status !== undefined) inv.push(row("Status", inventoryStatusHtml(p)));
   inv.push(row("Inventory", INVENTORY_TYPE_LABELS[p.inventory_type] ? esc(INVENTORY_TYPE_LABELS[p.inventory_type])
     : muted("Not classified - the source has not said whether this is purchasable now")));
+  const alHeld = alabamaStateHeld(p);
+  if (alHeld) {
+    inv.push(row("Sold to the State", `${esc(String(alHeld.year))}<span class="kv-sub">The year on the State's list</span>`));
+    inv.push(row("What the buyer receives", `${esc(alHeld.receives)}<span class="kv-sub">The State says neither one gives clear title</span>`));
+  }
   // Amount: named for what it is (amountInfo) - the opening bid, the
   // official clerk total and any earlier statements are separate rows.
   const ainv = amountInfo(p);
@@ -15451,7 +15501,7 @@ const SOURCE_ID_LEDGERS = {
   tx_lgbs: ["auction", "laft"], tx_hctax: ["auction"], tx_jefferson_sheriff_sale: ["auction"], tx_bexar_resale: ["laft"],
   tx_montgomery_tax_trust: ["laft"], tx_orange_trust_property: ["laft"], tx_trinity_cad_resale: ["laft"],
   tx_randall_trustee_property: ["laft"], tx_hood_cad_struck_off: ["laft"], tx_pbfcm: ["auction", "laft"],
-  tx_mvba: ["auction", "laft"], tx_govease: ["auction"], al_ador_state_land: ["laft"], ar_cosl_post_auction: ["laft"],
+  tx_mvba: ["auction", "laft"], tx_govease: ["auction"], al_ador_state_land: ["laft"], al_ador_transcripts: ["laft"], ar_cosl_post_auction: ["laft"],
   la_ebr_adjudicated: ["laft"], az_maricopa_state_cp: ["certificate"], mi_eaton_treasurer_sale: ["auction"],
   mi_lenawee_tax_sale: ["auction"], wy_albany_tax_sale: ["auction"], sc_york_tax_sale: ["auction"],
   co_morgan_county_held_certificates: ["certificate"], wi_green_tax_deed_sales: ["auction"],
@@ -17669,6 +17719,7 @@ var LEDGER_OFFICIAL_NAMES = {
   MN: { laft: "Tax-forfeited land", auction: "Tax-forfeited land auctions" },
   TN: { laft: "Land bank property" },
   AZ: { laft: "Tax-deeded land", auction: "Back-tax land auctions", certificate: "State-held tax liens (State CP)" },
+  AL: { laft: "State-held tax-delinquent property" },
 };
 function ledgerOfficialName(k) {
   const m = LEDGER_OFFICIAL_NAMES[PAGE_STATE] || {};
@@ -18788,7 +18839,7 @@ function cardAcqBadgeHtml(p) {
   if (p.source !== "laft") return "";
   const a = acquisitionOf(p);
   if (!a.verified) return `<div class="card-acq"><span class="acq-badge" data-acq="${a.mode === "none" ? "none" : "unverified"}">${a.mode === "none" ? "No purchase path published" : "Acquisition path not yet verified"}</span></div>`;
-  const label = a.mode === "online" ? ACQUISITION_MODE_LABELS.online : a.mode === "bid" ? "Bid form" : a.mode === "application" ? "Application required" : (ACQUISITION_MODE_LABELS[a.mode] || a.short);
+  const label = a.mode === "online" ? ACQUISITION_MODE_LABELS.online : a.mode === "bid" ? "Bid form" : a.mode === "application" ? "Application required" : (a.label || a.short);
   return `<div class="card-acq"><span class="acq-badge" data-acq="${esc(a.mode)}">${esc(label)}</span>${a.mode !== "online" && purchasePathOf(p).kind !== "none" ? `<span class="acq-note">No online purchase link on file</span>` : ""}</div>`;   // the Purchase path line below already says it when no path is on file
 }
 
@@ -19909,6 +19960,11 @@ function guidedStages(p) {
     const forSale = p.inventory_status === "available_otc";
     const txPhase = regionOf(p) === "TX" ? kickerParts(p).phase : "";
     facts1.push({ title: forSale ? "It is for sale" : "On the source's list", answer: `On the ${availableListName(p)} list, read ${seen}${txPhase ? ` · ${txPhase}` : ""}`, href: avail ? avail.href : null });
+  }
+  const alSold = alabamaStateHeld(p);
+  if (alSold) {
+    facts1.push({ title: "Sold to the State", answer: String(alSold.year) });
+    facts1.push({ title: "What you receive", answer: `${alSold.receives}. The State says neither one gives clear title.` });
   }
   if (a.verified) facts1.push({ title: "How it is sold", answer: a.label });
   if (a.verified && a.office) facts1.push({ title: "Who sells it", answer: a.office + (a.phone ? ` · ${a.phone.split(/\s+or\s+/)[0]}` : "") });

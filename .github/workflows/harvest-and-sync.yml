@@ -1382,7 +1382,8 @@ jobs:
         # (UNREVIEWED - never customer-published until an admin review approves them).
         # TN (2026-10-08): Shelby County Land Bank (UNREVIEWED) - docs/tennessee-survey.md.
         # AZ (2026-11-30): Maricopa State CP + unsold tax-deeded land, Navajo back-tax auction - docs/arizona.md.
-        state: [MI, WY, SC, CO, WI, MO, OK, PA, MN, TN, AZ]
+        # AL (2026-12-07): the Department of Revenue's county transcripts (68 small PDFs) - docs/alabama.md.
+        state: [MI, WY, SC, CO, WI, MO, OK, PA, MN, TN, AZ, AL]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -1416,8 +1417,28 @@ jobs:
           pip install playwright
           playwright install --with-deps chromium
 
+      - name: Once a day (Alabama only)
+        # Alabama's transcripts are updated weekly and are 68 separate files:
+        # its leg reads them at most once in 20 hours, so the second daily run
+        # (and a catch-up run) skips the harvest, and with it every later step
+        # that needs one (outcome 'success'). A person's manual run always reads.
+        id: daily
+        if: matrix.state == 'AL'
+        env:
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]' }}
+        run: |
+          last=$(cat out/.harvest_cache/al_last_read 2>/dev/null || echo 0)
+          age=$(( $(date +%s) - last ))
+          if [ "$BY_HAND" != "true" ] && [ "$age" -lt 72000 ]; then
+            echo "read $(( age / 3600 )) hour(s) ago - not read again in this run"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            mkdir -p out/.harvest_cache && date +%s > out/.harvest_cache/al_last_read
+          fi
+
       - name: Harvest
         id: harvest
+        if: steps.daily.outputs.skip != 'true'
         run: python3 scripts/harvest_expansion.py --state ${{ matrix.state }}
 
       - name: Sync to Supabase (+ absence close-out)
