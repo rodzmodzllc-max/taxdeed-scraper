@@ -43,6 +43,15 @@ closes only its own rows, the same way:
               rule above never fired: 435 such rows were still 'active' on
               2026-11-06). Never 'sold' or any result. A row the source lists
               again - e.g. with a new sale date - is reopened below.
+  past sale,  the same, for a row this run's harvest STILL lists while the
+  listed      list itself dates it to a sale more than PAST_SALE_GRACE_DAYS
+              behind (2026-12-07: Jefferson's page still links the notice of
+              its December 1 sale, PBFCM still posted Brazoria's). Only the
+              DATED_LIST_SOURCE_IDS, whose date is one sale day printed on the
+              list (an online auction's date is its opening day and bidding
+              can run past it), only on the date this run read - never the
+              stored one - and only when every listing of the account in the
+              run is past. Such a row is not reactivated either.
   reactivate  a stored row this run's harvest lists again under the row's
               OWN source (TX-01: a county list never reopens a vendor's
               closed row) whose status is
@@ -64,6 +73,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.request
 from collections import Counter
@@ -93,6 +103,8 @@ SOURCE_IDS = VENDOR_SOURCE_IDS | COUNTY_LIST_SOURCE_IDS
 # The dataset the vendor permission records name (scripts/stamp_seen.py
 # STORE_SOURCES); the county-list records name every dataset ('*').
 DATASET = "tax_sale_listing"
+# Lists that print one sale day for the whole document (module docstring).
+DATED_LIST_SOURCE_IDS = frozenset({"tx_pbfcm", "tx_hctax", "tx_jefferson_sheriff_sale"})
 REACTIVATABLE = frozenset({"closed", "dropped", "notfound"})
 MAX_CLOSE_SHARE = 0.5
 # Days after the sale date before an unlisted auction row is closed (a
@@ -129,6 +141,22 @@ def listing_sources(harvest: list[dict]) -> set[tuple]:
         if source and county and account:
             out.add((STATE, source, county, account, p["harvester_source"]))
     return out
+
+
+def finished_listings(harvest: list[dict], cutoff: str) -> set[tuple]:
+    """harvest_identities() of the auction rows this run still lists although
+    every listing of the account is a DATED_LIST_SOURCE_IDS row whose own date
+    is before `cutoff` (YYYY-MM-DD). An undated or later listing keeps it."""
+    out, keep = set(), set()
+    for p in harvest:
+        if not isinstance(p, dict) or p.get("source") != "auction":
+            continue
+        ident = (STATE, "auction", p.get("county"), p.get("account_number"))
+        day = str(p.get("auction_date") or "")[:10]
+        over = (p.get("harvester_source") in DATED_LIST_SOURCE_IDS
+                and re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) is not None and day < cutoff)
+        (out if over else keep).add(ident)
+    return out - keep
 
 
 def plan(harvest: list[dict], stored: list[dict], units: dict, permitted: set[str],
@@ -174,6 +202,7 @@ def plan(harvest: list[dict], stored: list[dict], units: dict, permitted: set[st
     attempted = {k[0] for k in units if isinstance(k, tuple)}
     today_d = (now or datetime.now(timezone.utc)).date()
     cutoff = (today_d - timedelta(days=PAST_SALE_GRACE_DAYS)).isoformat()
+    finished = finished_listings(harvest, cutoff)
     taken = closing_ids | set(supersede)
     past_sale = sorted(
         r["id"] for r in active
@@ -181,7 +210,9 @@ def plan(harvest: list[dict], stored: list[dict], units: dict, permitted: set[st
         and r.get("source") == "auction"
         and r.get("sale_date") and str(r["sale_date"])[:10] < cutoff
         and r.get("harvester_source") in attempted
-        and (STATE, r.get("source"), r.get("county"), r.get("case_no")) not in listed
+        and ((STATE, r.get("source"), r.get("county"), r.get("case_no")) not in listed
+             or (r.get("harvester_source") in DATED_LIST_SOURCE_IDS
+                 and (STATE, r.get("source"), r.get("county"), r.get("case_no")) in finished))
         and LH.unit_status(units, r.get("harvester_source"), r.get("county")) not in NO_READ)
 
     # Only the source that lists the row again reopens it (TX-01, 2026-11-08):
@@ -192,6 +223,7 @@ def plan(harvest: list[dict], stored: list[dict], units: dict, permitted: set[st
                   if str(r.get("status") or "").lower() in REACTIVATABLE
                   and r.get("harvester_source") in sids
                   and (STATE, r.get("source"), r.get("county"), r.get("case_no"), r.get("harvester_source")) in listed_by
+                  and (STATE, r.get("source"), r.get("county"), r.get("case_no")) not in finished
                   and not held_by_vendor(r)]
 
     # What was kept and why (counts only).
@@ -308,7 +340,7 @@ def main(argv=None) -> int:
     p = plan(harvest, stored, units, permitted, max_share=None if args.allow_large_close else MAX_CLOSE_SHARE)
     print(f"TX close-out plan: close {len(p['close'])} {p['close_by_unit']}, "
           f"superseded by a vendor row {len(p['supersede'])} {p['supersede_by_unit']}, "
-          f"past sale, no longer listed {len(p['past_sale'])} {p['past_sale_by_unit']}, reactivate {len(p['reactivate'])}, "
+          f"past sale, unlisted or on a finished list {len(p['past_sale'])} {p['past_sale_by_unit']}, reactivate {len(p['reactivate'])}, "
           f"kept active {p['kept']}")
     for sid, n in p["refused_sources"].items():
         print(f"::warning title=texas_closeout::{sid}: {n} closes refused - more than {MAX_CLOSE_SHARE:.0%} of its active "

@@ -439,14 +439,15 @@ def test_closeout_closes_a_county_list_row_only_after_its_own_complete_read(tmp_
 
 def test_closeout_reads_several_harvest_and_status_files(tmp_path, monkeypatch):
     h1 = tmp_path / "a.json"
-    h1.write_text(json.dumps(_harris_rows()), encoding="utf-8")
+    # main() uses the real clock: the list names a sale that is still to come.
+    h1.write_text(json.dumps([dict(r, auction_date="2099-11-03") for r in _harris_rows()]), encoding="utf-8")
     h2 = tmp_path / "b.json"
     h2.write_text("[]", encoding="utf-8")
     s1 = _status(tmp_path, [{"source_id": "tx_hctax", "county": "Harris", "status": "COMPLETE", "row_count": 2,
                              "transport_ok": True, "parse_ok": True}])
     sent = []
     stored = [{"id": i, "state": "TX", "source": "auction", "county": "Harris", "case_no": c, "harvester_source": "tx_hctax",
-               "status": "active", "sale_date": "2026-11-03"}
+               "status": "active", "sale_date": "2099-11-03"}
               for i, c in ((7, "0000000000005"), (8, "0000000000001"), (9, "0000000000003"))]
     monkeypatch.setattr(TC, "store_permitted", lambda: set(TC.SOURCE_IDS))
     monkeypatch.setattr(TC, "stored_rows", lambda base, key: stored)

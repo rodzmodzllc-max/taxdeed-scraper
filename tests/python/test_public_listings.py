@@ -90,8 +90,119 @@ def test_pages_are_current_and_hold_no_property_data():
     for p in (REPO / "listings").glob("*.html"):
         t = p.read_text(encoding="utf-8")
         assert 'src="/boot.js"' in t and "?signup=1&amp;ref=listings" in t and "<script>" not in t
+        t = re.sub(r"\$(?:1,000|5,000) or less|under \$100\b", "", t)       # the page names, not a property's amount
         assert not re.search(r"\$\d", t), p
     assert not list((REPO / "listings").glob("*.json"))     # the sample lives in Storage, never in git
+
+
+def low(i, amount, **kw):
+    return row(i, purchase_amount=amount, purchase_amount_kind="PUBLISHED_AMOUNT_KIND_UNSPECIFIED", **kw)
+
+
+def auction(i, bid, **kw):
+    return row(i, **{"source": "auction", "source_id": "fl_realauction", "purchase_amount": None, "purchase_amount_kind": None,
+                     "bid": bid, "sale_date": "2026-12-20", "url_auction": "https://x.gov/a", **kw})
+
+
+def test_low_amount_file_keeps_the_row_rules_and_counts_only_what_matches():
+    rows = {"FL": [low(1, 1000), low(2, 1000.01), low(3, 5000), low(4, 5001), low(5, 99), low(6, 500, homestead=True),
+                   low(7, 500, list_url=None), low(8, 500, source="certificate"),
+                   row(9, purchase_amount=0, purchase_amount_kind="NOT_PUBLISHED", bid=0),
+                   auction(10, 900), auction(11, 900, sale_date="2026-12-08")],
+            "TX": [low(20, 500, state="TX", source_id=s) for s in sorted(pub.SAMPLE_EXCLUDED)]}
+    d = pub.build_under(rows, TODAY, "2026-12-07T00:00:00+00:00")
+    assert {c: {g: v["total"] for g, v in x.items()} for c, x in d["caps"].items()} == {
+        "1000": {"amounts": 1, "bids": 1}, "5000": {"amounts": 3, "bids": 1}}
+    for x in d["caps"].values():
+        for v in x.values():
+            for c in v["listings"]:
+                assert set(c) <= ALLOWED | {"state"} and c["amount"] >= pub.MIN_AMOUNT
+
+
+def test_a_bid_is_never_among_the_prices():
+    kinds = list(pub.AMOUNT_LABELS)
+    rows = {"FL": [row(i, purchase_amount=500, purchase_amount_kind=k) for i, k in enumerate(kinds)] + [auction(50, 500)]}
+    x = pub.build_under(rows, TODAY, "n")["caps"]["1000"]
+    assert {c["amount_label"] for c in x["amounts"]["listings"]} == {"Purchase price", "Estimated purchase price", "Published amount"}
+    assert x["bids"]["total"] == 4 and all("bid" in c["amount_label"].lower() or "Minimum" in c["amount_label"]
+                                           for c in x["bids"]["listings"])
+
+
+def test_low_amount_sample_is_spread_over_states_and_counties_and_stable():
+    rows = {"OK": [low(i, 300, state="OK", county="Oklahoma") for i in range(200)],
+            "MI": [low(1000 + i, 300, state="MI", county=f"M{i % 6}") for i in range(60)],
+            "AZ": [low(2000, 300, state="AZ", county="Maricopa")]}
+    g = pub.build_under(rows, TODAY, "n")["caps"]["1000"]["amounts"]
+    assert g["total"] == 261 and g["counties"] == 8 and len(g["listings"]) == pub.PER_GROUP
+    assert {c["state"] for c in g["listings"][:3]} == {"OK", "MI", "AZ"}
+    per = [(c["state"], c["county"]) for c in g["listings"]]
+    assert max(per.count(p) for p in per) <= pub.PER_COUNTY and len({p for p in per if p[0] == "MI"}) == 6
+    again = pub.build_under({k: list(reversed(v)) for k, v in rows.items()}, TODAY + datetime.timedelta(days=1), "n")
+    assert again["caps"]["1000"]["amounts"] == g
+    only = pub.build_under({"OK": rows["OK"]}, TODAY, "n")["caps"]["1000"]["amounts"]
+    assert only["total"] == 200 and len(only["listings"]) == pub.PER_COUNTY
+
+
+def test_sold_prices_are_medians_per_county_and_small_counties_get_a_count_only():
+    def sales(county, n):
+        return [{"id": f"x{i}", "county": county, "scheduled_sale_date": f"2026-10-{i + 1:02d}", "opening_bid": 1000 + i,
+                 "winning_bid": (1000 + i) * 2} for i in range(n)]
+    d = pub.build_sold(sales("Bay", 10) + sales("Lake", 9), "n")
+    assert (d["sales"], d["from"], d["to"]) == (19, "2026-10-01", "2026-10-10")
+    assert d["counties"] == [{"county": "Bay", "sales": 10, "from": "2026-10-01", "to": "2026-10-10", "median_opening_bid": 1004,
+                              "median_sold_price": 2009, "median_sold_to_opening": 2.0}]
+    assert d["too_few"] == [{"county": "Lake", "sales": 9}]
+    q = pub.sold_query()
+    assert q["outcome"] == "eq.sold" and not re.search("case|parcel|address|bidder|url|property_id", q["select"])
+    assert pub.build_sold([], "n")["counties"] == []
+
+
+def test_sold_prices_are_on_only_with_the_owners_decision_on_file():
+    """The page is public by the owner's recorded risk acceptance, never by an invented approval."""
+    import csv
+    with open(REPO / "data/source_permissions.csv", encoding="utf-8", newline="") as f:
+        rows = [r for r in csv.DictReader(f) if (r["source_id"], r["dataset"], r["operation"]) ==
+                ("fl_realauction", "closed_results", "display")]
+    assert [(r["status"], r["evidence_type"]) for r in rows] == [("OWNER_PERMISSION_REQUIRED", "INTERNAL_RISK_ACCEPTANCE")]
+    assert "OWNER DECISION 2026-12-07" in rows[0]["evidence_ref"]
+    assert pub.SOLD_PRICES_PUBLIC is True
+    assert "Past prices do not predict a sale" in (REPO / "listings/florida-sold-prices.html").read_text(encoding="utf-8")
+    for f in ("sitemap.xml", "listings/index.html", "listings/1000-or-less.html"):
+        assert "florida-sold-prices" in (REPO / f).read_text(encoding="utf-8")
+
+
+def test_a_run_uploads_each_good_file_and_never_reads_sales_while_they_are_off(monkeypatch):
+    monkeypatch.setattr(pub, "SOLD_PRICES_PUBLIC", False)
+    tables, sent = [], {}
+
+    def read(base, table, headers, q, **kw):
+        tables.append(table)
+        st = q["state"][3:]
+        return [low(f"{st}{i}", 500, state=st, county=f"C{i % 5}") for i in range(20)]
+    monkeypatch.setenv("SUPABASE_URL", "https://x.invalid")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "test")
+    monkeypatch.setattr(pub.rest_pages, "read_all", read)
+    monkeypatch.setattr(pub, "upload", lambda base, headers, name, doc: sent.update({name: doc}) or 200)
+    assert pub.main(["--dry-run"]) == 0 and not sent
+    assert pub.main([]) == 0
+    assert set(sent) == {"v1.json", "under-v1.json"} and set(tables) == {"properties"}
+    assert set(sent["v1.json"]) == {"generated_at", "states"}                   # the first file keeps its shape
+    assert max(len(json.dumps(d)) for d in sent.values()) < 1048576             # the bucket's size limit
+    sent.clear()
+    monkeypatch.setattr(pub.rest_pages, "read_all", lambda *a, **k: [])
+    assert pub.main([]) == 1 and not sent                                       # a broken read replaces nothing
+
+
+def test_low_amount_pages_say_what_the_amount_is_not():
+    js = (REPO / "listings/listings.js").read_text(encoding="utf-8")
+    assert pub.UNDER_OBJECT in js and pub.SOLD_OBJECT in js
+    index = (REPO / "listings/index.html").read_text(encoding="utf-8")
+    sitemap = (REPO / "sitemap.xml").read_text(encoding="utf-8")
+    for cap in pub.CAPS:
+        t = (REPO / f"listings/{cap}-or-less.html").read_text(encoding="utf-8")
+        assert "may not be the full cost" in t and "An opening bid is not a price" in t and "This page is a sample" in t
+        assert f'data-cap="{cap}"' in t and "cloudflareinsights" in t and f"ref=listings-under-{cap}" in t
+        assert f"/listings/{cap}-or-less" in index and f"https://taxacq.com/listings/{cap}-or-less<" in sitemap
 
 
 def test_the_bucket_is_written_by_the_service_role_only():

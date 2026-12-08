@@ -188,6 +188,8 @@ def test_outcome_and_sold_price_have_no_writer_anywhere_in_the_repo():
     # the same migration-014 `auction_events.outcome`, never `properties` -
     # asserted by tests/python/test_auction_outcomes.py::test_22_*.
     phase_b_event_writers = {"auction_events_writer.py", "seed_auction_events.py", "auction_outcomes.py"}
+    # Public listings (2026-12-07): publish_public_listings.py only READS auction_events.outcome (county medians).
+    phase_b_event_writers.add("publish_public_listings.py")
     search_roots = [p for p in search_roots if p.name not in phase_b_event_writers]
     for path in search_roots:
         text = path.read_text(errors="ignore")

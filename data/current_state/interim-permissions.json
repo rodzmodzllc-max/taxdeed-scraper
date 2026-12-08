@@ -2994,19 +2994,17 @@
    ],
    "conditions": [],
    "dataset": "closed_results",
-   "effective_on": "2026-09-30",
-   "evidence_date": "2026-09-30",
-   "evidence_ref": "docs/auction-outcomes.md; scripts/auction_outcomes.py",
-   "evidence_type": "GRANDFATHERED_PRACTICE",
+   "effective_on": "2026-12-07",
+   "evidence_date": "2026-12-07",
+   "evidence_ref": "docs/auction-outcomes.md; docs/admin.md; OWNER DECISION 2026-12-07 ('Lets remove the legal review to complete the features')",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
    "expires_on": "2027-04-12",
-   "findings": [
-    "REVIEWER_IS_NOT_A_DECISION"
-   ],
+   "findings": [],
    "jurisdiction": "FL",
    "operation": "display",
-   "reviewer": "registry.py / county_source_registry.csv (grandfathered production practice; no reviewer decision on file)",
+   "reviewer": "product owner (internal risk acceptance 2026-12-07; no legal review was done)",
    "source_id": "fl_realauction",
-   "status": "LEGAL_REVIEW_REQUIRED"
+   "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
    "call_sites": [
@@ -7225,6 +7223,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7244,6 +7243,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7263,6 +7263,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7282,6 +7283,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7301,6 +7303,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7320,6 +7323,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7550,6 +7554,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7569,6 +7574,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7588,6 +7594,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7607,6 +7614,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7626,6 +7634,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -7645,6 +7654,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -8117,6 +8127,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -8136,6 +8147,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -8155,6 +8167,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -8174,6 +8187,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -8193,6 +8207,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -8212,6 +8227,7 @@
   },
   {
    "call_sites": [
+    "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -9151,7 +9167,7 @@
    "2027-04-12": 460
   },
   "by_finding": {
-   "REVIEWER_IS_NOT_A_DECISION": 73
+   "REVIEWER_IS_NOT_A_DECISION": 72
   },
   "records": 460,
   "sources": 127

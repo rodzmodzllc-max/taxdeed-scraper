@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Publish the small public sample of real listings behind taxacq.com/listings/.
+"""Publish the small public files behind taxacq.com/listings/.
 
-  python scripts/publish_public_listings.py            # read production, upload v1.json
+  python scripts/publish_public_listings.py            # read production, upload the files
   python scripts/publish_public_listings.py --dry-run  # read and count, upload nothing
 
-The file goes to the public Storage bucket `public-listings` (migration 050), never to git:
+The files go to the public Storage bucket `public-listings` (migration 050), never to git:
 this repository is public and its history is permanent, so no property record is committed.
 
 Which rows (stricter than the signed-in app wherever the two differ):
@@ -16,6 +16,13 @@ Which rows (stricter than the signed-in app wherever the two differ):
 Which fields: address, county, kind, size, the published amount under the name its source gives it, the
 sale date, the official link, when it was read, and the stored public aerial image. Never an owner, case number,
 coordinate, assessed value or internal id; a parcel number only where the list names the property by nothing else.
+
+Three files, so a page still open on an older one keeps working:
+  v1.json        the sample per state;
+  under-v1.json  "listed at $1,000 / $5,000 or less": the same rows and fields plus the state, with how many match.
+                 Opening bids and minimums are a separate group, because neither is a price;
+  fl-sold-prices-v1.json  Florida opening bid and sold price per county, medians only, never a single sale.
+                 see SOLD_PRICES_PUBLIC.
 Logs carry counts only.
 """
 from __future__ import annotations
@@ -26,6 +33,7 @@ import hashlib
 import json
 import os
 import re
+import statistics
 import sys
 import urllib.request
 from collections import defaultdict
@@ -51,6 +59,19 @@ AMOUNT_LABELS = {
     "ORIGINAL_OPENING_BID": "Original opening bid", "FIXED_PURCHASE_PRICE": "Purchase price",
     "ESTIMATED_PURCHASE_PRICE": "Estimated purchase price", "PUBLISHED_AMOUNT_KIND_UNSPECIFIED": "Published amount",
 }
+
+UNDER_OBJECT = "under-v1.json"
+CAPS = (1000, 5000)
+PER_GROUP, PER_COUNTY = 24, 4       # cards per group on one page; one county never fills a page
+NOT_A_PRICE = frozenset({"Opening bid", "Original opening bid", "Minimum bid", "Minimum purchase amount"})
+
+# Florida sold prices: ON by the owner's decision of 2026-12-07, recorded in data/source_permissions.csv
+# (fl_realauction closed_results, display) as a risk acceptance. No legal review was done and the vendor gave no
+# permission; the same record names the terms on file. County medians only, never a single sale.
+# False = nothing is read or uploaded, no page, link or sitemap entry.
+SOLD_PRICES_PUBLIC = True
+SOLD_OBJECT = "fl-sold-prices-v1.json"
+MIN_SALES = 10                      # a county with fewer sales gets its count only, no statistic
 
 
 def query(today: datetime.date, state: str) -> dict:
@@ -162,10 +183,80 @@ def sample(rows: list[dict], today: datetime.date, n: int = PER_STATE) -> list[d
     return (auctions + queues["available"][:n - len(auctions)])[:n]
 
 
-def build(read, today: datetime.date, now: str) -> dict:
+def read_rows(read, today: datetime.date) -> dict[str, list[dict]]:
+    return {st: read(query(today, st)) for st in STATES}
+
+
+def spread(cards: list[tuple], n: int) -> list[dict]:
+    """Up to `n` of (state, county, rank, card): the states take turns, and inside a state its counties do."""
+    counties: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
+    for st, county, rank, c in cards:
+        counties[st][county].append((rank, c))
+    turns = []
+    for st, by in counties.items():
+        q = []
+        for lst in by.values():
+            lst.sort(key=lambda x: x[0])
+            q += [(i, rank, c) for i, (rank, c) in enumerate(lst[:PER_COUNTY])]
+        q.sort(key=lambda x: x[:2])
+        turns += [(i, rank, st, c) for i, (_turn, rank, c) in enumerate(q)]
+    turns.sort(key=lambda x: x[:3])
+    return [x[3] for x in turns[:n]]
+
+
+def build_under(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
+    """The listings whose published amount is at or under each cap, under the same row and field rules as sample()."""
+    week = "{}-{}".format(*today.isocalendar()[:2])
+    soonest = (today + datetime.timedelta(days=2)).isoformat()
+    cards = []
+    for st, rows in rows_by_state.items():
+        for r in rows:
+            c = listing(r)
+            if not c or "amount" not in c or c["amount"] > max(CAPS) or (c["ledger"] == "auction" and c["sale_date"] < soonest):
+                continue
+            full = 4 * bool(re.match(r"[1-9]\d* ", c["address"])) + 2 * ("photo" in c) + ("acres" in c)
+            tie = hashlib.sha256(f"{week}:{r['id']}".encode()).hexdigest()
+            cards.append((st, c["county"], (-full, tie), {"state": st, **c}))
+    out = {"generated_at": now, "caps": {}}
+    for cap in CAPS:
+        groups = {"amounts": [], "bids": []}
+        for x in cards:
+            if x[3]["amount"] <= cap:
+                bid = x[3]["ledger"] == "auction" or x[3]["amount_label"] in NOT_A_PRICE
+                groups["bids" if bid else "amounts"].append(x)
+        out["caps"][str(cap)] = {g: {"total": len(v), "counties": len({x[:2] for x in v}), "listings": spread(v, PER_GROUP)}
+                                 for g, v in groups.items()}
+    return out
+
+
+def sold_query() -> dict:
+    """Only a sale the auction site itself reported as sold, with both figures. No case, parcel, link or buyer is read."""
+    return {"select": "id,county,scheduled_sale_date,opening_bid,winning_bid", "state": "eq.FL", "source": "eq.auction",
+            "outcome": "eq.sold", "opening_bid": "gt.0", "winning_bid": "gt.0"}
+
+
+def build_sold(rows: list[dict], now: str) -> dict:
+    by = defaultdict(list)
+    for r in rows:
+        by[r["county"]].append((str(r["scheduled_sale_date"])[:10], float(r["opening_bid"]), float(r["winning_bid"])))
+    days = sorted(s[0] for v in by.values() for s in v)
+    out = {"generated_at": now, "state": "FL", "sales": len(days), "min_sales": MIN_SALES,
+           "from": days[0] if days else None, "to": days[-1] if days else None, "counties": [], "too_few": []}
+    for county, v in sorted(by.items()):
+        if len(v) < MIN_SALES:
+            out["too_few"].append({"county": county, "sales": len(v)})
+            continue
+        out["counties"].append({
+            "county": county, "sales": len(v), "from": min(v)[0], "to": max(v)[0],
+            "median_opening_bid": round(statistics.median(s[1] for s in v)),
+            "median_sold_price": round(statistics.median(s[2] for s in v)),
+            "median_sold_to_opening": round(statistics.median(s[2] / s[1] for s in v), 1)})
+    return out
+
+
+def build(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
     out = {"generated_at": now, "states": {}}
-    for st in STATES:
-        rows = read(query(today, st))
+    for st, rows in rows_by_state.items():
         out["states"][st] = {"available": sum(r["source"] == "laft" for r in rows),
                              "auctions": sum(r["source"] == "auction" for r in rows),
                              "listings": sample(rows, today)}
@@ -179,23 +270,46 @@ def main(argv: list[str] | None = None) -> int:
     base, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_KEY"]
     headers = {"apikey": key, "Authorization": f"Bearer {key}", "Accept": "application/json"}
     now = datetime.datetime.now(datetime.timezone.utc)
-    doc = build(lambda q: rest_pages.read_all(base, "properties", headers, q, patient=True),
-                now.date(), now.isoformat(timespec="seconds"))
+    stamp = now.isoformat(timespec="seconds")
+    rows = read_rows(lambda q: rest_pages.read_all(base, "properties", headers, q, patient=True), now.date())
+    doc = build(rows, now.date(), stamp)
     for st, s in doc["states"].items():
         print(f"{st}: {s['available']} available, {s['auctions']} auctions, {len(s['listings'])} shown")
     shown = sum(len(s["listings"]) for s in doc["states"].values())
     if shown < 40:      # a broken read never replaces the last good file
         print(f"::error::only {shown} listings to show; the published file is left as it was")
         return 1
-    if args.dry_run:
-        return 0
+    files = {OBJECT: doc}
+    under = build_under(rows, now.date(), stamp)
+    for cap, groups in under["caps"].items():
+        print(f"${cap} or less: " + ", ".join(f"{g} {v['total']} in {v['counties']} counties, {len(v['listings'])} shown"
+                                              for g, v in groups.items()))
+    ok = sum(len(v["listings"]) for v in under["caps"][str(max(CAPS))].values()) >= 10
+    if ok:
+        files[UNDER_OBJECT] = under
+    else:
+        print(f"::error::too few low-amount listings; {UNDER_OBJECT} is left as it was")
+    if SOLD_PRICES_PUBLIC:
+        sold = build_sold(rest_pages.read_all(base, "auction_events", headers, sold_query(), patient=True), stamp)
+        print(f"FL sold prices: {sold['sales']} sales, {len(sold['counties'])} counties with statistics")
+        if sold["counties"]:
+            files[SOLD_OBJECT] = sold
+        else:
+            ok = False
+            print(f"::error::no county has enough sales; {SOLD_OBJECT} is left as it was")
+    if not args.dry_run:
+        for name, body in files.items():
+            print(f"uploaded {name}: HTTP {upload(base, headers, name, body)}")
+    return 0 if ok else 1
+
+
+def upload(base: str, headers: dict, name: str, doc: dict) -> int:
     req = urllib.request.Request(
-        f"{base}/storage/v1/object/{BUCKET}/{OBJECT}", method="POST",
+        f"{base}/storage/v1/object/{BUCKET}/{name}", method="POST",
         data=json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode(),
         headers={**headers, "Content-Type": "application/json", "x-upsert": "true", "cache-control": "max-age=600"})
     with urllib.request.urlopen(req, timeout=60) as res:
-        print(f"uploaded {OBJECT}: HTTP {res.status}, {shown} listings")
-    return 0
+        return res.status
 
 
 if __name__ == "__main__":

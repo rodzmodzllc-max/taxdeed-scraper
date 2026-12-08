@@ -1,0 +1,46 @@
+# The daily saved-search e-mail (migration 053, supabase/functions/saved-search-email).
+# Two switches, both off by default: the scheduled run is skipped unless the repository variable
+# SAVED_SEARCH_EMAIL is "on", and the function sends only while ITS variable of the same name is "on".
+# A manual run with the box ticked is a dry run: counts only, nothing sent, nothing written.
+# The call takes no input that chooses a recipient; the database allows one e-mail a person a day.
+name: Saved-search e-mail
+
+on:
+  schedule:
+    - cron: "10 15 * * *"   # after the morning harvests
+    - cron: "40 17 * * *"   # retries what failed; nobody gets a second e-mail that day
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Count only, send nothing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: saved-search-email
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    if: github.event_name == 'workflow_dispatch' || vars.SAVED_SEARCH_EMAIL == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ENDPOINT: https://cqnnnvpbocafuvpzfbzu.supabase.co/functions/v1/saved-search-email?action=process
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Send what is due (counts only in the log)
+        run: |
+          set -euo pipefail
+          if [ "$DRY_RUN" = "true" ]; then
+            curl -sS --fail-with-body -X POST "$ENDPOINT&dry_run=1"
+            exit 0
+          fi
+          for i in $(seq 1 40); do          # 25 people a call
+            out=$(curl -sS --fail-with-body -X POST "$ENDPOINT") || { echo "$out"; exit 1; }
+            echo "$out"
+            if [ "$(echo "$out" | jq -r '.claimed')" = "0" ]; then exit 0; fi
+          done

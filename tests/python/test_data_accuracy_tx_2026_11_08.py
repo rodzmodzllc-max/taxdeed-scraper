@@ -67,9 +67,10 @@ def test_listing_sources_carries_the_listing_source_id():
 
 def _harris_sync(stored_rows):
     reg = SI.registry_rows("TX")
-    rows = [T.to_properties_row(r, RETRIEVED) for r in CS._harris_rows()][:1]
+    # A coming sale: a list dated to a sale already held is sent closed (2026-12-07).
+    rows = [T.to_properties_row(dict(r, auction_date="2026-12-01"), RETRIEVED) for r in CS._harris_rows()][:1]
     units = {("tx_hctax", "Harris"): "COMPLETE"}
-    return SI.plan("TX", rows, reg, units, stored_rows=stored_rows, keep_other_sources=True)
+    return SI.plan("TX", rows, reg, units, stored_rows=stored_rows, keep_other_sources=True, observed_at=NOW.isoformat())
 
 
 def test_county_list_takes_over_a_vendors_closed_row_of_the_same_identity():

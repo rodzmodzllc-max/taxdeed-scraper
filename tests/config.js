@@ -18,6 +18,8 @@ window.TDW_CONFIG = { supabaseUrl: "https://fake-project.supabase.co", supabaseP
 try {
   window.TDW_CONFIG.unconfirmedAvailableGate = new URLSearchParams(location.search).get("unconfirmed") === "1";
 } catch (e) { window.TDW_CONFIG.unconfirmedAvailableGate = false; }
+// ?ssemail=1 turns the saved-search e-mail choice on (production: "off").
+try { if (new URLSearchParams(location.search).get("ssemail") === "1") window.TDW_CONFIG.savedSearchEmail = "on"; } catch (e) { /* no location */ }
 // ?oauth=google,apple,azure turns the "Continue with ..." buttons on for the
 // sign-in tests (fixture only; the stub's signInWithOAuth never navigates).
 try {

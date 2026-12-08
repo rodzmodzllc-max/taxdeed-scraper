@@ -30,6 +30,8 @@ Plain HTTPS GET / POST, `User-Agent: taxdeed-scraper/1.0`, at least one second b
 - `taxsale.html`: `<li class="tax-list-entity">` per county (inactive counties sit inside HTML comments), each linking the firm's sale-list PDFs (`docs/taxdocs/sales/<MM-YYYY><client>taxsale.pdf`; Harris and Fort Bend per constable precinct). AUCTIONS.
 - `taxresale.html`: the same shape, resale lists of struck-off property per taxing unit (`docs/taxdocs/resales/...`). AVAILABLE. Some entries link texascg.com (another firm) or an appraisal district page; those are counted and never followed.
 - PDFs: ruled tables in several column families (read by `harvesters/tx_sale_tables.py`, header-driven), plus a positioned-text layout for the Harris-area resale lists. One Brazoria resale list is a scanned image (INCOMPLETE); Childress's sale list has no ruled table (INCOMPLETE).
+- 2026-12-07: the resale lists of Brazoria (8 scanned pages) and Falls (4 pages drawn without text) carry no readable text. Both counties stay INCOMPLETE until the firm posts a text PDF; nothing is guessed from a picture.
+- 2026-12-07: after a sale the firm replaces the county's list with that sale's results ("Brazoria County - December Sale Results"). A results document is not read as offered property (signal `SALE_RESULTS_DOCUMENT`), and no result is taken from it.
 - Live read: 84 requests, 545 rows (225 AUCTIONS, 320 AVAILABLE) across 35 counties; units 30 COMPLETE, 8 EMPTY, 7 INCOMPLETE.
 
 ### MVBA (`mvbalaw.com`, `www.mvbataxsales.com`)

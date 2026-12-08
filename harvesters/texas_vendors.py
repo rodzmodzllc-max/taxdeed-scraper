@@ -421,6 +421,21 @@ def parse_pbfcm_index(page_html: str, ledger: str, base: str = PBFCM_BASE) -> tu
     return docs, skipped
 
 
+# After a sale the firm swaps the county's sale list for that sale's results
+# ('Brazoria County - December Sale Results', 12-2026brazoriataxsaleRESULTS.pdf,
+# read 2026-12-07). It says what happened to properties already offered, so it
+# is never read as a list of offered property: 3 of its 17 entries carried no
+# mark the reader knows and were stored as open auctions. No result is taken
+# from it either.
+_RESULTS_LABEL = re.compile(r"\bresults?\b", re.I)
+_RESULTS_FILE = re.compile(r"results?\.pdf$", re.I)
+RESULTS_SIGNAL = "SALE_RESULTS_DOCUMENT"
+
+
+def is_results_document(doc: "Document") -> bool:
+    return bool(_RESULTS_LABEL.search(doc.label) or _RESULTS_FILE.search(doc.url))
+
+
 def harvest_pbfcm(fetcher: PoliteFetcher | None = None, stats: dict | None = None, limit: int | None = None,
                   read_pdf=None) -> list[dict]:
     fetcher = fetcher or PoliteFetcher()
@@ -437,6 +452,9 @@ def harvest_pbfcm(fetcher: PoliteFetcher | None = None, stats: dict | None = Non
         if not docs:
             index_errors[page] = "NO_DOCUMENTS_LISTED"
         for doc in docs:
+            if ledger == "auction" and is_results_document(doc):
+                book.record(doc.county, ledger, EMPTY, url=doc.url, signal=RESULTS_SIGNAL)
+                continue
             rows.extend(_read_document(fetcher, book, source_id="tx_pbfcm", county=doc.county, ledger=ledger,
                                        url=doc.url, read_pdf=read_pdf))
             if limit is not None and len(rows) >= limit:
