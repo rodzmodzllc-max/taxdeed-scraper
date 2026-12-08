@@ -6031,7 +6031,8 @@ function passes(p) {
     if (state.availAmountKind === "published" && !hasPublishedBid(p)) return false;
     if (state.availAmountKind === "unpublished" && hasPublishedBid(p)) return false;
     if (state.availStatus !== "any" && String(p.inventory_status || "unknown") !== state.availStatus) return false;
-    if (state.acreageMin !== null && !(hasNum(p.acreage) && Number(p.acreage) >= state.acreageMin)) return false;
+    // Published acreage, else the lot area: Missouri, Louisiana and Pennsylvania lists carry only square feet.
+    if (state.acreageMin !== null && state.acreageMin > 0 && !(mrvAcres(p) >= state.acreageMin)) return false;
     if (state.availSeenRecently) { const d = daysSince(p.last_seen_at); if (d === null || d > 14) return false; }
     if (state.availLandUse !== "any" && String(p.land_use || "") !== state.availLandUse) return false;
     if (state.availGeocoded && !(hasNum(p.latitude) && hasNum(p.longitude))) return false;
@@ -6066,7 +6067,7 @@ function passes(p) {
   // 2-digit code the county actually uses to mark a parcel unbuildable. See
   // the project handoff for that gap.
   if (p.source === "laft") {
-    if (state.hideSlivers && hasNum(p.lot_sqft) && Number(p.lot_sqft) < 0.10 * 43560) return false;
+    if (state.hideSlivers && mrvAcres(p) !== null && mrvAcres(p) < 0.10) return false;
     if (state.hideBareLandOnly && isBareLand(p)) return false;
   }
   return true;
@@ -17034,7 +17035,7 @@ function savedSearchMatches(criteria, p, now) {
   if (c.ledger && p.source !== c.ledger) return false;
   if (c.counties && c.counties.length && !c.counties.includes(p.county)) return false;
   if (c.source_ids && c.source_ids.length && !c.source_ids.includes(p.source_id || p.harvester_source)) return false;
-  if (!ssBetween(ssNum(p.acreage), ssNum(c.acreage_min), ssNum(c.acreage_max))) return false;
+  if (!ssBetween(mrvAcres(p), ssNum(c.acreage_min), ssNum(c.acreage_max))) return false;
   if (!ssBetween(ssNum(p.assessed), ssNum(c.assessed_min), ssNum(c.assessed_max))) return false;
   if (!ssBetween(ssNum(p.taxable_value), ssNum(c.taxable_min), ssNum(c.taxable_max))) return false;
   if (!ssBetween(ssOpeningBid(p), ssNum(c.bid_min), ssNum(c.bid_max))) return false;

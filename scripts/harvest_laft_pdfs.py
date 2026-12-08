@@ -386,6 +386,17 @@ def _rows_from_table(table: list, county: str, source_url: str, rejected: list |
     header_idx, field_names = found_header
     header_keys = [normalize_header_key(str(c)) if c else "" for c in table[header_idx]]
     body = table[header_idx + 1:]
+    # Where the list numbers its properties, a line with an empty case cell is
+    # the rest of the property above it (Pasco prints the legal description
+    # under each row, and its pieces land in the parcel and bid columns: 17
+    # of them were listed as properties until 2026-12-08). Never a
+    # property; counted with the other rejected rows.
+    case_col = field_names.index("case_no") if "case_no" in field_names else None
+
+    def case_cell(raw) -> str:
+        return str(raw[case_col] or "").strip() if case_col is not None and case_col < len(raw) else ""
+
+    numbered = any(re.search(r"\d", case_cell(raw)) for raw in body)
     for raw in body:
         # Defense in depth: a "no properties" notice can render as a
         # 1-column/1-row table rather than page-level text (this is what
@@ -424,7 +435,7 @@ def _rows_from_table(table: list, county: str, source_url: str, rejected: list |
             # paragraph that landed in the parcel/case cell is not a
             # property (Volusia "IDNUMBER", Pasco's whole-page run - see
             # laft_status.plausible_identifier). Dropped whole, counted.
-            if not record_identifiers_plausible(record):
+            if (numbered and not case_cell(raw)) or not record_identifiers_plausible(record):
                 _reject(rejected, record)
                 continue
             rows.append(finalize_record(record))

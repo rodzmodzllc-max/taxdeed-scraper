@@ -63,7 +63,7 @@ CACHE_DIR = HERE.parent / "out" / ".harvest_cache"
 PAGE = 1000
 SELECT = ("id,state,county,source,source_id,harvester_source,case_no,parcel,address,status,inventory_status,sale_date,bid,min_bid,"
           "purchase_amount,purchase_path_type,purchase_url,purchase_path_observed_on,list_url,publication_status,assessed,"
-          "taxable_value,acreage,land_use,prop_type,flood_zone,latitude,photo_url,legal_desc,result_date,result_amount,"
+          "taxable_value,acreage,lot_sqft,land_use,prop_type,flood_zone,latitude,photo_url,legal_desc,result_date,result_amount,"
           "last_seen_at,evidence_url:otc_provenance->>purchase_evidence_url")
 GONE = SSM.GONE
 # field -> event kind (status is classified separately)

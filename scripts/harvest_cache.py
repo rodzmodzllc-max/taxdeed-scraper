@@ -48,7 +48,9 @@ from pathlib import Path
 # 3 (2026-09-30): the HTML parser keeps each row's published links
 # (row_links) and both parsers record the lists' own sold rows - cached rows
 # without links must be re-parsed once.
-PARSER_VERSION = 3
+# 4 (2026-12-08): the PDF parser drops the legal-description lines under a
+# numbered property - cached Pasco rows must be re-parsed once.
+PARSER_VERSION = 4
 
 CACHE_DIR = Path(__file__).resolve().parent / "../out/.harvest_cache"
 

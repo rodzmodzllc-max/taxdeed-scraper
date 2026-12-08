@@ -4175,3 +4175,10 @@ review -> its own group in "Who can help you finish". Stable facts:
 - Guides carry the listings button and "Create a free account" under the first paragraph (`top_links()`); the listings
   pages carry "Sign up free to see the rest" beside the count.
 - `sw.js` -> `tdw-shell-v215`.
+
+## Property size and wrapped list lines (2026-12-08)
+
+- **Size is `acreage`, else `lot_sqft` / 43560** (`mrvAcres()` in app.js, `acres()` in `saved_search_match.py`; change both). The size filters,
+  saved searches and "Hide slivers" use it. An unknown size never matches a minimum.
+- **Where a PDF list numbers its properties, a line with an empty case cell is not a property** (`_rows_from_table`). Pasco's legal
+  descriptions had become 17 listings with invented prices.

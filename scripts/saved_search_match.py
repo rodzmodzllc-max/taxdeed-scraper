@@ -38,6 +38,12 @@ def opening_bid(row: dict):
     return None
 
 
+def acres(row: dict):
+    """The published acreage, else the lot area in acres: many lists publish only square feet."""
+    a, sqft = _num(row.get("acreage")), _num(row.get("lot_sqft"))
+    return a if a and a > 0 else sqft / 43560 if sqft and sqft > 0 else None
+
+
 def acquisition_verified(row: dict) -> bool:
     t = row.get("purchase_path_type")
     return bool(t) and t != "none_published"
@@ -64,7 +70,7 @@ def matches(criteria: dict, row: dict, *, now: datetime | None = None) -> bool:
     # the source the row was harvested from (source_id, else harvester_source)
     if c.get("source_ids") and (row.get("source_id") or row.get("harvester_source")) not in set(c["source_ids"]):
         return False
-    if not _between(_num(row.get("acreage")), _num(c.get("acreage_min")), _num(c.get("acreage_max"))):
+    if not _between(acres(row), _num(c.get("acreage_min")), _num(c.get("acreage_max"))):
         return False
     if not _between(_num(row.get("assessed")), _num(c.get("assessed_min")), _num(c.get("assessed_max"))):
         return False
