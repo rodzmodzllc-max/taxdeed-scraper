@@ -105,5 +105,14 @@ It prints PASS / FAIL lines only and never an address, password or token.
 public Storage bucket `public-listings` (migration 050). The rules for what may appear are at the top of that script.
 To stop the page at once, delete `v1.json` from the bucket and disable the workflow.
 
+`/listings/1000-or-less` and `/listings/5000-or-less` read a second file, `under-v1.json` (same row and field rules;
+opening bids and minimums are a separate group; at most 4 cards per county). A file older than 7 days is not shown.
+
+`/listings/florida-sold-prices` (median opening bid and sold price per county, 10 sales or more, never a single sale) is
+built but OFF: the records for RealAuction results read "legal review required" and no display permission is on file.
+To turn it on after that is settled: set `SOLD_PRICES_PUBLIC = True` in `scripts/publish_public_listings.py`, run
+`python scripts/build_public_listings_pages.py`, and commit. To turn it off again: set it to `False`, rebuild, commit,
+and delete `fl-sold-prices-v1.json` from the bucket.
+
 `boot.js` now also keeps `utm_source` + `utm_campaign` as the account's source (`facebook-dec26_dyk1`) when a link has
 no `ref`, and the guide and listings pages load it. Sign-ups from those links before this date have no source.

@@ -4,6 +4,8 @@
 // "Create a free account" opens the create form.
 import { chromium } from 'playwright';
 import fs from 'fs';
+import { execFileSync } from 'child_process';
+import { fileURLToPath } from 'url';
 const BASE = process.env.BASE_URL || 'http://localhost:8934/index.html';
 const root = BASE.replace(/[^/]*$/, '');
 const exe = '/opt/pw-browsers/chromium';
@@ -16,13 +18,25 @@ const DOC = { generated_at: new Date().toISOString(), states: {
   FL: { available: 189, auctions: 1869, listings: [L({ ledger: 'auction', sale_date: day(9), address: '<img src=x onerror=window.__x=1>' }), L({ ledger: 'auction', sale_date: day(-3), address: 'PASSED SALE' }), L(), L({ url: 'javascript:alert(1)', address: 'BAD LINK' })] },
   LA: { available: 4520, auctions: 0, listings: [L({ county: 'East Baton Rouge', dated_list: true, amount: undefined, list_as_of: '2026-05-06' })] },
   WY: { available: 0, auctions: 0, listings: [] } } };
+const group = (total, listings) => ({ total, counties: 3, listings });
+const caps = { 1000: { amounts: group(40, [L({ state: 'OK', county: 'Oklahoma', amount: 245, amount_label: 'Published amount' })]),
+  bids: group(7, [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900 }), L({ state: 'FL', ledger: 'auction', sale_date: day(-3), address: 'PASSED SALE' })]) } };
+const UNDER = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString(), caps });
+const SOLD = { generated_at: new Date().toISOString(), state: 'FL', sales: 22, min_sales: 10, from: '2026-09-29', to: '2026-12-02',
+  counties: [{ county: 'Bay', sales: 17, from: '2026-09-29', to: '2026-12-01', median_opening_bid: 4128, median_sold_price: 10100, median_sold_to_opening: 1.6 }],
+  too_few: [{ county: 'Lake', sales: 5 }] };
+// The sold-price page is switched off, so it is drawn from its builder and not from a served file.
+const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+const soldHtml = execFileSync(py, ['-c', 'import sys; sys.path.insert(0, sys.argv[1]); import build_public_listings_pages as b; sys.stdout.buffer.write(b.sold_page().encode())',
+  fileURLToPath(new URL('../../scripts', import.meta.url))]).toString();
 const errors = [];
 const open = async (path, opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: opts.w || 1280, height: 850 } });
   const pg = await ctx.newPage();
   pg.on('pageerror', e => errors.push(path + ': ' + e.message));
   await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.request().url().includes('/public-listings/')
-    ? (opts.down ? r.abort() : r.fulfill({ json: DOC, headers: { 'access-control-allow-origin': '*' } })) : r.abort());
+    ? (opts.down ? r.abort() : r.fulfill({ json: r.request().url().includes('/under-v1.json') ? UNDER(opts.age || 0) : r.request().url().includes('/fl-sold-prices-v1.json') ? SOLD : DOC, headers: { 'access-control-allow-origin': '*' } })) : r.abort());
+  await pg.route('**/listings/florida-sold-prices.html', r => r.fulfill({ contentType: 'text/html', body: soldHtml }));
   await pg.goto(root + path, { waitUntil: 'load' });
   await pg.waitForTimeout(opts.wait || 600);
   return pg;
@@ -48,6 +62,22 @@ if (!fs.existsSync(new URL('../../listings/index.html', import.meta.url))) { con
 }
 check('emptyStateSaysSo', (await (await open('listings/wy.html')).locator('#listings').innerText()).startsWith('No current Wyoming listings'));
 check('failureSaysSo', (await (await open('listings/tx.html', { down: true })).locator('#listings').innerText()).startsWith('The listings could not be loaded'));
+for (const w of [1280, 390]) {
+  const pg = await open('listings/1000-or-less.html', { w });
+  const count = await pg.locator('#lCount').innerText(), secs = await pg.locator('.l-state').allInnerTexts();
+  check('underCount' + w, count.startsWith('47 listings match $1,000 or less, counted ') && count.includes('a sample of 2 from 2 states') && count.includes('Sign up free'), count);
+  check('underBidsApart' + w, secs.length === 2 && secs[0].includes('$245') && !secs[0].includes('Opening bid') && secs[1].includes('Opening bid') && secs[1].includes('Not a price'), secs);
+  check('underPassedHidden' + w, !secs.join().includes('PASSED SALE'));
+  check('underNoSidewaysScroll' + w, await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const s = await open('listings/florida-sold-prices.html', { w });
+  const t = await s.locator('main').innerText();
+  check('soldFigures' + w, /Bay[\s\S]*17[\s\S]*\$4,128[\s\S]*\$10,100[\s\S]*1\.6 times/.test(t) && t.includes('Lake: 5') && t.includes('22 sales in 2 Florida counties, held Sep 29, 2026 to Dec 2, 2026'), t);
+  check('soldNoSidewaysScroll' + w, await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+check('underOldSaysSo', (await (await open('listings/1000-or-less.html', { age: 3 })).locator('#lCount').innerText()).includes('older than usual'));
+check('underTooOldNotShown', (await (await open('listings/1000-or-less.html', { age: 8 })).locator('#listings').innerText()).startsWith('This list has not been updated since'));
+check('underFailureSaysSo', (await (await open('listings/1000-or-less.html', { down: true })).locator('#listings').innerText()).startsWith('The listings could not be loaded'));
+check('soldFailureSaysSo', (await (await open('listings/florida-sold-prices.html', { down: true })).locator('#listings').innerText()).startsWith('The figures could not be loaded'));
 {
   const pg = await open('guides/index.html?ref=fb-reel4');
   check('guideRefKept', (await pg.evaluate(() => JSON.parse(localStorage.getItem('tdw_ref_v1')).ref)) === 'fb-reel4');
