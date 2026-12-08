@@ -1,5 +1,5 @@
-// TAXACQ signed-out listings (2026-12-07). Reads the public sample that
-// scripts/publish_public_listings.py writes and draws it. Every value goes in
+// TAXACQ signed-out listings (2026-12-07). Reads the public files that
+// scripts/publish_public_listings.py writes and draws them. Every value goes in
 // as text; a link or image is used only when it is https.
 (function () {
   var SRC = "https://cqnnnvpbocafuvpzfbzu.supabase.co/storage/v1/object/public/public-listings/v1.json";
@@ -7,7 +7,8 @@
     OK: "Oklahoma", PA: "Pennsylvania", SC: "South Carolina", TN: "Tennessee", TX: "Texas", WI: "Wisconsin", WY: "Wyoming" };
   var box = document.getElementById("listings"), count = document.getElementById("lCount");
   if (!box) return;
-  var state = box.dataset.state;
+  var state = box.dataset.state, view = box.dataset.view, cap = box.dataset.cap;
+  if (view) SRC = SRC.replace("v1.json", view === "sold" ? "fl-sold-prices-v1.json" : "under-v1.json");
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -77,7 +78,88 @@
   }
   function message(text) { box.replaceChildren(el("p", "g-none", text)); }
 
+  function plural(n, one, many) { return num(n) + " " + (n === 1 ? one : many); }
+  function ageDays(iso) { return (Date.now() - Date.parse(iso)) / 864e5; }
+  function section(title, note) {
+    var sec = el("section", "l-state");
+    sec.append(el("h2", "", title), el("p", "g-summary", note));
+    return sec;
+  }
+
+  // "Listed at $1,000 / $5,000 or less". Opening bids are never mixed with prices.
+  function drawUnder(doc) {
+    var d = doc.caps[cap], age = ageDays(doc.generated_at), under = money(Number(cap)) + " or less";
+    // The rows are only good for a week after their source confirmed them.
+    if (!(age < 7)) return message("This list has not been updated since " + (day(doc.generated_at) || "an unknown date") + ", so it is not shown. A free account shows what is listed now.");
+    var out = [], shown = [];
+    [["amounts", "Published prices and amounts", "The amount under the name its source gives it. The total to pay may be higher."],
+      ["bids", "Opening bids and minimums", "Where bidding or an offer starts. Not a price: a property can sell for much more."]].forEach(function (g) {
+      var list = open(d[g[0]].listings), sec;
+      if (!list.length) return;
+      sec = section(g[1], plural(d[g[0]].total, "match", "matches") + " in " + plural(d[g[0]].counties, "county", "counties") + ". " + (list.length < d[g[0]].total ? "Showing " + list.length + ". " : "") + g[2]);
+      var ul = el("ul", "l-grid");
+      list.forEach(function (c) { ul.append(card(c, c.state)); });
+      sec.append(ul);
+      out.push(sec);
+      shown = shown.concat(list);
+    });
+    if (!out.length) return message("No listings at " + under + " to show right now. New lists are checked every day.");
+    var total = d.amounts.total + d.bids.total, states = new Set(shown.map(function (c) { return c.state; })).size;
+    count.textContent = plural(total, "listing matches", "listings match") + " " + under + ", counted " + day(doc.generated_at) + ". " +
+      (shown.length < total ? "This is a sample of " + shown.length + " from " + plural(states, "state", "states") + "." : "All of them are on this page.") +
+      (age > 2 ? " The list is older than usual, so some may be gone." : "");
+    if (shown.length < total) {
+      var a = el("a", "", "Sign up free to see the rest");
+      a.href = "/?signup=1&ref=listings-under-" + cap;
+      count.append(" ", a);
+    }
+    count.hidden = false;
+    box.replaceChildren.apply(box, out);
+  }
+
+  // Florida opening bid and sold price: medians per county, never one sale.
+  function drawSold(doc) {
+    if (!doc.counties.length) return message("There are not enough sales to show yet.");
+    count.textContent = plural(doc.sales, "sale", "sales") + " in " + plural(doc.counties.length + doc.too_few.length, "Florida county", "Florida counties") +
+      ", held " + day(doc.from) + " to " + day(doc.to) + ". Worked out " + day(doc.generated_at) + "." +
+      (ageDays(doc.generated_at) > 3 ? " Newer sales are not in these figures yet." : "");
+    count.hidden = false;
+    var heads = ["County", "Sales", "Sale dates", "Median opening bid", "Median sold price", "Median sold ÷ opening"];
+    // The explicit roles keep it a table for a screen reader when the phone layout stacks the rows.
+    function row(parent, tag, cells) {
+      var tr = el("tr");
+      tr.setAttribute("role", "row");
+      cells.forEach(function (text, i) {
+        var c = el(i && tag === "td" ? "td" : "th", "", text);
+        c.setAttribute("role", tag === "th" ? "columnheader" : i ? "cell" : "rowheader");
+        if (c.tagName === "TH") c.scope = tag === "th" ? "col" : "row";
+        if (tag === "td") c.dataset.label = heads[i];
+        tr.append(c);
+      });
+      parent.append(tr);
+    }
+    var table = el("table", "l-table"), head = el("thead"), body = el("tbody");
+    table.setAttribute("role", "table");
+    [head, body].forEach(function (x) { x.setAttribute("role", "rowgroup"); });
+    table.append(el("caption", "", "Florida counties with " + doc.min_sales + " or more sales"), head, body);
+    row(head, "th", heads);
+    doc.counties.forEach(function (c) {
+      row(body, "td", [c.county, num(c.sales), day(c.from) + " to " + day(c.to), money(c.median_opening_bid), money(c.median_sold_price),
+        c.median_sold_to_opening.toFixed(1) + " times"]);
+    });
+    var out = [table];
+    if (doc.too_few.length) {
+      var sec = section("Too few sales yet", "Fewer than " + doc.min_sales + " sales, so no figures. The number of sales we have is beside each county.");
+      var ul = el("ul", "l-few");
+      doc.too_few.forEach(function (c) { ul.append(el("li", "", c.county + ": " + num(c.sales))); });
+      sec.append(ul);
+      out.push(sec);
+    }
+    box.replaceChildren.apply(box, out);
+  }
+
   function draw(doc) {
+    if (view) return view === "sold" ? drawSold(doc) : drawUnder(doc);
     if (state) {
       var s = doc.states[state] || {}, list = open(s.listings);
       if (!list.length) return message("No current " + NAMES[state] + " listings to show right now. New lists are checked every day.");
@@ -109,5 +191,5 @@
   }
 
   fetch(SRC).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(draw)
-    .catch(function () { message("The listings could not be loaded. Reload the page, or create a free account to see the full list."); });
+    .catch(function () { message(view === "sold" ? "The figures could not be loaded. Reload the page to try again." : "The listings could not be loaded. Reload the page, or create a free account to see the full list."); });
 })();

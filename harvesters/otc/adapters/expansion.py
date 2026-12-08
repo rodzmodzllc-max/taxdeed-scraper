@@ -755,6 +755,15 @@ CO_SAGUACHE_TAX_SALE = ArcGisLayerConfig(
     # as upcoming auctions after the sale was held.
     published_sale_date=("2026-11-02", "'Annual Tax Lien Auction will be held online, November 2-4, 2026' (the Saguache "
                                        "County Treasurer/Public Trustee page, read 2026-10-29)"),
+    # 2026-12-07: the sale days are over and the layer was withdrawn - the
+    # service and its ArcGIS item both answer "Item does not exist or is
+    # inaccessible" (every run since 2026-12-01), and the publisher's services
+    # listing names no later tax-sale layer. A finished, withdrawn list is not
+    # a broken reader: it is not requested again; the next-list check looks for
+    # a later year's service each run.
+    superseded="the county's 2026 tax lien auction was scheduled for November 2-4, 2026 and its list layer has been "
+               "withdrawn; the layer published no result",
+    successor_service_pattern=r"^(?P<year>20\d\d)_?Tax_?Sale",
     notes="Saguache County 2026 tax lien sale list (layer '2026 Tax Sale'). Total_Due is the advertised amount; the opening "
           "bid is not stated on the layer - kept as a published amount of unspecified kind. No sale date on the layer.")
 

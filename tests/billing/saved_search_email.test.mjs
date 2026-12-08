@@ -1,0 +1,147 @@
+// node --test tests/billing/saved_search_email.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { SEARCH_EMAIL, SOURCE_LABELS, MAX_SHOWN, sendingEnabled, placeName, amountOf, officialLink, appLink, groupAlerts, listingFacts,
+  renderEmail, runSavedSearchEmails, sendViaResend } from "../../supabase/functions/_shared/saved_search_email_core.js";
+import { GUIDE_NOTIFY } from "../../supabase/functions/_shared/guide_notify_core.js";
+
+const TOKEN = "11111111-1111-4111-8111-111111111111";
+const item = (o = {}) => ({ alert_id: 1, search: "Bay lots", event: "new_listing", property_id: "p-1", state: "FL", county: "Bay", source: "auction",
+  source_id: "fl_realauction", address: "12 TEST ST", parcel: "00-11", case_no: "2026-1", bid: 2500, sale_date: "2026-12-20",
+  url_auction: "https://bay.example.gov/sale?a=1&b=2", ...o });
+const row = (o = {}) => ({ batch_id: "b-1", attempt: 1, email: "a@example.com", token: TOKEN, total: 1, items: [item()], ...o });
+
+test("the kill switch is off unless the value is exactly 'on'", () => {
+  for (const v of [undefined, null, "", "off", "true", "1", "ON", " on"]) assert.equal(sendingEnabled(v), false, String(v));
+  assert.equal(sendingEnabled("on"), true);
+  const ts = fs.readFileSync(new URL("../../supabase/functions/saved-search-email/index.ts", import.meta.url), "utf8");
+  assert.match(ts, /enabled: sendingEnabled\(Deno\.env\.get\("SAVED_SEARCH_EMAIL"\)\)/);
+  assert.ok(!/req\.(json|formData|text)\(/.test(ts), "the request body is never read");
+});
+
+function fakeDb(rows) {
+  const log = [];
+  return { log, preview: async () => { log.push("preview"); return { people: 2, alerts: 5, listings: 4 }; },
+    claim: async () => { log.push("claim"); return rows; }, finish: async (...a) => { log.push(a); return true; } };
+}
+
+test("off, not configured and dry run send nothing and claim nothing", async () => {
+  const send = async () => { throw new Error("must not send"); };
+  let db = fakeDb([row()]);
+  assert.deepEqual(await runSavedSearchEmails({ enabled: false, db, send }), { mode: "send", sending: "off", claimed: 0, sent: 0, failed: 0, skipped: 0, stale: 0 });
+  assert.equal((await runSavedSearchEmails({ db, send })).sending, "off");
+  assert.equal((await runSavedSearchEmails({ enabled: true, configured: false, db, send })).error, "NOT_CONFIGURED");
+  assert.deepEqual(db.log, []);
+  for (const enabled of [false, true]) {
+    db = fakeDb([row()]);
+    assert.deepEqual(await runSavedSearchEmails({ enabled, dryRun: true, db, send }),
+      { mode: "dry_run", sending: enabled ? "on" : "off", people: 2, alerts: 5, listings: 4 });
+    assert.deepEqual(db.log, ["preview"]);
+  }
+});
+
+test("one e-mail per batch, from the guide-alert address, with the unsubscribe headers and the batch's key", async () => {
+  const sent = [], db = fakeDb([row(), row({ batch_id: "b-2", email: "c@example.com" })]);
+  let pauses = 0;
+  const c = await runSavedSearchEmails({ enabled: true, db, send: async (m) => { sent.push(m); return { ok: true, id: "m" }; }, pause: async () => { pauses++; } });
+  assert.equal(c.claimed, 2); assert.equal(c.sent, 2); assert.equal(pauses, 1);
+  assert.equal(sent[0].from, GUIDE_NOTIFY.from);
+  assert.deepEqual(sent.map((m) => m.to), ["a@example.com", "c@example.com"]);
+  assert.deepEqual(sent.map((m) => m.idempotencyKey), ["saved-search-b-1", "saved-search-b-2"]);
+  assert.equal(sent[0].headers["List-Unsubscribe"], `<${SEARCH_EMAIL.fn}?unsubscribe=${TOKEN}>`);
+  assert.equal(sent[0].headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+  assert.deepEqual(db.log[1], ["b-1", 1, "sent", "m", null, false]);
+  assert.ok(!JSON.stringify(c).includes("@"), "counts only");
+});
+
+test("the headers reach the provider; messages without headers are unchanged", async () => {
+  const bodies = [];
+  const f = async (_u, o) => { bodies.push(JSON.parse(o.body)); return { ok: true, json: async () => ({ id: "x" }) }; };
+  await sendViaResend(f, "k", { from: "f", to: "t", headers: { "List-Unsubscribe": "<x>" } });
+  await sendViaResend(f, "k", { from: "f", to: "t" });
+  assert.deepEqual(bodies[0].headers, { "List-Unsubscribe": "<x>" });
+  assert.ok(!("headers" in bodies[1]));
+});
+
+test("outcomes: refused, unknown, already accepted, nothing to show", async () => {
+  const run = async (r, res) => { const db = fakeDb([r]); await runSavedSearchEmails({ enabled: true, db, send: async () => res }); return db.log[1]; };
+  assert.deepEqual(await run(row(), { ok: false, code: "HTTP_500" }), ["b-1", 1, "failed", null, "HTTP_500", false]);
+  assert.deepEqual(await run(row(), { ok: false, code: "NETWORK" }), ["b-1", 1, "failed", null, "NETWORK", true]);
+  assert.deepEqual(await run(row(), { ok: false, code: "HTTP_409" }), ["b-1", 1, "failed", null, "HTTP_409", false]);
+  assert.deepEqual(await run(row({ attempt: 2 }), { ok: false, code: "HTTP_409" }), ["b-1", 2, "sent", null, null, false]);
+  assert.equal((await run(row({ email: "nope" }), { ok: true }))[4], "NO_VALID_EMAIL");
+  assert.equal((await run(row({ token: null }), { ok: true }))[4], "NO_TOKEN");
+  assert.equal((await run(row({ items: null }), { ok: true }))[4], "NOTHING_TO_SHOW");
+});
+
+test("one entry per listing, naming every search it matched", () => {
+  const g = groupAlerts([item(), item({ alert_id: 2, search: "Cheap\nBcc: x" }), item({ alert_id: 3, event: "reactivated" }), item({ alert_id: 4, property_id: "p-2" })]);
+  assert.equal(g.length, 2);
+  assert.deepEqual(g[0].searches, ["Bay lots", "Cheap Bcc: x"]);
+  assert.equal(g[0].event, "reactivated");
+});
+
+test("address, or parcel-only wording", () => {
+  assert.equal(placeName(item()), "12 TEST ST");
+  for (const address of [null, "", "00-11", "Parcel 00-11", "Case / Account", "0 UNKNOWN", "BEG 418 FT S OF RD", "12345"]) {
+    assert.equal(placeName(item({ address })), "Parcel 00-11 (no street address published)", String(address));
+  }
+  assert.equal(placeName(item({ address: "", source_id: "tx_lgbs" })), "Parcel 2026-1 (no street address published)");
+  assert.equal(placeName(item({ address: "", parcel: "N/A" })), "No street address or parcel number published");
+  assert.equal(placeName(item({ source: "certificate", address: "", certificate_no: "77" })), "Certificate 77 (no street address published)");
+});
+
+test("the amount keeps its source's name; a missing one is never a number", () => {
+  const a = (o) => { const x = amountOf(item({ bid: null, ...o })); return `${x.label}: ${x.text}`; };
+  assert.equal(a({ bid: 2500 }), "Opening bid: $2,500");
+  assert.equal(a({ bid: 2500.5, source_id: "tx_lgbs" }), "Minimum bid: $2,500.50");
+  assert.equal(a({ bid: 9, purchase_amount_kind: "PUBLISHED_AMOUNT_KIND_UNSPECIFIED" }), "Published amount (kind not stated): $9");
+  assert.equal(a({ bid: 0 }), "Amount: Not published");
+  assert.equal(a({ source: "certificate", bid: 40 }), "Certificate amount: $40");
+  assert.equal(a({ source: "laft", source_id: "x", purchase_amount: 10, purchase_amount_kind: "OPENING_BID" }), "Opening bid: $10");
+  assert.equal(a({ source: "laft", source_id: "x", purchase_amount: 10, purchase_amount_kind: "OPENING_BID", amount_note: "column 'MINIMUM BID' = 10" }), "Minimum bid: $10");
+  assert.equal(a({ source: "laft", source_id: "fl_laft_realtdm", purchase_amount: 10, purchase_amount_kind: "FIXED_PURCHASE_PRICE" }), "Base purchase price: $10");
+  assert.equal(a({ source: "laft", source_id: "x", bid: 10, purchase_amount_kind: "NOT_PUBLISHED" }), "Amount: Not published");
+  assert.equal(a({ source: "laft", source_id: "x", purchase_amount_kind: "QUOTED_ON_APPLICATION" }), "Amount: Quoted on application");
+});
+
+test("the source labels are the app's own (public/available-terms.json)", () => {
+  const terms = JSON.parse(fs.readFileSync(new URL("../../public/available-terms.json", import.meta.url), "utf8")).terms.filter((t) => t.figure_label);
+  assert.ok(terms.every((t) => !t.status_raw));
+  assert.deepEqual(SOURCE_LABELS, Object.fromEntries(terms.map((t) => [t.source_id + (t.county ? `|${t.county}` : ""), [t.basis, t.figure_label]])));
+});
+
+test("dates: the sale date for auctions, a registration deadline only when published", () => {
+  const f = (o) => Object.fromEntries(listingFacts(item(o)));
+  assert.equal(f()["Sale date"], "Dec 20, 2026");
+  assert.ok(!("Registration deadline" in f()));
+  assert.equal(f({ registration_deadline: "2026-12-15" })["Registration deadline"], "Dec 15, 2026");
+  assert.ok(!("Sale date" in f({ source: "laft" })));
+  assert.equal(f({ state: "LA", source: "laft", inventory_type: "ADJUDICATED_PROPERTY", list_as_of: "2026-05-06" }).List, "Adjudicated property list, dated May 6, 2026");
+  assert.equal(f({ state: "LA" }).Parish, "Bay, LA");
+});
+
+test("links: https only, the app opens the property on its state's page", () => {
+  assert.equal(officialLink(item({ url_auction: "javascript:alert(1)", list_url: "http://x.gov/" })), null);
+  assert.equal(officialLink(item({ source: "laft", list_url: "https://x.gov/list", purchase_url: "https://x.gov/property/1" })), "https://x.gov/property/1");
+  assert.equal(officialLink(item({ source: "laft", list_url: "https://x.gov/list" })), "https://x.gov/list");
+  assert.equal(appLink(item()), "https://taxacq.com/#/auctions/p-1");
+  assert.equal(appLink(item({ state: "TX", source: "laft" })), "https://taxacq.com/tx#/lands/p-1");
+});
+
+test("the e-mail: every value escaped, unsubscribe and postal address in both parts, the rest counted", () => {
+  const evil = '<img src=x onerror="a">';
+  const m = renderEmail({ token: TOKEN, total: 1, items: [item({ address: `1 ${evil} ST`, county: evil, search: evil, url_auction: 'https://x.gov/"><script>' })] });
+  assert.ok(!m.html.includes("<img") && !m.html.includes("<script"));
+  for (const part of [m.html, m.text]) {
+    assert.ok(part.includes(`unsubscribe=${TOKEN}`) && part.includes(SEARCH_EMAIL.address) && part.includes("at most one a day"));
+    assert.ok(part.includes("Opening bid: $2,500") && part.includes("Dec 20, 2026") && part.includes("https://taxacq.com/#/auctions/p-1"));
+  }
+  assert.equal(m.subject, "1 new match for your saved searches");
+  const many = renderEmail({ token: TOKEN, total: 140, items: Array.from({ length: 100 }, (_, i) => item({ property_id: `p-${i}` })) });
+  assert.equal(many.subject, "140 new matches for your saved searches");
+  assert.equal((many.text.match(/In TAXACQ:/g) || []).length, MAX_SHOWN);
+  assert.ok(many.text.includes("120 more are in the app"));
+  assert.ok(renderEmail({ token: TOKEN, total: 1, items: [item({ url_auction: null })] }).text.includes("Official source: no link on file"));
+});

@@ -1891,6 +1891,8 @@ body[data-page="admin"] .attn-problem{font-size:.92rem;line-height:1.45}
 .ss-group ul{margin:.15rem 0 0 1rem;padding:0;font-size:.78rem}
 .ss-actions{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.4rem}
 .detail-btn.danger{color:var(--bad);border-color:var(--bad)}
+.ss-email-offer{border:1px solid var(--card-line);border-radius:8px;padding:.6rem .7rem;margin:0 0 .6rem;background:var(--card);font-size:.82rem;overflow-wrap:anywhere}
+.ss-email-offer p{margin:0 0 .5rem}
 .alert-prefs{display:flex;flex-direction:column;gap:.3rem;margin:0 0 .6rem}
 .alert-actions{display:flex;gap:.5rem;align-items:center;font-size:.78rem;margin:.2rem 0 .4rem}
 .alert-item.unread .dec-what b::before{content:"";display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:var(--accent);margin-right:.35rem;vertical-align:middle}

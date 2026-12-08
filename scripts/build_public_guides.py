@@ -6,7 +6,8 @@
 
 Outputs (repository ROOT, like sitemap.xml / robots.txt - never mirrored from public/):
   guides/index.html                 every state, linking to its counties
-  guides/<st>/index.html            one page per state: statewide verified answers + counties
+  guides/start.html                 "Start here" for beginners: kinds of sale, steps, what each state sells
+  guides/<st>/index.html            one page per state: statewide verified answers, "After you win" + counties
   guides/<st>/<county-slug>.html    one page per county with at least one county-level VERIFIED answer
   guides/guides.css                 the shared stylesheet (TAXACQ palette)
   sitemap.xml                       the guide URLs between the "guides:start" / "guides:end" markers
@@ -87,6 +88,7 @@ h3{font-weight:500;font-size:1.02rem;margin:1.4rem 0 .3rem;color:var(--ink)}
 .g-toc a[data-ledger="AUCTIONS"]{--lc:var(--rust)}
 .g-toc a[data-ledger="AVAILABLE"]{--lc:var(--sage)}
 .g-toc a[data-ledger="LIENS_CERTIFICATES"]{--lc:var(--plum)}
+.g-toc-steps a::before{display:none}
 .g-toc-name{flex:1 1 auto}
 .g-toc-n{flex-basis:100%;padding-left:1.35rem;font-size:.8rem;color:var(--ink-soft);font-weight:400}
 .g-meta time{white-space:nowrap}
@@ -146,6 +148,16 @@ text-decoration:none;color:var(--ink);font-size:.92rem;min-height:44px;line-heig
 .g-list a:hover{border-color:var(--forest)}
 .g-state{margin:1.6rem 0}
 .g-none{color:var(--ink-soft);font-size:.92rem}
+.g-after{scroll-margin-top:1rem}
+.g-moved{font-size:.92rem;color:var(--ink-soft);margin:.5rem 0}
+.g-start{display:inline-flex;align-items:center;min-height:44px;padding:.5rem 1.1rem;border-radius:999px;background:var(--forest);
+color:var(--ivory);text-decoration:none;font-weight:500}
+.g-content ul,.g-content ol{max-width:75ch}
+.g-kinds{list-style:none;padding:0;margin:.8rem 0}
+.g-kinds li{border:1px solid var(--mist);border-radius:6px;background:var(--white);padding:.8rem 1rem;margin:.6rem 0}
+.g-kinds h3{margin:0}
+.g-kinds h3 a{display:inline-flex;align-items:center;min-height:44px}
+.g-kinds p{margin:.2rem 0}
 .g-foot{border-top:1px solid var(--mist);font-size:.82rem;color:var(--ink-soft)}
 .g-foot-inner{padding-top:1rem;padding-bottom:2rem}
 @media (prefers-color-scheme:dark){
@@ -153,7 +165,7 @@ text-decoration:none;color:var(--ink);font-size:.92rem;min-height:44px;line-heig
 --sage:#8FB397;--rust:#E09068;--plum:#C7A0CB}
 .g-top{background:#1F3A2E}
 .g-top .g-brand,.g-top .g-top-cta{color:#F8F8F5}
-.g-cta{background:#1F3A2E;color:#F8F8F5}
+.g-start,.g-cta{background:#1F3A2E;color:#F8F8F5}
 .g-cta h2{color:#F8F8F5}
 .g-cta .g-primary{background:#F8F8F5;color:#1F3A2E}
 .g-cta .g-secondary{color:#F8F8F5;border-color:#F8F8F5}
@@ -299,7 +311,7 @@ def foot() -> str:
 <footer class="g-foot"><div class="g-foot-inner">
 <p class="g-disclaimer">{esc(DISCLAIMER)}</p>
 <p>{FOLLOW}</p>
-<p><a href="/listings/">Current listings</a> · <a href="/guides/">All county guides</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/source-disclaimer">Source &amp; research disclaimer</a> · <a href="mailto:info@taxacq.com">info@taxacq.com</a></p>
+<p><a href="/listings/">Current listings</a> · <a href="/guides/start">Start here</a> · <a href="/guides/">All county guides</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/source-disclaimer">Source &amp; research disclaimer</a> · <a href="mailto:info@taxacq.com">info@taxacq.com</a></p>
 </div></footer>
 </body>
 </html>
@@ -362,7 +374,12 @@ def ledger_section(doc: dict, state: dict, ledger: str, county: str | None) -> t
             continue
         n += 1
         out.append(f'<h3 class="g-step">Step {n} · {esc(st["label"])} <span>{esc(st["title"])}</span></h3>')
-        out += [answer_html(q, ans[q["id"]][0], ans[q["id"]][1], unit_word, county is not None) for q in in_step if is_v(q)]
+        moved = [q for q in in_step if county is None and is_v(q) and (ledger, q["id"]) in AFTER_ITEMS]
+        out += [answer_html(q, ans[q["id"]][0], ans[q["id"]][1], unit_word, county is not None)
+                for q in in_step if is_v(q) and q not in moved]
+        if moved:
+            out.append('<p class="g-moved">Answered in <a href="#after-you-win">After you win</a>: '
+                       + " · ".join(esc(q["question"]) for q in moved) + "</p>")
         rest = [open_line(q, ans.get(q["id"], (None, ""))[0], unit_word) for q in in_step if not is_v(q)]
         if rest:
             out.append('<ul class="g-open">' + "".join(rest) + "</ul>")
@@ -370,9 +387,63 @@ def ledger_section(doc: dict, state: dict, ledger: str, county: str | None) -> t
     return "\n".join(out), [a["verified_on"] for _, a, _ in shown], (len(shown), len(questions))
 
 
-def toc(doc: dict, items: list[tuple[str, tuple[int, int]]]) -> str:
+# "After you win" on every state page: what people ask once a sale is over, across the ledgers. The answers are the
+# guide's own rows (nothing is written here); the ledger sections of the state page point to them.
+AFTER_TOPICS = (
+    ("deed", "When do I get the deed or certificate, and what kind is it?",
+     (("AUCTIONS", "deed_when"), ("AUCTIONS", "what_you_get"), ("AVAILABLE", "what_you_get"),
+      ("LIENS_CERTIFICATES", "if_not_redeemed"))),
+    ("redemption", "Can the former owner take it back?",
+     (("AUCTIONS", "redemption_after_sale"), ("LIENS_CERTIFICATES", "redemption_period"))),
+    ("title", "Is a quiet title action needed to sell or insure it?", (("AUCTIONS", "title"), ("AVAILABLE", "title"))),
+    ("liens", "Which liens or interests stay with the property?",
+     (("AUCTIONS", "liens_survive"), ("AVAILABLE", "liens_survive"))),
+    ("possession", "When can I take possession, and what if someone is there?", (("AUCTIONS", "occupied"),)),
+)
+AFTER_ITEMS = {item for _, _, items in AFTER_TOPICS for item in items}
+
+
+def after_section(doc: dict, state: dict) -> tuple[str, list[str]]:
+    """The state page's "After you win" block and the dates of the answers in it. Every topic is shown; an auction or
+    available-list question with no VERIFIED answer is a "Not yet verified" line. A lien question is shown only when
+    answered, and an available list the state does not offer (or that is not tracked) is left out."""
+    unit_word = state["unit"].lower()
+    qtext = {(L, q["id"]): q["question"] for L in doc["questions"] for q in doc["questions"][L]}
+    out = ['<section class="g-after" id="after-you-win" aria-labelledby="after-h">',
+           '<h2 id="after-h">After you win</h2>',
+           f'<p class="g-summary">What the law and official pages say about the time after a sale in {esc(state["name"])}. '
+           "TAXACQ does not check title, and rules can differ by property. For one property, ask a title company or an "
+           "attorney.</p>"]
+    dates: list[str] = []
+    for tid, heading, items in AFTER_TOPICS:
+        out.append(f'<h3 id="after-{tid}">{esc(heading)}</h3>')
+        cards: list[list] = []          # [ledger names, question, answer]; the same answer for two ledgers is one card
+        rest = []
+        for L, qid in items:
+            a = ledger_answers(state["ledgers"].get(L)).get(qid)
+            if a and verified(a):
+                same = next((c for c in cards if (c[1], c[2]["answer"]) == (qid, a["answer"])), None)
+                if same:
+                    same[0].append(doc["ledgers"][L])
+                else:
+                    cards.append([[doc["ledgers"][L]], qid, a, L])
+            elif L == "AUCTIONS" or (L == "AVAILABLE" and state["ledgers"][L]["offered"] in ("OFFERED", "COUNTY_DEPENDENT")):
+                rest.append(open_line({"question": f'{doc["ledgers"][L]}: {qtext[(L, qid)]}'}, a, unit_word))
+        for names, qid, a, L in cards:
+            dates.append(a["verified_on"])
+            out.append(answer_html({"question": f'{" and ".join(names)}: {qtext[(L, qid)]}'}, a, "state", unit_word, False))
+        if rest:
+            out.append('<ul class="g-open">' + "".join(rest) + "</ul>")
+    out.append("</section>")
+    return "\n".join(out), dates
+
+
+def toc(doc: dict, items: list[tuple[str, tuple[int, int]]], after: bool = False) -> str:
     lis = "".join(f'<li><a href="#l-{L.lower()}" data-ledger="{L}"><span class="g-toc-name">{esc(doc["ledgers"][L])}</span>'
                   f'<span class="g-toc-n">{n} of {m} answered</span></a></li>' for L, (n, m) in items)
+    if after:
+        lis = ('<li><a href="#after-you-win"><span class="g-toc-name">After you win</span>'
+               '<span class="g-toc-n">Deed, redemption, title, liens</span></a></li>') + lis
     return f'<nav class="g-toc" aria-label="On this page"><p class="g-toc-h">On this page</p><ol>{lis}</ol></nav>\n'
 
 
@@ -477,6 +548,8 @@ def county_page(doc: dict, st: str, state: dict, county: str) -> str:
             f"sale or list, when and where, and what a buyer must do. Every answer below was read on an official "
             f"page and links to it. Questions not yet confirmed are listed as such.</p>",
             toc(doc, items),
+            f'<p class="g-moved">Already bid or bought? <a href="/guides/{st.lower()}/#after-you-win">After you win in '
+            f'{esc(state["name"])}</a>: the deed, redemption, title, liens and possession.</p>',
             *with_cta(sections, cta(state["name"], place, st, county, rel)), "</div></div>", foot()]
     return "\n".join(body)
 
@@ -488,6 +561,8 @@ def state_page(doc: dict, st: str, state: dict, counties: list[str]) -> str:
             f"answer taken from an official page and linked.")
     trail = [("Guides", "/guides/"), (state["name"], rel)]
     sections, dates, items = ledger_blocks(doc, state, None)
+    after, after_dates = after_section(doc, state)
+    dates += after_dates
     title = f"{state['name']} {search_terms(st, [L for L, _ in items])} by {unit}: How to Buy — {BRAND}"
     links = "".join(f'<li><a href="/guides/{st.lower()}/{slug(c)}">{esc(place_name(c, unit))}</a></li>'
                     for c in counties)
@@ -506,8 +581,8 @@ def state_page(doc: dict, st: str, state: dict, counties: list[str]) -> str:
                      f"<h1>How to buy tax-sale property in {esc(state['name'])}</h1>",
                      f'<p class="g-lead">Statewide rules and {esc(unit.lower())}-by-{esc(unit.lower())} guides, built only '
                      f"from official pages that were read and dated.</p>",
-                     toc(doc, items) if items else "",
-                     county_block, rules] + (["</div></div>"] if items else []) + [foot()]
+                     toc(doc, items, True) if items else "",
+                     county_block, after, rules] + (["</div></div>"] if items else []) + [foot()]
     return "\n".join(body)
 
 
@@ -533,14 +608,155 @@ def index_page(doc: dict, plan: dict[str, list[str]]) -> str:
             '<p class="g-lead">Who runs each tax sale, when and where it happens, how to register and pay, and what '
             "you get - answered from each office's own official pages, every answer linked and dated. Questions not "
             "yet confirmed are marked as such, never guessed.</p>",
+            '<p><a class="g-start" href="/guides/start">New to tax sales? Start here</a></p>',
             *blocks, cta("your county", None, "FL").replace("real your county listings", "real listings"), foot()]
     return "\n".join(body)
+
+
+# The kind of sale per state on the start page: a short label and the VERIFIED statewide answer(s) it rests on.
+# start_page() prints the label only while every one of those answers is verified; otherwise "Not yet verified".
+KIND_OF_SALE = {
+    "AZ": ("Tax liens, and auctions of land the State already took for taxes",
+           (("LIENS_CERTIFICATES", "what_is_it"), ("AUCTIONS", "how_it_works"))),
+    "CO": ("Tax liens first, then a public auction for the treasurer's deed", (("AUCTIONS", "how_it_works"),)),
+    "FL": ("Tax deed auctions; tax certificates (liens) are sold separately",
+           (("AUCTIONS", "how_it_works"), ("LIENS_CERTIFICATES", "what_is_it"))),
+    "LA": ("Tax lien certificates", (("AUCTIONS", "how_it_works"),)),
+    "MI": ("Tax deed auctions of foreclosed property", (("AUCTIONS", "how_it_works"), ("AUCTIONS", "what_you_get"))),
+    "MN": ("Auctions of tax-forfeited land", (("AUCTIONS", "how_it_works"),)),
+    "MO": ("Tax sales where the deed comes later; the owner can usually still redeem", (("AUCTIONS", "deed_when"), ("AUCTIONS", "redemption_after_sale"))),
+    "OK": ("Tax deed auctions (the annual resale)", (("AUCTIONS", "how_it_works"), ("AUCTIONS", "what_you_get"))),
+    "PA": ("Tax deed sales under the Real Estate Tax Sale Law: an upset sale, then a judicial sale", (("AUCTIONS", "how_it_works"), ("AUCTIONS", "what_you_get"))),
+    "SC": ("Tax sales where the deed comes only after the owner's redemption period",
+           (("AUCTIONS", "deed_when"), ("AUCTIONS", "redemption_after_sale"))),
+    "TN": ("Redeemable sales: the owner can redeem after the court confirms the sale", (("AUCTIONS", "redemption_after_sale"),)),
+    "TX": ("Redeemable deeds: the buyer gets a deed, and the owner can still redeem",
+           (("AUCTIONS", "what_you_get"), ("AUCTIONS", "redemption_after_sale"))),
+    "WI": ("County sales of land already taken for taxes", (("AUCTIONS", "how_it_works"),)),
+    "WY": ("Tax liens: a certificate of purchase first, a deed years later",
+           (("AUCTIONS", "how_it_works"), ("AUCTIONS", "deed_when"))),
+}
+
+
+def start_page(doc: dict) -> str:
+    rel = "/guides/start"
+    title = f"How to start with tax deeds and tax liens: a beginner's guide — {BRAND}"
+    desc = ("Start here: tax liens, tax deeds, redeemable deeds and available lists in plain words, the steps before "
+            "you pay, what can go wrong, and what each state sells.")
+    dates: list[str] = []
+
+    def state_answer(st: str, L: str, qid: str) -> dict | None:
+        a = ledger_answers(doc["states"].get(st, {"ledgers": {}})["ledgers"].get(L)).get(qid)
+        return a if a and verified(a) else None
+
+    def example(heading: str, st: str, L: str, qid: str) -> str:
+        """One verified answer as an example, or nothing: an example is never written by hand."""
+        a = state_answer(st, L, qid)
+        if not a:
+            return ""
+        dates.append(a["verified_on"])
+        return answer_html({"question": heading}, a, "state", "county", False)
+
+    cards = []
+    for st in sorted(doc["states"], key=lambda s: doc["states"][s]["name"]):
+        state = doc["states"][st]
+        label, basis = KIND_OF_SALE.get(st, ("", ()))
+        found = [state_answer(st, L, q) for L, q in basis]
+        if label and all(found):
+            dates.extend(a["verified_on"] for a in found)
+            srcs = {(a["source_url"], a.get("citation")): a for a in found}
+            kind = (f"<p>{esc(label)}.</p>"
+                    + '<p class="g-meta">From: ' + " · ".join(
+                        f'<a href="{esc(u)}" rel="noopener" referrerpolicy="origin">{esc(a.get("citation") or a.get("source_title") or "Official page")}</a>'
+                        for (u, _), a in srcs.items())
+                    + f' · Checked <time datetime="{max(a["verified_on"] for a in found)}">{fmt_date(max(a["verified_on"] for a in found))}</time></p>')
+        else:
+            kind = "<p>Kind of sale: not yet verified.</p>"
+        cards.append(f'<li><h3><a href="/guides/{st.lower()}/">{esc(state["name"])} guide</a></h3>{kind}'
+                     f'<p class="g-meta"><a href="/guides/{st.lower()}/#after-you-win">After you win in {esc(state["name"])}</a></p></li>')
+    trail = [("Guides", "/guides/"), ("Start here", rel)]
+    content = [
+        crumbs([("Guides", "/guides/"), ("Start here", "")]),
+        "<h1>Start here: buying tax-sale property</h1>",
+        '<p class="g-lead">When property taxes go unpaid, the county or state can sell the debt or the property. Each '
+        "state does it in its own way. These seven steps show what is sold, what to check, and what can go wrong. The "
+        "examples come from official pages, each linked and dated.</p>",
+        '<nav class="g-toc g-toc-steps" aria-label="On this page"><p class="g-toc-h">On this page</p><ol>'
+        + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in (
+            ("kinds", "1. Know what is being sold"), ("states", "2. Pick a state"), ("read", "3. Read its guide"),
+            ("check", "4. Check the property"), ("register", "5. Register and pay a deposit"),
+            ("risks", "6. Know what can go wrong"), ("after", "7. Know what happens after")))
+        + "</ol></nav>",
+        '<section aria-labelledby="kinds"><h2 id="kinds">1. Know what is being sold</h2>',
+        "<h3>Tax lien</h3>",
+        "<p>You pay the owner's overdue tax and get a claim on the property, usually called a certificate. You do not "
+        "own the property. The owner can pay the debt back, with interest or a penalty the law sets.</p>",
+        example("Example: a Florida tax certificate", "FL", "LIENS_CERTIFICATES", "what_is_it"),
+        "<h3>Tax deed</h3>",
+        "<p>The property itself is sold, and the buyer gets a deed. A deed from a tax sale is not the same as a "
+        "warranty that the title is clean.</p>",
+        example("Example: a Florida tax deed sale", "FL", "AUCTIONS", "how_it_works"),
+        "<h3>Redeemable deed</h3>",
+        "<p>The buyer gets a deed, but the former owner has a set time after the sale to pay and take the property "
+        "back.</p>",
+        example("Example: Texas, where the time depends on the property", "TX", "AUCTIONS", "redemption_after_sale"),
+        "<h3>Available and post-sale lists</h3>",
+        "<p>Property left over after a sale, or held by a county, state or land bank, that can be bought outside the "
+        "main auction. Names and rules differ. A property on a list may already be gone, so ask the office.</p>",
+        example("Example: Pennsylvania's repository of unsold property", "PA", "AVAILABLE", "what_is_list"),
+        "</section>",
+        '<section aria-labelledby="states"><h2 id="states">2. Pick a state</h2>',
+        "<p>Start with one state and one kind of sale. Here is what each state we cover sells, and its guide.</p>",
+        f'<ul class="g-kinds">{"".join(cards)}</ul></section>',
+        '<section aria-labelledby="read"><h2 id="read">3. Read its guide</h2>',
+        "<p>Open the state guide, then the county or parish guide if there is one. Find out:</p>",
+        "<ul><li>which office runs the sale, and when and where it is held</li>"
+        "<li>whether you are buying a lien, a deed or a redeemable deed</li>"
+        "<li>how you must pay, and how soon</li>"
+        "<li>what stays with the property after the sale</li></ul>",
+        '<p>A question marked "Not yet verified" has no confirmed answer. Ask the office before you bid.</p></section>',
+        '<section aria-labelledby="check"><h2 id="check">4. Check the property before you pay</h2>',
+        "<ul><li>Read the official sale notice and its terms. They govern, not a list on another website.</li>"
+        "<li>Match the parcel number to the county's own map. An address alone can point to the wrong lot.</li>"
+        "<li>Look at it from a public road. Do not go onto the property.</li>"
+        "<li>Ask about road access, zoning, flood risk and code violations.</li>"
+        "<li>Ask what other taxes, liens and fees are owed.</li>"
+        "<li>Ask a title company or an attorney about the title. TAXACQ does not check title.</li></ul>",
+        example("Example: Missouri law makes the buyer get a title search", "MO", "AUCTIONS", "due_diligence"),
+        "</section>",
+        '<section aria-labelledby="register"><h2 id="register">5. Register and pay a deposit</h2>',
+        "<p>Many sales need you to register first, and some need a deposit. The office or its sale website sets the "
+        "deadline. Confirm the website's address on the county's own page before you send money.</p>",
+        example("Example: the deposit at a Florida tax deed sale", "FL", "AUCTIONS", "deposit"),
+        example("Example: the deposit at a Louisiana tax lien auction", "LA", "AUCTIONS", "deposit"),
+        example("Example: how fast a Florida buyer must pay", "FL", "AUCTIONS", "pay_after_win"),
+        "</section>",
+        '<section aria-labelledby="risks"><h2 id="risks">6. Know what can go wrong</h2>',
+        "<p>You can lose money. These are real rules that surprise new buyers:</p>",
+        example("A mortgage or lien can stay with the property (Pennsylvania)", "PA", "AUCTIONS", "liens_survive"),
+        example("A lien can expire with nothing to show for it (Arizona)", "AZ", "LIENS_CERTIFICATES", "expiry"),
+        example("A lien buyer cannot move in or collect rent (Louisiana)", "LA", "AUCTIONS", "occupied"),
+        example("People may still live there (Michigan)", "MI", "AUCTIONS", "occupied"),
+        "</section>",
+        '<section aria-labelledby="after"><h2 id="after">7. Know what happens after</h2>',
+        "<p>Before you bid, find out when the deed or certificate comes, whether the former owner can take the property "
+        "back, and what the law says about quiet title. Each state guide has an <b>After you win</b> section with "
+        "those answers. Before you build on or resell a property, ask a title company or an attorney about it.</p>",
+        example("Example: South Carolina, where the deed comes a year or more later", "SC", "AUCTIONS", "deed_when"),
+        "</section>",
+    ]
+    modified = max(dates) if dates else doc["generated_at"]
+    call = cta("your county", None, "FL").replace("real your county listings", "real listings")
+    return "\n".join([head(title, desc, rel, [page_ld("Article", title, desc, rel, modified), breadcrumb_ld(trail)], True),
+                      '<div class="g-layout"><div class="g-content">', *[c for c in content if c], call, "</div></div>",
+                      foot()])
 
 
 ALERT_PAGES = {
     "check-email": ("Check your e-mail", "We sent you one e-mail. Open it and press <b>Confirm my alert</b> - until then nothing more is sent. If it is not there in a few minutes, look in your spam folder."),
     "confirmed": ("Your alert is on", "You will get one e-mail the first time TAXACQ lists property for the place and list you chose. Every e-mail has an unsubscribe link."),
     "stopped": ("Alert stopped", "You will not get any more e-mail about this alert."),
+    "search-emails-off": ("Saved-search e-mails are off", "You will not get any more e-mail about your saved searches. Your searches and the alerts inside the app are unchanged. To turn the e-mails on again, sign in and open <b>Alerts</b> in the account menu."),
     "problem": ("That did not work", "The link may be old or the address was not accepted. Go back to the guide and try again, or write to <a href=\"mailto:info@taxacq.com\">info@taxacq.com</a>."),
 }
 
@@ -589,7 +805,8 @@ def plan_counties(doc: dict) -> dict[str, list[str]]:
 def build() -> dict[Path, str]:
     doc = json.loads(GUIDE_JSON.read_text(encoding="utf-8"))
     plan = plan_counties(doc)
-    files: dict[Path, str] = {OUT_DIR / "guides.css": CSS, OUT_DIR / "index.html": index_page(doc, plan)}
+    files: dict[Path, str] = {OUT_DIR / "guides.css": CSS, OUT_DIR / "index.html": index_page(doc, plan),
+                              OUT_DIR / "start.html": start_page(doc)}
     for st, counties in plan.items():
         state = doc["states"][st]
         files[OUT_DIR / st.lower() / "index.html"] = state_page(doc, st, state, counties)
@@ -602,7 +819,7 @@ def build() -> dict[Path, str]:
 
 
 def guide_urls(plan: dict[str, list[str]]) -> list[str]:
-    urls = [url_for("/guides/")]
+    urls = [url_for("/guides/"), url_for("/guides/start")]
     for st in sorted(plan):
         urls.append(url_for(f"/guides/{st.lower()}/"))
         urls += [url_for(f"/guides/{st.lower()}/{slug(c)}") for c in plan[st]]

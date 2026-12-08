@@ -603,7 +603,10 @@ window.addEventListener("popstate", () => {
   if (selfBacks > 0) {
     selfBacks--;
     suppressHashRoute = true;
-    setTimeout(() => { suppressHashRoute = false; try { syncPageHash(); } catch { /* before the router loaded */ } }, 0);
+    // A property still open underneath (2026-12-07, the check sheet) - the
+    // page, or the desktop side panel - owns the address: the traversal has
+    // just restored it, so it is left alone.
+    setTimeout(() => { suppressHashRoute = false; try { if (!openPropertyOwnsHash()) syncPageHash(); } catch { /* before the router loaded */ } }, 0);
     return;
   }
   const layer = BACK_LAYERS.pop();
@@ -612,6 +615,10 @@ window.addEventListener("popstate", () => {
   popping = true;
   try { layer.close(); } finally { popping = false; }
 });
+
+function openPropertyOwnsHash() {
+  return BACK_LAYERS.some(l => l.name === "detail") || (shellPage === "list" && selectedPid != null && pidFromHash() === String(selectedPid));
+}
 
 window.tdwBack = { push: pushBackLayer, pop: popBackLayer };
 
@@ -11665,6 +11672,7 @@ function detailHtml(p) {
           ${String(p.status || "").trim() ? statusPillHtml(p) : ""}
           <button class="icon-btn heart-btn${fav ? " on" : ""}" data-action="fav" data-pid="${p.id}" type="button">${fav ? "♥ Favorited" : "♡ Favorite"}</button>
           ${bidListBtnHtml(p, false)}
+          ${bidSheetActionsHtml(p)}
         </div>
       </div>
     </header>`;
@@ -12473,6 +12481,7 @@ document.addEventListener("click", async e => {
   const pid = btn.dataset.pid;
 
   if (action === "retryload") { retryPropertyLoad(); return; }
+  if (action === "bidsheet" || action === "addcal") { await runBidSheetAction(action, btn); return; }
   if (action === "openhidden") { openHiddenModal(); return; }
   if (action === "countyintel") {
     // From the state picker: the picker's own history entry must be gone
@@ -16844,8 +16853,9 @@ function renderShellExtras(shown, activeLedger) {
 //     MATCHING against what was recorded when the customer last marked the
 //     search seen;
 //   * alerts           - rows scripts/detect_property_changes.py wrote to
-//     user_alerts (migration 024). E-mail delivery is not configured: the
-//     preference is stored, nothing is sent, and the page says so;
+//     user_alerts (migration 024). Saved-search matches can also be e-mailed
+//     once a day (migration 053, ssEmailOn()); until that is switched on,
+//     nothing is sent and the page says so;
 //   * change history   - property_change_events, server-detected;
 //   * analytics        - product_events (insert-own, admin read). No search
 //     text, no addresses, no free text.
@@ -17304,10 +17314,12 @@ function renderSavedSearchesModal() {
       <div class="dec-sub" id="saveSearchCriteria">${esc(criteriaSummary(currentCriteria()))}</div>
       <button type="submit" class="detail-btn" id="saveSearchSubmit">Save search</button>
     </form>
+    ${ssEmailOfferHtml()}
     <p class="dec-sub ss-storage" id="savedSearchStorage">${esc(where)} The search box text is not saved; criteria are the filters above.</p>
     <div class="saved-search-list" id="savedSearchList">${mine.length ? mine.map(savedSearchItemHtml).join("") : `<div class="dash-empty">No saved searches for ${esc(STATE_INFO.name || PAGE_STATE)} yet.</div>`}</div>`;
 }
 function openSavedSearches(returnEl) {
+  MONITOR.ssJustSaved = null;
   renderSavedSearchesModal();
   if (savedSearchesUi) savedSearchesUi.open(returnEl);
 }
@@ -17318,6 +17330,22 @@ function alertItemHtml(a) {
     <span class="dec-what"><b>${esc(a.title || "")}</b>${a.detail ? `<span class="dec-sub">${esc(a.detail)}</span>` : ""}
       <span class="dec-sub">${esc(ALERT_KIND_LABELS[a.kind] || a.kind)}${p ? ` · <button type="button" class="link-btn" data-alert-open="${esc(String(a.id))}">${shortPropLabel(p)}</button>` : ""}</span></span>
   </li>`;
+}
+// Saved-search e-mails (2026-12-07): offered only when config.js says the
+// sender is on AND the server has migration 053's column (MONITOR.emailReady,
+// probed in loadMonitoring). Otherwise the page says they are not available.
+function ssEmailOn() { return MONITOR.emailReady === true && MONITOR.tables.alert_preferences === true && ssServer(); }
+function ssEmailWanted() { return ssEmailOn() && !!MONITOR.prefs && MONITOR.prefs.email_enabled === true; }
+function ssEmailAddress() { return (ME && ME.email) || "your account's address"; }
+// Right after a search is saved: the offer, or what is already set.
+function ssEmailOfferHtml() {
+  if (!ssEmailOn() || !MONITOR.ssJustSaved) return "";
+  const s = MONITOR.savedSearches.find(x => x.id === MONITOR.ssJustSaved);
+  if (!s || !s.alerts_enabled) return "";
+  if (ssEmailWanted() && MONITOR.prefs.saved_search_matches !== false) return `<p class="dec-sub ss-email-offer" id="ssEmailOffer" role="status" tabindex="-1">New matches for "${esc(s.name)}" will be e-mailed to ${esc(ssEmailAddress())}, at most once a day. Change this in the account menu, under Alerts.</p>`;
+  return `<div class="ss-email-offer" id="ssEmailOffer" role="group" aria-label="E-mail for saved searches">
+    <p><b>Saved.</b> E-mail new matches for your saved searches to ${esc(ssEmailAddress())}? At most once a day, and every e-mail has an unsubscribe link.</p>
+    <button type="button" class="detail-btn" id="ssEmailYes">E-mail me</button> <button type="button" class="detail-btn" id="ssEmailNo">No thanks</button></div>`;
 }
 function renderAlertsModal() {
   const body = document.getElementById("alertsBody");
@@ -17332,7 +17360,9 @@ function renderAlertsModal() {
     <div class="alert-prefs" id="alertPrefs">
       <label class="tog"><input type="checkbox" id="prefWatchChanges"${prefs.watch_changes !== false ? " checked" : ""}> <span>Changes to my watched properties</span></label>
       <label class="tog"><input type="checkbox" id="prefSavedSearch"${prefs.saved_search_matches !== false ? " checked" : ""}> <span>New matches for my saved searches</span></label>
-      <label class="tog"><input type="checkbox" id="prefEmail" disabled> <span>E-mail alerts are not available yet; alerts appear here only</span></label>
+      ${ssEmailOn()
+        ? `<label class="tog"><input type="checkbox" id="prefEmail"${ssEmailWanted() ? " checked" : ""}${prefs.saved_search_matches === false ? " disabled" : ""}> <span>E-mail me new matches for my saved searches, at most once a day (${esc(ssEmailAddress())})</span></label>`
+        : `<label class="tog"><input type="checkbox" id="prefEmail" disabled> <span>E-mail alerts are not available yet; alerts appear here only</span></label>`}
     </div>
     <div class="alert-actions"><span id="alertsUnreadText">${unread} unread</span>${unread ? ` <button type="button" class="detail-btn" id="alertsMarkRead">Mark all read</button>` : ""}</div>
     ${MONITOR.alerts.length ? `<ol class="dec-history alert-list" id="alertList">${MONITOR.alerts.map(alertItemHtml).join("")}</ol>`
@@ -17344,10 +17374,16 @@ function openAlerts(returnEl) {
   if (alertsUi) alertsUi.open(returnEl);
 }
 async function savePrefs(patch) {
+  const before = MONITOR.prefs;
   MONITOR.prefs = Object.assign({ watch_changes: true, saved_search_matches: true, email_enabled: false }, MONITOR.prefs || {}, patch);
-  const r = await sb.from("alert_preferences").upsert({ watch_changes: MONITOR.prefs.watch_changes, saved_search_matches: MONITOR.prefs.saved_search_matches, email_enabled: false });
-  if (r && r.error) showErrorToast("Couldn't save alert preferences: " + r.error.message);
-  else track("alert_created", { kind: "preferences", watch_changes: MONITOR.prefs.watch_changes, saved_search_matches: MONITOR.prefs.saved_search_matches });
+  const row = { watch_changes: MONITOR.prefs.watch_changes, saved_search_matches: MONITOR.prefs.saved_search_matches };
+  // The e-mail choice is written only when the person makes it here: another
+  // preference saved from an old tab never undoes an unsubscribe.
+  if (ssEmailOn() && "email_enabled" in patch) row.email_enabled = patch.email_enabled === true;
+  const r = await sb.from("alert_preferences").upsert(row);
+  if (r && r.error) { MONITOR.prefs = before; showErrorToast("Couldn't save alert preferences: " + r.error.message); return false; }
+  track("alert_created", { kind: "preferences", watch_changes: MONITOR.prefs.watch_changes, saved_search_matches: MONITOR.prefs.saved_search_matches });
+  return true;
 }
 function renderMonitorChrome() {
   const unread = MONITOR.alerts.filter(a => !a.read_at).length;
@@ -17420,12 +17456,25 @@ function installMonitoringUi() {
       const name = nameEl ? nameEl.value.trim() : "";
       if (!name) return;
       const s = await ssCreate(name, currentCriteria());
-      if (s) { renderSavedSearchesModal(); renderMonitorChrome(); }
+      if (s) {
+        MONITOR.ssJustSaved = s.id;
+        renderSavedSearchesModal(); renderMonitorChrome();
+        const offer = document.getElementById("ssEmailYes") || document.getElementById("ssEmailOffer");
+        if (offer) offer.focus();
+      }
     });
     ssBody.addEventListener("click", async e => {
       const t = e.target.closest("button, input");
       if (!t) return;
       const byId = id => MONITOR.savedSearches.find(s => s.id === id);
+      if (t.id === "ssEmailYes" || t.id === "ssEmailNo") {
+        if (t.id === "ssEmailNo") MONITOR.ssJustSaved = null;
+        else { t.disabled = true; await savePrefs({ email_enabled: true, saved_search_matches: true }); }
+        renderSavedSearchesModal();
+        const next = document.getElementById("ssEmailOffer") || document.getElementById("saveSearchName");
+        if (next) (document.getElementById("ssEmailYes") || next).focus();
+        return;
+      }
       if (t.dataset.ssApply) { const s = byId(t.dataset.ssApply); if (s) { savedSearchesUi.close(); showPage("list"); applySavedSearch(s); } }
       else if (t.dataset.ssSeen) {
         const s = byId(t.dataset.ssSeen); if (!s) return;
@@ -17470,9 +17519,14 @@ function installMonitoringUi() {
   }
   const alertsBody = document.getElementById("alertsBody");
   if (alertsBody) {
-    alertsBody.addEventListener("change", e => {
-      if (e.target.id === "prefWatchChanges") savePrefs({ watch_changes: e.target.checked });
-      if (e.target.id === "prefSavedSearch") savePrefs({ saved_search_matches: e.target.checked });
+    alertsBody.addEventListener("change", async e => {
+      const key = { prefWatchChanges: "watch_changes", prefSavedSearch: "saved_search_matches", prefEmail: "email_enabled" }[e.target.id];
+      if (!key) return;
+      const box = e.target, on = box.checked;
+      if (!(await savePrefs({ [key]: on }))) { box.checked = !on; return; }
+      // No saved-search alerts, no saved-search e-mail.
+      const mail = document.getElementById("prefEmail");
+      if (key === "saved_search_matches" && mail && ssEmailOn()) mail.disabled = !on;
     });
     alertsBody.addEventListener("click", async e => {
       const t = e.target.closest("button");
@@ -17545,6 +17599,10 @@ async function loadMonitoring() {
   MONITOR.savedSearches = MONITOR.tables.saved_searches ? (ss.data || []) : ssLocalRead();
   MONITOR.alerts = MONITOR.tables.user_alerts ? (al.data || []) : [];
   MONITOR.prefs = MONITOR.tables.alert_preferences ? (pr.data || null) : null;
+  if (String((window.TDW_CONFIG || {}).savedSearchEmail || "off") === "on" && MONITOR.tables.alert_preferences) {
+    const em = await sb.from("alert_preferences").select("email_enabled_at").limit(1);
+    MONITOR.emailReady = !(em && em.error);
+  }
   const ids = Array.from(watchedIds());
   if (ids.length) {
     const ev = await sb.from("property_change_events").select("*").in("property_id", ids).order("observed_at", { ascending: false }).limit(200);
@@ -20076,6 +20134,7 @@ function guidedDetailHtml(p) {
     <h2 class="detail-address">${tierTitle(p)}</h2>
     ${facts.length ? `<div class="tier-facts">${facts.map(f => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
     <div class="prop-top-actions" style="margin:.2rem 0 .5rem">${bidListBtnHtml(p, false)}</div>
+    ${bidSheetActionsHtml(p)}
     <section class="g-three" aria-label="Three things to know"><span class="g-eyebrow">Three things to know</span>${three}</section>
     ${mrvHtml(p, "detail-mrv")}
     <div class="guided" data-guided-pid="${esc(p.id)}">${guidedBodyHtml(p)}</div>
@@ -20878,6 +20937,122 @@ function titleLiensHtml(p) {
   return `<div class="detail-section title-liens" data-section="titleliens"><div class="detail-section-head">Check title &amp; liens</div>${body}${what}${disclaimer}</div>`;
 }
 
+
+// ==================== "Check before you bid" sheet + calendar (2026-12-07) ====================
+// bid-sheet.js draws the sheet and writes the .ics; everything it says about a
+// record comes from the functions the property page already uses. Function
+// declarations only (TDZ).
+function recordStillOpen(p) {
+  if (isGone(p)) return false;
+  const d = p.source === "auction" && p.sale_date ? daysUntil(p) : null;
+  return d === null || d >= 0;
+}
+// A calendar entry only for a sale that is still ahead and still on the
+// county's current list.
+function calendarSaleOk(p) {
+  return p.source === "auction" && !!p.sale_date && recordStillOpen(p) && !offCurrentSaleList(p);
+}
+function bidSheetLabel(p) { return p.source === "auction" ? "Check before you bid" : "Check before you buy"; }
+function bidSheetActionsHtml(p) {
+  if (!recordStillOpen(p)) return "";
+  const pid = esc(String(p.id));
+  return `<div class="bs-actions"><button type="button" class="bs-btn" data-action="bidsheet" data-pid="${pid}" aria-haspopup="dialog">${esc(bidSheetLabel(p))}</button>${calendarSaleOk(p) ? `<button type="button" class="bs-btn" data-action="addcal" data-pid="${pid}">Add to my calendar</button>` : ""}</div>`;
+}
+function bidSheetTitle(p) {
+  if (p.source === "certificate") return `Certificate #${p.certificate_no || "Unknown"}`;
+  return cardAddress(p) || (hasParcel(p) ? `Parcel ${parcelOf(p)}` : "Parcel number not published");
+}
+// The amount under the label its source gives it - the key figure's own rule.
+function bidSheetAmount(p) {
+  if (p.source === "certificate") return ["Certificate amount", hasPublishedBid(p) ? fmtMoney(p.bid) : "Not published", "A lien, not a property price"];
+  if (p.source === "laft") {
+    const i = amountInfo(p);
+    return [i.label || "Amount", i.value !== null && i.value !== undefined ? fmtMoney(i.value) : (i.display || "Not published"), i.note || ""];
+  }
+  return [auctionBidLabel(p, true), hasPublishedBid(p) ? fmtMoney(p.bid) : "Not published", isBidAmount(p) ? "Bidding starts here; it is not a price" : ""];
+}
+// What the record does not answer. A certificate has no bid, picture or map
+// point of its own, so its gaps are the due-diligence items it can have.
+function bidSheetGaps(p) {
+  if (p.source !== "certificate") return dataGaps(p);
+  return diligenceFor(p).filter(i => i.state === "NOT_PUBLISHED").map(i => `${i.label} not published`);
+}
+function bidSheetFlood(p) {
+  const f = floodShort(p);
+  return f.text + (p.flood_sfha === true ? " - in a Special Flood Hazard Area" : "") + (p.flood_checked_at ? ` (FEMA map, checked ${dateOnly(p.flood_checked_at)})` : "");
+}
+// Today in the reader's own calendar - the day daysUntil() counts from.
+function localDay() { const t = new Date(); return new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())).toISOString().slice(0, 10); }
+function bidSheetCtx(p) {
+  const region = regionOf(p), place = `${unitLabelOf(p.county)}, ${region}`;
+  const cert = p.source === "certificate";
+  const a = cert ? null : acquisitionOf(p);
+  const sale = p.source === "auction" && p.sale_date ? String(p.sale_date).slice(0, 10) : "";
+  const coords = coordinateProvenance(p), off = offCurrentSaleList(p);
+  const ident = [caseIdentText(p), hasParcel(p) ? `parcel ${parcelOf(p)}` : ""].filter(Boolean).join(", ") || "this property";
+  return {
+    id: p.id, esc, fmtDate: d => fmtDate(String(d).slice(0, 10)), state: region, county: p.county, place, saleDate: sale,
+    ledger: Object.keys(GUIDE_LEDGER_SOURCE).find(k => GUIDE_LEDGER_SOURCE[k] === p.source),
+    guideOn: guideAccess(), kind: tierKind(p), heading: bidSheetLabel(p), title: bidSheetTitle(p),
+    warning: off ? `This property was not on the county's list when it was last read (${dateOnly(off.countyRead)}). Confirm with the county that it is still in the sale.` : "",
+    source: recordSourceLink(p),
+    identity: [
+      ["Address", cert ? "" : realAddress(p) || "No street address in the listing"], ["County", place],
+      ["Parcel", hasParcel(p) ? String(parcelOf(p)) : "Not published"],
+      cert ? ["Certificate", String(p.certificate_no || "")] : ["Case", caseIdentText(p).replace(/^Case /, "")],
+      ["Legal description", p.legal_desc || ""], ["Source", sourceNameFor(p) || ""], ["Last read", p.last_seen_at ? dateOnly(p.last_seen_at) : "Not recorded"]
+    ],
+    money: [
+      p.source === "auction" ? ["Sale date", sale ? fmtDate(sale) : "Not scheduled", sale ? "Confirm it with the county before the day" : ""] : null,
+      bidSheetAmount(p),
+      cert && hasNum(p.interest_rate) ? ["Interest rate", `${p.interest_rate}%`] : null,
+      cert && p.expiration_date ? ["Expires", dateOnly(p.expiration_date)] : null,
+      !cert && hasValueNum(p.market) ? [valueLabel(p), fmtMoney(Number(p.market))] : null
+    ].filter(Boolean),
+    // The Guided checklist's own tasks, with their keys: one set of ticks.
+    tasks: guidedStages(p).flatMap(s => s.tasks.map(t => Object.assign({}, t, { stage: s.key, key: s.key + "." + t.key, how: String(t.how || "").replace("picture above", "picture on the property page") }))),
+    processHtml: p.source === "auction" ? (a.verified ? auctionProcessHtml(p) : "") : p.source === "laft" ? acquisitionHtml(p) : "",
+    contactHtml: p.source === "laft" ? acquisitionContactHtml(a) : "",
+    recordsHtml: titleLiensHtml(p),
+    map: cert ? [] : [["Flood zone", bidSheetFlood(p)],
+      ["Map point", coords.method === "NONE" ? "None on file" : `${Number(p.latitude).toFixed(5)}, ${Number(p.longitude).toFixed(5)} - ${coords.label}${coords.geometry_label ? ` (${coords.geometry_label.toLowerCase()})` : ""}`]],
+    mapLinks: cert ? [] : [[streetviewLinkLabel(p), fallbackStreetviewUrl(p)]].filter(x => x[1]),
+    gaps: bidSheetGaps(p),
+    stillQuestion: p.source === "auction" ? `Is ${ident} still in the sale${sale ? ` on ${fmtDate(sale)}` : ""}?`
+      : cert ? `Is certificate ${p.certificate_no || ""} still for sale, and what is the amount today?`
+      : `Is ${ident} still available, and what is the total due today?`,
+    printed: `Made ${fmtDate(localDay())} from the TAXACQ record${p.last_seen_at ? `. The official list was last read ${dateOnly(p.last_seen_at)}` : ""}.`,
+    storage: () => (RESEARCH && RESEARCH.loaded && RESEARCH.mode === "server" ? "ticks are saved to your account" : "ticks are kept in this browser only"),
+    ticked: key => !!journeyMarks(p)[key],
+    toggle: key => toggleJourneyTask(p, key),
+    ready: () => Promise.all([loadCountyRecords(), loadResearch(), ensureFullProvenance(p)].map(x => Promise.resolve(x).catch(() => null))),
+    outline: () => (cert ? Promise.resolve("") : boundaryFor(p.id, p).then(r => (r && r.status === "available" ? `Drawn on the property page's picture. ${r.boundary.attribution.credit}` : ""))),
+    onOpen: close => { document.body.style.overflow = "hidden"; pushBackLayer("bidsheet", close); },
+    onClose: () => { popBackLayer("bidsheet"); syncBodyScrollLock(); }
+  };
+}
+function calendarSale(p) {
+  const s = recordSourceLink(p), amt = bidSheetAmount(p);
+  return { id: p.id, date: String(p.sale_date || "").slice(0, 10), today: localDay(), current: calendarSaleOk(p), kind: saleKindOf(p).kind,
+    title: bidSheetTitle(p), place: `${unitLabelOf(p.county)}, ${regionOf(p)}`,
+    ident: [caseIdentText(p), hasParcel(p) && cardAddress(p) ? `Parcel ${parcelOf(p)}` : ""].filter(Boolean).join(", "),
+    amount: hasPublishedBid(p) ? `${amt[0]} on the list: ${amt[1]}` : "", link: s ? s.href : "" };
+}
+async function runBidSheetAction(action, btn) {
+  const p = ALL.find(x => String(x.id) === String(btn.dataset.pid));
+  if (!p) return;
+  try {
+    const m = await import("./bid-sheet.js");
+    if (action === "bidsheet") { btn.focus(); await m.openSheet(() => bidSheetCtx(p)); return; }
+    btn.disabled = true;
+    const ev = await m.downloadCalendar(calendarSale(p), guideAccess() ? { state: regionOf(p), county: p.county } : null);
+    if (!ev.length) showErrorToast("This sale is no longer on the county's current list, so there is no date to add.");
+    else showToast(ev.length > 1 ? "Calendar file saved with the sale date and the published registration deadline. Open it to add them." : "Calendar file saved with the sale date. Open it to add it, and ask the county when registration closes.");
+  } catch (err) {
+    (window.__tdwBootErrors = window.__tdwBootErrors || []).push("bid-sheet: " + (err && err.message));
+    showErrorToast("That could not be opened right now. Check your connection and try again.");
+  } finally { btn.disabled = false; }
+}
 
 // ==================== Answers only, everywhere (owner, 2026-11-30) ====================
 // "Dont show extra unnecesary wording such as not verified not published not

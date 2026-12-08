@@ -190,7 +190,8 @@ export async function sendViaResend(fetchFn, apiKey, msg) {
     resp = await fetchFn("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": msg.idempotencyKey },
-      body: JSON.stringify({ from: msg.from, to: [msg.to], reply_to: msg.replyTo, subject: msg.subject, html: msg.html, text: msg.text }),
+      body: JSON.stringify({ from: msg.from, to: [msg.to], reply_to: msg.replyTo, subject: msg.subject, html: msg.html, text: msg.text,
+                             ...(msg.headers ? { headers: msg.headers } : {}) }),
     });
   } catch {
     return { ok: false, code: "NETWORK" };
