@@ -304,7 +304,7 @@ def test_p03_html_harvester_keeps_row_links_and_records_the_lists_own_sold_rows_
     assert [r["case_no"] for r in kept] == ["S-1"] and PDF.SOLD_ROWS == [{"county": "Hendry", "case_no": "S-2", "parcel": "11-23", "source": "laft"}]
     PDF.SOLD_ROWS.clear()
     from harvest_cache import PARSER_VERSION
-    assert PARSER_VERSION == 4
+    assert PARSER_VERSION == 5
 
 
 # ==================== 5. unit freshness and back-off ====================

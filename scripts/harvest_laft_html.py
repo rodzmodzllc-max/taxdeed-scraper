@@ -82,6 +82,7 @@ import os
 import re
 import sys
 import time
+from datetime import date, datetime
 from pathlib import Path
 
 import requests
@@ -92,7 +93,7 @@ from laft_purchase_paths import apply_rules, capture_links, link_evidence, links
 from unit_freshness import backoff_decision, load_persisted as load_freshness, lookup as freshness_lookup
 import laft_status as _LS  # noqa: E402 - permission gate
 from laft_status import (CategorizedError, StatusRecorder, amount_kind_for_header, describe_exception,
-                         extract_list_as_of, record_identifiers_plausible)
+                         extract_list_as_of, record_identifiers_plausible, unread_property)
 
 HERE = Path(__file__).resolve().parent
 SOURCES_CSV = HERE / "../data/laft_html_sources.csv"
@@ -289,7 +290,7 @@ HEADER_MAP = {
     "certificate": "certificate_no", "tax certificate #": "certificate_no",
     "certification number": "certificate_no", # Leon
     "parcel id": "parcel", "parcel #": "parcel", "parcel number": "parcel",
-    "parcel identification number": "parcel",
+    "parcel identification number": "parcel", "parcel id number": "parcel",
     "owner": "owner_name", "owners": "owner_name", "owner(s)": "owner_name",
     "name in which assessed": "owner_name",
     "last owner of record": "owner_name", # Gadsden
@@ -507,12 +508,48 @@ def _table_to_rows(table) -> list[list[str]]:
             rows.append([c.get_text(" ", strip=True) for c in cells])
     return rows
 
-def _rows_from_card_table(rows: list[list[str]], county: str, source_url: str) -> list[dict]:
+# Pages that carry the tax-deed SALES next to the List of Lands
+# (data/laft_html_sources.csv): only a table under a Lands Available heading is
+# the list there. Elsewhere the page itself is the list.
+COMBINED_PAGES = frozenset({"DeSoto", "Gulf", "Lafayette", "Wakulla"})
+_LANDS_HEADING = re.compile(r"lands?\s+available|available\s+(?:lands?|for\s+taxes)|lists?\s+of\s+lands|\blola\b", re.I)
+_OTHER_HEADING = re.compile(r"\b(?:upcoming|scheduled|previous|past|sold|redeemed|surplus|overbid)\b", re.I)
+
+
+def _section_of(table) -> tuple[str, str]:
+    """(the heading the table stands under, the text between the two)."""
+    caption = table.find("caption")
+    if caption and caption.get_text(strip=True):
+        return caption.get_text(" ", strip=True), ""
+    between: list[str] = []
+    for el in table.previous_elements:
+        name = getattr(el, "name", None)
+        if name is None:
+            between.append(str(el))
+        elif name in ("h1", "h2", "h3", "h4", "h5", "h6", "strong", "b"):
+            text = el.get_text(" ", strip=True)
+            if text and (name.startswith("h") or _LANDS_HEADING.search(text) or _OTHER_HEADING.search(text)):
+                return text, " ".join(reversed(between))
+    return "", " ".join(reversed(between))
+
+
+def _future_sale(record: dict) -> bool:
+    """Land is available only after its sale: a later date is a scheduled sale."""
+    for fmt in ("%m/%d/%Y", "%m-%d-%Y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(str(record.get("sale_date") or "").strip(), fmt).date() > date.today()
+        except ValueError:
+            continue
+    return False
+
+
+def _rows_from_card_table(rows: list[list[str]], county: str, source_url: str, unread: list | None = None) -> list[dict]:
     """See the _TD_CASE_RE comment above - fallback for Putnam-style "two
     rows per property, no header" tables. Scans for a 2-cell row starting
     with "T.D. <case>" followed by a 3-cell detail row, and pulls fields out
     of the crammed-together cell text with the same labeled-field regexes
-    the PDF harvester's extract_label_value_rows() uses for Marion."""
+    the PDF harvester's extract_label_value_rows() uses for Marion.
+    `unread` (optional list) collects the cards that could not be read."""
     out: list[dict] = []
     i = 0
     while i < len(rows):
@@ -555,8 +592,12 @@ def _rows_from_card_table(rows: list[list[str]], county: str, source_url: str) -
                     record["bid_kind"] = "ESTIMATED_PURCHASE_PRICE"
                 if record_identifiers_plausible(record):
                     out.append(finalize_record(record))
+                elif unread is not None:
+                    unread.append(1)
                 i += 2
                 continue
+            if m and unread is not None:
+                unread.append(1)
         i += 1
     return out
 
@@ -584,7 +625,10 @@ def extract_rows_with_outcome(html: bytes, county: str, source_url: str) -> tupl
                # Rows the list itself marks sold ('Sold To' with a value):
                # identities only (county + case / parcel), for
                # scripts/inventory_status_writer.py - never inventory.
-               "sold_rows": []}
+               "sold_rows": [],
+               # Properties on the list this parser did not read: the list
+               # was not read in full, so nothing may be closed from it.
+               "unread": 0}
     soup = BeautifulSoup(html, "html.parser")
     page_text = soup.get_text(" ", strip=True)
     # The page's own "as of / updated / list date" statement, if it makes
@@ -600,9 +644,9 @@ def extract_rows_with_outcome(html: bytes, county: str, source_url: str) -> tupl
     _arrays = vue_taxdeed_entries(html.decode("utf-8", "replace") if isinstance(html, (bytes, bytearray)) else str(html or ""))
     outcome["sale_component_only"] = bool(_arrays) and any(_arrays) and not any(
         _vue_post_type(e.get("link")) == _VUE_LAFT_POST_TYPE for arr in _arrays for e in arr)
-    if looks_empty(page_text):
-        outcome["empty_marker"] = True
-        return [], outcome
+    # The statement may be about the sales on a combined page ("There are no
+    # properties scheduled for sale"), so the list itself is read first.
+    says_empty = looks_empty(page_text)
 
     # Vue-rendered list (Franklin / Taylor theme) - see _VUE_TAXDEEDS_RE.
     raw_text = html.decode("utf-8", "replace") if isinstance(html, (bytes, bytearray)) else str(html or "")
@@ -614,9 +658,11 @@ def extract_rows_with_outcome(html: bytes, county: str, source_url: str) -> tupl
         outcome["rejected"] = info["rejected"]
         outcome["unrecognised_status"] = info["unrecognised"]
         outcome["rows"] = len(vue_rows)
-        return vue_rows, outcome
+        if vue_rows or not says_empty:
+            return vue_rows, outcome
 
-    best: tuple[int, list, list[list[str]], list[str], list] | None = None
+    best: tuple | None = None
+    tables: list[tuple] = []
     best_score = 1
     for table in soup.find_all("table"):
         rows = _table_to_rows(table)
@@ -626,22 +672,33 @@ def extract_rows_with_outcome(html: bytes, county: str, source_url: str) -> tupl
         if not found:
             continue
         header_idx, field_names = found
+        heading, between = _section_of(table)
+        lands = bool(_LANDS_HEADING.search(heading))
+        if not lands and (says_empty or county in COMBINED_PAGES or _OTHER_HEADING.search(heading)):
+            outcome["other_tables"] = outcome.get("other_tables", 0) + 1
+            continue
         score = sum(1 for f in field_names if f)
+        tables.append((header_idx, field_names, rows, [normalize_header_key(c) for c in rows[header_idx]],
+                       capture_links(table, source_url), table, between))
         if score > best_score:
             best_score = score
             # The anchors of every cell, per <tr> (same order as `rows`):
             # what the list publishes as links, kept beside each row for the
             # purchase-path rules (scripts/laft_purchase_paths.py).
-            best = (header_idx, field_names, rows, [normalize_header_key(c) for c in rows[header_idx]],
-                    capture_links(table, source_url))
+            best = tables[-1]
 
+    if not best and says_empty:
+        outcome["empty_marker"] = True
+        return [], outcome
     if not best:
         # No table had a real header row - try the card-style fallback
         # (Putnam) before giving up entirely.
         for table in soup.find_all("table"):
             rows = _table_to_rows(table)
-            card_rows = _rows_from_card_table(rows, county, source_url)
-            if card_rows:
+            unread: list = []
+            card_rows = _rows_from_card_table(rows, county, source_url, unread)
+            if card_rows or unread:
+                outcome["unread"] = len(unread)
                 outcome["card_rows"] = True
                 kept = [r for r in card_rows if not r.get("sold_to")]
                 outcome["sold_rows"] = [x for x in (_sold_identity(r) for r in card_rows if r.get("sold_to")) if x]
@@ -649,11 +706,20 @@ def extract_rows_with_outcome(html: bytes, county: str, source_url: str) -> tupl
                 return kept, outcome
         return [], outcome
     outcome["header_table_found"] = True
-    header_idx, field_names, rows, header_keys, links_by_row = best
+    header_idx, field_names, rows, header_keys, links_by_row, best_table, between = best
     body = rows[header_idx + 1:]
-    links_body = links_by_row[header_idx + 1:]
+    links_body = links_by_row[header_idx + 1:] + [[]] * (len(rows) - len(links_by_row))
+    # The same list in several tables (one per year or section): same header,
+    # not one table inside the other.
+    for idx, _, more, keys, more_links, table, text in tables:
+        if table is best_table or keys != header_keys or best_table in table.parents or table in best_table.parents:
+            continue
+        body = body + more[idx + 1:]
+        links_body = links_body + more_links[idx + 1:] + [[]] * (len(more) - len(more_links))
+        between += " " + text
 
     note = NOTES_BY_COUNTY.get(county)
+    outcome["identified"] = "case_no" in field_names or "parcel" in field_names
     out: list[dict] = []
     for k, raw in enumerate(body):
         cell_texts = [c.strip() for c in raw if c and c.strip()]
@@ -685,11 +751,25 @@ def extract_rows_with_outcome(html: bytes, county: str, source_url: str) -> tupl
             # 2026-09) is not a property. Dropped whole, counted.
             if not record_identifiers_plausible(record):
                 outcome["rejected"] += 1
+                outcome["unread"] += unread_property(record)
+                continue
+            if _future_sale(record):
+                outcome["rejected"] += 1
+                outcome["unread"] += 1
                 continue
             links = links_body[k] if k < len(links_body) else []
             if links:
                 record["row_links"] = links_as_dicts(links)
             out.append(finalize_record(record))
+        elif unread_property(record) or (not outcome["identified"] and len(cell_texts) > 1):
+            outcome["unread"] += 1
+    if says_empty and looks_empty(between) and out:
+        # The list's own section says it is empty above rows that read as
+        # properties: neither statement is taken.
+        outcome["unread"] += len(out)
+        out = []
+    elif says_empty and not out and not outcome["unread"]:
+        outcome["empty_marker"] = True
     outcome["rows"] = len(out)
     return out, outcome
 
@@ -756,6 +836,7 @@ def main() -> int:
 
             if status in ("not_modified", "unchanged") and entry and "rows" in entry:
                 rows = entry["rows"]
+                cacheable = True
                 reused += 1
                 why = "server says unchanged" if status == "not_modified" else "identical content"
                 print(f"    unchanged ({why}) - reusing {len(rows)} cached rows, parse skipped", flush=True)
@@ -783,6 +864,10 @@ def main() -> int:
                           "unrecognised status - INCOMPLETE", flush=True)
                     recorder.incomplete(county, "PARSE_FORMAT_CHANGE",
                                         "list entries carry a status this reader does not recognise",
+                                        row_count=len(rows), **status_kw, **doc_kw)
+                elif outcome.get("unread"):
+                    print(f"    {len(rows)} properties, {outcome['unread']} not read - INCOMPLETE", flush=True)
+                    recorder.incomplete(county, "PARSE_FORMAT_CHANGE", "rows of the list were not read",
                                         row_count=len(rows), **status_kw, **doc_kw)
                 elif rows:
                     print(f"    {len(rows)} properties", flush=True)
@@ -815,6 +900,8 @@ def main() -> int:
                     recorder.incomplete(county, "PARSE_NO_TABLE",
                                         "no table with a recognised header, no card rows and no empty-list marker",
                                         **status_kw, **doc_kw)
+                # A partial read is never replayed from the cache as complete.
+                cacheable = not outcome.get("unread") and not outcome.get("unrecognised_status")
 
             # Purchase path: only an enabled, verified rule turns a captured
             # link into purchase_url; the value-free evidence summary is what
@@ -827,7 +914,7 @@ def main() -> int:
             # Only cache rows we actually believe in - caching a zero-row
             # parse would let one bad parse suppress a county until the page
             # changes (same discipline as harvest_laft_pdfs.py).
-            if rows:
+            if rows and cacheable:
                 validators["rows"] = rows
                 validators["list_as_of"] = doc_kw.get("list_as_of")
                 new_cache[url] = validators

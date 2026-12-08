@@ -21,6 +21,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
+from ...money import figure
 from ..model import AmountKind, InventoryType, OtcRecord, PurchaseUrlKind, SourceAuthority
 from .property_page import PropertyPage
 
@@ -217,12 +218,26 @@ def _norm(label: str) -> str:
 
 
 def _amount(text: str | None) -> float | None:
-    if text is None:
-        return None
-    cleaned = re.sub(r"[^0-9.]", "", str(text))
-    if not re.match(r"^\d+(\.\d+)?$", cleaned):
-        return None
-    return float(cleaned)
+    return figure(text)
+
+
+# A date, a money figure or a phone number is never an identifier.
+_NOT_AN_ID = re.compile(r"\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\$.*|\d{1,3}(?:,\d{3})*\.\d{2}|\(?\d{3}\)?[ -]\d{3}-\d{4}")
+
+
+def identifier_like(text: str) -> bool:
+    """The gate for a list without its own `id_pattern`: short, with a digit
+    and no word ('TOTAL', 'Page 2 of 3', 'Parcels marked * were removed')."""
+    return (len(text) <= 40 and re.search(r"\d", text) is not None and not re.search(r"[A-Za-z]{4}", text)
+            and not _NOT_AN_ID.fullmatch(text))
+
+
+def carries_identifier(text: str) -> bool:
+    """Is a rejected identifier cell a property the reader could not read
+    ('01-02-0004 & 01-02-0005', a digit too many) and not a note or a footer?
+    Then the list was not read in full."""
+    return (len(re.findall(r"\d", text)) >= 6 and not re.search(r"[A-Za-z]{4}", text)
+            and not _NOT_AN_ID.fullmatch(text))
 
 
 def list_as_of_from_name(name: str | None, cfg: TabularConfig) -> date | None:
@@ -271,6 +286,11 @@ class TabularListAdapter:
         self.label_as_of: date | None = None
         self._row_links: list[dict[str, str]] = []
         self.rejected_ids = 0
+        # Properties the list carries and this read did not: a rejected cell
+        # that holds an identifier, a row of another table with the same
+        # header, a text line that opens with an identifier but did not match.
+        # The runner then reads the list INCOMPLETE.
+        self.unread_rows = 0
         # Rows carrying only their identifier while the list's header names
         # data columns (audit B10, 2026-10-29: Oconee SC published 213 of its
         # 562 rows with Owner / Description / Total Tax Due blank while the
@@ -313,6 +333,7 @@ class TabularListAdapter:
         best: list[list[str]] = []
         best_links: list[dict[str, str]] = []
         best_score = 0
+        best_table, read = None, []
         wanted = {t: k for t, k in self.cfg.row_links}
         host = urlsplit(self.cfg.list_url or "").hostname
         tables = soup.find_all("table", id=self.cfg.table_id) if self.cfg.table_id else soup.find_all("table")
@@ -331,10 +352,33 @@ class TabularListAdapter:
             if not rows or not self._table_ok(rows):
                 continue
             score = max((sum(1 for c in r if self.field_for(c)) for r in rows), default=0)
+            read.append((table, rows))
             if score > best_score:
+                best_table = table
                 best, best_links, best_score = rows, links, score
         self._row_links = best_links
+        self.unread_rows += self._other_tables_rows(best_table, best, read)
         return self._records(best, retrieved_at=retrieved_at, document_name=document_name)
+
+    def _other_tables_rows(self, chosen, chosen_rows: list[list[str]], read: list) -> int:
+        """Identifiers of the page's other tables with the chosen table's own
+        header (a list drawn as several tables) that the chosen one lacks."""
+        idx, fields = self._find_header(chosen_rows)
+        if idx is None:
+            return 0
+        head = [_norm(c) for c in chosen_rows[idx]]
+        col = next((i for i, f in enumerate(fields) if f and "case_no" in f), None)
+
+        def ids(rows):
+            return {r[col] for r in rows if col is not None and col < len(r) and r[col]
+                    and (re.fullmatch(self.cfg.id_pattern, r[col]) if self.cfg.id_pattern else identifier_like(r[col]))}
+        known, missed = ids(chosen_rows), set()
+        for table, rows in read:
+            if table is chosen or chosen in table.parents or table in chosen.parents:
+                continue          # a table inside the list, or the layout table around it
+            if any([_norm(c) for c in r] == head for r in rows):
+                missed |= ids(rows) - known
+        return len(missed)
 
     # ---- core ------------------------------------------------------------------
     def _records(self, rows: list[list[str]], *, retrieved_at: datetime, document_name: str | None) -> list[OtcRecord]:
@@ -377,8 +421,10 @@ class TabularListAdapter:
                 continue
             if [_norm(c) for c in raw] == [_norm(c) for c in rows[header_idx]]:
                 continue                      # the header repeated on a later page / sheet
-            if self.cfg.id_pattern and not re.fullmatch(self.cfg.id_pattern, values["case_no"]):
+            if not (re.fullmatch(self.cfg.id_pattern, values["case_no"]) if self.cfg.id_pattern
+                    else identifier_like(values["case_no"])):
                 self.rejected_ids += 1
+                self.unread_rows += carries_identifier(values["case_no"])
                 continue
             if self.cfg.status_include and _norm(values.get("status", "")) not in {_norm(s) for s in self.cfg.status_include}:
                 self.excluded_status += 1
@@ -469,11 +515,13 @@ def pdf_table_rows(data: bytes) -> list[list[str]]:
     return rows
 
 
-def pdf_text_line_rows(data: bytes, pattern: str, columns: tuple[str, ...]) -> list[list[str]]:
+def pdf_text_line_rows(data: bytes, pattern: str, columns: tuple[str, ...], *, id_pattern: str | None = None,
+                       unread: list[int] | None = None) -> list[list[str]]:
     """The rows of a text PDF whose list is printed as lines: a header row
     (`columns`, the source's own labels) then one row per line `pattern`
     matches in full, its groups as the cells. A scanned PDF yields only the
-    header - no rows, never a guess."""
+    header - no rows, never a guess. `unread` gets one entry per line that
+    opens with an identifier (`id_pattern`) and did not match."""
     import pdfplumber  # noqa: PLC0415 - only the PDF sources need it
     rx = re.compile(pattern)
     rows: list[list[str]] = [list(columns)]
@@ -483,6 +531,8 @@ def pdf_text_line_rows(data: bytes, pattern: str, columns: tuple[str, ...]) -> l
                 m = rx.fullmatch(line.strip())
                 if m:
                     rows.append([g or "" for g in m.groups()])
+                elif unread is not None and id_pattern and re.match(id_pattern, line.strip()):
+                    unread.append(1)
     return rows
 
 

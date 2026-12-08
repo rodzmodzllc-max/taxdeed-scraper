@@ -274,12 +274,19 @@ def run_latest_dated_document(src, fetch_text, fetch_bytes, *, retrieved_at, fix
     # Counts and the public file name only - never a row value.
     print(f"{cfg.source_id}: file={name} format={fmt} offered={len(recs)} excluded={adapter.excluded_status} "
           f"bad-id={adapter.rejected_ids}")
+    if recs and unread_detail(adapter):
+        return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", unread_detail(adapter), None
     if recs:
         return "COMPLETE", recs, None, None, None
     if adapter.excluded_status and not adapter.rejected_ids:
         # Every row a well-formed identifier carrying a not-offered status: the source's own statement.
         return "EMPTY", [], None, None, "no_offered_status"
     return "FAILED", [], "PARSE_FORMAT_CHANGE", f"no offered identifier row in {name} ({fmt})", None
+
+
+def unread_detail(adapter) -> str | None:
+    """Why a list that gave rows was not read in full (count only), else None."""
+    return f"{adapter.unread_rows} listed row(s) not read" if adapter.unread_rows else None
 
 
 AL_PAUSE_SECONDS = 4          # between two transcript files: one file at a time, politely
@@ -489,6 +496,8 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         if res.catalogs:
             print(f"{cfg.source_id} [{cfg.county}]: catalogs={res.catalogs} read={res.rows_read} kept={len(res.records)} "
                   f"no-parcel={res.rejected}")
+        if res.outcome == "INCOMPLETE":
+            return "INCOMPLETE", res.records, res.error_category, res.error_detail, None
         return res.outcome, res.records, None, None, ("no_catalog_listed" if res.outcome == "EMPTY" else None)
     if src.kind == "sc_flc_pdf":
         from harvesters.otc.adapters import sc_flc  # noqa: PLC0415
@@ -508,7 +517,7 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
             html = fetch_text(src.url)
             links = sc_flc.year_list_links(html, src.url)
             current = [(y, u) for y, u in links if sc_flc.list_year_past_redemption(y, retrieved_at.date())]
-            recs, rejected = [], 0
+            recs, rejected, unread = [], 0, 0
             for year, url in current:
                 adapter = TabularListAdapter(cfg)
                 for r in adapter._records(sc_flc.xlsx_rows(fetch_bytes(url)), retrieved_at=retrieved_at, document_name=None):
@@ -516,6 +525,7 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
                     r.provenance["document"] = url
                     recs.append(r)
                 rejected += adapter.rejected_ids
+                unread += adapter.unread_rows
         except Exception as exc:  # noqa: BLE001
             status = getattr(getattr(exc, "response", None), "status_code", None)
             return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
@@ -526,6 +536,8 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         if current and not recs:
             # Lists past redemption exist but no row carried an identifier: a format change, never "empty".
             return "FAILED", [], "PARSE_FORMAT_CHANGE", f"no identifier row in {len(current)} list(s)", None
+        if recs and unread:
+            return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", f"{unread} listed row(s) not read", None
         return ("COMPLETE", recs, None, None, None) if recs else ("EMPTY", [], None, None, "no_list_past_redemption")
     if src.kind == "al_transcript":
         return run_al_transcript(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
@@ -554,8 +566,11 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
                 recs = adapter.parse_csv(text.lstrip("\ufeff"), retrieved_at=retrieved_at, document_name=name)
             elif src.kind == "pdf_text_lines":
                 from harvesters.otc.adapters.tabular import pdf_text_line_rows  # noqa: PLC0415
-                recs = adapter.parse_rows(pdf_text_line_rows(data, cfg.line_pattern, cfg.line_columns),
+                missed: list[int] = []
+                recs = adapter.parse_rows(pdf_text_line_rows(data, cfg.line_pattern, cfg.line_columns,
+                                                             id_pattern=cfg.id_pattern, unread=missed),
                                           retrieved_at=retrieved_at, document_name=name)
+                adapter.unread_rows += len(missed)
             else:
                 from harvesters.otc.adapters.tabular import pdf_table_rows  # noqa: PLC0415
                 recs = adapter.parse_rows(pdf_table_rows(data), retrieved_at=retrieved_at, document_name=name)
@@ -565,6 +580,8 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
             print(f"{cfg.source_id}: {adapter.rejected_ids} non-identifier row(s), "
                   f"{adapter.excluded_status} row(s) whose own status is not an offer - skipped")
         link_property_pages(cfg, recs, fetch_text, offline=bool(fixture))
+        if recs and unread_detail(adapter):
+            return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", unread_detail(adapter), None
         if recs:
             return "COMPLETE", recs, None, None, None
         if adapter.excluded_status and not adapter.rejected_ids:
@@ -589,6 +606,8 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         # and the sync keeps those rows' stored list values.
         return ("INCOMPLETE", recs, "PARSE_FORMAT_CHANGE",
                 f"{adapter.identity_only_rows} row(s) published with only their identifier", None)
+    if unread_detail(adapter):
+        return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", unread_detail(adapter), None
     if recs:
         return "COMPLETE", recs, None, None, None
     if adapter.empty_statement:

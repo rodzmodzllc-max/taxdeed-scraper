@@ -79,8 +79,9 @@ function Get-B4AValue($lines, $label) {
 }
 function ToNum($s) {
     if (-not $s) { return $null }
-    $c = ($s -replace '[^0-9.]', '')
-    if ($c -match '^\d+(\.\d+)?$') { return [double]$c }
+    # The whole cell is one figure, or there is none (harvesters/money.py).
+    $m = [regex]::Match(([string]$s).Trim(), '^\$?\s*((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]*)?|\.[0-9]+)\s*\**$')
+    if ($m.Success) { return [double]($m.Groups[1].Value -replace ',', '') }
     return $null
 }
 

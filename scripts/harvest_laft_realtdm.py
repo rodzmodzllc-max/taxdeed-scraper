@@ -138,6 +138,10 @@ PURCHASE_PRICE_LABELS = ("Purchase Price",)
 # "4,829.88". Anchored on the decimal cents so it can't match a bare case
 # number or a year.
 CURRENCY_RE = re.compile(r"\$?\s*(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\d+\.\d{2})")
+# What may stand between the label and its own figure; any other word is
+# another label.
+PRICE_GAP_RE = re.compile(
+    r"(?:[^\w$(]|\([^)]*\)|\d{1,2}/\d{1,2}/\d{2,4}|\b(?:as|of|on|today|base|estimated|current|details?|view|calculations?)\b)*", re.I)
 
 # The list row carries the case's internal numeric ID, which the detail
 # endpoint needs. Confirmed live it appears both as a `data-caseid`
@@ -280,24 +284,24 @@ def _extract_purchase_price(html: bytes) -> str | None:
     """
     soup = BeautifulSoup(html, "html.parser")
     for label in PURCHASE_PRICE_LABELS:
-        node = soup.find(string=re.compile(rf"\b{re.escape(label)}\b", re.IGNORECASE))
-        if node is None:
-            continue
-        # Walk outward from the label a few levels; the amount is rendered
-        # as a sibling/child within the same card, but the exact nesting
-        # depth differs slightly between tenants.
-        el = node.parent
-        for _ in range(4):
-            if el is None:
-                break
-            text = el.get_text(" ", strip=True)
-            # Drop the label itself before searching, so a label that
-            # happens to sit next to an unrelated number can't match.
-            after = text.split(label, 1)[-1] if label in text else text
-            m = CURRENCY_RE.search(after)
-            if m:
-                return m.group(1)
-            el = el.parent
+        found = re.compile(rf"\b{re.escape(label)}\b", re.IGNORECASE)
+        for node in soup.find_all(string=found):
+            # Walk outward from the label a few levels; the amount is rendered
+            # as a sibling/child within the same card, but the exact nesting
+            # depth differs slightly between tenants. Only a figure that
+            # follows the label directly is its value: where the price is
+            # blank, the next figure belongs to another label (Redemption
+            # Amount, Surplus, Assessed Value) and the price stays absent.
+            el = node.parent
+            for _ in range(4):
+                if el is None:
+                    break
+                for after in found.split(el.get_text(" ", strip=True))[1:]:
+                    gap = PRICE_GAP_RE.match(after)
+                    m = CURRENCY_RE.match(after, gap.end())
+                    if m:
+                        return m.group(1)
+                el = el.parent
     return None
 
 

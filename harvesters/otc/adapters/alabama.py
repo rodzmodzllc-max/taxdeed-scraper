@@ -87,6 +87,7 @@ from urllib.parse import urlencode, urljoin, urlsplit
 
 from ...governance import states
 from ...governance.states import STATEWIDE_UNIT, PublishingUnit
+from ...money import figure
 from ..model import AmountKind, InventoryType, OtcRecord, PurchaseUrlKind, SourceAuthority
 
 __all__ = ["ADOR_EVIDENCE", "ADOR_SOURCE", "ALABAMA_COUNTIES", "AlabamaFieldMap", "AlabamaParseReport",
@@ -422,12 +423,7 @@ def _text(value) -> str | None:
 
 
 def _amount(value) -> float | None:
-    if value is None:
-        return None
-    cleaned = re.sub(r"[^0-9.]", "", str(value))
-    if not re.match(r"^\d+(\.\d+)?$", cleaned):
-        return None
-    return float(cleaned)
+    return figure(value)
 
 
 def _date(value) -> date | None:

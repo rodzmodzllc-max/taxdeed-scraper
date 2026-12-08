@@ -38,6 +38,7 @@ from datetime import date, datetime
 from typing import Callable
 from urllib.parse import urljoin
 
+from ...money import figure
 from ..model import AmountKind, InventoryType, OtcRecord, SourceAuthority
 
 SITE = "https://www.tax-sale.info"
@@ -96,7 +97,7 @@ class Catalog:
 
 @dataclass
 class TsiResult:
-    outcome: str                      # COMPLETE | EMPTY | FAILED
+    outcome: str                      # COMPLETE | INCOMPLETE | EMPTY | FAILED
     records: list[OtcRecord] = field(default_factory=list)
     error_category: str | None = None
     error_detail: str | None = None
@@ -175,10 +176,12 @@ def parse_catalog(text: str, cfg: TaxSaleInfoConfig, cat: Catalog, *, retrieved_
     out, rejected = [], 0
     for row in reader:
         pid = re.sub(r"\s+", " ", (row.get("Parcel Id") or "")).strip()
+        if not any(str(v or "").strip() for v in row.values()):
+            continue
         if not pid or not re.search(r"\d", pid):
             rejected += 1
             continue
-        amount = _num(row.get("Minimum Bid"))
+        amount = figure(row.get("Minimum Bid"))
         lat, lng = _coord(row.get("Latitude")), _coord(row.get("Longitude"))
         coords = {"latitude": lat, "longitude": lng} if (lat is not None and lng is not None and 41 < lat < 49
                                                          and -91 < lng < -82) else {}
@@ -190,7 +193,7 @@ def parse_catalog(text: str, cfg: TaxSaleInfoConfig, cat: Catalog, *, retrieved_
             prov["coordinates"] = "the catalog's own Latitude / Longitude for the lot"
         if cat.sale_date:
             prov["sale_date"] = "the auction entry's own date on /auctions"
-        sev = _num(row.get("SEV"))
+        sev = figure(row.get("SEV"))
         out.append(OtcRecord(
             state=cfg.state, county=cfg.county, case_no=pid, source_id=cfg.source_id,
             source_authority=cfg.source_authority, inventory_type=cfg.inventory_type, retrieved_at=retrieved_at,
@@ -219,7 +222,7 @@ def _page(fetch_text: Callable[[str], str], url: str) -> str:
 def fetch_county(cfg: TaxSaleInfoConfig, fetch_text: Callable[[str], str], *, retrieved_at: datetime) -> TsiResult:
     """Read this county's catalogs (upcoming auctions or surplus). The index
     page is read once per run and shared by every county (cached per fetcher).
-    COMPLETE = rows read; EMPTY = the index lists no catalog for the county
+    COMPLETE = rows read; INCOMPLETE = a lot without a readable parcel; EMPTY = the index lists no catalog for the county
     (or only empty catalogs); FAILED = transport / format failure - nothing
     read is trusted."""
     try:
@@ -245,5 +248,9 @@ def fetch_county(cfg: TaxSaleInfoConfig, fetch_text: Callable[[str], str], *, re
             if r.case_no not in seen:      # a lot repeated in a re-offer catalog keeps its first listing
                 seen.add(r.case_no)
                 recs.append(r)
+    if rejected:
+        # A lot without a readable parcel: the catalog was not read in full, so nothing closes on it.
+        return TsiResult("INCOMPLETE", recs, catalogs=len(mine), rows_read=read, rejected=rejected,
+                         error_category="PARSE_FORMAT_CHANGE", error_detail=f"{rejected} lot(s) without a readable parcel")
     res = TsiResult("COMPLETE" if recs else "EMPTY", recs, catalogs=len(mine), rows_read=read, rejected=rejected)
     return res

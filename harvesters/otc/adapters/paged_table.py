@@ -306,5 +306,8 @@ def fetch_all(cfg: PagedTableConfig, post_text: Callable[[str, dict], str], *, r
                            error_detail=f"parts add up to {listings} listings; the full search has {expect_pages} pages of "
                                         f"{expect_size} ({unanswered} part(s) unanswered)", pages=pages, total=listings)
     read = len(records) + excluded + rejected
+    if rejected and not records:
+        return PagedResult("FAILED", error_category="PARSE_FORMAT_CHANGE", error_detail=f"{rejected} row(s) without a readable identifier",
+                           pages=pages, total=listings)
     return PagedResult("COMPLETE" if records else "EMPTY", records, pages=pages, total=listings, rows_read=read,
                        excluded_status=excluded, rejected_ids=rejected, unanswered_parts=unanswered)

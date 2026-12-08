@@ -33,6 +33,11 @@ DECISION RULES (scripts/laft_status.py is the vocabulary):
      list -> status = 'closed' (+ delisted_at). INCOMPLETE, FAILED, STALE,
      NOT_RUN and a missing or unreadable status file close NOTHING -
      fail closed, exactly like sync-harvest-to-supabase.ps1's deeds gate.
+     BACKSTOP (2026-12-08, laft_status.close_out_collapsed): a read that
+     would close more than half of a county's 5+ real listings closes none of
+     them, unless the county states its list is empty. A stored row whose
+     identifier is not one (laft_status.plausible_identifier) is no listing:
+     it is not counted and always closes.
   4. Nothing here infers sold / redeemed / escheated. 'closed' means "no
      longer on the county's Lands Available list", and that is all.
 
@@ -74,7 +79,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parent.parent))  # harvesters.* (repo root)
 from laft_status import (DB_AMOUNT_KINDS, CLOSEOUT_ELIGIBLE, load_status,  # noqa: E402
-                         plausible_identifier, statuses_by_county)
+                         close_out_collapsed, plausible_identifier, record_identifiers_plausible, statuses_by_county)
 import laft_source_fields as SF  # noqa: E402
 import rest_pages as RP  # noqa: E402
 import write_diff as WD  # noqa: E402
@@ -83,6 +88,7 @@ from harvesters.governance import states  # noqa: E402
 from harvesters.governance.county_source_registry import DB_SUPPORTED_INVENTORY_TYPES, PurchaseUrlKind  # noqa: E402
 from harvesters.ledgers import Ledger, ledgers_for_source_id  # noqa: E402
 from harvesters.ledgers import health as LH  # noqa: E402
+from harvesters.money import figure  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -419,6 +425,26 @@ class Plan:
     skipped_counties: dict[str, str] = field(default_factory=dict)      # county -> why nothing may be closed
     ignored_rows: int = 0                                               # harvested rows from non-observed counties
     kept_unattributed: int = 0                                          # absent rows another source's read cannot close
+    refused_counties: dict[str, int] = field(default_factory=dict)      # county -> absent rows the backstop kept
+
+
+def states_empty(gate: dict) -> bool:
+    """The county says its list is empty; a table without rows says nothing."""
+    entry = gate.get("entry") or {}
+    return gate.get("status") == "EMPTY" and entry.get("empty_signal") != "empty_table"
+
+
+def not_a_listing(row: dict, observed: dict[str, dict]) -> bool:
+    """A stored row that never was a property: its identifier is not one, or it
+    is keyed by a parcel although every property of this read is numbered."""
+    def key(r, k):                                      # the harvesters key a row without a case number this way
+        return re.sub(r"[^A-Z0-9]", "", str(r.get(k) or "").upper())
+
+    case_no, parcel = str(row.get("case_no") or "").strip(), str(row.get("parcel") or "").strip()
+    if not record_identifiers_plausible({"case_no": case_no, "parcel": parcel}):
+        return True
+    numbered = bool(observed) and all(key(r, "case_no") not in ("", key(r, "parcel")) for r in observed.values())
+    return numbered and bool(parcel) and key(row, "case_no") == key(row, "parcel")
 
 
 def plan_lifecycle(gates: dict[str, dict], observed: dict[str, dict[str, dict]], db_rows: list[dict]) -> Plan:
@@ -444,26 +470,36 @@ def plan_lifecycle(gates: dict[str, dict], observed: dict[str, dict[str, dict]],
         if not gate["closeout_ok"]:
             plan.skipped_counties[county] = gate["status"]
             continue
+        absent: list[dict] = []
+        listings = 0                                    # this county's open rows that are real listings
         for r in db_rows:
             if str(r.get("county")) != county:
                 continue
             if str(r.get("status") or "active").lower() in GONE_STATUSES:
                 continue
+            junk = not_a_listing(r, observed.get(county) or {})
             if (county, str(r.get("case_no"))) in observed_keys:
+                listings += 1
                 continue
             if not row_closeable(r, gate):
                 # Its own source's read did not confirm the whole list (see
                 # row_closeable): left exactly as it is.
                 plan.kept_unattributed += 1
                 continue
-            plan.close.append({"id": r.get("id"), "county": county, "case_no": str(r.get("case_no"))})
+            closing = {"id": r.get("id"), "county": county, "case_no": str(r.get("case_no"))}
+            if junk:
+                plan.close.append(closing)
+                continue
+            listings += 1
+            absent.append(closing)
+        if close_out_collapsed(listings, len(absent)) and not states_empty(gate):
+            plan.refused_counties[county] = len(absent)
+        else:
+            plan.close += absent
     plan.observe.sort()
     plan.reactivate.sort()
     plan.close.sort(key=lambda r: (r["county"], r["case_no"]))
     return plan
-
-
-_NUM_RE = re.compile(r"^\d+(\.\d+)?$")
 
 
 def amount_of(row: dict, *, storable_kinds=DB_AMOUNT_KINDS) -> tuple[float | None, str]:
@@ -479,10 +515,9 @@ def amount_of(row: dict, *, storable_kinds=DB_AMOUNT_KINDS) -> tuple[float | Non
         if kind == "QUOTED_ON_APPLICATION" and kind in storable_kinds:
             return None, kind
         return None, "NOT_PUBLISHED"
-    cleaned = re.sub(r"[^0-9.]", "", str(raw))
-    if not _NUM_RE.match(cleaned):
+    value = figure(raw)
+    if value is None:
         return None, "NOT_PUBLISHED"
-    value = float(cleaned)
     kind = str(row.get("bid_kind") or "PUBLISHED_AMOUNT_KIND_UNSPECIFIED")
     # Only a storable kind, and never an amount-less kind (NOT_PUBLISHED /
     # QUOTED_ON_APPLICATION - both carry no figure, per the database's own
@@ -1046,6 +1081,9 @@ def summarize(plan: Plan, gates: dict[str, dict], counts: dict | None, have_017:
                  f"close-out candidates: {len(plan.close)} across {len({r['county'] for r in plan.close})} county(ies); "
                  f"rows ignored (county not COMPLETE/INCOMPLETE): {plan.ignored_rows}; "
                  f"absent rows kept (their own source's read did not confirm the list): {plan.kept_unattributed}")
+    if plan.refused_counties:
+        lines.append("  close-out refused (more than half of the county's listings absent from one read): "
+                     + ", ".join(f"{c} {n}" for c, n in sorted(plan.refused_counties.items())))
     if plan.skipped_counties:
         lines.append("  close-out skipped (fail closed): " + ", ".join(f"{c} [{s}]" for c, s in sorted(plan.skipped_counties.items())))
     lines.append("  migration 017 columns: " + ("present" if have_017 else "absent - last_seen_at/provenance not written" if have_017 is False else "not probed"))
