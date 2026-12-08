@@ -18,6 +18,10 @@ window.TDW_CONFIG = { supabaseUrl: "https://fake-project.supabase.co", supabaseP
 try {
   window.TDW_CONFIG.unconfirmedAvailableGate = new URLSearchParams(location.search).get("unconfirmed") === "1";
 } catch (e) { window.TDW_CONFIG.unconfirmedAvailableGate = false; }
+// Same for the lien-certificate half (2026-11-11): on under ?unconfirmedliens=1 or ?unconfirmed=1.
+try {
+  window.TDW_CONFIG.unconfirmedLienGate = ["unconfirmedliens", "unconfirmed"].some(k => new URLSearchParams(location.search).get(k) === "1");
+} catch (e) { window.TDW_CONFIG.unconfirmedLienGate = false; }
 // ?ssemail=1 turns the saved-search e-mail choice on (production: "off").
 try { if (new URLSearchParams(location.search).get("ssemail") === "1") window.TDW_CONFIG.savedSearchEmail = "on"; } catch (e) { /* no location */ }
 // ?oauth=google,apple,azure turns the "Continue with ..." buttons on for the
