@@ -1,4 +1,4 @@
-"""Migration 053 (2026-12-07): the daily saved-search e-mail.
+"""Migration 053 (2026-12-07): alert e-mails, by type, daily or weekly.
 
 Static layer: grants, the one switch in the database, the workflow.
 Live layer (needs a local PostgreSQL, e.g. TDW_SCRATCH_PG): a minimal auth +
@@ -35,10 +35,10 @@ def test_s01_tables_and_functions_are_for_the_service_role_only():
         assert re.search(rf"alter table public\.{t} +enable row level security", C), t
         assert re.search(rf"revoke all on public\.{t} +from public, anon, authenticated", C), t
     assert "create policy" not in C
-    names = set(re.findall(r"create or replace function public\.(\w+)", C)) - {"stamp_alert_email_enabled"}
+    names = set(re.findall(r"create or replace function public\.(\w+)", C)) - {"stamp_alert_email_choices"}
     listed = set(re.findall(r"'(\w+)\([a-z, ]*\)'", C))
     assert names - listed == {f.split("(")[0] for f in SIGNED_IN}
-    assert C.count("security definer set search_path = public") == len(names)
+    assert C.count("security definer set search_path = public") == len(names - {"alert_week_start"})     # that one reads no table
     # The only grants to a customer role: one question about oneself, and two that check is_admin().
     assert sorted(re.findall(r"grant ([^;]*) to (?:anon|authenticated)[^;]*;", C)) == sorted(f"execute on function public.{f}" for f in SIGNED_IN)
     for f in SIGNED_IN:
@@ -61,7 +61,7 @@ def test_s02_there_is_one_switch_and_it_is_in_the_database():
 def test_s03_the_app_offers_nothing_unless_the_database_says_so():
     app = (ROOT / "public" / "app.js").read_text(encoding="utf-8")
     assert 'sb.rpc("saved_search_email_offered")' in app and "!error && data === true" in app
-    assert "E-mail alerts are not available yet; alerts appear here only" in app
+    assert "E-mail alerts are not available yet" in app and "; alerts appear here only" in app
 
 
 # ==================== LIVE ====================
@@ -92,7 +92,9 @@ create table public.properties (id uuid primary key default gen_random_uuid(), s
   certificate_no text, bid numeric, min_bid numeric, purchase_amount numeric, purchase_amount_kind text, otc_provenance jsonb,
   inventory_type text, list_as_of date, url_auction text, purchase_url text, list_url text, document_url text);
 create table public.hidden (user_id uuid, property_id uuid);
-create table public.property_change_events (id bigserial primary key, property_id uuid, kind text);
+create table public.property_change_events (id bigserial primary key, property_id uuid, kind text, field text, old_value text, new_value text);
+create table public.bid_list (user_id uuid references auth.users(id) on delete cascade, property_id uuid references public.properties(id) on delete cascade,
+  primary key (user_id, property_id));
 create table public.saved_searches (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade,
   name text, alerts_enabled boolean not null default true);
 create table public.alert_preferences (user_id uuid primary key references auth.users(id) on delete cascade,
@@ -100,7 +102,7 @@ create table public.alert_preferences (user_id uuid primary key references auth.
   email_enabled boolean not null default false, updated_at timestamptz not null default now());
 create table public.user_alerts (id bigserial primary key, user_id uuid references auth.users(id) on delete cascade, kind text,
   property_id uuid references public.properties(id) on delete cascade, saved_search_id uuid references public.saved_searches(id) on delete cascade,
-  change_event_id bigint, title text default 't', created_at timestamptz not null default now());
+  change_event_id bigint, title text default 't', created_at timestamptz not null default now(), read_at timestamptz);
 """
 U = "00000000-0000-0000-0000-00000000000a"
 V = "00000000-0000-0000-0000-00000000000b"
@@ -150,9 +152,9 @@ truncate auth.users, public.properties, public.app_settings, public.hidden casca
 {f"insert into public.app_settings (key, value) values ('saved_search_email', '{mode}');" if mode else ""}
 insert into auth.users (id, email) values ('{U}', 'u@example.com'), ('{V}', 'v@example.com');
 insert into public.profiles (id, approved) values ('{U}', true), ('{V}', false);
-insert into public.alert_preferences (user_id, email_enabled) values ('{U}', true);
+insert into public.alert_preferences (user_id, email_matches) values ('{U}', true);
 alter table public.alert_preferences disable trigger user;
-update public.alert_preferences set email_enabled_at = now() - interval '2 days';
+update public.alert_preferences set email_matches_since = now() - interval '2 days';
 alter table public.alert_preferences enable trigger user;
 insert into public.saved_searches (id, user_id, name) values ('{S}', '{U}', 'Bay');
 insert into public.properties (id, source, sale_date, bid) values ('{P}', 'auction', current_date + 9, 100);
@@ -249,7 +251,8 @@ def test_l04_a_refused_email_is_retried_then_its_alerts_go_into_the_next_one(db)
 
 @pytest.mark.parametrize("change,count", [
     ("", 1),
-    ("update public.alert_preferences set email_enabled = false;", 0),
+    ("update public.alert_preferences set email_matches = false;", 0),
+    ("update public.alert_preferences set email_changes = true;", 1),
     ("update public.alert_preferences set saved_search_matches = false;", 0),
     ("delete from public.alert_preferences;", 0),
     ("update public.saved_searches set alerts_enabled = false;", 0),
@@ -294,25 +297,37 @@ def test_l06_publication_state_is_required_once_the_column_exists(db):
         db("alter table public.properties drop column publication_state, drop column registration_deadline;")
 
 
-def test_l07_the_opt_in_time_is_the_servers_and_survives_other_changes(db):
-    reset(db, f"insert into public.alert_preferences (user_id, email_enabled, email_enabled_at) values ('{V}', true, '2020-01-01');")
-    assert db(f"select email_enabled_at > now() - interval '1 minute' from public.alert_preferences where user_id = '{V}';") == "t"
-    db("update public.alert_preferences set watch_changes = false, email_enabled_at = '2020-01-01';")
-    assert db(f"select email_enabled_at between now() - interval '49 hours' and now() - interval '47 hours' from public.alert_preferences where user_id = '{U}';") == "t"
-    db("update public.alert_preferences set email_enabled = false;")
-    assert db("select count(email_enabled_at) from public.alert_preferences;") == "0"
-    db("update public.alert_preferences set email_enabled = true;")
+def test_l07_the_opt_in_time_is_the_servers_per_type_and_survives_other_changes(db):
+    reset(db, f"insert into public.alert_preferences (user_id, email_matches, email_matches_since) values ('{V}', true, '2020-01-01');")
+    assert db(f"select email_matches_since > now() - interval '1 minute' from public.alert_preferences where user_id = '{V}';") == "t"
+    db("update public.alert_preferences set email_changes = true, email_matches_since = '2020-01-01';")
+    assert db(f"select email_matches_since between now() - interval '49 hours' and now() - interval '47 hours', "
+              f"email_changes_since > now() - interval '1 minute' from public.alert_preferences where user_id = '{U}';") == "t|t"
+    db("update public.alert_preferences set email_matches = false;")
+    assert db("select count(email_matches_since), count(email_changes_since), bool_and(email_enabled) from public.alert_preferences;") == "0|2|t"
+    db("update public.alert_preferences set email_matches = true;")
     assert due(db) == 0                                       # an alert from before the new opt-in is not sent
 
 
-def test_l08_unsubscribe_by_token_is_repeatable_and_stops_a_retry(db):
+def test_l07b_a_type_without_its_in_app_alert_has_no_email_and_the_old_flag_is_no_consent(db):
     reset(db)
+    db("update public.alert_preferences set email_changes = true, saved_search_matches = false;")
+    assert db("select email_matches, email_changes, email_enabled from public.alert_preferences;") == "f|t|t"
+    db("update public.alert_preferences set saved_search_matches = true, watch_changes = false;")
+    assert db("select email_matches, email_changes, email_enabled from public.alert_preferences;") == "f|f|f"   # asked again, never silently back
+    db("update public.alert_preferences set email_enabled = true;")                                             # an old open tab
+    assert db("select email_matches, email_changes, email_enabled from public.alert_preferences;") == "f|f|f"
+    assert "email_frequency_check" in db("update public.alert_preferences set email_frequency = 'hourly';")
+
+
+def test_l08_unsubscribe_by_token_is_repeatable_and_stops_a_retry(db):
+    reset(db, "update public.alert_preferences set email_changes = true;")
     r = claim(db)[0]
     finish(db, r, "failed")
     unsub = "set role service_role; select public.unsubscribe_saved_search_emails('{}');"
     assert db(unsub.format(uuid.uuid4())) == "f"
     assert db(unsub.format(r["token"])) == "t" and db(unsub.format(r["token"])) == "t"
-    assert db("select email_enabled, saved_search_matches from public.alert_preferences;") == "f|t"
+    assert db("select email_enabled, email_matches, email_changes, saved_search_matches from public.alert_preferences;") == "f|f|f|t"
     db("update public.alert_email_batches set next_attempt_at = now();")
     assert claim(db) == []
     assert db("select status from public.alert_email_batches;") == "skipped"
@@ -350,9 +365,9 @@ def test_l11_anything_but_test_or_on_is_off_and_writes_nothing(db, value):
 def second_person(db):
     """V: approved, opted in two days ago, with a search and an alert of its own."""
     assert db(f"""set client_min_messages = warning; update public.profiles set approved = true;
-insert into public.alert_preferences (user_id, email_enabled) values ('{V}', true);
+insert into public.alert_preferences (user_id, email_matches) values ('{V}', true);
 alter table public.alert_preferences disable trigger user;
-update public.alert_preferences set email_enabled_at = now() - interval '2 days';
+update public.alert_preferences set email_matches_since = now() - interval '2 days';
 alter table public.alert_preferences enable trigger user;
 insert into public.saved_searches (id, user_id, name) values ('{V}', '{V}', 'Mine');
 insert into public.user_alerts (user_id, kind, property_id, saved_search_id) values ('{V}', 'saved_search_new_match', '{P}', '{V}');""") == ""
@@ -398,3 +413,109 @@ def test_l14_only_an_administrator_reads_or_sets_the_mode(db):
     for bad in ("'ON'", "'yes'", "null"):
         assert "off, test or on" in ask(db, V, f"select public.admin_set_saved_search_email({bad});")
     assert db("select public.saved_search_email_mode();") == "off"
+
+
+# ---------------- watchlist changes ----------------
+
+def watch(db, event="sale_date_changed", field="sale_date", kind="watched_auction", extra=""):
+    """U gets watchlist changes by e-mail (and no matches), watches P, and one change was recorded."""
+    reset(db, f"""delete from public.user_alerts;
+update public.alert_preferences set email_matches = false, email_changes = true;
+alter table public.alert_preferences disable trigger user;
+update public.alert_preferences set email_changes_since = now() - interval '2 days';
+alter table public.alert_preferences enable trigger user;
+truncate public.property_change_events;
+insert into public.bid_list values ('{U}', '{P}');
+insert into public.property_change_events (id, property_id, kind, field, old_value, new_value) values (7, '{P}', '{event}', '{field}', 'a', 'b');
+insert into public.user_alerts (user_id, kind, property_id, change_event_id) values ('{U}', '{kind}', '{P}', 7);
+{extra}""")
+
+
+def test_l15_a_change_is_mailed_with_what_was_recorded_and_counted_apart(db):
+    watch(db)
+    r = claim(db)[0]
+    assert (r["total"], r["changes"], r["frequency"]) == (0, 1, "daily")
+    it = r["items"][0]
+    assert (it["type"], it["event"], it["field"], it["old"], it["new"], it["search"]) == ("change", "sale_date_changed", "sale_date", "a", "b", None)
+
+
+def test_l15b_every_kind_the_detector_writes_is_known_here():
+    det = (ROOT / "scripts" / "detect_property_changes.py").read_text(encoding="utf-8")
+    written = set(re.findall(r'"(watched_\w+)"', det))
+    assert written == set(re.findall(r"'(watched_\w+)'", C)) and len(written) == 5
+    assert 'watchers[str(w["property_id"])]' in det and "bid_list?select=user_id,property_id" in det      # the watchlist, not favourites
+
+
+CLOSED = "update public.properties set status = 'closed';"
+
+
+@pytest.mark.parametrize("event,extra,count", [
+    ("sale_date_changed", "", 1),
+    ("sale_date_changed", "delete from public.bid_list;", 0),                      # no longer watched
+    ("sale_date_changed", "update public.alert_preferences set watch_changes = false;", 0),
+    ("sale_date_changed", "update public.alert_preferences set email_changes = false, email_matches = true;", 0),
+    ("sale_date_changed", CLOSED, 0),                                              # the statement is about a current listing
+    ("sale_date_changed", "update public.properties set publication_status = 'UNREVIEWED';", 0),
+    ("removed", "", 0),                                                            # it is on the list again
+    ("removed", CLOSED, 1),
+    ("removed", CLOSED + "update public.properties set publication_status = 'UNREVIEWED';", 0),
+    ("removed", CLOSED + f"insert into public.hidden values ('{U}', '{P}');", 0),
+    ("result_published", CLOSED, 1),
+    ("reactivated", "", 1),
+    ("sale_date_changed", "update public.user_alerts set change_event_id = null;", 0),
+])
+def test_l16_which_changes_may_be_told(db, event, extra, count):
+    watch(db, event=event, extra=extra)
+    assert due(db) == count
+    assert len(claim(db)) == count
+
+
+def test_l17_both_types_go_into_one_email(db):
+    watch(db, extra=f"""update public.alert_preferences set email_matches = true;
+alter table public.alert_preferences disable trigger user;
+update public.alert_preferences set email_matches_since = now() - interval '2 days';
+alter table public.alert_preferences enable trigger user;
+insert into public.user_alerts (user_id, kind, property_id, saved_search_id) values ('{U}', 'saved_search_new_match', '{P}', '{S}');""")
+    rows = claim(db)
+    assert len(rows) == 1 and (rows[0]["total"], rows[0]["changes"]) == (1, 1)
+    assert sorted(i["type"] for i in rows[0]["items"]) == ["change", "match"]
+    # A type turned off between two attempts is left out of the retry.
+    finish(db, rows[0], "failed")
+    db("update public.alert_email_batches set next_attempt_at = now(); update public.alert_preferences set email_changes = false;")
+    again = claim(db)[0]
+    assert (again["total"], again["changes"]) == (1, 0) and [i["type"] for i in again["items"]] == ["match"]
+
+
+# ---------------- weekly ----------------
+
+def weekly(db, at):
+    """Weekly; opted in 20 days ago; the one alert was written at this time."""
+    reset(db, f"""update public.alert_preferences set email_frequency = 'weekly';
+alter table public.alert_preferences disable trigger user;
+update public.alert_preferences set email_matches_since = now() - interval '20 days';
+alter table public.alert_preferences enable trigger user;
+update public.user_alerts set created_at = {at};""")
+
+
+def test_l18_weekly_holds_what_came_before_monday_and_goes_once_a_week(db):
+    assert db("select extract(isodow from public.alert_week_start() at time zone 'America/New_York'), "
+              "extract(hour from public.alert_week_start() at time zone 'America/New_York'), "
+              "now() - public.alert_week_start() between interval '0' and interval '7 days 1 hour';") == "1|0|t"
+    weekly(db, "public.alert_week_start()")                                        # this week's: waits for next Monday
+    assert due(db) == 0
+    db("update public.alert_preferences set email_frequency = 'daily';")
+    assert due(db) == 1
+    weekly(db, "public.alert_week_start() - interval '1 hour'")
+    r = claim(db)[0]
+    assert r["frequency"] == "weekly"
+    finish(db, r, "sent")
+    # Later the same week another older alert appears due: no second e-mail. A week later it goes.
+    db(f"""insert into public.user_alerts (user_id, kind, property_id, saved_search_id, created_at)
+ values ('{U}', 'saved_search_new_match', '{P}', '{S}', public.alert_week_start() - interval '1 minute');
+update public.alert_email_batches set send_day = send_day - 3, created_at = now() - interval '3 days', updated_at = public.alert_week_start();""")
+    assert due(db) == 0
+    db("update public.alert_email_batches set updated_at = public.alert_week_start() - interval '1 second';")
+    expected = db("select (now() - public.alert_week_start() > interval '20 hours')::int;")     # on a Monday the 20-hour rule still holds
+    assert str(due(db)) == expected
+    weekly(db, "now() - interval '15 days'")
+    assert due(db) == 0

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { SEARCH_EMAIL, SOURCE_LABELS, MAX_SHOWN, sendingMode, placeName, amountOf, officialLink, appLink, groupAlerts, listingFacts,
+import { SEARCH_EMAIL, SOURCE_LABELS, MAX_SHOWN, sendingMode, placeName, amountOf, officialLink, appLink, groupAlerts, groupChanges, changeText, listingFacts,
   renderEmail, runSavedSearchEmails, sendViaResend } from "../../supabase/functions/_shared/saved_search_email_core.js";
 import { GUIDE_NOTIFY } from "../../supabase/functions/_shared/guide_notify_core.js";
 
@@ -150,4 +150,47 @@ test("the e-mail: every value escaped, unsubscribe and postal address in both pa
   assert.equal((many.text.match(/In TAXACQ:/g) || []).length, MAX_SHOWN);
   assert.ok(many.text.includes("120 more are in the app"));
   assert.ok(renderEmail({ token: TOKEN, total: 1, items: [item({ url_auction: null })] }).text.includes("Official source: no link on file"));
+});
+
+const change = (o = {}) => item({ type: "change", search: null, event: "sale_date_changed", field: "sale_date", old: "2026-12-20", new: "2027-01-05", ...o });
+test("a watchlist change says what was recorded, in plain words and without internal codes", () => {
+  const t = (o) => changeText(change(o));
+  assert.equal(t(), "Sale date: Dec 20, 2026 → Jan 5, 2027");
+  assert.equal(t({ event: "opening_bid_changed", field: "opening_bid", old: null, new: "2500" }), "Published amount: not published → $2,500");
+  assert.equal(t({ event: "field_changed", field: "acreage", old: "1.5", new: "2" }), "Acreage: 1.5 → 2");
+  assert.equal(t({ event: "removed", field: "status", old: "active", new: "closed" }), "No longer on its source's list. This is not a sale or a result.");
+  assert.equal(t({ event: "reactivated", field: "status", old: "closed", new: "active" }), "On its source's list again.");
+  assert.equal(t({ event: "result_published", field: "result_amount", old: null, new: "9000" }), "Published result amount: $9,000");
+  for (const [event, field, v] of [["acquisition_path_changed", "purchase_path_type", "phone_mail"], ["acquisition_evidence_changed", "evidence_url", "https://x"],
+    ["source_changed", "source_id", "tx_lgbs"], ["source_changed", "publication_status", "APPROVED"], ["status_changed", "inventory_status", "available_now"]]) {
+    const said = t({ event, field, old: null, new: v });
+    assert.ok(!said.includes(v) && /updated\.$/.test(said), said);
+  }
+});
+
+test("changes of one property are one entry, the last statement of each field", () => {
+  const g = groupChanges([item(), change(), change({ alert_id: 2, old: "2027-01-05", new: "2027-02-01" }),
+    change({ alert_id: 3, event: "removed", field: "status", old: "active", new: "closed" }), change({ alert_id: 4, event: "reactivated", field: "status", old: "closed", new: "active" }),
+    change({ alert_id: 5, property_id: "p-2" })]);
+  assert.equal(g.length, 2);
+  assert.deepEqual(g[0].changes, ["Sale date: Dec 20, 2026 → Feb 1, 2027", "On its source's list again."]);
+  assert.equal(groupAlerts([item(), change()]).length, 1);
+});
+
+test("new listings and changes sit under their own headings; the subject and the frequency say which", () => {
+  const both = renderEmail({ token: TOKEN, total: 1, changes: 1, frequency: "weekly", items: [item(), change({ property_id: "p-9", address: "9 OTHER ST" })] });
+  assert.equal(both.subject, "1 new match, and 1 property on your watchlist changed");
+  assert.ok(both.text.indexOf("NEW LISTINGS") < both.text.indexOf("12 TEST ST") && both.text.indexOf("12 TEST ST") < both.text.indexOf("CHANGES ON YOUR WATCHLIST")
+    && both.text.indexOf("CHANGES ON YOUR WATCHLIST") < both.text.indexOf("9 OTHER ST"));
+  for (const part of [both.html, both.text]) assert.ok(part.includes("at most one a week") && part.includes("Sale date: Dec 20, 2026 → Jan 5, 2027"));
+  const only = renderEmail({ token: TOKEN, total: 0, changes: 2, items: [change(), change({ property_id: "p-2" })] });
+  assert.equal(only.subject, "2 properties on your watchlist changed");
+  assert.ok(!only.html.includes("New listings") && !only.html.includes("saved searches"));
+  const evil = '<img src=x>';
+  assert.ok(!renderEmail({ token: TOKEN, items: [change({ event: "field_changed", field: "land_use", old: evil, new: evil + "2" })] }).html.includes("<img"));
+});
+
+test("an e-mail with only watchlist changes is sent", async () => {
+  const db = fakeDb([row({ total: 0, changes: 1, items: [change()] })]);
+  assert.equal((await runSavedSearchEmails({ db, send: async () => ({ ok: true, id: "m" }) })).sent, 1);
 });

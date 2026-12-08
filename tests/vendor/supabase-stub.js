@@ -1526,6 +1526,22 @@ export function createClient() {
         if (fnName === "admin_saved_search_email_mode") return { data: mode, error: null };
         return { data: mode === "on" || (mode === "test" && new URLSearchParams(location.search).get("ssadmin") === "1"), error: null };
       }
+      // Migration 054's functions. ?push=off|test|on "applies" it; without the flag they are missing (PGRST202).
+      // The devices live in localStorage, so a second page of the same browser sees them.
+      if (["push_device_info", "save_push_device", "remove_push_device", "admin_push_alerts_mode", "admin_set_push_alerts"].includes(fnName)) {
+        const q = new URLSearchParams(location.search), mode = window.__stubPushMode || q.get("push");
+        if (!mode) return { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
+        const read = () => JSON.parse(localStorage.getItem("__stub_push") || "[]"), write = v => localStorage.setItem("__stub_push", JSON.stringify(v));
+        (window.__stubPushCalls = window.__stubPushCalls || []).push([fnName, args || null]);
+        if (fnName === "admin_set_push_alerts") { window.__stubPushMode = args.p_mode; return { data: args.p_mode, error: null }; }
+        if (fnName === "admin_push_alerts_mode") return { data: mode, error: null };
+        const offered = mode === "on" || (mode === "test" && q.get("ssadmin") === "1");
+        if (fnName === "push_device_info") return { data: { key: offered ? "BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8" : null, devices: read().length + (Number(q.get("otherdevices")) || 0) }, error: null };
+        if (fnName === "remove_push_device") { const had = read(); write(had.filter(x => x.p_endpoint !== args.p_endpoint)); return { data: had.length !== read().length, error: null }; }
+        if (q.get("pushfail") === "1") return { data: null, error: { message: "stub: refused" } };
+        if (offered) write(read().filter(x => x.p_endpoint !== args.p_endpoint).concat([args]));
+        return { data: offered, error: null };
+      }
       if (fnName === "admin_billing_overview") {
         if (!new URLSearchParams(location.search).get("entitlement")) return { data: null, error: { message: "Could not find the function public.admin_billing_overview without parameters in the schema cache", code: "PGRST202" } };
         return { data: [

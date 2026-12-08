@@ -23,7 +23,7 @@ const open = async (query, opts = {}) => {
   return pg;
 };
 const click = (pg, sel) => pg.evaluate(s => document.querySelector(s).click(), sel);
-const alerts = async pg => { await click(pg, '#alertsMenuItem'); await pg.waitForSelector('#prefEmail', { state: 'attached' }); };
+const alerts = async pg => { await click(pg, '#alertsMenuItem'); await pg.waitForSelector('#alertPrefs'); };
 const closeAll = pg => pg.keyboard.press('Escape');
 const saveSearch = async (pg, name) => {
   await click(pg, '#navSavedSearchesBtn');
@@ -35,7 +35,7 @@ const saveSearch = async (pg, name) => {
 for (const [label, query] of [['withoutMigration', ''], ['switchOff', '?ssemail=off'], ['testNotAdmin', '?ssemail=test']]) {
   const pg = await open(query);
   await alerts(pg);
-  check(label + 'Disabled', await pg.locator('#prefEmail').isDisabled());
+  check(label + 'NotOffered', await pg.locator('#prefEmailMatches, #prefEmailChanges, #prefEmailOften').count() === 0);
   check(label + 'SaysNotAvailable', (await pg.locator('#alertsBody').innerText()).includes(OFF));
   await closeAll(pg);
   await saveSearch(pg, 'Quiet');
@@ -56,18 +56,18 @@ for (const o of [{ w: 1280 }, { w: 390, dark: true }]) {
   check('offerAccepted' + tag, (await pg.locator('#ssEmailOffer').innerText()).startsWith('New matches for "Offer <b>me</b>" will be e-mailed'), await pg.locator('#ssEmailOffer').innerText());
   await closeAll(pg);
   await alerts(pg);
-  check('choiceShown' + tag, await pg.locator('#prefEmail').isChecked() && !(await pg.locator('#alertsBody').innerText()).includes(OFF));
+  check('choiceShown' + tag, await pg.locator('#prefEmailMatches').isChecked() && !(await pg.locator('#alertsBody').innerText()).includes(OFF));
   await shot(pg, 'alerts' + tag);
   await pg.locator('#prefSavedSearch').uncheck();
   await pg.waitForTimeout(200);
-  check('noMatchesNoEmail' + tag, await pg.locator('#prefEmail').isDisabled());
+  check('noMatchesNoEmail' + tag, await pg.locator('#prefEmailMatches').isDisabled());
   await pg.locator('#prefSavedSearch').check();
   await pg.waitForTimeout(200);
-  await pg.locator('#prefEmail').uncheck();
+  await pg.locator('#prefEmailMatches').uncheck();
   await pg.waitForTimeout(200);
   await closeAll(pg);
   await alerts(pg);
-  check('turnedOffAgain' + tag, !(await pg.locator('#prefEmail').isChecked()) && await pg.locator('#prefEmail').isEnabled());
+  check('turnedOffAgain' + tag, !(await pg.locator('#prefEmailMatches').isChecked()) && await pg.locator('#prefEmailMatches').isEnabled());
   await closeAll(pg);
   await saveSearch(pg, 'Second');
   await pg.click('#ssEmailNo');

@@ -1,0 +1,33 @@
+{
+ "good": [
+  "https://fcm.googleapis.com/fcm/send/abc:DEF_-1",
+  "https://updates.push.services.mozilla.com/wpush/v2/gAAA",
+  "https://web.push.apple.com/QGuQ",
+  "https://wns2-by3p.notify.windows.com/w/?token=BQYAAA%2bx%3d"
+ ],
+ "bad": [
+  "",
+  "http://fcm.googleapis.com/x",
+  "https://fcm.googleapis.com",
+  "https://fcm.googleapis.com/",
+  "https://fcm.googleapis.com:8443/x",
+  "https://u:p@fcm.googleapis.com/x",
+  "https://fcm.googleapis.com.evil.com/x",
+  "https://evil.com/fcm.googleapis.com/x",
+  "https://evilpush.apple.com/x",
+  "https://push.apple.com/x",
+  "https://storage.googleapis.com/x",
+  "https://127.0.0.1/x",
+  "https://localhost/x",
+  "https://169.254.169.254/latest/meta-data",
+  "https://evil.com#.push.apple.com/x",
+  "https://evil.com\\.push.apple.com/x",
+  "https://a.push.apple.com/x#y",
+  "https://a.push.apple.com/x y",
+  "https://a.push.apple.com/x\n",
+  "https://a.push.apple.com/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ftp://a.push.apple.com/x",
+  "//a.push.apple.com/x",
+  "\nhttps://a.push.apple.com/x"
+ ]
+}

@@ -1,0 +1,54 @@
+# Push notifications for alerts (migration 054, supabase/functions/push-alerts).
+# The switch is in the database: app_settings 'push_alerts', off / test / on (admin area, People).
+# While it is off the function claims nobody and sends nothing, so the schedule always runs.
+# Before the migration is applied and the function deployed, a run says so and ends green.
+# The database allows 8 AM to 9 PM US Eastern only, and at most 2 pushes a person a day.
+# A manual run with the box ticked is a dry run: counts only, nothing sent, nothing written.
+name: Push alerts
+
+on:
+  schedule:
+    - cron: "25 14,17,20 * * *"   # after the morning and midday reads
+    - cron: "25 0 * * *"          # after the evening read: 7:25 PM or 8:25 PM Eastern
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Count only, send nothing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: push-alerts
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ENDPOINT: https://cqnnnvpbocafuvpzfbzu.supabase.co/functions/v1/push-alerts?action=process
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Push what is due (counts only in the log)
+        run: |
+          set -euo pipefail
+          call() {                          # prints the answer; the HTTP status goes to $code
+            code=$(curl -sS -o answer.json -w '%{http_code}' -X POST "$1")
+            cat answer.json; echo
+            if [ "$code" = "404" ] || grep -q migration_054_missing answer.json; then
+              echo "::warning::Push alerts are not set up yet (function or migration 054 missing). Nothing was sent."
+              exit 0
+            fi
+            [ "$code" = "200" ]
+          }
+          if [ "$DRY_RUN" = "true" ]; then
+            call "$ENDPOINT&dry_run=1"
+            exit 0
+          fi
+          for i in $(seq 1 40); do          # 50 people a call
+            call "$ENDPOINT"
+            if [ "$(jq -r '.claimed' answer.json)" = "0" ]; then exit 0; fi
+          done

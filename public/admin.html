@@ -104,13 +104,21 @@ row-level security) whether the signed-in account is an admin. Anyone else
       <span id="adminOpenAccessText"></span>
       <button class="admin-btn admin-btn-quiet" type="button" id="adminOpenAccessToggle"></button>
     </p>
-    <!-- The daily saved-search e-mail (migration 053): the server's one switch. -->
+    <!-- Alert e-mails (migration 053) and push notifications (054): the server's two switches. -->
     <p class="admin-filters admin-open-access" id="adminSearchEmail" hidden>
-      <label for="adminSearchEmailMode">Daily e-mail for saved searches</label>
+      <label for="adminSearchEmailMode">Alert e-mails</label>
       <select id="adminSearchEmailMode">
         <option value="off">Off: nobody gets it</option>
         <option value="test">Test: administrators only</option>
         <option value="on">On: everybody who asked for it</option>
+      </select>
+    </p>
+    <p class="admin-filters admin-open-access" id="adminPushAlerts" hidden>
+      <label for="adminPushAlertsMode">Push notifications</label>
+      <select id="adminPushAlertsMode">
+        <option value="off">Off: nobody gets them</option>
+        <option value="test">Test: administrators only</option>
+        <option value="on">On: everybody who asked for them</option>
       </select>
     </p>
     <div class="admin-customers" id="adminCustomersList"></div>

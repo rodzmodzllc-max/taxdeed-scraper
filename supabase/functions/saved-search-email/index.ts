@@ -1,15 +1,15 @@
 // supabase/functions/saved-search-email/index.ts
 //
-// The daily saved-search e-mail (migration 053; logic in
+// The alert e-mail: daily or weekly, new matches and watchlist changes (migration 053; logic in
 // _shared/saved_search_email_core.js). Deploy WITHOUT JWT verification: the
 // unsubscribe link works signed out.
 //
-//   GET  ?unsubscribe=<token>         turn the e-mails off, 303 to a plain page
+//   GET  ?unsubscribe=<token>         turn every alert e-mail off, 303 to a plain page
 //   POST ?unsubscribe=<token>         the mail program's own one-click button (RFC 8058)
 //   POST ?action=process              send what is due; returns counts
 //   POST ?action=process&dry_run=1    counts only: sends nothing, writes nothing
 // As with guide-notify, the processing call needs no secret because it takes
-// no input that chooses a recipient: the database decides, once a day a person.
+// no input that chooses a recipient: the database decides, at most once a day a person.
 //
 // The switch is in the database: app_settings 'saved_search_email', {"mode": "off" | "test" | "on"}. The
 // claim itself returns nobody while it is off and administrators only in test.

@@ -159,7 +159,7 @@ for (const tick of [false, true]) {
   await shot(pg, tick ? 'pickerEmailPhoneDark' : 'pickerEmailDesktop');
   await save(pg);
   const p = await prefs(pg);
-  check('emailChoiceSaved-' + tick, tick ? !!p && p.email_enabled === true && p.saved_search_matches === true : p === null, p);
+  check('emailChoiceSaved-' + tick, tick ? !!p && p.email_matches === true && p.saved_search_matches === true : p === null, p);
   check('confirmationMatches-' + tick, /e-mail to test@example\.com, at most once a day/.test(await pg.locator('#watchDone').innerText()) === tick);
   await pg.context().close();
 }
