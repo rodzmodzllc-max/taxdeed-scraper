@@ -4762,6 +4762,9 @@ await navMap.close();
     await m.waitForTimeout(400);
     // The calendar is a closed fold by default; a reader opens it before the events count.
     await m.evaluate(() => { const d = document.querySelector('.upcoming-fold'); if (d) d.open = true; });
+    // Phone (2026-12-08): the selected day's counties open on a tap.
+    await m.click('#saleStrip .ss-day.on');
+    await m.waitForTimeout(250);
     results.commandCenterMobile = await m.evaluate(() => ({
       visible: Array.from(document.querySelectorAll('#upcomingSales .cc-event')).filter(e => !e.closest('details:not([open])') && e.getClientRects().length > 0).length,
       overflow: document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth,
@@ -4825,7 +4828,7 @@ await navMap.close();
         outcomes: [...a.querySelectorAll('.cty-outcomes li')].map(l => l.dataset.outcome),
         gaps: [...a.querySelectorAll('.cty-gaps li')].map(l => l.dataset.gap),
         acqUnits: [...a.querySelectorAll('.cty-unit')].map(u => u.dataset.source + '=' + u.dataset.acqStatus),
-        noScore: !/\bscore\b|\d+\s*%\s*(confidence|likely)|recommend/i.test(a.textContent),
+        noScore: !/\bscore\b|\d+\s*%\s*(confidence|likely)|recommend/i.test(a.textContent.replace(/does not recommend one/g, '')),   // the helper box's own disclaimer
         navOn: document.getElementById('navStatesBtn').classList.contains('on')
       };
     });
@@ -4891,7 +4894,7 @@ await navMap.close();
     await cp.evaluate(() => (document.querySelector('#detailPanel .county-page-link') || document.querySelector((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '.county-page-link')).click());
     await cp.waitForSelector('#pageCounty .cty[data-county="Marion"]', { timeout: 5000 });
     results.countyMarionHistory = await cp.evaluate(() => { const sec = document.querySelector('[data-county-section="auctions"]');
-      const h = [...sec.querySelectorAll('h4')].find(x => /Historical/i.test(x.textContent)); return h && h.nextElementSibling ? h.nextElementSibling.textContent.trim() : null; });
+      const h = [...sec.querySelectorAll('h4')].find(x => /Past sales/i.test(x.textContent)); return h && h.nextElementSibling ? h.nextElementSibling.textContent.trim() : null; });
     await cp.close();
     // Mobile and desktop widths: no horizontal overflow on the page or the index.
     const ov = [];
@@ -7559,6 +7562,8 @@ await big.press('#globalSearchInput', 'Enter');
     const lookInHeader = await pg.locator('#lookBtn').isVisible();
     await pg.click(lookInHeader ? '#lookBtn' : '#accountBtn');
     await pg.waitForTimeout(150);
+    // The account menu's settings are behind one entry (2026-12-08).
+    if (!lookInHeader) { await pg.click('#acctSettingsBtn'); await pg.waitForTimeout(150); }
     const look = await inView(lookInHeader ? '#lookMenu' : '#lookMenuInAccount');
     await pg.click(lookInHeader ? '#lookBtn' : '#accountBtn');
     await pg.evaluate(() => { location.hash = '#/lands'; });
@@ -8289,7 +8294,7 @@ const EXPECTED = {
   // Phase 66: "At a glance" summary + section nav + photo states + show-on-map
   glanceBlockRemoved: 0,
   decGapNamesRegistration: true,
-  detailNavLabels: ["Title & liens","Decision", "Tax & Value", "Property", "History", "Risk & Legal", "Map", "My research", "Due diligence", "Timeline", "Sale events", "Watch", "Source truth", "Documents", "Source", "Provenance"],   // shell redesign: section nav reads as tabs   // customer-value sprint: the Auction decision block
+  detailNavLabels: ["Check first", "Money", "Property", "History", "Your notes", "Sources"],   // shell redesign: section nav reads as tabs   // customer-value sprint: the Auction decision block
   detailNavJumpScrolled: true,
   detailNavJumpMarksPill: true,
   showOnMapBtnText: 'Show county on the Map page',
@@ -8428,11 +8433,11 @@ const EXPECTED = {
   listHasNoStateTabs: true,
   navWatchlistOpen: true,
   navWatchlistListHidden: true,
-  navWatchlistLit: ['watchlist'],
+  navWatchlistLit: ['watchlist', 'saved'],   // the Watchlist is part of Saved (2026-12-08)
   navWatchlistHash: '#/watchlist',
-  navWatchlistClosedLit: ['ledger:laft'],
-  navWatchlistClosedHash: '#/lands',
-  navWatchlistClosedListVisible: true,
+  navWatchlistClosedLit: ['saved'],   // opened from Saved, so Back returns there
+  navWatchlistClosedHash: '#/saved',
+  navWatchlistClosedListVisible: false,
   navMapDeepVisible: true,
   navMapDeepLit: ['map'],
   navMapDeepLaftPill: true,
@@ -8452,7 +8457,7 @@ const EXPECTED = {
   rdGlobal: {"rows": ["p15:Available"], "all": "See all 1 result in the list →", "expanded": "true"},
   rdGlobalOpen: {"modal": false, "crumbs": ["Home/Available/15 Manatee Ln"]},
   // audit F94: 'because it appears on <source>' (never '... lists lists it').
-  rdDetail: {"tabs": ["How to acquire", "Financial position", "Title & liens", "Decision", "Inventory", "Tax & Value", "Property", "Risk & Legal", "Map", "My research", "Due diligence", "Timeline", "Sale events", "Watch", "Source truth", "Documents", "Source", "Provenance"], "why": ["It is in the Available ledger for Florida because it appears on its source list.", "Last read from the source Nd ago (Sep 20, 2026).", "Its source is approved for customer publication."], "acquire": 1},
+  rdDetail: {"tabs": ["How to buy", "Money", "Check first", "Property", "Your notes", "History", "Sources"], "why": ["It is in the Available ledger for Florida because it appears on its source list.", "Last read from the source Nd ago (Sep 20, 2026).", "Its source is approved for customer publication."], "acquire": 1},
   rdCrumbHome: {"modalHidden": true, "dashVisible": true},
   rdGlobalEmpty: "No Florida property matches “zzzz-no-such”. Search covers address, parcel, case and certificate numbers and the county; to look in another state, switch state first.",
   rdGlobalEscape: true,
@@ -8585,7 +8590,7 @@ const EXPECTED = {
   gsDeepLinkTexas: {"state": "TX", "modal": true},
   gsDeepLinkSwitch: {"file": "index.html", "hash": "#/auctions", "state": "FL", "modal": false},
   gsPhone: {"bothVisible": true, "inViewport": true, "sameRow": true, "selectorFirst": true, "headerCompact": true, "noHorizontalScroll": true, "value": "TX"},
-  gsPhoneBottomNav: ["laft", "auction", "certificate", "map"],   // phone ledger bar (2026-10-29)
+  gsPhoneBottomNav: ["laft", "auction", "certificate", "map", "saved"],   // phone ledger bar (2026-10-29)
   navMapHasNoOwnStateSelect: true,
   navMapAllLedgersLabel: 'All Ledgers',
   navMapCertPillLabel: 'Liens & Certificates',
@@ -8611,7 +8616,7 @@ const EXPECTED = {
   navHashEditCertListVisible: true,
   navWatchlistDeepOpen: true,
   navWatchlistDeepOnlyPage: ['pageWatchlist'],
-  navWatchlistDeepLit: ['watchlist'],
+  navWatchlistDeepLit: ['watchlist', 'saved'],
   navListRouteVisible: true,
   navListRouteHash: "#/lands",
   navDashDeepVisible: true,
@@ -8628,9 +8633,9 @@ const EXPECTED = {
   navDashTileOpensList: true,
   navDashTileHash: '#/lands',
   navDashTileHeading: 'Available',
-  navPhoneBottomItems: 4,
+  navPhoneBottomItems: 5,
   navPhoneBottomFits: true,
-  navPhoneBottomLabels: ['Available', 'Auctions', 'Liens', 'Map'],   // phone ledger bar (2026-10-29)
+  navPhoneBottomLabels: ['Available', 'Auctions', 'Liens', 'Map', 'Saved'],   // phone ledger bar (2026-10-29)
   navWlCards: ['p4'],
   navWlRelated: ['Currently listed in Auctions · also on your watchlist'],
   navWlCount: '2/10',
@@ -8829,7 +8834,7 @@ const EXPECTED = {
   bidListModalCardCountAfterRemove: 0,
   bidListChipTextAfterRemove: '0/10',
   bidListModalHiddenAfterClose: true,
-  bidListBackShowsList: true,
+  bidListBackShowsList: false,   // opened from Saved, so Back returns there (2026-12-08)
   // Phase 34: regression coverage for the state-aware fallback link fix -
   // must read "...Harris County, TX..." (URL-encoded), never "...FL".
   // Phase 35: provenance/freshness/data-quality UX regression coverage.
@@ -9097,7 +9102,7 @@ const EXPECTED = {
   availCsvP15Path: true,
   govStatePages: Object.fromEntries(['mi', 'wy', 'sc', 'co', 'wi'].map(f => [f, { admView: true, admHash: '#/governance', onWorkspace: false, userView: false, userItem: false, userHashRewritten: true }])),
   govWorkspace: { inlinePanelVisible: false, panelInsideView: true, panelOnWorkspace: false, approvalsVisible: true, approvalRows: true },
-  govMenu: {"itemVisible": true, "itemText": "Source Publication Governance", "order": ["editProfileBtn", "changePasswordBtn", "billingBtnMenu", "themeBtn", "watchMenuItem", "alertsMenuItem", "adminAreaLink", "governanceMenuItem", "supportBtnMenu", "termsBtnMenu", "signOutBtn", "deleteAccountBtn"]},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md); 2026-11-10: Account / Help groups (admin entries close the Account group, Terms joins Help)
+  govMenu: {"itemVisible": true, "itemText": "Source Publication Governance", "order": ["alertsMenuItem", "acctSettingsBtn", "editProfileBtn", "changePasswordBtn", "billingBtnMenu", "themeBtn", "deleteAccountBtn", "adminAreaLink", "governanceMenuItem", "supportBtnMenu", "termsBtnMenu", "signOutBtn"]},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md); 2026-11-10: Account / Help groups (admin entries close the Account group, Terms joins Help)
   govOpened: { viewVisible: true, hash: '#/governance', menuClosed: true, title: 'Source Publication Governance' },
   govClosedByBack: { hidden: true, hash: '#/auctions' },
   govAdminRoute: { visible: true, rows: 5, hash: '#/governance' },
@@ -9298,14 +9303,14 @@ const EXPECTED = {
   countyCitrus: {"hash": "#/county/Citrus", "pageVisible": true, "listHidden": true, "title": "Citrus County", "reached": "SOURCE_VERIFIED", "steps": ["DISCOVERED=VERIFIED", "SOURCE_VERIFIED=VERIFIED", "INVENTORY_VERIFIED=PARTIAL", "ACQUISITION_PATH_VERIFIED=PARTIAL", "PROPERTY_DATA_VERIFIED=NOT_VERIFIED", "OUTCOME_DATA_VERIFIED=NOT_APPLICABLE"], "sections": ["available", "auctions", "liens", "property", "truth", "gaps"], "nextSale": false, "outcomes": [], "gaps": ["amount", "coordinates_source", "auction_process", "outcomes"], "acqUnits": ["fl_laft_pioneer=VERIFIED", "fl_laft_html=VERIFIED"], "noScore": true, "navOn": true},
   // Audit F102: an unknown county falls back to the index (was a made-up page).
   countyUnknown: {"hash": "#/counties", "page": false, "index": true, "notice": true},
-  countyIndex: {"hash": "#/counties", "rows": 66, "hasCitrus": true, "navOn": true},
+  countyIndex: {"hash": "#/counties", "rows": 8, "hasCitrus": true, "navOn": true},
   countyIndexFilter: ["Citrus"],
   countyIndexToPage: "#/county/Citrus",
   countyToList: {"hash": "#/lands", "listVisible": true, "counties": ["Citrus"]},
   propertyToCounty: {"hash": "#/county/Citrus", "detailClosed": true},
   dossierToCountyPage: {"hash": "#/county/Citrus", "modalClosed": true},
   auctionCountyLinkText: "County auction intelligence →",
-  countyMarionHistory: "No past auction on file for this county - historical results are not available here.",
+  countyMarionHistory: "No past auction on file here.",
   countyOverflow: [],
   // My Research: research lists + workflow state (2026-10-06).
   researchServer: {"mode": "server", "lists": ["October Florida Auction"], "state": "DUE_DILIGENCE", "note": "Ask the clerk about recording fees", "refused": [false, false], "officialUnchanged": true, "noStateOnProperty": true, "storageNote": "server"},
