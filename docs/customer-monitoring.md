@@ -115,8 +115,49 @@ Storage:
 The account menu has **Alerts** with an unread count. The modal carries:
 
 - **Preferences:** watched-property changes and saved-search matches.
-- **E-mail:** a disabled checkbox reading "not configured on this deployment".
-  No e-mail is sent; no delivery was fabricated.
+- **E-mail:** off until switched on (below). While off, a disabled checkbox says
+  e-mail alerts are not available yet, and nothing is sent.
+
+### Saved-search e-mails (2026-12-07; written, NOT switched on)
+
+One e-mail a day at most, with the new matches of a person's saved searches.
+
+- **What:** the `user_alerts` rows (`saved_search_new_match`) that
+  `scripts/detect_property_changes.py` already writes. Nothing matches twice.
+- **Who and which listings:** decided in the database by migration 053
+  (`claim_saved_search_emails`); its header states the rules. The choice is off
+  by default, and alerts from before it was turned on are never sent.
+- **Sender:** `supabase/functions/saved-search-email`, deployed without JWT
+  verification because the unsubscribe link works signed out. No request can
+  choose a recipient. Logic: `_shared/saved_search_email_core.js`.
+- **Schedule:** `.github/workflows/saved-search-email.yml`.
+
+Three switches, all off by default:
+
+| Switch | Where | Off means |
+|---|---|---|
+| `SAVED_SEARCH_EMAIL` = `on` | Supabase Edge Function secret | the function sends nothing (the kill switch) |
+| `SAVED_SEARCH_EMAIL` = `on` | GitHub repository variable | the scheduled run is skipped |
+| `savedSearchEmail: "on"` | root `config.js` | the app offers no e-mail |
+
+To switch on, in this order:
+
+1. The owner approves sending and confirms the postal address printed in the
+   e-mail (`GUIDE_NOTIFY.address` in `_shared/guide_notify_core.js`).
+2. Merge; check that `https://taxacq.com/alerts/search-emails-off` opens.
+3. Apply `scripts/migrations/053_saved_search_emails.sql`.
+4. Deploy `saved-search-email` with JWT verification OFF (with its `_shared`
+   files). `RESEND_API_KEY` is already set for guide-notify.
+5. Run the workflow by hand with "Count only" ticked: it must answer
+   `"mode":"dry_run","sending":"off"`.
+6. Test on the owner's account only: set its `alert_preferences.email_enabled`
+   to true, check that the dry run counts one person at most once an alert
+   exists, set the function secret to `on`, run the workflow with the box
+   cleared, then read the e-mail and use its unsubscribe link.
+7. Set the repository variable to `on`.
+8. Set `savedSearchEmail: "on"` in `config.js` and bump the cache in `sw.js`.
+
+To stop: remove the function secret (immediate), then set `config.js` to `"off"`.
 
 Without 024 the modal says alerts are not enabled. Watchlist changes are still
 compared in the browser (the existing snapshot, now also comparing:
