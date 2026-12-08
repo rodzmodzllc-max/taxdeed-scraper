@@ -38,6 +38,7 @@ from datetime import datetime
 from typing import Any, Callable
 
 from ...governance import states
+from ...money import acres, figure
 from ..model import AmountKind, InventoryType, OtcRecord, PurchaseUrlKind, SourceAuthority
 
 __all__ = ["ArcGisError", "ArcGisFieldMap", "ArcGisLayerConfig", "ArcGisResult", "PageResult",
@@ -342,14 +343,7 @@ def object_id_field(cfg: ArcGisLayerConfig, fetch_json: Callable[[str], Any]) ->
 
 
 def _amount(value: Any) -> float | None:
-    if value is None or isinstance(value, bool):
-        return None
-    if isinstance(value, (int, float)):
-        return float(value) if value >= 0 else None
-    cleaned = re.sub(r"[^0-9.]", "", str(value))
-    if not re.match(r"^\d+(\.\d+)?$", cleaned):
-        return None
-    return float(cleaned)
+    return figure(value)
 
 
 def _text(value: Any) -> str | None:
@@ -548,7 +542,7 @@ def parse_page(cfg: ArcGisLayerConfig, payload: Any, *, retrieved_at: datetime, 
             provenance=prov,
             record_source=cfg.record_source,
             owner_name=_text(attrs.get(fm.owner_name)) if fm.owner_name else None,
-            acreage=_positive(attrs.get(fm.acreage)) if fm.acreage else None,
+            acreage=_positive(acres(attrs.get(fm.acreage))) if fm.acreage else None,
             land_use=_text(attrs.get(fm.land_use)) if fm.land_use else None,
             taxable_value=_positive(attrs.get(fm.taxable_value)) if fm.taxable_value else None,
             assessed=_positive(attrs.get(fm.assessed)) if fm.assessed else None,

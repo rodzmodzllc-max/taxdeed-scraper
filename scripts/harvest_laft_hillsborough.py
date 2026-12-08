@@ -110,6 +110,7 @@ other harvesters' outputs. sync-laft-to-supabase.ps1 merges all of them.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -224,6 +225,11 @@ def harvest_with_outcome() -> tuple[list[dict], dict]:
                 # the page may have stalled. Not a confirmed empty list.
                 return [], {"grid_rendered": False, "truncated": False, "rows": 0}
 
+            try:
+                # The header can render before the rows do.
+                page.wait_for_selector(f"{RESULTS_TABLE_SELECTOR} tbody tr td", state="attached", timeout=10_000)
+            except Exception:  # noqa: BLE001 - no row at all: an empty grid
+                pass
             body_text = page.inner_text("body")
             header_cells = page.eval_on_selector_all(
                 f"{RESULTS_TABLE_SELECTOR} thead tr, {RESULTS_TABLE_SELECTOR} tr",
@@ -236,6 +242,9 @@ def harvest_with_outcome() -> tuple[list[dict], dict]:
         finally:
             browser.close()
     return _parse_results_with_outcome(header_cells, body_rows, body_text)
+
+
+NO_RESULTS_RE = re.compile(r"\bno\s+(?:matching\s+)?(?:results?|records?|data|documents?|items?|rows?)\b", re.I)
 
 
 def _slugify(label: str) -> str:
@@ -251,7 +260,7 @@ def _parse_results_with_outcome(header_cells: list[str], body_rows: list[list[st
     results grid; with zero body rows that is a rendered, empty grid
     (EMPTY). truncated = the page's own more-results banner was shown, so
     the inventory is INCOMPLETE even when rows were parsed."""
-    outcome = {"grid_rendered": bool(header_cells), "truncated": MORE_RESULTS_BANNER_TEXT in (body_text or "").lower(), "rows": 0}
+    outcome = {"grid_rendered": bool(header_cells), "truncated": MORE_RESULTS_BANNER_TEXT in (body_text or "").lower(), "rows": 0, "unread_rows": 0}
     if not header_cells or not body_rows:
         return [], outcome
 
@@ -269,7 +278,10 @@ def _parse_results_with_outcome(header_cells: list[str], body_rows: list[list[st
         if len(cells) != len(field_names):
             # A row that doesn't match the header's column count - skip
             # rather than risk misaligning data (same discipline used for
-            # St. Lucie's pagination/footer rows).
+            # St. Lucie's pagination/footer rows). Counted: a row that is
+            # not the grid's own "no results" line was not read.
+            if any(cells) and not NO_RESULTS_RE.search(" ".join(cells)):
+                outcome["unread_rows"] += 1
             continue
         record: dict = {}
         for i, text in enumerate(cells):
@@ -279,6 +291,7 @@ def _parse_results_with_outcome(header_cells: list[str], body_rows: list[list[st
             record[field] = text
         case_no = record.get("case_no")
         if not (case_no or record.get("parcel")):
+            outcome["unread_rows"] += bool(record)
             continue
         # De-dup by case_no - see module docstring's "CRITICAL DEDUPE
         # STEP": this platform files one row per Document Type per case,
@@ -314,6 +327,9 @@ def _parse_results_with_outcome(header_cells: list[str], body_rows: list[list[st
 def record_outcome(recorder: StatusRecorder, rows: list[dict], outcome: dict) -> None:
     if outcome.get("truncated"):
         recorder.incomplete(COUNTY, "PARSE_TRUNCATED", "page reports more results than displayed",
+                            row_count=len(rows), source_url=BASE_URL)
+    elif outcome.get("unread_rows"):
+        recorder.incomplete(COUNTY, "PARSE_FORMAT_CHANGE", "grid rows that match no column layout",
                             row_count=len(rows), source_url=BASE_URL)
     elif rows:
         recorder.complete(COUNTY, len(rows), source_url=BASE_URL)

@@ -69,6 +69,7 @@ harvesters' outputs. sync-laft-to-supabase.ps1 merges all of them.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -135,6 +136,10 @@ def harvest_with_outcome() -> tuple[list[dict], dict]:
     return _parse_results_with_outcome(html)
 
 
+# "Current Status" is "LA" on every offered row; these say the property is gone.
+GONE_STATUSES = frozenset({"SOLD", "REDEEMED", "CANCELED", "CANCELLED", "WITHDRAWN", "ESCHEATED"})
+
+
 def _slugify(label: str) -> str:
     return "_".join(label.lower().split())
 
@@ -171,7 +176,7 @@ def _parse_results_with_outcome(html: str) -> tuple[list[dict], dict]:
     ]
 
     out: list[dict] = []
-    skipped = 0
+    skipped = unread = 0
     for row in rows[1:]:
         cells = row.find_all("td")
         if not cells or len(cells) != len(field_names):
@@ -181,12 +186,23 @@ def _parse_results_with_outcome(html: str) -> tuple[list[dict], dict]:
             # change can never silently drop properties.
             if cells:
                 skipped += 1
+                # A footer, or the pager of a one-page grid, hides nothing.
+                if set(re.findall(r"\d+", row.get_text(" ", strip=True))) - {"1"}:
+                    unread += 1
             continue
         record = {
             field_names[i]: cells[i].get_text(strip=True)
             for i in range(len(cells))
             if cells[i].get_text(strip=True)
         }
+        status = (record.get("status") or "").upper()
+        if status in GONE_STATUSES:
+            continue
+        if status and not status.startswith("LA"):
+            unread += 1                       # a status this reader does not know is never offered
+            continue
+        if record and not (record.get("case_no") or record.get("parcel") or record.get("certificate_no")):
+            unread += 1
         if record.get("case_no") or record.get("parcel") or record.get("certificate_no"):
             record["county"] = COUNTY
             record["source"] = "laft"
@@ -196,6 +212,7 @@ def _parse_results_with_outcome(html: str) -> tuple[list[dict], dict]:
             out.append(record)
 
     outcome["skipped_rows"] = skipped
+    outcome["unread_rows"] = unread
     out, outcome["shared_case"] = disambiguate_shared_cases(out)
     outcome["rows"] = len(out)
     return out, outcome
@@ -241,7 +258,10 @@ def disambiguate_shared_cases(rows: list[dict]) -> tuple[list[dict], dict]:
 
 
 def record_outcome(recorder: StatusRecorder, rows: list[dict], outcome: dict) -> None:
-    if rows:
+    if outcome.get("unread_rows"):
+        recorder.incomplete(COUNTY, "PARSE_FORMAT_CHANGE", "grid rows not read (a further page, another layout or an unknown status)",
+                            row_count=len(rows), source_url=BASE_URL)
+    elif rows:
         recorder.complete(COUNTY, len(rows), source_url=BASE_URL)
     elif outcome.get("table_found"):
         recorder.empty(COUNTY, "empty_table", source_url=BASE_URL)

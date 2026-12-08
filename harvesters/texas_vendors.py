@@ -53,8 +53,10 @@ from typing import Callable
 
 try:  # both import contexts of texas_harvester.py
     from harvesters import tx_sale_tables as TABLES
+    from harvesters.money import figure
 except ImportError:  # pragma: no cover - run with harvesters/ on sys.path
     import tx_sale_tables as TABLES  # type: ignore
+    from money import figure  # type: ignore
 
 REPO = Path(__file__).resolve().parents[1]
 USER_AGENT = "taxdeed-scraper/1.0"
@@ -267,6 +269,7 @@ _INCOMPLETE_CATEGORIES = {
     "NOT_A_PDF": "PARSE_UNREADABLE_DOCUMENT",
     "ROWS_WITH_UNREAD": "PARSE_UNREAD_ROWS",
     "UNREAD_ROWS": "PARSE_UNREAD_ROWS",
+    "PAGES_UNREAD": "PARSE_UNREAD_ROWS",
     "UNRECOGNISED_LAYOUT": "PARSE_NO_TABLE",
     "NO_LISTING_TABLE": "PARSE_NO_TABLE",
 }
@@ -328,6 +331,8 @@ def document_status(res: "TABLES.TableReadResult") -> tuple[str, str]:
     packages = getattr(res, "skipped_package", 0)
     if res.chars == 0:
         return INCOMPLETE, "IMAGE_ONLY"
+    if getattr(res, "pages_unread", 0):
+        return INCOMPLETE, "PAGES_UNREAD"
     if res.skipped_no_account:
         return INCOMPLETE, ("ROWS_WITH_UNREAD" if res.rows else "UNREAD_ROWS")
     if res.rows:
@@ -516,8 +521,11 @@ def mvba_item_row(item: dict, *, auction: dict) -> tuple[dict | None, str]:
     """One mvbataxsales.com /api/getitems item -> a row, or (None, why)."""
     desc = _clean_text(item.get("description")) or ""
     extra = _clean_text(item.get("extra_info")) or ""
-    if re.search(r"WITHDRAWN|CANCEL+ED|PULLED|REDEEMED", f"{desc} {extra}", re.I):
+    word = r"WITHDRAWN|CANCEL+ED|PULLED|REDEEMED"
+    if re.search(word, extra, re.I) or TABLES.status_mark(re.sub(r"\s*:{3,}\s*", "\n", desc)):
         return None, "withdrawn"
+    if re.search(word, re.sub(r"\bvs?\.?\s[^:]*", " ", desc, flags=re.I), re.I):
+        return None, "unclear_status"   # the word inside the description, outside the suit's party names
     m = _MVBA_ACCOUNT.search(desc)
     if not m:
         return None, "no_account"
@@ -529,7 +537,7 @@ def mvba_item_row(item: dict, *, auction: dict) -> tuple[dict | None, str]:
     addr = _MVBA_ADDRESS.search(desc)
     parts = [p.strip() for p in desc.split(":::::")]
     legal = re.sub(r"^Account\s+No\.?\s*\S+\s*,?\s*", "", parts[0], flags=re.I).strip(" ,") or None
-    bid = TABLES.plain_number(str(item.get("minimum_bid") or item.get("starting_bid") or ""))
+    bid = figure(item.get("minimum_bid")) or figure(item.get("starting_bid")) or None
     starts = str(auction.get("starts") or "")
     sale_date = starts[:10] if re.fullmatch(r"\d{4}-\d{2}-\d{2}.*", starts) else None
     url = item.get("item_url") or ""
@@ -591,7 +599,7 @@ def harvest_mvba_online(fetcher: PoliteFetcher, book: UnitBook) -> tuple[list[di
         info["auctions"] += 1
         aid = str(auction.get("id"))
         county_hint = _mvba_county({}, auction.get("title") or "")
-        auction_rows, page, pages, ok = [], 1, 1, True
+        auction_rows, page, pages, ok, unread = [], 1, 1, True, 0
         while page <= pages and page <= 50:
             try:
                 payload = json.loads(fetcher.request(f"{MVBA_AUCTION_SITE}/api/getitems",
@@ -609,13 +617,20 @@ def harvest_mvba_online(fetcher: PoliteFetcher, book: UnitBook) -> tuple[list[di
                 row, why = mvba_item_row(item, auction=auction)
                 if row is None:
                     info["skipped"][why] = info["skipped"].get(why, 0) + 1
+                    unread += why != "withdrawn"
                     continue
                 auction_rows.append(row)
             page += 1
+        unread += ok and page <= pages   # pages past the limit
         counties = {r["county"] for r in auction_rows} or ({county_hint} if county_hint else set())
         url = f"{MVBA_AUCTION_SITE}/auction/{auction.get('auction_id_slug') or aid}/bidgallery/"
+        if not counties and (unread or not ok):
+            info["error"] = "ITEMS_WITHOUT_COUNTY"   # which county they belong to is unknown: none is vouched for
         for county in counties:
             n = sum(1 for r in auction_rows if r["county"] == county)
+            if ok and unread:
+                book.record(county, "auction", INCOMPLETE, url=url, rows=n, signal="ROWS_WITH_UNREAD" if n else "UNREAD_ROWS")
+                continue
             book.record(county, "auction", COMPLETE if ok and n else (EMPTY if ok else FAILED), url=url, rows=n,
                         signal="ONLINE_AUCTION")
         rows.extend(auction_rows)
@@ -649,8 +664,9 @@ def harvest_mvba(fetcher: PoliteFetcher | None = None, stats: dict | None = None
         # What the auction site answered instead of JSON (size, HTML or not,
         # page title) - value-free; audit 2026-10-28 B42 could not tell a
         # changed API from a block page because it was never printed.
-        print(f"harvest_mvba: {MVBA_AUCTION_SITE} /api/auctions answer was not JSON: "
-              f"{online.get('non_json')}", file=sys.stderr)
+        if "non_json" in online:
+            print(f"harvest_mvba: {MVBA_AUCTION_SITE} /api/auctions answer was not JSON: "
+                  f"{online.get('non_json')}", file=sys.stderr)
     rows.extend(online_rows)
     rows = _dedupe(rows)
     if stats is not None:
@@ -824,7 +840,7 @@ def harvest_govease(fetcher: PoliteFetcher | None = None, stats: dict | None = N
     if county_slugs:
         counties = [c for c in counties if c.slug in set(county_slugs)]
     for c in counties:
-        county_rows, seen_links, ok = [], set(), True
+        county_rows, seen_links, ok, unread = [], set(), True, 0
         page_num, page_base = 1, c.browse_url
         while page_num <= GOVEASE_PAGE_LIMIT:
             url = c.browse_url if page_num == 1 else f"{page_base}/{page_num}"
@@ -845,26 +861,40 @@ def harvest_govease(fetcher: PoliteFetcher | None = None, stats: dict | None = N
                 if page_num == 1:
                     ok = False
                     book.record(c.county, "auction", INCOMPLETE, url=url, signal="NO_LISTING_TABLE")
+                else:
+                    unread += 1   # a later page without its table: the rest of the list was not read
                 break
+            unread += sum(1 for r in listing if not r.get("_link"))
             new = [r for r in listing if r.get("_link") and r["_link"] not in seen_links]
             if not new:
                 break
             for rec in new:
                 seen_links.add(rec["_link"])
-                facts = {}
                 try:
                     facts = parse_govease_parcel(fetcher.request(rec["_link"], accept="text/html").decode("utf-8", "replace"))
                 except FetchError:
+                    facts = {}
+                if not facts:
+                    # Without its page 'Parcel #' can be the account or the suit
+                    # number: no row is made of it, and the county is unread.
                     skipped["parcel_page_unreadable"] = skipped.get("parcel_page_unreadable", 0) + 1
+                    unread += 1
+                    continue
                 row, why = govease_row(c.county, rec, facts)
                 if row is None:
                     skipped[why] = skipped.get(why, 0) + 1
+                    unread += why == "no_account"
                     continue
                 county_rows.append(row)
             if len(listing) < 50:
                 break
             page_num += 1
-        if ok:
+        else:
+            unread += 1   # the page limit was reached before the list ended
+        if ok and unread:
+            book.record(c.county, "auction", INCOMPLETE, url=c.browse_url, rows=len(county_rows),
+                        signal="ROWS_WITH_UNREAD" if county_rows else "UNREAD_ROWS")
+        elif ok:
             book.record(c.county, "auction", COMPLETE if county_rows else EMPTY, url=c.browse_url,
                         rows=len(county_rows), signal="BROWSE_TABLE")
         rows.extend(county_rows)

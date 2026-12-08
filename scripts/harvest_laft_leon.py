@@ -112,10 +112,21 @@ def parse_payload(payload) -> list[dict]:
     return out
 
 
+def unread_entries(payload, rows: list[dict]) -> int:
+    """Entries of the feed that carry values but gave no row."""
+    return sum(1 for e in payload["data"] if any(_clean(v) for v in e.values())) - len(rows)
+
+
 def harvest() -> list[dict]:
+    return harvest_with_unread()[0]
+
+
+def harvest_with_unread() -> tuple[list[dict], int]:
     resp = requests.get(DATA_URL, timeout=30, headers={"Accept": "application/json, text/plain, */*"})
     resp.raise_for_status()
-    return parse_payload(resp.json())
+    payload = resp.json()
+    rows = parse_payload(payload)
+    return rows, unread_entries(payload, rows)
 
 
 def main() -> int:
@@ -128,8 +139,11 @@ def main() -> int:
     recorder = StatusRecorder("fl_laft_leon", source_class="GOVERNMENT_DIRECT")
     print(f"[1/1] {COUNTY}", flush=True)
     try:
-        rows = harvest()
-        if rows:
+        rows, unread = harvest_with_unread()
+        if unread:
+            recorder.incomplete(COUNTY, "PARSE_FORMAT_CHANGE", f"{unread} feed entry(ies) without a certificate or parcel field",
+                                row_count=len(rows), source_url=PAGE_URL, document_url=DATA_URL)
+        elif rows:
             recorder.complete(COUNTY, len(rows), source_url=PAGE_URL, document_url=DATA_URL)
         else:
             # The envelope was present and its list was empty - the feed

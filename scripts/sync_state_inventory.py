@@ -41,12 +41,14 @@ from harvesters.governance.publication import PUBLISHABLE_STATUSES, effective_pu
 from harvesters.ledgers import ledger_for_row, ledgers_for_source_id  # noqa: E402
 from harvesters.ledgers import health as LH  # noqa: E402
 from harvesters.ledgers import records as LR  # noqa: E402
+from harvesters.otc.adapters.expansion import SOURCES as EXPANSION_SOURCES  # noqa: E402
 from harvesters.governance.inventory_status import LISTED_AFTER_DUE_SOURCE_IDS  # noqa: E402
 sys.path.insert(1, str(Path(__file__).resolve().parent))
 from source_publication import collectable  # noqa: E402
 sys.path.insert(0, str(HERE))
 import field_provenance as FP  # noqa: E402
 import laft_lifecycle as LL  # noqa: E402
+import laft_status as LS  # noqa: E402
 import rest_pages as RP  # noqa: E402
 import write_diff as WD  # noqa: E402
 
@@ -589,13 +591,57 @@ def FP_ts(value: str):
 CLOSEABLE = frozenset({"COMPLETE", "EMPTY"})
 
 
-def plan_close(state: str, harvested: list[dict], stored: list[dict], units: dict[str, str], source_ids: set[str]) -> list[dict]:
+def row_status_sources() -> set[str]:
+    """Sources that publish each row's own status (sold / offered): a row
+    leaving their offered rows is the source's statement, so the close-out
+    backstop does not apply. Read off the adapters' own configurations."""
+    out = {"tx_lgbs"}
+    for src in (s for group in EXPANSION_SOURCES.values() for s in group):
+        cfg = src.config
+        fields = getattr(cfg, "fields", None)
+        if any(getattr(cfg, k, None) for k in ("status_include", "status_exclude", "amount_sold_pattern", "offered", "excluded")) \
+                or getattr(fields, "sold_flag", None):
+            out.add(cfg.source_id)
+    return out
+
+
+def refused_by_backstop(closing: list[dict], active: list[dict], units: dict, today: str) -> set[tuple]:
+    """(source id, ledger, county) units whose close-out is refused: the read
+    misses more than half of the unit's real listings
+    (laft_status.close_out_collapsed). Not counted: a row whose identifier is
+    not one, a row whose sale day has passed (it leaves every list). An EMPTY
+    read carries the source's own empty signal and is not refused. Pure."""
+    def unit(r):
+        return (r.get("harvester_source"), r.get("source"), r.get("county"))
+
+    real = [r for r in active if counts_as_listing(r, today)]
+    missing = {r["id"] for r in closing}
+    exempt = row_status_sources()
+    out = set()
+    for u in {unit(r) for r in closing}:
+        if u[0] in exempt or unit_status(units, u[0], u[2]) == "EMPTY":
+            continue
+        mine = [r for r in real if unit(r) == u]
+        if LS.close_out_collapsed(len(mine), sum(r["id"] in missing for r in mine)):
+            out.add(u)
+    return out
+
+
+def counts_as_listing(r: dict, today: str) -> bool:
+    return LS.plausible_identifier(r.get("case_no"), kind="case_no") and not (
+        r.get("sale_date") and str(r["sale_date"])[:10] < today)
+
+
+def plan_close(state: str, harvested: list[dict], stored: list[dict], units: dict[str, str], source_ids: set[str],
+               *, today: str | None = None) -> list[dict]:
     """Stored ACTIVE rows of this state's own production sources that a
     COMPLETE or EMPTY read of their county no longer lists -> closed. Pure.
     Absence is only 'closed' (the list dropped it) - never sold, redeemed or
-    any other result; an INCOMPLETE / FAILED / unread county closes nothing."""
+    any other result; an INCOMPLETE / FAILED / unread county closes nothing,
+    and neither does a read that lost most of the list (refused_by_backstop)."""
+    today = today or FP.now_iso()[:10]
     seen = {(r.get("source"), r.get("county"), r.get("case_no")) for r in harvested if r.get("state") == state}
-    out = []
+    out, active = [], []
     for r in stored:
         if r.get("state") != state or r.get("status") != "active" or r.get("harvester_source") not in source_ids:
             continue
@@ -607,9 +653,17 @@ def plan_close(state: str, harvested: list[dict], stored: list[dict], units: dic
             continue
         if not LH.closeable(ledger, unit_status(units, r.get("harvester_source"), r.get("county"))):
             continue
+        active.append(r)
         if (r.get("source"), r.get("county"), r.get("case_no")) not in seen:
-            out.append({"id": r["id"], "status": "closed", "delisted_at": FP.now_iso()})
-    return out
+            out.append(r)
+    refused = refused_by_backstop(out, active, units, today)
+    kept = [r for r in out if (r.get("harvester_source"), r.get("source"), r.get("county")) in refused
+            and counts_as_listing(r, today)]
+    if kept:
+        print(f"{state}: close-out refused for {len(refused)} list(s) - {len(kept)} row(s) absent, more than half of each "
+              "list's active rows")
+    keep = {r["id"] for r in kept}
+    return [{"id": r["id"], "status": "closed", "delisted_at": FP.now_iso()} for r in out if r["id"] not in keep]
 
 
 def plan_stored_past_sale_close(state: str, stored: list[dict], source_ids: set[str], today) -> list[dict]:

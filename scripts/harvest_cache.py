@@ -50,7 +50,9 @@ from pathlib import Path
 # without links must be re-parsed once.
 # 4 (2026-12-08): the PDF parser drops the legal-description lines under a
 # numbered property - cached Pasco rows must be re-parsed once.
-PARSER_VERSION = 4
+# 5 (2026-12-08): reader safety - continuation pages, wrapped parcels, section
+# headings and partial reads (both LAFT parsers).
+PARSER_VERSION = 5
 
 CACHE_DIR = Path(__file__).resolve().parent / "../out/.harvest_cache"
 

@@ -207,8 +207,9 @@ return $null
 
 function ToNum($s) {
 if ($null -eq $s -or [string]::IsNullOrWhiteSpace([string]$s)) { return $null }
-$c = ([string]$s) -replace '[^0-9.]', ''
-if ($c -match '^\d+(\.\d+)?$') { return [double]$c }
+# The whole cell is one figure, or there is none (harvesters/money.py).
+$m = [regex]::Match(([string]$s).Trim(), '^\$?\s*((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]*)?|\.[0-9]+)\s*\**$')
+if ($m.Success) { return [double]($m.Groups[1].Value -replace ',', '') }
 return $null
 }
 
@@ -254,7 +255,7 @@ address = $addr
 owner_name = if ([string]::IsNullOrWhiteSpace($p.owner_name)) { $null } else { $p.owner_name }
 parcel = if ([string]::IsNullOrWhiteSpace($p.parcel)) { $null } else { $p.parcel }
 assessed = ToNum $p.assessed
-interest_rate = ToNum $p.interest_rate
+interest_rate = ToNum ([string]$p.interest_rate -replace '%\s*$', '')
 url_auction = $p.url_auction
 # Phase 72: harvest_lienhub_certificates.ps1 sets url_auction to LienHub's
 # county-held certificate LIST for the county - a county page where the

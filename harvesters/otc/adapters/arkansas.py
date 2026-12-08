@@ -203,7 +203,7 @@ def parse_list_html(cfg: ArkansasSourceConfig, html: str | bytes, *, county: str
     header_found = header_idx is not None
     raw = adapter.parse_html_table(html, retrieved_at=retrieved_at)
     out: list[OtcRecord] = []
-    rejected = 0
+    rejected = adapter.rejected_ids            # dropped by the tabular reader's own gate
     for rec in raw:
         if not _plausible(rec.case_no):
             rejected += 1
@@ -224,7 +224,7 @@ def parse_list_html(cfg: ArkansasSourceConfig, html: str | bytes, *, county: str
                        else "no published amount on the row"),
         })
         out.append(rec)
-    outcome = {"header_table_found": header_found, "data_rows": len(raw), "empty_marker": any(m in text for m in EMPTY_MARKERS),
+    outcome = {"header_table_found": header_found, "data_rows": len(raw) + adapter.rejected_ids, "empty_marker": any(m in text for m in EMPTY_MARKERS),
                "rejected_identifier": rejected}
     return out, outcome
 

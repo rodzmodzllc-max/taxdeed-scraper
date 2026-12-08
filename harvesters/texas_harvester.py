@@ -1145,13 +1145,11 @@ def _realauction_get_field(block: str, label: str) -> str | None:
 def _realauction_to_float(value: str | None) -> float | None:
     if not value:
         return None
-    import re
-
-    cleaned = re.sub(r"[^0-9.]", "", value)
     try:
-        return float(cleaned) if cleaned else None
-    except ValueError:
-        return None
+        from harvesters.money import figure  # noqa: PLC0415
+    except ImportError:  # pragma: no cover - loaded with harvesters/ on sys.path only
+        from money import figure  # type: ignore  # noqa: PLC0415
+    return figure(value)
 
 
 def _realauction_date_to_iso(mmddyyyy: str) -> str | None:

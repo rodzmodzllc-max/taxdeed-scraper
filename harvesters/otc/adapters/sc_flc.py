@@ -56,6 +56,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
+from ...money import figure
 from ..model import AmountKind, InventoryType, OtcRecord, PurchaseUrlKind, SourceAuthority
 
 EVIDENCE_RUN = "37033274319"
@@ -171,13 +172,7 @@ def valid_identifier(cfg: FlcConfig, ident: str) -> bool:
 
 
 def _amount(text: str | None) -> float | None:
-    m = re.search(r"\d[\d,]*(?:\.\d\d)?", text or "")
-    if not m:
-        return None
-    try:
-        return float(m.group(0).replace(",", ""))
-    except ValueError:
-        return None
+    return figure(text)
 
 
 def parse_sale_date(text: str | None) -> date | None:

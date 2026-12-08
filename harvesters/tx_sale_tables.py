@@ -31,6 +31,11 @@ import io
 import re
 from dataclasses import dataclass, field
 
+try:
+    from harvesters.money import figure
+except ImportError:  # run as a script from harvesters/
+    from money import figure  # type: ignore
+
 # --- header classification ----------------------------------------------------
 
 _FIELD_PATTERNS: tuple[tuple[str, re.Pattern], ...] = (
@@ -53,6 +58,31 @@ _HEADER_FIELDS = {"cause", "account", "legal", "min_bid", "value"}
 _STATUS_WORDS = re.compile(r"\b(PULLED|CANCELL?ED|CANCEL|WITHDRAWN|WITHDRAWAL|SOLD|REDEEMED|POSTPONED|"
                            r"PAID\s+IN\s+FULL|BANKRUPTCY|STAYED)\b", re.I)
 _MONEY = re.compile(r"\$\s*([0-9][0-9,]*(?:\.\d{1,2})?)")
+# What follows a dollar figure the PDF broke in two ('$12, 345.00', '$1\n2,345.67').
+_FIGURE_GOES_ON = re.compile(r"\s+[0-9][0-9,]*\.\d{2}(?!\d)|\s*\.\s*\d")
+
+# A status word inside a name or a description is not the entry's status
+# ('County vs Redeemed Christian Church', 'Stayed Acres'). It is one when it
+# fills a line (after an item number, or with a date or a note after it),
+# ends a line ('Church of the Redeemed' aside), or stands between asterisks.
+_CLEAR_STATUS = re.compile(
+    r"(?:(?:item|tract|lot|no\.?|#)?\s*\d*[A-Z]?\s*[.:)-]?\s*)?" + _STATUS_WORDS.pattern +
+    r"(?:\s*[-:;,.*(/]|\s+(?:at|to|for|on|from|by|per|prior|before|\d)\b|\s*$)", re.I)
+_TRAILING_STATUS = re.compile(r"(?:[.,;:*()/-]|(?<!the)(?<!of)\s)\s*" + _STATUS_WORDS.pattern + r"$", re.I)
+_STARRED_STATUS = re.compile(r"\*+[^*\n]*" + _STATUS_WORDS.pattern + r"[^*\n]*\*+", re.I)
+
+
+def status_mark(text: str | None) -> str | None:
+    """The status a free-text cell (style, description, address) states, else None."""
+    m = _STARRED_STATUS.search(text or "")
+    if m:
+        return m.group(1).upper()
+    for line in str(text or "").split("\n"):
+        line = line.strip(" *-()[].")
+        m = _CLEAR_STATUS.match(line) or _TRAILING_STATUS.search(line)
+        if m:
+            return m.group(1).upper()
+    return None
 _ACCOUNT_LABEL = re.compile(
     r"(?:CAD\s+)?(?:\bAccountt?|\bAcct\.?|\bPID|\bGeographic\s+ID|\bProp(?:erty)?\s+ID|\bParcel\s+(?:ID|No\.?|Number|#)|\bGEO\b)\s*(?:No\.?|Number|#|ID)?\s*[:#]?\s*"
     r"([A-Z0-9][A-Z0-9\-\./]{2,40})", re.I)
@@ -111,7 +141,10 @@ def _flat(cell) -> str:
 def money(text: str | None) -> float | None:
     if not text:
         return None
+    text = re.sub(r"(?<=\d),\s+(?=\d{3}(?!\d))", ",", text)   # '$12, 345.00'
     m = _MONEY.search(text)
+    if m and "." not in m.group(1) and _FIGURE_GOES_ON.match(text, m.end()):
+        return None   # a figure broken in two: no amount, never a piece of one
     raw = m.group(1) if m else None
     if raw is None:
         m2 = re.search(r"(?<![\w/.-])([0-9]{1,3}(?:,[0-9]{3})+(?:\.\d{2})?|[0-9]+\.\d{2})(?![\w/-])", text)
@@ -212,6 +245,7 @@ class TableReadResult:
     tables_used: int = 0
     chars: int = 0                 # extractable text characters (0 = image-only document)
     text: str = ""                 # the document's text (first pages), for signals only
+    pages_unread: int = 0          # pages past read_pdf's limit
 
     @property
     def signal(self) -> str:
@@ -294,7 +328,7 @@ def _extract_row(cells: list, colmap: dict[int, set[str]], _shifted: bool = Fals
         return [texts[i] for i, f in colmap.items() if i < len(texts) and name in f and texts[i]]
 
     # Status: in any non-legal cell, or a standalone line of the legal cell.
-    status = None
+    status, unclear = None, False
     for i, t in enumerate(texts):
         f = colmap.get(i, set())
         if not t:
@@ -310,9 +344,18 @@ def _extract_row(cells: list, colmap: dict[int, set[str]], _shifted: bool = Fals
             if m:
                 status = m.group(1).upper()
             continue
+        if f & {"style", "legal", "address"}:
+            mark = status_mark(t)
+            if mark:
+                status = mark
+            elif "style" not in f and _STATUS_WORDS.search(t):
+                unclear = True
+            continue
         m = _STATUS_WORDS.search(t)
         if m:
             status = m.group(1).upper()
+    if not status and unclear:
+        return None, "unclear_status"   # offered or not, the row does not say: unread, never guessed
     if status:
         return SaleTableRow(None, None, None, None, None, None, raw_status=status), "status"
 
@@ -429,7 +472,7 @@ def _extract_row(cells: list, colmap: dict[int, set[str]], _shifted: bool = Fals
         for t in cols("value"):
             if "min_bid" in colmap.get(texts.index(t), set()):
                 continue
-            value = money(t) or plain_number(t)
+            value = money(t) or figure(t) or None
             if value is not None:
                 break
 
@@ -528,6 +571,8 @@ def read_tables(tables: list[list[list]]) -> TableReadResult:
                 res.skipped_status += 1
             elif why == "package":
                 res.skipped_package += 1
+            elif why == "unclear_status":
+                res.skipped_no_account += 1
             elif why == "no_account":
                 # A wrapped continuation of the previous row carries no id: not a property.
                 if any(_MONEY.search(_flat(c)) for c in merged):
@@ -621,6 +666,7 @@ def read_pdf(data: bytes, max_pages: int = 80) -> TableReadResult:
     plain_parts: list[str] = []
     layout_parts: list[str] = []
     with pdfplumber.open(io.BytesIO(data)) as pdf:
+        pages_unread = max(0, len(pdf.pages) - max_pages)
         for n, page in enumerate(pdf.pages[:max_pages]):
             chars += len(page.chars)
             plain = page.extract_text() or ""
@@ -647,6 +693,7 @@ def read_pdf(data: bytes, max_pages: int = 80) -> TableReadResult:
         if text_res.rows or text_res.skipped_status or text_res.skipped_no_account:
             text_res.tables_seen = res.tables_seen
             res = text_res
+    res.pages_unread = pages_unread
     res.chars = chars
     res.text = "\n".join(text_parts)
     return res
@@ -682,7 +729,11 @@ def read_case_layout(text: str) -> TableReadResult:
         m = _CASE_START.match(entry[0])
         cause = m.group(2)
         if _SOLD_NOTE.search("\n".join(entry)):
-            res.skipped_status += 1
+            chunks = "\n".join(c for line in entry for c in re.split(r"\s{2,}", line))
+            if re.search(r"\bSold\s+at\s+the\b", chunks, re.I) or status_mark(chunks):
+                res.skipped_status += 1
+            else:
+                res.skipped_no_account += 1   # the word inside a name or description: unread
             continue
         amounts = _MONEY.findall(entry[0])
         min_bid = money("$" + amounts[0]) if amounts else None
@@ -731,7 +782,10 @@ def read_lot_list(tables: list[list[list]]) -> TableReadResult:
             if not any(cells) or _LOT_LIST_HEADER.search(" ".join(cells)):
                 continue
             if _STATUS_WORDS.search(" ".join(cells)):
-                res.skipped_status += 1
+                if status_mark(cells[0]) or _STATUS_WORDS.search(" ".join(cells[1:])):
+                    res.skipped_status += 1
+                else:
+                    res.skipped_no_account += 1   # the word inside a subdivision's name: unread
                 continue
             subdivision, section, block, lots, pid, value, _cost, suit = cells
             if len(pid.split()) != 1 or not _looks_like_id(pid):
