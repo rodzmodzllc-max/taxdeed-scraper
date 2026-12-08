@@ -438,7 +438,8 @@ def plan(state: str, rows: list[dict], registry: dict, status_units: dict[str, s
             continue
         row["last_seen_at"] = observed_at
         prior_row = (stored_values or {}).get(identity(row)) or {}
-        sale_passed = past_sale_date(with_stored_sale_facts(row, prior_row), FP_ts(observed_at).date())
+        judged = row if state in OWN_DATE_STATES else with_stored_sale_facts(row, prior_row)
+        sale_passed = past_sale_date(judged, FP_ts(observed_at).date(), listed_now=True)
         if sale_passed:
             # Still listed, sale held, no result published: closed, never sold.
             row["status"] = "closed"
@@ -529,10 +530,16 @@ def plan(state: str, rows: list[dict], registry: dict, status_units: dict[str, s
 # terms as scripts/texas_closeout.py's past-sale close. Not for:
 #   * LISTED_AFTER_DUE_SOURCE_IDS (Dane WI): the stored date is a bid
 #     deadline on a standing table, and a listed parcel is still offered;
-#   * Texas: its county lists are closed by texas_closeout.py, which keeps
-#     the vendor / county-list ownership rules.
+#   * Texas: stored rows are closed by texas_closeout.py, which keeps the
+#     vendor / county-list ownership rules. A county-list row that the list
+#     ITSELF dates to a sale already held is sent 'closed' here too
+#     (2026-12-07, OWN_DATE_STATES): Jefferson's page still links the notice of
+#     its December 1 sale, so all 132 rows were re-sent 'active' on every run.
+#     Only the date this read published counts, never the stored one - a new
+#     notice whose date was not read must not close on the old sale's date.
 PAST_SALE_GRACE_DAYS = 1
 PAST_SALE_EXCLUDED_STATES = frozenset({"TX"})
+OWN_DATE_STATES = PAST_SALE_EXCLUDED_STATES
 
 
 def with_stored_sale_facts(row: dict, stored: dict | None) -> dict:
@@ -552,13 +559,14 @@ def with_stored_sale_facts(row: dict, stored: dict | None) -> dict:
     return out
 
 
-def past_sale_date(row: dict, today) -> str | None:
+def past_sale_date(row: dict, today, *, listed_now: bool = False) -> str | None:
     """The row's sale date (YYYY-MM-DD) when it is a listed, still-active
-    auction row past its sale with no result, else None. Pure."""
+    auction row past its sale with no result, else None. Pure. `listed_now`:
+    the row is this run's own read, so Texas is judged too (on its own date)."""
     from datetime import date, timedelta  # noqa: PLC0415
     if row.get("source") != "auction" or str(row.get("status") or "active").lower() != "active":
         return None
-    if row.get("state") in PAST_SALE_EXCLUDED_STATES:
+    if row.get("state") in PAST_SALE_EXCLUDED_STATES and not listed_now:
         return None
     if (row.get("source_id") or row.get("harvester_source")) in LISTED_AFTER_DUE_SOURCE_IDS:
         return None

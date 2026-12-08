@@ -27,15 +27,30 @@ Whole-population checks:
                           property_key: normalized parcel; the CAD account for
                           Texas tax-suit sources). HARD for Auctions and
                           Available; Liens & Certificates are reported only,
-                          since one parcel can carry several certificates
+                          since one parcel can carry several certificates. Also
+                          reported only: an auction parcel the source itself
+                          lists today under several case numbers (2026-12-07:
+                          Seminole FL, two cases, both read in the same run).
+                          A twin the latest read did not list stays HARD
   past_dated_auctions     active auction rows more than PAST_GRACE_DAYS past
-                          their sale date; HARD above PAST_AUCTION_MAX
+                          their sale date; HARD above PAST_AUCTION_MAX.
+                          LISTED_AFTER_DUE_SOURCE_IDS (Dane WI: the date is a
+                          bid deadline and the county still offers a parcel on
+                          its available table) are reported apart, never HARD -
+                          the rule the close-out uses
+                          (harvesters/governance/inventory_status.py)
   source_drop             a source whose active count fell by more than
                           DROP_RATIO since the previous run (previous count at
-                          least DROP_MIN_ROWS); HARD
+                          least DROP_MIN_ROWS); HARD. Auction rows whose sale
+                          day has come since the previous run are taken off the
+                          previous count first: a held sale leaving the list is
+                          the normal end of a sale, not a lost source
   failing_units           county_source_registry units whose last attempt was
                           FAILED / INCOMPLETE and whose last success is older
-                          than 48 h (or never); reported
+                          than 48 h (or never); reported. A table row the CSV
+                          registry no longer names is not read any more (Walton
+                          FL moved from Pioneer to the clerk's page on
+                          2026-11-30): counted as retired_units, never failing
 
 Output is counts only, never a parcel, case number, address or name: the job
 log and out/public/data-accuracy.json. Exit 1 only on a HARD break, so the run
@@ -61,6 +76,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(1, str(REPO))
 
 import rest_pages  # noqa: E402
+import unit_freshness as UF  # noqa: E402
+from harvesters.governance.inventory_status import LISTED_AFTER_DUE_SOURCE_IDS  # noqa: E402
 from harvesters.ledgers import ledger_for_row  # noqa: E402
 from harvesters.ledgers.records import property_key  # noqa: E402
 
@@ -76,6 +93,7 @@ PAST_AUCTION_MAX = int(os.environ.get("WATCHDOG_PAST_AUCTION_MAX", "25"))
 DROP_RATIO = 0.5
 DROP_MIN_ROWS = int(os.environ.get("WATCHDOG_DROP_MIN_ROWS", "20"))
 FAILING_HOURS = 48
+SAME_READ_HOURS = 6     # two rows last seen this close together were read by the same run
 BAD_STATUSES = frozenset({"FAILED", "INCOMPLETE"})
 
 
@@ -144,11 +162,21 @@ def tally(rows, now: datetime) -> dict:
     return dict(out)
 
 
+def listed_as_separate_cases(group) -> bool:
+    """[(case, last_seen)] of one auction parcel: every row has its own case
+    number and all were read by the same run, so the source lists each case."""
+    cases = [c for c, _ in group]
+    seen = [t for _, t in group]
+    if "" in cases or len(set(cases)) != len(cases) or None in seen:
+        return False
+    return max(seen) - min(seen) <= timedelta(hours=SAME_READ_HOURS)
+
+
 def duplicates(rows) -> dict:
     """Duplicate groups (counts only), per state x source."""
     case_groups: dict = defaultdict(set)      # (state, county, case) -> sources
     case_same: dict = defaultdict(int)        # (state, source, county, case) -> rows
-    parcel_groups: dict = defaultdict(int)    # (ledger, source, key) -> rows
+    parcel_groups: dict = defaultdict(list)   # (ledger, source, key) -> [(case, last_seen_at)]
     for r in rows:
         if not is_active(r):
             continue
@@ -161,7 +189,7 @@ def duplicates(rows) -> dict:
             case_same[(state, src, county, case)] += 1
         key = property_key(r)
         if key is not None:
-            parcel_groups[(ledger_of(r), src, key)] += 1
+            parcel_groups[(ledger_of(r), src, key)].append((case, parse_ts(r.get("last_seen_at"))))
 
     same = defaultdict(int)
     for (state, src, _c, _k), n in case_same.items():
@@ -173,23 +201,31 @@ def duplicates(rows) -> dict:
             cross[f"{state}|{'+'.join(sorted(srcs))}"] += 1
     parcel_hard = defaultdict(int)
     parcel_info = defaultdict(int)
-    for (ledger, src, key), n in parcel_groups.items():
-        if n > 1:
+    parcel_cases = defaultdict(int)
+    for (ledger, src, key), group in parcel_groups.items():
+        if len(group) > 1:
             name = f"{key[0]}|{ledger}|{src}"
             if ledger == "LIENS_CERTIFICATES":
                 parcel_info[name] += 1
+            elif ledger == "AUCTIONS" and listed_as_separate_cases(group):
+                parcel_cases[name] += 1
             else:
                 parcel_hard[name] += 1
     return {"dup_case_same_source": dict(same), "dup_case_cross_source": dict(cross),
-            "dup_parcel_hard": dict(parcel_hard), "dup_parcel_certificates": dict(parcel_info)}
+            "dup_parcel_hard": dict(parcel_hard), "dup_parcel_certificates": dict(parcel_info),
+            "auction_parcel_several_cases": dict(parcel_cases)}
 
 
-def past_dated_auctions(rows, now: datetime, grace_days: int = PAST_GRACE_DAYS) -> dict:
-    """Active auction rows more than `grace_days` past their sale date, per state|source."""
+def past_dated_auctions(rows, now: datetime, grace_days: int = PAST_GRACE_DAYS, *, listed_after_due: bool = False) -> dict:
+    """Active auction rows more than `grace_days` past their sale date, per
+    state|source. `listed_after_due` picks the standing lists whose date is a
+    bid deadline (LISTED_AFTER_DUE_SOURCE_IDS) instead of every other source."""
     limit = now.date() - timedelta(days=grace_days)
     out: dict = defaultdict(int)
     for r in rows:
         if not is_active(r) or r.get("source") != "auction":
+            continue
+        if (source_of(r) in LISTED_AFTER_DUE_SOURCE_IDS) != listed_after_due:
             continue
         sale = parse_date(r.get("sale_date"))
         if sale is not None and sale < limit:
@@ -197,9 +233,27 @@ def past_dated_auctions(rows, now: datetime, grace_days: int = PAST_GRACE_DAYS) 
     return dict(out)
 
 
-def changes(current: dict, previous: dict | None) -> tuple[dict, list[dict]]:
+def sale_days(rows) -> dict:
+    """{state|source: {sale date: active auction rows}} - counts only, kept for
+    the next run so a sale that has been held is not read as a lost source."""
+    out: dict = defaultdict(lambda: defaultdict(int))
+    for r in rows:
+        day = parse_date(r.get("sale_date"))
+        if is_active(r) and r.get("source") == "auction" and day is not None:
+            out[f"{str(r.get('state') or '')}|{source_of(r)}"][day.isoformat()] += 1
+    return {k: dict(sorted(v.items())) for k, v in sorted(out.items())}
+
+
+def changes(current: dict, previous: dict | None, today: date | None = None,
+            current_days: dict | None = None) -> tuple[dict, list[dict]]:
     """Per-source active-count change vs the previous run, and the sources that
-    fell by more than DROP_RATIO. Sources are state|source (ledgers summed)."""
+    fell by more than DROP_RATIO. Sources are state|source (ledgers summed).
+    Rows whose sale day is before `today` are left out of both sides of the
+    drop test; the reported change is the plain one."""
+    def held(days: dict | None, name: str) -> int:
+        if today is None:
+            return 0
+        return sum(int(n) for d, n in ((days or {}).get(name) or {}).items() if str(d) < today.isoformat())
     cur = defaultdict(int)
     for unit, cell in current.items():
         state, _ledger, src = unit.split("|", 2)
@@ -213,18 +267,33 @@ def changes(current: dict, previous: dict | None) -> tuple[dict, list[dict]]:
             delta[name] = {"previous": None, "current": now_n}
             continue
         delta[name] = {"previous": before, "current": now_n, "change": now_n - before}
-        if before >= DROP_MIN_ROWS and now_n < before * (1 - DROP_RATIO):
+        due_before = before - held((previous or {}).get("sale_days"), name)
+        due_now = now_n - held(current_days, name)
+        if due_before >= DROP_MIN_ROWS and due_now < due_before * (1 - DROP_RATIO):
             drops.append({"source": name, "previous": before, "current": now_n})
     return delta, drops
 
 
-def failing_units(registry, now: datetime) -> dict:
-    """Registry units failing for at least FAILING_HOURS, counted per state|source|status."""
+def retired_units(registry, known: set | None) -> dict:
+    """Table rows the CSV registry no longer names, per state|source: no reader
+    attempts them, so their last status is history. `known` None = not judged."""
+    out: dict = defaultdict(int)
+    for u in registry if known else ():
+        if u.get("source_id") and UF.unit_key(u.get("state") or "", u["source_id"], u.get("county") or "") not in known:
+            out[f"{u.get('state') or ''}|{u['source_id']}"] += 1
+    return dict(sorted(out.items()))
+
+
+def failing_units(registry, now: datetime, known: set | None = None) -> dict:
+    """Registry units failing for at least FAILING_HOURS, counted per
+    state|source|status; units outside `known` (the CSV registry) are retired."""
     limit = now - timedelta(hours=FAILING_HOURS)
     out: dict = defaultdict(int)
     for u in registry:
         status = str(u.get("last_attempt_status") or "").upper()
         if status not in BAD_STATUSES or not u.get("last_attempt_at"):
+            continue
+        if known and UF.unit_key(u.get("state") or "", u.get("source_id") or "", u.get("county") or "") not in known:
             continue
         ok = parse_ts(u.get("last_success_at"))
         if ok is not None and ok >= limit:
@@ -233,13 +302,14 @@ def failing_units(registry, now: datetime) -> dict:
     return dict(out)
 
 
-def evaluate(rows, registry, previous: dict | None, now: datetime) -> dict:
+def evaluate(rows, registry, previous: dict | None, now: datetime, known: set | None = None) -> dict:
     """The whole report plus the hard breaks. Pure: no I/O."""
     units = tally(rows, now)
     dups = duplicates(rows)
     past = past_dated_auctions(rows, now)
-    delta, drops = changes(units, previous)
-    failing = failing_units(registry, now)
+    days = sale_days(rows)
+    delta, drops = changes(units, previous, now.date(), days)
+    failing = failing_units(registry, now, known)
     hard = []
     if dups["dup_case_same_source"]:
         hard.append(f"duplicate (state, county, case_no) within one source: {sum(dups['dup_case_same_source'].values())} groups")
@@ -259,16 +329,19 @@ def evaluate(rows, registry, previous: dict | None, now: datetime) -> dict:
         "units": dict(sorted(units.items())),
         "duplicates": dups,
         "past_dated_auctions": dict(sorted(past.items())),
+        "listed_after_bid_due": dict(sorted(past_dated_auctions(rows, now, listed_after_due=True).items())),
+        "sale_days": days,
         "change_vs_previous": delta,
         "source_drops": drops,
         "failing_units": dict(sorted(failing.items())),
+        "retired_units": retired_units(registry, known),
         "hard_breaks": hard,
     }
 
 
 def snapshot(report: dict) -> dict:
     """What the next run compares against (counts only)."""
-    return {"generated_at": report["generated_at"],
+    return {"generated_at": report["generated_at"], "sale_days": report["sale_days"],
             "sources": {k: v["current"] for k, v in report["change_vs_previous"].items() if v["current"]}}
 
 
@@ -282,8 +355,11 @@ def render(report: dict) -> str:
                          ("same case from several sources (info)", report["duplicates"]["dup_case_cross_source"]),
                          ("duplicate property key, Auctions / Available", report["duplicates"]["dup_parcel_hard"]),
                          ("several certificates per parcel (info)", report["duplicates"]["dup_parcel_certificates"]),
+                         ("one auction parcel under several case numbers (info)", report["duplicates"]["auction_parcel_several_cases"]),
                          ("auctions past their sale date", report["past_dated_auctions"]),
-                         ("registry units FAILED / INCOMPLETE >= 48 h", report["failing_units"])):
+                         ("past the bid deadline, still offered by the county (info)", report["listed_after_bid_due"]),
+                         ("registry units FAILED / INCOMPLETE >= 48 h", report["failing_units"]),
+                         ("registry rows no reader attempts any more (info)", report["retired_units"])):
         lines.append(f"-- {title}: {sum(table.values())}")
         for k, n in sorted(table.items()):
             lines.append(f"   {k}: {n}")
@@ -343,7 +419,8 @@ def main(argv=None) -> int:
         rows, registry = fetch_live(base, key)
 
     previous = load_json(args.cache)
-    report = evaluate(rows, registry, previous if isinstance(previous, dict) else None, now)
+    report = evaluate(rows, registry, previous if isinstance(previous, dict) else None, now,
+                      known=None if args.rows else set(UF.registry_units()))
     print(render(report))
 
     out = Path(args.json)

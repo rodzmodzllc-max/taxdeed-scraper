@@ -723,4 +723,4 @@ def test_past_sale_rows_are_written_closed_and_relisted_rows_reopen(monkeypatch,
     assert TC.main(["--harvest", str(harvest), "--status", str(status)]) == 0
     assert any("id=in.(1)" in u and b["status"] == "closed" for u, b in sent)
     assert any("id=in.(9)" in u and b["status"] == "active" for u, b in sent)
-    assert "past sale, no longer listed 1" in capsys.readouterr().out
+    assert "past sale, unlisted or on a finished list 1" in capsys.readouterr().out
