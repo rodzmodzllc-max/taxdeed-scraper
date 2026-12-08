@@ -11703,8 +11703,8 @@ function detailHtml(p) {
     ${sourceReviewBannerHtml(p)}
     ${acquireBlockHtml(p)}
     ${financialPositionHtml(p)}
-    ${titleLiensHtml(p)}
     ${p.source === "auction" ? auctionLinkHtml(p, "detail-cta") : ""}
+    ${titleLiensHtml(p)}
     ${detailStatusHtml(p)}
     ${mrvHtml(p, "detail-mrv")}
     ${sourceLineHtml(p)}
