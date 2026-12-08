@@ -86,6 +86,13 @@
     return sec;
   }
 
+  // The way to the whole list, beside the count and not only under the cards.
+  function seeRest(page, ref) {
+    var a = el("a", "", "Sign up free to see the rest");
+    a.href = page + "?signup=1&ref=listings" + (ref ? "-" + ref : "");
+    count.append(" ", a);
+  }
+
   // "Listed at $1,000 / $5,000 or less". Opening bids are never mixed with prices.
   function drawUnder(doc) {
     var d = doc.caps[cap], age = ageDays(doc.generated_at), under = money(Number(cap)) + " or less";
@@ -108,11 +115,7 @@
     count.textContent = plural(total, "listing matches", "listings match") + " " + under + ", counted " + day(doc.generated_at) + ". " +
       (shown.length < total ? "This is a sample of " + shown.length + " from " + plural(states, "state", "states") + "." : "All of them are on this page.") +
       (age > 2 ? " The list is older than usual, so some may be gone." : "");
-    if (shown.length < total) {
-      var a = el("a", "", "Sign up free to see the rest");
-      a.href = "/?signup=1&ref=listings-under-" + cap;
-      count.append(" ", a);
-    }
+    if (shown.length < total) seeRest("/", "under-" + cap);
     count.hidden = false;
     box.replaceChildren.apply(box, out);
   }
@@ -194,6 +197,7 @@
       var s = doc.states[state] || {}, list = open(s.listings);
       if (!list.length) return message("No current " + NAMES[state] + " listings to show right now. New lists are checked every day.");
       count.textContent = totals(s) + " in " + NAMES[state] + ". Here are " + list.length + " of them.";
+      if (list.length < s.available + s.auctions) seeRest(state === "FL" ? "/" : "/" + state.toLowerCase(), state.toLowerCase());
       count.hidden = false;
       return box.replaceChildren(grid(list, state));
     }
@@ -216,6 +220,7 @@
     });
     if (!out.length) return message("No listings to show right now. New lists are checked every day.");
     count.textContent = num(all) + " properties on the lists TAXACQ follows, in " + out.length + " states. Here are a few from each.";
+    seeRest("/", "");
     count.hidden = false;
     box.replaceChildren.apply(box, out);
   }

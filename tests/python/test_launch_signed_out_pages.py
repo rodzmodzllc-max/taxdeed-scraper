@@ -55,17 +55,23 @@ def test_every_state_page_describes_itself_and_the_product():
     for page, state in STATE_PAGES.items():
         head = _head((PUBLIC / page).read_text(encoding="utf-8"))
         desc = _attr(head, r'<meta name="description" content="([^"]+)">')
-        assert desc.startswith("TAXACQ — tax sale property research for " + state + ":"), page
-        assert "No scores, no estimates" in desc, page
+        # 2026-12-08: the front page describes the whole site, with the number of states it offers.
+        home = page == "index.html"
+        if home:
+            assert desc.startswith(f"Search tax sale property in {len(STATE_PAGES) - len(NO_LISTINGS)} states: "), page
+        else:
+            assert desc.startswith("TAXACQ — tax sale property research for " + state + ":"), page
+            assert "No scores, no estimates" in desc, page
+        title = "Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ" if home else "TAXACQ — Tax Acquisition Intelligence"
         assert _attr(head, r'<link rel="canonical" href="([^"]+)">') == _final(page), page
         assert _attr(head, r'<meta property="og:url" content="([^"]+)">') == _final(page), page
-        assert _attr(head, r'<meta property="og:title" content="([^"]+)">') == "TAXACQ — Tax Acquisition Intelligence", page
+        assert _attr(head, r'<meta property="og:title" content="([^"]+)">') == title, page
         assert _attr(head, r'<meta property="og:description" content="([^"]+)">') == desc, page
         assert _attr(head, r'<meta name="twitter:description" content="([^"]+)">') == desc, page
         assert _attr(head, r'<meta property="og:image" content="([^"]+)">') == "https://taxacq.com/icons/share-1200x628.png", page
         assert head.count("<title>") == 1 and head.count('name="description"') == 1, page
         # The title stays the product's; the state is named only in the description.
-        assert "<title>TAXACQ — Tax Acquisition Intelligence</title>" in head, page
+        assert f"<title>{title}</title>" in head, page
         # No other state's name leaks into a generated page's head.
         others = [s for s in STATE_PAGES.values() if s != state]
         assert not any(o in desc for o in others), page

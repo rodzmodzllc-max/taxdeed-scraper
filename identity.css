@@ -2169,8 +2169,10 @@ html[data-shell="v3"] .hdr-nav .nav-item[data-nav-ledger] .nav-ledger-name{displ
 .title-liens .tl-disclaimer { margin-top: .4rem; }
 
 /* Sign-in card: the way to the public listings (2026-12-07). */
-.auth-see-listings{display:flex;align-items:center;justify-content:center;min-height:48px;margin:.9rem 0 .3rem;padding:.4rem 1rem;border:1px solid var(--forest);border-radius:var(--radius);color:var(--forest);font-weight:600;text-decoration:none;text-align:center}
-.auth-see-listings:hover{background:var(--forest);color:#F8F8F5}
+.auth-see-listings{display:flex;align-items:center;justify-content:center;min-height:50px;margin:0 0 1.2rem;padding:.4rem 1rem;border:1px solid #1F3A2E;border-radius:var(--radius);background:#1F3A2E;color:#F8F8F5;font-weight:600;text-decoration:none;text-align:center}
+.auth-see-listings:hover{background:var(--copper-deep);color:#F8F8F5}
+.auth-subtagline:has(+ .auth-see-listings){margin-bottom:1.1rem!important}
+:root[data-theme="dark"] .auth-see-listings{border-color:#9FC2AD}
 
 /* Who can help you finish (2026-12-08): title company, attorney, surveyor. */
 .closing-help .ch-intro{margin:.2rem 0 .6rem}

@@ -45,13 +45,14 @@ def js_strings_outside_comments(src: str) -> str:
 def test_state_pages_name_the_product_taxacq():
     for page in STATE_PAGES:
         html = (PUBLIC / page).read_text(encoding="utf-8")
-        assert "<title>TAXACQ — Tax Acquisition Intelligence</title>" in html, page
+        title = "Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ" if page == "index.html" else "TAXACQ — Tax Acquisition Intelligence"   # 2026-12-08: the front page says what it is
+        assert f"<title>{title}</title>" in html, page
         assert html.count("<h1>TAXACQ</h1>") == 3, page            # sign-in, pending approval, plan screens
         assert '<span class="brand-title">TAXACQ</span><span class="brand-sub">Tax Acquisition Intelligence</span>' in html, page
         assert '<span class="brand-name">TAXACQ</span>' in html, page
         assert '<meta name="apple-mobile-web-app-title" content="TAXACQ">' in html, page
         assert '<p class="auth-tagline">Tax Acquisition Intelligence</p>' in html, page
-        assert "Find the property. Understand the record. Know how to acquire it." in html, page
+        assert "Every listing links to its official source." in html, page
         assert '<h3 id="whyHeading">Why TAXACQ</h3>' in html, page
 
 
