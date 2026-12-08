@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [regression, audit-0, audit-1, audit-2, audit-3, audit-4]
+        part: [regression, audit-0, audit-1, audit-2, audit-3, audit-4, webkit, firefox]
     name: test (${{ matrix.part }})
     steps:
       - name: Check out repo
@@ -87,6 +87,16 @@ jobs:
           nohup python3 -m http.server 8934 --directory /tmp/serve > /tmp/http.log 2>&1 &
           sleep 1
           curl -sf http://localhost:8934/index.html > /dev/null
+
+      # Safari's engine (desktop and iPhone size) and Firefox: the main walk only.
+      - name: Run the other-browser walk
+        if: matrix.part == 'webkit' || matrix.part == 'firefox'
+        env:
+          BASE_URL: http://localhost:8934/index.html
+          ENGINE: ${{ matrix.part }}
+        run: |
+          npx playwright install --with-deps "$ENGINE"
+          node tests/browsers/cross_browser.mjs
 
       - name: Run regression test
         if: matrix.part == 'regression'
