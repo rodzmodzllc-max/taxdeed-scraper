@@ -11,7 +11,7 @@ after (`EXPIRED`), with no fallback to a broader record. A window longer than
 
 - Records: 460 across 127 sources
 - By expiry: 2027-04-12 (460)
-- Findings: REVIEWER_IS_NOT_A_DECISION (73)
+- Findings: REVIEWER_IS_NOT_A_DECISION (72)
 - Configuration: valid
 
 `REVIEWER_IS_NOT_A_DECISION`: the record's reviewer column says no reviewer decision is on file;
@@ -163,7 +163,7 @@ found in the code for that source.
 | fl_orange_tc_certificates | FL:Orange | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | harvesters/governance/discovery_guard.py (discover, by URL) | - |
 | fl_palm_coast_flagler_parcels | FL | * | enrich | UNKNOWN | GRANDFATHERED_PRACTICE | 2026-09-30 | 2027-04-12 | - | scripts/enrich_property_details.py | REVIEWER_IS_NOT_A_DECISION |
 | fl_palm_coast_flagler_parcels | FL | * | fetch | UNKNOWN | GRANDFATHERED_PRACTICE | 2026-09-30 | 2027-04-12 | - | scripts/enrich_property_details.py | REVIEWER_IS_NOT_A_DECISION |
-| fl_realauction | FL | closed_results | display | LEGAL_REVIEW_REQUIRED | GRANDFATHERED_PRACTICE | 2026-09-30 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/auction_outcomes.py<br>scripts/harvest_all_counties.ps1<br>scripts/realauction_paging_check.py<br>scripts/source_permission_check.py<br>scripts/stamp_seen.py<br>scripts/sync-harvest-to-supabase.ps1<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |
+| fl_realauction | FL | closed_results | display | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-12-07 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/auction_outcomes.py<br>scripts/harvest_all_counties.ps1<br>scripts/realauction_paging_check.py<br>scripts/source_permission_check.py<br>scripts/stamp_seen.py<br>scripts/sync-harvest-to-supabase.ps1<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | - |
 | fl_realauction | FL | closed_results | fetch | LEGAL_REVIEW_REQUIRED | GRANDFATHERED_PRACTICE | 2026-09-30 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/auction_outcomes.py<br>scripts/harvest_all_counties.ps1<br>scripts/realauction_paging_check.py<br>scripts/source_permission_check.py<br>scripts/stamp_seen.py<br>scripts/sync-harvest-to-supabase.ps1<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |
 | fl_realauction | FL | closed_results | parse | LEGAL_REVIEW_REQUIRED | GRANDFATHERED_PRACTICE | 2026-09-30 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/auction_outcomes.py<br>scripts/harvest_all_counties.ps1<br>scripts/realauction_paging_check.py<br>scripts/source_permission_check.py<br>scripts/stamp_seen.py<br>scripts/sync-harvest-to-supabase.ps1<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |
 | fl_realauction | FL | closed_results | store | LEGAL_REVIEW_REQUIRED | GRANDFATHERED_PRACTICE | 2026-09-30 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/auction_outcomes.py<br>scripts/harvest_all_counties.ps1<br>scripts/realauction_paging_check.py<br>scripts/source_permission_check.py<br>scripts/stamp_seen.py<br>scripts/sync-harvest-to-supabase.ps1<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |

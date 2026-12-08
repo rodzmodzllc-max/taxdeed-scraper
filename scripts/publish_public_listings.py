@@ -22,7 +22,7 @@ Three files, so a page still open on an older one keeps working:
   under-v1.json  "listed at $1,000 / $5,000 or less": the same rows and fields plus the state, with how many match.
                  Opening bids and minimums are a separate group, because neither is a price;
   fl-sold-prices-v1.json  Florida opening bid and sold price per county, medians only, never a single sale.
-                 OFF: see SOLD_PRICES_PUBLIC.
+                 see SOLD_PRICES_PUBLIC.
 Logs carry counts only.
 """
 from __future__ import annotations
@@ -65,13 +65,11 @@ CAPS = (1000, 5000)
 PER_GROUP, PER_COUNTY = 24, 4       # cards per group on one page; one county never fills a page
 NOT_A_PRICE = frozenset({"Opening bid", "Original opening bid", "Minimum bid", "Minimum purchase amount"})
 
-# Florida sold prices stay OFF until the owner (or counsel) clears them. The repository's own records do not allow
-# showing RealAuction results to the public today: data/source_permissions.csv (fl_realauction closed_results,
-# display) and data/audit/source_register_2026-10-12.csv read LEGAL REVIEW REQUIRED, the latter with "any
-# redistribution" among the uses to avoid; the recorded Alachua and Volusia terms refuse distribution without written
-# consent (data/phase36_terms_review.csv); and the vendor refused written permission for automated collection
-# (data/office_replies.csv, owner decision PENDING). False = nothing is read or uploaded, no page, link or sitemap entry.
-SOLD_PRICES_PUBLIC = False
+# Florida sold prices: ON by the owner's decision of 2026-12-07, recorded in data/source_permissions.csv
+# (fl_realauction closed_results, display) as a risk acceptance. No legal review was done and the vendor gave no
+# permission; the same record names the terms on file. County medians only, never a single sale.
+# False = nothing is read or uploaded, no page, link or sitemap entry.
+SOLD_PRICES_PUBLIC = True
 SOLD_OBJECT = "fl-sold-prices-v1.json"
 MIN_SALES = 10                      # a county with fewer sales gets its count only, no statistic
 

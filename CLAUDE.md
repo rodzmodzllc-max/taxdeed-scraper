@@ -4112,8 +4112,8 @@ Stable facts:
   property page. It reuses the app's own facts and links; TAXACQ does not check title. No calendar file for past sales.
 - **Low-amount pages:** `publish_public_listings.py` also writes `under-v1.json` (same row rules as `v1.json`) for
   `/listings/1000-or-less` and `/listings/5000-or-less`. Opening bids are never shown as prices.
-- **Florida sold prices are OFF** (`SOLD_PRICES_PUBLIC = False`, test-pinned to `data/source_permissions.csv`, which marks
-  display of RealAuction results LEGAL_REVIEW_REQUIRED). Switch steps: `docs/admin.md`.
+- **Florida sold prices are ON** (`SOLD_PRICES_PUBLIC`): `/listings/florida-sold-prices`, county medians from 10 sales. Owner risk
+  acceptance 2026-12-07 in `data/source_permissions.csv`, not a legal review. How to turn it off: `docs/admin.md`.
 - **Guides:** `/guides/start` and "After you win" come from `build_public_guides.py` (`KIND_OF_SALE`, `AFTER_TOPICS`);
   a new state needs a `KIND_OF_SALE` entry. `deed_when` is in `JOURNEY_MAP` and `DEFAULT_JOURNEY`; keep them equal.
   The listings pages share the guide footer, so rebuild both.

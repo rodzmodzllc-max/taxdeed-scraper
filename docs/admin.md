@@ -109,9 +109,8 @@ To stop the page at once, delete `v1.json` from the bucket and disable the workf
 opening bids and minimums are a separate group; at most 4 cards per county). A file older than 7 days is not shown.
 
 `/listings/florida-sold-prices` (median opening bid and sold price per county, 10 sales or more, never a single sale) is
-built but OFF: the records for RealAuction results read "legal review required" and no display permission is on file.
-To turn it on after that is settled: set `SOLD_PRICES_PUBLIC = True` in `scripts/publish_public_listings.py`, run
-`python scripts/build_public_listings_pages.py`, and commit. To turn it off again: set it to `False`, rebuild, commit,
+ON since the owner's decision of 2026-12-07 (a risk acceptance in `data/source_permissions.csv`; no legal review was done).
+To turn it off: set `SOLD_PRICES_PUBLIC = False` in `scripts/publish_public_listings.py`, rebuild, commit,
 and delete `fl-sold-prices-v1.json` from the bucket.
 
 `boot.js` now also keeps `utm_source` + `utm_campaign` as the account's source (`facebook-dec26_dyk1`) when a link has

@@ -157,21 +157,22 @@ def test_sold_prices_are_medians_per_county_and_small_counties_get_a_count_only(
     assert pub.build_sold([], "n")["counties"] == []
 
 
-def test_sold_prices_are_off_until_the_records_allow_them():
-    """data/source_permissions.csv: no display permission for RealAuction results. Turning the page on is a decision
-    to record there first; then this test changes with it."""
+def test_sold_prices_are_on_only_with_the_owners_decision_on_file():
+    """The page is public by the owner's recorded risk acceptance, never by an invented approval."""
     import csv
     with open(REPO / "data/source_permissions.csv", encoding="utf-8", newline="") as f:
         rows = [r for r in csv.DictReader(f) if (r["source_id"], r["dataset"], r["operation"]) ==
                 ("fl_realauction", "closed_results", "display")]
-    assert [r["status"] for r in rows] == ["LEGAL_REVIEW_REQUIRED"]
-    assert pub.SOLD_PRICES_PUBLIC is False
-    assert not (REPO / "listings/florida-sold-prices.html").exists()
+    assert [(r["status"], r["evidence_type"]) for r in rows] == [("OWNER_PERMISSION_REQUIRED", "INTERNAL_RISK_ACCEPTANCE")]
+    assert "OWNER DECISION 2026-12-07" in rows[0]["evidence_ref"]
+    assert pub.SOLD_PRICES_PUBLIC is True
+    assert "Past prices do not predict a sale" in (REPO / "listings/florida-sold-prices.html").read_text(encoding="utf-8")
     for f in ("sitemap.xml", "listings/index.html", "listings/1000-or-less.html"):
-        assert "florida-sold-prices" not in (REPO / f).read_text(encoding="utf-8")
+        assert "florida-sold-prices" in (REPO / f).read_text(encoding="utf-8")
 
 
 def test_a_run_uploads_each_good_file_and_never_reads_sales_while_they_are_off(monkeypatch):
+    monkeypatch.setattr(pub, "SOLD_PRICES_PUBLIC", False)
     tables, sent = [], {}
 
     def read(base, table, headers, q, **kw):
