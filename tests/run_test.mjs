@@ -4828,7 +4828,7 @@ await navMap.close();
         outcomes: [...a.querySelectorAll('.cty-outcomes li')].map(l => l.dataset.outcome),
         gaps: [...a.querySelectorAll('.cty-gaps li')].map(l => l.dataset.gap),
         acqUnits: [...a.querySelectorAll('.cty-unit')].map(u => u.dataset.source + '=' + u.dataset.acqStatus),
-        noScore: !/\bscore\b|\d+\s*%\s*(confidence|likely)|recommend/i.test(a.textContent.replace(/does not recommend one/g, '')),   // the helper box's own disclaimer
+        noScore: !/\bscore\b|\d+\s*%\s*(confidence|likely)|recommend/i.test(a.textContent.replace(/does not recommend (one|them)/g, '')),   // the helper box's own disclaimers
         navOn: document.getElementById('navStatesBtn').classList.contains('on')
       };
     });
