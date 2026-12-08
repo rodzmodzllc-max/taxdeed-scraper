@@ -616,6 +616,8 @@ def index_page(doc: dict, plan: dict[str, list[str]]) -> str:
 # The kind of sale per state on the start page: a short label and the VERIFIED statewide answer(s) it rests on.
 # start_page() prints the label only while every one of those answers is verified; otherwise "Not yet verified".
 KIND_OF_SALE = {
+    "AL": ("Property the State already holds for unpaid taxes, sold by application; yearly tax auctions",
+           (("AVAILABLE", "how_to_buy"), ("AVAILABLE", "what_you_get"), ("AUCTIONS", "how_it_works"))),
     "AZ": ("Tax liens, and auctions of land the State already took for taxes",
            (("LIENS_CERTIFICATES", "what_is_it"), ("AUCTIONS", "how_it_works"))),
     "CO": ("Tax liens first, then a public auction for the treasurer's deed", (("AUCTIONS", "how_it_works"),)),

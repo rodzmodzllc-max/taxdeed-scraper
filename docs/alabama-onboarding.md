@@ -1,5 +1,9 @@
 # Alabama onboarding (2026-09-30)
 
+> **Superseded 2026-12-07.** Alabama is live on a different source, the county
+> transcripts: see `docs/alabama.md`. The search page below answers 404, and the
+> adapter described here stays disabled. Kept as history.
+
 Status: **implemented and gated; registered, not activated.** The source
 adapter, the harvester script, the registry row and the lifecycle scoping
 exist and are tested; Alabama cannot run, cannot be harvested and has no

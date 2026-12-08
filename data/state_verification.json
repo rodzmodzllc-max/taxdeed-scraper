@@ -7,6 +7,13 @@
    "NOT_VERIFIED": 0,
    "PASS": 6
   },
+  "AL": {
+   "BLOCKED": 0,
+   "FAIL": 0,
+   "NOT_APPLICABLE": 2,
+   "NOT_VERIFIED": 3,
+   "PASS": 16
+  },
   "AZ": {
    "BLOCKED": 0,
    "FAIL": 0,
@@ -107,6 +114,145 @@
   }
  },
  "findings": [
+  {
+   "check": "rules_valid",
+   "detail": "4 rule(s) recorded",
+   "state": "AL",
+   "status": "PASS"
+  },
+  {
+   "check": "state_law_recorded",
+   "detail": "no statute has been read and recorded for this state; unresolved: tax_sale_law",
+   "state": "AL",
+   "status": "NOT_VERIFIED"
+  },
+  {
+   "check": "ledger_eligibility",
+   "detail": "The Department of Revenue's FAQ: 'A public tax auction is held every year usually the first Monday in May.' No county sale list is tracked (read live 2026-12-07",
+   "state": "AL",
+   "status": "NOT_VERIFIED",
+   "subject": "AUCTIONS"
+  },
+  {
+   "check": "county_coverage",
+   "detail": "no county source feeds this ledger",
+   "state": "AL",
+   "status": "NOT_APPLICABLE",
+   "subject": "AUCTIONS"
+  },
+  {
+   "check": "ledger_tracking",
+   "detail": "NOT_TRACKED",
+   "state": "AL",
+   "status": "PASS",
+   "subject": "AUCTIONS"
+  },
+  {
+   "check": "ledger_copy",
+   "detail": "customer copy agrees with tracking",
+   "state": "AL",
+   "status": "PASS",
+   "subject": "AUCTIONS"
+  },
+  {
+   "check": "ledger_eligibility",
+   "detail": "COUNTY_DEPENDENT: 1 source(s) (al_ador_transcripts) read 2026-12-07",
+   "state": "AL",
+   "status": "PASS",
+   "subject": "AVAILABLE"
+  },
+  {
+   "check": "county_coverage",
+   "detail": "67 counties: Autauga, Baldwin, Barbour, Bibb, Blount, Bullock, Butler, Calhoun, Chambers, Cherokee, Chilton, Choctaw …",
+   "state": "AL",
+   "status": "PASS",
+   "subject": "AVAILABLE"
+  },
+  {
+   "check": "ledger_tracking",
+   "detail": "TRACKED: al_ador_transcripts",
+   "state": "AL",
+   "status": "PASS",
+   "subject": "AVAILABLE"
+  },
+  {
+   "check": "ledger_copy",
+   "detail": "customer copy agrees with tracking",
+   "state": "AL",
+   "status": "PASS",
+   "subject": "AVAILABLE"
+  },
+  {
+   "check": "ledger_eligibility",
+   "detail": "No Alabama county lien or certificate list is tracked and no statute has been read. Certificates the State itself holds are on its Available list.",
+   "state": "AL",
+   "status": "NOT_VERIFIED",
+   "subject": "LIENS_CERTIFICATES"
+  },
+  {
+   "check": "county_coverage",
+   "detail": "no county source feeds this ledger",
+   "state": "AL",
+   "status": "NOT_APPLICABLE",
+   "subject": "LIENS_CERTIFICATES"
+  },
+  {
+   "check": "ledger_tracking",
+   "detail": "NOT_TRACKED",
+   "state": "AL",
+   "status": "PASS",
+   "subject": "LIENS_CERTIFICATES"
+  },
+  {
+   "check": "ledger_copy",
+   "detail": "customer copy agrees with tracking",
+   "state": "AL",
+   "status": "PASS",
+   "subject": "LIENS_CERTIFICATES"
+  },
+  {
+   "check": "rule_history",
+   "detail": "every rule is at version 1",
+   "state": "AL",
+   "status": "PASS"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "AL",
+   "status": "PASS",
+   "subject": "al_ador_transcripts"
+  },
+  {
+   "check": "available_terms",
+   "detail": "every AVAILABLE source has a terms row (1)",
+   "state": "AL",
+   "status": "PASS"
+  },
+  {
+   "check": "acquisition_path",
+   "detail": "67/67 AVAILABLE unit(s) with a verified official process",
+   "state": "AL",
+   "status": "PASS"
+  },
+  {
+   "check": "state_page",
+   "detail": "al.html",
+   "state": "AL",
+   "status": "PASS"
+  },
+  {
+   "check": "customer_rules",
+   "detail": "rules page data present (public/state-rules.json)",
+   "state": "AL",
+   "status": "PASS"
+  },
+  {
+   "check": "rule_links",
+   "detail": "every link is a recorded source or a verified rule's source",
+   "state": "AL",
+   "status": "PASS"
+  },
   {
    "check": "rules_valid",
    "detail": "4 rule(s) recorded",
@@ -2410,8 +2556,8 @@
  "summary": {
   "BLOCKED": 0,
   "FAIL": 0,
-  "NOT_APPLICABLE": 21,
-  "NOT_VERIFIED": 51,
-  "PASS": 273
+  "NOT_APPLICABLE": 23,
+  "NOT_VERIFIED": 54,
+  "PASS": 289
  }
 }

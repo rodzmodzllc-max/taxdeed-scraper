@@ -132,27 +132,7 @@ TX = _register(StateConfig(
     code="TX", name="Texas", publishing_units=(PublishingUnit.COUNTY.value,),
     production_inventory_types=frozenset({"", "STRUCK_OFF_HELD_IN_TRUST", "FUTURE_RESALE"}),
     lifecycle_inventory_type=None, production=True, activation=ALL_REQUIREMENTS))
-# Alabama (2026-09-29): the researched concept is state-held tax-delinquent
-# land sold by the Alabama Department of Revenue (Property Tax Division /
-# State Land Commissioner), published per county, with the price quoted on
-# application rather than an auction opening bid. Everything about it so far
-# is SEARCH-INDEX evidence (the 50-state audit, 2026-09-29): no page or
-# document has been fetched from this repository (2026-09-30: the agency's
-# own page titles, URLs, query strings and snippets were seen in a web
-# search - still search-index evidence, see the adapter's ADOR_EVIDENCE).
-# Registered so the model can represent it; NOT production; no activation
-# requirement satisfied. See docs/alabama-onboarding.md and
-# harvesters/otc/adapters/alabama.py.
-AL = _register(StateConfig(
-    code="AL", name="Alabama", publishing_units=(PublishingUnit.STATE.value, PublishingUnit.COUNTY.value),
-    production_inventory_types=frozenset({"STATE_HELD_TAX_LAND"}),
-    # What the lifecycle WOULD stamp once the state is activated and
-    # migration 020 makes the value storable (lifecycle_inventory() refuses
-    # both conditions today). The basis is the source's own indexed wording.
-    lifecycle_inventory_type="STATE_HELD_TAX_LAND",
-    lifecycle_inventory_basis="ADOR: 'tax delinquent properties currently in State inventory' (land sold to the State; "
-                              "search-index evidence 2026-09-30, harvesters/otc/adapters/alabama.py ADOR_EVIDENCE)",
-    production=False, activation=frozenset()))
+# Alabama: registered below with its evidence (activated 2026-12-07).
 
 # Arkansas (2026-09-30): the Commissioner of State Lands' Post Auction
 # Sales List - parcels certified to the State that did not sell at the
@@ -404,6 +384,41 @@ EXPANSION_EVIDENCE["AZ"] = {
 AZ = _register(StateConfig(
     code="AZ", name="Arizona", publishing_units=(PublishingUnit.COUNTY.value,),
     production_inventory_types=frozenset({"", "POST_SALE"}), lifecycle_inventory_type=None,
+    production=True, activation=ALL_REQUIREMENTS))
+
+# Alabama (2026-12-07, owner: "Do all"; docs/alabama.md). Registered 2026-09-29
+# as a gated state on search-index evidence (the ADOR search page adapter,
+# harvesters/otc/adapters/alabama.py; that search page answered 404 on
+# 2026-12-07 and is not read). Activated with the Department of Revenue's
+# county transcripts, every one of the 68 files read LIVE on 2026-12-07
+# (harvesters/otc/adapters/alabama_transcripts.py, expansion.py SOURCES["AL"]).
+EXPANSION_EVIDENCE["AL"] = {
+    "source_of_record_identified": "Alabama Department of Revenue, Property Tax Division: 'Transcripts of Delinquent Property' on "
+                                   "the Tax Delinquent Property and Land Sales page",
+    "live_source_verified": "the page and all 68 transcript PDFs read live from a workstation 2026-12-07 (plain HTTPS, project "
+                            "User-Agent); every file dated 11/25/2026",
+    "publishing_unit_coverage_established": "all 67 counties (Jefferson has two files); 39 counties listed property and 28 files "
+                                            "were empty on 2026-12-07",
+    "identifier_format_established": "C/S# (certificate of sale number): eight digits = county code, two-digit year sold, serial "
+                                     "number; 15,938 rows, 15,938 distinct",
+    "inventory_semantics_established": "'a listing by county of tax delinquent properties currently in State inventory', 'updated "
+                                       "weekly', each file headed 'Transcript of tax delinquent land available for sale'",
+    "purchase_path_established": "an electronic application to the Department, a price quote by e-mail, payment within 10 calendar "
+                                 "days; an assignment of the certificate under three years, a tax deed over three years",
+    "amount_semantics_established": "no price is published (QUOTED_ON_APPLICATION); the amount bid at the county's tax sale is not a "
+                                    "price and is never read",
+    "parser_fixture_validated": "tests/python/test_alabama_transcripts.py builds a synthetic PDF with the live layout; all 68 live "
+                                "files parsed with no rejected row on 2026-12-07",
+    "governance_approved": "owner decision 2026-12-07 ('Do all'): published on an internal risk acceptance (no reuse licence is "
+                           "published; not the State's permission, not a legal review)",
+    "production_registry_authorized": "owner decision 2026-12-07 ('Do all'); merging the PR is the decision",
+}
+AL = _register(StateConfig(
+    code="AL", name="Alabama", publishing_units=(PublishingUnit.STATE.value, PublishingUnit.COUNTY.value),
+    production_inventory_types=frozenset({"STATE_HELD_TAX_LAND"}),
+    lifecycle_inventory_type="STATE_HELD_TAX_LAND",
+    lifecycle_inventory_basis="ADOR: 'a listing by county of tax delinquent properties currently in State inventory' "
+                              "(read live 2026-12-07, harvesters/otc/adapters/alabama_transcripts.py)",
     production=True, activation=ALL_REQUIREMENTS))
 
 

@@ -20,6 +20,805 @@
   "TRACKED": "Tracked"
  },
  "states": {
+  "AL": {
+   "county_procedures": [
+    {
+     "county": "*",
+     "evidence": "Alabama Department of Revenue, Property Tax Division: 'Property tax interest associated with a tax delinquent property held by the State and can be applied for by submitting an electronic application.' The same page links 'Apply For Tax Delinquent Property' and 'Transcripts of Delinquent Property'",
+     "evidence_url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/",
+     "instructions": "You may request a price quote for state-held tax delinquent property by submitting an electronic application. Once your price quote is processed it will be emailed to you. You are given 10 calendar days from the date on the price quote to remit your payment. Your remittance must be postmarked no later than the 10th calendar day. If the state has held a tax sale certificate less than three years, the purchaser will be issued an assignment of the certificate. If the state has held the tax sale certificate over three years, a tax deed will be issued to the purchaser. Note: neither an assignment nor a tax deed gives the holder clear title to the parcel.",
+     "observed_on": "2026-12-07",
+     "office": "Alabama Department of Revenue, Property Tax Division",
+     "path_type": "county_instructions",
+     "source_id": "al_ador_transcripts",
+     "source_title": "Alabama Department of Revenue - Tax Delinquent Property and Land Sales",
+     "steps": "Find the property on the county's transcript and note its C/S# (certificate of sale number) and parcel ID | Submit an electronic application to the Department of Revenue; it needs an online account | The price quote is e-mailed to you | Pay within 10 calendar days of the date on the quote; the payment must be postmarked by the 10th day | You receive an assignment of the certificate if the State has held it less than three years, or a tax deed if over three years; neither gives clear title"
+    }
+   ],
+   "county_rules": [],
+   "history": [],
+   "ledgers": {
+    "AUCTIONS": {
+     "coverage": [],
+     "eligibility": "NOT_VERIFIED",
+     "eligibility_basis": "The Department of Revenue's FAQ: 'A public tax auction is held every year usually the first Monday in May.' No county sale list is tracked (read live 2026-12-07).",
+     "eligibility_source_url": "https://www.revenue.alabama.gov/faqs/at-what-point-will-my-tax-delinquent-property-be-sold-for-taxes/",
+     "meaning": "A county's yearly auction for unpaid property taxes (not tracked).",
+     "note": "No Alabama auction source is tracked.",
+     "office": "County tax collecting official",
+     "status": "NOT_TRACKED"
+    },
+    "AVAILABLE": {
+     "coverage": [
+      {
+       "county": "Autauga",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Baldwin",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Barbour",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Bibb",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Blount",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Bullock",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Butler",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Calhoun",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Chambers",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Cherokee",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Chilton",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Choctaw",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Clarke",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Clay",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Cleburne",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Coffee",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Colbert",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Conecuh",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Coosa",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Covington",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Crenshaw",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Cullman",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Dale",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Dallas",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "DeKalb",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Elmore",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Escambia",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Etowah",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Fayette",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Franklin",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Geneva",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Greene",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Hale",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Henry",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Houston",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Jackson",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Jefferson",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Lamar",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Lauderdale",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Lawrence",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Lee",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Limestone",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Lowndes",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Macon",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Madison",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Marengo",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Marion",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Marshall",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Mobile",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Monroe",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Montgomery",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Morgan",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Perry",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Pickens",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Pike",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Randolph",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Russell",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Shelby",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "St. Clair",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Sumter",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Talladega",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Tallapoosa",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Tuscaloosa",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Walker",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Washington",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Wilcox",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      },
+      {
+       "county": "Winston",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "al_ador_transcripts"
+        }
+       ]
+      }
+     ],
+     "eligibility": "COUNTY_DEPENDENT",
+     "eligibility_basis": "The Department's page: 'Below is a listing by county of tax delinquent properties currently in State inventory.' and 'You may request a price quote for state-held tax delinquent property by submitting an electronic application.' (read live 2026-12-07).",
+     "eligibility_source_url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/",
+     "eligibility_verified_on": "2026-12-07",
+     "meaning": "Property sold to the State at a county tax sale and still held by it. The buyer gets an assignment of the State's certificate (held under three years) or a tax deed (over three years); neither gives clear title.",
+     "note": "The Alabama Department of Revenue's county transcripts of tax-delinquent property held by the State (collected since 2026-12-07; owner risk acceptance; no reuse licence).",
+     "office": "Alabama Department of Revenue, Property Tax Division",
+     "status": "TRACKED"
+    },
+    "LIENS_CERTIFICATES": {
+     "coverage": [],
+     "eligibility": "NOT_VERIFIED",
+     "eligibility_basis": "No Alabama county lien or certificate list is tracked and no statute has been read. Certificates the State itself holds are on its Available list.",
+     "meaning": "A county tax lien or certificate (not tracked).",
+     "note": "No Alabama certificate or tax-lien source is tracked.",
+     "status": "NOT_TRACKED"
+    }
+   },
+   "name": "Alabama",
+   "rules": [
+    {
+     "changed_on": "2026-12-07",
+     "depends_on": "harvesters/otc/adapters/alabama_transcripts.py: every listed certificate number is an AVAILABLE record (STATE_HELD_TAX_LAND) with the list date shown",
+     "evidence": "docs/alabama.md (live read 2026-12-07)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "SOURCE",
+     "ledger": "AVAILABLE",
+     "office": "Alabama Department of Revenue, Property Tax Division",
+     "related_sources": "al_ador_transcripts",
+     "scope": "statewide",
+     "source_title": "Alabama Department of Revenue - Tax Delinquent Property and Land Sales",
+     "source_url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/",
+     "state": "AL",
+     "statement": "The Department of Revenue's page: 'Below is a listing by county of tax delinquent properties currently in State inventory.' 'The transcripts are updated weekly. This listing does not contain the physical address of the property.' Each county's file is headed 'Transcript of tax delinquent land available for sale' and carries its own date.",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_alabama_transcripts.py",
+     "topic": "state_inventory_list",
+     "verified_on": "2026-12-07",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-07",
+     "depends_on": "OtcRecord amount_kind QUOTED_ON_APPLICATION with no figure; the amount bid at the county tax sale is never read",
+     "evidence": "docs/alabama.md (live read 2026-12-07)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Alabama Department of Revenue, Property Tax Division",
+     "related_sources": "al_ador_transcripts",
+     "scope": "statewide",
+     "source_title": "Alabama Department of Revenue - Tax Delinquent Property and Land Sales",
+     "source_url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/",
+     "state": "AL",
+     "statement": "No price is published. The page: 'You may request a price quote for state-held tax delinquent property by submitting an electronic application. Once your price quote is processed it will be emailed to you. You are given 10 calendar days from the date on the price quote to remit your payment.'",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_alabama_transcripts.py",
+     "topic": "price_on_application",
+     "verified_on": "2026-12-07",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-07",
+     "depends_on": "public/app.js alabamaStateHeld(): the listing's year sold to the State and what the buyer receives; the exact sale date is not published, so a row sold three years before the list says it depends on that date",
+     "evidence": "docs/alabama.md (live read 2026-12-07)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Alabama Department of Revenue, Property Tax Division",
+     "related_sources": "al_ador_transcripts",
+     "scope": "statewide",
+     "source_title": "Alabama Department of Revenue - Tax Delinquent Property and Land Sales",
+     "source_url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/",
+     "state": "AL",
+     "statement": "The page: 'If the state has held a tax sale certificate less than three years, the purchaser will be issued an assignment of the certificate. If the state has held the tax sale certificate over three years, a tax deed will be issued to the purchaser. Note: neither an assignment nor a tax deed gives the holder clear title to the parcel.'",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_alabama_transcripts.py",
+     "topic": "certificate_or_tax_deed",
+     "verified_on": "2026-12-07",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-07",
+     "depends_on": "Shown on the State rules page; no computation depends on it",
+     "implementation_status": "DISPLAY_ONLY",
+     "kind": "UNRESOLVED",
+     "ledger": "ALL",
+     "scope": "statewide",
+     "source_title": "Department of Revenue page naming Title 40, Chapter 10",
+     "source_url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/",
+     "state": "AL",
+     "statement": "Alabama's tax sale statutes (Code of Alabama 1975, Title 40, Chapter 10, Sale of Land) have not been read and recorded here.",
+     "status": "NOT_VERIFIED",
+     "test_ref": "tests/python/test_state_rules.py",
+     "topic": "tax_sale_law",
+     "version": "1"
+    }
+   ]
+  },
   "AZ": {
    "county_procedures": [],
    "county_rules": [
@@ -1360,7 +2159,7 @@
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
-         "publication": "APPROVED_GRANDFATHERED",
+         "publication": "RESTRICTED",
          "source_id": "fl_bid4assets_okaloosa"
         }
        ]
@@ -1537,11 +2336,11 @@
       }
      ],
      "eligibility": "OFFERED",
-     "eligibility_basis": "F.S. 197.502(6) and 197.542(1), read 2026-10-05, provide for the clerk's public sale of tax deeds with a statutory opening bid; 46 county sale sites are read in production (fl_realauction, fl_bid4assets_okaloosa).",
+     "eligibility_basis": "F.S. 197.502(6) and 197.542(1), read 2026-10-05, provide for the clerk's public sale of tax deeds with a statutory opening bid; 46 county sale sites are read in production (fl_realauction).",
      "eligibility_source_url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0197/Sections/0197.502.html",
      "eligibility_verified_on": "2026-10-05",
      "meaning": "A clerk's tax deed sale: the property itself is sold to the highest bidder at a scheduled public auction.",
-     "note": "County tax deed sales (RealAuction, Bid4Assets for Okaloosa).",
+     "note": "County tax deed sales (RealAuction). Okaloosa sells on Bid4Assets: official link only.",
      "office": "Clerk of the Circuit Court and Comptroller (per county)",
      "status": "TRACKED"
     },
@@ -7845,6 +8644,156 @@
   "VERIFIED": "Verified"
  },
  "verification": {
+  "AL": {
+   "by_status": {
+    "BLOCKED": 0,
+    "FAIL": 0,
+    "NOT_APPLICABLE": 2,
+    "NOT_VERIFIED": 3,
+    "PASS": 16
+   },
+   "findings": [
+    {
+     "check": "rules_valid",
+     "detail": "4 rule(s) recorded",
+     "state": "AL",
+     "status": "PASS"
+    },
+    {
+     "check": "state_law_recorded",
+     "detail": "no statute has been read and recorded for this state; unresolved: tax_sale_law",
+     "state": "AL",
+     "status": "NOT_VERIFIED"
+    },
+    {
+     "check": "ledger_eligibility",
+     "detail": "The Department of Revenue's FAQ: 'A public tax auction is held every year usually the first Monday in May.' No county sale list is tracked (read live 2026-12-07",
+     "state": "AL",
+     "status": "NOT_VERIFIED",
+     "subject": "AUCTIONS"
+    },
+    {
+     "check": "county_coverage",
+     "detail": "no county source feeds this ledger",
+     "state": "AL",
+     "status": "NOT_APPLICABLE",
+     "subject": "AUCTIONS"
+    },
+    {
+     "check": "ledger_tracking",
+     "detail": "NOT_TRACKED",
+     "state": "AL",
+     "status": "PASS",
+     "subject": "AUCTIONS"
+    },
+    {
+     "check": "ledger_copy",
+     "detail": "customer copy agrees with tracking",
+     "state": "AL",
+     "status": "PASS",
+     "subject": "AUCTIONS"
+    },
+    {
+     "check": "ledger_eligibility",
+     "detail": "COUNTY_DEPENDENT: 1 source(s) (al_ador_transcripts) read 2026-12-07",
+     "state": "AL",
+     "status": "PASS",
+     "subject": "AVAILABLE"
+    },
+    {
+     "check": "county_coverage",
+     "detail": "67 counties: Autauga, Baldwin, Barbour, Bibb, Blount, Bullock, Butler, Calhoun, Chambers, Cherokee, Chilton, Choctaw …",
+     "state": "AL",
+     "status": "PASS",
+     "subject": "AVAILABLE"
+    },
+    {
+     "check": "ledger_tracking",
+     "detail": "TRACKED: al_ador_transcripts",
+     "state": "AL",
+     "status": "PASS",
+     "subject": "AVAILABLE"
+    },
+    {
+     "check": "ledger_copy",
+     "detail": "customer copy agrees with tracking",
+     "state": "AL",
+     "status": "PASS",
+     "subject": "AVAILABLE"
+    },
+    {
+     "check": "ledger_eligibility",
+     "detail": "No Alabama county lien or certificate list is tracked and no statute has been read. Certificates the State itself holds are on its Available list.",
+     "state": "AL",
+     "status": "NOT_VERIFIED",
+     "subject": "LIENS_CERTIFICATES"
+    },
+    {
+     "check": "county_coverage",
+     "detail": "no county source feeds this ledger",
+     "state": "AL",
+     "status": "NOT_APPLICABLE",
+     "subject": "LIENS_CERTIFICATES"
+    },
+    {
+     "check": "ledger_tracking",
+     "detail": "NOT_TRACKED",
+     "state": "AL",
+     "status": "PASS",
+     "subject": "LIENS_CERTIFICATES"
+    },
+    {
+     "check": "ledger_copy",
+     "detail": "customer copy agrees with tracking",
+     "state": "AL",
+     "status": "PASS",
+     "subject": "LIENS_CERTIFICATES"
+    },
+    {
+     "check": "rule_history",
+     "detail": "every rule is at version 1",
+     "state": "AL",
+     "status": "PASS"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "AL",
+     "status": "PASS",
+     "subject": "al_ador_transcripts"
+    },
+    {
+     "check": "available_terms",
+     "detail": "every AVAILABLE source has a terms row (1)",
+     "state": "AL",
+     "status": "PASS"
+    },
+    {
+     "check": "acquisition_path",
+     "detail": "67/67 AVAILABLE unit(s) with a verified official process",
+     "state": "AL",
+     "status": "PASS"
+    },
+    {
+     "check": "state_page",
+     "detail": "al.html",
+     "state": "AL",
+     "status": "PASS"
+    },
+    {
+     "check": "customer_rules",
+     "detail": "rules page data present (public/state-rules.json)",
+     "state": "AL",
+     "status": "PASS"
+    },
+    {
+     "check": "rule_links",
+     "detail": "every link is a recorded source or a verified rule's source",
+     "state": "AL",
+     "status": "PASS"
+    }
+   ]
+  },
   "AZ": {
    "by_status": {
     "BLOCKED": 0,

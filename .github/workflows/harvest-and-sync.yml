@@ -4,8 +4,7 @@ name: Harvest FL tax deed data and sync to Supabase
 # local PC) on a schedule, entirely on GitHub's runners. No local machine
 # involved anymore.
 #
-# deeds: harvest_all_counties.ps1 (44 Realauction counties) +
-#   harvest_okaloosa_bid4assets.ps1 (Bid4Assets), then synced
+# deeds: harvest_all_counties.ps1 (RealAuction counties), then synced
 #   to the `properties` table (source='auction'). Twice a day.
 #   A sanity check runs after the sync (see scripts/sanity_check_deeds.ps1)
 #   that fails the job - triggering the repo's existing "failed
@@ -140,8 +139,8 @@ on:
     # 2026-10-26 (production overload): the second reads moved out of the US
     # daytime window, when customers use the app - large writes run overnight
     # or early morning ET only. The early-morning runs stay where they are.
-    - cron: '13 10 * * *'  # ~6:13 AM ET - deeds + okaloosa
-    - cron: '13 4 * * *'   # ~12:13 AM ET - deeds + okaloosa (second daily read; was 6:13 PM ET)
+    - cron: '13 10 * * *'  # ~6:13 AM ET - deeds
+    - cron: '13 4 * * *'   # ~12:13 AM ET - deeds (second daily read; was 6:13 PM ET)
     - cron: '37 11 * * *'  # ~7:37 AM ET - certificates + laft + expansion + texas + backup
     - cron: '37 3 * * *'   # ~11:37 PM ET - certificates + laft + expansion (second daily read; was 1:37 PM ET)
   workflow_dispatch:  # manual trigger from the Actions tab, runs all jobs
@@ -406,10 +405,9 @@ jobs:
         shell: pwsh
         run: ./scripts/harvest_all_counties.ps1
 
-      - name: Harvest Okaloosa (Bid4Assets)
-        shell: pwsh
-        continue-on-error: true  # never verified end-to-end yet - don't let it block the main sync
-        run: ./scripts/harvest_okaloosa_bid4assets.ps1
+      # Okaloosa (Bid4Assets) is not collected since 2026-12-07: the Clerk does not
+      # authorize automated access (data/office_replies.csv). The app links to the
+      # official pages; scripts/harvest_okaloosa_bid4assets.ps1 refuses to run.
 
       - name: Prepare artifact (public evidence + encrypted raw)
         # Artifacts of a public repository are public. This writes
@@ -628,11 +626,11 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        # The registry's source ids (fl_realauction; Okaloosa is Bid4Assets),
+        # The registry's source ids (fl_realauction),
         # so the PATCH matches the registry rows - and inserts them from the CSV
         # when the table lacks them. 'fl_deeds' matched no registry row
         # (2026-11-07: "0 unit row(s) patched, 0 missing row(s) inserted").
-        run: python3 scripts/unit_freshness.py --status out/harvest_all_status.json:fl_realauction --county-source Okaloosa=fl_bid4assets_okaloosa --state FL
+        run: python3 scripts/unit_freshness.py --status out/harvest_all_status.json:fl_realauction --state FL
 
       - name: Backfill geocoding (US Census Bureau Geocoder)
         # Enrichment is independent of every other enrichment step: one
@@ -1382,7 +1380,8 @@ jobs:
         # (UNREVIEWED - never customer-published until an admin review approves them).
         # TN (2026-10-08): Shelby County Land Bank (UNREVIEWED) - docs/tennessee-survey.md.
         # AZ (2026-11-30): Maricopa State CP + unsold tax-deeded land, Navajo back-tax auction - docs/arizona.md.
-        state: [MI, WY, SC, CO, WI, MO, OK, PA, MN, TN, AZ]
+        # AL (2026-12-07): the Department of Revenue's county transcripts (68 small PDFs) - docs/alabama.md.
+        state: [MI, WY, SC, CO, WI, MO, OK, PA, MN, TN, AZ, AL]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -1416,8 +1415,28 @@ jobs:
           pip install playwright
           playwright install --with-deps chromium
 
+      - name: Once a day (Alabama only)
+        # Alabama's transcripts are updated weekly and are 68 separate files:
+        # its leg reads them at most once in 20 hours, so the second daily run
+        # (and a catch-up run) skips the harvest, and with it every later step
+        # that needs one (outcome 'success'). A person's manual run always reads.
+        id: daily
+        if: matrix.state == 'AL'
+        env:
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]' }}
+        run: |
+          last=$(cat out/.harvest_cache/al_last_read 2>/dev/null || echo 0)
+          age=$(( $(date +%s) - last ))
+          if [ "$BY_HAND" != "true" ] && [ "$age" -lt 72000 ]; then
+            echo "read $(( age / 3600 )) hour(s) ago - not read again in this run"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            mkdir -p out/.harvest_cache && date +%s > out/.harvest_cache/al_last_read
+          fi
+
       - name: Harvest
         id: harvest
+        if: steps.daily.outputs.skip != 'true'
         run: python3 scripts/harvest_expansion.py --state ${{ matrix.state }}
 
       - name: Sync to Supabase (+ absence close-out)

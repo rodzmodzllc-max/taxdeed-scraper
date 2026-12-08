@@ -181,6 +181,8 @@ SOURCE_LEDGERS: dict[str, frozenset[Ledger]] = {
     "az_maricopa_state_cp_list": frozenset({Ledger.LIENS_CERTIFICATES}),
     "az_maricopa_tax_deeded_land": frozenset({Ledger.AVAILABLE}),
     "az_navajo_back_tax_auction": frozenset({Ledger.AUCTIONS}),
+    # Alabama (2026-12-07): the Department of Revenue's county transcripts - docs/alabama.md.
+    "al_ador_transcripts": frozenset({Ledger.AVAILABLE}),
 }
 # tx_pbfcm / tx_mvba / tx_govease were unblocked by the owner's decision of 2026-10-26
 # ("Do not block vendors ..."; terms risk accepted, legal review pending). tx_ctsa stays blocked (paywall).

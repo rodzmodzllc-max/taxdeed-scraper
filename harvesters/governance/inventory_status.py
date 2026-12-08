@@ -400,6 +400,14 @@ def status_for_row(row: dict, *, today: date, sold_column_present: bool = False)
         return feed_auction_status(row, today=today, feed="the vendor's published sale list")
     if state == "AL" and source == "laft":
         prov = row.get("otc_provenance") if isinstance(row.get("otc_provenance"), dict) else {}
+        if _pipeline_status(row.get("status")) in GONE_PIPELINE_STATUSES:
+            return StatusObservation("closed", "LIST_PRESENCE",
+                                     note="absent from the State's list at a COMPLETE/EMPTY read; sold or redeemed is not published")
+        if sid == "al_ador_transcripts":
+            # The county transcripts (docs/alabama.md) have no status column:
+            # "a listing by county of tax delinquent properties currently in
+            # State inventory" - being on the list is the statement.
+            return alabama_status("AVAILABLE_FOR_SALE", None)
         return alabama_status(str(prov.get("normalized_status") or "UNKNOWN"),
                               row.get("source_status_text") or prov.get("source_status_text"))
     if state != "FL" and source == "laft" and sid:

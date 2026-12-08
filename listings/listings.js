@@ -3,7 +3,7 @@
 // as text; a link or image is used only when it is https.
 (function () {
   var SRC = "https://cqnnnvpbocafuvpzfbzu.supabase.co/storage/v1/object/public/public-listings/v1.json";
-  var NAMES = { AZ: "Arizona", CO: "Colorado", FL: "Florida", LA: "Louisiana", MI: "Michigan", MN: "Minnesota", MO: "Missouri",
+  var NAMES = { AL: "Alabama", AZ: "Arizona", CO: "Colorado", FL: "Florida", LA: "Louisiana", MI: "Michigan", MN: "Minnesota", MO: "Missouri",
     OK: "Oklahoma", PA: "Pennsylvania", SC: "South Carolina", TN: "Tennessee", TX: "Texas", WI: "Wisconsin", WY: "Wyoming" };
   var box = document.getElementById("listings"), count = document.getElementById("lCount");
   if (!box) return;

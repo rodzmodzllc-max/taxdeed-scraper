@@ -89,7 +89,7 @@ Every listed point checks before its first request or write.
 | `scripts/harvest_all_counties.ps1` (guard at the top) | `fl_realauction` / `sale_calendar` | fetch, parse |
 | `scripts/harvest_okaloosa_bid4assets.ps1` | `fl_bid4assets_okaloosa` | fetch, parse |
 | `scripts/harvest_lienhub_certificates.ps1` | `fl_lienhub_certificates` | fetch, parse |
-| `scripts/sync-harvest-to-supabase.ps1` | `fl_realauction`, `fl_bid4assets_okaloosa` | store |
+| `scripts/sync-harvest-to-supabase.ps1` | `fl_realauction` | store |
 | `scripts/sync-certificates-to-supabase.ps1` | `fl_lienhub_certificates` | store |
 | `scripts/sync-laft-to-supabase.ps1` | the nine `fl_laft_*` sources | store |
 | `scripts/harvest_laft_*.py` (nine harvesters, `laft_status.permission_gate`) | `fl_laft_*` | fetch, parse |
@@ -111,8 +111,8 @@ Every listed point checks before its first request or write.
 | `scripts/enrich_property_photos_naip.py` | `usda_naip` | fetch, store |
 | `scripts/fetch_property_photos.py` | `google_street_view` (BLOCKED) | fetch, store |
 | `scripts/laft_lifecycle.py` (`apply_store_permission`, per county) | the county's LAFT source (`fl_laft_*`, `la_ebr_adjudicated`) | store - a denied county is withdrawn: nothing observed, reactivated, closed or carried from its list |
-| `scripts/stamp_seen.py` | `fl_realauction` + `fl_bid4assets_okaloosa` (auction); `fl_lienhub_certificates` (certificate); any other ledger refused | store |
-| `scripts/auction_events_writer.py` (not in `--dry-run`) | `fl_realauction` + `fl_bid4assets_okaloosa` (fl); `tx_realauction` + `tx_lgbs` (tx) | store |
+| `scripts/stamp_seen.py` | `fl_realauction` (auction); `fl_lienhub_certificates` (certificate); any other ledger refused | store |
+| `scripts/auction_events_writer.py` (not in `--dry-run`) | `fl_realauction` (fl); `tx_realauction` + `tx_lgbs` (tx) | store |
 | `scripts/apply_acquisition_paths.py` (per row's source) | the row's `source_id` / `harvester_source` | store |
 | `enrich_property_details.lookup_fdor` / `lookup_santa_rosa_gis` / `lookup_flagler_gis` (inside the functions) | `fl_fdor_cadastral` (both datasets), Santa Rosa, Palm Coast | fetch, enrich - raises `SourceNotPermitted` before any request, whoever calls it |
 | `scripts/backfill_fdor_phase52_fields.py` | `fl_fdor_cadastral` (both datasets); each fallback individually | fetch, enrich |
@@ -249,6 +249,15 @@ Lafayette, Putnam, Brevard, Orange and Franklin Clerks, Miami-Dade ITD, the Mana
 Collectors, Albany WY, Wood WI, Kaufman, Tarrant, Harris, Floyd, Collin, Dallas, Angelina and Hidalgo TX, the
 Texas Comptroller, Maricopa AZ, the Minnesota Department of Revenue, Sherburne MN and Los Angeles County CA.
 Automatic acknowledgements with no substance are not recorded.
+
+### Okaloosa stopped (2026-12-07)
+
+The Okaloosa County Clerk's Tax Deeds division replied on 2026-11-23 that its office does not authorize "automated
+scraping, bulk retrieval, API integration, or other automated access" to its systems or its providers', Bid4Assets
+included. It did not answer the commercial-use question. The owner decided to stop: `fl_bid4assets_okaloosa`
+`fetch` / `parse` / `store` / `display` are `RESTRICTED`, the workflow step is removed, and the app links to the official
+pages. The deed sync, `stamp_seen.py` and `auction_events_writer.py` no longer check this source, so it can never block
+the other counties.
 
 ### Open owner decisions
 

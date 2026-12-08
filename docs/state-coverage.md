@@ -8,9 +8,20 @@ Built by `scripts/build_state_coverage.py` from the registry, the rules, the led
 | OFFERED_SOURCE_NOT_IMPLEMENTED | 1 |
 | OFFERED_VERIFIED_EMPTY | 1 |
 | RECORDS_WITHHELD_NO_PATH | 1 |
-| RULES_NOT_VERIFIED | 17 |
+| RULES_NOT_VERIFIED | 19 |
 | SOURCE_FAILED_OR_STALE | 4 |
-| SOURCE_IMPLEMENTED_NEVER_READ | 6 |
+| SOURCE_IMPLEMENTED_NEVER_READ | 7 |
+
+## AL
+
+| Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
+|---|---|---|---|---|---|---|---|---|
+| AUCTIONS | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
+| AVAILABLE | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 68 / 67 / 67 | - | - | - | 67 of 67 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
+| LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
+AL - AUCTIONS: eligibility NOT_VERIFIED; no production source
+AL - AVAILABLE: no row and no read recorded in the snapshot
+AL - LIENS_CERTIFICATES: eligibility NOT_VERIFIED; no production source
 
 ## AZ
 
@@ -40,7 +51,7 @@ CO - LIENS_CERTIFICATES: 141 active rows; 0 never stamped, 0 older than 36 h at 
 
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
-| AUCTIONS | OFFERED | CURRENT | 47 / 47 / 47 | 1185 | 251 | 69 | 0 of 0 | Keep reading; raise field population where a verified official layer exists (see fields). |
+| AUCTIONS | OFFERED | CURRENT | 47 / 47 / 46 | 1185 | 251 | 69 | 0 of 0 | Keep reading; raise field population where a verified official layer exists (see fields). |
 | AVAILABLE | OFFERED | CURRENT | 59 / 56 / 55 | 157 | 3 | 13 | 19 of 56 | Keep reading; raise field population where a verified official layer exists (see fields). |
 | LIENS_CERTIFICATES | OFFERED | SOURCE_FAILED_OR_STALE | 33 / 33 / 33 | 1611 | 1611 | 0 | 0 of 0 | Investigate the last read's error category (registry last_error_category / unit freshness) and restore the read; rows are kept, never closed, until a COMPLETE read. |
 

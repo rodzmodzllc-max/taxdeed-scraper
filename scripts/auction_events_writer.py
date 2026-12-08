@@ -709,7 +709,7 @@ def build_store(dry_run: bool) -> Store:
 # and the dataset their permission records name. Each needs a recorded
 # `store` permission (data/source_permissions.csv) before any write.
 STORE_SOURCES = {
-    "fl": (("fl_realauction", "fl_bid4assets_okaloosa"), "FL", "sale_calendar"),
+    "fl": (("fl_realauction",), "FL", "sale_calendar"),
     "tx": (("tx_realauction", "tx_lgbs"), "TX", None),
 }
 PERMISSION_DENIED_EXIT = 3

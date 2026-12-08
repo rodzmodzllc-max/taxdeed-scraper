@@ -77,10 +77,10 @@ def test_g01_committed_registry_publishes_only_the_grandfathered_production_sour
                 expected = ("not customer-published" if r.source_id in EX.AVAILABLE_SPRINT_SOURCE_IDS | EX.AVAILABLE_FIVE_SOURCE_IDS | EX.TN_SOURCE_IDS | EX.NEW_SOURCE_IDS
                             else "no row is written")
                 assert eff == "UNREVIEWED" and expected in r.restrictions, (r.state, r.source_id)
-        elif r.is_production and r.restrictions.startswith(("Owner approved customer publication 2026-10-26", "Owner approved customer publication 2026-11-30")):
+        elif r.is_production and r.restrictions.startswith(("Owner approved customer publication 2026-10-26", "Owner approved customer publication 2026-11-30", "Owner approved customer publication 2026-12-07")):
             # 2026-10-26 new sources (Charlotte portal, TX county lists): published by the owner's decision.
             assert eff == "APPROVED", (r.county, r.source_id)
-        elif r.is_production and r.restrictions.startswith("Orange County Comptroller written reply"):
+        elif r.is_production and r.restrictions.startswith(("Orange County Comptroller written reply", "Okaloosa County Clerk written reply")):
             assert eff == "RESTRICTED", (r.county, r.source_id)   # 2026-11-04: data/office_replies.csv
         elif r.is_production:
             assert eff == "APPROVED_GRANDFATHERED", (r.state, r.county, r.source_id)     # already served today; carried forward
@@ -183,8 +183,9 @@ def test_g05_gate_script_reports_without_credentials_and_measures_a_rows_file(tm
     # Owner-approved 2026-10-26 (not grandfathered): Sarasota's county-held certificates and the Charlotte portal.
     owner = {"fl_sarasota_tc_certificates", "fl_laft_portals"}
     assert all(v["publication"] == "APPROVED_GRANDFATHERED" for k, v in rep["sources"].items()
-               if k not in owner and k != "fl_laft_orange")
+               if k not in owner and k not in ("fl_laft_orange", "fl_bid4assets_okaloosa"))
     assert rep["sources"]["fl_laft_orange"]["publication"] == "RESTRICTED"   # 2026-11-04: data/office_replies.csv
+    assert rep["sources"]["fl_bid4assets_okaloosa"]["publication"] == "RESTRICTED"   # 2026-12-07: same register
     assert all(rep["sources"][k]["publication"] == "APPROVED" for k in owner if k in rep["sources"])
     rows_file = tmp_path / "rows.json"
     rows_file.write_text(json.dumps([{"id": "a", "state": "FL", "source": "laft", "county": "Bay", "source_id": "fl_laft_pioneer"},
@@ -401,7 +402,7 @@ def test_m02_workflow_runs_the_gate_after_the_laft_sync_non_blocking_and_touches
 # ==================== 7. regression ====================
 
 def test_x01_fl_tx_al_ar_la_az_regressions():
-    assert states.PRODUCTION_STATES == {"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ"} and not any(states.is_activated(c) for c in ("AL", "AR"))
+    assert states.PRODUCTION_STATES == {"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"} and not any(states.is_activated(c) for c in ("AR",))
     # FL Available production sources: the 52 grandfathered-publishable units plus the four 2026-10-26 additions
     # (UNREVIEWED until a review); no purchase path invented.
     fl = [r for r in ROWS if r.state == "FL" and r.is_production and "AVAILABLE" in r.ledger_set]
@@ -409,7 +410,7 @@ def test_x01_fl_tx_al_ar_la_az_regressions():
     assert len(fl) == 56 and len(old) == 52 and not any(r.purchase_url for r in fl)
     for r in fl:
         assert pub.effective_publication(r) == ("APPROVED" if r.source_id == "fl_laft_portals" else
-                                                "RESTRICTED" if r.source_id == "fl_laft_orange" else "APPROVED_GRANDFATHERED"), r.county
+                                                "RESTRICTED" if r.source_id in ("fl_laft_orange", "fl_bid4assets_okaloosa") else "APPROVED_GRANDFATHERED"), r.county
     # TX: LGBS not retried; RealAuction auctions; the eight county-published lists (2026-10-26, owner decision);
     # blocked vendors blocked.
     tx_prod = [r for r in ROWS if r.state == "TX" and r.is_production]
@@ -426,7 +427,7 @@ def test_x01_fl_tx_al_ar_la_az_regressions():
                               ("AZ", "az_maricopa_state_cp", "LIENS_CERTIFICATES")):
         # AZ (2026-11-30): the old search-index candidate stays as it was; the three live sources are tested in
         # tests/python/test_arizona_sources.py.
-        rows = [r for r in ROWS if r.state == code and r.source_id not in EX.AZ_SOURCE_IDS]
+        rows = [r for r in ROWS if r.state == code and r.source_id not in EX.AZ_SOURCE_IDS | EX.AL_SOURCE_IDS]   # AL: test_alabama_transcripts.py
         assert len(rows) == 1 and rows[0].source_id == sid and rows[0].ledger_set == {ledger} and not rows[0].runnable
         assert rows[0].publication_status == "UNREVIEWED" and rows[0].purchase_path_mode in ("", "online_instructions", "application")
     # LA (activated 2026-09-30): one production row, reviewed APPROVED, runnable, no purchase path.

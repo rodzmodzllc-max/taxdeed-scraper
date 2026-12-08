@@ -154,12 +154,13 @@ def test_r07_to_db_rows_uses_nulls_and_the_migration_018_column_set():
     # and Louisiana candidates (2026-09-29/30) are refused by the 018 bridge
     # and need 020; so do the six six-state-expansion rows (2026-09-30) and the
     # five five-state-sprint rows (2026-10-01).
+    # 67 = Alabama, one row per county (2026-12-07).
     fl_tx = [r for r in ROWS if r.state in ("FL", "TX")]
     rows = csr.to_db_rows(fl_tx)
     # New-sources sprint (2026-10-26): every registry row it added is outside FL / TX.
     from harvesters.otc.adapters import expansion as EX
     new = sum(1 for r in ROWS if r.source_id in EX.NEW_SOURCE_IDS)
-    assert len(rows) == len(fl_tx) == len(ROWS) - 4 - 6 - 5 - 5 - 4 - 1 - new - len(EX.AZ_SOURCE_IDS) and all(set(r) == set(csr.COLUMNS) for r in rows)
+    assert len(rows) == len(fl_tx) == len(ROWS) - 4 - 6 - 5 - 5 - 4 - 1 - new - len(EX.AZ_SOURCE_IDS) - 67 and all(set(r) == set(csr.COLUMNS) for r in rows)
     with pytest.raises(ValueError, match="migration 018"):
         csr.to_db_rows(ROWS)
     dallas = next(r for r in rows if r["county"] == "Dallas" and r["state"] == "TX" and r["source_id"] is None)

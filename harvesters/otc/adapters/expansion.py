@@ -26,7 +26,7 @@ from .epropertyplus import EppConfig
 from .property_page import PropertyPage, RecordPage
 from .sc_flc import GEORGETOWN as SC_GEORGETOWN_FLC   # Georgetown SC FLC list (PR #69)
 from .tabular import ColumnMap, TabularConfig
-from . import tax_sale_info as TSI
+from . import alabama_transcripts as ALT, tax_sale_info as TSI
 from .paged_table import PagedTableConfig
 
 EVIDENCE_RUNS = ("36778382226", "36779189506", "36780071129", "pass-4 2026-09-30")
@@ -1026,6 +1026,22 @@ AZ_NAVAJO_BACK_TAX = TabularConfig(
           "title conveyed by Treasurer's deed may or may not be marketable.'")
 AZ_SOURCE_IDS = frozenset({"az_maricopa_state_cp_list", "az_maricopa_tax_deeded_land", "az_navajo_back_tax_auction"})
 
+# ---------------------------------------------------------------------------
+# Alabama (2026-12-07, owner: "Do all"; docs/alabama.md). The Department of
+# Revenue's 68 county transcripts of tax-delinquent property held by the State
+# (adapter alabama_transcripts.py), every file read LIVE from a workstation on
+# 2026-12-07 (plain HTTPS, UA taxdeed-scraper/1.0; no form, login or
+# challenge). One source, one registry row per county; Jefferson has two files.
+# ADOR states no reuse licence: the owner's internal risk acceptance, INTERIM
+# permission records - never the State's permission, never a legal review.
+# ---------------------------------------------------------------------------
+AL_EVIDENCE_RUNS: tuple[str, ...] = ("live read 2026-12-07 (workstation, docs/alabama.md)",)
+OWNER_APPROVED_2026_12_07_AL = ("Owner approved customer publication 2026-12-07 ('Do all', after being told there is no written "
+                                "reuse licence). The State publishes no explicit reuse licence; this is the owner's internal "
+                                "risk acceptance, not the State's permission and not a legal review. Show only what the source "
+                                "publishes: never the assessed person's name or the amount bid at the county tax sale.")
+AL_SOURCE_IDS = frozenset({ALT.SOURCE_ID})
+
 
 HELD_AVAILABLE = ("AVAILABLE source read live; no reuse licence or owner decision yet: collected and synced for "
                   "development, labelled UNREVIEWED; not customer-published until an admin review approves it.")
@@ -1055,7 +1071,7 @@ PUBLICATION = {
 } | {sid: ("APPROVED", OWNER_APPROVED_2026_10_26) for sid in sorted(OWNER_APPROVED_2026_10_26_SOURCE_IDS)
      # New-sources sprint (owner decision 2026-10-26, "Do not block vendors. Post their shit"): published to
      # customers on the same internal risk acceptance - INTERIM display / link records, legal review pending.
-     } | {sid: ("APPROVED", OWNER_APPROVED_2026_10_26) for sid in sorted(NEW_SOURCE_IDS)} | {sid: ("APPROVED", OWNER_APPROVED_2026_11_30_AZ) for sid in sorted(AZ_SOURCE_IDS)}
+     } | {sid: ("APPROVED", OWNER_APPROVED_2026_10_26) for sid in sorted(NEW_SOURCE_IDS)} | {sid: ("APPROVED", OWNER_APPROVED_2026_11_30_AZ) for sid in sorted(AZ_SOURCE_IDS)} | {sid: ("APPROVED", OWNER_APPROVED_2026_12_07_AL) for sid in sorted(AL_SOURCE_IDS)}
 
 
 @dataclass(frozen=True)
@@ -1063,6 +1079,7 @@ class ExpansionSource:
     kind: str                     # "arcgis" | "html_table" | "csv" | "pdf_table" | "xlsx_flc_lists" | "sc_flc_pdf" | "epropertyplus"
                                   # | "latest_dated_document"
                                   # | "browser_csv" | "pdf_text_lines" (Arizona 2026-11-30)
+                                  # | "al_transcript" (Alabama 2026-12-07)
     config: object
     url: str                      # what is fetched
 
@@ -1105,6 +1122,8 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
     "AZ": (ExpansionSource("browser_csv", AZ_MARICOPA_STATE_CP, AZ_MARICOPA_STATE_CP.list_url),
            ExpansionSource("pdf_table", AZ_MARICOPA_TAX_DEEDED, AZ_MARICOPA_TAX_DEEDED.document_url),
            ExpansionSource("pdf_text_lines", AZ_NAVAJO_BACK_TAX, AZ_NAVAJO_BACK_TAX.document_url)),
+    # url = the page every run reads once; each county's file link comes from that page.
+    "AL": tuple(ExpansionSource("al_transcript", c, c.list_url) for c in ALT.TRANSCRIPTS),
 }
 
 

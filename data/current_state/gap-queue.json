@@ -12,20 +12,20 @@
    "NEEDS_REVIEW": 11,
    "NOT_FOUND": 148,
    "UNAVAILABLE": 6,
-   "VERIFIED": 31
+   "VERIFIED": 98
   },
-  "acquisition_units": 196,
+  "acquisition_units": 263,
   "acquisition_unresolved": 165,
   "state_ledger_by_classification": {
    "CURRENT": 12,
    "OFFERED_SOURCE_NOT_IMPLEMENTED": 1,
    "OFFERED_VERIFIED_EMPTY": 1,
    "RECORDS_WITHHELD_NO_PATH": 1,
-   "RULES_NOT_VERIFIED": 17,
+   "RULES_NOT_VERIFIED": 19,
    "SOURCE_FAILED_OR_STALE": 4,
-   "SOURCE_IMPLEMENTED_NEVER_READ": 6
+   "SOURCE_IMPLEMENTED_NEVER_READ": 7
   },
-  "state_ledger_units": 42
+  "state_ledger_units": 45
  },
  "generated_from": {
   "acquisition": "public/acquisition-evidence.json",
@@ -39,13 +39,13 @@
   "by_category": {
    "A": 2,
    "B": 4,
-   "C": 36,
+   "C": 39,
    "D": 7,
    "E": 2,
    "F": 144
   },
   "completable_now": 2,
-  "state_ledger_units_queued": 30
+  "state_ledger_units_queued": 33
  },
  "units": [
   {
@@ -401,6 +401,60 @@
    "source_id": "tx_pbfcm",
    "state": "TX",
    "status": "NEEDS_REVIEW"
+  },
+  {
+   "approved_for_customers": false,
+   "category": "C",
+   "completable_now": false,
+   "county": "*",
+   "eligibility": "NOT_VERIFIED",
+   "kind": "state_ledger",
+   "ledger": "AUCTIONS",
+   "next_action": "Read the state's enabling statute / sale-authority page through the approved capture job, record a VERIFIED LAW rule and the ledger's eligibility",
+   "process_verified": false,
+   "reason": "eligibility NOT_VERIFIED; no production source",
+   "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
+   "rule_verified": false,
+   "source": "0 production source(s) of 0 known",
+   "source_accessible": "not from the sandbox (statute hosts are DNS-blocked); unverified from the GitHub runner",
+   "state": "AL",
+   "status": "RULES_NOT_VERIFIED"
+  },
+  {
+   "approved_for_customers": true,
+   "category": "C",
+   "completable_now": false,
+   "county": "*",
+   "eligibility": "COUNTY_DEPENDENT",
+   "kind": "state_ledger",
+   "ledger": "AVAILABLE",
+   "next_action": "The next scheduled read (or job=evidence) records the first read; nothing to change until it runs",
+   "process_verified": true,
+   "reason": "no row and no read recorded in the snapshot",
+   "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
+   "rule_verified": false,
+   "source": "67 production source(s) of 68 known",
+   "source_accessible": "yes",
+   "state": "AL",
+   "status": "SOURCE_IMPLEMENTED_NEVER_READ"
+  },
+  {
+   "approved_for_customers": false,
+   "category": "C",
+   "completable_now": false,
+   "county": "*",
+   "eligibility": "NOT_VERIFIED",
+   "kind": "state_ledger",
+   "ledger": "LIENS_CERTIFICATES",
+   "next_action": "Read the state's enabling statute / sale-authority page through the approved capture job, record a VERIFIED LAW rule and the ledger's eligibility",
+   "process_verified": false,
+   "reason": "eligibility NOT_VERIFIED; no production source",
+   "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
+   "rule_verified": false,
+   "source": "0 production source(s) of 0 known",
+   "source_accessible": "not from the sandbox (statute hosts are DNS-blocked); unverified from the GitHub runner",
+   "state": "AL",
+   "status": "RULES_NOT_VERIFIED"
   },
   {
    "approved_for_customers": true,

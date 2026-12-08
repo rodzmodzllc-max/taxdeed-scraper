@@ -281,6 +281,57 @@ def run_latest_dated_document(src, fetch_text, fetch_bytes, *, retrieved_at, fix
         return "EMPTY", [], None, None, "no_offered_status"
     return "FAILED", [], "PARSE_FORMAT_CHANGE", f"no offered identifier row in {name} ({fmt})", None
 
+
+AL_PAUSE_SECONDS = 4          # between two transcript files: one file at a time, politely
+_AL_PAGE: dict = {}           # one run's read of the ADOR page: {"links": {...}} or {"failed": (category, detail)}
+
+
+def run_al_transcript(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: str | None = None, sleep=None):
+    """One county transcript of the Alabama Department of Revenue
+    (harvesters/otc/adapters/alabama_transcripts.py). The land-sales page is
+    read ONCE per run and every file link comes from it by its county label; a
+    page that could not be read, or a county whose link is missing, is FAILED.
+    A refusal (HTTP 401 / 403 / 429) ends the run's requests to the site: the
+    files not read are FAILED with the same category, and nothing closes.
+    Offline, `fixture` is a directory holding <county code>.pdf per file (one
+    without a file is FAILED). -> (status, records, category, detail, empty_signal)."""
+    from harvesters.otc.adapters import alabama_transcripts as ALT  # noqa: PLC0415
+    import time  # noqa: PLC0415
+    cfg = src.config
+    doc_url = None
+    try:
+        if fixture:
+            data = (Path(fixture) / f"{cfg.code}.pdf").read_bytes()
+        else:
+            if not _AL_PAGE:
+                _AL_PAGE["links"] = ALT.transcript_links(fetch_text(src.url), src.url)
+                print(f"{cfg.source_id}: {len(_AL_PAGE['links'])} transcript file(s) linked on the page")
+            if "failed" in _AL_PAGE:
+                return "FAILED", [], _AL_PAGE["failed"][0], f"not requested: {_AL_PAGE['failed'][1]}", None
+            doc_url = ALT.link_for(cfg, _AL_PAGE["links"])
+            if doc_url is None:
+                return "FAILED", [], "PARSE_NO_TABLE", f"no transcript linked for '{cfg.label}' on the page", None
+            (sleep or time.sleep)(AL_PAUSE_SECONDS)
+            data = fetch_bytes(doc_url)
+    except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        cat, detail = transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else "")
+        if not fixture and (not _AL_PAGE or status in (401, 403, 429)):
+            _AL_PAGE["failed"] = (cat, detail)
+        return "FAILED", [], cat, detail, None
+    try:
+        parse = ALT.read_file(cfg, data, retrieved_at=retrieved_at, document_url=doc_url)
+    except Exception as exc:  # noqa: BLE001 - an unreadable file is a format change, never "empty"
+        return "FAILED", [], "PARSE_FORMAT_CHANGE", type(exc).__name__, None
+    status, cat, detail = ALT.read_outcome(parse, today=retrieved_at.date())
+    # Counts and the county label only - never a row value.
+    print(f"{cfg.source_id}: {cfg.label}: list dated {parse.list_as_of} pages={parse.pages} rows={len(parse.records)} "
+          f"rejected={parse.rejected} no-parcel={parse.parcel_dropped} description-withheld={parse.description_withheld}")
+    if status == "FAILED":
+        return "FAILED", [], cat, detail, None
+    return status, parse.records, cat, detail, ("empty_list" if status == "EMPTY" else None)
+
+
 def link_property_pages(cfg, recs, fetch_text, *, offline: bool) -> int:
     """The source's own per-property page on each record (tabular.attach_property_pages).
     When the config names the source's listed-on-page file, it is read first; a
@@ -476,6 +527,8 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
             # Lists past redemption exist but no row carried an identifier: a format change, never "empty".
             return "FAILED", [], "PARSE_FORMAT_CHANGE", f"no identifier row in {len(current)} list(s)", None
         return ("COMPLETE", recs, None, None, None) if recs else ("EMPTY", [], None, None, "no_list_past_redemption")
+    if src.kind == "al_transcript":
+        return run_al_transcript(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
     if src.kind == "latest_dated_document":
         return run_latest_dated_document(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
     if src.kind in ("csv", "pdf_table", "browser_csv", "pdf_text_lines"):
