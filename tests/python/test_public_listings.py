@@ -64,12 +64,15 @@ def test_sample_spreads_counties_mixes_both_lists_and_is_stable_within_a_week():
     rows += [row(100 + i, county=f"C{i % 4}", source="auction", sale_date="2026-12-20", purchase_amount_kind=None,
                  purchase_amount=None, url_auction="https://x.gov/a") for i in range(40)]
     rows.append(row(999, county="Soon", source="auction", sale_date="2026-12-08", url_auction="https://x.gov/a"))
-    s = pub.sample(rows, TODAY)
-    assert len(s) == pub.PER_STATE and [c["ledger"] for c in s].count("auction") == 6
-    assert len({c["county"] for c in s if c["ledger"] == "available"}) == 5
-    assert "Soon" not in {c["county"] for c in s}
-    assert s == pub.sample(list(reversed(rows)), TODAY + datetime.timedelta(days=1))
-    assert len(pub.sample(rows[:4], TODAY)) == 4
+    def pick(rows, day=TODAY):
+        return pub.sample(pub.candidates(rows, day))
+    s = pick(rows)
+    assert pub.PER_STATE == 3 and [c["ledger"] for c in s] == ["auction", "available", "available"]
+    assert len({c["county"] for c in s}) == 3 and "Soon" not in {c["county"] for c in s}
+    assert s == pick(list(reversed(rows)), TODAY + datetime.timedelta(days=1))
+    assert len(pick(rows[:2])) == 2 and [c["ledger"] for c in pick(rows[60:])] == ["auction"] * 3
+    assert pick([]) == []
+    assert 300 in [c["amount"] for c in pick(rows + [low(500, 300, county="C1", address="LOT 4")])]
 
 
 def test_query_is_the_customer_rule():
@@ -121,26 +124,37 @@ def test_low_amount_file_keeps_the_row_rules_and_counts_only_what_matches():
 
 def test_a_bid_is_never_among_the_prices():
     kinds = list(pub.AMOUNT_LABELS)
-    rows = {"FL": [row(i, purchase_amount=500, purchase_amount_kind=k) for i, k in enumerate(kinds)] + [auction(50, 500)]}
-    x = pub.build_under(rows, TODAY, "n")["caps"]["1000"]
-    assert {c["amount_label"] for c in x["amounts"]["listings"]} == {"Purchase price", "Estimated purchase price", "Published amount"}
-    assert x["bids"]["total"] == 4 and all("bid" in c["amount_label"].lower() or "Minimum" in c["amount_label"]
-                                           for c in x["bids"]["listings"])
+    prices = set()
+    for r in [row(i, purchase_amount=500, purchase_amount_kind=k) for i, k in enumerate(kinds)] + [auction(50, 500)]:
+        x = pub.build_under({"FL": [r]}, TODAY, "n")["caps"]["1000"]
+        assert x["amounts"]["total"] + x["bids"]["total"] == 1
+        prices |= {c["amount_label"] for c in x["amounts"]["listings"]}
+        assert all("bid" in c["amount_label"].lower() or "Minimum" in c["amount_label"] for c in x["bids"]["listings"])
+    assert prices == {"Purchase price", "Estimated purchase price", "Published amount"}
 
 
-def test_low_amount_sample_is_spread_over_states_and_counties_and_stable():
-    rows = {"OK": [low(i, 300, state="OK", county="Oklahoma") for i in range(200)],
-            "MI": [low(1000 + i, 300, state="MI", county=f"M{i % 6}") for i in range(60)],
+def test_no_page_adds_a_fourth_property_for_a_state():
+    """Owner, 2026-12-08: at most 3 properties per state without an account, all pages together."""
+    rows = {"OK": [low(i, 300 + i * 30, state="OK", county=f"O{i % 4}") for i in range(200)],
+            "MI": [low(1000 + i, 300, state="MI", county=f"M{i % 6}") for i in range(60)]
+            + [auction(5000 + i, 700, state="MI", county="Wayne") for i in range(9)],
             "AZ": [low(2000, 300, state="AZ", county="Maricopa")]}
-    g = pub.build_under(rows, TODAY, "n")["caps"]["1000"]["amounts"]
-    assert g["total"] == 261 and g["counties"] == 8 and len(g["listings"]) == pub.PER_GROUP
-    assert {c["state"] for c in g["listings"][:3]} == {"OK", "MI", "AZ"}
-    per = [(c["state"], c["county"]) for c in g["listings"]]
-    assert max(per.count(p) for p in per) <= pub.PER_COUNTY and len({p for p in per if p[0] == "MI"}) == 6
-    again = pub.build_under({k: list(reversed(v)) for k, v in rows.items()}, TODAY + datetime.timedelta(days=1), "n")
-    assert again["caps"]["1000"]["amounts"] == g
-    only = pub.build_under({"OK": rows["OK"]}, TODAY, "n")["caps"]["1000"]["amounts"]
-    assert only["total"] == 200 and len(only["listings"]) == pub.PER_COUNTY
+    v1, under = pub.build(rows, TODAY, "n"), pub.build_under(rows, TODAY, "n")
+    public = {st: {json.dumps(c, sort_keys=True) for c in s["listings"]} for st, s in v1["states"].items()}
+    assert {st: len(s["listings"]) for st, s in v1["states"].items()} == {"OK": 3, "MI": 3, "AZ": 1}
+    for groups in under["caps"].values():
+        for g in groups.values():
+            for c in g["listings"]:
+                assert json.dumps({k: v for k, v in c.items() if k != "state"}, sort_keys=True) in public[c["state"]]
+    x = under["caps"]["1000"]
+    assert x["amounts"]["total"] == 24 + 60 + 1 and x["bids"]["total"] == 9        # the counts stay the full counts
+    assert {c["state"] for c in x["amounts"]["listings"]} == {"OK", "MI", "AZ"}
+
+
+def test_a_pushed_branch_never_publishes():
+    import yaml
+    wf = yaml.safe_load((REPO / ".github/workflows/public-listings.yml").read_text(encoding="utf-8"))
+    assert wf[True]["push"]["branches"] == ["main"]
 
 
 def test_calendar_is_counts_per_county_and_day_with_the_sales_own_page():

@@ -4112,6 +4112,8 @@ Stable facts:
   property page. It reuses the app's own facts and links; TAXACQ does not check title. No calendar file for past sales.
 - **Low-amount pages:** `publish_public_listings.py` also writes `under-v1.json` (same row rules as `v1.json`) for
   `/listings/1000-or-less` and `/listings/5000-or-less`. Opening bids are never shown as prices.
+- **Without an account, at most 3 properties per state, all pages together** (owner, 2026-12-08: `PER_STATE`). The low-amount
+  pages show only properties already in the state's 3. The page caps at 3 too. Counts stay the full counts.
 - **Florida sold prices are ON** (`SOLD_PRICES_PUBLIC`): `/listings/florida-sold-prices`, county medians from 10 sales. Owner risk
   acceptance 2026-12-07 in `data/source_permissions.csv`, not a legal review. How to turn it off: `docs/admin.md`.
 - **Guides:** `/guides/start` and "After you win" come from `build_public_guides.py` (`KIND_OF_SALE`, `AFTER_TOPICS`);

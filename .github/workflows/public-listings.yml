@@ -8,6 +8,7 @@ on:
     - cron: "10 8 * * *"    # after the overnight reads
     - cron: "10 15 * * *"   # after the 11:37 UTC laft / expansion / texas jobs
   push:
+    branches: [main]     # a branch under review never changes the public files
     paths:
       - scripts/publish_public_listings.py
       - .github/workflows/public-listings.yml

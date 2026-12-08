@@ -100,13 +100,14 @@ It prints PASS / FAIL lines only and never an address, password or token.
 
 ## Public listings (2026-12-07)
 
-`taxacq.com/listings/` shows up to 12 real listings per state to a visitor with no account.
+`taxacq.com/listings/` shows at most 3 real listings per state to a visitor with no account
+(owner, 2026-12-08; `PER_STATE`). The low-amount pages draw from the same 3, so no page adds a fourth.
 `scripts/publish_public_listings.py` (workflow `public-listings.yml`, 08:10 and 15:10 UTC) writes the sample to the
 public Storage bucket `public-listings` (migration 050). The rules for what may appear are at the top of that script.
 To stop the page at once, delete `v1.json` from the bucket and disable the workflow.
 
 `/listings/1000-or-less` and `/listings/5000-or-less` read a second file, `under-v1.json` (same row and field rules;
-opening bids and minimums are a separate group; at most 4 cards per county). A file older than 7 days is not shown.
+opening bids and minimums are a separate group). A file older than 7 days is not shown.
 
 `/listings/florida-sold-prices` (median opening bid and sold price per county, 10 sales or more, never a single sale) is
 ON since the owner's decision of 2026-12-07 (a risk acceptance in `data/source_permissions.csv`; no legal review was done).
