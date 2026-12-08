@@ -265,7 +265,7 @@ def test_redemption_page_shows_every_states_own_verified_answer():
     doc = json.loads((REPO / "public/buyers-guide.json").read_text(encoding="utf-8"))
     text = (GUIDES / "redemption.html").read_text(encoding="utf-8")
     for st, state in doc["states"].items():
-        a = state["ledgers"]["AUCTIONS"]["answers"]["redemption_after_sale"]
+        a = next(x for x in state["ledgers"]["AUCTIONS"]["answers"] if x["q"] == "redemption_after_sale")
         assert a["status"] == "VERIFIED", st
         assert f"<h4>{state['name']}</h4>" in text and html.escape(a["answer"], quote=True) in text, st
     for p in (GUIDES / "index.html", GUIDES / "start.html", REPO / "public/index.html"):
