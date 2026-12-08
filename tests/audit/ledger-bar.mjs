@@ -36,11 +36,11 @@ const barState = pg => pg.evaluate(() => [...document.querySelectorAll('#navBott
 {
   const pg = await open('index.html#/lands');
   const st = await barState(pg);
-  check('barEntriesInOrder', JSON.stringify(st.map(s => s.ledger || s.page)) === JSON.stringify(['laft', 'auction', 'certificate', 'map']), st);
+  check('barEntriesInOrder', JSON.stringify(st.map(s => s.ledger || s.page)) === JSON.stringify(['laft', 'auction', 'certificate', 'map', 'saved']), st);
   check('barNoDataLedgerAttribute', await pg.locator('.nav-bottom-item[data-ledger]').count() === 0, null);
   check('barNoHomePropertiesWatchlist', await pg.locator('#navBottom [data-page="dashboard"], #navBottom [data-page="list"], #navBottom [data-page="watchlist"]').count() === 0, null);
   check('barAvailableLitOnLands', st[0].on && st[0].current === 'page' && !st[1].on && !st[2].on, st);
-  check('barNamesShort', JSON.stringify(await pg.locator('#navBottom .nb-name').allTextContents()) === JSON.stringify(['Available', 'Auctions', 'Liens', 'Map']), await pg.locator('#navBottom .nb-name').allTextContents());
+  check('barNamesShort', JSON.stringify(await pg.locator('#navBottom .nb-name').allTextContents()) === JSON.stringify(['Available', 'Auctions', 'Liens', 'Map', 'Saved']), await pg.locator('#navBottom .nb-name').allTextContents());
   const hdr = await pg.evaluate(() => ['laft', 'auction', 'certificate'].map(k => (document.getElementById('navCount' + k[0].toUpperCase() + k.slice(1)) || {}).textContent));
   const bar = await pg.locator('#navBottom .nb-count').allTextContents();
   check('barCountsMatchHeader', JSON.stringify(hdr) === JSON.stringify(bar), { hdr, bar });

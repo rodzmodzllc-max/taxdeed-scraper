@@ -1,7 +1,8 @@
 // Front-end sprint (2026-11-11).
-//  - Auctions and Liens carry the same Buyer's Guide link under the title as
-//    Available; the question text and the county count are gone; Liens keeps
-//    its program line. The link opens that ledger's guide.
+//  - The Buyer's Guide link of every list is inside "How this page works"
+//    (2026-12-08; it was a second help line under the title); the question text
+//    and the county count are gone; Liens keeps its program line. The link opens
+//    that ledger's guide.
 //  - "A new version is ready": never on a first load; when shown it has a
 //    Refresh button and can be dismissed.
 //  - A cold start on #/guide shows the guide and never falls back to the list.
@@ -34,14 +35,14 @@ async function ctxPage(opts = {}) {
 }
 
 // ---- subtitles
-for (const [hash, ledger, re, extra] of [['#/auctions', 'AUCTIONS', /^Buyer's Guide: how tax-sale auctions work →/, null],
-  ['#/certificates', 'LIENS_CERTIFICATES', /^Buyer's Guide: how liens and certificates work →/, /County-held certificates/]]) {
+for (const [hash, ledger, extra] of [['#/auctions', 'AUCTIONS', null],
+  ['#/certificates', 'LIENS_CERTIFICATES', /County-held certificates/]]) {
   const { ctx, pg } = await ctxPage({ tag: 'sub ' + hash });
   await pg.goto(BASE + '?look=merged' + hash, { waitUntil: 'networkidle' });
   await pg.waitForTimeout(900);
-  const r = await pg.evaluate(() => { const s = document.getElementById('listSubtitle'); const l = s.querySelector('.list-guide-link'); return { text: s.textContent.replace(/\s+/g, ' ').trim(), links: s.querySelectorAll('.list-guide-link').length, ledger: l ? l.dataset.guideLedger : null }; });
-  check('guideLinkUnderTitle ' + hash, r.links === 1 && re.test(r.text) && r.ledger === ledger && !/What is coming up|What tax lien|\d+ count/i.test(r.text) && (!extra || extra.test(r.text)), r);
-  await pg.click('#listSubtitle .list-guide-link');
+  const r = await pg.evaluate(() => { const s = document.getElementById('listSubtitle'); return { text: s.textContent.replace(/\s+/g, ' ').trim(), links: s.querySelectorAll('.list-guide-link').length, how: document.querySelectorAll('#pageHow:not([hidden]) .list-guide-link').length }; });
+  check('oneHelpLine ' + hash, r.links === 0 && r.how === 1 && !/What is coming up|What tax lien|\d+ count/i.test(r.text) && (!extra || extra.test(r.text)), r);
+  await pg.click('#pageHow > summary'); await pg.click('#pageHow .list-guide-link');
   await pg.waitForTimeout(1200);
   const g = await pg.evaluate(() => ({ hash: decodeURIComponent(location.hash), shown: !document.getElementById('pageGuide').hidden }));
   check('guideLinkOpensLedgerGuide ' + hash, g.shown && g.hash.includes('ledger=' + ledger), g);

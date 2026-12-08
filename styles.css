@@ -1158,22 +1158,23 @@ footer{padding:1.2rem 1.1rem 0;font-size:.72rem;color:var(--ink-soft);text-align
 /* ---- Price range sliders ---- */
 .price-range-section{flex:1 1 100%;display:flex;flex-direction:column;gap:.5rem}
 .price-range-controls{display:flex;flex-direction:column;gap:.6rem}
-.price-range-sliders{position:relative;height:24px;display:flex;align-items:center}
-.slider{position:absolute;width:100%;height:5px;top:50%;transform:translateY(-50%);background:transparent;
-  border:none;border-radius:5px;pointer-events:none;appearance:none;outline:none;
-  -webkit-appearance:none;z-index:5}
-.slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;
-  border-radius:50%;background:var(--accent);border:2px solid #fff;cursor:pointer;
-  box-shadow:0 2px 4px rgba(0,0,0,.2);pointer-events:auto;z-index:7}
-.slider::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);
-  border:2px solid #fff;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.2);pointer-events:auto;z-index:7}
+/* 2026-12-08: the handle is 24px on a 6px line, so it needs a -9px margin in
+   Chrome and Safari to sit ON the line (it hung below it). One line only: the
+   lower slider draws it, filled between the two handles; the upper is clear. */
+.price-range-sliders{position:relative;height:36px}
+.slider{position:absolute;left:0;top:0;width:100%;height:36px;margin:0;padding:0;background:transparent;
+  border:none;pointer-events:none;appearance:none;outline:none;-webkit-appearance:none;z-index:5}
 .slider-right{z-index:6}
-.slider::-webkit-slider-runnable-track{background:linear-gradient(to right,
-  var(--card-line) 0%,var(--card-line) 0%,
-  var(--accent) 0%,var(--accent) 100%,
-  var(--card-line) 100%,var(--card-line) 100%);
-  height:5px;border-radius:5px;border:none}
-.slider::-moz-range-track{background:var(--card-line);height:5px;border-radius:5px;border:none}
+/* The panel's field styling (a frame and a solid fill) is not for a slider. */
+.filters-panel .price-range-sliders > input.slider:not(#_):not(#__){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;height:36px!important;width:100%!important;max-width:none!important;border-radius:0!important}
+.slider::-webkit-slider-runnable-track{height:6px;border:none;border-radius:6px;background:transparent}
+.slider::-moz-range-track{height:6px;border:none;border-radius:6px;background:transparent}
+#bidMin::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--card-line) var(--value1,0%),var(--accent) var(--value1,0%),var(--accent) var(--value2,100%),var(--card-line) var(--value2,100%))}
+#bidMin::-moz-range-track{background:linear-gradient(to right,var(--card-line) var(--value1,0%),var(--accent) var(--value1,0%),var(--accent) var(--value2,100%),var(--card-line) var(--value2,100%))}
+.slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:24px;height:24px;margin-top:-9px;
+  border-radius:50%;background:var(--accent);border:3px solid #fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:auto}
+.slider::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:var(--accent);
+  border:3px solid #fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:auto}
 .slider:focus{outline:none}
 /* Keyboard focus on a range handle (2026-11-10): the track itself has no
    outline, so the handle carries a visible ring - mouse clicks stay quiet. */
@@ -1913,13 +1914,14 @@ body[data-page="admin"] .attn-problem{font-size:.92rem;line-height:1.45}
 .watch-kinds{margin:.4rem 0 .3rem;padding:0;border:0;min-width:0}
 .watch-kinds .watch-row{padding:.5rem 0}
 .watch-sub{display:block;font-size:.82rem;color:var(--ink-soft)}
-.watch-email{padding:.5rem 0;overflow-wrap:anywhere}
+.watch-tell{overflow-wrap:anywhere}
+#watchForm .watch-tell{margin:0 0 .8rem;border-bottom:1px solid var(--card-line)}
 .watch-picker .watch-error{margin:.2rem 0;color:var(--bad);font-weight:600}
 .watch-error:empty{display:none}
 /* The two answers stay in reach while the form scrolls. */
 .watch-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;position:sticky;bottom:-1.1rem;margin:.6rem 0 -.4rem;padding:.6rem 0 1rem;background:var(--paper-white,var(--paper));border-top:1px solid var(--card-line);box-shadow:0 2rem 0 var(--paper-white,var(--paper))}
 .watch-actions .watch-error{flex:1 0 100%}
-#watchDone + .watch-actions{border-top:0}
+#watchTellBox + .watch-actions{border-top:0}
 .watch-quiet{min-height:46px;padding:.6rem 1rem;border:0;background:none;color:var(--ink);font:inherit;font-size:.92rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .watch-actions .detail-btn:disabled{opacity:.6;cursor:default}
 .watch-actions .detail-btn{min-height:46px;padding:.6rem 1.1rem}
@@ -2502,3 +2504,77 @@ tr.acct-tester{opacity:.55}
 .nav-ledger-official{display:block;font-size:.68em;font-weight:500;letter-spacing:0;text-transform:none;opacity:.72;line-height:1.15;margin-top:1px;white-space:nowrap}
 /* 041: the 7-day Guided trial banner (a trial account sees it above the app). */
 .trial-banner{margin:0;padding:.55rem 1rem;background:var(--accent-soft,#eef3ff);color:var(--ink,#13213a);border-bottom:1px solid var(--card-line,#d9dfeb);font-size:.9rem;font-weight:600;text-align:center}
+
+/* ---- Simpler app (2026-12-08): Saved, How TAXACQ works, the page line, Settings ---- */
+.simple-page:not([hidden]){padding:1rem 1rem 3rem}
+@media (min-width:1024px){.simple-page:not([hidden]){max-width:860px;margin:0 auto}}
+.simple-page .simple-group{font:600 .95rem/1.3 var(--font-sans);margin:1.5rem 0 .3rem;color:var(--ink)}
+.simple-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.simple-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--rule)}
+.simple-row h3{margin:0 0 .15rem;font:600 1rem/1.3 var(--font-sans);color:var(--ink)}
+.simple-row p{margin:0;font-size:.88rem;line-height:1.45;color:var(--ink-soft);max-width:60ch}
+.simple-row-text{min-width:0}
+.simple-row-go{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem;max-width:45%;font-size:.82rem;text-align:right}
+#savedFavGo{display:flex;flex-direction:column;gap:.4rem}
+.simple-page .detail-btn{min-height:44px;min-width:5rem;justify-content:center;text-align:center}
+.simple-page .goto-count:empty{display:none}
+.simple-foot{margin:1rem 0}
+.help-path{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin:0;padding:0;list-style:none;counter-reset:hp}
+.help-path li{counter-increment:hp;font-size:.88rem;line-height:1.45;color:var(--ink-soft)}
+.help-path li::before{content:counter(hp) ". ";font-weight:600;color:var(--ink)}
+.help-path b{color:var(--ink)}
+@media (max-width:700px){.help-path{grid-template-columns:1fr;gap:.35rem}}
+.help-topic{border-bottom:1px solid var(--rule)}
+.help-topic summary:not(#_){display:block}
+.help-topic summary{cursor:pointer;min-height:44px;padding:.65rem 1.6rem .65rem 0;position:relative;list-style:none}
+.help-topic summary::-webkit-details-marker{display:none}
+.help-topic summary::after{content:"+";position:absolute;right:.3rem;top:.55rem;font-size:1.2rem;color:var(--ink-soft)}
+.help-topic[open] summary::after{content:"\2212"}
+.help-topic summary b{display:block;font-size:.98rem;color:var(--ink)}
+.help-topic summary span{font-size:.87rem;line-height:1.45;color:var(--ink-soft)}
+.help-topic ol{margin:.1rem 0 .7rem;padding-left:1.3rem;font-size:.9rem;line-height:1.55;color:var(--ink);max-width:62ch}
+.help-topic .detail-btn{margin-bottom:.9rem}
+.page-how{margin:.35rem 1rem;font-size:.86rem;color:var(--ink-soft)}
+.page-how[hidden]{display:none}
+.page-how summary{cursor:pointer;display:inline-flex;align-items:center;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.page-how summary::before{content:"?";display:inline-grid;place-items:center;width:1.15rem;height:1.15rem;margin-right:.4rem;border:1px solid currentColor;border-radius:50%;font-size:.72rem;font-weight:600}
+.page-how ul{margin:.2rem 0 .4rem;padding-left:1.2rem;line-height:1.5;color:var(--ink);max-width:70ch}
+.page-how p{margin:0 0 .5rem;display:flex;flex-wrap:wrap;gap:.2rem 1.2rem}
+@media (max-width:1023.98px){.page-how summary,.page-how .link-btn{min-height:44px}}
+@media (min-width:1024px){.page-how{margin:.35rem 1.4rem}}
+@media print{.page-how{display:none}}
+.acct-settings{padding-left:.7rem;border-left:2px solid var(--rule);margin:0 0 .3rem .55rem}
+.acct-settings[hidden]{display:none}
+#acctSettingsBtn::after{content:"\25BE";margin-left:.4rem;color:var(--ink-soft)}
+#acctSettingsBtn[aria-expanded="true"]::after{content:"\25B4"}
+/* Few filters (2026-12-08) */
+.filters-panel .flt-retired:not(#_){display:none}
+html:not([data-ledger="laft"]) .filters-panel [data-flt-ledger="laft"]:not(#_),
+html:not([data-ledger="auction"]) .filters-panel [data-flt-ledger="auction"]:not(#_){display:none}
+.filters-done{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.7rem 0;margin-bottom:-.2rem;background:var(--paper-white,var(--card));border-top:1px solid var(--rule)}
+.filters-done .detail-btn{flex:1;justify-content:center;text-align:center;min-height:44px}
+.filters-panel .price-range-section>.field-label:not(#_){display:none}
+@media (max-width:1023.98px){.filters-panel .filters-done:not(#_){bottom:-1rem;padding-bottom:1rem;margin-bottom:-1rem}}
+@media (min-width:1024px){
+  .auctions-body>.filters-panel.open:not(#_){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.8rem;align-items:start}
+  .filters-panel.open>.filters-section:not(#_){border:0;margin:0}
+  .filters-panel.open>.filters-sheet-head:not(#_),.filters-panel.open>#filtersViewSection:not(#_),.filters-panel.open>.filters-done:not(#_){grid-column:1/-1}
+  .filters-panel .price-range-display:not(#_){justify-content:flex-start}
+  .filters-panel .filters-done:not(#_){position:static;justify-content:flex-end}
+  .filters-done .detail-btn{flex:0 0 16rem}
+}
+.cty-count-word{display:none;font-style:normal}
+@media (max-width:640px){
+  .cty-row-btn .cty-row-counts:not(#_){display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.1rem .6rem;font-size:.84rem}
+  .cty-row-btn .cty-row-counts .is-zero:not(#_){display:none}
+  .cty-row-btn .cty-count-word{display:inline}
+  .cty-row-btn .cty-status-chip:not(.warn):not(#_){display:none}
+}
+/* One plain box per price: the field no longer paints over its own frame. */
+.filters-panel .price-input:not(#_){background:var(--card,#FDFDFB)}
+.filters-panel .price-input > input:not(#_){background:transparent;border:0;box-shadow:none}
+.filters-panel .price-input:not(#_){max-width:none}
+.filters-panel .price-range-controls{max-width:420px}
+/* The chips wait until the panel closes: appearing above it, they moved the
+   slider from under the finger. */
+html:has(#filtersPanel.open .flt-retired) #filterChips:not(#_){display:none}

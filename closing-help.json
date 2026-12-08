@@ -1,0 +1,320 @@
+{
+ "checked_on": "2026-12-08",
+ "states": {
+  "AL": {
+   "attorney": [
+    {
+     "how": "Accept the terms, choose General Real Estate, then your county.",
+     "office": "Alabama State Bar, Lawyer Referral Service",
+     "url": "https://www.alabar.org/lrs-form"
+    }
+   ],
+   "surveyor": [
+    {
+     "how": "Open License Search - Firms, choose Surveying Company, then enter the city.",
+     "office": "Alabama Board of Licensure for Professional Engineers and Land Surveyors",
+     "url": "https://bels.alabama.gov/license-search/"
+    }
+   ],
+   "title": [
+    {
+     "how": "Click Licensee Search, which opens the NAIC lookup tool.",
+     "office": "Alabama Department of Insurance",
+     "url": "https://www.aldoi.gov/Licensing/CheckStatus.aspx"
+    }
+   ]
+  },
+  "AZ": {
+   "attorney": [
+    {
+     "how": "Type real estate under Your Legal Need, then choose the Arizona county.",
+     "office": "State Bar of Arizona, Member Directory",
+     "url": "https://www.azbar.org/for-legal-professionals/practice-tools-management/member-directory/"
+    }
+   ],
+   "surveyor": [
+    {
+     "office": "Arizona State Board of Technical Registration",
+     "url": "https://btr.az.gov/public/registered-professional-search"
+    }
+   ],
+   "title": [
+    {
+     "office": "Arizona Department of Insurance and Financial Institutions",
+     "url": "https://difi.az.gov/license-search"
+    }
+   ]
+  },
+  "CO": {
+   "attorney": [
+    {
+     "how": "Say what you need help with and answer the follow-up questions.",
+     "office": "Colorado Bar Association, Find-A-Lawyer",
+     "url": "https://www.cobar.org/Licensed-Lawyer"
+    }
+   ],
+   "surveyor": [
+    {
+     "office": "Colorado Division of Professions and Occupations (AES Board)",
+     "url": "https://apps2.colorado.gov/dora/licensing/lookup/licenselookup.aspx"
+    }
+   ],
+   "title": [
+    {
+     "how": "Choose Colorado as the state to start the licence check.",
+     "office": "Colorado Division of Insurance (lookup run by Sircon)",
+     "url": "https://www.sircon.com/ComplianceExpress/Inquiry/consumerInquiry.do?nonSscrb=Y"
+    }
+   ]
+  },
+  "FL": {
+   "attorney": [
+    {
+     "how": "Use the Online Referral Service link or call 800-342-8011; check Coverage Area for your county.",
+     "office": "The Florida Bar, Lawyer Referral Service",
+     "url": "https://www.floridabar.org/public/lrs/"
+    }
+   ],
+   "surveyor": [
+    {
+     "how": "Under Program choose LB Surveyor Business, then pick the county.",
+     "office": "Florida Department of Agriculture and Consumer Services (Board of Professional Surveyors and Mappers)",
+     "url": "https://csapp.fdacs.gov/cspublicapp/businesssearch/businesssearch.aspx"
+    }
+   ],
+   "title": [
+    {
+     "how": "Choose Title as the licence category, Valid as the status, then the county.",
+     "office": "Florida Department of Financial Services, Licensee Search",
+     "url": "https://licenseesearch.fldfs.com/"
+    }
+   ]
+  },
+  "LA": {
+   "attorney": [
+    {
+     "how": "Open the LSBA Membership Directory and search by name or location.",
+     "office": "Louisiana State Bar Association",
+     "url": "https://www.lsba.org/Public/FindLegalHelp/FindAttorney.aspx"
+    }
+   ],
+   "surveyor": [
+    {
+     "how": "Choose VF (Land Surveying Firm), Active, then enter the city.",
+     "office": "Louisiana Professional Engineering and Land Surveying Board (LAPELS)",
+     "url": "https://www.lapels.com/firmsearch/"
+    }
+   ],
+   "title": [
+    {
+     "office": "Louisiana Department of Insurance, Producer/Adjuster Search",
+     "url": "https://ldi.la.gov/onlineservices/ProducerAdjusterSearch/Default.aspx"
+    }
+   ]
+  },
+  "MI": {
+   "attorney": [
+    {
+     "how": "Choose the Real Estate practice area and tick lawyers accepting new clients.",
+     "office": "State Bar of Michigan, Legal Resource and Referral Center",
+     "url": "https://lrs.michbar.org/Find-a-Lawyer"
+    }
+   ],
+   "surveyor": [
+    {
+     "how": "Choose Professional Surveyor as the License Type, then the county.",
+     "office": "Michigan Department of Licensing and Regulatory Affairs (LARA)",
+     "url": "https://aca-prod.accela.com/MILARA/GeneralProperty/PropertyLookUp.aspx?isLicensee=Y"
+    }
+   ],
+   "title": [
+    {
+     "office": "Michigan Department of Insurance and Financial Services, DIFS Locators",
+     "url": "https://difs.state.mi.us/Locators"
+    }
+   ]
+  },
+  "MN": {
+   "attorney": [
+    {
+     "how": "Choose Real Estate as the practice area, then enter the city or zip code.",
+     "office": "Minnesota State Bar Association, Find a Lawyer",
+     "url": "https://mnbars.org/?pg=FindALawyer"
+    }
+   ],
+   "surveyor": [
+    {
+     "office": "Minnesota Board of AELSLAGID",
+     "url": "https://mn.gov/aelslagid/license-lookup/"
+    }
+   ],
+   "title": [
+    {
+     "how": "Choose Insurance, Producers/Agencies, then Minnesota on the Sircon page.",
+     "office": "Minnesota Department of Commerce, License Lookup",
+     "url": "https://mn.gov/commerce/licensing/license-lookup"
+    }
+   ]
+  },
+  "MO": {
+   "attorney": [
+    {
+     "how": "Choose Real Estate as the area of practice, then the county.",
+     "office": "The Missouri Bar, LawyerSearch",
+     "url": "https://mobar.org/public/LawyerSearch.aspx"
+    }
+   ],
+   "surveyor": [
+    {
+     "office": "Missouri Board for Architects, Professional Engineers, Professional Land Surveyors and Professional Landscape Architects",
+     "url": "https://pr.mo.gov/apelsla"
+    }
+   ],
+   "title": [
+    {
+     "office": "Missouri Department of Commerce and Insurance",
+     "url": "https://insurance.mo.gov/CompanyAgentSearch/search/search-agents.php"
+    }
+   ]
+  },
+  "OK": {
+   "attorney": [
+    {
+     "how": "Choose Real Property Land as the practice area, then the county, then Apply Filters.",
+     "office": "Oklahoma Bar Association, Find a Lawyer",
+     "url": "https://my.okbar.org/find-a-lawyer/"
+    }
+   ],
+   "surveyor": [
+    {
+     "how": "Click Search for a Licensee or Firm.",
+     "office": "Oklahoma State Board of Licensure for Professional Engineers and Land Surveyors",
+     "url": "https://oklahoma.gov/pes.html"
+    }
+   ],
+   "title": [
+    {
+     "how": "Follow the NAIC link, choose OK, Licensee, Business Entity, then enter the business name.",
+     "office": "Oklahoma Insurance Department, Title Insurance Contacts",
+     "url": "https://www.oid.ok.gov/licensing-and-education/title-insurance-contacts/"
+    },
+    {
+     "how": "Find your county to see its abstract and title companies.",
+     "office": "Oklahoma Abstractors Board, Abstractor Directory & Rates",
+     "url": "https://oklahoma.gov/abstractor/oab-directory-rates.html"
+    }
+   ]
+  },
+  "PA": {
+   "attorney": [
+    {
+     "how": "Choose a practice category and your county, or contact the county bar if not listed.",
+     "office": "Pennsylvania Bar Association, Lawyer Referral Service",
+     "url": "https://www.pabar.org/PBA/PBA/Forms/LRS-Client-Referral.aspx"
+    }
+   ],
+   "surveyor": [
+    {
+     "how": "Open the PALS search and look up the surveyor by name or licence number.",
+     "office": "Pennsylvania Department of State, Pennsylvania Licensing System (PALS)",
+     "url": "https://www.pa.gov/services/dos/verify-a-professional-or-occupational-license"
+    }
+   ],
+   "title": [
+    {
+     "how": "Choose Resident Title Agency, enter the city, then choose Pennsylvania.",
+     "office": "Pennsylvania Insurance Department, Licensee Search",
+     "url": "https://apps02.ins.pa.gov/producer/alist1.asp"
+    }
+   ]
+  },
+  "SC": {
+   "attorney": [
+    {
+     "how": "Use the online referral link or call 803-799-7100, then choose your county.",
+     "office": "South Carolina Bar, Lawyer Referral Service",
+     "url": "https://www.scbar.org/for-the-public/quicklinks/get-legal-help/"
+    }
+   ],
+   "surveyor": [
+    {
+     "office": "South Carolina LLR, Board of Registration for Professional Engineers and Surveyors",
+     "url": "https://verify.llronline.com/LicLookup/Engineers/Engineer.aspx?div=50"
+    }
+   ],
+   "title": [
+    {
+     "how": "Click Search for Agencies, which opens the NAIC lookup tool.",
+     "office": "South Carolina Department of Insurance",
+     "url": "https://online.doi.sc.gov/Eng/Public/Static/DBSearch.aspx"
+    }
+   ]
+  },
+  "TN": {
+   "attorney": [
+    {
+     "how": "Pick the local bar service for your area, such as Memphis for West Tennessee.",
+     "office": "Tennessee Bar Association, Find an Attorney",
+     "url": "https://www.tba.org/?pg=find-an-attorney"
+    }
+   ],
+   "surveyor": [
+    {
+     "office": "Tennessee Department of Commerce and Insurance, licence search",
+     "url": "https://search.cloud.commerce.tn.gov/"
+    }
+   ],
+   "title": [
+    {
+     "office": "Tennessee Department of Commerce and Insurance",
+     "url": "https://www.tn.gov/commerce/insurance/agent-producer-resources/licensing-packets-instructions-forms/quick-links.html"
+    }
+   ]
+  },
+  "TX": {
+   "attorney": [
+    {
+     "how": "Call 800-252-9690 or use the online page, and give the county.",
+     "office": "State Bar of Texas, Lawyer Referral and Information Service",
+     "url": "https://www.texasbar.com/lris/"
+    }
+   ],
+   "surveyor": [
+    {
+     "how": "Enter the city and state to list registered surveying firms.",
+     "office": "Texas Board of Professional Engineers and Land Surveyors",
+     "url": "https://pels.texas.gov/roster/lsfirmsearch.html"
+    }
+   ],
+   "title": [
+    {
+     "how": "Filter the list by county.",
+     "office": "Texas Department of Insurance, title agencies by county",
+     "url": "https://data.texas.gov/d/y9ze-ft94"
+    }
+   ]
+  },
+  "WI": {
+   "attorney": [
+    {
+     "how": "Call 800-362-9082 or search online by location and area of practice.",
+     "office": "State Bar of Wisconsin, Lawyer Referral Service",
+     "url": "https://www.wisbar.org/forPublic/INeedaLawyer/pages/lrs.aspx"
+    }
+   ],
+   "surveyor": [
+    {
+     "office": "Wisconsin Department of Safety and Professional Services, LicensE",
+     "url": "https://license.wi.gov/s/license-lookup"
+    }
+   ],
+   "title": [
+    {
+     "how": "Open the Lookup Tool, choose Wisconsin, Licensee, Business Entity, then enter the agency name.",
+     "office": "Wisconsin Office of the Commissioner of Insurance",
+     "url": "https://oci.wi.gov/Pages/Consumers/Look-Up.aspx"
+    }
+   ]
+  }
+ }
+}

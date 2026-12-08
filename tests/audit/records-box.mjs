@@ -26,7 +26,7 @@ check('landRecordsLinked', !!r && r.links.some(l => l.kind === 'Land records' &&
 check('saysNoTitleCheck', !!r && /TAXACQ does not check title/.test(r.text), r && r.text);
 check('saysWhatToLookFor', !!r && /mortgages/.test(r.text) && /lis pendens/.test(r.text), null);
 check('noDeepLinks', !!r && r.links.every(l => !/[?&](case|instrument|parcel|pin|doc)/i.test(l.href)), r && r.links);
-const navHas = await pg.evaluate(() => [...document.querySelectorAll('.detail-nav button, .detail-nav a')].some(x => /Title & liens/.test(x.textContent)));
+const navHas = await pg.evaluate(() => [...document.querySelectorAll('.detail-nav button, .detail-nav a')].some(x => /Title & liens/.test(x.title)));
 check('sectionNavListsIt', navHas, navHas);
 // A county with nothing on file says so plainly.
 const missing = await pg.evaluate(() => window.__tdwTitleLiensFor ? window.__tdwTitleLiensFor({ state: 'FL', county: 'Nowhere', source: 'laft' }) : '');

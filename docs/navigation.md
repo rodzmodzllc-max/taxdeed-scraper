@@ -74,3 +74,60 @@ one card with the other ledger's record folded underneath
 `#map`, `#/auctions`, `#/lands`, `#/certificates`, `#/<slug>/<pid>` all
 keep working; `showPage("auctions")` is accepted as `list`. `#pageAuctions`
 was renamed `#pageList`.
+
+## Simpler app (2026-12-08)
+
+The owner found the features scattered and unexplained. No feature or data was
+removed; they were put in fewer places and explained.
+
+- **Saved** (`#/saved`, `renderSavedPage()`): the one page for Watchlist,
+  Favorites, My Research, Watch a county, Saved searches and Alerts. It is in
+  the phone bar and the desktop header, and stays lit on Watchlist and
+  My Research.
+- **How TAXACQ works** (`#/help`, `renderHelpPage()`, topics in
+  `helpTopics()`): every feature in plain words, with a button that opens it.
+  A new feature needs a topic here.
+- **Account menu:** Home, Saved, Alerts, Counties, Buyer's Guide, How TAXACQ
+  works. Profile, password, billing, theme and account deletion fold under
+  **Settings** (`#acctSettings`).
+- **"How this page works"** (`#pageHow`, `pageHowLines()`): one folded line per
+  page, not on Map, Saved or Help. Hidden with `tdw_pagehow_hidden`, brought
+  back from Help.
+- **Counties** is the new name of County Intelligence. It opens on the places
+  that have listings; "All" is beside it.
+- **Property contents** have at most seven buttons (`detailNavGroups()`).
+  `data-target` is the first section, `data-covers` every section it stands for.
+- **Price slider** (`bidStops()`): the handles stand on a list of amounts with
+  small steps at the low end, and liens have their own smaller list. A handle's
+  DOM value is its place in that list. The boxes and the filter keep exact dollars.
+- **Has a price** (`#hasPriceOnly`, `state.hasPrice`): leaves out listings with
+  no published amount, on every list. A saved search stores it as `bid_min: 0`.
+- **Sale days on a phone**: one low row; a day's counties open on a tap.
+- **One help line**: the Buyer's Guide link of a list is inside "How this page
+  works", not under the title.
+- **Few filters** (`installFewFilters()`, `retiredFilterIds()`): the panel shows
+  price, favorites, size, buying steps or sale dates, kind and county. The other
+  controls are in the page but hidden; one that a saved search or a typed
+  question sets shows as a removable chip. `localStorage tdw_all_filters=1`
+  shows them all (support, and `tests/run_test.mjs`).
+- **Sort** offers only what fits the list (`sortChoices()`).
+- **Less before the first listing:** "About this list" and the source status
+  share one line. The county page folds how complete the records are.
+
+## Who can help you finish (2026-12-08)
+
+`closingHelpHtml(p)` is on every property page (guided and full) and every
+county page: a title company, a real-estate attorney and a land surveyor (not
+for a lien), with what each does and what to ask.
+
+- `data/closing_help_links.csv` → `scripts/build_closing_help.py` →
+  `public/closing-help.json`: the official register or bar page per state. Steps
+  only for a page that was read. To add a state, add its three roles.
+- `scripts/build_title_agencies_tx.py` → `public/title-agencies-tx.json`: the
+  Texas Department of Insurance's open data names the title agencies licensed
+  per county. Run it by hand to refresh; the page shows the date.
+- Order is mechanical (Texas address, then fewest counties served, then A to Z)
+  and the page says so. Never rate, recommend or take payment without changing
+  the sentence that says we do not.
+- **Florida and Louisiana** offer downloadable files too, not used: Florida's
+  site terms ask for permission to republish, and Louisiana's were not readable.

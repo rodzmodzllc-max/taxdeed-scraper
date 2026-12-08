@@ -29,7 +29,7 @@ for (const look of ['classic', 'merged']) {
     return { title: t.textContent.trim(), titleDigits: /\d/.test(t.textContent),
       total: tot && !tot.hidden ? tot.textContent.replace(/\s+/g, ' ').trim() : null,
       totalBeforeBar: !!(tot && bar && (tot.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING)),
-      guide: !!document.querySelector('#listSubtitle .list-guide-link[data-action="buyersguide"]') };
+      guide: !!document.querySelector('#pageHow:not([hidden]) .list-guide-link') && !document.querySelector('#listSubtitle .list-guide-link') };   // 2026-12-08: one help line, not two
   });
   check(look + '_titleHasNoCount', head.title === 'Available in Florida' && !head.titleDigits, head);
   check(look + '_totalAboveBar', head.total === '2 properties' && head.totalBeforeBar, head);
@@ -56,7 +56,7 @@ for (const look of ['classic', 'merged']) {
   check(look + '_barCountyCount', /^(Bay|Citrus) County$/.test(bar.name) && bar.count === '1 property', bar);
   if (look === 'classic') {
     await pg.evaluate(() => window.scrollTo(0, 0));
-    await pg.click('#listSubtitle .list-guide-link');
+    await pg.click('#pageHow > summary'); await pg.click('#pageHow .list-guide-link');
     await pg.waitForTimeout(1200);
     const g = await pg.evaluate(() => ({ hash: location.hash, shown: !document.getElementById('pageGuide').hidden }));
     check('guideLinkOpensGuide', g.hash === '#/guide?ledger=AVAILABLE' && g.shown, g);
@@ -83,7 +83,7 @@ for (const look of ['classic', 'merged']) {
       headSteps: heads.filter(h => h.querySelector('.xt-trail')).length, first: heads[0] ? heads[0].querySelector('.xt-guide-link') && heads[0].querySelector('.xt-guide-link').dataset.county : null,
       county: heads[0] ? heads[0].dataset.countyHead : null };
   });
-  check('availableSubtitleIsTheGuideLinkOnly', r.subLinks === 1 && /^Buyer's Guide: how to acquire Available property/.test(r.sub) && !/What can I acquire now|over the counter|count/i.test(r.sub), r);
+  check('availableSubtitleSaysNothingExtra', r.subLinks === 0 && !/Buyer's Guide/.test(r.sub) && !/What can I acquire now|over the counter|count/i.test(r.sub), r);
   check('countyHeadsCarryGuideLinkNotSteps', r.heads > 0 && r.headLinks > 0 && r.headSteps === 0 && r.first === r.county, r);
   await pg.click('#xpStage [data-county-head] .xt-guide-link');
   await pg.waitForTimeout(1200);
@@ -102,7 +102,7 @@ for (const look of ['classic', 'merged']) {
   pg.on('pageerror', e => errors.push('noguide: ' + e.message));
   await pg.goto(root + 'index.html#/lands', { waitUntil: 'networkidle' });
   await pg.waitForTimeout(1500);
-  const r = await pg.evaluate(() => ({ link: !!document.querySelector('#listSubtitle .list-guide-link'), text: document.getElementById('listSubtitle').textContent }));
+  const r = await pg.evaluate(() => ({ link: !!document.querySelector('.list-guide-link'), text: document.getElementById('listSubtitle').textContent }));
   check('noGuideAccessNoGuideLine', !r.link && !/What can I acquire now\?|Buyer's Guide/.test(r.text), r);   // 2026-11-10: Available's line is the guide link or nothing
   await ctx.close();
 }

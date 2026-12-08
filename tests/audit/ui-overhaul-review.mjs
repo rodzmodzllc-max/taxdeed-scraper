@@ -116,13 +116,14 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   const r = await pg.evaluate(() => {
     const m = document.getElementById('accountMenu'), bar = document.getElementById('navBottom'), del = document.getElementById('deleteAccountBtn');
     if (!m || m.hidden || !del) return null;
-    m.scrollTop = m.scrollHeight;
+    document.getElementById('acctSettingsBtn').click();
+    del.scrollIntoView({ block: 'end' });
     const barTop = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
     return { menuBottom: Math.round(m.getBoundingClientRect().bottom), delBottom: Math.round(del.getBoundingClientRect().bottom), barTop: Math.round(barTop),
-      heads: [...m.querySelectorAll('.account-group-head')].map(h => h.textContent.trim()) };
+      settings: [...document.querySelectorAll('#acctSettings .account-item')].map(h => h.id).filter(Boolean) };
   });
   check('accountMenuAboveBar', !!r && r.menuBottom <= r.barTop && r.delBottom <= r.barTop, r);
-  check('accountMenuGroups', !!r && ['Account', 'Help'].every(h => r.heads.includes(h)), r && r.heads);
+  check('accountMenuSettings', !!r && ['editProfileBtn', 'changePasswordBtn', 'themeBtn', 'deleteAccountBtn'].every(h => r.settings.includes(h)), r && r.settings);
   await pg.context().close();
 }
 

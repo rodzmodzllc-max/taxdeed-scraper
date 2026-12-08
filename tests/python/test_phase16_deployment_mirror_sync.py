@@ -90,6 +90,7 @@ DEPLOYED_BUNDLE_FILES = (
     "available-coverage.json",
     "available-terms.json",
     "county-intelligence.json",
+    "closing-help.json", "title-agencies-tx.json",   # 2026-12-08 who can help you finish
     "county-records.json",   # 2026-10-05 county intelligence dossier
     "buyers-guide.json",          # 2026-10-29 Buyer's Guide (scripts/build_buyers_guide.py)
     "state-rules.json",           # 2026-10-10 state rules page (scripts/build_state_rules.py)

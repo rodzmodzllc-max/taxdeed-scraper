@@ -14,6 +14,8 @@ const errs = [];
 async function open(path, opts = {}) {
   const ctx = await b.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, hasTouch: !!opts.touch, isMobile: !!opts.touch });
   const pg = await ctx.newPage();
+  // Every sort and filter is tested here, also those the short menus hide (2026-12-08).
+  await pg.addInitScript(() => { try { localStorage.setItem('tdw_all_filters', '1'); } catch { /* storage off */ } });
   pg.on('pageerror', e => errs.push(path + ': ' + e.message));
   pg.on('dialog', d => d.accept());
   if (opts.init) await pg.addInitScript(opts.init);

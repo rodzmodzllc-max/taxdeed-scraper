@@ -1495,6 +1495,19 @@ html[data-shell="v3"] .cert-card{display:flex;flex-direction:column;gap:6px;padd
 @keyframes ssSwap{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sale-strip .ss-day{transition:none}.sale-strip .ss-day.on{transform:none}.sale-strip .ss-panel.ss-swap{animation:none}}
 .ss-q-only{margin:0 0 .5rem}
+/* Phones (2026-12-08): the days are one low row and a day's counties open on a
+   tap, so the first listing is on the first screen. */
+@media (max-width:760px){
+  .sale-strip:not(#_){margin:0 0 .5rem;padding:.3rem 0 0}
+  .sale-strip:not(#_) .ss-head{margin-bottom:.2rem;flex-wrap:nowrap}
+  .sale-strip:not(#_) .ss-sum{display:none}
+  .sale-strip:not(#_) .ss-day{min-height:52px;min-width:0;padding:.25rem .6rem;border-radius:10px;display:grid;grid-template-columns:auto auto auto;align-items:baseline;align-content:center;justify-items:center;column-gap:.25rem}
+  .sale-strip:not(#_) .ss-dd{font-size:1.05rem}
+  .sale-strip:not(#_) .ss-n{grid-column:1 / -1}
+  .sale-strip:not(#_):not([data-open]) .ss-panel{display:none}
+  .sale-strip:not(#_):not([data-open]) .ss-day.on{background:var(--paper-white,#FBFBF9);border-color:var(--rust);color:var(--charcoal);transform:none;box-shadow:none}
+  .sale-strip:not(#_):not([data-open]) .ss-day.on :is(.ss-wd,.ss-mon,.ss-n){color:var(--ink-soft)}
+}
 
 /* Price note on cards (2026-10-26): it opened as a floating bubble that ran
    off a phone screen and was clipped by the card. It now opens inside the
@@ -2158,3 +2171,36 @@ html[data-shell="v3"] .hdr-nav .nav-item[data-nav-ledger] .nav-ledger-name{displ
 /* Sign-in card: the way to the public listings (2026-12-07). */
 .auth-see-listings{display:flex;align-items:center;justify-content:center;min-height:48px;margin:.9rem 0 .3rem;padding:.4rem 1rem;border:1px solid var(--forest);border-radius:var(--radius);color:var(--forest);font-weight:600;text-decoration:none;text-align:center}
 .auth-see-listings:hover{background:var(--forest);color:#F8F8F5}
+
+/* Who can help you finish (2026-12-08): title company, attorney, surveyor. */
+.closing-help .ch-intro{margin:.2rem 0 .6rem}
+.closing-help .ch-role{border-top:1px solid var(--rule,#D8DED6)}
+.closing-help .ch-role > summary{display:grid;gap:.15rem;padding:.7rem 1.6rem .7rem 0;cursor:pointer;list-style:none;position:relative;min-height:48px}
+.closing-help .ch-role > summary::-webkit-details-marker{display:none}
+.closing-help .ch-role > summary::after{content:"+";position:absolute;right:.3rem;top:.6rem;font-size:1.2rem;font-weight:600}
+.closing-help .ch-role[open] > summary::after{content:"\2212"}
+.closing-help .ch-role > summary span{font-size:.9rem;color:var(--ink-soft,#56695E)}
+.closing-help .ch-role > summary i{font-style:normal;font-weight:500;font-size:.82rem;color:var(--ink-soft,#56695E);margin-left:.3rem}
+.closing-help .ch-ask{margin:.1rem 0 .7rem;font-size:.94rem}
+.closing-help .ch-find{margin:0 0 .3rem;font-size:.9rem;color:var(--ink-soft,#56695E)}
+.closing-help .ch-list{list-style:none;margin:0 0 .6rem;padding:0;display:grid;gap:.6rem}
+.closing-help .ch-list li{display:grid;gap:.1rem;min-width:0;overflow-wrap:anywhere}
+.closing-help .ch-list span{font-size:.88rem;color:var(--ink-soft,#56695E)}
+.closing-help a{font-weight:600;color:var(--forest,#1F3A2E);text-decoration:underline;text-underline-offset:3px}
+.closing-help .ch-more > summary{cursor:pointer;font-weight:600;padding:.5rem 0}
+.closing-help .ch-note{margin:.6rem 0 .3rem;font-size:.85rem;color:var(--ink-soft,#56695E)}
+:root[data-theme="dark"] .closing-help a{color:#C5D6CC}
+
+/* Less before the first listing (2026-12-08): "About this list" and the source
+   status share one quiet line; the county page folds its record-keeping. */
+.mega-section:not([data-x]) .ledger-head:has(> .ib-corner):not(#_){display:flex;flex-wrap:wrap;align-items:center;gap:0 1.2rem;padding-top:.2rem;padding-bottom:.2rem}
+.ledger-head:has(> .ib-corner) > *:not(.ib-corner):not(.ledger-status-fold){flex-basis:100%}
+.ledger-head > .ib-corner:not(#_){position:relative;top:auto;right:auto;margin:0}
+.ledger-head > .ib-corner > .ib-pop:not(#_){left:0;right:auto}
+.ledger-head > .ib-corner > .ib-btn:not(#_){border:0;background:none;padding:.3rem 0;text-decoration:underline;text-underline-offset:3px;font-size:.85rem;min-height:44px}
+.ledger-head > .ledger-status-fold:not(#_){margin:0;min-width:0}
+.ledger-head > .ledger-status-fold[open]:not(#_){flex-basis:100%}
+.ledger-head > .ledger-status-fold > summary:not(#_){text-transform:none;letter-spacing:0;font-size:.85rem;font-weight:600}
+.cty-head + .cty-section:not(#_){border-top:0;padding-top:0}
+.cty-fold{border-top:2px solid var(--forest,#1F3A2E);margin:1.6rem 0 0}
+.cty-fold > summary{cursor:pointer;font-weight:600;padding:.9rem 0;min-height:48px}

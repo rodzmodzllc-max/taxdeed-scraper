@@ -152,8 +152,12 @@ nothing new. `openWatchPicker()` in `app.js`; test `tests/audit/watch-picker.mjs
 - **Always there:** account menu and Alerts.
 - It names what TAXACQ does not read yet (`county-intelligence.json`), so nobody
   waits for a list that does not exist.
-- The e-mail box appears only when the e-mail is offered to that person, and is
-  never ticked for them. Otherwise the dialog says new listings show up in Alerts.
+- **It asks "How should we tell you about new listings?"** (2026-12-08): e-mail and
+  push on this device, right after saving, so nobody has to find Alerts first. Someone
+  who already watches places gets the question on top of the form. Each choice appears
+  only when it is offered to that person, is never ticked for them, and counts at once;
+  it is the same setting as the first row in Alerts (`watchTellHtml()`,
+  `setPushChoice()`). With neither offered, the dialog says they show up in Alerts.
 - A search saved for another state gets its starting point when that state's page
   is first opened (`ssSetStart()`), so old listings are not called new.
 

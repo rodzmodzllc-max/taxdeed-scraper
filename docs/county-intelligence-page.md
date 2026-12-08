@@ -28,13 +28,13 @@ Nothing new is fetched beyond `county-centroids.json`, which is loaded only for 
 
 | Section | Content |
 |---|---|
-| Research status | The six-step ladder below. |
+| How far we are | The six-step ladder below (2026-12-08: inside the fold "How complete our records are here"). |
 | Available | Properties on file, published figures grouped by semantic type (range as published, or "No amount published"), each source with publisher, publication and last read. Per source unit: the evidence status, authority, acquisition method, application document, official process page with its verified date, the county's steps, and candidate pages (marked not yet verified). |
 | Auctions | Upcoming count, next sale date, platform (registry source), opening/minimum bid range as published (never a price), registration and deposit only as the county's own published steps, sale calendar with official sale-day links, watched properties, and historical results. |
 | Liens & Certificates | Shown only when the county has certificate rows or a production certificate source. Covers certificate amounts (a lien, not a property price), interest rate, issue dates and redemption / expiration dates as published. |
-| Property intelligence | "X of N" for the parcel identifier, assessed, taxable, acreage / lot size, land use, homestead recorded, authoritative versus other coordinates, stored imagery, legal description and FDOR enrichment. |
-| Source truth | A table of every source: ledger, official source, source type, publication, last read and health. Deadlines are stated as never inferred. |
-| Research gaps | What is not known: amounts not published, purchase path not yet verified, coordinates missing or not official, auction process not verified, no past auction or no published result, winning bid not published, publication review pending, source unavailable, no source recorded. |
+| What we have on each property | "X of N" for the parcel identifier, assessed, taxable, acreage / lot size, land use, homestead recorded, authoritative versus other coordinates, stored imagery, legal description and FDOR enrichment. |
+| Where our records come from | A table of every source: ledger, official source, source type, publication, last read and health. Deadlines are stated as never inferred. |
+| What we do not know yet | What is not known: amounts not published, purchase path not yet verified, coordinates missing or not official, auction process not verified, no past auction or no published result, winning bid not published, publication review pending, source unavailable, no source recorded. |
 
 **Historical results:** only verified outcomes count, by label. Everything else is counted as "Result not published or not yet verified". Bidder identity and bidder count are never recorded.
 
