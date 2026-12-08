@@ -603,7 +603,10 @@ window.addEventListener("popstate", () => {
   if (selfBacks > 0) {
     selfBacks--;
     suppressHashRoute = true;
-    setTimeout(() => { suppressHashRoute = false; try { syncPageHash(); } catch { /* before the router loaded */ } }, 0);
+    // A property still open underneath (2026-12-07, the check sheet) - the
+    // page, or the desktop side panel - owns the address: the traversal has
+    // just restored it, so it is left alone.
+    setTimeout(() => { suppressHashRoute = false; try { if (!openPropertyOwnsHash()) syncPageHash(); } catch { /* before the router loaded */ } }, 0);
     return;
   }
   const layer = BACK_LAYERS.pop();
@@ -612,6 +615,10 @@ window.addEventListener("popstate", () => {
   popping = true;
   try { layer.close(); } finally { popping = false; }
 });
+
+function openPropertyOwnsHash() {
+  return BACK_LAYERS.some(l => l.name === "detail") || (shellPage === "list" && selectedPid != null && pidFromHash() === String(selectedPid));
+}
 
 window.tdwBack = { push: pushBackLayer, pop: popBackLayer };
 
@@ -11653,6 +11660,7 @@ function detailHtml(p) {
           ${String(p.status || "").trim() ? statusPillHtml(p) : ""}
           <button class="icon-btn heart-btn${fav ? " on" : ""}" data-action="fav" data-pid="${p.id}" type="button">${fav ? "♥ Favorited" : "♡ Favorite"}</button>
           ${bidListBtnHtml(p, false)}
+          ${bidSheetActionsHtml(p)}
         </div>
       </div>
     </header>`;
@@ -12461,6 +12469,7 @@ document.addEventListener("click", async e => {
   const pid = btn.dataset.pid;
 
   if (action === "retryload") { retryPropertyLoad(); return; }
+  if (action === "bidsheet" || action === "addcal") { await runBidSheetAction(action, btn); return; }
   if (action === "openhidden") { openHiddenModal(); return; }
   if (action === "countyintel") {
     // From the state picker: the picker's own history entry must be gone
@@ -20103,6 +20112,7 @@ function guidedDetailHtml(p) {
     <h2 class="detail-address">${tierTitle(p)}</h2>
     ${facts.length ? `<div class="tier-facts">${facts.map(f => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
     <div class="prop-top-actions" style="margin:.2rem 0 .5rem">${bidListBtnHtml(p, false)}</div>
+    ${bidSheetActionsHtml(p)}
     <section class="g-three" aria-label="Three things to know"><span class="g-eyebrow">Three things to know</span>${three}</section>
     ${mrvHtml(p, "detail-mrv")}
     <div class="guided" data-guided-pid="${esc(p.id)}">${guidedBodyHtml(p)}</div>
@@ -20884,6 +20894,122 @@ function titleLiensHtml(p) {
   return `<div class="detail-section title-liens" data-section="titleliens"><div class="detail-section-head">Check title &amp; liens</div>${body}${what}${disclaimer}</div>`;
 }
 
+
+// ==================== "Check before you bid" sheet + calendar (2026-12-07) ====================
+// bid-sheet.js draws the sheet and writes the .ics; everything it says about a
+// record comes from the functions the property page already uses. Function
+// declarations only (TDZ).
+function recordStillOpen(p) {
+  if (isGone(p)) return false;
+  const d = p.source === "auction" && p.sale_date ? daysUntil(p) : null;
+  return d === null || d >= 0;
+}
+// A calendar entry only for a sale that is still ahead and still on the
+// county's current list.
+function calendarSaleOk(p) {
+  return p.source === "auction" && !!p.sale_date && recordStillOpen(p) && !offCurrentSaleList(p);
+}
+function bidSheetLabel(p) { return p.source === "auction" ? "Check before you bid" : "Check before you buy"; }
+function bidSheetActionsHtml(p) {
+  if (!recordStillOpen(p)) return "";
+  const pid = esc(String(p.id));
+  return `<div class="bs-actions"><button type="button" class="bs-btn" data-action="bidsheet" data-pid="${pid}" aria-haspopup="dialog">${esc(bidSheetLabel(p))}</button>${calendarSaleOk(p) ? `<button type="button" class="bs-btn" data-action="addcal" data-pid="${pid}">Add to my calendar</button>` : ""}</div>`;
+}
+function bidSheetTitle(p) {
+  if (p.source === "certificate") return `Certificate #${p.certificate_no || "Unknown"}`;
+  return cardAddress(p) || (hasParcel(p) ? `Parcel ${parcelOf(p)}` : "Parcel number not published");
+}
+// The amount under the label its source gives it - the key figure's own rule.
+function bidSheetAmount(p) {
+  if (p.source === "certificate") return ["Certificate amount", hasPublishedBid(p) ? fmtMoney(p.bid) : "Not published", "A lien, not a property price"];
+  if (p.source === "laft") {
+    const i = amountInfo(p);
+    return [i.label || "Amount", i.value !== null && i.value !== undefined ? fmtMoney(i.value) : (i.display || "Not published"), i.note || ""];
+  }
+  return [auctionBidLabel(p, true), hasPublishedBid(p) ? fmtMoney(p.bid) : "Not published", isBidAmount(p) ? "Bidding starts here; it is not a price" : ""];
+}
+// What the record does not answer. A certificate has no bid, picture or map
+// point of its own, so its gaps are the due-diligence items it can have.
+function bidSheetGaps(p) {
+  if (p.source !== "certificate") return dataGaps(p);
+  return diligenceFor(p).filter(i => i.state === "NOT_PUBLISHED").map(i => `${i.label} not published`);
+}
+function bidSheetFlood(p) {
+  const f = floodShort(p);
+  return f.text + (p.flood_sfha === true ? " - in a Special Flood Hazard Area" : "") + (p.flood_checked_at ? ` (FEMA map, checked ${dateOnly(p.flood_checked_at)})` : "");
+}
+// Today in the reader's own calendar - the day daysUntil() counts from.
+function localDay() { const t = new Date(); return new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())).toISOString().slice(0, 10); }
+function bidSheetCtx(p) {
+  const region = regionOf(p), place = `${unitLabelOf(p.county)}, ${region}`;
+  const cert = p.source === "certificate";
+  const a = cert ? null : acquisitionOf(p);
+  const sale = p.source === "auction" && p.sale_date ? String(p.sale_date).slice(0, 10) : "";
+  const coords = coordinateProvenance(p), off = offCurrentSaleList(p);
+  const ident = [caseIdentText(p), hasParcel(p) ? `parcel ${parcelOf(p)}` : ""].filter(Boolean).join(", ") || "this property";
+  return {
+    id: p.id, esc, fmtDate: d => fmtDate(String(d).slice(0, 10)), state: region, county: p.county, place, saleDate: sale,
+    ledger: Object.keys(GUIDE_LEDGER_SOURCE).find(k => GUIDE_LEDGER_SOURCE[k] === p.source),
+    guideOn: guideAccess(), kind: tierKind(p), heading: bidSheetLabel(p), title: bidSheetTitle(p),
+    warning: off ? `This property was not on the county's list when it was last read (${dateOnly(off.countyRead)}). Confirm with the county that it is still in the sale.` : "",
+    source: recordSourceLink(p),
+    identity: [
+      ["Address", cert ? "" : realAddress(p) || "No street address in the listing"], ["County", place],
+      ["Parcel", hasParcel(p) ? String(parcelOf(p)) : "Not published"],
+      cert ? ["Certificate", String(p.certificate_no || "")] : ["Case", caseIdentText(p).replace(/^Case /, "")],
+      ["Legal description", p.legal_desc || ""], ["Source", sourceNameFor(p) || ""], ["Last read", p.last_seen_at ? dateOnly(p.last_seen_at) : "Not recorded"]
+    ],
+    money: [
+      p.source === "auction" ? ["Sale date", sale ? fmtDate(sale) : "Not scheduled", sale ? "Confirm it with the county before the day" : ""] : null,
+      bidSheetAmount(p),
+      cert && hasNum(p.interest_rate) ? ["Interest rate", `${p.interest_rate}%`] : null,
+      cert && p.expiration_date ? ["Expires", dateOnly(p.expiration_date)] : null,
+      !cert && hasValueNum(p.market) ? [valueLabel(p), fmtMoney(Number(p.market))] : null
+    ].filter(Boolean),
+    // The Guided checklist's own tasks, with their keys: one set of ticks.
+    tasks: guidedStages(p).flatMap(s => s.tasks.map(t => Object.assign({}, t, { stage: s.key, key: s.key + "." + t.key, how: String(t.how || "").replace("picture above", "picture on the property page") }))),
+    processHtml: p.source === "auction" ? (a.verified ? auctionProcessHtml(p) : "") : p.source === "laft" ? acquisitionHtml(p) : "",
+    contactHtml: p.source === "laft" ? acquisitionContactHtml(a) : "",
+    recordsHtml: titleLiensHtml(p),
+    map: cert ? [] : [["Flood zone", bidSheetFlood(p)],
+      ["Map point", coords.method === "NONE" ? "None on file" : `${Number(p.latitude).toFixed(5)}, ${Number(p.longitude).toFixed(5)} - ${coords.label}${coords.geometry_label ? ` (${coords.geometry_label.toLowerCase()})` : ""}`]],
+    mapLinks: cert ? [] : [[streetviewLinkLabel(p), fallbackStreetviewUrl(p)]].filter(x => x[1]),
+    gaps: bidSheetGaps(p),
+    stillQuestion: p.source === "auction" ? `Is ${ident} still in the sale${sale ? ` on ${fmtDate(sale)}` : ""}?`
+      : cert ? `Is certificate ${p.certificate_no || ""} still for sale, and what is the amount today?`
+      : `Is ${ident} still available, and what is the total due today?`,
+    printed: `Made ${fmtDate(localDay())} from the TAXACQ record${p.last_seen_at ? `. The official list was last read ${dateOnly(p.last_seen_at)}` : ""}.`,
+    storage: () => (RESEARCH && RESEARCH.loaded && RESEARCH.mode === "server" ? "ticks are saved to your account" : "ticks are kept in this browser only"),
+    ticked: key => !!journeyMarks(p)[key],
+    toggle: key => toggleJourneyTask(p, key),
+    ready: () => Promise.all([loadCountyRecords(), loadResearch(), ensureFullProvenance(p)].map(x => Promise.resolve(x).catch(() => null))),
+    outline: () => (cert ? Promise.resolve("") : boundaryFor(p.id, p).then(r => (r && r.status === "available" ? `Drawn on the property page's picture. ${r.boundary.attribution.credit}` : ""))),
+    onOpen: close => { document.body.style.overflow = "hidden"; pushBackLayer("bidsheet", close); },
+    onClose: () => { popBackLayer("bidsheet"); syncBodyScrollLock(); }
+  };
+}
+function calendarSale(p) {
+  const s = recordSourceLink(p), amt = bidSheetAmount(p);
+  return { id: p.id, date: String(p.sale_date || "").slice(0, 10), today: localDay(), current: calendarSaleOk(p), kind: saleKindOf(p).kind,
+    title: bidSheetTitle(p), place: `${unitLabelOf(p.county)}, ${regionOf(p)}`,
+    ident: [caseIdentText(p), hasParcel(p) && cardAddress(p) ? `Parcel ${parcelOf(p)}` : ""].filter(Boolean).join(", "),
+    amount: hasPublishedBid(p) ? `${amt[0]} on the list: ${amt[1]}` : "", link: s ? s.href : "" };
+}
+async function runBidSheetAction(action, btn) {
+  const p = ALL.find(x => String(x.id) === String(btn.dataset.pid));
+  if (!p) return;
+  try {
+    const m = await import("./bid-sheet.js");
+    if (action === "bidsheet") { btn.focus(); await m.openSheet(() => bidSheetCtx(p)); return; }
+    btn.disabled = true;
+    const ev = await m.downloadCalendar(calendarSale(p), guideAccess() ? { state: regionOf(p), county: p.county } : null);
+    if (!ev.length) showErrorToast("This sale is no longer on the county's current list, so there is no date to add.");
+    else showToast(ev.length > 1 ? "Calendar file saved with the sale date and the published registration deadline. Open it to add them." : "Calendar file saved with the sale date. Open it to add it, and ask the county when registration closes.");
+  } catch (err) {
+    (window.__tdwBootErrors = window.__tdwBootErrors || []).push("bid-sheet: " + (err && err.message));
+    showErrorToast("That could not be opened right now. Check your connection and try again.");
+  } finally { btn.disabled = false; }
+}
 
 // ==================== Answers only, everywhere (owner, 2026-11-30) ====================
 // "Dont show extra unnecesary wording such as not verified not published not

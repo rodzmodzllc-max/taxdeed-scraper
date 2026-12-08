@@ -69,6 +69,7 @@ DEPLOYED_BUNDLE_FILES = (
     "experience-merged.js",
     # 2026-10-29 Buyer's Guide page module (loaded by app.js on #/guide).
     "buyers-guide.js",
+    "bid-sheet.js",   # 2026-12-07 "Check before you bid" sheet and calendar file (lazy-imported)
     "buyers-guide.css",
     # 2026-11-09 Home, shell chrome and the secondary pages (loaded on every page).
     "home.css",

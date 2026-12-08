@@ -72,7 +72,7 @@ const DEFAULT_QUESTIONS = {
 };
 
 let GUIDE_PROMISE = null, GUIDE_DATA = null;
-function loadGuide() {
+export function loadGuide() {
   if (!GUIDE_PROMISE) {
     const get = u => fetch(u, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
     GUIDE_PROMISE = Promise.all([get("buyers-guide.json"), get("state-rules.json")]).then(([guide, rules]) => (GUIDE_DATA = { guide, rules }));
@@ -99,7 +99,7 @@ function closedSet(key) { if (!UI.closed.has(key)) UI.closed.set(key, new Set())
 // ---------------------------------------------------------------- model
 // One shape for both data sources: { questions: [...], answer(q, county), countyAnswers(q) }.
 const answered = a => !!(a && a.answer && ANSWERED.has(a.status));
-function ledgerModel(data, st, ledger) {
+export function ledgerModel(data, st, ledger) {
   const g = data.guide;
   if (g && g.states && has(g.states, st)) {
     const s = g.states[st];
