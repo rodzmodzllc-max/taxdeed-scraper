@@ -41,7 +41,6 @@ Supabase dashboard -> Edge Functions -> Secrets.
 | Name | Functions | Breaks without it | Rotate |
 |---|---|---|---|
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | all except billing-checkout / billing-portal (which read them through `_shared/billing_http.ts`) | everything; provided by Supabase automatically | rotates with the project's secret key |
-| `SAVED_SEARCH_EMAIL` | saved-search-email | nothing is sent; only the exact value `on` sends. Off until the owner approves (`docs/customer-monitoring.md` section 5). A GitHub repository variable of the same name starts the schedule | not a secret value |
 | `RESEND_API_KEY` | self-signup, notify-approval, notify-signup, guide-notify, saved-search-email, send-digest | approval and new-sign-up e-mails are not sent (accounts are still created and approved) | Resend dashboard -> API keys: create, update the secret, revoke the old one. Use a separate key for Supabase Auth SMTP so each can be revoked alone. |
 | `OWNER_EMAIL`, `NOTIFY_FROM_EMAIL`, `NOTIFY_WEBHOOK_SECRET` | notify-signup (older, webhook-driven alert) | that alert; the newer outbox alert (migration 030) uses a fixed address in code | change the values; the webhook secret must match the database webhook header |
 | `DIGEST_FROM_EMAIL`, `DIGEST_DAYS`, `DIGEST_CRON_SECRET` | send-digest | the digest. It is **not deployed** (pre-sale blocker 13) | - |

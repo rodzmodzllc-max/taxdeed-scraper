@@ -1742,6 +1742,9 @@ const MONITOR = {
   tables: { saved_searches: null, user_alerts: null, alert_preferences: null, property_change_events: null, product_events: null },
   savedSearches: [], alerts: [], prefs: null, events: [], runs: null, loaded: false, searchTimer: null, queue: [], sessionTracked: false
 };
+// Push on this device, and "open Alerts" asked for by a push. Up here because showApp() can run before the code further down.
+const PUSH = { key: null, devices: 0, here: false, busy: false, fresh: false, note: "" };
+const OPEN_ALERTS = { wanted: false };
 
 // The Map page's own toolbar state (search/county/ledger/watchlist-only -
 // see computeMapRows()/renderMapPage() in the "Map page (Phase 54)" section
@@ -4457,6 +4460,10 @@ async function doSignOut(reason) {
   stopIdleWatch();
   try { sessionStorage.removeItem("tdw_recovery_pending"); } catch { /* storage blocked */ }
   if (reason) sessionStorage.setItem("tdw_signout_reason", reason);
+  // Signing out takes this device off push. The idle sign-out does not: it
+  // would end push for everybody who leaves the app open for an hour, and a
+  // push names no address and no person.
+  else await forgetPushDevice();
   await sb.auth.signOut();
   location.reload();
 }
@@ -4875,6 +4882,7 @@ async function showApp() {
   const deepLinkedPid = pidFromHash();
   // #/governance (admin-only view): captured before setLedger() rewrites the hash.
   const wantsGovernance = isGovernanceHash();
+  if (isAlertsHash()) OPEN_ALERTS.wanted = true;      // a push notification's link
   // The bootstrap reaches showApp() twice on a normal load (the getSession()
   // path and the initial auth event). A load already completed for this same
   // account is reused - the state's pages are never downloaded twice. A
@@ -14265,6 +14273,7 @@ document.querySelectorAll("#ledgerTabs .ledger-tab[data-ledger]").forEach(btn =>
 // own replaceState, since replaceState never emits hashchange.
 window.addEventListener("hashchange", () => {
   if (suppressHashRoute) { suppressHashRoute = false; return; }   // a self-back's own traversal (see popstate)
+  if (isAlertsHash()) { syncPageHash(); openAlertsFromPush(); return; }
   if (isGovernanceHash()) { openGovernance(); return; }          // admin-only view; refused (and the hash rewritten) otherwise
   const r = routeFromHash();
   if (!r) return;
@@ -15659,19 +15668,19 @@ function watchChangesHtml(wc) {
   const elsewhereNote = elsewhere ? ` ${elsewhere} more saved under another state ${elsewhere === 1 ? "is" : "are"} not compared here.` : "";
   if (!wc || !wc.since) {
     return `<div class="dash-empty">No earlier visit recorded in this browser yet${watched ? ` - ${watched} ${scope} snapshotted now` : ""}.${elsewhereNote} Changes to sale date, opening bid, status or presence of your watchlist and favorites will be listed here on the next load.</div>
-      <p class="watch-changes-note">Tracked in this browser only. No e-mail or push notifications exist yet.</p>`;
+      <p class="watch-changes-note">Tracked in this browser only. What you are told about is set in the account menu, under Alerts.</p>`;
   }
   const since = new Date(wc.since).toLocaleString();
   if (!wc.items.length) {
     return `<div class="dash-empty">No changes to your ${watched} ${scope} since ${esc(since)}.${elsewhereNote}</div>
-      <p class="watch-changes-note">Compares sale date, opening bid, status and presence. Tracked in this browser only - no e-mail or push notifications exist yet.</p>`;
+      <p class="watch-changes-note">Compares sale date, opening bid, status and presence. Tracked in this browser only. What you are told about is set in the account menu, under Alerts.</p>`;
   }
   return `<div class="watch-changes">${wc.items.map(it => `
     <div class="watch-change" data-pid="${esc(it.pid)}">
       <div class="wc-title">${it.label}${it.county ? ` <span class="muted">· ${esc(it.county)}</span>` : ""}</div>
       <ul>${it.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
     </div>`).join("")}</div>
-    <p class="watch-changes-note">Since ${esc(since)}, in this browser only. No e-mail or push notifications exist yet.</p>`;
+    <p class="watch-changes-note">Since ${esc(since)}, in this browser only. What you are told about is set in the account menu, under Alerts.</p>`;
 }
 
 // ==================== SaaS hardening (2026-09-29): account lifecycle + support + help modals ====================
@@ -15680,7 +15689,7 @@ function watchChangesHtml(wc) {
 function simpleModal(name, ids) {
   const modal = document.getElementById(ids.modal);
   if (!modal) return { open() {}, close() {} };
-  const close = () => { if (modal.hidden) return; modal.hidden = true; popBackLayer(name); restoreModalFocus(); };
+  const close = () => { if (modal.hidden) return; modal.hidden = true; popBackLayer(name); restoreModalFocus(); if (ids.onClose) ids.onClose(); };
   const open = returnEl => { const wasHidden = modal.hidden; modal.hidden = false; pushBackLayer(name, close); if (wasHidden) focusIntoModal(modal, returnEl); };
   const closeBtn = document.getElementById(ids.close);
   if (closeBtn) closeBtn.addEventListener("click", close);
@@ -15785,6 +15794,7 @@ const deleteAccountUi = simpleModal("deleteaccount", { modal: "deleteAccountModa
     stopIdleWatch();
     sessionStorage.setItem("tdw_signout_reason", "deleted");
     try { localStorage.removeItem(WATCH_SNAPSHOT_KEY); } catch { /* ignore */ }
+    await forgetPushDevice();
     await sb.auth.signOut();
     location.reload();
   });
@@ -16904,7 +16914,7 @@ function renderShellExtras(shown, activeLedger) {
 //     search seen;
 //   * alerts           - rows scripts/detect_property_changes.py wrote to
 //     user_alerts (migration 024). Saved-search matches can also be e-mailed
-//     once a day (migration 053, ssEmailOn()); until that is switched on,
+//     once a day (migration 053, ssEmailOn()); while the database says off,
 //     nothing is sent and the page says so;
 //   * change history   - property_change_events, server-detected;
 //   * analytics        - product_events (insert-own, admin read). No search
@@ -17074,21 +17084,41 @@ async function ssPersist(s, patch) {
     ssLocalWrite(ssLocalRead().map(x => (x.id === s.id ? s : x)));
   }
 }
-async function ssCreate(name, criteria) {
-  const rows = savedSearchRows(criteria);
-  const s = { id: ssNewId(), name: name.slice(0, 80), state: PAGE_STATE, criteria, alerts_enabled: ssServer(),
-    last_viewed_at: new Date().toISOString(), last_match_ids: rows.map(p => p.id), created_at: new Date().toISOString() };
+// Is every row this search could match loaded on this page? Only then can
+// "what matches now" be its starting point.
+function ssRowsLoaded(criteria, st) {
+  const k = (criteria || {}).ledger;
+  return st === PAGE_STATE && PROPERTIES_LOADED && (k ? LEDGER_LOAD[k] === "done" : allLedgersSettled());
+}
+async function ssCreate(name, criteria, st = PAGE_STATE) {
+  // A search for another state (or a list still loading) gets its starting
+  // point from ssSetStart, once its rows are loaded.
+  const known = ssRowsLoaded(criteria, st);
+  const rows = known ? savedSearchRows(criteria) : [];
+  const s = { id: ssNewId(), name: name.slice(0, 80), state: st, criteria, alerts_enabled: ssServer(),
+    last_viewed_at: known ? new Date().toISOString() : null, last_match_ids: rows.map(p => p.id), created_at: new Date().toISOString() };
   if (ssServer()) {
     const r = await sb.from("saved_searches").insert({ id: s.id, name: s.name, state: s.state, criteria: s.criteria, alerts_enabled: s.alerts_enabled, last_viewed_at: s.last_viewed_at, last_match_ids: s.last_match_ids });
     if (r && r.error) { showErrorToast("Couldn't save the search: " + r.error.message); return null; }
   } else {
     ssLocalWrite(ssLocalRead().concat([s]));
   }
-  ssWriteFp(s.id, rows);
+  if (known) ssWriteFp(s.id, rows);
+  else if (st === PAGE_STATE) Promise.resolve(PROPERTIES_DONE).then(ssSetStart, () => {});
   MONITOR.savedSearches.push(s);
   track("saved_search_created", { criteria_keys: Object.keys(criteria).length, server: ssServer() });
   if (s.alerts_enabled) track("alert_created", { kind: "saved_search_new_match" });
   return s;
+}
+// The starting point of a search saved before its rows were loaded: what
+// matches now. Nothing that was already listed is reported as "new".
+async function ssSetStart() {
+  for (const s of MONITOR.savedSearches.filter(x => x.state === PAGE_STATE && !x.last_viewed_at && !(x.last_match_ids || []).length)) {
+    if (!ssRowsLoaded(s.criteria, s.state) || LOAD_ISSUES.length) continue;
+    const rows = savedSearchRows(s.criteria || {});
+    ssWriteFp(s.id, rows);
+    await ssPersist(s, { last_viewed_at: new Date().toISOString(), last_match_ids: rows.map(p => p.id) });
+  }
 }
 async function ssDelete(s) {
   if (ssServer()) {
@@ -17147,7 +17177,8 @@ function savedSearchDiff(s) {
   const prev = new Set((s.last_match_ids || []).map(String));
   const fp = ssReadFp(s.id);
   const nowIds = new Set(rows.map(p => String(p.id)));
-  const added = rows.filter(p => !prev.has(String(p.id)));
+  const started = !!s.last_viewed_at || prev.size > 0;   // see ssSetStart
+  const added = started ? rows.filter(p => !prev.has(String(p.id))) : [];
   const changed = fp ? rows.filter(p => prev.has(String(p.id)) && fp[p.id] && fp[p.id].f !== ssFingerprint(p)) : [];
   const removed = Array.from(prev).filter(id => !nowIds.has(id)).map(id => {
     const p = ALL.find(x => String(x.id) === id);
@@ -17262,9 +17293,9 @@ function changeHistoryListHtml(events) {
 }
 function monitorSectionHtml(p) {
   const watched = BIDLIST.has(p.id), fav = FAVS.has(p.id);
-  const status = watched && fav ? "On your watchlist and in your favorites." : watched ? "On your watchlist." : fav ? "In your favorites." : "Not watched. Add it to your watchlist to check it for changes in this browser - there are no e-mail or push alerts.";
+  const status = watched && fav ? "On your watchlist and in your favorites." : watched ? "On your watchlist." : fav ? "In your favorites." : "Not watched. Add it to your watchlist to be told when something changes.";
   const alertsLine = MONITOR.tables.user_alerts === true
-    ? `Alerts for watched properties are ${MONITOR.prefs && MONITOR.prefs.watch_changes === false ? "<b>off</b>" : "<b>on</b>"} (account menu → Alerts). They appear in the Alerts inbox; e-mail delivery is not available yet.`
+    ? `Alerts for watched properties are ${MONITOR.prefs && MONITOR.prefs.watch_changes === false ? "<b>off</b>" : "<b>on</b>"} (account menu → Alerts). You choose there how you get them.`
     : "Server alerts are not enabled on this deployment yet. Changes to watched properties are compared in this browser each time you load the app (Watchlist → changes).";
   const body = `<div class="monitor-block">
     <p class="monitor-status"><b>${esc(status)}</b></p>
@@ -17321,6 +17352,13 @@ const MONITOR_MODALS_HTML = `
 <button class="detail-close" id="alertsCloseBtn" type="button" aria-label="Close">&times;</button>
 <h2 class="detail-address" style="font-size:1.15rem">Alerts</h2>
 <div id="alertsBody" class="terms-body"></div>
+</div>
+</div>
+<div class="detail-modal" id="watchPickerModal" hidden>
+<div class="detail-modal-inner watch-picker" id="watchPickerInner" role="dialog" aria-modal="true" aria-labelledby="watchPickerHead">
+<button class="detail-close" id="watchPickerCloseBtn" type="button" aria-label="Close">&times;</button>
+<h2 class="detail-address" id="watchPickerHead"></h2>
+<div id="watchPickerBody" class="terms-body"></div>
 </div>
 </div>`;
 let savedSearchesUi = null, alertsUi = null;
@@ -17381,60 +17419,273 @@ function alertItemHtml(a) {
       <span class="dec-sub">${esc(ALERT_KIND_LABELS[a.kind] || a.kind)}${p ? ` · <button type="button" class="link-btn" data-alert-open="${esc(String(a.id))}">${shortPropLabel(p)}</button>` : ""}</span></span>
   </li>`;
 }
-// Saved-search e-mails (2026-12-07): offered only when config.js says the
-// sender is on AND the server has migration 053's column (MONITOR.emailReady,
-// probed in loadMonitoring). Otherwise the page says they are not available.
+// Saved-search e-mails (2026-12-07): offered only when the database says so
+// for this person (app_settings 'saved_search_email', migration 053: on, or
+// test and an administrator). A missing function, an error or anything but
+// true means no, and the page says they are not available.
+async function readEmailOffered() {
+  try {
+    const { data, error } = await sb.rpc("saved_search_email_offered");
+    return !error && data === true;
+  } catch { return false; }
+}
 function ssEmailOn() { return MONITOR.emailReady === true && MONITOR.tables.alert_preferences === true && ssServer(); }
-function ssEmailWanted() { return ssEmailOn() && !!MONITOR.prefs && MONITOR.prefs.email_enabled === true; }
+function ssEmailWanted() { return ssEmailOn() && !!MONITOR.prefs && MONITOR.prefs.email_matches === true; }
+function emailHowOften() { return MONITOR.prefs && MONITOR.prefs.email_frequency === "weekly" ? "once a week" : "at most once a day"; }
 function ssEmailAddress() { return (ME && ME.email) || "your account's address"; }
 // Right after a search is saved: the offer, or what is already set.
 function ssEmailOfferHtml() {
   if (!ssEmailOn() || !MONITOR.ssJustSaved) return "";
   const s = MONITOR.savedSearches.find(x => x.id === MONITOR.ssJustSaved);
   if (!s || !s.alerts_enabled) return "";
-  if (ssEmailWanted() && MONITOR.prefs.saved_search_matches !== false) return `<p class="dec-sub ss-email-offer" id="ssEmailOffer" role="status" tabindex="-1">New matches for "${esc(s.name)}" will be e-mailed to ${esc(ssEmailAddress())}, at most once a day. Change this in the account menu, under Alerts.</p>`;
+  if (ssEmailWanted() && MONITOR.prefs.saved_search_matches !== false) return `<p class="dec-sub ss-email-offer" id="ssEmailOffer" role="status" tabindex="-1">New matches for "${esc(s.name)}" will be e-mailed to ${esc(ssEmailAddress())}, ${emailHowOften()}. Change this in the account menu, under Alerts.</p>`;
   return `<div class="ss-email-offer" id="ssEmailOffer" role="group" aria-label="E-mail for saved searches">
-    <p><b>Saved.</b> E-mail new matches for your saved searches to ${esc(ssEmailAddress())}? At most once a day, and every e-mail has an unsubscribe link.</p>
+    <p><b>Saved.</b> E-mail new matches for your saved searches to ${esc(ssEmailAddress())}? ${emailHowOften().replace(/^./, c => c.toUpperCase())}, and every e-mail has an unsubscribe link.</p>
     <button type="button" class="detail-btn" id="ssEmailYes">E-mail me</button> <button type="button" class="detail-btn" id="ssEmailNo">No thanks</button></div>`;
 }
-function renderAlertsModal() {
+function renderAlertsModal(opts) {
   const body = document.getElementById("alertsBody");
   if (!body) return;
   if (MONITOR.tables.user_alerts !== true) {
-    body.innerHTML = `<div class="support-unconfigured" id="alertsUnavailable"><b>Alerts are not available yet.</b> Changes to your watched properties are checked in this browser each time you load the app. No e-mail or push alerts are sent - see Watchlist.</div>`;
+    body.innerHTML = `<div class="support-unconfigured" id="alertsUnavailable"><b>Alerts are not available yet.</b> Changes to your watched properties are checked in this browser each time you load the app. See Watchlist.</div>`;
     return;
   }
-  const prefs = MONITOR.prefs || { watch_changes: true, saved_search_matches: true, email_enabled: false };
   const unread = MONITOR.alerts.filter(a => !a.read_at).length;
   body.innerHTML = `
-    <div class="alert-prefs" id="alertPrefs">
-      <label class="tog"><input type="checkbox" id="prefWatchChanges"${prefs.watch_changes !== false ? " checked" : ""}> <span>Changes to my watched properties</span></label>
-      <label class="tog"><input type="checkbox" id="prefSavedSearch"${prefs.saved_search_matches !== false ? " checked" : ""}> <span>New matches for my saved searches</span></label>
-      ${ssEmailOn()
-        ? `<label class="tog"><input type="checkbox" id="prefEmail"${ssEmailWanted() ? " checked" : ""}${prefs.saved_search_matches === false ? " disabled" : ""}> <span>E-mail me new matches for my saved searches, at most once a day (${esc(ssEmailAddress())})</span></label>`
-        : `<label class="tog"><input type="checkbox" id="prefEmail" disabled> <span>E-mail alerts are not available yet; alerts appear here only</span></label>`}
-    </div>
+    <details class="notify" id="notifySettings"${opts && opts.fromPush ? "" : " open"}><summary>Notifications</summary><div id="notifyBody">${notifyHtml()}</div></details>
+    <p class="alert-watch"><button type="button" class="detail-btn" id="alertsWatchBtn">${esc(watchMenuLabel())}</button> <span class="dec-sub">Be told when something new is listed there.</span></p>
     <div class="alert-actions"><span id="alertsUnreadText">${unread} unread</span>${unread ? ` <button type="button" class="detail-btn" id="alertsMarkRead">Mark all read</button>` : ""}</div>
     ${MONITOR.alerts.length ? `<ol class="dec-history alert-list" id="alertList">${MONITOR.alerts.map(alertItemHtml).join("")}</ol>`
       : `<div class="dash-empty" id="alertList">No alerts yet. They are generated after each data sync when a watched property or a saved search changes.</div>`}
     <p class="dec-sub">Alerts are generated from server-detected changes to fields this app stores. Leaving a list is reported as a removal, never as a sale.</p>`;
 }
-function openAlerts(returnEl) {
-  renderAlertsModal();
+function openAlerts(returnEl, opts) {
+  renderAlertsModal(opts);
   if (alertsUi) alertsUi.open(returnEl);
 }
+// The e-mail and push choices (migrations 053 and 054) are written only when
+// the person makes them here: another preference saved from an old tab never
+// undoes an unsubscribe. A type turned off in the app is never written by the
+// detector, so its e-mail and push go off with it (the database does the same).
 async function savePrefs(patch) {
   const before = MONITOR.prefs;
-  MONITOR.prefs = Object.assign({ watch_changes: true, saved_search_matches: true, email_enabled: false }, MONITOR.prefs || {}, patch);
-  const row = { watch_changes: MONITOR.prefs.watch_changes, saved_search_matches: MONITOR.prefs.saved_search_matches };
-  // The e-mail choice is written only when the person makes it here: another
-  // preference saved from an old tab never undoes an unsubscribe.
-  if (ssEmailOn() && "email_enabled" in patch) row.email_enabled = patch.email_enabled === true;
-  const r = await sb.from("alert_preferences").upsert(row);
+  const next = Object.assign({ watch_changes: true, saved_search_matches: true }, MONITOR.prefs || {}, patch);
+  if (next.saved_search_matches === false) next.email_matches = next.push_matches = false;
+  if (next.watch_changes === false) next.email_changes = next.push_changes = false;
+  MONITOR.prefs = next;
+  const row = { watch_changes: next.watch_changes, saved_search_matches: next.saved_search_matches };
+  for (const k of ["email_matches", "email_changes", "push_matches", "push_changes"]) {
+    if (k in patch && (k.startsWith("email") ? ssEmailOn() : !!PUSH.key)) row[k] = next[k] === true;
+  }
+  if ("email_frequency" in patch && ssEmailOn()) row.email_frequency = next.email_frequency === "weekly" ? "weekly" : "daily";
+  let r;
+  try { r = await sb.from("alert_preferences").upsert(row); } catch (e) { r = { error: e }; }
   if (r && r.error) { MONITOR.prefs = before; showErrorToast("Couldn't save alert preferences: " + r.error.message); return false; }
-  track("alert_created", { kind: "preferences", watch_changes: MONITOR.prefs.watch_changes, saved_search_matches: MONITOR.prefs.saved_search_matches });
+  track("alert_created", { kind: "preferences", watch_changes: next.watch_changes, saved_search_matches: next.saved_search_matches });
   return true;
 }
+
+// ---- Notifications: what you hear about, and where (2026-12-07) ----
+// Two types, because two are written: new matches of a saved search ("Watch a
+// county" makes those too) and changes to a property on the watchlist
+// (scripts/detect_property_changes.py; favourites are not watched).
+var NOTIFY_TYPES = [
+  { key: "matches", app: "saved_search_matches", appId: "prefSavedSearch", text: "New listings in my counties and saved searches" },
+  { key: "changes", app: "watch_changes", appId: "prefWatchChanges", text: "Changes to properties on my watchlist" }
+];
+function notifyHtml() {
+  const prefs = MONITOR.prefs || {}, mail = ssEmailOn(), state = pushState();
+  const push = !!PUSH.key && (state === "ready" || state === "on" || PUSH.devices > 0);
+  const cell = (id, name, on, disabled) => `<td><label class="notify-tick"><input type="checkbox" id="${id}" aria-label="${esc(name)}"${on ? " checked" : ""}${disabled ? " disabled" : ""}></label></td>`;
+  const rows = NOTIFY_TYPES.map(t => {
+    const inApp = prefs[t.app] !== false, Key = t.key[0].toUpperCase() + t.key.slice(1);
+    return `<tr><th scope="row">${esc(t.text)}</th>${cell(t.appId, `${t.text}: in the app`, inApp, false)}
+      ${mail ? cell("prefEmail" + Key, `${t.text}: by e-mail`, inApp && prefs["email_" + t.key] === true, !inApp) : ""}
+      ${push ? cell("prefPush" + Key, `${t.text}: push`, inApp && PUSH.devices > 0 && prefs["push_" + t.key] === true, !inApp || PUSH.busy) : ""}</tr>`;
+  }).join("");
+  const anyMail = mail && (prefs.email_matches === true || prefs.email_changes === true);
+  const offInApp = NOTIFY_TYPES.some(t => prefs[t.app] === false);
+  return `<table class="notify-grid" id="alertPrefs"><thead><tr><th scope="col">Tell me about</th><th scope="col">In the app</th>${mail ? `<th scope="col">E-mail</th>` : ""}${push ? `<th scope="col">Push</th>` : ""}</tr></thead><tbody>${rows}</tbody></table>
+    ${offInApp && (mail || push) ? `<p class="notify-note" id="notifyNeedsApp">${mail && push ? "E-mail and push work" : mail ? "E-mail works" : "Push works"} only for what is also on in the app.</p>` : ""}
+    ${mail ? `${anyMail ? `<p class="notify-often"><label for="prefEmailOften">How often by e-mail</label> <select id="prefEmailOften"><option value="daily"${prefs.email_frequency === "weekly" ? "" : " selected"}>Once a day</option><option value="weekly"${prefs.email_frequency === "weekly" ? " selected" : ""}>Once a week, on Monday</option></select></p>` : ""}
+      <p class="notify-note">E-mail goes to ${esc(ssEmailAddress())}: one e-mail with everything new, only when there is something new. Every one has an unsubscribe link.</p>`
+      : `<p class="notify-note" id="notifyNoEmail">E-mail alerts are not available yet${push ? "" : "; alerts appear here only"}.</p>`}
+    ${pushNoteHtml(state)}
+    <p class="notify-note">E-mails about your account (sign-up, approval, password) are separate and are always sent.</p>`;
+}
+function renderNotify(focusId) {
+  const el = document.getElementById("notifyBody");
+  if (!el) return;
+  el.innerHTML = notifyHtml();
+  const f = focusId && document.getElementById(focusId);
+  if (f && !f.disabled) f.focus();
+}
+async function onNotifyChange(box) {
+  if (box.id === "prefEmailOften") { await savePrefs({ email_frequency: box.value }); renderNotify(box.id); return; }
+  const on = box.checked;
+  const t = NOTIFY_TYPES.find(x => box.id === x.appId);
+  if (t) { await savePrefs({ [t.app]: on }); renderNotify(box.id); return; }
+  const m = /^pref(Email|Push)(Matches|Changes)$/.exec(box.id);
+  if (!m) return;
+  const key = `${m[1].toLowerCase()}_${m[2].toLowerCase()}`;
+  if (m[1] === "Email") { await savePrefs({ [key]: on }); renderNotify(box.id); return; }
+  const state = pushState();
+  PUSH.note = "";
+  // Asking the browser comes first: it is allowed only right after the tap.
+  if (on && state === "ready" && !(await turnPushOnHere())) { renderNotify(box.id); return; }
+  // With no device left from before, an older choice for the other type is not silently turned back on.
+  const other = key === "push_matches" ? "push_changes" : "push_matches";
+  const patch = { [key]: on };
+  if (on && state === "ready" && PUSH.devices <= 1 && PUSH.fresh) patch[other] = false;
+  PUSH.fresh = false;
+  const ok = await savePrefs(patch);
+  if (ok && !on && MONITOR.prefs.push_matches !== true && MONITOR.prefs.push_changes !== true) await forgetPushDevice();
+  renderNotify(box.id);
+}
+
+// ---- push on this device (migration 054) ----
+// PUSH.key is the site's public key, and null unless the database offers push
+// to this person. The browser is asked for permission only from a tap.
+function isAppleTouch() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+function isInstalledApp() { return navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches); }
+// off: not offered. install: iPhone or iPad, not on the home screen. old: no
+// support. denied: blocked by the person. ready: can be turned on. on.
+function pushState() {
+  if (!PUSH.key) return "off";
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return isAppleTouch() && !isInstalledApp() ? "install" : "old";
+  if (Notification.permission === "denied") return "denied";
+  return PUSH.here ? "on" : "ready";
+}
+function pushNoteHtml(state) {
+  if (state === "off") return "";
+  const others = PUSH.devices > 0;
+  const btn = (id, text) => ` <button type="button" class="detail-btn" id="${id}"${PUSH.busy ? " disabled" : ""}>${text}</button>`;
+  const when = "At most two a day, between 8 AM and 9 PM Eastern.";
+  const text = {
+    install: `To get push on an iPhone or iPad, put TAXACQ on your home screen first: tap Share, then Add to Home Screen. Open TAXACQ from there and come back to Alerts. You need iOS 16.4 or newer.`,
+    old: isAppleTouch() ? "This iPhone or iPad cannot show push notifications. You need iOS 16.4 or newer." : "This browser cannot show push notifications. Current versions of Chrome, Edge, Firefox and Safari can.",
+    denied: "Notifications from TAXACQ are blocked on this device. To allow them, open this site's settings in your browser (the icon next to the address), or the notification settings of your phone or computer, allow notifications for TAXACQ, then reload this page.",
+    on: `Push is on for this device. ${when}`,
+    ready: others ? `Push goes to your other ${PUSH.devices === 1 ? "device" : "devices"}, not to this one.`
+      : `Tick Push above, and your browser asks if TAXACQ may notify you. ${when}`
+  }[state];
+  const best = (state === "ready" || state === "on") && !isInstalledApp()
+    ? ` <span id="pushInstallTip">It works best when TAXACQ is installed as an app${deferredInstallPrompt ? `: account menu, Install app.` : ` (your browser's menu, Install or Add to Home screen).`}</span>` : "";
+  return `<p class="notify-note notify-push" id="pushNote" data-state="${state}">${text}${best}${state === "on" ? btn("pushOffHere", "Turn off on this device") : state === "ready" && others ? btn("pushOnHere", "Turn on for this device") : ""}</p>${PUSH.note ? `<p class="notify-error" id="pushError" role="alert">${esc(PUSH.note)}</p>` : ""}`;
+}
+var PUSH_OWNER_KEY = "tdw_push_owner_v1";       // the account this device's push was last saved for
+function pushOwner(v) {
+  try {
+    if (v === undefined) return localStorage.getItem(PUSH_OWNER_KEY);
+    if (v) localStorage.setItem(PUSH_OWNER_KEY, v); else localStorage.removeItem(PUSH_OWNER_KEY);
+  } catch { /* storage off */ }
+  return null;
+}
+async function pushRegistration() {
+  if (!("serviceWorker" in navigator)) return null;
+  const late = new Promise(res => setTimeout(() => res(null), 8000));
+  try { return await Promise.race([navigator.serviceWorker.ready, late]); } catch { return null; }
+}
+function pushKeyBytes() {
+  const t = atob(PUSH.key.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(t, c => c.charCodeAt(0));
+}
+function pushKeyMatches(sub) {
+  const k = sub.options && sub.options.applicationServerKey;
+  if (!k) return true;                          // the browser does not say
+  const a = new Uint8Array(k), b = pushKeyBytes();
+  return a.length === b.length && a.every((x, i) => x === b[i]);
+}
+async function readPushInfo() {
+  try {
+    const { data, error } = await sb.rpc("push_device_info");
+    PUSH.key = !error && data && typeof data.key === "string" ? data.key : null;
+    PUSH.devices = !error && data ? Number(data.devices) || 0 : 0;
+  } catch { PUSH.key = null; PUSH.devices = 0; }
+}
+async function savePushDevice(sub) {
+  const j = sub.toJSON(), k = j.keys || {};
+  try {
+    const { data, error } = await sb.rpc("save_push_device", { p_endpoint: sub.endpoint, p_p256dh: k.p256dh, p_auth: k.auth });
+    return !error && data === true;
+  } catch { return false; }
+}
+async function turnPushOnHere() {
+  if (PUSH.busy) return false;
+  PUSH.busy = true; PUSH.note = "";
+  let sub = null;
+  try {
+    const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    if (perm !== "granted") { if (perm !== "denied") PUSH.note = "Your browser was not given permission, so push stays off."; return false; }
+    const reg = await pushRegistration();
+    if (!reg) throw new Error("no service worker");
+    sub = await reg.pushManager.getSubscription();
+    if (sub && !pushKeyMatches(sub)) { await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes() });
+    if (!(await savePushDevice(sub))) throw new Error("not saved");
+    PUSH.fresh = PUSH.devices === 0;
+    pushOwner(ME.id);
+    await readPushInfo();
+    PUSH.here = true;
+    return true;
+  } catch {
+    if (sub) { try { await sub.unsubscribe(); } catch { /* nothing left to undo */ } }
+    PUSH.here = false;
+    PUSH.note = "Push could not be turned on. Check your connection and try again.";
+    return false;
+  } finally { PUSH.busy = false; }
+}
+// Takes this device off push, on the server and in the browser. Never holds up a sign-out.
+async function forgetPushDevice() {
+  const work = (async () => {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    pushOwner(null);
+    PUSH.here = false;
+    if (!sub) return;
+    try { await sb.rpc("remove_push_device", { p_endpoint: sub.endpoint }); } catch { /* the address stops working below */ }
+    await sub.unsubscribe();
+    await readPushInfo();
+  })().catch(() => {});
+  await Promise.race([work, new Promise(res => setTimeout(res, 4000))]);
+}
+// After every sign-in: the device's address may have changed, or been saved
+// for another account. No question is ever asked here.
+async function syncPushDevice() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+  const mine = pushOwner() === ME.id;
+  if (!PUSH.key && !pushOwner()) return;        // not offered, and nothing here to look after
+  const reg = await pushRegistration();
+  if (!reg || !reg.pushManager) return;
+  let sub = await reg.pushManager.getSubscription();
+  if (!PUSH.key) { if (sub && !mine) { await sub.unsubscribe(); pushOwner(null); } return; }
+  if (sub && !pushKeyMatches(sub)) { await sub.unsubscribe(); sub = null; }
+  if (!sub && mine && Notification.permission === "granted") {
+    try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes() }); } catch { sub = null; }
+  }
+  if (!sub) { PUSH.here = false; return; }
+  if (await savePushDevice(sub)) { pushOwner(ME.id); PUSH.here = true; await readPushInfo(); }
+  else if (!mine) { await sub.unsubscribe(); pushOwner(null); }          // never leave another account's push on this person's device
+}
+
+// ---- opening Alerts from a push ----
+function isAlertsHash() { return /^#\/alerts\/?$/.test(location.hash || ""); }
+function openAlertsFromPush() {
+  OPEN_ALERTS.wanted = true;
+  if (!ME || !app || app.hidden || !MONITOR.loaded) return;              // after signing in, loadMonitoring() opens it
+  OPEN_ALERTS.wanted = false;
+  sb.from("user_alerts").select("*").order("created_at", { ascending: false }).limit(100).then(al => {
+    if (al && !al.error && al.data) MONITOR.alerts = al.data;
+    renderMonitorChrome();
+    openAlerts(document.getElementById("accountBtn"), { fromPush: true });
+  }, () => openAlerts(document.getElementById("accountBtn"), { fromPush: true }));
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
+  const type = e.data && e.data.type;
+  if (type === "tdw-open-alerts") openAlertsFromPush();
+  if (type === "tdw-push-changed" && ME && MONITOR.loaded) syncPushDevice().then(() => renderNotify()).catch(() => {});
+});
 function renderMonitorChrome() {
   const unread = MONITOR.alerts.filter(a => !a.read_at).length;
   const badge = document.getElementById("alertsUnread");
@@ -17481,6 +17732,7 @@ function installMonitoringUi() {
   if (!document.getElementById("savedSearchesModal")) document.body.insertAdjacentHTML("beforeend", MONITOR_MODALS_HTML);
   savedSearchesUi = simpleModal("savedsearches", { modal: "savedSearchesModal", close: "savedSearchesCloseBtn" });
   alertsUi = simpleModal("alerts", { modal: "alertsModal", close: "alertsCloseBtn" });
+  installWatchPicker();
   bindMonitorFilters();
 
   const ssBtn = document.getElementById("savedSearchesBtn");
@@ -17519,7 +17771,7 @@ function installMonitoringUi() {
       const byId = id => MONITOR.savedSearches.find(s => s.id === id);
       if (t.id === "ssEmailYes" || t.id === "ssEmailNo") {
         if (t.id === "ssEmailNo") MONITOR.ssJustSaved = null;
-        else { t.disabled = true; await savePrefs({ email_enabled: true, saved_search_matches: true }); }
+        else { t.disabled = true; await savePrefs({ email_matches: true, saved_search_matches: true }); }
         renderSavedSearchesModal();
         const next = document.getElementById("ssEmailOffer") || document.getElementById("saveSearchName");
         if (next) (document.getElementById("ssEmailYes") || next).focus();
@@ -17570,18 +17822,17 @@ function installMonitoringUi() {
   const alertsBody = document.getElementById("alertsBody");
   if (alertsBody) {
     alertsBody.addEventListener("change", async e => {
-      const key = { prefWatchChanges: "watch_changes", prefSavedSearch: "saved_search_matches", prefEmail: "email_enabled" }[e.target.id];
-      if (!key) return;
-      const box = e.target, on = box.checked;
-      if (!(await savePrefs({ [key]: on }))) { box.checked = !on; return; }
-      // No saved-search alerts, no saved-search e-mail.
-      const mail = document.getElementById("prefEmail");
-      if (key === "saved_search_matches" && mail && ssEmailOn()) mail.disabled = !on;
+      if (e.target.closest("#notifyBody")) await onNotifyChange(e.target);
     });
     alertsBody.addEventListener("click", async e => {
       const t = e.target.closest("button");
       if (!t) return;
-      if (t.id === "alertsMarkRead") {
+      if (t.id === "pushOnHere") { await turnPushOnHere(); renderNotify("pushOffHere"); }
+      else if (t.id === "pushOffHere") { PUSH.note = ""; t.disabled = true; await forgetPushDevice(); renderNotify("pushOnHere"); }
+      else if (t.id === "alertsWatchBtn") {
+        alertsUi.close();
+        afterSelfBack(() => openWatchPicker(document.getElementById("accountBtn")));
+      } else if (t.id === "alertsMarkRead") {
         const now = new Date().toISOString();
         const ids = MONITOR.alerts.filter(a => !a.read_at).map(a => a.id);
         const r = await sb.from("user_alerts").update({ read_at: now }).in("id", ids);
@@ -17638,10 +17889,12 @@ function installMonitoringUi() {
 }
 
 async function loadMonitoring() {
-  const [ss, al, pr] = await Promise.all([
+  const [ss, al, pr, mail] = await Promise.all([
     sb.from("saved_searches").select("*").order("created_at"),
     sb.from("user_alerts").select("*").order("created_at", { ascending: false }).limit(100),
-    sb.from("alert_preferences").select("*").maybeSingle()
+    sb.from("alert_preferences").select("*").maybeSingle(),
+    readEmailOffered(),
+    readPushInfo()
   ]);
   MONITOR.tables.saved_searches = !(ss && ss.error);
   MONITOR.tables.user_alerts = !(al && al.error);
@@ -17649,10 +17902,7 @@ async function loadMonitoring() {
   MONITOR.savedSearches = MONITOR.tables.saved_searches ? (ss.data || []) : ssLocalRead();
   MONITOR.alerts = MONITOR.tables.user_alerts ? (al.data || []) : [];
   MONITOR.prefs = MONITOR.tables.alert_preferences ? (pr.data || null) : null;
-  if (String((window.TDW_CONFIG || {}).savedSearchEmail || "off") === "on" && MONITOR.tables.alert_preferences) {
-    const em = await sb.from("alert_preferences").select("email_enabled_at").limit(1);
-    MONITOR.emailReady = !(em && em.error);
-  }
+  MONITOR.emailReady = mail === true;
   const ids = Array.from(watchedIds());
   if (ids.length) {
     const ev = await sb.from("property_change_events").select("*").in("property_id", ids).order("observed_at", { ascending: false }).limit(200);
@@ -17664,6 +17914,8 @@ async function loadMonitoring() {
   MONITOR.runsProbed = true;
   renderRunRows();
   MONITOR.loaded = true;
+  if (OPEN_ALERTS.wanted) openAlertsFromPush();
+  syncPushDevice().then(() => { if (PUSH.key) renderNotify(); }).catch(() => {});
   const queued = MONITOR.queue.splice(0);
   renderMonitorChrome();
   refreshBidListModal();
@@ -17681,6 +17933,239 @@ async function loadMonitoring() {
     if (sw && sw.to === PAGE_STATE && STATE_META[sw.from]) track("state_selected", { from: sw.from });
     queued.forEach(([e, pr]) => track(e, pr));
   }
+  Promise.resolve(PROPERTIES_DONE).then(ssSetStart).catch(() => {});
+  maybeOfferWatchPicker();
+}
+
+// ---- "Watch a county" (2026-12-07) ----
+// One small step that turns "tell me about Bay County" into ordinary saved
+// searches: one per kind of list, the same criteria the List saves, so the
+// matching, the alerts and the daily e-mail need nothing new. Offered once to
+// an account with no saved search, after the welcome on a first visit, and
+// always in the account menu and in Alerts. "Once" is kept with the account
+// (user_metadata.watch_asked_at) and in this browser.
+var WATCH_KINDS = [
+  ["auction", "Auctions", "Upcoming tax sales"],
+  ["laft", "Available", "Buy from the county now"],
+  ["certificate", "Liens & Certificates", "The tax debt on a property, not the property itself"]
+];
+var WATCH = { ui: null, st: null, counties: new Set(), kinds: new Set(), names: null, saved: null, busy: false, timer: null, askedFor: null };
+function watchUnit(st, n) {
+  const m = STATE_META[st] || {};
+  return n === 1 ? (m.unit || "County").toLowerCase() : (m.units || "counties");
+}
+function watchMenuLabel() { return `Watch a ${watchUnit(PAGE_STATE, 1)}`; }
+function andList(names) { return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`; }
+function watchPlace(st, counties) {
+  const unit = (STATE_META[st] || {}).unit || "County";
+  return counties.length === 1 ? `${counties[0]} ${unit}, ${st}`
+    : counties.length <= 3 ? `${andList(counties)} ${watchUnit(st, 2)}, ${st}` : `${counties.length} ${watchUnit(st, 2)} in ${STATE_META[st].name}`;
+}
+// Does TAXACQ read a list of this kind for this county? null = not known.
+function watchHasList(st, county, kind) {
+  const s = COUNTY_INTEL && Array.isArray(COUNTY_INTEL.states) ? COUNTY_INTEL.states.find(x => x.state === st) : null;
+  if (!s) return null;
+  const c = s.counties.find(x => x.county === county);
+  const led = c && c.ledgers && c.ledgers[LEDGER_NAME_FOR_KEY[kind]];
+  return !!led && (led.coverage === "COVERED" || led.coverage === "PARTIALLY_COVERED");
+}
+async function loadWatchCounties(st) {
+  const [cents] = await Promise.all([loadCountyCentroidsOnce(), loadCountyIntel()]);
+  const names = new Set(Object.keys((cents && cents[st]) || {}));
+  if (st === PAGE_STATE) ALL_COUNTIES.forEach(c => names.add(c));
+  return Array.from(names).sort((a, b) => a.localeCompare(b));
+}
+function watchCountyListHtml() {
+  if (!WATCH.names) return `<p class="watch-none">Loading the list…</p>`;
+  if (!WATCH.names.length) return `<p class="watch-none">The list could not be loaded. Check your connection, then choose the state again.</p>`;
+  const el = document.getElementById("watchCountySearch");
+  const q = ((el && el.value) || "").trim().toLowerCase();
+  const shown = WATCH.names.filter(c => c.toLowerCase().includes(q));
+  if (!shown.length) return `<p class="watch-none">No ${esc(watchUnit(WATCH.st, 1))} in ${esc(STATE_META[WATCH.st].name)} matches “${esc(q)}”.</p>`;
+  const row = c => `<label class="watch-row"><input type="checkbox" data-watch-county="${esc(c)}"${WATCH.counties.has(c) ? " checked" : ""}> <span>${esc(c)}</span></label>`;
+  const read = shown.filter(c => WATCH_KINDS.some(([k]) => watchHasList(WATCH.st, c, k) !== false));
+  const rest = shown.filter(c => !read.includes(c));
+  return read.map(row).join("") + (rest.length ? `<p class="watch-group">No list read here yet</p>${rest.map(row).join("")}` : "");
+}
+// What is chosen, and honestly which of it has no list to watch yet.
+function watchChosenHtml() {
+  const picked = Array.from(WATCH.counties).sort((a, b) => a.localeCompare(b));
+  const chips = picked.map(c => `<button type="button" class="watch-chip" data-watch-drop="${esc(c)}" aria-label="Remove ${esc(c)}">${esc(c)} <span aria-hidden="true">✕</span></button>`).join("");
+  const missing = WATCH_KINDS.filter(([k]) => WATCH.kinds.has(k)).map(([k, name]) => {
+    const none = picked.filter(c => watchHasList(WATCH.st, c, k) === false);
+    return none.length ? `${name} in ${none.length > 4 ? `${none.slice(0, 4).join(", ")} and ${none.length - 4} more` : andList(none)}` : "";
+  }).filter(Boolean);
+  return (chips ? `<div class="watch-chips">${chips}</div>` : "")
+    + (missing.length ? `<p class="watch-missing">We do not read these lists yet: ${esc(missing.join("; "))}. Nothing will show up for them until we do.</p>` : "");
+}
+function watchEmailHtml() {
+  if (!ssServer()) return `<p class="watch-how">Your choice is saved in this browser only. Alerts are not available yet.</p>`;
+  if (!ssEmailOn()) return `<p class="watch-how" id="watchHow">New listings show up in Alerts, in your account menu.</p>`;
+  if (ssEmailWanted()) return `<p class="watch-how" id="watchHow">New listings show up in Alerts, in your account menu, and in an e-mail to ${esc(ssEmailAddress())}, ${emailHowOften()}.</p>`;
+  return `<p class="watch-how" id="watchHow">New listings show up in Alerts, in your account menu.</p>
+    <label class="watch-row watch-email"><input type="checkbox" id="watchEmail"> <span>Also e-mail them to me (${esc(ssEmailAddress())}). At most one e-mail a day, and you can unsubscribe in every one.</span></label>`;
+}
+function renderWatchPicker() {
+  const body = document.getElementById("watchPickerBody"), head = document.getElementById("watchPickerHead");
+  if (!body || !head) return;
+  if (WATCH.saved) {
+    const s = WATCH.saved;
+    head.textContent = "You are all set";
+    body.innerHTML = `<div id="watchDone" role="status" tabindex="-1"><p>We are watching <b>${esc(watchPlace(s.st, s.counties))}</b> for you: ${esc(andList(s.kinds))}.</p>
+      <p>${!ssServer() ? "Saved in this browser only. Alerts are not available yet." : `New listings will show up in Alerts, in your account menu${ssEmailWanted() ? `, and in an e-mail to ${esc(ssEmailAddress())}, ${emailHowOften()}` : ""}.`}</p>
+      ${s.emailFailed ? `<p class="watch-error">The e-mail could not be turned on. You can try again in Alerts.</p>` : ""}</div>
+      <div class="watch-actions"><button type="button" class="detail-btn" id="watchDoneBtn">Done</button><button type="button" class="watch-quiet" id="watchMore">Watch more places</button></div>`;
+    return;
+  }
+  const st = WATCH.st, units = watchUnit(st, 2);
+  head.textContent = `Which ${units} should we watch for you?`;
+  body.innerHTML = `<form id="watchForm" novalidate>
+    <p class="watch-lead">Pick your places and we will tell you when something new is listed there.</p>
+    <label class="watch-label" for="watchState">State</label>
+    <select id="watchState">${STATE_CODES.slice().sort((a, b) => STATE_META[a].name.localeCompare(STATE_META[b].name)).map(c => `<option value="${c}"${c === st ? " selected" : ""}>${esc(STATE_META[c].name)}</option>`).join("")}</select>
+    <label class="watch-label" for="watchCountySearch">${units[0].toUpperCase() + units.slice(1)}, one or more</label>
+    <input type="search" id="watchCountySearch" placeholder="Type a name" autocomplete="off" aria-controls="watchCounties">
+    <div class="watch-counties" id="watchCounties" role="group" aria-label="${esc(units)} in ${esc(STATE_META[st].name)}">${watchCountyListHtml()}</div>
+    <div id="watchChosen" aria-live="polite">${watchChosenHtml()}</div>
+    <fieldset class="watch-kinds"><legend class="watch-label">What kind?</legend>
+      ${WATCH_KINDS.map(([k, name, sub]) => `<label class="watch-row"><input type="checkbox" data-watch-kind="${k}"${WATCH.kinds.has(k) ? " checked" : ""}> <span><b>${esc(name)}</b> <span class="watch-sub">${esc(sub)}</span></span></label>`).join("")}</fieldset>
+    ${watchEmailHtml()}
+    <p class="watch-later">You can do this any time: account menu, ${esc(watchMenuLabel())}.</p>
+    <div class="watch-actions"><p class="watch-error" id="watchError" role="alert"></p><button type="submit" class="detail-btn" id="watchSave">Start watching</button><button type="button" class="watch-quiet" id="watchSkip">Not now</button></div></form>`;
+}
+function refreshWatchChosen() { const el = document.getElementById("watchChosen"); if (el) el.innerHTML = watchChosenHtml(); }
+function refreshWatchCounties() { const el = document.getElementById("watchCounties"); if (el) el.innerHTML = watchCountyListHtml(); }
+async function setWatchState(st) {
+  WATCH.st = st; WATCH.counties = new Set(); WATCH.names = null;
+  renderWatchPicker();
+  const names = await loadWatchCounties(st);
+  if (WATCH.st !== st) return;                       // the state was changed again meanwhile
+  WATCH.names = names;
+  refreshWatchCounties(); refreshWatchChosen();
+}
+function openWatchPicker(returnEl) {
+  if (!WATCH.ui) return;
+  stopWatchOffer();
+  WATCH.saved = null; WATCH.busy = false;
+  WATCH.kinds = new Set(["auction", "laft"]);
+  setWatchState(PAGE_STATE);
+  WATCH.ui.open(returnEl);
+  const first = document.getElementById("watchState");
+  if (first) first.focus();
+}
+async function saveWatchPicker() {
+  if (WATCH.busy) return;
+  const st = WATCH.st, counties = Array.from(WATCH.counties).sort(), kinds = WATCH_KINDS.filter(([k]) => WATCH.kinds.has(k));
+  const fail = (text, sel) => { const e = document.getElementById("watchError"); if (e) e.textContent = text; const f = sel && document.querySelector(sel); if (f) f.focus(); };
+  if (!counties.length) return fail(`Choose at least one ${watchUnit(st, 1)}.`, "#watchCountySearch");
+  if (!kinds.length) return fail("Choose at least one kind.", "[data-watch-kind]");
+  const mailBox = document.getElementById("watchEmail"), wantsMail = !!(mailBox && mailBox.checked);
+  const btn = document.getElementById("watchSave");
+  WATCH.busy = true; fail(""); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+  let ok = true;
+  for (const [k, name] of kinds) {
+    const criteria = { ledger: k, counties, available_only: true };
+    const same = MONITOR.savedSearches.find(s => s.state === st && sameCriteria(s.criteria, criteria));
+    if (same) { if (ssServer() && !same.alerts_enabled) await ssPersist(same, { alerts_enabled: true }); continue; }
+    if (!(await ssCreate(`${watchPlace(st, counties)}: ${name}`, criteria, st))) { ok = false; break; }
+  }
+  // Asking to be told turns saved-search alerts back on if they were off. The
+  // e-mail choice is written only when the box was ticked.
+  let emailFailed = false;
+  if (ok && ssServer() && (wantsMail || (MONITOR.prefs && MONITOR.prefs.saved_search_matches === false))) {
+    const saved = await savePrefs(Object.assign({ saved_search_matches: true }, wantsMail ? { email_matches: true } : {}));
+    emailFailed = wantsMail && !saved;
+  }
+  WATCH.busy = false;
+  renderMonitorChrome();
+  if (!ok) { if (btn) { btn.disabled = false; btn.textContent = "Start watching"; } return fail("That could not be saved. Check your connection and try again."); }
+  markWatchAsked();
+  WATCH.saved = { st, counties, kinds: kinds.map(x => x[1]), emailFailed };
+  renderWatchPicker();
+  const done = document.getElementById("watchDone");
+  if (done) done.focus();
+}
+function sameCriteria(a, b) {
+  const norm = c => JSON.stringify(Object.keys(c || {}).sort().map(k => [k, Array.isArray(c[k]) ? c[k].slice().sort() : c[k]]));
+  return norm(a) === norm(b);
+}
+
+// ---- the one-time offer ----
+function watchAskedKey() { return `tdw_watch_asked_v1:${(ME && ME.id) || "anon"}`; }
+function watchAsked() {
+  if (!ME || WATCH.askedFor === ME.id || (ME.user_metadata && ME.user_metadata.watch_asked_at)) return true;
+  try { return localStorage.getItem(watchAskedKey()) === "1"; } catch { return false; }
+}
+function markWatchAsked() {
+  if (!ME || watchAsked()) return;
+  WATCH.askedFor = ME.id;
+  try { localStorage.setItem(watchAskedKey(), "1"); } catch { /* storage off: the account remembers */ }
+  Promise.resolve(sb.auth.updateUser({ data: { watch_asked_at: new Date().toISOString() } })).catch(() => {});
+}
+function stopWatchOffer() { if (WATCH.timer) clearInterval(WATCH.timer); WATCH.timer = null; }
+// Never over something the person is doing: an open record, menu or dialog, a
+// property link still opening, or a field being typed in.
+function watchOfferBlocked() {
+  const a = document.activeElement;
+  return document.hidden || !app || app.hidden || BACK_LAYERS.length > 0 || pidFromHash() != null || recoveryPending()
+    || !!document.getElementById("welcomeIntro") || !!document.querySelector(".detail-modal:not([hidden])")
+    || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+function watchOfferTick() {
+  if (!WATCH.timer) return;
+  if (watchAsked() || MONITOR.savedSearches.length) { stopWatchOffer(); return; }
+  if (!watchOfferBlocked()) openWatchPicker(null);
+}
+// Called when the saved searches have been read: a failed read offers nothing.
+function maybeOfferWatchPicker() {
+  if (WATCH.timer || !WATCH.ui || !ssServer() || MONITOR.tables.user_alerts !== true || MONITOR.savedSearches.length || watchAsked()) return;
+  WATCH.timer = setInterval(watchOfferTick, 1000);
+  watchOfferTick();
+}
+function installWatchPicker() {
+  WATCH.ui = simpleModal("watchpicker", { modal: "watchPickerModal", close: "watchPickerCloseBtn", onClose: markWatchAsked });
+  const alertsItem = document.getElementById("alertsMenuItem");
+  if (alertsItem && !document.getElementById("watchMenuItem")) {
+    alertsItem.insertAdjacentHTML("beforebegin", `<button class="account-item" id="watchMenuItem" type="button" role="menuitem">${esc(watchMenuLabel())}</button>`);
+    document.getElementById("watchMenuItem").addEventListener("click", () => { closeAccountMenu(); afterSelfBack(() => openWatchPicker(document.getElementById("accountBtn"))); });
+  }
+  const modal = document.getElementById("watchPickerModal");
+  if (!modal) return;
+  modal.addEventListener("submit", e => { e.preventDefault(); saveWatchPicker(); });
+  modal.addEventListener("input", e => { if (e.target.id === "watchCountySearch") refreshWatchCounties(); });
+  modal.addEventListener("change", e => {
+    const t = e.target, flip = (set, v) => { if (t.checked) set.add(v); else set.delete(v); };
+    if (t.id === "watchState") { setWatchState(t.value); const s = document.getElementById("watchState"); if (s) s.focus(); return; }
+    if (t.dataset.watchCounty) flip(WATCH.counties, t.dataset.watchCounty);
+    else if (t.dataset.watchKind) flip(WATCH.kinds, t.dataset.watchKind);
+    else return;
+    const err = document.getElementById("watchError"); if (err) err.textContent = "";
+    refreshWatchChosen();
+  });
+  modal.addEventListener("click", e => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.id === "watchSkip" || t.id === "watchDoneBtn") WATCH.ui.close();
+    else if (t.id === "watchMore") { WATCH.saved = null; setWatchState(WATCH.st); const s = document.getElementById("watchState"); if (s) s.focus(); }
+    else if (t.dataset.watchDrop) {
+      WATCH.counties.delete(t.dataset.watchDrop);
+      refreshWatchChosen(); refreshWatchCounties();
+      const s = document.getElementById("watchCountySearch"); if (s) s.focus({ preventScroll: true });
+    }
+  });
+  modal.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.id === "watchCountySearch") {   // Enter picks the only match, never saves by accident
+      e.preventDefault();
+      const boxes = modal.querySelectorAll("[data-watch-county]");
+      if (boxes.length === 1 && !boxes[0].checked) boxes[0].click();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const f = Array.from(modal.querySelectorAll("button, input, select")).filter(el => !el.disabled && el.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
 }
 
 installMonitoringUi();
@@ -20852,6 +21337,7 @@ function closeWelcome(mark) {
   const opener = w.__opener;
   w.remove();
   if (opener && opener.focus && document.contains(opener)) opener.focus();
+  setTimeout(watchOfferTick, 0);   // the county picker follows the welcome on a first visit
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("welcomeIntro")) closeWelcome(true); });
 function installWelcomeMenuItem() {

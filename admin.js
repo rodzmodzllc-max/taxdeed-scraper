@@ -80,7 +80,7 @@ const TAB_LOADERS = {
   attention: { status: "adminAttentionStatus", what: "build the Needs attention list", run: () => refreshAttention() },
   people: { status: "adminCustomersStatus", what: "load the accounts", run: async () => {
     initAccountActions();
-    await Promise.all([refreshPending(), refreshOpenAccess()]);   // open access first: the account list names who the free period admits
+    await Promise.all([refreshPending(), refreshOpenAccess(), ...ALERT_SWITCHES.map(refreshAlertSwitch)]);   // open access first: the account list names who the free period admits
     await refreshCustomers();
   } },
   usage: { status: "adminAnalysisStatus", what: "load usage", run: () => Promise.all([refreshUsageAnalysis(), refreshUsage()]) },
@@ -727,6 +727,31 @@ async function refreshOpenAccess() {
     st.textContent = turnOn ? "Free period turned on." : "Free period turned off.";
     await refreshOpenAccess();
     await refreshCustomers();
+  };
+}
+
+// The alert e-mails (migration 053) and the push notifications (054): off, test
+// (administrators only) or on. The database enforces each; a control is hidden
+// until its migration is applied.
+const ALERT_SWITCHES = [
+  { box: "adminSearchEmail", sel: "adminSearchEmailMode", name: "Alert e-mails", read: "admin_saved_search_email_mode", set: "admin_set_saved_search_email", sure: "a test e-mail reached you" },
+  { box: "adminPushAlerts", sel: "adminPushAlertsMode", name: "Push notifications", read: "admin_push_alerts_mode", set: "admin_set_push_alerts", sure: "a test notification reached your own phone" }
+];
+async function refreshAlertSwitch(w) {
+  const box = document.getElementById(w.box), sel = document.getElementById(w.sel);
+  if (!box || !sel) return;
+  const { data, error } = await sb.rpc(w.read);
+  box.hidden = !!error || !["off", "test", "on"].includes(data);
+  if (box.hidden) return;
+  sel.value = data;
+  sel.onchange = async () => {
+    const want = sel.value, st = document.getElementById("adminAccountActionStatus");
+    if (want === "on" && !window.confirm(`Turn this on for everybody who asks for it: ${w.name}? Do this only after ${w.sure}.`)) { sel.value = data; return; }
+    sel.disabled = true;
+    const { error: e } = await sb.rpc(w.set, { p_mode: want });
+    sel.disabled = false;
+    st.textContent = e ? `Could not change it (${w.name}): ${e.message}` : `${w.name}: ${sel.options[sel.selectedIndex].text}.`;
+    await refreshAlertSwitch(w);
   };
 }
 

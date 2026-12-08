@@ -1,6 +1,7 @@
 # The daily saved-search e-mail (migration 053, supabase/functions/saved-search-email).
-# Two switches, both off by default: the scheduled run is skipped unless the repository variable
-# SAVED_SEARCH_EMAIL is "on", and the function sends only while ITS variable of the same name is "on".
+# The switch is in the database: app_settings 'saved_search_email', off / test / on (admin area, People).
+# While it is off the function claims nobody and sends nothing, so the schedule always runs.
+# Before the migration is applied and the function deployed, a run says so and ends green.
 # A manual run with the box ticked is a dry run: counts only, nothing sent, nothing written.
 # The call takes no input that chooses a recipient; the database allows one e-mail a person a day.
 name: Saved-search e-mail
@@ -25,7 +26,6 @@ permissions:
 
 jobs:
   send:
-    if: github.event_name == 'workflow_dispatch' || vars.SAVED_SEARCH_EMAIL == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -35,12 +35,20 @@ jobs:
       - name: Send what is due (counts only in the log)
         run: |
           set -euo pipefail
+          call() {                          # prints the answer; the HTTP status goes to $code
+            code=$(curl -sS -o answer.json -w '%{http_code}' -X POST "$1")
+            cat answer.json; echo
+            if [ "$code" = "404" ] || grep -q migration_053_missing answer.json; then
+              echo "::warning::Saved-search e-mail is not set up yet (function or migration 053 missing). Nothing was sent."
+              exit 0
+            fi
+            [ "$code" = "200" ]
+          }
           if [ "$DRY_RUN" = "true" ]; then
-            curl -sS --fail-with-body -X POST "$ENDPOINT&dry_run=1"
+            call "$ENDPOINT&dry_run=1"
             exit 0
           fi
           for i in $(seq 1 40); do          # 25 people a call
-            out=$(curl -sS --fail-with-body -X POST "$ENDPOINT") || { echo "$out"; exit 1; }
-            echo "$out"
-            if [ "$(echo "$out" | jq -r '.claimed')" = "0" ]; then exit 0; fi
+            call "$ENDPOINT"
+            if [ "$(jq -r '.claimed' answer.json)" = "0" ]; then exit 0; fi
           done

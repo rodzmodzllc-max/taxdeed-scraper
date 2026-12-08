@@ -694,7 +694,9 @@ const SOURCE_HEALTH_ROWS = HEALTH_MODE === "none" ? null : [
 // applied (every table answers PGRST205), the production state until it is.
 const MONITOR_MODE = new URLSearchParams(location.search).get("monitor") || "default";
 const MONITOR_DB = MONITOR_MODE === "none" ? null : {
-  saved_searches: [],
+  // ?seededsearch=1: one saved search, made on another state's page.
+  saved_searches: new URLSearchParams(location.search).get("seededsearch") === "1"
+    ? [{ id: "ss-seed", user_id: "u1", name: "Mine", state: "TX", criteria: { ledger: "auction" }, alerts_enabled: true, last_viewed_at: null, last_match_ids: [] }] : [],
   alert_preferences: [],
   user_alerts: [
     { id: 11, user_id: "u1", kind: "watched_acquisition", property_id: "p15", saved_search_id: null, change_event_id: 101, title: "Acquisition path changed", detail: "Acquisition path: not on file → phone_mail", created_at: "2026-09-30T12:00:00Z", read_at: null },
@@ -727,19 +729,21 @@ const STUB_USAGE_EVENTS = (() => {
   ].sort((a, b) => a.created_at.localeCompare(b.created_at));
 })();
 const MONITOR_TABLES = new Set(["saved_searches", "alert_preferences", "user_alerts", "property_change_events", "product_events", "source_observation_runs"]);
+window.__stubMonitorDb = MONITOR_DB;
 function monitorQuery(q) {
   if (MONITOR_DB === null) return { data: null, error: { message: `Could not find the table 'public.${q.table}' in the schema cache`, code: "PGRST205" } };
   const rows = MONITOR_DB[q.table];
   const matches = row => q._filters.every(([c, v, kind]) => kind === "in" ? (v || []).includes(row[c]) : row[c] === v);
+  // ?ssfail=1: the first saved search of the page cannot be written.
+  if (q._op === "insert" && q.table === "saved_searches" && new URLSearchParams(location.search).get("ssfail") === "1" && !window.__stubSsFailed) {
+    window.__stubSsFailed = true;
+    return { data: null, error: { message: "stub: insert refused" } };
+  }
   if (q._op === "insert") {
     const row = Object.assign({ user_id: "u1", created_at: new Date().toISOString() }, q._row);
     rows.push(row);
     if (q.table === "product_events") window.__stubProductEvents = (window.__stubProductEvents || []).concat([row]);
     return { data: null, error: null };
-  }
-  // ?mig053=0: alert_preferences without migration 053's column.
-  if (q.table === "alert_preferences" && q._op === "select" && /email_enabled_at/.test(q._cols || "") && new URLSearchParams(location.search).get("mig053") === "0") {
-    return { data: null, error: { message: "column alert_preferences.email_enabled_at does not exist", code: "42703" } };
   }
   if (q._op === "upsert") { const old = q.table === "alert_preferences" ? rows[0] : null; rows.length = 0; rows.push(Object.assign({ user_id: "u1" }, old, q._row)); window.__stubPrefUpserts = (window.__stubPrefUpserts || 0) + 1; return { data: null, error: null }; }
   if (q._op === "update") {
@@ -1112,11 +1116,14 @@ function stubUsers() {
 }
 function stubSaveUsers(list) { try { localStorage.setItem(STUB_DB_KEY, JSON.stringify(list)); } catch { /* ignore */ } }
 const stubListeners = [];
+// The one-time "Watch a county" offer: every stub account was already asked,
+// so no other test meets the dialog. ?picker=1 = an account never asked.
+const STUB_ASKED = new URLSearchParams(location.search).get("picker") === "1" ? {} : { watch_asked_at: "2026-01-01T00:00:00Z" };
 function stubSessionUser() {
   let id = null;
   try { id = sessionStorage.getItem(STUB_SESSION_KEY); } catch { id = null; }
   const u = stubUsers().find(x => x.id === id);
-  return u ? { id: u.id, email: u.email, user_metadata: u.user_metadata || {} } : null;
+  return u ? { id: u.id, email: u.email, user_metadata: { ...STUB_ASKED, ...(u.user_metadata || {}) } } : null;
 }
 function stubEmit(event, user) { stubListeners.forEach(cb => setTimeout(() => cb(event, user ? { user } : null), 0)); }
 
@@ -1128,12 +1135,12 @@ export function createClient() {
         if (FORCE_GATE) return { data: { session: null } };
         // ?newuser=1 (2026-11-12): the account was created just now (supabase-js
         // users carry created_at), so the first-run welcome applies.
-        if (STUB_NEW_USER) return { data: { session: { user: { id: "u1", email: "test@example.com", created_at: new Date().toISOString() } } } };
-        return { data: { session: { user: { id: "u1", email: "test@example.com" } } } };
+        if (STUB_NEW_USER) return { data: { session: { user: { id: "u1", email: "test@example.com", user_metadata: { ...STUB_ASKED }, created_at: new Date().toISOString() } } } };
+        return { data: { session: { user: { id: "u1", email: "test@example.com", user_metadata: { ...STUB_ASKED } } } } };
       },
       onAuthStateChange(cb) {
         if (STUB_AUTH) { stubListeners.push(cb); return { data: { subscription: { unsubscribe() {} } } }; }
-        if (!FORCE_GATE) setTimeout(() => cb("SIGNED_IN", { user: Object.assign({ id: "u1", email: "test@example.com" }, STUB_NEW_USER ? { created_at: new Date().toISOString() } : {}) }), 0);
+        if (!FORCE_GATE) setTimeout(() => cb("SIGNED_IN", { user: Object.assign({ id: "u1", email: "test@example.com", user_metadata: { ...STUB_ASKED } }, STUB_NEW_USER ? { created_at: new Date().toISOString() } : {}) }), 0);
         // ?recovery=1: what supabase-js emits after a password-reset link
         // lands (detectSessionInUrl consumed the recovery token).
         if (!FORCE_GATE && new URLSearchParams(location.search).get("recovery") === "1") {
@@ -1542,6 +1549,31 @@ export function createClient() {
         else if (args.p_action === "restore") row.access_revoked_at = null;
         else if (args.p_action === "approve") { row.approved = true; row.access_revoked_at = null; }
         return { data: [{ user_id: row.id, approved: row.approved, trial_ends_at: row.trial_ends_at || null, access_revoked_at: row.access_revoked_at || null }], error: null };
+      }
+      // Migration 053's switch. ?ssemail=off|test|on "applies" it in that mode;
+      // without the flag the functions are missing (PGRST202), as before 053.
+      if (["saved_search_email_offered", "admin_saved_search_email_mode", "admin_set_saved_search_email"].includes(fnName)) {
+        const mode = window.__stubEmailMode || new URLSearchParams(location.search).get("ssemail");
+        if (!mode) return { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
+        if (fnName === "admin_set_saved_search_email") { window.__stubEmailMode = args.p_mode; return { data: args.p_mode, error: null }; }
+        if (fnName === "admin_saved_search_email_mode") return { data: mode, error: null };
+        return { data: mode === "on" || (mode === "test" && new URLSearchParams(location.search).get("ssadmin") === "1"), error: null };
+      }
+      // Migration 054's functions. ?push=off|test|on "applies" it; without the flag they are missing (PGRST202).
+      // The devices live in localStorage, so a second page of the same browser sees them.
+      if (["push_device_info", "save_push_device", "remove_push_device", "admin_push_alerts_mode", "admin_set_push_alerts"].includes(fnName)) {
+        const q = new URLSearchParams(location.search), mode = window.__stubPushMode || q.get("push");
+        if (!mode) return { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
+        const read = () => JSON.parse(localStorage.getItem("__stub_push") || "[]"), write = v => localStorage.setItem("__stub_push", JSON.stringify(v));
+        (window.__stubPushCalls = window.__stubPushCalls || []).push([fnName, args || null]);
+        if (fnName === "admin_set_push_alerts") { window.__stubPushMode = args.p_mode; return { data: args.p_mode, error: null }; }
+        if (fnName === "admin_push_alerts_mode") return { data: mode, error: null };
+        const offered = mode === "on" || (mode === "test" && q.get("ssadmin") === "1");
+        if (fnName === "push_device_info") return { data: { key: offered ? "BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8" : null, devices: read().length + (Number(q.get("otherdevices")) || 0) }, error: null };
+        if (fnName === "remove_push_device") { const had = read(); write(had.filter(x => x.p_endpoint !== args.p_endpoint)); return { data: had.length !== read().length, error: null }; }
+        if (q.get("pushfail") === "1") return { data: null, error: { message: "stub: refused" } };
+        if (offered) write(read().filter(x => x.p_endpoint !== args.p_endpoint).concat([args]));
+        return { data: offered, error: null };
       }
       if (fnName === "admin_billing_overview") {
         if (!new URLSearchParams(location.search).get("entitlement")) return { data: null, error: { message: "Could not find the function public.admin_billing_overview without parameters in the schema cache", code: "PGRST202" } };

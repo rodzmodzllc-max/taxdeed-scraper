@@ -114,50 +114,122 @@ Storage:
 
 The account menu has **Alerts** with an unread count. The modal carries:
 
-- **Preferences:** watched-property changes and saved-search matches.
-- **E-mail:** off until switched on (below). While off, a disabled checkbox says
-  e-mail alerts are not available yet, and nothing is sent.
+- **Notifications:** what the person is told about, and where (next section).
+- **Watch a county** (a parish in Louisiana): the picker below.
 
-### Saved-search e-mails (2026-12-07; written, NOT switched on)
+### Notifications: the person chooses (2026-12-08)
 
-One e-mail a day at most, with the new matches of a person's saved searches.
+A small table in Alerts: one row per type, one column per place.
 
-- **What:** the `user_alerts` rows (`saved_search_new_match`) that
-  `scripts/detect_property_changes.py` already writes. Nothing matches twice.
-- **Who and which listings:** decided in the database by migration 053
-  (`claim_saved_search_emails`); its header states the rules. The choice is off
-  by default, and alerts from before it was turned on are never sent.
+| Type | Written by | Where |
+|---|---|---|
+| New listings in my counties and saved searches | `saved_search_new_match` | app, e-mail, push |
+| Changes to properties on my watchlist | the five `watched_*` kinds | app, e-mail, push |
+
+- Favourites are not watched by the detector, so the row says "watchlist".
+- A type turned off in the app is never written, so its e-mail and push go off with
+  it. The database does the same (`stamp_alert_email_choices`, and 054's trigger).
+- E-mail and push are off until the person turns them on. A column appears only when
+  that switch (below) offers it to this person.
+- E-mail: once a day or once a week (Monday). One grouped e-mail with "New listings"
+  and "Changes on your watchlist" apart. All types off means no e-mail; the
+  unsubscribe link turns off both.
+- Account e-mails (sign-up, approval, password) are separate.
+
+Code: `notifyHtml()` and `pushState()` in `app.js`. Test: `tests/audit/notifications.mjs`.
+
+### Watch a county (2026-12-07)
+
+A small dialog: state, one or more counties, and the kind (Auctions, Available,
+Liens & Certificates). Saving makes one ordinary saved search per kind
+(`{ledger, counties, available_only}`), so matching, alerts and e-mail need
+nothing new. `openWatchPicker()` in `app.js`; test `tests/audit/watch-picker.mjs`.
+
+- **Offered once** to an account with no saved search: after the welcome on a
+  first visit, otherwise when nothing else is open. Closing it in any way counts
+  as an answer. The account remembers it (`user_metadata.watch_asked_at`), and so
+  does the browser.
+- **Always there:** account menu and Alerts.
+- It names what TAXACQ does not read yet (`county-intelligence.json`), so nobody
+  waits for a list that does not exist.
+- The e-mail box appears only when the e-mail is offered to that person, and is
+  never ticked for them. Otherwise the dialog says new listings show up in Alerts.
+- A search saved for another state gets its starting point when that state's page
+  is first opened (`ssSetStart()`), so old listings are not called new.
+
+### Alert e-mails (2026-12-07; written, NOT switched on)
+
+- **What:** the `user_alerts` rows that `scripts/detect_property_changes.py` already
+  writes. Nothing matches twice.
+- **Who, when and which listings:** decided in the database by migration 053
+  (`claim_saved_search_emails`); its header states the rules. Alerts from before the
+  person turned a type on are never sent.
 - **Sender:** `supabase/functions/saved-search-email`, deployed without JWT
   verification because the unsubscribe link works signed out. No request can
   choose a recipient. Logic: `_shared/saved_search_email_core.js`.
 - **Schedule:** `.github/workflows/saved-search-email.yml`.
 
-Three switches, all off by default:
+### Push notifications (2026-12-08; written, NOT switched on)
 
-| Switch | Where | Off means |
+Web Push straight to the browser makers' own push services: no third-party service,
+no secret to set, no cost. Migration 054 (needs 053), function `push-alerts`, logic in
+`_shared/push_core.js`, schedule `.github/workflows/push-alerts.yml`, `push` and
+`notificationclick` in `sw.js`.
+
+- **Keys:** the first real run of the function makes the key pair and stores it in
+  `push_keys`, which only the service role reads. The app gets the public half.
+  Never replace it: every device would have to turn push on again.
+- **Devices:** `push_devices`, one row per device, at most 10 a person (an eleventh
+  replaces the one not seen for longest). Only known push services are accepted, in
+  the database and again in the sender. A device the service reports as gone is removed.
+- **When:** one grouped push a person a run, two a day, three hours apart, only between
+  8 AM and 9 PM US Eastern. Only unread alerts, at most 36 hours old.
+- **Text:** counts and places. Never an address, an amount or a name.
+- **In the app:** the browser's question comes only after a tap. iPhone and iPad need
+  TAXACQ on the home screen (iOS 16.4 or newer), and Alerts says so. Choosing Sign out
+  takes the device off; the automatic sign-out after inactivity does not.
+
+### The two switches
+
+In the database: `public.app_settings`, keys `saved_search_email` and `push_alerts`.
+
+| `value` | Who gets them | Who sees the column in Alerts |
 |---|---|---|
-| `SAVED_SEARCH_EMAIL` = `on` | Supabase Edge Function secret | the function sends nothing (the kill switch) |
-| `SAVED_SEARCH_EMAIL` = `on` | GitHub repository variable | the scheduled run is skipped |
-| `savedSearchEmail: "on"` | root `config.js` | the app offers no e-mail |
+| `{"mode":"off"}`, no row, or anything else | nobody | nobody |
+| `{"mode":"test"}` | administrators who turned it on | administrators |
+| `{"mode":"on"}` | everybody who turned it on | every admitted account |
+
+- The claim functions read their switch on every call, so the senders cannot go
+  around it. Customers cannot read or change `app_settings`.
+- Administrators change them in the admin area (People): "Alert e-mails" and "Push
+  notifications". They work independently of each other.
+- Both workflows always run. Until the function is deployed and the migration is
+  applied they end green with a warning.
 
 To switch on, in this order:
 
-1. The owner approves sending and confirms the postal address printed in the
-   e-mail (`GUIDE_NOTIFY.address` in `_shared/guide_notify_core.js`).
-2. Merge; check that `https://taxacq.com/alerts/search-emails-off` opens.
-3. Apply `scripts/migrations/053_saved_search_emails.sql`.
-4. Deploy `saved-search-email` with JWT verification OFF (with its `_shared`
-   files). `RESEND_API_KEY` is already set for guide-notify.
-5. Run the workflow by hand with "Count only" ticked: it must answer
-   `"mode":"dry_run","sending":"off"`.
-6. Test on the owner's account only: set its `alert_preferences.email_enabled`
-   to true, check that the dry run counts one person at most once an alert
-   exists, set the function secret to `on`, run the workflow with the box
-   cleared, then read the e-mail and use its unsubscribe link.
-7. Set the repository variable to `on`.
-8. Set `savedSearchEmail: "on"` in `config.js` and bump the cache in `sw.js`.
+1. **Owner:** approves sending, and confirms the postal address printed in the e-mail
+   (`GUIDE_NOTIFY.address` in `_shared/guide_notify_core.js`).
+2. **Owner:** merges. Check that `https://taxacq.com/alerts/search-emails-off` opens.
+3. **Whoever runs migrations:** applies `053_saved_search_emails.sql`, then
+   `054_push_alerts.sql`. Both modes are off.
+4. **Whoever deploys functions:** deploys `saved-search-email` and `push-alerts` with
+   JWT verification OFF, each with its `_shared` files. `RESEND_API_KEY` is already set
+   for guide-notify; push needs no secret.
+5. Runs both workflows by hand with "Count only" ticked: `"sending":"off"`, zero people.
+6. Runs "Push alerts" once with the box cleared while push is still off. It makes the
+   key pair and sends nothing. Without it the Push column never appears.
+7. **An administrator:** sets both modes to **test**, then on their own phone installs
+   TAXACQ, signs in, opens Alerts and turns on e-mail and push, with a saved search in
+   a busy county. After the next new alert, do not open it in the app first (a read
+   alert is not pushed). Run "Push alerts" with the box cleared between 8 AM and 9 PM
+   Eastern: the notification arrives, shows counts and places only, and a tap opens
+   Alerts. Run the e-mail workflow the same way, read the e-mail and use its
+   unsubscribe link. Then sign out: no more push on that phone.
+8. **An administrator:** sets each mode to **on**, one at a time if preferred.
 
-To stop: remove the function secret (immediate), then set `config.js` to `"off"`.
+To stop: set the mode to **off**. A call already under way finishes what it claimed
+(at most 25 e-mails, or 50 people's pushes); nothing more is claimed.
 
 Without 024 the modal says alerts are not enabled. Watchlist changes are still
 compared in the browser (the existing snapshot, now also comparing:

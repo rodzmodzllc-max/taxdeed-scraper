@@ -4106,7 +4106,7 @@ Stable facts:
 - taxacq.com is verified in Google Search Console (root-only `google31d1c092e406323e.html`, never delete it) with
   `sitemap.xml` submitted.
 
-## Requests from the tax deed groups (2026-12-07, migration 053 NOT applied)
+## Requests from the tax deed groups (2026-12-07, migrations 053 and 054 NOT applied)
 
 - **Check before you bid + calendar:** `public/bid-sheet.js` (pure helpers, the sheet and the .ics file), opened from the
   property page. It reuses the app's own facts and links; TAXACQ does not check title. No calendar file for past sales.
@@ -4117,9 +4117,14 @@ Stable facts:
 - **Guides:** `/guides/start` and "After you win" come from `build_public_guides.py` (`KIND_OF_SALE`, `AFTER_TOPICS`);
   a new state needs a `KIND_OF_SALE` entry. `deed_when` is in `JOURNEY_MAP` and `DEFAULT_JOURNEY`; keep them equal.
   The listings pages share the guide footer, so rebuild both.
-- **Saved-search e-mails are written and OFF:** migration 053, function `saved-search-email`, three switches (function
-  secret and repository variable `SAVED_SEARCH_EMAIL`, `config.js` `savedSearchEmail`). Owner approval first;
+- **Alert e-mails (053, `saved-search-email`) and push (054, `push-alerts`) are written and OFF.** Two switches, in the
+  database: `app_settings` `saved_search_email` and `push_alerts` = `{"mode":"off"|"test"|"on"}` (test = administrators
+  only; anything else = off), enforced inside the claim functions; no config.js or secret switch. Owner approval first;
   activation order in `docs/customer-monitoring.md` section 5.
+- **Notifications in Alerts** (`notifyHtml()` in app.js): per type, in the app / e-mail / push. Offer only kinds
+  `detect_property_changes.py` really writes. Push asks the browser only after a tap. Never replace the `push_keys` row.
+- **Watch a county** (`openWatchPicker()` in app.js): offered once to an account with no saved search, then in the account
+  menu and Alerts; it saves ordinary saved searches. The test stub's accounts count as already asked unless `?picker=1`.
 - **Sources:** `texas_closeout.DATED_LIST_SOURCE_IDS` closes a row still printed on a list dated to a held sale, never as
   sold. PBFCM "Results" PDFs are never inventory. A withdrawn ArcGIS list gets `superseded`. The accuracy watchdog
   saves its baseline after red runs too.

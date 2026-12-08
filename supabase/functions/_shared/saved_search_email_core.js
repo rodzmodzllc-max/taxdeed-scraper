@@ -1,11 +1,13 @@
 // supabase/functions/_shared/saved_search_email_core.js
 //
-// One e-mail a day, at most, with the new matches of a person's saved searches.
+// The alerts a person chose to get by e-mail, in one e-mail: at most one a day,
+// or one a week. New matches of their saved searches, and changes to the
+// properties on their watchlist, each under its own heading.
 // Pure JS with injected I/O, so node --test runs it
 // (tests/billing/saved_search_email.test.mjs) and saved-search-email/index.ts
 // only wires the real database and Resend.
 //
-// The matches are the in-app alerts scripts/detect_property_changes.py
+// Both are the in-app alerts scripts/detect_property_changes.py
 // wrote. Who gets an e-mail and which listings may be in it is decided by the
 // database (migration 053: claim_saved_search_emails), never by a request.
 // Nothing logs an address.
@@ -22,9 +24,10 @@ export const SEARCH_EMAIL = Object.freeze({
 });
 export const MAX_SHOWN = 20;
 
-// The kill switch. Off unless the value is exactly "on": absent, empty,
-// "true", "1" or a typo all mean off.
-export function sendingEnabled(value) { return value === "on"; }
+// The switch is in the database (app_settings 'saved_search_email', migration
+// 053): off, test (administrators only) or on. The claim enforces it; this copy
+// only stops early. Absent, empty, "true" or a typo all mean off.
+export function sendingMode(value) { return value === "on" || value === "test" ? value : "off"; }
 
 const line = (v) => String(v ?? "").replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, " ").replace(/\s+/g, " ").trim();
 const num = (v) => { const n = Number(v); return v !== null && v !== undefined && v !== "" && Number.isFinite(n) && n > 0 ? n : null; };
@@ -134,7 +137,7 @@ export function appLink(p) {
 export function groupAlerts(items) {
   const by = new Map();
   for (const a of items || []) {
-    if (!a || !a.property_id) continue;
+    if (!a || !a.property_id || a.type === "change") continue;
     const g = by.get(a.property_id) || { ...a, searches: [] };
     const s = line(a.search).slice(0, 80);
     if (s && !g.searches.includes(s)) g.searches.push(s);
@@ -142,6 +145,42 @@ export function groupAlerts(items) {
     by.set(a.property_id, g);
   }
   return [...by.values()];
+}
+
+// ---- watchlist changes -> one entry per property, the latest statement per field ----
+// Only what was recorded, in plain words. Internal codes (source ids, purchase
+// path types, publication decisions) are never printed.
+const CHANGE_MONEY = { opening_bid: "Published amount", assessed: "Assessed value", taxable_value: "Taxable value", result_amount: "Published result amount" };
+const CHANGE_DATE = { sale_date: "Sale date", result_date: "Published result date" };
+const CHANGE_TEXT = { acreage: "Acreage", land_use: "Land use", flood_zone: "Flood zone" };
+export function changeText(a) {
+  const f = a.field, from = a.old, to = a.new;
+  if (a.event === "removed") return "No longer on its source's list. This is not a sale or a result.";
+  if (a.event === "reactivated") return "On its source's list again.";
+  const show = CHANGE_MONEY[f] ? (v) => { const n = num(v); return n === null ? "" : money(n); } : CHANGE_DATE[f] ? dateText : CHANGE_TEXT[f] ? (v) => line(v).slice(0, 80) : null;
+  const label = CHANGE_MONEY[f] || CHANGE_DATE[f] || CHANGE_TEXT[f];
+  if (a.event === "result_published") return show && show(to) ? `${label}: ${show(to)}` : "The source published a result.";
+  if (show) return `${label}: ${show(from) || "not published"} → ${show(to) || "not published"}`;
+  if (a.event === "acquisition_path_changed" || a.event === "acquisition_evidence_changed") return "The information on how to buy it was updated.";
+  if (a.event === "source_changed") return "Its source information was updated.";
+  return "Its availability status was updated.";
+}
+export function groupChanges(items) {
+  const by = new Map();
+  for (const a of items || []) {
+    if (!a || !a.property_id || a.type !== "change") continue;
+    const g = by.get(a.property_id) || { ...a, said: new Map() };
+    const key = a.event === "removed" || a.event === "reactivated" ? "listed" : a.field || a.event;
+    const first = g.said.get(key);
+    g.said.delete(key);
+    // Two changes of one field in one e-mail: from the first value to the last.
+    g.said.set(key, first && a.event === first.event && first.old !== a.new ? { ...a, old: first.old } : a);
+    by.set(a.property_id, g);
+  }
+  return [...by.values()].map((g) => ({ ...g, changes: [...new Set([...g.said.values()].map(changeText))] }));
+}
+export function changeFacts(p) {
+  return [[p.state === "LA" ? "Parish" : "County", [line(p.county), line(p.state)].filter(Boolean).join(", ")]];
 }
 
 // [label, value] lines for one listing; only what the source published.
@@ -161,47 +200,61 @@ export function listingFacts(p) {
 
 export function unsubscribeUrl(token) { return `${SEARCH_EMAIL.fn}?unsubscribe=${encodeURIComponent(token)}`; }
 
-export function renderEmail({ items, total, token }) {
-  const all = groupAlerts(items);
-  const shown = all.slice(0, MAX_SHOWN);
-  const n = Math.max(Number(total) || 0, all.length), more = n - shown.length;
-  const subject = `${n.toLocaleString("en-US")} new match${n === 1 ? "" : "es"} for your saved searches`;
-  const unsub = unsubscribeUrl(token);
-  const intro = "New on the list, or listed again, and matching a search you saved on TAXACQ.";
-  const moreText = more > 0 ? `${more.toLocaleString("en-US")} more ${more === 1 ? "is" : "are"} in the app: open Alerts in the account menu.` : "";
-  const check = "These are the sources' own figures and can change. Confirm the status, the amount and any sale date with the official source before you act. TAXACQ does not check title.";
-  const why = "You turned on e-mail for your saved searches on TAXACQ. You get at most one a day.";
+const plural = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+export function subjectOf(matches, changes) {
+  const m = matches ? plural(matches, "new match for your saved searches", "new matches for your saved searches") : "";
+  const c = changes ? plural(changes, "property on your watchlist changed", "properties on your watchlist changed") : "";
+  return m && c ? `${plural(matches, "new match", "new matches")}, and ${c}` : m || c;
+}
+
+export function renderEmail({ items, total, changes, token, frequency }) {
+  const newAll = groupAlerts(items), chAll = groupChanges(items);
+  const nNew = newAll.length ? Math.max(Number(total) || 0, newAll.length) : 0;
+  const nCh = chAll.length ? Math.max(Number(changes) || 0, chAll.length) : 0;
+  const moreText = (n) => (n > 0 ? `${n.toLocaleString("en-US")} more ${n === 1 ? "is" : "are"} in the app: open Alerts in the account menu.` : "");
   const again = (p) => (p.event === "reactivated" ? " (listed again)" : "");
-  const text = [intro, "",
-    ...shown.flatMap((p) => [placeName(p) + again(p), ...listingFacts(p).map(([k, v]) => `  ${k}: ${v}`),
-      `  Official source: ${officialLink(p) || "no link on file"}`, `  In TAXACQ: ${appLink(p)}`, ""]),
-    ...(moreText ? [moreText, ""] : []),
-    check, "", why, `Unsubscribe: ${unsub}`, `TAXACQ · ${SEARCH_EMAIL.address}`].join("\n");
-  const card = (p) => {
-    const off = officialLink(p);
+  const sections = [
+    { head: "New listings", intro: "New on the list, or listed again, and matching a search you saved on TAXACQ.",
+      shown: newAll.slice(0, MAX_SHOWN), n: nNew, name: (p) => placeName(p) + again(p), facts: listingFacts, said: () => [] },
+    { head: "Changes on your watchlist", intro: "What changed in the records of properties on your watchlist.",
+      shown: chAll.slice(0, MAX_SHOWN), n: nCh, name: placeName, facts: changeFacts, said: (p) => p.changes },
+  ].filter((x) => x.shown.length).map((x) => ({ ...x, more: moreText(x.n - x.shown.length) }));
+  const subject = subjectOf(nNew, nCh);
+  const unsub = unsubscribeUrl(token);
+  const check = "These are the sources' own figures and can change. Confirm the status, the amount and any sale date with the official source before you act. TAXACQ does not check title.";
+  const why = `You turned on alert e-mails on TAXACQ. You get at most one ${frequency === "weekly" ? "a week" : "a day"}. To change what you get, open Alerts in the account menu.`;
+  const text = [
+    ...sections.flatMap((x) => [x.head.toUpperCase(), x.intro, "",
+      ...x.shown.flatMap((p) => [x.name(p), ...x.said(p).map((c) => `  ${c}`), ...x.facts(p).map(([k, v]) => `  ${k}: ${v}`),
+        `  Official source: ${officialLink(p) || "no link on file"}`, `  In TAXACQ: ${appLink(p)}`, ""]),
+      ...(x.more ? [x.more, ""] : [])]),
+    check, "", why, `Unsubscribe from all alert e-mails: ${unsub}`, `TAXACQ · ${SEARCH_EMAIL.address}`].join("\n");
+  const card = (x, p) => {
+    const off = officialLink(p), said = x.said(p);
     return `<div style="border:1px solid #D9DED8;border-radius:8px;padding:14px 16px;margin:0 0 12px">
-<p style="margin:0 0 6px;font-size:16px"><b>${esc(placeName(p))}</b>${again(p)}</p>
-<p style="margin:0 0 8px;font-size:14px;line-height:1.6">${listingFacts(p).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join("<br>")}</p>
+<p style="margin:0 0 6px;font-size:16px"><b>${esc(x.name(p))}</b></p>
+${said.length ? `<p style="margin:0 0 8px;font-size:15px;line-height:1.6">${said.map(esc).join("<br>")}</p>\n` : ""}<p style="margin:0 0 8px;font-size:14px;line-height:1.6">${x.facts(p).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join("<br>")}</p>
 <p style="margin:0;font-size:14px">${off ? `<a href="${esc(off)}">Official source</a>` : "Official source: no link on file"} &nbsp;·&nbsp; <a href="${esc(appLink(p))}">Open in TAXACQ</a></p></div>`;
   };
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:20px 14px;font-family:Arial,Helvetica,sans-serif;color:#1F3A2E;background:#ffffff"><div style="max-width:600px;margin:0 auto">
-<p style="font-size:15px">${esc(intro)}</p>
-${shown.map(card).join("\n")}
-${moreText ? `<p style="font-size:14px">${esc(moreText)}</p>\n` : ""}<p style="font-size:13px;color:#56695E">${esc(check)}</p>
-<p style="color:#56695E;font-size:12px;margin-top:24px">${esc(why)} <a href="${esc(unsub)}">Unsubscribe</a>.<br>TAXACQ · ${esc(SEARCH_EMAIL.address)}</p>
+${sections.map((x) => `<h2 style="font-size:18px;margin:18px 0 4px">${esc(x.head)}</h2>
+<p style="font-size:15px;margin:0 0 12px">${esc(x.intro)}</p>
+${x.shown.map((p) => card(x, p)).join("\n")}${x.more ? `\n<p style="font-size:14px">${esc(x.more)}</p>` : ""}`).join("\n")}
+<p style="font-size:13px;color:#56695E">${esc(check)}</p>
+<p style="color:#56695E;font-size:12px;margin-top:24px">${esc(why)} <a href="${esc(unsub)}">Unsubscribe from all alert e-mails</a>.<br>TAXACQ · ${esc(SEARCH_EMAIL.address)}</p>
 </div></body></html>`;
   return { subject, html, text, headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
 }
 
 // One processing call. Returns counts only, never an address.
-// db: { preview() -> counts, claim(limit) -> rows,
+// db: { mode() -> off | test | on, preview() -> { sending, counts }, claim(limit) -> rows,
 //       finish(batch, attempt, outcome, messageId, error, maybeDelivered) -> bool }
-export async function runSavedSearchEmails({ enabled, configured = true, dryRun = false, db, send, limit = 25, pause = async () => {} }) {
-  const sending = enabled === true ? "on" : "off";
-  if (dryRun) return { mode: "dry_run", sending, ...(await db.preview()) };
+export async function runSavedSearchEmails({ configured = true, dryRun = false, db, send, limit = 25, pause = async () => {} }) {
+  if (dryRun) { const p = (await db.preview()) || {}; return { ...p, mode: "dry_run", sending: sendingMode(p.sending) }; }
+  const sending = sendingMode(await db.mode());
   const counts = { mode: "send", sending, claimed: 0, sent: 0, failed: 0, skipped: 0, stale: 0 };
-  if (enabled !== true) return counts;
+  if (sending === "off") return counts;
   if (!configured) return { ...counts, error: "NOT_CONFIGURED" };   // claim nothing that cannot be sent
   const rows = (await db.claim(limit)) || [];
   counts.claimed = rows.length;
@@ -210,7 +263,7 @@ export async function runSavedSearchEmails({ enabled, configured = true, dryRun 
     let outcome = "skipped", id = null, error = null, maybe = false;
     if (!validEmail(r.email)) error = "NO_VALID_EMAIL";
     else if (!UUID_RX.test(String(r.token))) error = "NO_TOKEN";
-    else if (!groupAlerts(r.items).length) error = "NOTHING_TO_SHOW";
+    else if (!groupAlerts(r.items).length && !groupChanges(r.items).length) error = "NOTHING_TO_SHOW";
     else {
       if (tried++) await pause();                        // the provider limits requests per second
       const m = renderEmail(r);
