@@ -549,10 +549,10 @@ def test_offlist_closeout_closes_past_sale_rows_of_counties_no_harvester_reads(t
     rows = [_auction(1, "DeSoto", "2026-10-01", None),          # no harvester reads DeSoto, sale over -> close
             _auction(2, "DeSoto", "2026-11-20", None),          # future-dated: left to the off-list rule (county not COMPLETE)
             _auction(3, "Lee", "2026-10-01", None),             # covered county: the sync's own past-sale rule
-            _auction(4, "Okaloosa", "2026-10-01", None),        # Bid4Assets county is covered
+            _auction(4, "Duval", "2026-10-01", None),           # another covered county
             _auction(5, "DeSoto", None, None)]                  # no sale date -> keep
     covered = C.covered_counties()
-    assert "Lee" in covered and "Okaloosa" in covered and "DeSoto" not in covered
+    assert "Lee" in covered and "Duval" in covered and not {"Okaloosa", "DeSoto"} & covered
     ids, rep = C.plan(rows, complete=set(), harvested={}, now=NOW, covered=covered)
     assert ids == ["id1"] and rep["counts"]["past_sale_no_harvester"] == 1 and rep["by_county"] == {"DeSoto": 1}
     # No county list (unreadable) -> the rule is off.

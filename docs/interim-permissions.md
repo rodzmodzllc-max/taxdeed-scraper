@@ -9,9 +9,9 @@ current practice continue until `expires_on`, and `permissions.authorize()` deni
 after (`EXPIRED`), with no fallback to a broader record. A window longer than
 210 days is a configuration error that denies every request.
 
-- Records: 460 across 127 sources
-- By expiry: 2027-04-12 (460)
-- Findings: REVIEWER_IS_NOT_A_DECISION (72)
+- Records: 456 across 126 sources
+- By expiry: 2027-04-12 (456)
+- Findings: REVIEWER_IS_NOT_A_DECISION (68)
 - Configuration: valid
 
 `REVIEWER_IS_NOT_A_DECISION`: the record's reviewer column says no reviewer decision is on file;
@@ -74,10 +74,6 @@ found in the code for that source.
 | fema_nfhl | US | * | enrich | UNKNOWN | GRANDFATHERED_PRACTICE | 2026-09-17 | 2027-04-12 | - | scripts/enrich_flood_zone.py<br>scripts/permission_gate.py | REVIEWER_IS_NOT_A_DECISION |
 | fema_nfhl | US | * | fetch | UNKNOWN | GRANDFATHERED_PRACTICE | 2026-09-17 | 2027-04-12 | - | scripts/enrich_flood_zone.py<br>scripts/permission_gate.py | REVIEWER_IS_NOT_A_DECISION |
 | fl_bay_tc_certificates | FL:Bay | * | discover | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-10-26 | 2027-04-12 | - | harvesters/governance/discovery_guard.py (discover, by URL) | - |
-| fl_bid4assets_okaloosa | FL | sale_calendar | display | UNKNOWN | GRANDFATHERED_PRACTICE | 2026-09-30 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/harvest_okaloosa_bid4assets.ps1<br>scripts/stamp_seen.py<br>scripts/sync-harvest-to-supabase.ps1<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |
-| fl_bid4assets_okaloosa | FL | sale_calendar | fetch | UNKNOWN | GRANDFATHERED_PRACTICE | 2026-09-30 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/harvest_okaloosa_bid4assets.ps1<br>scripts/stamp_seen.py<br>scripts/sync-harvest-to-supabase.ps1<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |
-| fl_bid4assets_okaloosa | FL | sale_calendar | parse | UNKNOWN | GRANDFATHERED_PRACTICE | 2026-09-30 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/harvest_okaloosa_bid4assets.ps1<br>scripts/stamp_seen.py<br>scripts/sync-harvest-to-supabase.ps1<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |
-| fl_bid4assets_okaloosa | FL | sale_calendar | store | UNKNOWN | GRANDFATHERED_PRACTICE | 2026-09-30 | 2027-04-12 | - | scripts/auction_events_writer.py<br>scripts/harvest_okaloosa_bid4assets.ps1<br>scripts/stamp_seen.py<br>scripts/sync-harvest-to-supabase.ps1<br>scripts/source_publication.py (collectable / publishable)<br>harvesters/governance/publication_state.py (display) | REVIEWER_IS_NOT_A_DECISION |
 | fl_broward_parcels | FL | * | enrich | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
 | fl_broward_parcels | FL | * | fetch | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |
 | fl_broward_parcels | FL | * | parse | OWNER_PERMISSION_REQUIRED | INTERNAL_RISK_ACCEPTANCE | 2026-11-30 | 2027-04-12 | - | harvesters/enrichment/parcels.py (enrichment_allowed) | - |

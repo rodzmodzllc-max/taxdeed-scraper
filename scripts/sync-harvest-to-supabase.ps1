@@ -11,7 +11,7 @@ if (-not $permPython) {
     Write-Host "::error title=source_permission::Python not found - permission cannot be checked; stopping before any request"
     exit 3
 }
-& $permPython.Source (Join-Path $PSScriptRoot "source_permission_check.py") --source fl_realauction --source fl_bid4assets_okaloosa --operation store --state FL --dataset sale_calendar
+& $permPython.Source (Join-Path $PSScriptRoot "source_permission_check.py") --source fl_realauction --operation store --state FL --dataset sale_calendar
 if (0 -ne $LASTEXITCODE) {
     Write-Host "::error title=source_permission::deed auction sync not permitted (see the decision above) - stopping before any request or write"
     exit 3

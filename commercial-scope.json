@@ -154,8 +154,8 @@
   {
    "source_id": "fl_bid4assets_okaloosa",
    "state": "FL",
-   "publication_status": "APPROVED_GRANDFATHERED",
-   "commercial_scope": "REQUIRES_PUBLICATION_DECISION",
+   "publication_status": "RESTRICTED",
+   "commercial_scope": "UNREVIEWED",
    "collected": false,
    "paid_beta": false,
    "tester_preview": false,
