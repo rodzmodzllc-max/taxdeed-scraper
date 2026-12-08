@@ -87,7 +87,8 @@ Rules the front end relies on:
 
 AUCTIONS: how_it_works, where_when (online platform / courthouse, schedule), register, deposit,
 opening_bid (what the opening / minimum bid is made of), pay_after_win (how and by when), extra_costs
-(recording, doc stamps, other fees), what_you_get (deed type), redemption_after_sale, liens_survive,
+(recording, doc stamps, other fees), deed_when (when the deed or certificate is issued), what_you_get (deed type),
+redemption_after_sale, liens_survive,
 title (insurability / quiet title), occupied, unsold (what happens if nobody bids), surplus.
 
 AVAILABLE: what_is_list, how_to_buy, price (what the listed figure is), extra_costs, application

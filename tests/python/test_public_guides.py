@@ -113,7 +113,10 @@ def test_only_verified_answers_carry_links_and_no_property_data():
         n_answers = text.count('<article class="g-answer">')
         assert text.count("Source: <a href=\"https://") == n_answers, p
         # 2026-11-09: the read date is "Checked Nov 2, 2026" in a <time datetime> (was "verified 2026-11-02")
-        assert n_answers == len(re.findall(r'Checked <time datetime="20\d\d-\d\d-\d\d">[A-Z][a-z]{2} \d{1,2}, 20\d\d</time>', text)), p
+        # 2026-12-07: start.html also dates each state's kind of sale ("From: <citation> · Checked ...")
+        n_kinds = text.count('<p class="g-meta">From: <a href="https://')
+        assert n_kinds == 0 or p == GUIDES / "start.html", p
+        assert n_answers + n_kinds == len(re.findall(r'Checked <time datetime="20\d\d-\d\d-\d\d">[A-Z][a-z]{2} \d{1,2}, 20\d\d</time>', text)), p
         open_list = re.findall(r'<ul class="g-open">(.*?)</ul>', text, re.S)
         assert all("href" not in block for block in open_list), p
         assert not re.search(r"parcel id|owner name|min_bid|case_no", text, re.I), p
@@ -200,3 +203,56 @@ def test_not_yet_verified_lines_and_links_are_kept():
     n_q = sum(len(doc["questions"][L]) for L in _ledgers_in(text))
     assert text.count('<article class="g-answer">') + text.count("<li>") - text.count('<li><a') >= n_q
     assert "Not yet verified" in text or "could not be read" in text
+
+
+AFTER_AUCTION_QUESTIONS = ("deed_when", "what_you_get", "redemption_after_sale", "title", "liens_survive", "occupied")
+
+
+def test_every_state_page_has_after_you_win():
+    """2026-12-07: deed, redemption, title, liens and possession on every state page. A verified answer is shown once,
+    in this section, with its link; anything else is a "Not yet verified" line."""
+    import html
+    doc = json.loads((REPO / "public/buyers-guide.json").read_text(encoding="utf-8"))
+    for st, state in doc["states"].items():
+        text = (GUIDES / st.lower() / "index.html").read_text(encoding="utf-8")
+        sec = re.search(r'<section class="g-after" id="after-you-win".*?</section>', text, re.S)
+        assert sec and 'href="#after-you-win"' in text, st
+        sec = sec.group(0)
+        assert re.findall(r'<h3 id="after-([a-z]+)"', sec) == ["deed", "redemption", "title", "liens", "possession"], st
+        assert "TAXACQ does not check title" in sec and "ask a title company or an attorney" in sec, st
+        answers = {a["q"]: a for a in state["ledgers"]["AUCTIONS"]["answers"]}
+        questions = {q["id"]: q["question"] for q in doc["questions"]["AUCTIONS"]}
+        for q in AFTER_AUCTION_QUESTIONS:
+            a = answers.get(q)
+            if a and a["status"] == "VERIFIED":
+                shown = html.escape(a["answer"], quote=True)
+                assert text.count(f">{shown}<") >= 1 and f">{shown}<" in sec, (st, q)
+            else:
+                line = re.search(r"<li>[^<]*" + re.escape(html.escape(questions[q], quote=True)) + r".*?</li>", sec, re.S)
+                assert line and re.search("Not yet verified|could not be read", line.group(0)), (st, q)
+        for county in (GUIDES / st.lower()).glob("*.html"):
+            if county.name != "index.html":
+                assert f'href="/guides/{st.lower()}/#after-you-win"' in county.read_text(encoding="utf-8"), county
+
+
+def test_start_page_covers_every_state_and_is_linked():
+    doc = json.loads((REPO / "public/buyers-guide.json").read_text(encoding="utf-8"))
+    text = (GUIDES / "start.html").read_text(encoding="utf-8")
+    for st in doc["states"]:
+        assert f'<h3><a href="/guides/{st.lower()}/">' in text, st
+    cards = re.search(r'<ul class="g-kinds">(.*?)</ul>', text, re.S).group(1)
+    assert cards.count('<p class="g-meta">From: ') + cards.count("not yet verified") == len(doc["states"])
+    for needle in ("<h3>Tax lien</h3>", "<h3>Tax deed</h3>", "<h3>Redeemable deed</h3>",
+                   "<h3>Available and post-sale lists</h3>", "TAXACQ does not check title"):
+        assert needle in text, needle
+    assert 'href="/guides/start"' in (GUIDES / "index.html").read_text(encoding="utf-8")
+    assert 'href="/guides/start"' in (REPO / "public/index.html").read_text(encoding="utf-8")
+
+
+def test_links_to_a_place_on_a_guide_page_find_it():
+    ids = {p: set(re.findall(r'\sid="([^"]+)"', p.read_text(encoding="utf-8"))) for p in pages()}
+    for p in pages():
+        text = p.read_text(encoding="utf-8")
+        assert len(re.findall(r'\sid="([^"]+)"', text)) == len(ids[p]), p      # no id twice
+        for path, frag in re.findall(r'href="(/guides/[^"#]*)?#([^"]+)"', text):
+            assert frag in ids[target(path) if path else p], (p, path, frag)
