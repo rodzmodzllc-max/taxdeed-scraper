@@ -77,7 +77,7 @@ async function gate() {
 // says so on its own status line and is allowed to run again on the next open.
 const TAB_LOADERS = {
   overview: { status: "adminOverviewStatus", what: "build the overview", run: () => refreshOverview() },
-  attention: { status: "adminAttentionStatus", what: "build the Needs attention list", run: () => refreshAttention() },
+  attention: { status: "adminAttentionStatus", what: "build the Needs attention list", run: () => Promise.all([refreshCompanies(), refreshAttention()]) },
   people: { status: "adminCustomersStatus", what: "load the accounts", run: async () => {
     initAccountActions();
     await Promise.all([refreshPending(), refreshOpenAccess(), ...ALERT_SWITCHES.map(refreshAlertSwitch)]);   // open access first: the account list names who the free period admits
@@ -1325,7 +1325,7 @@ function renderAttention(model, gaps) {
 var ATTENTION_MODEL = null;
 function updateAttentionTabCount() {
   const tabCount = document.getElementById("adminTabAttention");
-  const n = (ATTENTION_MODEL ? ATTENTION_MODEL.total : 0) + PEOPLE_ATTENTION.length;
+  const n = (ATTENTION_MODEL ? ATTENTION_MODEL.total : 0) + PEOPLE_ATTENTION.length + COMPANIES.filter(c => c.status === "pending").length;
   if (tabCount) tabCount.textContent = n ? String(n) : "";
 }
 async function refreshAttention() {
@@ -1532,6 +1532,52 @@ async function personFix(btn) {
   await refreshCustomers();
   await refreshPeopleState();
   renderOverview();
+}
+
+// ---- Companies that asked to be listed (2026-12-08, migration 055) ------------
+// Only an approved one is shown in the app. Remove deletes the row for good.
+var COMPANIES = [];
+var COMPANY_SERVICES = { title: "Title company", survey: "Land surveyor", attorney: "Attorney", insurance: "Insurance", property_check: "Property check or photos", cleanup_repairs: "Clean-up or repairs", other: "Other" };
+async function refreshCompanies(note) {
+  const box = document.getElementById("adminCompanies");
+  if (!box) return;
+  if (!box.dataset.wired) { box.dataset.wired = "1"; box.addEventListener("click", e => { const b = e.target.closest("[data-company-action]"); if (b) companyAction(b); }); }
+  const { data, error } = await sb.rpc("admin_company_listings");
+  if (error) {
+    COMPANIES = [];
+    box.innerHTML = rpcMissing(error) ? "" : `<p class="admin-note">Could not load the company requests: ${esc(error.message)}</p>`;
+    updateAttentionTabCount();
+    return;
+  }
+  COMPANIES = data || [];
+  updateAttentionTabCount();
+  const of = s => COMPANIES.filter(c => c.status === s);
+  const btn = (c, a, label) => `<button class="mini-btn" type="button" data-company-action="${a}" data-id="${esc(c.id)}">${label}</button>`;
+  const row = c => {
+    const site = /^https:\/\//.test(c.website || "") ? `<a href="${esc(c.website)}" target="_blank" rel="noopener noreferrer nofollow">${esc(c.website)}</a>` : "";
+    const area = c.whole_state ? `all of ${c.state}` : `${c.state}: ${(c.counties || []).join(", ")}`;
+    return `<li class="attn-person" data-company="${esc(c.id)}"><p class="attn-where">${esc(c.company_name)}${c.sponsored ? ` <span class="ua-chip">Sponsored</span>` : ""}</p>
+      <p class="attn-problem">${esc(COMPANY_SERVICES[c.service] || c.service)} <span class="attn-need">· ${esc(area)} · sent ${esc(dateOnly(c.created_at))}</span></p>
+      ${c.description ? `<p class="attn-problem">${esc(c.description)}</p>` : ""}
+      <p class="attn-problem"><span class="attn-need">${[esc(c.phone || ""), site, esc(c.contact_email)].filter(Boolean).join(" · ")}</span></p>
+      <p class="attn-problem">${c.licence_number ? `Licence ${esc(c.licence_number)}${c.licence_office ? `, ${esc(c.licence_office)}` : ""}` : "<b>No licence number given</b>"}</p>
+      <p class="attn-fix">${c.status === "approved" ? "" : btn(c, "approve", "Approve")} ${c.status === "declined" ? "" : btn(c, "decline", c.status === "approved" ? "Take down" : "Decline")} ${btn(c, "remove", "Remove")}
+      <span class="attn-fix-status" role="status" aria-live="polite"></span></p></li>`;
+  };
+  const fold = (label, list) => list.length ? `<details class="attn-more"><summary>${label} (${list.length})</summary><ul class="attn-list">${list.map(row).join("")}</ul></details>` : "";
+  const waiting = of("pending");
+  box.innerHTML = COMPANIES.length || note ? `<p class="attn-state-head">Companies waiting for review (${waiting.length})</p>
+    <p class="admin-note" id="adminCompaniesNote" role="status">${esc(note || "Check the licence on the state's own site before you approve.")}</p>
+    ${waiting.length ? `<ul class="attn-list">${waiting.map(row).join("")}</ul>` : ""}${fold("Shown in the app", of("approved"))}${fold("Not shown", of("declined"))}` : "";
+}
+async function companyAction(btn) {
+  const { companyAction: action, id } = btn.dataset, c = COMPANIES.find(x => x.id === id);
+  if (!c) return;
+  if (action === "remove" && !window.confirm(`Remove ${c.company_name}? This deletes the request and its contact details. It cannot be undone.`)) return;
+  btn.disabled = true;
+  const { error } = await sb.rpc("admin_company_listing_action", { p_id: id, p_action: action });
+  if (error) { btn.disabled = false; btn.parentElement.querySelector(".attn-fix-status").textContent = "Could not save: " + error.message; return; }
+  await refreshCompanies({ approve: `${c.company_name} is now shown in the app.`, decline: `${c.company_name} is not shown in the app.`, remove: `${c.company_name} was removed.` }[action]);
 }
 
 // ---- Overview (2026-12-01) ---------------------------------------------------

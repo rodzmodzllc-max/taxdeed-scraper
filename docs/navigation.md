@@ -114,6 +114,31 @@ removed; they were put in fewer places and explained.
 - **Less before the first listing:** "About this list" and the source status
   share one line. The county page folds how complete the records are.
 
+## The company directory (2026-12-08, migration 055)
+
+Free listings for companies that help a buyer finish. No payment, price or ad
+code exists.
+
+1. `/list-your-company` (`public/list-your-company.html`, `.css`, `.js`) is a
+   plain form. It works without script.
+2. `supabase/functions/company-listing` checks it and stores one **pending** row
+   (`_shared/company_listing_core.js`: honeypot, 5 an hour per e-mail, 60 an hour
+   in all). It sends no e-mail. It never reads a status or a sponsored mark.
+3. Admin, Needs attention, "Companies waiting for review": approve, decline,
+   remove. Remove deletes the row. Approved ones can be taken down.
+4. `listedCompaniesHtml()` shows the approved ones for the state and county in
+   their own group, "Companies that listed themselves", under the official lists.
+
+- No client role has a grant on `company_listings`. Everyone reads through
+  `company_listings_for(state)`, which has no contact e-mail. Never add a table
+  grant: `authenticated` is every customer.
+- `sponsored` is false unless the service role sets it. The page then says
+  "Sponsored" and that the company pays.
+- To switch it on: apply migration 055, deploy `company-listing` **without** JWT
+  verification, then publish the site. Before the migration the group, the link
+  under it and the admin box are not shown, but the footer link and the form page
+  are, so do not publish the site first.
+
 ## Who can help you finish (2026-12-08)
 
 `closingHelpHtml(p)` is on every property page (guided and full) and every
