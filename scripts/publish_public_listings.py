@@ -18,8 +18,8 @@ sale date, the official link, when it was read, and the stored public aerial ima
 coordinate, assessed value or internal id; a parcel number only where the list names the property by nothing else.
 
 Four files, so a page still open on an older one keeps working:
-  v1.json        the sample per state;
-  under-v1.json  "listed at $1,000 / $5,000 or less": the same rows and fields plus the state, with how many match.
+  v1.json        the sample per state, at most PER_STATE properties;
+  under-v1.json  "listed at $1,000 / $5,000 or less": how many match, and which of the v1.json properties do.
                  Opening bids and minimums are a separate group, because neither is a price;
   fl-sold-prices-v1.json  Florida opening bid and sold price per county, medians only, never a single sale.
                  see SOLD_PRICES_PUBLIC.
@@ -44,7 +44,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rest_pages  # noqa: E402
 
 BUCKET, OBJECT = "public-listings", "v1.json"
-PER_STATE = 12
+PER_STATE = 3       # owner, 2026-12-08: no more than 3 properties per state without an account, all pages together
+MIN_SHOWN = 20
 MIN_AMOUNT = 100
 STATES = ("AL", "AZ", "CO", "FL", "LA", "MI", "MN", "MO", "OK", "PA", "SC", "TN", "TX", "WI", "WY")
 # Not counted and not sampled: the app shows customers only a subset of these two.
@@ -63,7 +64,6 @@ AMOUNT_LABELS = {
 
 UNDER_OBJECT = "under-v1.json"
 CAPS = (1000, 5000)
-PER_GROUP, PER_COUNTY = 24, 4       # cards per group on one page; one county never fills a page
 NOT_A_PRICE = frozenset({"Opening bid", "Original opening bid", "Minimum bid", "Minimum purchase amount"})
 
 # Florida sold prices: ON by the owner's decision of 2026-12-07, recorded in data/source_permissions.csv
@@ -158,12 +158,16 @@ def listing(r: dict) -> dict | None:
     return out
 
 
-def sample(rows: list[dict], today: datetime.date, n: int = PER_STATE) -> list[dict]:
-    """Up to `n` cards: both lists where a state has both, spread over counties, fullest records first.
+def is_bid(c: dict) -> bool:
+    return c["ledger"] == "auction" or c["amount_label"] in NOT_A_PRICE
+
+
+def candidates(rows: list[dict], today: datetime.date) -> list[dict]:
+    """Every card that may be shown, best first: each county's fullest record, then each county's second...
     The tie-break changes weekly, so the page rotates without flickering between two runs of one week."""
     week = "{}-{}".format(*today.isocalendar()[:2])
     soonest = (today + datetime.timedelta(days=2)).isoformat()
-    by: dict[str, dict[str, list]] = {"auction": defaultdict(list), "available": defaultdict(list)}
+    counties: dict[tuple, list] = defaultdict(list)
     for r in rows:
         c = listing(r)
         if not c or (c["ledger"] == "auction" and c["sale_date"] < soonest):
@@ -171,63 +175,64 @@ def sample(rows: list[dict], today: datetime.date, n: int = PER_STATE) -> list[d
         full = (4 * bool(re.match(r"[1-9]\d* ", c["address"])) + 3 * ("amount" in c) + 2 * ("photo" in c)
                 + ("acres" in c))
         tie = hashlib.sha256(f"{week}:{r['id']}".encode()).hexdigest()
-        by[c["ledger"]][c["county"]].append((-full, tie, c))
-    queues = {}
-    for ledger, counties in by.items():
-        q = []
-        for cards in counties.values():
-            cards.sort(key=lambda x: x[:2])
-            q += [(i, *card) for i, card in enumerate(cards[:n])]
-        q.sort(key=lambda x: x[:3])          # every county's best card, then every county's second...
-        queues[ledger] = [x[3] for x in q]
-    half = n // 2
-    auctions = queues["auction"][:max(half, n - len(queues["available"]))]
-    return (auctions + queues["available"][:n - len(auctions)])[:n]
+        counties[c["ledger"], c["county"]].append((-full, tie, c))
+    ranked = []
+    for cards in counties.values():
+        cards.sort(key=lambda x: x[:2])
+        ranked += [(i, *card) for i, card in enumerate(cards)]
+    ranked.sort(key=lambda x: x[:3])
+    return [x[3] for x in ranked]
+
+
+def sample(cards: list[dict], n: int = PER_STATE) -> list[dict]:
+    """The only `n` properties of a state a visitor with no account can see, on any page. One low published amount
+    when the state has one (the low-amount pages draw from these same cards), both lists where it has both, and a
+    new county each time when there is one."""
+    picked: list[dict] = []
+
+    def take(fits) -> bool:
+        if len(picked) >= n:
+            return False
+        left = [c for c in cards if fits(c) and not any(c is p for p in picked)]
+        used = {p["county"] for p in picked}
+        best = next((c for c in left if c["county"] not in used), left[0] if left else None)
+        if best:
+            picked.append(best)
+        return best is not None
+
+    any(take(lambda c: "amount" in c and c["amount"] <= cap and is_bid(c) == bid)
+        for bid in (False, True) for cap in CAPS)
+    for ledger in ("auction", "available"):
+        if not any(p["ledger"] == ledger for p in picked):
+            take(lambda c: c["ledger"] == ledger)
+    while take(lambda c: c["ledger"] == "available") or take(lambda c: True):
+        pass
+    return sorted(picked, key=lambda c: c["ledger"] != "auction")
 
 
 def read_rows(read, today: datetime.date) -> dict[str, list[dict]]:
     return {st: read(query(today, st)) for st in STATES}
 
 
-def spread(cards: list[tuple], n: int) -> list[dict]:
-    """Up to `n` of (state, county, rank, card): the states take turns, and inside a state its counties do."""
-    counties: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
-    for st, county, rank, c in cards:
-        counties[st][county].append((rank, c))
-    turns = []
-    for st, by in counties.items():
-        q = []
-        for lst in by.values():
-            lst.sort(key=lambda x: x[0])
-            q += [(i, rank, c) for i, (rank, c) in enumerate(lst[:PER_COUNTY])]
-        q.sort(key=lambda x: x[:2])
-        turns += [(i, rank, st, c) for i, (_turn, rank, c) in enumerate(q)]
-    turns.sort(key=lambda x: x[:3])
-    return [x[3] for x in turns[:n]]
-
-
 def build_under(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
-    """The listings whose published amount is at or under each cap, under the same row and field rules as sample()."""
-    week = "{}-{}".format(*today.isocalendar()[:2])
-    soonest = (today + datetime.timedelta(days=2)).isoformat()
-    cards = []
+    """How many listings have a published amount at or under each cap, and which of the state samples are among them."""
+    out = {"generated_at": now, "caps": {str(cap): {g: {"total": 0, "counties": set(), "listings": []}
+                                                    for g in ("amounts", "bids")} for cap in CAPS}}
     for st, rows in rows_by_state.items():
-        for r in rows:
-            c = listing(r)
-            if not c or "amount" not in c or c["amount"] > max(CAPS) or (c["ledger"] == "auction" and c["sale_date"] < soonest):
-                continue
-            full = 4 * bool(re.match(r"[1-9]\d* ", c["address"])) + 2 * ("photo" in c) + ("acres" in c)
-            tie = hashlib.sha256(f"{week}:{r['id']}".encode()).hexdigest()
-            cards.append((st, c["county"], (-full, tie), {"state": st, **c}))
-    out = {"generated_at": now, "caps": {}}
-    for cap in CAPS:
-        groups = {"amounts": [], "bids": []}
-        for x in cards:
-            if x[3]["amount"] <= cap:
-                bid = x[3]["ledger"] == "auction" or x[3]["amount_label"] in NOT_A_PRICE
-                groups["bids" if bid else "amounts"].append(x)
-        out["caps"][str(cap)] = {g: {"total": len(v), "counties": len({x[:2] for x in v}), "listings": spread(v, PER_GROUP)}
-                                 for g, v in groups.items()}
+        cards = candidates(rows, today)
+        public = sample(cards)
+        for c in cards:
+            for cap in CAPS:
+                if "amount" not in c or c["amount"] > cap:
+                    continue
+                g = out["caps"][str(cap)]["bids" if is_bid(c) else "amounts"]
+                g["total"] += 1
+                g["counties"].add((st, c["county"]))
+                if any(c is p for p in public):
+                    g["listings"].append({"state": st, **c})
+    for groups in out["caps"].values():
+        for g in groups.values():
+            g["counties"] = len(g["counties"])
     return out
 
 
@@ -281,7 +286,7 @@ def build(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) 
     for st, rows in rows_by_state.items():
         out["states"][st] = {"available": sum(r["source"] == "laft" for r in rows),
                              "auctions": sum(r["source"] == "auction" for r in rows),
-                             "listings": sample(rows, today)}
+                             "listings": sample(candidates(rows, today))}
     return out
 
 
@@ -298,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     for st, s in doc["states"].items():
         print(f"{st}: {s['available']} available, {s['auctions']} auctions, {len(s['listings'])} shown")
     shown = sum(len(s["listings"]) for s in doc["states"].values())
-    if shown < 40:      # a broken read never replaces the last good file
+    if shown < MIN_SHOWN:      # a broken read never replaces the last good file
         print(f"::error::only {shown} listings to show; the published file is left as it was")
         return 1
     files = {OBJECT: doc}
@@ -306,7 +311,7 @@ def main(argv: list[str] | None = None) -> int:
     for cap, groups in under["caps"].items():
         print(f"${cap} or less: " + ", ".join(f"{g} {v['total']} in {v['counties']} counties, {len(v['listings'])} shown"
                                               for g, v in groups.items()))
-    ok = sum(len(v["listings"]) for v in under["caps"][str(max(CAPS))].values()) >= 10
+    ok = sum(v["total"] for v in under["caps"][str(max(CAPS))].values()) >= 10
     if ok:
         files[UNDER_OBJECT] = under
     else:

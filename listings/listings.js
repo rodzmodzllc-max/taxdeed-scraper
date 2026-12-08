@@ -71,6 +71,15 @@
     list.forEach(function (c) { ul.append(card(c, st)); });
     return ul;
   }
+  // At most 3 properties per state without an account (owner, 2026-12-08). The
+  // published file holds no more; this also covers an older file.
+  function three(list) {
+    var auctions = list.filter(function (c) { return c.ledger === "auction"; });
+    var other = list.filter(function (c) { return c.ledger !== "auction"; });
+    // Both lists where a state has both, so an auction never hides what is available now.
+    var pick = other.slice(0, auctions.length ? 2 : 3);
+    return pick.concat(auctions.slice(0, 3 - pick.length));
+  }
   // A sale that has passed since the file was written is never shown.
   function open(list) {
     var today = new Date(Date.now() - 12 * 3600e3).toISOString().slice(0, 10);
@@ -87,21 +96,23 @@
   }
 
   // The way to the whole list, beside the count and not only under the cards.
-  function seeRest(page, ref) {
-    var a = el("a", "", "Sign up free to see the rest");
+  function signup(text, page, ref) {
+    var a = el("a", "", text);
     a.href = page + "?signup=1&ref=listings" + (ref ? "-" + ref : "");
-    count.append(" ", a);
+    return a;
   }
+  function seeRest(page, ref) { count.append(" ", signup("Sign up free to see the rest", page, ref)); }
+  function appPage(st) { return st === "FL" ? "/" : "/" + st.toLowerCase(); }
 
   // "Listed at $1,000 / $5,000 or less". Opening bids are never mixed with prices.
   function drawUnder(doc) {
     var d = doc.caps[cap], age = ageDays(doc.generated_at), under = money(Number(cap)) + " or less";
     // The rows are only good for a week after their source confirmed them.
     if (!(age < 7)) return message("This list has not been updated since " + (day(doc.generated_at) || "an unknown date") + ", so it is not shown. A free account shows what is listed now.");
-    var out = [], shown = [];
+    var out = [], shown = [], per = {};
     [["amounts", "Published prices and amounts", "The amount under the name its source gives it. The total to pay may be higher."],
       ["bids", "Opening bids and minimums", "Where bidding or an offer starts. Not a price: a property can sell for much more."]].forEach(function (g) {
-      var list = open(d[g[0]].listings), sec;
+      var list = open(d[g[0]].listings).filter(function (c) { per[c.state] = (per[c.state] || 0) + 1; return per[c.state] <= 3; }), sec;
       if (!list.length) return;
       sec = section(g[1], plural(d[g[0]].total, "match", "matches") + " in " + plural(d[g[0]].counties, "county", "counties") + ". " + (list.length < d[g[0]].total ? "Showing " + list.length + ". " : "") + g[2]);
       var ul = el("ul", "l-grid");
@@ -194,10 +205,10 @@
   function draw(doc) {
     if (view) return view === "sold" ? drawSold(doc) : view === "calendar" ? drawCalendar(doc) : drawUnder(doc);
     if (state) {
-      var s = doc.states[state] || {}, list = open(s.listings);
+      var s = doc.states[state] || {}, list = three(open(s.listings));
       if (!list.length) return message("No current " + NAMES[state] + " listings to show right now. New lists are checked every day.");
       count.textContent = totals(s) + " in " + NAMES[state] + ". Here are " + list.length + " of them.";
-      if (list.length < s.available + s.auctions) seeRest(state === "FL" ? "/" : "/" + state.toLowerCase(), state.toLowerCase());
+      if (list.length < s.available + s.auctions) seeRest(appPage(state), state.toLowerCase());
       count.hidden = false;
       return box.replaceChildren(grid(list, state));
     }
@@ -207,14 +218,8 @@
       var s = doc.states[st], list = s ? open(s.listings) : [];
       if (!list.length) return;
       all += s.available + s.auctions;
-      // Both lists where a state has both, so an auction never hides what is available now.
-      var auctions = list.filter(function (c) { return c.ledger === "auction"; });
-      var other = list.filter(function (c) { return c.ledger !== "auction"; });
-      var pick = other.slice(0, auctions.length ? 2 : 3);
-      pick = pick.concat(auctions.slice(0, 3 - pick.length));
-      var sec = el("section", "l-state"), more = el("p", "l-more"), a = el("a", "", "More " + NAMES[st] + " listings");
-      a.href = "/listings/" + st.toLowerCase();
-      more.append(a);
+      var pick = three(list), sec = el("section", "l-state"), more = el("p", "l-more");
+      if (pick.length < s.available + s.auctions) more.append(signup("Sign up free to see all " + NAMES[st] + " listings", appPage(st), st.toLowerCase()));
       sec.append(el("h2", "", NAMES[st]), el("p", "g-summary", totals(s)), grid(pick, st), more);
       out.push(sec);
     });
