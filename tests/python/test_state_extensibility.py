@@ -74,11 +74,11 @@ def _row(**kw) -> csr.CountySourceRow:
 
 
 def test_st01_registered_and_production_states():
-    # AL (2026-09-29) is REGISTERED (representable) but not PRODUCTION / activated.
+    # AR is REGISTERED (representable) but not PRODUCTION / activated; AL was until 2026-12-07.
     # LA became production on 2026-09-30 (state-expansion sprint).
-    assert states.supported_states() == {"FL", "TX", "AL", "AR", "LA", "AZ", "MI", "WY", "SC", "CO", "WI", "WV", "UT", "MO", "OK", "PA", "MN", "TN"} and states.PRODUCTION_STATES == {"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ"}
-    assert states.is_activated("FL") and states.is_activated("TX") and not states.is_activated("AL")
-    assert states.activation_blockers("AL") == list(states.ACTIVATION_REQUIREMENTS)
+    assert states.supported_states() == {"FL", "TX", "AL", "AR", "LA", "AZ", "MI", "WY", "SC", "CO", "WI", "WV", "UT", "MO", "OK", "PA", "MN", "TN"} and states.PRODUCTION_STATES == {"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"}
+    assert states.is_activated("FL") and states.is_activated("TX") and not states.is_activated("AR")
+    assert states.activation_blockers("AR") == list(states.ACTIVATION_REQUIREMENTS)
     assert states.activation_blockers("FL") == [] and states.activation_blockers("QQ")[0] == "not_registered"
     assert states.FL.lifecycle_inventory_type == "POST_SALE_FIXED_PRICE" and states.FL.production_inventory_types == {"POST_SALE_FIXED_PRICE"}
     assert states.TX.lifecycle_inventory_type is None and states.TX.production_inventory_types == {"", "STRUCK_OFF_HELD_IN_TRUST", "FUTURE_RESALE"}
@@ -206,7 +206,7 @@ def test_r01_committed_registry_is_unchanged_county_level_and_still_valid():
     # 227 (2026-10-01, five-state sprint) = 222 + Douglas CO (2, CC BY-SA 4.0) and the three
     # implemented-but-UNREVIEWED county sources (Morgan CO deed auctions, Dane WI, Oconee SC).
     # 232 = 227 + the AVAILABLE sprint's five held MI / SC AVAILABLE sources (expansion.py).
-    assert len(rows) == 287 + 93 + 37 + 3 + 1 and {r.state for r in rows} == {"FL", "TX", "AL", "AR", "LA", "AZ", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN"}  # + PBFCM / MVBA / GovEase and the county sources (2026-10-26) + 93 new-sources sprint rows (Wright MN scheduled 2026-10-27) + Sauk WI (2026-12-01)
+    assert len(rows) == 287 + 93 + 37 + 3 + 1 + 67 and {r.state for r in rows} == {"FL", "TX", "AL", "AR", "LA", "AZ", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN"}  # + PBFCM / MVBA / GovEase and the county sources (2026-10-26) + 93 new-sources sprint rows (Wright MN scheduled 2026-10-27) + Sauk WI (2026-12-01) + Alabama, one row per county (2026-12-07)
     available = [r for r in rows if r.state in ("FL", "TX") and "AVAILABLE" in r.ledger_set or r.state in ("FL", "TX") and not r.ledger_set]
     assert len(available) == 112 - 3 - 14 + 55 + 37   # + 37 PBFCM / MVBA vendor counties (2026-11-30)
     assert all(r.publishing_unit == "COUNTY" for r in rows if r.state in ("FL", "TX"))
@@ -502,8 +502,8 @@ def test_l05_an_unregistered_or_inactive_state_stops_before_any_request(tmp_path
     with states.registered(ZZ):
         rc, report = _run_main(tmp_path, monkeypatch, store, "ZZ", ZZ_STATUS, ZZ_HARVEST, ZZ_REGISTRY)
     assert rc == 2 and report is None and store.gets == 0 and store.patches == []
-    # Alabama, registered in code and not activated: the same stop, zero requests.
-    rc, report = _run_main(tmp_path, monkeypatch, store, "AL", ZZ_STATUS, ZZ_HARVEST, ZZ_REGISTRY)
+    # Arkansas, registered in code and not activated: the same stop, zero requests.
+    rc, report = _run_main(tmp_path, monkeypatch, store, "AR", ZZ_STATUS, ZZ_HARVEST, ZZ_REGISTRY)
     assert rc == 2 and report is None and store.gets == 0 and store.patches == []
     for bad in ("zz", "Florida", "F"):
         rc, report = _run_main(tmp_path, monkeypatch, store, bad, ZZ_STATUS, ZZ_HARVEST, ZZ_REGISTRY)

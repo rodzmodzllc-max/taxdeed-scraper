@@ -29,7 +29,7 @@ import sync_state_inventory as SY  # noqa: E402
 
 FIX = REPO / "tests/python/fixtures/expansion"
 T = datetime(2026, 9, 30, 12, tzinfo=timezone.utc)
-NEW = {"MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ"}   # + the 2026-10-04 AVAILABLE expansion
+NEW = {"MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"}   # + the 2026-10-04 AVAILABLE expansion
 FIXTURES = {
     "MI": {"mi_eaton_treasurer_sale": "mi_eaton_page.json", "mi_lenawee_tax_sale": "mi_lenawee_page.json"},
     "WY": {"wy_albany_tax_sale": "wy_albany_page.json"},
@@ -123,7 +123,7 @@ def test_s01_five_states_are_production_and_activated_two_stay_gated():
         assert code in states.supported_states() and not states.is_activated(code)
         assert code not in states.PRODUCTION_STATES and states.activation_blockers(code), code
     # The earlier gated states are untouched.
-    for code in ("AL", "AR"):   # AZ activated 2026-11-30 (docs/arizona.md)
+    for code in ("AR",):   # AZ activated 2026-11-30 (docs/arizona.md), AL 2026-12-07 (docs/alabama.md)
         assert not states.is_activated(code)
 
 
@@ -149,13 +149,13 @@ def test_r02_every_config_is_column_verified_and_pinned_to_its_host():
             cfg = src.config
             assert cfg.columns_verified and cfg.state == st
             url = getattr(cfg, "layer_url", None) or src.url
-            assert url.startswith({**HOSTS, **FIVE_STATE_HOSTS, **AVAILABLE_HOSTS, **AVAILABLE_FIVE_HOSTS, **NEW_SOURCE_HOSTS, **AZ_HOSTS}[cfg.source_id]), (cfg.source_id, url)
+            assert url.startswith({**HOSTS, **FIVE_STATE_HOSTS, **AVAILABLE_HOSTS, **AVAILABLE_FIVE_HOSTS, **NEW_SOURCE_HOSTS, **AZ_HOSTS, "al_ador_transcripts": "https://www.revenue.alabama.gov/"}[cfg.source_id]), (cfg.source_id, url)
     # Certificates only where the county itself publishes certificates.
     kinds = {src.config.source_id: src.config.record_source for srcs in EX.SOURCES.values() for src in srcs}
     certs = {"co_morgan_county_held_certificates", "co_douglas_county_held_liens", "az_maricopa_state_cp_list"}
     assert {kinds[k] for k in certs} == {"certificate"}
     # AVAILABLE only where the source itself offers government-held property (the AVAILABLE sprint's sources).
-    available = EX.AVAILABLE_SPRINT_SOURCE_IDS | EX.AVAILABLE_FIVE_SOURCE_IDS | EX.TN_SOURCE_IDS | {"az_maricopa_tax_deeded_land"}
+    available = EX.AVAILABLE_SPRINT_SOURCE_IDS | EX.AVAILABLE_FIVE_SOURCE_IDS | EX.TN_SOURCE_IDS | {"az_maricopa_tax_deeded_land", "al_ador_transcripts"}
     assert {kinds[k] for k in available} == {"laft"}
     assert {v for k, v in kinds.items() if k not in certs | available | EX.NEW_SOURCE_IDS} == {"auction"}
     assert set(NEW_SOURCE_HOSTS) == set(EX.NEW_SOURCE_IDS)
@@ -416,7 +416,7 @@ def test_w01_expansion_job_is_a_matrix_in_the_existing_slot_and_touches_no_sched
     import yaml
     wf = yaml.safe_load((REPO / ".github/workflows/harvest-and-sync.yml").read_text(encoding="utf-8"))
     job = wf["jobs"]["expansion"]
-    assert job["strategy"]["matrix"]["state"] == ["MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ"] and job["strategy"]["fail-fast"] is False
+    assert job["strategy"]["matrix"]["state"] == ["MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"] and job["strategy"]["fail-fast"] is False
     assert "github.event.schedule == '37 11 * * *'" in job["if"] and "'expansion'" in job["if"]
     runs = " ".join(s.get("run", "") for s in job["steps"])
     assert "harvest_expansion.py" in runs and "--close-absent" in runs and "enrich_statewide_parcels.py" in runs

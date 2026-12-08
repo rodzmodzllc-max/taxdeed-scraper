@@ -4124,6 +4124,20 @@ Stable facts:
   sold. PBFCM "Results" PDFs are never inventory. A withdrawn ArcGIS list gets `superseded`. The accuracy watchdog
   saves its baseline after red runs too.
 
+## Alabama activated: the State's tax-delinquent property (2026-12-07, branch feat/alabama-live, no migration)
+
+Full description: `docs/alabama.md`. Stable facts:
+- **AL is a production state** with one source, `al_ador_transcripts` (AVAILABLE, `STATE_HELD_TAX_LAND`): the Department
+  of Revenue's 68 county PDFs, 15,938 rows on 2026-12-07. The older `al_ador_state_land` adapter stays disabled (404).
+- **Never read:** the name column and the amount columns, cut by position before text exists. A description with a
+  clerk's note about a person is withheld (`PERSON_NOTE`).
+- **No price, no address, no sale date.** A price is quoted on application. `alabamaStateHeld()` (app.js) says what a
+  buyer receives: an assignment under three years, a tax deed over three, neither with clear title.
+- **At most one read a day:** the expansion job's `daily` step (20 hours). A 401 / 403 / 429 stops the run.
+- **Permission:** owner risk acceptance ("Do all", 2026-12-07), expiring 2027-04-12; not the State's permission, not a
+  legal review. Registry rows are COUNTY units; a `STATE` unit is STATEWIDE only.
+- `sw.js` -> `tdw-shell-v210`.
+
 ## Okaloosa is link-only (2026-12-07, owner decision)
 
 - The Okaloosa Clerk's reply (received 2026-11-23, `data/office_replies.csv`) does not authorize automated access to its own

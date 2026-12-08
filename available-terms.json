@@ -481,6 +481,15 @@
    "quote": "'An Offer to Purchase must meet or exceed the appraised value. This value is set by the Sauk County Public Works & Infrastructure Committee.' 'Make Money Order or Cashier's Check in the amount of $30.00 made payable to 'Register of Deeds' for recording fees.'",
    "evidence": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase (read 2026-12-01)",
    "observed_on": "2026-12-01"
+  },
+  {
+   "state": "AL",
+   "source_id": "al_ador_transcripts",
+   "basis": "QUOTED_ON_REQUEST",
+   "figure_note": "No price is published. The Department of Revenue e-mails a price quote after an electronic application; payment is due within 10 calendar days of the date on the quote.",
+   "quote": "You may request a price quote for state-held tax delinquent property by submitting an electronic application. Once your price quote is processed it will be emailed to you.",
+   "evidence": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/ (live read 2026-12-07; docs/alabama.md)",
+   "observed_on": "2026-12-07"
   }
  ]
 }

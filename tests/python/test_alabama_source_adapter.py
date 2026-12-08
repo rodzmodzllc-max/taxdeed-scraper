@@ -26,7 +26,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 from harvesters.governance import county_source_registry as csr  # noqa: E402
 from harvesters.governance import states  # noqa: E402
-from harvesters.governance.states import STATEWIDE_UNIT, StateConfig  # noqa: E402
+from harvesters.governance.states import STATEWIDE_UNIT  # noqa: E402
 from harvesters.otc import AmountKind, InventoryType, PurchaseUrlKind  # noqa: E402
 from harvesters.otc.adapters import alabama as ala  # noqa: E402
 from harvesters.otc.gate import evaluate_source  # noqa: E402
@@ -65,11 +65,10 @@ def test_e01_evidence_ledger_names_only_the_agency_and_every_requirement_stays_u
     assert list(notes) == list(states.ACTIVATION_REQUIREMENTS)
     for req, note in notes.items():
         assert note and ("not" in note or "no " in note or "SYNTHETIC" in note), req   # each says why it is unmet
-    # The state: registered, not activated, not production; the production states are FL/TX
-    # and (2026-09-30, state-expansion sprint) LA - never AL.
-    assert not states.is_activated("AL") and states.PRODUCTION_STATES == frozenset({"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ"})
-    assert states.activation_blockers("AL") == list(states.ACTIVATION_REQUIREMENTS)
-    assert states.AL.lifecycle_inventory_type == "STATE_HELD_TAX_LAND" and states.AL.production is False
+    # 2026-12-07: the state is activated on another source, the county transcripts
+    # (docs/alabama.md); this search-index adapter is not part of that and stays disabled.
+    assert states.is_activated("AL") and states.PRODUCTION_STATES == frozenset({"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"})
+    assert states.AL.lifecycle_inventory_type == "STATE_HELD_TAX_LAND" and not CFG.enabled
 
 
 def test_c01_ador_configuration_is_the_evidence_and_is_not_enabled():
@@ -85,7 +84,7 @@ def test_c01_ador_configuration_is_the_evidence_and_is_not_enabled():
     assert (CFG.county_query_param, CFG.county_submit_param) == ("ador-delinquent-county", "_ador-delinquent-county-submit")
     assert not (CFG.enabled or CFG.live_verified or CFG.identifier_format_established or CFG.parser_fixture_validated)
     d = ala.can_run(CFG)
-    assert not d.allowed and d.reason.startswith("state AL is not activated")
+    assert not d.allowed and d.reason == "source configuration is not enabled"
     # The contract's new refusals.
     from dataclasses import replace
     with pytest.raises(ValueError, match="never purchase_instructions"):
@@ -259,30 +258,27 @@ def test_l02_lifecycle_gates_are_scoped_to_the_state_county_names_repeat_across_
     # An entry that names no state at all (hand-written fixtures; every recorder writes one) is kept for any state.
     legacy = {"county": "Escambia", "harvester": "x", "status": "EMPTY", "checked_at": T.isoformat(), "empty_signal": "empty_table"}
     assert L.county_gates([legacy], [], now=now, state="AL")["Escambia"]["status"] == "EMPTY"
-    # The lifecycle still refuses Alabama outright, before any query.
+    # The lifecycle refuses a state that is not activated outright, before any query
+    # (Arkansas; Alabama was the example until it was activated on 2026-12-07).
     with pytest.raises(ValueError, match="not activated"):
-        L.lifecycle_inventory("AL")
-    assert L.load_expected_units(csr.REGISTRY_PATH, "AL") == [] and L.load_registry_purchase_paths(csr.REGISTRY_PATH, "AL") == {}
-    r = subprocess.run([sys.executable, str(REPO / "scripts/laft_lifecycle.py"), "--state", "AL", "--dry-run"],
+        L.lifecycle_inventory("AR")
+    assert L.load_expected_units(csr.REGISTRY_PATH, "AR") == [] and L.load_registry_purchase_paths(csr.REGISTRY_PATH, "AR") == {}
+    r = subprocess.run([sys.executable, str(REPO / "scripts/laft_lifecycle.py"), "--state", "AR", "--dry-run"],
                        capture_output=True, text=True, cwd=REPO, env={"PATH": "/usr/bin:/bin", "HTTPS_PROXY": "http://127.0.0.1:9"})
     assert r.returncode == 2 and "not activated" in r.stdout
 
 
 def test_l03_an_activated_alabama_stamps_its_inventory_type_only_while_it_is_storable(monkeypatch):
-    active = StateConfig(code="AL", name="Alabama", publishing_units=("STATE", "COUNTY"), production_inventory_types=frozenset({"STATE_HELD_TAX_LAND"}),
-                         lifecycle_inventory_type="STATE_HELD_TAX_LAND", lifecycle_inventory_basis="fixture", production=True,
-                         activation=states.ALL_REQUIREMENTS)
-    with states.registered(active):
-        assert states.is_activated("AL")
-        # Storable since migration 020: the registered type is stamped.
-        assert L.lifecycle_inventory("AL")[0] == "STATE_HELD_TAX_LAND"
-        # A type the database cannot hold is still refused.
-        monkeypatch.setattr(L, "DB_SUPPORTED_INVENTORY_TYPES", L.DB_SUPPORTED_INVENTORY_TYPES - {"STATE_HELD_TAX_LAND"}, raising=False)
-        import harvesters.governance.county_source_registry as csr_mod
-        monkeypatch.setattr(csr_mod, "DB_SUPPORTED_INVENTORY_TYPES", csr_mod.DB_SUPPORTED_INVENTORY_TYPES - {"STATE_HELD_TAX_LAND"})
-        with pytest.raises(ValueError, match="not storable"):
-            L.lifecycle_inventory("AL")
-    assert not states.is_activated("AL") and states.PRODUCTION_STATES == frozenset({"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ"})
+    assert states.is_activated("AL")
+    # Storable since migration 020: the registered type is stamped.
+    assert L.lifecycle_inventory("AL")[0] == "STATE_HELD_TAX_LAND"
+    # A type the database cannot hold is still refused.
+    monkeypatch.setattr(L, "DB_SUPPORTED_INVENTORY_TYPES", L.DB_SUPPORTED_INVENTORY_TYPES - {"STATE_HELD_TAX_LAND"}, raising=False)
+    import harvesters.governance.county_source_registry as csr_mod
+    monkeypatch.setattr(csr_mod, "DB_SUPPORTED_INVENTORY_TYPES", csr_mod.DB_SUPPORTED_INVENTORY_TYPES - {"STATE_HELD_TAX_LAND"})
+    with pytest.raises(ValueError, match="not storable"):
+        L.lifecycle_inventory("AL")
+    assert states.PRODUCTION_STATES == frozenset({"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"})
 
 
 # ==================== 4. the gated live flow ====================
@@ -303,24 +299,23 @@ class _Timeout(Exception):
     pass
 
 
-def test_x01_harvest_refuses_before_the_first_request_whatever_the_configuration_claims():
+def test_x01_harvest_refuses_before_the_first_request_whatever_the_configuration_claims(monkeypatch):
     f = _Fetcher({})
-    with pytest.raises(RuntimeError, match="not activated"):
+    with pytest.raises(RuntimeError, match="not enabled"):
         ala.harvest(CFG, f, retrieved_at=T)
     from dataclasses import replace
     claims = replace(CFG, live_verified=True, identifier_format_established=True, parser_fixture_validated=True, enabled=True)
-    with pytest.raises(RuntimeError, match="not activated"):
-        ala.harvest(claims, f, retrieved_at=T)
-    assert f.calls == []
+    # The state gate comes first: not activated = refused whatever the configuration claims.
+    with monkeypatch.context() as m:
+        m.setattr(states, "is_activated", lambda code: False)
+        with pytest.raises(RuntimeError, match="not activated"):
+            ala.harvest(claims, f, retrieved_at=T)
     # Activated state but an unverified / disabled source: still refused, still no request.
-    active = StateConfig(code="AL", name="Alabama", publishing_units=("STATE", "COUNTY"), production_inventory_types=frozenset({"STATE_HELD_TAX_LAND"}),
-                         lifecycle_inventory_type=None, production=True, activation=states.ALL_REQUIREMENTS)
-    with states.registered(active):
-        assert ala.can_run(CFG).reason == "source configuration is not enabled"
-        with pytest.raises(RuntimeError, match="not enabled"):
-            ala.harvest(CFG, f, retrieved_at=T)
-        assert ala.can_run(replace(claims, list_url=None, application_url=None, application_url_kind=None)).reason == "no source-of-record URL configured"
-    assert f.calls == [] and not states.is_activated("AL")
+    for part in ("live_verified", "identifier_format_established", "parser_fixture_validated"):
+        with pytest.raises(ValueError, match="cannot be enabled before"):
+            replace(claims, **{part: False})
+    assert ala.can_run(replace(claims, list_url=None, application_url=None, application_url_kind=None)).reason == "no source-of-record URL configured"
+    assert f.calls == []
 
 
 def test_x02_live_flow_on_the_synthetic_pages_one_page_per_county_failures_isolated_messages_dropped():
@@ -330,12 +325,8 @@ def test_x02_live_flow_on_the_synthetic_pages_one_page_per_county_failures_isola
     pages = {ala.ADOR_SEARCH_URL: LANDING, urls["Autauga"]: AUTAUGA, urls["Baldwin"]: EMPTY, urls["Jefferson"]: STATEWIDE,
              urls["Mobile"]: NOTABLE, urls["St. Clair"]: AUTAUGA, urls["Winston"]: AUTAUGA}
     f = _Fetcher(pages, fail={urls["Winston"]: _Timeout("secret request body must not leak")})
-    active = StateConfig(code="AL", name="Alabama", publishing_units=("STATE", "COUNTY"), production_inventory_types=frozenset({"STATE_HELD_TAX_LAND"}),
-                         lifecycle_inventory_type=None, production=True, activation=states.ALL_REQUIREMENTS)
-    with states.registered(active):
-        assert ala.can_run(claims).allowed
-        res = ala.harvest(claims, f, retrieved_at=T)
-    assert not states.is_activated("AL")
+    assert ala.can_run(claims).allowed
+    res = ala.harvest(claims, f, retrieved_at=T)
     assert f.calls[0] == ala.ADOR_SEARCH_URL and len(f.calls) == 7 and res.requests == 6      # the failed fetch is not a completed request
     assert res.counties_offered == 6 and res.unmatched_options == ["Jefferson - Bessemer Division", "All Counties"]
     by = {oc.county: oc for oc in res.outcomes}
@@ -352,8 +343,7 @@ def test_x02_live_flow_on_the_synthetic_pages_one_page_per_county_failures_isola
     assert len(res.records) == 5 + 3 + 5 and all(r.validate() == [] for r in res.records)
     # A county subset fetches only those pages.
     f2 = _Fetcher(pages)
-    with states.registered(active):
-        res2 = ala.harvest(claims, f2, retrieved_at=T, counties=["Baldwin", "Nowhere"])
+    res2 = ala.harvest(claims, f2, retrieved_at=T, counties=["Baldwin", "Nowhere"])
     assert f2.calls == [ala.ADOR_SEARCH_URL, urls["Baldwin"]] and [oc.county for oc in res2.outcomes] == ["Baldwin"]
 
 
@@ -398,7 +388,7 @@ def test_s01_script_fixture_mode_writes_rows_status_and_a_counts_only_report(tmp
 
 def test_s02_script_live_mode_refuses_with_zero_requests_and_never_loads_an_http_client(tmp_path):
     r = _run(["--out", str(tmp_path / "x.json"), "--status", str(tmp_path / "s.json"), "--report", str(tmp_path / "r.json")])
-    assert r.returncode == 2 and "not activated" in r.stdout and "0 requests made" in r.stdout
+    assert r.returncode == 2 and "not enabled" in r.stdout and "0 requests made" in r.stdout
     assert not (tmp_path / "x.json").exists() and not (tmp_path / "s.json").exists()
     src = SCRIPT.read_text(encoding="utf-8")
     tree = ast.parse(src)
@@ -423,10 +413,10 @@ def test_g01_registry_row_mirrors_the_adapter_and_every_gate_still_refuses_it():
     assert al.access_method == "HTTP_GET_HTML" and al.machine_format == "PORTAL" and al.completeness_status == "UNKNOWN"
     assert al.harvester == "" and not al.is_production and not al.runnable
     d = evaluate_source(al)
-    assert not d.allowed and d.layer == "state_activation"
+    assert not d.allowed and d.layer == "verification"
     assert csr.validate_registry(rows) == []
     # 150 since the owner-unblocked TX vendors (2026-10-26) replaced the 14 blocked-vendor-only rows.
-    assert csr.production_rows(rows, "AL") == [] and len([r for r in rows if r.state in ("FL", "TX") and not (r.ledger_set and "AVAILABLE" not in r.ledger_set)]) == 187
+    assert {r.source_id for r in csr.production_rows(rows, "AL")} == {"al_ador_transcripts"} and len([r for r in rows if r.state in ("FL", "TX") and not (r.ledger_set and "AVAILABLE" not in r.ledger_set)]) == 187
     # The generator and the committed CSV agree (the AL row included).
     import importlib.util
     spec = importlib.util.spec_from_file_location("bcsr", REPO / "scripts/build_county_source_registry.py")

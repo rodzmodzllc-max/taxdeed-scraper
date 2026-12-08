@@ -8,6 +8,120 @@
    ],
    "conditions": [],
    "dataset": "*",
+   "effective_on": "2026-12-07",
+   "evidence_date": "2026-12-07",
+   "evidence_ref": "docs/alabama.md (owner decision 2026-12-07, quoted); data/county_source_registry.csv al_ador_transcripts",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-12-07: 'Do all', docs/alabama.md)",
+   "source_id": "al_ador_transcripts",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-12-07",
+   "evidence_date": "2026-12-07",
+   "evidence_ref": "docs/alabama.md (owner decision 2026-12-07, quoted); data/county_source_registry.csv al_ador_transcripts restrictions",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-12-07: 'Do all', docs/alabama.md)",
+   "source_id": "al_ador_transcripts",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-12-07",
+   "evidence_date": "2026-12-07",
+   "evidence_ref": "docs/alabama.md (owner decision 2026-12-07, quoted); data/county_source_registry.csv al_ador_transcripts",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-12-07: 'Do all', docs/alabama.md)",
+   "source_id": "al_ador_transcripts",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-12-07",
+   "evidence_date": "2026-12-07",
+   "evidence_ref": "docs/alabama.md (owner decision 2026-12-07, quoted); data/county_source_registry.csv al_ador_transcripts restrictions",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "link",
+   "reviewer": "product owner (decision 2026-12-07: 'Do all', docs/alabama.md)",
+   "source_id": "al_ador_transcripts",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-12-07",
+   "evidence_date": "2026-12-07",
+   "evidence_ref": "docs/alabama.md (owner decision 2026-12-07, quoted); data/county_source_registry.csv al_ador_transcripts",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "parse",
+   "reviewer": "product owner (decision 2026-12-07: 'Do all', docs/alabama.md)",
+   "source_id": "al_ador_transcripts",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-12-07",
+   "evidence_date": "2026-12-07",
+   "evidence_ref": "docs/alabama.md (owner decision 2026-12-07, quoted); data/county_source_registry.csv al_ador_transcripts",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-12-07: 'Do all', docs/alabama.md)",
+   "source_id": "al_ador_transcripts",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
    "effective_on": "2026-11-30",
    "evidence_date": "2026-11-30",
    "evidence_ref": "docs/arizona.md (owner instruction 2026-11-30, quoted); data/county_source_registry.csv az_maricopa_state_cp_list",
@@ -341,6 +455,24 @@
    "operation": "store",
    "reviewer": "product owner (instruction 2026-11-30: 'add arizona', docs/arizona.md)",
    "source_id": "az_navajo_back_tax_auction",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/governance/discovery_guard.py (discover, by URL)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-12-07",
+   "evidence_date": "2026-12-07",
+   "evidence_ref": "data/buyers_guide_answers.csv; docs/alabama.md (owner decision 2026-12-07)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-12-07: 'Do all', docs/alabama.md)",
+   "source_id": "buyers_guide_al",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -9064,12 +9196,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 456
+   "2027-04-12": 463
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 68
   },
-  "records": 456,
-  "sources": 126
+  "records": 463,
+  "sources": 128
  }
 }

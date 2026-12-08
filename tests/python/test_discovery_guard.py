@@ -190,8 +190,8 @@ def test_only_owner_recorded_sources_hold_a_discover_permission():
     from harvesters.governance import states as ST  # noqa: PLC0415
     assert {r.state for r in guide} == set(ST.PRODUCTION_STATES)
     assert all(r.operation == "discover" and r.status == "OWNER_PERMISSION_REQUIRED" and r.evidence_type == "INTERNAL_RISK_ACCEPTANCE"
-               and r.effective_on == ("2026-11-30" if r.state == "AZ" else "2026-10-29") and r.expires_on == "2027-04-12"
-               for r in guide)   # Arizona's record: owner instruction 2026-11-30 ('add arizona')
+               and r.effective_on == {"AZ": "2026-11-30", "AL": "2026-12-07"}.get(r.state, "2026-10-29") and r.expires_on == "2027-04-12"
+               for r in guide)   # Arizona: owner instruction 2026-11-30 ('add arizona'); Alabama: 2026-12-07 ('Do all')
     assert not [r for r in PERM.Permissions.from_file().records if r.source_id.startswith("buyers_guide_") and r.operation != "discover"]
     others = [r for r in allowing if not r.source_id.startswith("buyers_guide_")]
     # (The vendors' records carry status LEGAL_REVIEW_REQUIRED, the county sources' OWNER_PERMISSION_REQUIRED; both
@@ -199,7 +199,8 @@ def test_only_owner_recorded_sources_hold_a_discover_permission():
     assert all(r.status in ("OWNER_PERMISSION_REQUIRED", "LEGAL_REVIEW_REQUIRED") and r.evidence_type == "INTERNAL_RISK_ACCEPTANCE"
                and r.expires_on == "2027-04-12"
                and ((r.effective_on == "2026-10-26" and (r.state in ("FL", "TX") or r.source_id in EX.NEW_SOURCE_IDS))
-                    or (r.effective_on == "2026-11-30" and r.source_id in EX.AZ_SOURCE_IDS)) for r in others)
+                    or (r.effective_on == "2026-11-30" and r.source_id in EX.AZ_SOURCE_IDS)
+                    or (r.effective_on == "2026-12-07" and r.source_id in EX.AL_SOURCE_IDS)) for r in others)
     permitted = {r.source_id for r in allowing}
     g = DG.Guard("t")
     hosts = sorted({t.host for t in g.index if t.source_id not in permitted})

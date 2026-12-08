@@ -25,6 +25,7 @@ STATE_PAGES = {
     "mo.html": "Missouri", "ok.html": "Oklahoma", "pa.html": "Pennsylvania", "mn.html": "Minnesota",
     "tn.html": "Tennessee",
     "az.html": "Arizona",
+    "al.html": "Alabama",
 }
 # A state with no live listings is not offered on the landing page or in the
 # sitemap (owner, 2026-11-30: "Wyoming and Arizona ... are not populating why

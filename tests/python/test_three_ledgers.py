@@ -420,7 +420,7 @@ def test_a03_arizona_harvest_refuses_before_the_first_request_and_the_script_wri
 
 def test_x01_fl_and_tx_behaviour_is_unchanged():
     # FL / TX unchanged; LA joined the production states on 2026-09-30 (state-expansion sprint).
-    assert states.PRODUCTION_STATES == {"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ"} and states.is_activated("FL") and states.is_activated("TX")
+    assert states.PRODUCTION_STATES == {"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"} and states.is_activated("FL") and states.is_activated("TX")
     # The AVAILABLE rows are byte-for-byte the 109 rows the LAFT / struck-off machinery has always read.
     TXV = {"tx_pbfcm", "tx_mvba", "tx_govease"}  # unblocked 2026-10-26 (owner decision); pinned separately below
     avail = [r for r in ROWS if r.state in ("FL", "TX") and not (r.ledger_set and "AVAILABLE" not in r.ledger_set)
@@ -446,11 +446,12 @@ def test_x01_fl_and_tx_behaviour_is_unchanged():
     assert 'title: "Auctions",' in app and 'title: "Available",' in app and 'title: "Liens & Certificates",' in app
     # 2026-11-09: the Texas titles name the ledger first (Auctions / Available), then the sale kind.
     assert 'title: "Available — Struck-off property"' in app and 'title: "Auctions — Sheriff/Constable sales"' in app and 'title: "Redeemable Tax Deeds"' in app
-    # Alabama / Arkansas: one AVAILABLE-ledger candidate each, registered, never runnable, not activated.
+    # Alabama / Arkansas: one search-index AVAILABLE candidate each, never runnable. Alabama is activated on its
+    # county transcripts (2026-12-07), Arkansas is not.
     for code, sid in (("AL", "al_ador_state_land"), ("AR", "ar_cosl_post_auction")):
-        rows = [r for r in ROWS if r.state == code]
+        rows = [r for r in ROWS if r.state == code and r.source_id != "al_ador_transcripts"]
         assert len(rows) == 1 and rows[0].source_id == sid and rows[0].ledger_set == {"AVAILABLE"}, code
-        assert not rows[0].is_production and not rows[0].runnable and not states.is_activated(code) and states.is_supported(code)
+        assert not rows[0].is_production and not rows[0].runnable and states.is_activated(code) == (code == "AL") and states.is_supported(code)
     # Louisiana (activated 2026-09-30): its one AVAILABLE source is production and runnable.
     la = [r for r in ROWS if r.state == "LA"]
     assert len(la) == 1 and la[0].source_id == "la_ebr_adjudicated" and la[0].ledger_set == {"AVAILABLE"}

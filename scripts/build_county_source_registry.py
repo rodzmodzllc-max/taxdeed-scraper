@@ -572,7 +572,8 @@ AL_STATE_LAND = dict(
           "purchase; price quoted on application) - an instructions page, never a property link. Per-property application "
           "links are the CS Number links on the results page (read from the page by the adapter, never constructed). "
           "Transcript document URL/format unknown (document_url blank). Nothing fetched from this repository; search-index "
-          "evidence only; not activated.",
+          "evidence only; not activated. 2026-12-07: the search page answered HTTP 404 and is not read; Alabama's "
+          "inventory is read from the Department's county transcripts (al_ador_transcripts).",
     publishing_unit="STATE",
     publishing_unit_name=ADOR_SOURCE.publishing_unit_name,
     amount_kind=ADOR_SOURCE.amount_kind.value,
@@ -665,6 +666,9 @@ LA_EBR = dict(
 EXPANSION_PUBLISHERS: dict[str, tuple[str, str]] = {
     # The City of Pittsburgh's own ePropertyPlus portal (public-pgh), not Allegheny County.
     "pa_pittsburgh_city_property": ("MUNICIPALITY", "City of Pittsburgh"),
+    # The State's own county transcripts: one file and one row per county (a STATE-level row is
+    # STATEWIDE only, here and in the database), published by the Department of Revenue.
+    "al_ador_transcripts": ("COUNTY", "Alabama Department of Revenue, Property Tax Division"),
 }
 
 
@@ -686,21 +690,23 @@ def expansion_rows() -> list[dict]:
             tn = cfg.source_id in EX.TN_SOURCE_IDS                  # Tennessee 2026-10-08
             nsrc = cfg.source_id in EX.NEW_SOURCE_IDS               # new-sources sprint 2026-10-26 (owner decision)
             az = cfg.source_id in EX.AZ_SOURCE_IDS                  # Arizona 2026-11-30 (owner instruction)
-            available = cfg.source_id in EX.AVAILABLE_SPRINT_SOURCE_IDS or five or tn or ((nsrc or az) and cfg.record_source == "laft")
+            al = cfg.source_id in EX.AL_SOURCE_IDS                  # Alabama 2026-12-07 (owner decision)
+            available = cfg.source_id in EX.AVAILABLE_SPRINT_SOURCE_IDS or five or tn or ((nsrc or az or al) and cfg.record_source == "laft")
             # The six PR #57 sources were read in the expansion passes; the
             # five-state sprint's sources in its own three passes; the AVAILABLE
             # sprint's in the available_sources / sc_available captures.
             new = cfg.source_id not in EX.SIX_STATE_SOURCE_IDS
-            runs = (EX.SOURCE_READ_EVIDENCE[cfg.source_id] if cfg.source_id in EX.SOURCE_READ_EVIDENCE else EX.AZ_EVIDENCE_RUNS if az else EX.NEW_SOURCES_EVIDENCE_RUNS if nsrc else EX.TN_EVIDENCE_RUNS if tn else EX.AVAILABLE_FIVE_EVIDENCE_RUNS if five else EX.AVAILABLE_SPRINT_EVIDENCE_RUNS if available
+            runs = (EX.SOURCE_READ_EVIDENCE[cfg.source_id] if cfg.source_id in EX.SOURCE_READ_EVIDENCE else EX.AL_EVIDENCE_RUNS if al else EX.AZ_EVIDENCE_RUNS if az else EX.NEW_SOURCES_EVIDENCE_RUNS if nsrc else EX.TN_EVIDENCE_RUNS if tn else EX.AVAILABLE_FIVE_EVIDENCE_RUNS if five else EX.AVAILABLE_SPRINT_EVIDENCE_RUNS if available
                     else EX.FIVE_STATE_EVIDENCE_RUNS if new else EX.EVIDENCE_RUNS)
-            decision = ("OWNER INSTRUCTION 2026-11-30 ('add arizona'; published, legal review pending; INTERIM permission)" if az
+            decision = ("OWNER DECISION 2026-12-07 ('Do all'; published on an internal risk acceptance; INTERIM permission)" if al
+                        else "OWNER INSTRUCTION 2026-11-30 ('add arizona'; published, legal review pending; INTERIM permission)" if az
                         else "OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission)" if nsrc
                         else "OWNER PUBLICATION DECISION 2026-10-26 (legal review pending)"
                         if cfg.source_id in EX.OWNER_APPROVED_2026_10_26_SOURCE_IDS else
                         ("LICENCE STATED BY THE SOURCE (quoted in restrictions)" if publication == "APPROVED"
                          else "NO PUBLICATION DECISION YET (UNREVIEWED)") if new else "OWNER PUBLICATION DECISION 2026-09-30")
             latest = cfg is EX.PA_FAYETTE_REPOSITORY    # Fayette PA: newest dated file, read live 2026-10-26
-            day = "2026-11-30" if az else "2026-10-26" if nsrc else "2026-10-08" if tn else "2026-10-04" if five else "2026-10-02" if available else "2026-10-01" if new else "2026-09-30"
+            day = "2026-12-07" if al else "2026-11-30" if az else "2026-10-26" if nsrc else "2026-10-08" if tn else "2026-10-04" if five else "2026-10-02" if available else "2026-10-01" if new else "2026-09-30"
             day = EX.SOURCE_READ_DAYS.get(cfg.source_id, day)   # a source added later, read live on its own day
             doc = {"arcgis": getattr(cfg, "layer_url", ""), "sc_flc_pdf": getattr(cfg, "document_url", ""),
                    "csv": getattr(cfg, "document_url", ""), "pdf_table": getattr(cfg, "document_url", ""),
@@ -718,6 +724,7 @@ def expansion_rows() -> list[dict]:
             access, fmt = {"arcgis": ("JSON_ENDPOINT", "JSON"), "epropertyplus": ("JSON_ENDPOINT", "JSON"),
                            "tax_sale_info": ("HTTP_GET_HTML", "CSV"), "paged_table": ("HTTP_GET_HTML", "HTML_TABLE"), "sc_flc_pdf": ("HTTP_GET_PDF", "PDF"),
                            "pdf_table": ("HTTP_GET_PDF", "PDF"), "csv": ("HTTP_GET_HTML", "CSV"),
+                           "al_transcript": ("HTTP_GET_PDF", "PDF"),
                            "pdf_text_lines": ("HTTP_GET_PDF", "PDF"), "browser_csv": ("HEADLESS_BROWSER", "CSV"),
                            "latest_dated_document": ("HTTP_GET_HTML", "XLSX"),
                            "xlsx_flc_lists": ("HTTP_GET_HTML", "XLSX")}.get(src.kind, ("HTTP_GET_HTML", "HTML_TABLE"))
@@ -734,14 +741,14 @@ def expansion_rows() -> list[dict]:
                 access_method=access, machine_format=fmt,
                 verification_status="PRODUCTION_VERIFIED", governance_status="APPROVED",
                 last_checked=EX.PA_FAYETTE_LATEST_READ[0] if latest else day, completeness_status="UNKNOWN",
-                evidence_ref=((f"LIVE CAPTURE {day} ({'; '.join(runs)}): " if (nsrc or az) else f"LIVE CAPTURE {day} (GitHub Actions runs {', '.join(runs)}): ")
+                evidence_ref=((f"LIVE CAPTURE {day} ({'; '.join(runs)}): " if (nsrc or az or al) else f"LIVE CAPTURE {day} (GitHub Actions runs {', '.join(runs)}): ")
                               + (f"{unit_name} - {cfg.source_id}; " if new else f"{ev['source_of_record_identified']}; ")
                               + (f"LIVE READ {EX.PA_FAYETTE_LATEST_READ[0]} of the Repository Sale page: newest dated file "
                                  f"{EX.PA_FAYETTE_LATEST_READ[1].rsplit('/', 1)[-1]} (XLSX, sheets Active + Completed; only Active read); "
                                  if latest else "")
-                              + f"{decision}; docs/{'arizona' if az else 'new-sources-2026-10-26' if nsrc else 'tennessee-survey' if tn else 'available-expansion-2026-10' if five else 'available-inventory' if available else 'five-state-enrichment' if new else 'six-state-expansion'}.md"),
+                              + f"{decision}; docs/{'alabama' if al else 'arizona' if az else 'new-sources-2026-10-26' if nsrc else 'tennessee-survey' if tn else 'available-expansion-2026-10' if five else 'available-inventory' if available else 'five-state-enrichment' if new else 'six-state-expansion'}.md"),
                 notes=cfg.notes, publishing_unit=unit_kind, publishing_unit_name=unit_name,
-                amount_kind=cfg.amount_kind.value, update_frequency="not published by the source (read on each run)",
+                amount_kind=cfg.amount_kind.value, update_frequency="weekly (the page: 'The transcripts are updated weekly.')" if al else "not published by the source (read on each run)",
                 source_terminology=ev["inventory_semantics_established"] if not new else {
                     "auction": "parcels on the county's published tax / tax-deed sale list (AUCTIONS)",
                     "certificate": "county-held tax lien certificates (LIENS & CERTIFICATES)",

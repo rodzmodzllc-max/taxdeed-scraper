@@ -46,7 +46,7 @@ import rest_pages  # noqa: E402
 BUCKET, OBJECT = "public-listings", "v1.json"
 PER_STATE = 12
 MIN_AMOUNT = 100
-STATES = ("AZ", "CO", "FL", "LA", "MI", "MN", "MO", "OK", "PA", "SC", "TN", "TX", "WI", "WY")
+STATES = ("AL", "AZ", "CO", "FL", "LA", "MI", "MN", "MO", "OK", "PA", "SC", "TN", "TX", "WI", "WY")
 # Not counted and not sampled: the app shows customers only a subset of these two.
 NOT_READ = ("mi_detroit_landbank_lots", "mi_detroit_landbank_programs")
 # Counted, never sampled (data/county_source_registry.csv: terms-of-service risk or rights under review).
