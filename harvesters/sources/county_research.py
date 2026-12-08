@@ -33,12 +33,12 @@ from __future__ import annotations
 STEPS = ("DISCOVERED", "SOURCE_VERIFIED", "INVENTORY_VERIFIED", "ACQUISITION_PATH_VERIFIED",
          "PROPERTY_DATA_VERIFIED", "OUTCOME_DATA_VERIFIED")
 STEP_LABELS = {
-    "DISCOVERED": "Discovered",
-    "SOURCE_VERIFIED": "Source verified",
-    "INVENTORY_VERIFIED": "Inventory verified",
-    "ACQUISITION_PATH_VERIFIED": "Acquisition path verified",
-    "PROPERTY_DATA_VERIFIED": "Property data verified",
-    "OUTCOME_DATA_VERIFIED": "Outcome data verified",
+    "DISCOVERED": "We know about it",
+    "SOURCE_VERIFIED": "We have its official list",
+    "INVENTORY_VERIFIED": "Its list is read in full",
+    "ACQUISITION_PATH_VERIFIED": "Buying steps confirmed",
+    "PROPERTY_DATA_VERIFIED": "Every property has a number and a map location",
+    "OUTCOME_DATA_VERIFIED": "Past sale results on file",
 }
 STATES = ("VERIFIED", "PARTIAL", "NOT_VERIFIED", "NOT_APPLICABLE")
 

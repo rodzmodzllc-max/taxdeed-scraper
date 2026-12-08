@@ -114,6 +114,9 @@ async function newPage(opts) {
   // sections read the complete record ("Show every field"); the cleaned
   // default is checked with ?fields=clean in the "Property page tiers" block.
   await raw.addInitScript(() => { window.__tdwFullFieldsDefault = true; });
+  // Few filters (2026-12-08): this file tests each filter one by one, so it opens
+  // the full panel. The short panel is covered by tests/audit/few-filters-and-help.mjs.
+  await raw.addInitScript(() => { try { localStorage.setItem('tdw_all_filters', '1'); } catch { /* storage off */ } });
   await raw.addInitScript(() => {
     const openAll = () => { if (window.__suiteKeepResearchClosed) return; document.querySelectorAll('details.detail-more:not([open])').forEach(d => { d.open = true; }); };
     new MutationObserver(openAll).observe(document, { childList: true, subtree: true });
@@ -302,7 +305,7 @@ results.brevardOpenAfterManualReopen = await page.locator('.county-group[data-co
 // is the range-slider equivalent of the old empty-string "no filter" state.
 const beforeBidFilter = await page.locator('.prop-card').count();
 await page.locator('#bidMin').evaluate(el => {
-  el.value = '10000';
+  el.value = '11';   // 2026-12-08: a handle's value is its place in bidStops(); place 11 is $10,000
   el.dispatchEvent(new Event('input', { bubbles: true }));
 });
 await page.waitForTimeout(150);
@@ -319,7 +322,7 @@ await page.waitForTimeout(100);
 // Dragging a slider fills the field; typing moves the slider and filters as
 // you type (debounced) with no Search button; Enter commits at once.
 await page.locator('#bidMin').evaluate(el => {
-  el.value = '10000';
+  el.value = '11';   // 2026-12-08: a handle's value is its place in bidStops(); place 11 is $10,000
   el.dispatchEvent(new Event('input', { bubbles: true }));
 });
 await page.waitForTimeout(100);
@@ -331,10 +334,10 @@ results.priceMaxInputBlankWhenUncapped = await page.locator('#bidMaxInput').inpu
 await page.fill('#bidMaxInput', '9000');
 await page.waitForTimeout(400); // > the 250ms field debounce
 results.priceMinSnappedToTypedMax = await page.locator('#bidMinInput').inputValue();
-// The slider's step is $10,000, so the browser rounds a typed $9,000 to the
+// The handle stands on a list of amounts, so a typed $9,000 goes to the
 // nearest notch - the FILTER keeps the exact typed value (the card count
 // below proves that); the handle just sits within one step of it.
-results.priceSliderMaxWithinStepOfTypedMax = await page.locator('#bidMax').evaluate(el => Math.abs(Number(el.value) - 9000) <= Number(el.step));
+results.priceSliderMaxWithinStepOfTypedMax = await page.locator('#bidMax').evaluate(el => el.value === '11' && el.getAttribute('aria-valuetext') === '$9,000');
 // Fixture bids: 2000, 3000, 4500, 5000, 5000, 6000, 7000, 8000, 9000 ... -
 // a $9,000 cap on both ends leaves exactly the one $9,000 row.
 results.priceCardCountAtTypedNineThousandBoth = await page.locator('.prop-card').count();
@@ -409,7 +412,7 @@ results.dataThemeAttr = dataTheme;
 
 // --- group mini buttons (types none/all) ---
 // Property Type chips now live inside a collapsed <details> dropdown; open it first.
-await page.click('.filter-dropdown summary:has-text("Property Type")');
+await page.click('#typeDropdown > summary');
 await page.waitForTimeout(100);
 results.typeDropdownOpenForMiniBtnTest = await page.locator('#typeChips').first().evaluate(el => el.closest('details').open);
 await page.click('.mini-btn[data-group="types"][data-mode="none"]');
@@ -422,7 +425,7 @@ results.cardsAfterTypesAll = await page.locator('.prop-card').count();
 // --- county map ---
 // County chips still live inside a collapsed <details> dropdown; open it
 // first (this part of the panel is unrelated to the map and still applies).
-await page.click('.filter-dropdown summary:has-text("County")');
+await page.click('#countyDropdown > summary');
 await page.waitForTimeout(100);
 results.countyDropdownOpenForMapTest = await page.locator('#countyChips').first().evaluate(el => el.closest('details').open);
 
@@ -981,11 +984,11 @@ results.cardCountAfterCountyQuickAll = await page.locator('.prop-card').count();
 // --- filter-dropdown <details> elements: toggle closed/open, badge reflects selection ---
 const typeDetails = page.locator('#typeChips').first().locator('xpath=ancestor::details[1]');
 results.typeDropdownOpenBeforeToggle = await typeDetails.evaluate(el => el.open);
-await page.click('.filter-dropdown summary:has-text("Property Type")');
+await page.click('#typeDropdown > summary');
 await page.waitForTimeout(100);
 results.typeDropdownOpenAfterToggle = await typeDetails.evaluate(el => el.open);
 if (!(await typeDetails.evaluate(el => el.open))) {
-  await page.click('.filter-dropdown summary:has-text("Property Type")');
+  await page.click('#typeDropdown > summary');
   await page.waitForTimeout(100);
 }
 results.typeCountBadgeTextBefore = (await page.locator('#typeCount').textContent() || '').trim();
@@ -6215,7 +6218,7 @@ await navMap.close();
       || await tryClick(`#hdrNav .nav-item[data-page="${page}"]`)
       || (page === 'dashboard' && await tryClick('#hdrHomeBtn'))
       || (page === 'list' && await tryClick('#hdrNav .nav-item[data-nav-ledger="laft"]'))
-      || (page === 'watchlist' && await (async () => { await pg.click('#accountBtn'); await pg.waitForTimeout(150); return tryClick('#accountGoto [data-goto="watchlist"]'); })());
+      || (page === 'watchlist' && await (async () => { await pg.click('#accountBtn'); await pg.waitForTimeout(150); if (!await tryClick('#accountGoto [data-goto="saved"]')) return false; await pg.waitForTimeout(300); return tryClick('#pageSaved [data-goto="watchlist"]'); })()); // 2026-12-08: on the Saved page
     if (!done) throw new Error('no visible route to ' + page);
     await pg.waitForTimeout(350);
   };
@@ -8239,7 +8242,7 @@ const EXPECTED = {
   priceCardCountAfterEnterMinZero: 7,
   priceMinInputBlurredAfterEnter: true,
   priceCardCountAfterClearingMax: 9,
-  priceSliderMaxBackToTrackEnd: '1000000',
+  priceSliderMaxBackToTrackEnd: '23',
   priceSearchButtonAbsent: true,
   // p1 (auction) + p4 (certificate); p13 is past due and computeMapRows()
   // excludes it, same as dashboardStats().
@@ -8442,7 +8445,7 @@ const EXPECTED = {
   rdChipRemoved: {"listSearch": "", "chips": 0, "hidden": true},
   rdPathChip: ["Purchase path: No online path on file×"],
   rdClearAll: {"chips": 0, "path": "any"},
-  rdListHead: {"title": "Available in Florida", "sub": "Buyer's Guide: how to acquire Available property →", "lit": ["ledger:laft"]}, // 2026-11-04: Available title carries no count (it sits above the county bar)
+  rdListHead: {"title": "Available in Florida", "sub": "", "lit": ["ledger:laft"]}, // 2026-11-04: Available title carries no count (it sits above the county bar)
   rdCountyPanel: {"shaded": []},
   rdNavCert: {"hash": "#/certificates", "title": "Liens & Certificates in Florida 1"},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   rdNavAuction: {"hash": "#/auctions", "title": "Auctions in Florida 9"},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)

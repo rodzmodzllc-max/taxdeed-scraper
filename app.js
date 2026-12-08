@@ -1682,7 +1682,7 @@ function alabamaStateHeld(p) {
 const datedListText = p => `Adjudicated · list as of ${p.list_as_of ? fmtDate(p.list_as_of) : "date not published"}`;
 
 const state = {
-  bidMin: null, bidMax: null, assessedMin: null,
+  bidMin: null, bidMax: null, hasPrice: false, assessedMin: null,
   sortBy: "county", sortSecondary: "", favoritesOnly: false, topPicksOnly: false, soonOnly: false,
   hideOldListings: false, hideSlivers: false, hideBareLandOnly: false,
   // Available-ledger filters (2026-09-30): each reads a field the rows carry.
@@ -2058,7 +2058,7 @@ const FEES_TIP = "Florida doc stamps (0.70/$100) + recording fee, added on top o
 // Reusing the exact same infoTip() mechanism rather than inventing a new
 // "calculated" UI pattern.
 const EQUITY_SPREAD_TIP = "Calculated by this app: County Just/Assessed Value minus the opening bid. Not a profit estimate - it doesn't account for fees, repairs, municipal liens, or the real winning bid, which is usually higher than the opening bid.";
-const WALK_AWAY_TIP = "Calculated by this app: County Just/Assessed Value times your ceiling % setting (in Filters). A number you choose, not a county figure and not a recommended bid.";
+const WALK_AWAY_TIP = "Calculated by this app: County Just/Assessed Value times your ceiling % (set in the worksheet). A number you choose, not a county figure and not a recommended bid.";
 const BUILDING_VALUE_TIP = "Calculated by this app: County Just Value minus Land Value from the same tax roll. Not a separate appraisal - if the roll doesn't carry both figures, this is left off rather than guessed.";
 
 // Properties synced from the statewide harvest pipeline (as opposed to the
@@ -6019,7 +6019,7 @@ function passes(p) {
   if (PAGE_STATE === "FL" && p.source !== "certificate" && (!state.types.has(propType(p)) || !state.liens.has(p.lien_level))) return false;
   // A row with no published price is unknown, not $0: it never matches a bid
   // bound (it used to pass every maximum, because a null bid read as 0).
-  if ((state.bidMin !== null || state.bidMax !== null) && !hasPublishedBid(p)) return false;
+  if ((state.hasPrice || state.bidMin !== null || state.bidMax !== null) && !hasPublishedBid(p)) return false;
   if ((state.bidMin !== null && Number(p.bid) < state.bidMin) || (state.bidMax !== null && Number(p.bid) > state.bidMax)) return false;
   // Available ledger (2026-09-30): purchase path, amount kind, availability
   // status, acreage, recency - every one a stored field or its stated
@@ -7161,7 +7161,10 @@ function calcDrawerHtml(p) {
         </label>
         <div class="calc-row calc-total"><span>Value minus bid, est. fees and your inputs</span><b id="calcNetResult" class="${netSpread < 0 ? "neg" : ""}">${netSpread >= 0 ? "+" : "-"}${fmtShort(Math.abs(netSpread))}</b></div>
         <div class="calc-divider"></div>
-        <div class="calc-row"><span>Your ceiling (${state.maxBidPct}% of county value)</span><b>${fmtShort(ceiling)}</b></div>
+        <label class="calc-input-row"><span>Your ceiling, % of county value</span>
+          <input type="number" class="calc-input" min="1" max="100" step="5" inputmode="numeric" data-calc-field="pct" value="${state.maxBidPct}">
+        </label>
+        <div class="calc-row"><span>Your ceiling</span><b id="calcCeilingResult">${fmtShort(ceiling)}</b></div>
         <div class="calc-row calc-total"><span>Your ceiling after your inputs</span><b id="calcMaxBidResult">${fmtShort(yourMaxBid)}</b></div>
       </div>
     </details>`;
@@ -7714,8 +7717,19 @@ const DOSSIER_SOURCE_NAMES = {
   fl_laft_html: "Clerk's Lands Available page", fl_laft_pioneer: "Clerk's Lands Available (Pioneer portal)",
   fl_laft_realtdm: "Clerk's Lands Available (RealTDM)", fl_laft_orange: "Comptroller's Lands Available list"
 };
+// The registry describes a source with its columns and our own list names
+// ("...calendar ('Waiting' auctions): case, parcel, opening bid (AUCTIONS)").
+// A reader needs the first few words of that: what the page is and whose.
+function plainSourceName(name) {
+  const n = String(name || "");
+  if (/^realTDM /.test(n)) return "The Clerk's Lands Available list (realTDM)";
+  if (/^government-held property/.test(n)) return "The public owner's own list of property for sale";
+  if (/^parcels on the county's published tax/.test(n)) return "The county's tax sale list";
+  const t = n.replace(/\s*\([^)]*[A-Za-z]{2}[^)]*\)/g, "").split(/:\s|;\s|, F\.S\.|, which /)[0].replace(/'([^']+)'(?!\w)/g, "$1").trim();
+  return t ? t[0].toUpperCase() + t.slice(1) : n;
+}
 function dossierSourceName(x) {
-  if (x.name && x.name !== x.source_id) return x.name;
+  if (x.name && x.name !== x.source_id) return plainSourceName(x.name);
   return DOSSIER_SOURCE_NAMES[x.source_id] || HARVESTER_SOURCE_NAMES[x.source_id] || String(x.source_id).replace(/_/g, " ");
 }
 function countyDossierHtml(c, st) {
@@ -7785,14 +7799,14 @@ async function openCountyDossier(county, st, returnEl) {
 // a #/county deep link can reach showPage() during module init (TDZ).
 var COUNTY_RESEARCH_STEPS = COUNTY_RESEARCH_STEPS || ["DISCOVERED", "SOURCE_VERIFIED", "INVENTORY_VERIFIED", "ACQUISITION_PATH_VERIFIED", "PROPERTY_DATA_VERIFIED", "OUTCOME_DATA_VERIFIED"];
 var COUNTY_RESEARCH_STEP_LABELS = COUNTY_RESEARCH_STEP_LABELS || {
-  DISCOVERED: "Discovered",
-  SOURCE_VERIFIED: "Source verified",
-  INVENTORY_VERIFIED: "Inventory verified",
-  ACQUISITION_PATH_VERIFIED: "Acquisition path verified",
-  PROPERTY_DATA_VERIFIED: "Property data verified",
-  OUTCOME_DATA_VERIFIED: "Outcome data verified"
+  DISCOVERED: "We know about it",
+  SOURCE_VERIFIED: "We have its official list",
+  INVENTORY_VERIFIED: "Its list is read in full",
+  ACQUISITION_PATH_VERIFIED: "Buying steps confirmed",
+  PROPERTY_DATA_VERIFIED: "Every property has a number and a map location",
+  OUTCOME_DATA_VERIFIED: "Past sale results on file"
 };
-var COUNTY_STEP_STATE_LABELS = COUNTY_STEP_STATE_LABELS || { VERIFIED: "Verified", PARTIAL: "Partly verified", NOT_VERIFIED: "Not yet verified", NOT_APPLICABLE: "Not applicable" };
+var COUNTY_STEP_STATE_LABELS = COUNTY_STEP_STATE_LABELS || { VERIFIED: "Yes", PARTIAL: "Partly", NOT_VERIFIED: "Not yet", NOT_APPLICABLE: "Does not apply" };
 // The same rule as harvesters/sources/county_research.research_status();
 // tests/python/fixtures/county_research_cases.json pins both.
 function countyResearchStatus(facts) {
@@ -7918,9 +7932,9 @@ window.__tdwCountyFacts = (county, st) => {
 function countyLadderHtml(rs) {
   const firstGap = rs.steps.find(s => s.state === "NOT_VERIFIED" || s.state === "PARTIAL");
   return `<div class="cty-ladder" data-reached="${esc(rs.reached || "NONE")}">
-    <p class="cty-ladder-head"><b>Research status:</b> ${esc(countyResearchLabel(rs.reached))}${firstGap ? ` <span class="cty-next">· ${esc(COUNTY_RESEARCH_STEP_LABELS[firstGap.step])}: ${esc(COUNTY_STEP_STATE_LABELS[firstGap.state].toLowerCase())}</span>` : ""}</p>
-    <ol class="cty-steps">${rs.steps.map(s => `<li class="cty-step" data-step="${esc(s.step)}" data-state="${esc(s.state)}"><span class="cty-step-name">${esc(COUNTY_RESEARCH_STEP_LABELS[s.step])}</span><span class="cty-step-state">${esc(COUNTY_STEP_STATE_LABELS[s.state])}</span><span class="cty-step-why">${esc(s.reason)}</span></li>`).join("")}</ol>
-    <p class="cty-note">Each step is a statement about the records this app holds for the county - not a rating of the county or of any property in it.</p>
+    <p class="cty-ladder-head"><b>How far we are:</b> ${esc(countyResearchLabel(rs.reached))}${firstGap ? ` <span class="cty-next">· ${esc(COUNTY_RESEARCH_STEP_LABELS[firstGap.step])}: ${esc(COUNTY_STEP_STATE_LABELS[firstGap.state].toLowerCase())}</span>` : ""}</p>
+    <ol class="cty-steps">${rs.steps.map(s => `<li class="cty-step" data-step="${esc(s.step)}" data-state="${esc(s.state)}"><span class="cty-step-name">${esc(COUNTY_RESEARCH_STEP_LABELS[s.step])}</span><span class="cty-step-state">${esc(COUNTY_STEP_STATE_LABELS[s.state])}</span></li>`).join("")}</ol>
+    <p class="cty-note">This is about our records, not a rating of the place or of any property.</p>
   </div>`;
 }
 // A source name's short head, with anything after it (a field inventory, a
@@ -7933,10 +7947,10 @@ function countySourceNameHtml(name) {
 function countySourceLineHtml(x, seeAll) {
   const name = dossierSourceName(x);
   const label = countySourceNameHtml(name);
-  const link = x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(name)}">${label} →</a>` : label;
+  const link = x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.name || name)}">${label} →</a>` : label;
   void seeAll;
   return `<li class="cty-src" data-source="${esc(x.source_id)}" data-ledger="${esc(x.ledger)}">
-    <span class="cty-src-name">${link}${x.production ? "" : ' <span class="muted">(research page - not harvested)</span>'}</span>
+    <span class="cty-src-name">${link}${x.production ? "" : ' <span class="muted">(a page to read; we do not list from it)</span>'}</span>
   </li>`;
 }
 function countyMoneyRange(rows) {
@@ -7986,28 +8000,28 @@ function countyAvailableHtml(c, st, sources, rows, seeAll) {
     const evTitle = (rec && rec.purchase_evidence_title) || (ra && ra.evidenceTitle) || "Official process page";
     const observed = (rec && rec.purchase_path_observed_on) || (ra && ra.observedOn) || (u && u.attempted_on) || "";
     const rows2 = [
-      ["Evidence status", `<span class="acq-ev-status" data-status="${esc(status)}">${esc(ACQ_EVIDENCE_STATUS_LABELS[status] || status)}</span>${u && u.reason && status !== "VERIFIED" ? `<span class="kv-sub">${esc(u.reason)}</span>` : ""}`],
-      ["Acquisition authority", office ? esc(office) : '<span class="muted">Not recorded</span>'],
-      ["How it is acquired", status === "VERIFIED" && mode ? esc((ra && ra.mode === mode && ra.label) || ACQUISITION_MODE_LABELS[mode] || mode) : '<span class="muted">Not yet verified</span>'],
-      ["Application / purchase document", appUrl ? `<a href="${esc(appUrl)}" target="_blank" rel="noopener" data-acq-link="form">${applicationLinkText(appUrl)} →</a>` : '<span class="muted">Not published</span>'],
-      ["Official process page", evUrl ? `<a href="${esc(evUrl)}" target="_blank" rel="noopener" data-acq-link="instructions">${esc(evTitle)} →</a>${observed ? `<span class="kv-sub">Last verified ${esc(dateOnly(observed))}</span>` : ""}` : '<span class="muted">Not yet verified</span>']
+      ["Buying steps", `<span class="acq-ev-status" data-status="${esc(status)}">${esc({ VERIFIED: "Confirmed on the office's own page", NEEDS_REVIEW: "Found, not confirmed yet", UNAVAILABLE: "The office's page could not be read", NOT_FOUND: "Not found yet. Ask the office" }[status] || status)}</span>`],
+      ["Office", office ? esc(office) : '<span class="muted">Not recorded</span>'],
+      ["How you buy", status === "VERIFIED" && mode ? esc((ra && ra.mode === mode && ra.label) || ACQUISITION_MODE_LABELS[mode] || mode) : '<span class="muted">Not yet verified</span>'],
+      ["Form", appUrl ? `<a href="${esc(appUrl)}" target="_blank" rel="noopener" data-acq-link="form">${applicationLinkText(appUrl)} →</a>` : '<span class="muted">Not published</span>'],
+      ["Official page", evUrl ? `<a href="${esc(evUrl)}" target="_blank" rel="noopener" data-acq-link="instructions">${esc(evTitle)} →</a>${observed ? `<span class="kv-sub">Last checked ${esc(dateOnly(observed))}</span>` : ""}` : '<span class="muted">Not yet verified</span>']
     ];
     const stepsHtml = status === "VERIFIED" && steps.length ? `<ol class="acq-steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : "";
     const cands = u && Array.isArray(u.candidates) && (status === "NEEDS_REVIEW" || status === "UNAVAILABLE") ? u.candidates : [];
-    const candHtml = cands.length ? `<p class="cty-sub">Official pages to check (not yet verified): ${cands.map(cd => `<a href="${esc(cd.url)}" target="_blank" rel="noopener" data-acq-link="candidate">${esc(ACQ_DOC_KIND_LABELS[cd.doc_kind] || "Official page")} →</a>`).join(" · ")}</p>` : "";
+    const candHtml = cands.length ? `<p class="cty-sub">Official pages to read: ${cands.map(cd => `<a href="${esc(cd.url)}" target="_blank" rel="noopener" data-acq-link="candidate">${esc(ACQ_DOC_KIND_LABELS[cd.doc_kind] || "Official page")} →</a>`).join(" · ")}</p>` : "";
     const srcName = dossierSourceName(srcs.find(x => x.source_id === sid) || { source_id: sid });
     return `<div class="cty-unit" data-source="${esc(sid)}" data-acq-status="${esc(status)}"><h4>${esc(srcName)}</h4>${countyKv(rows2)}${stepsHtml}${candHtml}</div>`;
   }).join("");
   // Published figures, grouped by what the source says they are.
   const bySem = {};
   live.forEach(p => { const s = amountSemanticType(p); (bySem[s || "NONE"] = bySem[s || "NONE"] || []).push(p); });
-  const amountRows = Object.entries(bySem).filter(([k]) => k !== "NONE").map(([k, ps]) => [AMOUNT_SEMANTIC_LABELS[k] || k, `${ps.length.toLocaleString("en-US")} propert${ps.length === 1 ? "y" : "ies"} · ${esc(countyMoneyRange(ps))} <span class="kv-sub">as published by the source</span>`]);
+  const amountRows = Object.entries(bySem).filter(([k]) => k !== "NONE").map(([k, ps]) => [AMOUNT_SEMANTIC_LABELS[k] || k, `${ps.length.toLocaleString("en-US")} propert${ps.length === 1 ? "y" : "ies"} · ${esc(countyMoneyRange(ps))} <span class="kv-sub">as the office lists it</span>`]);
   if (bySem.NONE) amountRows.push(["No amount published", `${bySem.NONE.length.toLocaleString("en-US")} propert${bySem.NONE.length === 1 ? "y" : "ies"}`]);
   const nAll = live.length;
   return `<section class="cty-section" data-county-section="available"><h3><span class="cty-dot" data-ledger="laft"></span>${esc(ledgerNavName("laft"))} <span class="cty-q">${esc(LEDGERS.laft.question || "")}</span></h3>
-    ${countyKv([["On file now", `<b>${nAll.toLocaleString("en-US")}</b>${LEDGER_LOAD.laft === "loading" || LEDGER_LOAD.laft === "partial" ? ' <span class="muted">(still loading)</span>' : ""}`]].concat(amountRows))}
-    ${countyRecordsHtml(live.slice().sort((a, b) => String(a.case_no || "").localeCompare(String(b.case_no || ""))), "laft", "Properties on file")}
-    ${srcs.length ? `<h4>Sources</h4><ul class="cty-srcs">${srcs.map(x => countySourceLineHtml(x, seeAll)).join("")}</ul><p class="cty-sub">Publisher, publication status, last read and health: see Source truth below.</p>` : `<p class="muted">No Available source is recorded for this ${esc(UNIT_WORD.toLowerCase())}. That is not a statement that nothing can be acquired here.</p>`}
+    ${countyKv([["Listed now", `<b>${nAll.toLocaleString("en-US")}</b>${LEDGER_LOAD.laft === "loading" || LEDGER_LOAD.laft === "partial" ? ' <span class="muted">(still loading)</span>' : ""}`]].concat(amountRows))}
+    ${countyRecordsHtml(live.slice().sort((a, b) => String(a.case_no || "").localeCompare(String(b.case_no || ""))), "laft", "Properties")}
+    ${srcs.length ? `<h4>Where this comes from</h4><ul class="cty-srcs">${srcs.map(x => countySourceLineHtml(x, seeAll)).join("")}</ul>` : `<p class="muted">We have no list for this ${esc(UNIT_WORD.toLowerCase())} yet. It may still sell property; ask its office.</p>`}
     ${unitHtml}
     ${nAll ? `<div class="cty-actions"><button type="button" class="link-btn" data-action="dossierlist" data-county="${esc(c.county)}" data-ledger="laft">Open in the List (${nAll.toLocaleString("en-US")}) →</button> <button type="button" class="link-btn" data-action="countymap" data-county="${esc(c.county)}" data-ledger="laft">Show on the Map →</button></div>` : ""}
   </section>`;
@@ -8049,21 +8063,21 @@ function countyAuctionsHtml(c, st, sources, rows, seeAll) {
     else notVerified++;
   });
   const outcomeHtml = past.length
-    ? `<ul class="cty-outcomes">${Object.entries(outcomeCounts).map(([l, n2]) => `<li data-outcome="verified">${esc(l)}: <b>${n2}</b></li>`).join("")}${notVerified ? `<li data-outcome="not_verified">Result not published or not yet verified: <b>${notVerified}</b></li>` : ""}</ul>${soldNoAmount ? `<p class="cty-sub">Winning bid not published for ${soldNoAmount} sold propert${soldNoAmount === 1 ? "y" : "ies"}.</p>` : ""}<p class="cty-sub">Bidder identity and bidder counts are not recorded.</p>`
-    : `<p class="muted">No past auction on file for this ${esc(UNIT_WORD.toLowerCase())} - historical results are not available here.</p>`;
+    ? `<ul class="cty-outcomes">${Object.entries(outcomeCounts).map(([l, n2]) => `<li data-outcome="verified">${esc(l)}: <b>${n2}</b></li>`).join("")}${notVerified ? `<li data-outcome="not_verified">No result published yet: <b>${notVerified}</b></li>` : ""}</ul>${soldNoAmount ? `<p class="cty-sub">Winning bid not published for ${soldNoAmount} sold propert${soldNoAmount === 1 ? "y" : "ies"}.</p>` : ""}`
+    : `<p class="muted">No past auction on file here.</p>`;
   const kv = [
-    ["Upcoming on file", `<b>${upcoming.length.toLocaleString("en-US")}</b>${watched ? ` · ${watched} on your watchlist or favorites` : ""}`],
+    ["Coming up", `<b>${upcoming.length.toLocaleString("en-US")}</b>${watched ? ` · ${watched} on your watchlist or favorites` : ""}`],
     ["Next sale date", upcoming.length ? `<b data-next-sale="${esc(String(upcoming[0].sale_date).slice(0, 10))}">${esc(fmtDate(String(upcoming[0].sale_date).slice(0, 10)))}</b>` : '<span class="muted">No sale date on file</span>'],
-    ["Auction platform", platform || '<span class="muted">Not recorded</span>'],
-    [`${bidLabel}s (upcoming)`, withBid.length ? `${esc(countyMoneyRange(withBid))} <span class="kv-sub">${withBid.length} of ${upcoming.length} with a published figure - the bidding starts here; it is not a price</span>` : '<span class="muted">Not published</span>'],
-    ["Registration & deposit", procVerified && steps.length ? `<ol class="acq-steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol><span class="kv-sub">As published by the county${evUrl ? ` · <a href="${esc(evUrl)}" target="_blank" rel="noopener">county sale page →</a>` : ""}</span>` : '<span class="muted">Not yet verified from the county\'s own page</span>']
+    ["Where it is held", platform || '<span class="muted">Not recorded</span>'],
+    [`${bidLabel}s (upcoming)`, withBid.length ? `${esc(countyMoneyRange(withBid))} <span class="kv-sub">${withBid.length} of ${upcoming.length} have one. Bidding starts here; it is not the final price</span>` : '<span class="muted">Not published</span>'],
+    ["How to sign up and pay the deposit", procVerified && steps.length ? `<ol class="acq-steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol><span class="kv-sub">As published by the county${evUrl ? ` · <a href="${esc(evUrl)}" target="_blank" rel="noopener">county sale page →</a>` : ""}</span>` : '<span class="muted">Not confirmed yet. Ask the office</span>']
   ];
   return `<section class="cty-section" data-county-section="auctions"><h3><span class="cty-dot" data-ledger="auction"></span>${esc(ledgerNavName("auction"))} <span class="cty-q">${esc(LEDGERS.auction.question || "")}</span></h3>
     ${countyKv(kv)}
-    ${dates ? `<h4>Sale calendar</h4><ul class="cty-sales">${dates}</ul>` : ""}
-    ${countyRecordsHtml(upcoming, "auction", "Upcoming sales on file")}
-    <h4>Historical results</h4>${outcomeHtml}
-    ${srcs.length ? `<h4>Sources</h4><ul class="cty-srcs">${srcs.map(x => countySourceLineHtml(x, seeAll)).join("")}</ul>` : `<p class="muted">No auction source is recorded for this ${esc(UNIT_WORD.toLowerCase())}.</p>`}
+    ${dates ? `<h4>Sale dates</h4><ul class="cty-sales">${dates}</ul>` : ""}
+    ${countyRecordsHtml(upcoming, "auction", "Properties coming up")}
+    <h4>Past sales</h4>${outcomeHtml}
+    ${srcs.length ? `<h4>Where this comes from</h4><ul class="cty-srcs">${srcs.map(x => countySourceLineHtml(x, seeAll)).join("")}</ul>` : `<p class="muted">We have no auction list for this ${esc(UNIT_WORD.toLowerCase())} yet.</p>`}
     ${live.length ? `<div class="cty-actions"><button type="button" class="link-btn" data-action="dossierlist" data-county="${esc(c.county)}" data-ledger="auction">Open in the List (${live.length.toLocaleString("en-US")}) →</button></div>` : ""}
   </section>`;
 }
@@ -8075,42 +8089,42 @@ function countyLiensHtml(c, st, sources, rows, seeAll) {
   const rates = live.filter(p => hasNum(p.interest_rate)).map(p => Number(p.interest_rate));
   const exp = live.map(p => p.expiration_date).filter(Boolean).map(d => String(d).slice(0, 10)).sort();
   const kv = [
-    ["Certificates on file", `<b>${live.length.toLocaleString("en-US")}</b>`],
-    ["Certificate amounts", live.some(hasPublishedBid) ? `${esc(countyMoneyRange(live.filter(hasPublishedBid)))} <span class="kv-sub">face / certificate amount as published - a lien, not a property price</span>` : '<span class="muted">Not published</span>'],
+    ["Listed now", `<b>${live.length.toLocaleString("en-US")}</b>`],
+    ["Certificate amounts", live.some(hasPublishedBid) ? `${esc(countyMoneyRange(live.filter(hasPublishedBid)))} <span class="kv-sub">the amount on the certificate. You buy the tax debt, not the property</span>` : '<span class="muted">Not published</span>'],
     ["Interest rate", rates.length ? esc(Math.min(...rates) === Math.max(...rates) ? `${rates[0]}%` : `${Math.min(...rates)}% – ${Math.max(...rates)}%`) + ' <span class="kv-sub">as published</span>' : '<span class="muted">Not published</span>'],
     ["Issued", issued.length ? esc(issued[0] === issued[issued.length - 1] ? fmtDate(issued[0]) : `${fmtDate(issued[0])} – ${fmtDate(issued[issued.length - 1])}`) : '<span class="muted">Not published</span>'],
     ["Redemption / expiration", exp.length ? esc(`${fmtDate(exp[0])}${exp.length > 1 ? ` – ${fmtDate(exp[exp.length - 1])}` : ""}`) + ' <span class="kv-sub">dates the source publishes</span>' : '<span class="muted">Not published</span>']
   ];
   return `<section class="cty-section" data-county-section="liens"><h3><span class="cty-dot" data-ledger="certificate"></span>${esc(ledgerNavName("certificate"))} <span class="cty-q">${esc(LEDGERS.certificate.question || "")}</span></h3>
     ${countyKv(kv)}
-    ${countyRecordsHtml(live.slice().sort((a, b) => String(a.expiration_date || "9").localeCompare(String(b.expiration_date || "9"))), "certificate", "Certificates on file")}
-    ${srcs.length ? `<h4>Sources</h4><ul class="cty-srcs">${srcs.map(x => countySourceLineHtml(x, seeAll)).join("")}</ul>` : ""}
+    ${countyRecordsHtml(live.slice().sort((a, b) => String(a.expiration_date || "9").localeCompare(String(b.expiration_date || "9"))), "certificate", "Certificates")}
+    ${srcs.length ? `<h4>Where this comes from</h4><ul class="cty-srcs">${srcs.map(x => countySourceLineHtml(x, seeAll)).join("")}</ul>` : ""}
     ${live.length ? `<div class="cty-actions"><button type="button" class="link-btn" data-action="dossierlist" data-county="${esc(c.county)}" data-ledger="certificate">Open in the List (${live.length.toLocaleString("en-US")}) →</button></div>` : ""}
   </section>`;
 }
 function countyPropertyIntelHtml(rows) {
   const r = rows.live.filter(p => p.source !== "certificate");
-  if (!r.length) return `<section class="cty-section" data-county-section="property"><h3>Property intelligence</h3><p class="muted">No property on file here.</p></section>`;
+  if (!r.length) return `<section class="cty-section" data-county-section="property"><h3>What we have on each property</h3><p class="muted">No property listed here.</p></section>`;
   const N = r.length;
   const cnt = fn => r.filter(fn).length;
   const coord = r.map(p => coordinateProvenance(p));
   const fp = p => p.field_provenance && typeof p.field_provenance === "object" ? p.field_provenance : {};
   const line = (k, n, note) => [k, `<span class="cty-bar" style="--p:${Math.round((n / N) * 100)}%" aria-hidden="true"></span><b>${n.toLocaleString("en-US")}</b> of ${N.toLocaleString("en-US")}${note ? ` <span class="kv-sub">${esc(note)}</span>` : ""}`, `data-count="${n}"`];
-  return `<section class="cty-section" data-county-section="property"><h3>Property intelligence</h3>
+  return `<section class="cty-section" data-county-section="property"><h3>What we have on each property</h3>
     ${countyKv([
-      line("Parcel / account identifier", cnt(hasParcel)),
+      line("Parcel number", cnt(hasParcel)),
       line("Assessed value", cnt(p => hasValueNum(p.assessed))),
       line("Taxable value", cnt(p => hasNum(p.taxable_value))),
-      line("Acreage or lot size", cnt(p => hasNum(p.acreage) || hasNum(p.lot_sqft))),
+      line("Size", cnt(p => hasNum(p.acreage) || hasNum(p.lot_sqft))),
       line("Land use", cnt(p => !!p.land_use || !!p.dor_use_code)),
-      line("Homestead recorded", cnt(p => p.homestead === true || p.homestead === false)),
-      line("Authoritative coordinates", coord.filter(x => x.authoritative).length, "official parcel, tax-roll, land-bank or list location"),
-      line("Other coordinates", coord.filter(x => x.method !== "NONE" && !x.authoritative).length, "vendor listing, address geocode or unrecorded origin"),
-      line("Stored imagery", cnt(p => !!p.photo_url)),
+      line("Homestead: yes or no", cnt(p => p.homestead === true || p.homestead === false)),
+      line("Map location from an official source", coord.filter(x => x.authoritative).length),
+      line("Map location from another source", coord.filter(x => x.method !== "NONE" && !x.authoritative).length, "looked up from the address, for example"),
+      line("Aerial photo", cnt(p => !!p.photo_url)),
       line("Legal description", cnt(p => !!p.legal_desc)),
-      line("Florida tax-roll (FDOR) enrichment", cnt(p => Object.values(fp(p)).some(e => e && e.source === "fdor_nal")))
+      line("Details from the Florida tax roll", cnt(p => Object.values(fp(p)).some(e => e && e.source === "fdor_nal")))
     ])}
-    <p class="cty-sub">Counted from the properties on file; a value counts only when the row carries it, and coordinates count as authoritative only from an official source.</p>
+    
   </section>`;
 }
 function countyTruthHtml(c, st, sources, seeAll) {
@@ -8120,14 +8134,13 @@ function countyTruthHtml(c, st, sources, seeAll) {
     const h = sourceHealthText(x.unit, { review: !x.customer_approved });
     return `<tr data-source="${esc(x.source_id)}"><td>${esc(ledgerNavName(x.ledger))}</td><td>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${countySourceNameHtml(dossierSourceName(x))} →</a>` : countySourceNameHtml(dossierSourceName(x))}</td>
       <td>${esc(x.publisher && SOURCE_AUTHORITY_LABELS[x.publisher] ? SOURCE_AUTHORITY_LABELS[x.publisher] : "Not recorded")}</td>
-      <td>${esc(x.customer_approved ? "Approved" : (SOURCE_REVIEW_LABELS[x.publication] || "Awaiting review"))}</td>
-      <td>${x.production ? (x.unit && x.unit.last_success_at ? esc(relativeTime(x.unit.last_success_at)) : '<span class="muted">Not recorded</span>') : '<span class="muted">Not harvested</span>'}</td>
+      <td>${x.customer_approved ? "Yes" : "Not yet"}</td>
+      <td>${x.production ? (x.unit && x.unit.last_success_at ? esc(relativeTime(x.unit.last_success_at)) : '<span class="muted">Not recorded</span>') : '<span class="muted">Not read</span>'}</td>
       <td>${x.production ? sourceHealthChipHtml(x.unit, { review: !x.customer_approved }) : '<span class="muted">-</span>'}<span class="sr-only">${esc(h.text)}</span></td></tr>`;
   }).join("");
-  return `<section class="cty-section" data-county-section="truth"><h3>Source truth</h3>
-    ${shown.length ? `<div class="cty-table-wrap"><table class="cty-table"><thead><tr><th>Ledger</th><th>Official source</th><th>Source type</th><th>Publication</th><th>Last read</th><th>Health</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>` : `<p class="muted">No source is recorded for this ${esc(UNIT_WORD.toLowerCase())}.</p>`}
-    ${hidden ? `<p class="cty-sub">${hidden} further source${hidden === 1 ? "" : "s"} awaiting customer-publication review (not shown).</p>` : ""}
-    <p class="cty-sub">Registration deadlines and filing deadlines are shown only where the county's own page states them; none is inferred.</p>
+  return `<section class="cty-section" data-county-section="truth"><h3>Where our records come from</h3>
+    ${shown.length ? `<div class="cty-table-wrap"><table class="cty-table"><thead><tr><th>List</th><th>Source</th><th>Run by</th><th>Shown here</th><th>Last read</th><th>Reading</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>` : `<p class="muted">We have no source for this ${esc(UNIT_WORD.toLowerCase())} yet.</p>`}
+    ${hidden ? `<p class="cty-sub">${hidden} more source${hidden === 1 ? " is" : "s are"} being checked and not shown yet.</p>` : ""}
   </section>`;
 }
 // The research gaps: what is NOT known, each tied to a record that can show
@@ -8137,32 +8150,32 @@ function countyGaps(c, st, sources, rows, facts) {
   const live = rows.live;
   const avail = live.filter(p => p.source === "laft");
   const noAmt = avail.filter(p => !amountSemanticType(p)).length;
-  if (noAmt) gaps.push(["amount", `Current acquisition amount not published for ${noAmt} of ${avail.length} Available propert${avail.length === 1 ? "y" : "ies"}`]);
+  if (noAmt) gaps.push(["amount", `No price published for ${noAmt} of ${avail.length} available propert${avail.length === 1 ? "y" : "ies"}`]);
   const units = countyAcqUnits(st, c.county);
   sources.filter(x => x.ledger === "laft" && x.production).forEach(x => {
     const u = units.find(v => v.source_id === x.source_id);
     const rowOk = avail.some(p => (p.source_id || p.harvester_source) === x.source_id && acquisitionOf(p).verified);
-    if ((!u || u.status !== "VERIFIED") && !rowOk) gaps.push(["path", `Purchase path not yet verified - ${dossierSourceName(x)}${u ? ` (${ACQ_EVIDENCE_STATUS_LABELS[u.status] || u.status})` : ""}`]);
+    if ((!u || u.status !== "VERIFIED") && !rowOk) gaps.push(["path", `Buying steps not confirmed yet: ${dossierSourceName(x)}`]);
   });
   const prop = live.filter(p => p.source !== "certificate");
   const noCoord = prop.filter(p => coordinateProvenance(p).method === "NONE").length;
-  if (noCoord) gaps.push(["coordinates", `Coordinates not available for ${noCoord} of ${prop.length} propert${prop.length === 1 ? "y" : "ies"}`]);
+  if (noCoord) gaps.push(["coordinates", `No map location for ${noCoord} of ${prop.length} propert${prop.length === 1 ? "y" : "ies"}`]);
   const weak = prop.filter(p => { const m = coordinateProvenance(p); return m.method !== "NONE" && !m.authoritative; }).length;
-  if (weak) gaps.push(["coordinates_source", `Coordinates for ${weak} propert${weak === 1 ? "y are" : "ies are"} not from an official parcel source`]);
-  if (facts.auction_ledger && !facts.auction_process_verified) gaps.push(["auction_process", "Registration, deposit and payment rules not yet verified from the county's own page"]);
-  if (facts.auction_ledger && !facts.past_auctions) gaps.push(["outcomes", "Historical outcomes not available - no past auction on file"]);
-  if (facts.past_auctions > facts.past_auctions_outcome) gaps.push(["outcomes", `Result not published or not yet verified for ${facts.past_auctions - facts.past_auctions_outcome} past auction${facts.past_auctions - facts.past_auctions_outcome === 1 ? "" : "s"}`]);
+  if (weak) gaps.push(["coordinates_source", `The map location of ${weak} propert${weak === 1 ? "y is" : "ies is"} not from an official source`]);
+  if (facts.auction_ledger && !facts.auction_process_verified) gaps.push(["auction_process", "How to sign up, the deposit and how to pay are not confirmed yet"]);
+  if (facts.auction_ledger && !facts.past_auctions) gaps.push(["outcomes", "No past auction results on file"]);
+  if (facts.past_auctions > facts.past_auctions_outcome) gaps.push(["outcomes", `No result published yet for ${facts.past_auctions - facts.past_auctions_outcome} past auction${facts.past_auctions - facts.past_auctions_outcome === 1 ? "" : "s"}`]);
   const sold = rows.all.filter(p => { const s = auctionOutcomeState(p); return s && s.verified && s.key === "sold" && s.amount === null; }).length;
   if (sold) gaps.push(["winning_bid", `Winning bid not published for ${sold} sold propert${sold === 1 ? "y" : "ies"}`]);
   const review = sources.filter(x => !x.customer_approved && x.production).length;
-  if (review) gaps.push(["review", `Source requires publication review (${review})`]);
-  sources.filter(x => x.production && x.unit && sourceHealthState(x.unit).state === "SOURCE_UNAVAILABLE").forEach(x => gaps.push(["unavailable", `Source unavailable at the last attempt - ${dossierSourceName(x)}`]));
-  if (!sources.length) gaps.push(["no_source", `No source-backed inventory recorded for this ${UNIT_WORD.toLowerCase()} - not a statement that nothing is for sale`]);
+  if (review) gaps.push(["review", `${review} source${review === 1 ? " is" : "s are"} still being checked`]);
+  sources.filter(x => x.production && x.unit && sourceHealthState(x.unit).state === "SOURCE_UNAVAILABLE").forEach(x => gaps.push(["unavailable", `We could not read this source last time: ${dossierSourceName(x)}`]));
+  if (!sources.length) gaps.push(["no_source", `We have no list for this ${UNIT_WORD.toLowerCase()} yet. It may still sell property`]);
   return gaps;
 }
 function countyGapsHtml(gaps) {
-  return `<section class="cty-section" data-county-section="gaps"><h3>Research gaps</h3>
-    ${gaps.length ? `<ul class="cty-gaps">${gaps.map(([k, t]) => `<li data-gap="${esc(k)}">${esc(t)}</li>`).join("")}</ul>` : '<p class="muted">No open gap recorded for the records on file.</p>'}
+  return `<section class="cty-section" data-county-section="gaps"><h3>What we do not know yet</h3>
+    ${gaps.length ? `<ul class="cty-gaps">${gaps.map(([k, t]) => `<li data-gap="${esc(k)}">${esc(t)}</li>`).join("")}</ul>` : '<p class="muted">Nothing missing that we know of.</p>'}
   </section>`;
 }
 function countyPageHtml(c, st) {
@@ -8179,17 +8192,20 @@ function countyPageHtml(c, st) {
     <nav class="cty-crumbs" aria-label="Breadcrumb"><button type="button" class="link-btn" data-action="countyindex">${esc(unitPlural())}</button> / <span>${esc(stName)}</span></nav>
     <header class="cty-head">
       <h2 class="cty-title">${esc(unitLabelOf(c.county))}</h2>
-      <p class="cty-lede">What this app knows before you buy tax-sale or government-held property here - and what it does not. <button type="button" class="link-btn" data-action="buyersguide" data-county="${esc(c.county)}">Buyer's guide for ${esc(unitLabelOf(c.county))} →</button></p>
+      <p class="cty-lede">What is for sale here, how it sells and who to ask. <button type="button" class="link-btn" data-action="buyersguide" data-county="${esc(c.county)}">Buyer's guide for ${esc(unitLabelOf(c.county))} →</button></p>
       <div class="cty-ledger-strip">${["laft", "auction", "certificate"].map(k => `<button type="button" class="cty-ledger-count" data-action="dossierlist" data-county="${esc(c.county)}" data-ledger="${k}" ${counts[k] ? "" : "disabled"}><span class="cty-dot" data-ledger="${k}"></span>${esc(ledgerNavName(k))} <b>${counts[k].toLocaleString("en-US")}</b></button>`).join("")}</div>
     </header>
-    ${countyLadderHtml(rs)}
     ${countyAvailableHtml(c, st, sources, rows, seeAll)}
     ${countyAuctionsHtml(c, st, sources, rows, seeAll)}
     ${countyLiensHtml(c, st, sources, rows, seeAll)}
+    ${closingHelpHtml({ state: st, county: c.county, source: "" })}
+    <details class="cty-fold"><summary>How complete our records are here</summary>
+    ${countyLadderHtml(rs)}
     ${countyPropertyIntelHtml(rows)}
     ${countyTruthHtml(c, st, sources, seeAll)}
     ${countyGapsHtml(countyGaps(c, st, sources, rows, facts))}
-    <p class="dossier-note">Built from this app's source records and the properties on file. It describes what is tracked, never what is or is not for sale - the county's own office is the record.</p>
+    </details>
+    <p class="dossier-note">This page shows what we track. The office itself has the final word.</p>
   </article>`;
 }
 // The state's county index: every county with a record (source, research or
@@ -8235,7 +8251,7 @@ function countyIndexHtml(doc, st) {
       <div class="cty-seg" role="group" aria-label="Which ${esc(unitWordFor(2))}"><button type="button" aria-pressed="${COUNTY_PAGE.showAll ? "false" : "true"}"${COUNTY_PAGE.showAll ? ' data-action="countyshowall"' : ""}>${listingsFirst ? `With listings (${withRows.size})` : `On file (${recorded.size})`}</button><button type="button" aria-pressed="${COUNTY_PAGE.showAll ? "true" : "false"}"${COUNTY_PAGE.showAll ? "" : ' data-action="countyshowall"'}>All${total ? ` ${total}` : ""}</button></div>
       <button type="button" class="link-btn" data-action="countystates">Other states & coverage →</button>
     </div>
-    <div class="cty-index-legend"><span>${esc(UNIT_WORD)}</span><span>Research status</span><span class="cty-row-counts"><span data-ledger="laft">${esc(ledgerNavName("laft"))}</span><span data-ledger="auction">${esc(ledgerNavName("auction"))}</span><span data-ledger="certificate">${esc(ledgerNavName("certificate"))}</span></span><span>Upcoming</span></div>
+    <div class="cty-index-legend"><span>${esc(UNIT_WORD)}</span><span>Our records</span><span class="cty-row-counts"><span data-ledger="laft">${esc(ledgerNavName("laft"))}</span><span data-ledger="auction">${esc(ledgerNavName("auction"))}</span><span data-ledger="certificate">${esc(ledgerNavName("certificate"))}</span></span><span>Upcoming</span></div>
     <ul class="cty-rows">${items || `<li class="muted">No ${esc(UNIT_WORD.toLowerCase())} matches.</li>`}</ul>
     <p class="dossier-note">${recorded.size} of ${total || "?"} ${esc(unitWordFor(total || 2))} have a source, a research record or a property on file. A ${esc(UNIT_WORD.toLowerCase())} with none is not yet researched - that is not a statement that nothing is for sale there.</p>
   </div>`;
@@ -8257,7 +8273,7 @@ async function renderCountyPage() {
   countyPageState();
   const sec = ensureCountySection();
   const st = COUNTY_PAGE.st || PAGE_STATE;
-  if (!COUNTY_INTEL) sec.innerHTML = `<p class="muted cty-loading">Loading county intelligence…</p>`;
+  if (!COUNTY_INTEL) sec.innerHTML = `<p class="muted cty-loading">Loading…</p>`;
   const doc = await loadCountyIntel();
   if (!doc) { sec.innerHTML = `<div class="cty"><p class="muted">County intelligence could not be loaded right now.</p><button type="button" class="detail-btn" data-action="countyretry">Retry</button></div>`; return; }
   // Audit F18 / F102: a name the state does not have is never a county page.
@@ -8546,8 +8562,6 @@ async function researchAfterOpen(p) {
 // "admin". var / function declarations: showPage() can run during init (TDZ).
 var GUIDE_PAGE = GUIDE_PAGE || { county: null, ledger: null };
 // The page a cold start is heading for, named on the loading skeleton (see the list head).
-var LIST_GUIDE_LINK_TEXT = { laft: "Buyer's Guide: how to acquire Available property", auction: "Buyer's Guide: how tax-sale auctions work",
-  certificate: "Buyer's Guide: how liens and certificates work" };
 var BOOT_PAGE_NAME = "";
 var BOOT_PAGE_NAMES = { saved: "Saved", help: "How TAXACQ works", watchlist: "Watchlist", map: "Map", dashboard: "Home", guide: "Buyer's Guide", county: "Counties", research: "My research", rules: "State rules" };
 var GUIDE_LEDGER_FOR_SOURCE = { auction: "AUCTIONS", laft: "AVAILABLE", certificate: "LIENS_CERTIFICATES" };
@@ -9855,12 +9869,12 @@ async function hydrateInventoryHistory(container, p) {
 // Shell redesign (2026-10-04): the section nav reads as the page's tabs -
 // Overview / Acquisition / Tax & Value / ... / Map / Source - each a jump to a
 // section that actually rendered (never an empty tab).
-const DETAIL_NAV_LABELS = { acquire: "How to acquire", money: "Financial position", titleliens: "Title & liens", questions: "Open questions", research: "My research", diligence: "Due diligence", documents: "Documents", truth: "Source truth", summary: "Overview", decision: "Decision", inventory: "Inventory", financial: "Tax & Value", property: "Property", history: "History", timeline: "Timeline", events: "Sale events", monitor: "Watch", risk: "Risk & Legal", map: "Map", sources: "Source", provenance: "Provenance" };
+const DETAIL_NAV_LABELS = { acquire: "How to acquire", money: "Financial position", titleliens: "Title & liens", closinghelp: "Who can help", questions: "Open questions", research: "My research", diligence: "Due diligence", documents: "Documents", truth: "Source truth", summary: "Overview", decision: "Decision", inventory: "Inventory", financial: "Tax & Value", property: "Property", history: "History", timeline: "Timeline", events: "Sale events", monitor: "Watch", risk: "Risk & Legal", map: "Map", sources: "Source", provenance: "Provenance" };
 // Simpler app (2026-12-08): the page has up to 20 sections and had one button
 // for each. The row is now at most seven plain names; each jumps to the first
 // of its sections on this page (data-covers lists them all). No section moved.
 function detailNavGroups() {
-  return [["How to buy", ["acquire", "inventory"]], ["Money", ["money", "financial"]], ["Check first", ["titleliens", "decision", "questions"]],
+  return [["How to buy", ["acquire", "inventory"]], ["Money", ["money", "financial"]], ["Check first", ["titleliens", "closinghelp", "decision", "questions"]],
     ["Property", ["summary", "property", "risk", "map"]], ["Your notes", ["research", "diligence"]],
     ["History", ["history", "timeline", "events", "monitor"]], ["Sources", ["truth", "documents", "sources", "provenance"]]];
 }
@@ -11763,6 +11777,7 @@ function detailHtml(p) {
     ${certStatusLinesHtml(p)}
     ${certificateDecisionHtml(p)}
     ${titleLiensHtml(p)}
+    ${closingHelpHtml(p)}
     <div class="detail-grid">
       ${stats.map(detailStatTileHtml).join("")}
     </div>
@@ -11778,6 +11793,7 @@ function detailHtml(p) {
     ${financialPositionHtml(p)}
     ${p.source === "auction" ? auctionLinkHtml(p, "detail-cta") : ""}
     ${titleLiensHtml(p)}
+    ${closingHelpHtml(p)}
     ${detailStatusHtml(p)}
     ${mrvHtml(p, "detail-mrv")}
     ${sourceLineHtml(p)}
@@ -12869,7 +12885,12 @@ document.addEventListener("input", e => {
   const pid = drawer && drawer.dataset.pid;
   const p = pid && ALL.find(x => x.id === pid);
   if (!p) return;
-  const cur = saveCalcInput(pid, field, e.target.value);
+  // The ceiling % is one setting for every property; it moved here from
+  // Filters (2026-12-08), because it filters nothing.
+  if (field === "pct") { const v = Number(e.target.value); state.maxBidPct = v > 0 && v <= 100 ? v : 40; const f = document.getElementById("maxBidPct"); if (f) f.value = state.maxBidPct; }
+  const cur = field === "pct" ? calcInputsFor(pid) : saveCalcInput(pid, field, e.target.value);
+  const ceilEl = drawer.querySelector("#calcCeilingResult");
+  if (ceilEl) ceilEl.textContent = fmtShort(maxBid(p));
   const grossSpread = marketOf(p) - Number(p.bid);
   const netSpread = grossSpread - fees(p) - cur.repair - cur.muni;
   const yourMaxBid = Math.max(0, maxBid(p) - cur.repair - cur.muni);
@@ -13444,7 +13465,7 @@ function saleDayEventsHtml(day) {
       <span class="desk-event-what">${esc(word)} sale</span>
       ${many ? `<span class="desk-event-n">${e.count} propert${e.count === 1 ? "y" : "ies"}</span>` : ""}
       <span class="cc-facts">${facts.map(t => `<span>${esc(t)}</span>`).join("")}</span>
-    </button><span class="cc-actions"><button type="button" class="cc-dossier" data-action="countyintel" data-county="${esc(e.county)}">County process</button></span></li>`;
+    </button><span class="cc-actions"><button type="button" class="cc-dossier" data-action="countyintel" data-county="${esc(e.county)}">About this ${esc(UNIT_WORD.toLowerCase())}</button></span></li>`;
   };
   const when = day.days === 0 ? "Today" : day.days === 1 ? "Tomorrow" : `In ${day.days} days`;
   return `<div class="ss-panel-head" title="${esc(fmtDateLong(day.date))}"><span>${esc(when)}${many ? ` · ${day.events.length} ${UNITS_WORD}` : ""}</span></div>
@@ -13465,7 +13486,7 @@ function saleDayStripHtml(rows, questionHtml) {
       <span class="ss-wd">${esc(wd)}</span><b class="ss-dd">${esc(String(dt.getDate()))}</b><span class="ss-mon">${esc(mon)}</span>
       <span class="ss-n">${d.count} lot${d.count === 1 ? "" : "s"}</span>${d.watched ? `<span class="ss-watch" aria-hidden="true"></span>` : ""}</button>`;
   };
-  return `<div class="sale-strip" id="saleStrip" data-days="${days.length}">
+  return `<div class="sale-strip" id="saleStrip" data-days="${days.length}"${globalThis.__tdwSaleDayOpen ? ' data-open="1"' : ""}>
     <div class="ss-head"><span class="eyebrow">Sale days · next ${COMMAND_CENTER_DAYS} days</span><span class="ss-sum">${days.length} sale day${days.length === 1 ? "" : "s"}</span>${questionHtml || ""}</div>
     <div class="ss-scroll" role="tablist" aria-label="Sale days">${days.map(chip).join("")}</div>
     <div class="ss-panel upcoming-sales command-center" id="upcomingSales" role="tabpanel" data-events="${sel ? sel.events.length : 0}" data-date="${esc(SALE_DAY)}">${saleDayEventsHtml(sel)}</div>
@@ -13476,9 +13497,14 @@ document.addEventListener("click", e => {
   if (!b) return;
   const date = b.dataset.date;
   if (b.dataset.action === "saleday") {
-    SALE_DAY = date;
     const strip = b.closest(".sale-strip");
+    // On a phone a day's counties open on a tap and close on a second one
+    // (identity.css); wider screens always show them.
+    const same = SALE_DAY === date;
+    SALE_DAY = date;
     if (!strip) return;
+    globalThis.__tdwSaleDayOpen = !(same && strip.dataset.open);
+    if (globalThis.__tdwSaleDayOpen) strip.dataset.open = "1"; else delete strip.dataset.open;
     strip.querySelectorAll(".ss-day").forEach(x => { const on = x.dataset.date === date; x.classList.toggle("on", on); x.setAttribute("aria-selected", String(on)); });
     const day = saleDays(ALL.filter(p => p.source === "auction" && passes(p))).find(d => d.date === date);
     const panel = strip.querySelector(".ss-panel");
@@ -13766,7 +13792,7 @@ function section(container, title, sub, rows, kind) {
     }
     // The county's intelligence dossier: its sources, coverage per ledger,
     // read health and acquisition process (openCountyDossier).
-    det.insertAdjacentHTML("beforeend", `<div class="county-intel-row"><button type="button" class="link-btn" data-action="countyintel" data-county="${esc(county)}">${esc(`${unitLabelOf(county)} - sources, coverage & process`)} →</button></div>`);
+    det.insertAdjacentHTML("beforeend", `<div class="county-intel-row"><button type="button" class="link-btn" data-action="countyintel" data-county="${esc(county)}">${esc(`About ${unitLabelOf(county)}`)} →</button></div>`);
 
     // Every group builds its cards up front, including collapsed ones.
     //
@@ -13889,12 +13915,11 @@ document.addEventListener("click", e => {
 function updateBadge() {
   let n = 0;
   if (state.search) n++;
-  if (state.bidMin !== null || state.bidMax !== null || state.assessedMin) n++;
+  if (state.bidMin !== null || state.bidMax !== null || state.hasPrice || state.assessedMin) n++;
   if (state.sortBy !== "county") n++;
   if (state.sortSecondary) n++;
   if (state.favoritesOnly || state.topPicksOnly || state.soonOnly || state.hideOldListings || state.hideSlivers || state.hideBareLandOnly) n++;
   if (state.statusView !== "live") n++;
-  if (state.maxBidPct !== 40) n++;
   if (PROPERTIES_LOADED && state.counties.size < ALL_COUNTIES.length) n++;
   if (state.types.size !== TYPE_ORDER.length) n++;
   if (state.liens.size !== LIEN_ORDER.length) n++;
@@ -14713,14 +14738,28 @@ if (filtersToggleBtn && filtersPanelEl) {
 // through applyBidRange(min, max, source) so state.bidMin/bidMax, both
 // sliders, both fields and the track fill can never disagree:
 //   - dragging a slider writes the typed fields (the old read-only labels),
-//   - typing writes the sliders (clamped to the slider's own 0..$1M track -
+//   - typing writes the sliders (the nearest stop of bidStops() -
 //     a typed $2,500,000 cap is honoured by passes(), the handle just pins
 //     to the end of the track),
 //   - typing filters as you go (short debounce, same idea as #searchInput)
 //     and Enter / leaving the field commits immediately, so there is no
 //     Search button to press.
 // null in state still means "no bound", exactly as passes() expects.
-const BID_SLIDER_MAX = 1000000;
+// The handles stand on a list of amounts, not on an even dollar scale (owner,
+// 2026-12-08): half of what is listed is under $6,000, so an even 0..$1M track
+// put nearly every listing under the first notch. A slider's own value is the
+// place in this list; the typed boxes and the filter keep exact dollars.
+function bidStops() {
+  return state.ledger === "certificate"
+    ? [0, 25, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000, 10000, 25000]
+    : [0, 250, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 30000, 40000, 50000, 75000, 100000, 150000, 200000, 300000, 500000, 1000000];
+}
+function bidStopFor(dollars) {
+  const s = bidStops();
+  let best = 0;
+  s.forEach((v, i) => { if (Math.abs(v - dollars) < Math.abs(s[best] - dollars)) best = i; });
+  return best;
+}
 function bindBidRangeSliders() {
   const minSlider = document.getElementById("bidMin");
   const maxSlider = document.getElementById("bidMax");
@@ -14729,7 +14768,6 @@ function bindBidRangeSliders() {
 
   if (!minSlider || !maxSlider) return;
 
-  const clampToTrack = v => Math.max(0, Math.min(BID_SLIDER_MAX, v));
   const parseField = el => {
     if (!el) return null;
     const v = el.value.trim();
@@ -14748,32 +14786,41 @@ function bindBidRangeSliders() {
     state.bidMin = min !== null && min > 0 ? min : null;
     state.bidMax = max;
 
-    const sMin = clampToTrack(min || 0);
-    const sMax = max === null ? BID_SLIDER_MAX : clampToTrack(max);
-    minSlider.value = String(sMin);
-    maxSlider.value = String(sMax);
+    drawHandles();
     // Typed fields only get rewritten when the change came from elsewhere -
     // overwriting the field the user is mid-keystroke in would fight them.
     if (minInput && source !== "minInput") minInput.value = state.bidMin === null ? "" : String(state.bidMin);
     if (maxInput && source !== "maxInput") maxInput.value = state.bidMax === null ? "" : String(state.bidMax);
 
-    // Update CSS variables for slider track fill
-    const percent1 = (sMin / BID_SLIDER_MAX) * 100;
-    const percent2 = (sMax / BID_SLIDER_MAX) * 100;
-    minSlider.style.setProperty("--value1", percent1 + "%");
-    minSlider.style.setProperty("--value2", percent2 + "%");
-    maxSlider.style.setProperty("--value1", percent1 + "%");
-    maxSlider.style.setProperty("--value2", percent2 + "%");
-
     updateBadge();
     render();
   }
 
+  // Both handles and the filled part of the line, from state alone.
+  let drawnFor = null;
+  function drawHandles() {
+    const stops = bidStops(), last = stops.length - 1;
+    drawnFor = state.ledger;
+    const at = [bidStopFor(state.bidMin || 0), state.bidMax === null ? last : bidStopFor(state.bidMax)];
+    [minSlider, maxSlider].forEach((el, i) => {
+      el.min = "0"; el.max = String(last); el.step = "1"; el.value = String(at[i]);
+      el.setAttribute("aria-label", i ? "Highest price" : "Lowest price");
+      const v = i ? state.bidMax : state.bidMin;
+      el.setAttribute("aria-valuetext", v === null ? (i ? "No highest price" : "No lowest price") : "$" + v.toLocaleString("en-US"));
+      el.style.setProperty("--value1", (at[0] / last) * 100 + "%");
+      el.style.setProperty("--value2", (at[1] / last) * 100 + "%");
+    });
+  }
+  // Liens have their own amounts, so a change of list redraws the handles.
+  window.addEventListener("tdw:rendered", () => { if (drawnFor !== state.ledger) drawHandles(); });
+
   function fromSliders(e) {
-    const min = Number(minSlider.value);
-    const max = Number(maxSlider.value);
+    // Only the handle that moved is read: the other side may hold a typed
+    // amount that falls between two stops, and it must stay as typed.
+    const stops = bidStops(), i = Number(e.target.value);
     // The right-hand end of the track means "no cap", as it always has.
-    applyBidRange(min, max >= BID_SLIDER_MAX ? null : max, e && e.target === maxSlider ? "max" : "min");
+    if (e.target === maxSlider) applyBidRange(state.bidMin, i >= stops.length - 1 ? null : stops[i], "max");
+    else applyBidRange(stops[i], state.bidMax, "min");
   }
   minSlider.addEventListener("input", fromSliders);
   maxSlider.addEventListener("input", fromSliders);
@@ -14895,7 +14942,7 @@ if (archiveToggleEl) archiveToggleEl.addEventListener("change", () => {
 // ---- reset ----
 const resetBtn = document.getElementById("resetBtn");
 if (resetBtn) resetBtn.addEventListener("click", () => {
-  state.bidMin = null; state.bidMax = null; state.assessedMin = null;
+  state.bidMin = null; state.bidMax = null; state.hasPrice = false; state.assessedMin = null;
   state.sortBy = "county"; state.sortSecondary = ""; state.favoritesOnly = false; state.topPicksOnly = false;
   state.soonOnly = false; state.hideOldListings = false; state.includeQT = false; state.maxBidPct = 40;
   state.hideSlivers = false; state.hideBareLandOnly = false;
@@ -14912,7 +14959,7 @@ if (resetBtn) resetBtn.addEventListener("click", () => {
   const maxBidEl = document.getElementById("maxBidPct"); if (maxBidEl) maxBidEl.value = "40";
   const sortEl = document.getElementById("sortBy"); if (sortEl) sortEl.value = "county";
   const sortSecEl = document.getElementById("sortSecondary"); if (sortSecEl) sortSecEl.value = "";
-  ["favOnly", "topOnly", "soonOnly", "hideOldOnly", "qtToggle", "archiveToggle", "hideSliversOnly", "hideBareLandOnly", "availSeenRecently"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+  ["hasPriceOnly", "favOnly", "topOnly", "soonOnly", "hideOldOnly", "qtToggle", "archiveToggle", "hideSliversOnly", "hideBareLandOnly", "availSeenRecently"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
   const searchEl = document.getElementById("searchInput"); if (searchEl) searchEl.value = "";
   // Available-ledger filters (2026-09-30) reset with everything else.
   state.availPath = "any"; state.availAmountKind = "any"; state.availStatus = "any"; state.acreageMin = null; state.availSeenRecently = false;
@@ -17162,7 +17209,9 @@ async function ssDelete(s) {
 function currentCriteria() {
   const c = { ledger: state.ledger };
   if (state.counties.size < ALL_COUNTIES.length) c.counties = Array.from(state.counties).sort();
-  if (state.bidMin !== null) c.bid_min = state.bidMin;
+  // "Has a price" is saved as a lowest price of 0: both matchers already drop a
+  // listing with no published amount as soon as any bound is set.
+  if (state.bidMin !== null) c.bid_min = state.bidMin; else if (state.hasPrice) c.bid_min = 0;
   if (state.bidMax !== null) c.bid_max = state.bidMax;
   if (state.assessedMin) c.assessed_min = state.assessedMin;
   if (state.ledger === "laft" && state.acreageMin !== null) c.acreage_min = state.acreageMin;
@@ -17182,7 +17231,8 @@ function criteriaSummary(c) {
   const bits = [ledgerCopy(c.ledger || "auction").title || c.ledger];
   if (c.counties && c.counties.length) bits.push(c.counties.length <= 3 ? c.counties.join(", ") : `${c.counties.length} counties`);
   const money = v => fmtShort(Number(v));
-  if (c.bid_min !== undefined || c.bid_max !== undefined) bits.push(`opening bid ${c.bid_min !== undefined ? money(c.bid_min) : "$0"}-${c.bid_max !== undefined ? money(c.bid_max) : "any"}`);
+  if (Number(c.bid_min) === 0 && c.bid_max === undefined) bits.push("has a price");
+  else if (c.bid_min !== undefined || c.bid_max !== undefined) bits.push(`opening bid ${c.bid_min !== undefined ? money(c.bid_min) : "$0"}-${c.bid_max !== undefined ? money(c.bid_max) : "any"}`);
   if (c.assessed_min !== undefined) bits.push(`assessed ≥ ${money(c.assessed_min)}`);
   if (c.taxable_min !== undefined) bits.push(`taxable ≥ ${money(c.taxable_min)}`);
   if (c.acreage_min !== undefined) bits.push(`≥ ${c.acreage_min} ac`);
@@ -17234,6 +17284,8 @@ function applySavedSearch(s) {
   const ac = document.getElementById("acreageMin"); if (ac) ac.value = state.acreageMin ?? "";
   const lu = document.getElementById("availLandUseFilter"); if (lu) lu.value = state.availLandUse;
   buildAllChips();
+  state.hasPrice = c.bid_min !== undefined && Number(c.bid_min) === 0;
+  const hp = document.getElementById("hasPriceOnly"); if (hp) hp.checked = state.hasPrice;
   if (bindBidRangeSliders.apply) bindBidRangeSliders.apply(c.bid_min !== undefined ? Number(c.bid_min) : null, c.bid_max !== undefined ? Number(c.bid_max) : null);
   updateBadge();
   render();
@@ -18986,12 +19038,8 @@ function renderListHead(shown, k, tabCounts) {
       // Every ledger (2026-11-11): the same link, named for the ledger. Auctions
       // and Liens keep their program line after it (it says which list this
       // is - "County-held certificates"); the county count is the picker's.
-      if (guideAccess()) {
-        // The last word rides with the arrow, so "→" never wraps alone.
-        const gt = String(LIST_GUIDE_LINK_TEXT[k] || LIST_GUIDE_LINK_TEXT.laft);
-        const gi = gt.lastIndexOf(" ");
-        parts.push(`<button type="button" class="link-btn list-guide-link" data-action="buyersguide" data-guide-ledger="${esc(GUIDE_LEDGER_FOR_SOURCE[k] || "AVAILABLE")}">${esc(gt.slice(0, gi + 1))}<span class="pp-nw">${esc(gt.slice(gi + 1))} →</span></button>`);
-      }
+      // 2026-12-08 (owner: one help link, not two): the guide link moved into
+      // "How this page works" above the title (renderPageHow).
       const prog = k === "laft" ? "" : listProgramLine(k);
       if (prog) parts.push(esc(prog));
       const counties = 0;   // 2026-11-11: no ledger repeats the county count under its title
@@ -19034,7 +19082,7 @@ function controlLabel(el) {
 // Declared as a function, not a top-level const: render() reaches
 // filterChipList() during module init, before this line would have run.
 function chipControlIds() {
-  return ["favOnly", "topOnly", "soonOnly", "hideOldOnly", "archiveToggle", "hideSliversOnly", "hideBareLandOnly",
+  return ["hasPriceOnly", "favOnly", "topOnly", "soonOnly", "hideOldOnly", "archiveToggle", "hideSliversOnly", "hideBareLandOnly",
   "assessedMin", "availPathFilter", "availAmountKindFilter", "availStatusFilter", "acreageMin", "availSeenRecently", "availLandUseFilter",
   "availGeocoded", "availValues", "taxableMin", "imageryFilter", "acqStateFilter", "acqModeFilter", "watchStatusFilter", "freshDaysFilter", "sourceFilter", "saleFromFilter", "saleToFilter"];
 }
@@ -20430,7 +20478,7 @@ function guidedStages(p) {
   const risks = {
     key: "risks", title: "Check the risks", facts: [], tasks: [
       { key: "liens", title: "Look for other liens", how: "Search the clerk's records and ask code enforcement - some liens can survive a tax sale." },
-      { key: "title", title: "Plan a title search", how: "A title company can tell you what you would actually own." },
+      { key: "title", title: "Plan a title search", how: "A title company can tell you what you would actually own. See Who can help you finish, below." },
       { key: "see", title: "See the property", how: coords ? "Study the aerial picture above, then drive by if you can." : "Drive by, or find it on the appraiser's map.", href: appraiserLink(p) ? appraiserLink(p).url : null, hrefLabel: "Appraiser record" }
     ]
   };
@@ -20746,6 +20794,7 @@ function guidedDetailHtml(p) {
     ${mrvHtml(p, "detail-mrv")}
     <div class="guided" data-guided-pid="${esc(p.id)}">${guidedBodyHtml(p)}</div>
     ${ctaHtml}
+    ${closingHelpHtml(p)}
     ${guidedFullRecordHtml()}
   </div>`;
 }
@@ -21525,6 +21574,7 @@ function helpTopics() {
     ["Check it before you buy", [
       ["", "The property page", "What the public record says about one property, and what it does not say.", ["Use the Contents buttons to jump: How to buy, Money, Check first, Property.", "“Not published” means the source does not say. It never means there is no problem.", "Open the official source link and confirm everything there."]],
       ["", "Check before you bid, or buy", "One checklist for one property: title, liens, access, flood and dates.", ["Press the button on the property page.", "Tick what you have checked. Your ticks are kept.", "Print it, or add the sale date to your calendar."]],
+      ["", "Who can help you finish", `The title companies, attorneys and surveyors to call, for the ${unit} of each listing.`, ["Open a property and find Who can help you finish.", "Open a line to see what to ask and where to find one.", "Check the licence before you hire. We are not paid by any of them."]],
       ["counties", unitPlural(), `One page per ${unit}: what is listed, how it sells, the next sale and the office.`, [`Pick a ${unit} with listings, or press All to see every one.`, "Read its page before you choose a property there."]],
       ["rules", "State rules", "The state's own rules on tax sales, with the sources.", ["Open it when you are new to a state.", "Treat it as reading, not legal advice."]]
     ]],
@@ -21585,14 +21635,17 @@ function renderPageHow(name) {
     el.addEventListener("click", e => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.dataset.howAll) showPage("help"); else { setPageHowHidden(true); el.hidden = true; }
+      if (b.dataset.howGuide) { el.open = false; openGuidePage(null, GUIDE_LEDGER_FOR_SOURCE[state.ledger] || "AVAILABLE"); }
+      else if (b.dataset.howAll) showPage("help"); else { setPageHowHidden(true); el.hidden = true; }
     });
   }
   el.hidden = !lines;
-  if (!lines || el.dataset.page === name) return;
-  el.dataset.page = name; el.open = false;
+  // The guide can open with the sign-in, after the first draw: part of the key.
+  const key = name + (name === "list" && guideAccess() ? "+guide" : "");
+  if (!lines || el.dataset.page === key) return;
+  el.dataset.page = key; el.open = false;
   el.innerHTML = `<summary>How this page works</summary><ul>${lines.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-    <p><button type="button" class="link-btn" data-how-all="1">Every feature explained →</button> <button type="button" class="link-btn" data-how-hide="1">Hide this line</button></p>`;
+    <p>${name === "list" && guideAccess() ? `<button type="button" class="link-btn list-guide-link" data-how-guide="1">Buyer's Guide: how to buy, step by step →</button> ` : ""}<button type="button" class="link-btn" data-how-all="1">Every feature explained →</button> <button type="button" class="link-btn" data-how-hide="1">Hide this line</button></p>`;
 }
 
 // The account menu: the profile, password, billing, theme, look and delete
@@ -21923,5 +21976,155 @@ function installFillerSweep() {
   obs.observe(document.body, { childList: true, subtree: true });
   FILLER_ROOTS.forEach(sel => { const r = document.querySelector(sel); if (r) queueFillerSweep(r); });
 }
+// ==================== Few filters (owner, 2026-12-08) ====================
+// "Clean the filters, there's way too many and it confuses users." The panel
+// keeps what a buyer decides on: price, size, kind, county, the sale date, and
+// whether the buying steps are confirmed. The other controls stay in the page,
+// hidden: a saved search or a typed question can still set one, and then it
+// shows as a chip over the list that can be removed. tdw_all_filters=1 in
+// localStorage shows them all (support, and the tests of each one).
+function retiredFilterIds() {
+  return ["assessedMin", "maxBidPct", "topOnly", "hideOldOnly", "qtToggle", "hideSliversOnly", "hideBareLandOnly", "availPathFilter",
+    "availAmountKindFilter", "availStatusFilter", "availSeenRecently", "availLandUseFilter", "availGeocoded", "availValues", "taxableMin",
+    "imageryFilter", "acqModeFilter", "watchStatusFilter", "freshDaysFilter", "sourceFilter"];
+}
+function installFewFilters() {
+  const panel = document.getElementById("filtersPanel");
+  if (!panel || document.getElementById("filtersDone")) return;
+  let all = false;
+  try { all = localStorage.getItem("tdw_all_filters") === "1"; } catch { /* storage off */ }
+  const box = id => { const el = document.getElementById(id); return el && (el.closest(".field, .tog") || el); };
+  const only = (id, ledger) => { const b = box(id); if (b) b.dataset.fltLedger = ledger; };
+  if (!all) {
+    retiredFilterIds().forEach(id => { const b = box(id); if (b) b.classList.add("flt-retired"); });
+    const second = document.getElementById("sortSecondary"), sec = second && second.closest(".filters-section");
+    if (sec) sec.classList.add("flt-retired");
+    const lien = document.getElementById("lienDropdown");
+    if (lien) lien.classList.add("flt-retired");
+    only("acqStateFilter", "laft"); only("saleFromFilter", "auction"); only("saleToFilter", "auction"); only("soonOnly", "auction");
+  }
+  // One tick box for "only listings with a price", under the price itself.
+  const prices = panel.querySelector(".price-range-display");
+  if (prices) {
+    prices.insertAdjacentHTML("afterend", `<label class="tog has-price"><input type="checkbox" id="hasPriceOnly"> <span>Has a price</span></label>`);
+    bindCheckbox("hasPriceOnly", "hasPrice");
+  }
+  const label = (id, text) => { const b = box(id), l = b && b.querySelector(".field-label"); if (l) l.textContent = text; const el = document.getElementById(id); if (el && el.tagName !== "BUTTON" && el.hasAttribute("aria-label")) el.setAttribute("aria-label", text); };
+  label("acreageMin", "Smallest size, in acres"); label("acqStateFilter", "Buying steps"); label("saleFromFilter", "Sale on or after"); label("saleToFilter", "Sale on or before");
+  const acq = document.getElementById("acqStateFilter");
+  if (acq) Array.from(acq.options).forEach(o => { if (o.value === "verified") o.textContent = "Confirmed"; else if (o.value === "not_verified") o.textContent = "Not confirmed yet"; });
+  panel.querySelectorAll(".filters-section-title").forEach(t => { if (t.textContent.trim() === "More filters") t.textContent = `Kind and ${UNIT_WORD.toLowerCase()}`; });
+  const type = panel.querySelector("#typeDropdown > summary"), cty = panel.querySelector("#countyDropdown > summary");
+  if (type) type.firstChild.textContent = "Kind of property ";
+  if (cty) cty.firstChild.textContent = `More than one ${UNIT_WORD.toLowerCase()} `;
+  // Export and Table are not filters: they go last.
+  const view = document.getElementById("filtersViewSection");
+  if (view) panel.appendChild(view);
+  panel.insertAdjacentHTML("beforeend", `<div class="filters-done"><button type="button" class="reset-btn" id="filtersResetAll">Clear all</button><button type="button" class="detail-btn" id="filtersDone">Show listings</button></div>`);
+  const reset = document.getElementById("resetBtn");
+  if (reset && !all) reset.classList.add("flt-retired");
+  document.getElementById("filtersResetAll").addEventListener("click", () => { if (reset) reset.click(); });
+  document.getElementById("filtersDone").addEventListener("click", () => {
+    if (panel.classList.contains("open")) { const t = document.getElementById("filtersToggle"); if (t) t.click(); }
+    const m = document.getElementById("main"); if (m) m.scrollIntoView({ block: "start" });
+  });
+  const count = () => {
+    const rows = (window.__tdwLastRender || {}).rows, b = document.getElementById("filtersDone");
+    if (b && rows) b.textContent = rows.length ? `Show ${rows.length.toLocaleString("en-US")} listing${rows.length === 1 ? "" : "s"}` : "No listings match";
+  };
+  window.addEventListener("tdw:rendered", count); count();
+}
+installFewFilters();
+
+// ==================== Who can help you finish (owner, 2026-12-08) ====================
+// The people a buyer hires to complete a purchase, for the listing's county: a
+// title company, a real-estate attorney, a land surveyor. closing-help.json
+// holds each state's OFFICIAL register or bar page; Texas also publishes which
+// licensed title agencies serve each county (title-agencies-tx.json), so there
+// they are named. Nothing is rated, recommended or paid for, and the box says
+// so. A state without official links on file gets no box.
+var CLOSING_HELP = null, CLOSING_HELP_PROMISE = null, TITLE_AGENCIES = {};
+function loadClosingHelp(st) {
+  if (!CLOSING_HELP_PROMISE) CLOSING_HELP_PROMISE = {};
+  if (!CLOSING_HELP_PROMISE[st]) {
+    const get = f => fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    CLOSING_HELP_PROMISE[st] = Promise.all([CLOSING_HELP || get("closing-help.json"), st === "TX" ? get("title-agencies-tx.json") : null]).then(([d, a]) => {
+      CLOSING_HELP = d || { states: {} };
+      TITLE_AGENCIES[st] = a;
+      document.querySelectorAll(`[data-section="closinghelp"][data-ch-pending="${st}"]`).forEach(el => {
+        el.outerHTML = closingHelpHtml({ state: st, county: el.dataset.county, source: el.dataset.ledger });
+      });
+    });
+  }
+  return CLOSING_HELP_PROMISE[st];
+}
+function closingHelpRoles(p) {
+  const cert = p.source === "certificate";
+  return [
+    ["title", "Title company", "Searches the records for old liens and other owners, and can insure the title.",
+      cert ? "Can you search this parcel before I buy the lien, and what does it cost?" : "Do you work with tax sale property? What would you need before you insure it, and what does a title search cost?"],
+    ["attorney", "Real-estate attorney", "Explains what you would receive, and can file a quiet title case: a court case that settles who owns the property.",
+      cert ? "How do I collect on this lien, and what happens if the owner does not pay?" : "Will I need a quiet title case here? How long does it take and what does it cost?"],
+    ...(cert ? [] : [["surveyor", "Land surveyor", "Marks the real boundaries and shows whether the land has a way in.", "Can you find the corners of this parcel, and does it have legal access?"]])
+  ];
+}
+function closingHelpAgenciesHtml(p) {
+  const doc = TITLE_AGENCIES[regionOf(p)], ids = doc && doc.counties ? doc.counties[p.county] : null;
+  if (!ids || !ids.length) return null;
+  const li = i => {
+    const [name, dba, city] = doc.agencies[i];
+    const q = encodeURIComponent(`${dba ? dba.split(", ")[0] : name} title company ${city || p.county + " County TX"}`);
+    return `<li><b>${esc(name)}</b>${dba ? `<span>Also known as ${esc(dba)}</span>` : ""}<span>${esc(city || "City not published")} · <a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Find the phone ↗</a></span></li>`;
+  };
+  const first = ids.slice(0, 5), rest = ids.slice(5);
+  return { n: ids.length, html: `<ul class="ch-list">${first.map(li).join("")}</ul>${rest.length ? `<details class="ch-more"><summary>Show ${rest.length} more</summary><ul class="ch-list">${rest.map(li).join("")}</ul></details>` : ""}
+    <p class="ch-note">Title agencies licensed for ${esc(unitLabelOf(p.county))}, from the <a href="${esc(doc.source_url)}" target="_blank" rel="noopener">${esc(doc.source)} ↗</a>, read ${esc(fmtDate(doc.as_of))}. Texas addresses come first, then those serving the fewest counties. The order is not a ranking.</p>` };
+}
+function closingHelpHtml(p) {
+  if (!p || !p.county) return "";
+  const st = regionOf(p), head = `<div class="detail-section-head">Who can help you finish</div>`;
+  if (!CLOSING_HELP || !(st in TITLE_AGENCIES)) {
+    loadClosingHelp(st);
+    return `<div class="detail-section closing-help" data-section="closinghelp" data-ch-pending="${esc(st)}" data-county="${esc(p.county)}" data-ledger="${esc(p.source || "")}">${head}<p class="ch-note">Loading…</p></div>`;
+  }
+  const links = CLOSING_HELP.states[st];
+  if (!links) return "";
+  const rows = closingHelpRoles(p).map(([key, name, what, ask]) => {
+    const named = key === "title" ? closingHelpAgenciesHtml(p) : null;
+    const official = (named ? [] : links[key] || []).map(e => `<li><a href="${esc(e.url)}" target="_blank" rel="noopener" data-ch-link="${key}">${esc(e.office)} ↗</a>${e.how ? `<span>${esc(e.how)}</span>` : ""}</li>`).join("");
+    return `<details class="ch-role" data-role="${key}"><summary><b>${esc(name)}${named ? ` <i>${named.n} in ${esc(unitLabelOf(p.county))}</i>` : ""}</b><span>${esc(what)}</span></summary>
+      <p class="ch-ask"><b>Ask:</b> ${esc(ask)}</p>${named ? named.html : `<p class="ch-find">Find one on the official list:</p><ul class="ch-list">${official}</ul>`}</details>`;
+  }).join("");
+  return `<div class="detail-section closing-help" data-section="closinghelp">${head}
+    <p class="ch-intro">You hire these yourself. Call before you pay, not after.</p>${rows}
+    <p class="ch-note">TAXACQ is not paid by any of them and does not recommend one. Check the licence before you hire. Links checked ${esc(fmtDate(CLOSING_HELP.checked_on))}.</p></div>`;
+}
+window.__tdwClosingHelp = p => loadClosingHelp(regionOf(p)).then(() => closingHelpHtml(p));
+
+// The Sort menu had 14 choices, most of them for one list only. Each list now
+// offers the ones that fit it. A sort set another way stays in the menu.
+function sortChoices(ledger) {
+  return ledger === "auction" ? [["county", "County"], ["dateAsc", "Sale date, soonest first"], ["bidAsc", "Opening bid, low to high"], ["bidDesc", "Opening bid, high to low"]]
+    : ledger === "certificate" ? [["county", "County"], ["bidAsc", "Amount, low to high"], ["bidDesc", "Amount, high to low"], ["interestDesc", "Interest rate, high to low"]]
+      : [["county", "County"], ["bidAsc", "Price, low to high"], ["bidDesc", "Price, high to low"]];
+}
+function installShortSort() {
+  const sel = document.getElementById("sortBy");
+  try { if (localStorage.getItem("tdw_all_filters") === "1") return; } catch { /* storage off */ }
+  if (!sel) return;
+  const names = {};
+  Array.from(sel.options).forEach(o => { names[o.value] = o.textContent; });
+  let drawn = "";
+  const sync = () => {
+    const want = sortChoices(state.ledger).map(([v, t]) => [v, `Sort: ${v === "county" ? UNIT_WORD : t}`]);
+    if (!want.some(x => x[0] === state.sortBy) && names[state.sortBy]) want.push([state.sortBy, names[state.sortBy]]);
+    const key = JSON.stringify(want);
+    if (key !== drawn) { drawn = key; sel.innerHTML = want.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); }
+    if (sel.value !== state.sortBy) sel.value = state.sortBy;
+  };
+  window.addEventListener("tdw:rendered", sync); sync();
+}
+installShortSort();
+
 window.__tdwSweepFiller = sweepFiller;
 if (document.body) installFillerSweep(); else document.addEventListener("DOMContentLoaded", installFillerSweep);
