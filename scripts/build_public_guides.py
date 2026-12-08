@@ -685,7 +685,8 @@ def start_page(doc: dict) -> str:
         + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in (
             ("kinds", "1. Know what is being sold"), ("states", "2. Pick a state"), ("read", "3. Read its guide"),
             ("check", "4. Check the property"), ("register", "5. Register and pay a deposit"),
-            ("risks", "6. Know what can go wrong"), ("after", "7. Know what happens after")))
+            ("risks", "6. Know what can go wrong"), ("after", "7. Know what happens after"),
+            ("questions", "Questions people ask")))
         + "</ol></nav>",
         '<section aria-labelledby="kinds"><h2 id="kinds">1. Know what is being sold</h2>',
         "<h3>Tax lien</h3>",
@@ -743,6 +744,40 @@ def start_page(doc: dict) -> str:
         "back, and what the law says about quiet title. Each state guide has an <b>After you win</b> section with "
         "those answers. Before you build on or resell a property, ask a title company or an attorney about it.</p>",
         example("Example: South Carolina, where the deed comes a year or more later", "SC", "AUCTIONS", "deed_when"),
+        "</section>",
+        # What people asked most in the tax-sale groups (second search, 2026-12-07).
+        '<section aria-labelledby="questions"><h2 id="questions">Questions people ask</h2>',
+        "<h3>The house is worth $650,000 and the lien is $200. Which do I pay?</h3>",
+        "<p>At a lien sale you pay for the lien, plus anything the bidding adds. That buys the claim, not the house. At a "
+        "deed sale you bid on the property itself, and the price can go far above the opening bid.</p>",
+        "<h3>Can I pay someone's overdue taxes and get the house?</h3>",
+        "<p>Do not count on it. In the state guides here, a buyer gets property through an official sale or a court or "
+        "deed process, not by paying another person's tax bill. If you rent the home, or it belongs to family, ask the "
+        "tax office and an attorney what your options are before you pay.</p>",
+        "<h3>How does bidding on a lien work? Do I get the extra money back?</h3>",
+        "<p>It depends on the state. Some sales go to the lowest interest rate. Others go to the highest amount paid on "
+        "top of the tax, and you may not get that extra back.</p>",
+        example("Highest amount wins (Colorado)", "CO", "LIENS_CERTIFICATES", "how_to_buy"),
+        example("Lowest interest rate wins (Florida)", "FL", "LIENS_CERTIFICATES", "how_to_buy"),
+        example("What the interest is counted on (Louisiana)", "LA", "LIENS_CERTIFICATES", "interest_return"),
+        "<h3>I bought a lien. What happens next?</h3>",
+        "<p>The owner has time to pay it off. If nobody does, the property does not become yours by itself: you must take "
+        "the next step, on time, and often give notice. Put the dates in your calendar on the day you buy.</p>",
+        example("Asking for a tax deed (Florida)", "FL", "LIENS_CERTIFICATES", "if_not_redeemed"),
+        example("Notice first, then the deed (Wyoming)", "WY", "LIENS_CERTIFICATES", "if_not_redeemed"),
+        example("Later taxes the holder pays (Wyoming)", "WY", "LIENS_CERTIFICATES", "interest_return"),
+        "<h3>Can I use a loan?</h3>",
+        "<p>Many sales want the full amount within hours or days. If you plan to borrow, have the money ready before you "
+        "bid, and ask the lender if it lends on tax-sale property. Missing the payment can cost you.</p>",
+        example("Full payment the same day (South Carolina)", "SC", "AUCTIONS", "pay_after_win"),
+        example("Some counties sell on terms (Minnesota)", "MN", "AUCTIONS", "pay_after_win"),
+        "<h3>Do I have to pay the old owner's HOA, mortgage or other debts?</h3>",
+        "<p>It depends on the state and on who holds the debt. Ask a title company or an attorney about the property you "
+        "want.</p>",
+        example("What stays after a Florida tax deed", "FL", "AUCTIONS", "liens_survive"),
+        "<h3>When is the next sale?</h3>",
+        '<p>See the <a href="/listings/sale-calendar">calendar of upcoming sales</a>. Many counties sell once a year and '
+        "some sell every month.</p>",
         "</section>",
     ]
     modified = max(dates) if dates else doc["generated_at"]

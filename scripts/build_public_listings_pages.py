@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the signed-out listings pages: listings/index.html and one listings/<st>.html per state,
-one page per amount (listings/1000-or-less.html), and the Florida sold-price page when it is allowed.
+one page per amount (listings/1000-or-less.html), the calendar of upcoming sales, and the Florida sold-price page when it is allowed.
 
   python scripts/build_public_listings_pages.py           # write listings/*.html and the sitemap section
   python scripts/build_public_listings_pages.py --check   # exit 1 if anything is out of date
@@ -25,6 +25,7 @@ NO_LISTINGS = {"WY"}        # no live list until its 2027 sale; the page exists,
 DISCLAIMER_NOTE = ("A small sample of current listings, not a recommendation. Amounts are shown under the name the source "
                    "gives them, and more may be owed. Confirm everything with the office before you act.")
 SOLD_SLUG = "florida-sold-prices"
+CALENDAR_SLUG = "sale-calendar"
 
 
 def slug(cap: int) -> str:
@@ -40,11 +41,11 @@ def doc_head(title: str, desc: str, rel: str, trail: list[tuple[str, str]]) -> s
 
 def other_pages(skip: str = "") -> str:
     """The links to the pages that are not a state's."""
-    pages = [(slug(c), f"Listed at ${c:,} or less") for c in pub.CAPS]
+    pages = [(CALENDAR_SLUG, "Upcoming sale dates")] + [(slug(c), f"Listed at ${c:,} or less") for c in pub.CAPS]
     if pub.SOLD_PRICES_PUBLIC:
         pages.append((SOLD_SLUG, "Florida: opening bid and sold price"))
     items = "".join(f'<li><a href="/listings/{s}">{g.esc(t)}</a></li>' for s, t in pages if s != skip)
-    return f'<nav aria-label="Listings by amount"><ul class="g-list">{items}</ul></nav>'
+    return f'<nav aria-label="More lists"><ul class="g-list">{items}</ul></nav>'
 
 
 def signup(text: str, heading: str, ref: str) -> str:
@@ -73,6 +74,27 @@ def under_page(cap: int) -> str:
 {signup("This page is a sample. A free account opens the rest, with search, a map, a watchlist, and the official steps to buy each property. No card, no approval wait.", "See the rest of the list", f"under-{cap}")}
 <p class="g-note"><a href="/listings/">Listings by state</a></p>
 <p class="g-disclaimer">{g.esc(DISCLAIMER_NOTE)} Left out of this page and its counts: homestead properties, amounts under ${pub.MIN_AMOUNT}, and some lists shown only to signed-in members.</p>
+{g.foot()}"""
+
+
+def calendar_page() -> str:
+    h1, rel = "Upcoming tax sales, by date", f"/listings/{CALENDAR_SLUG}"
+    trail = [("Listings", "/listings/"), ("Sale dates", rel)]
+    desc = ("Upcoming county tax sale dates in one calendar: the county, the day, how many properties are listed, and the "
+            "official page for each sale. No account needed.")
+    return f"""{doc_head(f"{h1} — {g.BRAND}", desc, rel, trail)}{g.crumbs([trail[0], (trail[1][0], "")])}<h1>{g.esc(h1)}</h1>
+<p class="g-lead">Sale days with properties listed now, soonest first. Each one links to the official page for that sale when there is one.</p>
+<p class="l-count" id="lCount" hidden></p>
+<div id="listings" data-view="calendar" aria-live="polite"><p class="g-none">Loading the sale dates…</p></div>
+<noscript><p>This page needs JavaScript to show the dates. The <a href="/guides/">county guides</a> work without it.</p></noscript>
+<h2>How to read this</h2>
+<ul>
+<li><strong>It is not every sale.</strong> It holds the sales TAXACQ reads and may show in public. A county that is not here can still have a sale. Some lists, such as Texas, are shown only to signed-in members.</li>
+<li><strong>Dates change, and properties drop out</strong> when the owner pays. Check the official page the day before.</li>
+<li>Registration and deposits can be due days before the sale. The <a href="/guides/">county guides</a> say what each office asks for.</li>
+</ul>
+{signup("A free account opens the properties in each sale, with opening bids, a watchlist and a button that adds the sale to your calendar. No card, no approval wait.", "See what is in each sale", "calendar")}
+<p class="g-note">New to this? <a href="/guides/start">Start here</a> · <a href="/listings/">Listings by state</a></p>
 {g.foot()}"""
 
 
@@ -140,8 +162,9 @@ def build() -> dict[Path, str]:
     files = {OUT / "index.html": page(doc, None)}
     files |= {OUT / f"{st.lower()}.html": page(doc, st) for st in doc["states"]}
     files |= {OUT / f"{slug(cap)}.html": under_page(cap) for cap in pub.CAPS}
+    files[OUT / f"{CALENDAR_SLUG}.html"] = calendar_page()
     urls = ["/listings/"] + [f"/listings/{st.lower()}" for st in sorted(doc["states"]) if st not in NO_LISTINGS]
-    urls += [f"/listings/{slug(cap)}" for cap in pub.CAPS]
+    urls += [f"/listings/{slug(cap)}" for cap in pub.CAPS] + [f"/listings/{CALENDAR_SLUG}"]
     if pub.SOLD_PRICES_PUBLIC:
         files[OUT / f"{SOLD_SLUG}.html"] = sold_page()
         urls.append(f"/listings/{SOLD_SLUG}")

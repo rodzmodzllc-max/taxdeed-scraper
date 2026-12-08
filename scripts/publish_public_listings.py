@@ -17,12 +17,13 @@ Which fields: address, county, kind, size, the published amount under the name i
 sale date, the official link, when it was read, and the stored public aerial image. Never an owner, case number,
 coordinate, assessed value or internal id; a parcel number only where the list names the property by nothing else.
 
-Three files, so a page still open on an older one keeps working:
+Four files, so a page still open on an older one keeps working:
   v1.json        the sample per state;
   under-v1.json  "listed at $1,000 / $5,000 or less": the same rows and fields plus the state, with how many match.
                  Opening bids and minimums are a separate group, because neither is a price;
   fl-sold-prices-v1.json  Florida opening bid and sold price per county, medians only, never a single sale.
                  see SOLD_PRICES_PUBLIC.
+  calendar-v1.json  upcoming sale days: state, county, date, how many properties and the sale's official page. No property.
 Logs carry counts only.
 """
 from __future__ import annotations
@@ -71,6 +72,7 @@ NOT_A_PRICE = frozenset({"Opening bid", "Original opening bid", "Minimum bid", "
 # False = nothing is read or uploaded, no page, link or sitemap entry.
 SOLD_PRICES_PUBLIC = True
 SOLD_OBJECT = "fl-sold-prices-v1.json"
+CALENDAR_OBJECT = "calendar-v1.json"
 MIN_SALES = 10                      # a county with fewer sales gets its count only, no statistic
 
 
@@ -229,6 +231,26 @@ def build_under(rows_by_state: dict[str, list[dict]], today: datetime.date, now:
     return out
 
 
+def build_calendar(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
+    """One line per county and sale day, from auctions their source confirmed in the last 7 days. Counts, never a property."""
+    week = (today - datetime.timedelta(days=7)).isoformat()
+    by: dict[tuple, list] = defaultdict(list)
+    for st, rows in rows_by_state.items():
+        for r in rows:
+            if (r["source"] == "auction" and r.get("county") and r.get("sale_date") and (r.get("source_id") or "") not in SAMPLE_EXCLUDED
+                    and str(r.get("last_seen_at") or "")[:10] >= week):
+                by[(str(r["sale_date"])[:10], st, r["county"])].append(r)
+    sales = []
+    for (date, st, county), rows in sorted(by.items()):
+        sale = {"date": date, "state": st, "county": county, "properties": len(rows),
+                "read_on": max(str(r["last_seen_at"])[:10] for r in rows)}
+        links = {https(r.get("list_url")) or https(r.get("url_auction")) for r in rows}
+        if len(links) == 1 and None not in links:       # the sale's own page, never one property's
+            sale["url"] = links.pop()
+        sales.append(sale)
+    return {"generated_at": now, "sales": sales}
+
+
 def sold_query() -> dict:
     """Only a sale the auction site itself reported as sold, with both figures. No case, parcel, link or buyer is read."""
     return {"select": "id,county,scheduled_sale_date,opening_bid,winning_bid", "state": "eq.FL", "source": "eq.auction",
@@ -289,6 +311,13 @@ def main(argv: list[str] | None = None) -> int:
         files[UNDER_OBJECT] = under
     else:
         print(f"::error::too few low-amount listings; {UNDER_OBJECT} is left as it was")
+    cal = build_calendar(rows, now.date(), stamp)
+    print(f"calendar: {len(cal['sales'])} sale days in {len({(s['state'], s['county']) for s in cal['sales']})} counties")
+    if cal["sales"]:
+        files[CALENDAR_OBJECT] = cal
+    else:
+        ok = False
+        print(f"::error::no upcoming sale; {CALENDAR_OBJECT} is left as it was")
     if SOLD_PRICES_PUBLIC:
         sold = build_sold(rest_pages.read_all(base, "auction_events", headers, sold_query(), patient=True), stamp)
         print(f"FL sold prices: {sold['sales']} sales, {len(sold['counties'])} counties with statistics")

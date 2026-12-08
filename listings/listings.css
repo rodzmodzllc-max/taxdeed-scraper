@@ -29,7 +29,15 @@
 .l-table th:first-child,.l-table td:nth-child(3),.l-table th:nth-child(3){text-align:left}
 .l-table thead th{font-size:.85rem;font-weight:600;color:var(--ink-soft);vertical-align:bottom}
 .l-few{list-style:none;margin:0;padding:0;display:grid;gap:.3rem 1rem;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.l-cal{list-style:none;margin:0;padding:0;background:var(--white);border:1px solid var(--mist);border-radius:6px}
+.l-cal li{display:grid;grid-template-columns:8rem 1fr 10rem 7rem;gap:.2rem 1rem;align-items:center;min-height:48px;padding:.2rem 1rem}
+.l-cal li+li{border-top:1px solid var(--mist)}
+.l-cal time{font-weight:600;color:var(--rust)}
+.l-cal .l-link{margin:0}
+.l-cal span{color:var(--ink-soft);font-size:.92rem}
 @media (max-width:700px){
+.l-cal li{grid-template-columns:1fr auto;padding:.7rem 1rem .4rem}
+.l-cal time,.l-cal strong{grid-column:1/-1}
 .l-table,.l-table caption,.l-table tbody,.l-table tr,.l-table tbody th,.l-table tbody td{display:block}
 .l-table{border:0;background:none}
 .l-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

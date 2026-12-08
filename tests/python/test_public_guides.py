@@ -243,7 +243,9 @@ def test_start_page_covers_every_state_and_is_linked():
     cards = re.search(r'<ul class="g-kinds">(.*?)</ul>', text, re.S).group(1)
     assert cards.count('<p class="g-meta">From: ') + cards.count("not yet verified") == len(doc["states"])
     for needle in ("<h3>Tax lien</h3>", "<h3>Tax deed</h3>", "<h3>Redeemable deed</h3>",
-                   "<h3>Available and post-sale lists</h3>", "TAXACQ does not check title"):
+                   "<h3>Available and post-sale lists</h3>", "TAXACQ does not check title",
+                   '<h2 id="questions">', "Highest amount wins (Colorado)", "Asking for a tax deed (Florida)",
+                   "Full payment the same day (South Carolina)", "What stays after a Florida tax deed"):
         assert needle in text, needle
     assert 'href="/guides/start"' in (GUIDES / "index.html").read_text(encoding="utf-8")
     assert 'href="/guides/start"' in (REPO / "public/index.html").read_text(encoding="utf-8")

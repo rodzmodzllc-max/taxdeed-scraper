@@ -8,7 +8,7 @@
   var box = document.getElementById("listings"), count = document.getElementById("lCount");
   if (!box) return;
   var state = box.dataset.state, view = box.dataset.view, cap = box.dataset.cap;
-  if (view) SRC = SRC.replace("v1.json", view === "sold" ? "fl-sold-prices-v1.json" : "under-v1.json");
+  if (view) SRC = SRC.replace("v1.json", { sold: "fl-sold-prices-v1.json", calendar: "calendar-v1.json" }[view] || "under-v1.json");
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -158,8 +158,38 @@
     box.replaceChildren.apply(box, out);
   }
 
+  // Upcoming sale days, by month. Counts only, never a property.
+  function drawCalendar(doc) {
+    var list = open(doc.sales.map(function (s) { return Object.assign({ ledger: "auction", sale_date: s.date }, s); }));
+    if (!(ageDays(doc.generated_at) < 7)) return message("These dates have not been updated since " + (day(doc.generated_at) || "an unknown date") + ", so they are not shown. Check the county's own page.");
+    if (!list.length) return message("No upcoming sale dates to show right now. New lists are checked every day.");
+    var counties = new Set(list.map(function (s) { return s.state + s.county; })).size, out = [], month = "", ul;
+    count.textContent = plural(list.length, "sale day", "sale days") + " in " + plural(counties, "county", "counties") + ", checked " + day(doc.generated_at) + ".";
+    count.hidden = false;
+    list.forEach(function (s) {
+      var name = new Date(s.date + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+      if (name !== month) {
+        var sec = el("section", "l-state");
+        ul = el("ul", "l-cal");
+        sec.append(el("h2", "", month = name), ul);
+        out.push(sec);
+      }
+      var li = el("li"), when = el("time", "", new Date(s.date + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }));
+      when.dateTime = s.date;
+      li.append(when, el("strong", "", place(s.county, s.state)), el("span", "", plural(s.properties, "property", "properties") + " listed"));
+      if (https(s.url)) {
+        var a = el("a", "l-link", "Official page");
+        a.href = s.url; a.target = "_blank"; a.rel = "noopener"; a.referrerPolicy = "origin";
+        a.setAttribute("aria-label", "Official page for the " + place(s.county, s.state) + " sale on " + day(s.date) + " (new tab)");
+        li.append(a);
+      }
+      ul.append(li);
+    });
+    box.replaceChildren.apply(box, out);
+  }
+
   function draw(doc) {
-    if (view) return view === "sold" ? drawSold(doc) : drawUnder(doc);
+    if (view) return view === "sold" ? drawSold(doc) : view === "calendar" ? drawCalendar(doc) : drawUnder(doc);
     if (state) {
       var s = doc.states[state] || {}, list = open(s.listings);
       if (!list.length) return message("No current " + NAMES[state] + " listings to show right now. New lists are checked every day.");
@@ -191,5 +221,5 @@
   }
 
   fetch(SRC).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(draw)
-    .catch(function () { message(view === "sold" ? "The figures could not be loaded. Reload the page to try again." : "The listings could not be loaded. Reload the page, or create a free account to see the full list."); });
+    .catch(function () { message(view === "calendar" ? "The sale dates could not be loaded. Reload the page to try again." : view === "sold" ? "The figures could not be loaded. Reload the page to try again." : "The listings could not be loaded. Reload the page, or create a free account to see the full list."); });
 })();
