@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(1, str(REPO))
-from laft_status import ERROR_CATEGORIES, StatusRecorder  # noqa: E402
+from laft_status import ERROR_CATEGORIES, StatusRecorder, describe_exception  # noqa: E402
 from harvesters.governance import states  # noqa: E402
 from harvesters.governance.county_source_registry import RUNNABLE_GOVERNANCE, load_registry  # noqa: E402
 from harvesters.otc.adapters import arcgis as AG, expansion as EX  # noqa: E402
@@ -49,6 +49,16 @@ PAGE_HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWe
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.9"}
 PARSER_VERSION = "1"
 CATEGORY_MAP = {"TRANSPORT": "TRANSPORT_CONNECTION", "SOURCE_ERROR": "PARSE_FORMAT_CHANGE"}
+
+
+def transport_category(exc: BaseException) -> str:
+    """The category of a failed document / page request. An HTTP answer keeps
+    its own category: Navajo AZ answered HTTP 403 on every run from 2026-12-01
+    and was recorded as a lost connection, which hid that the county's site
+    refuses the collector. A refusal is recorded, never worked around.
+    Anything without an HTTP status is a connection failure, as before."""
+    category, _ = describe_exception(exc)
+    return category if category.startswith(("TRANSPORT_", "ACCESS_")) else "TRANSPORT_CONNECTION"
 
 
 def shape(v: str) -> str:
@@ -251,7 +261,7 @@ def run_latest_dated_document(src, fetch_text, fetch_bytes, *, retrieved_at, fix
             name = doc_url.rstrip("/").rsplit("/", 1)[-1]
     except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
         status = getattr(getattr(exc, "response", None), "status_code", None)
-        return "FAILED", [], "TRANSPORT_CONNECTION", f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+        return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
     run_cfg = dataclasses.replace(cfg, document_url=doc_url) if doc_url else cfg
     adapter = TabularListAdapter(run_cfg)
     try:
@@ -435,7 +445,7 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
             data = Path(fixture).read_bytes() if fixture else fetch_bytes(src.url)
         except Exception as exc:  # noqa: BLE001
             status = getattr(getattr(exc, "response", None), "status_code", None)
-            return "FAILED", [], "TRANSPORT_CONNECTION", f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+            return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
         res = sc_flc.parse_document(cfg.source_id, data, retrieved_at=retrieved_at)
         outcome = sc_flc.outcome(res)
         if outcome == "FAILED":
@@ -457,7 +467,7 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
                 rejected += adapter.rejected_ids
         except Exception as exc:  # noqa: BLE001
             status = getattr(getattr(exc, "response", None), "status_code", None)
-            return "FAILED", [], "TRANSPORT_CONNECTION", f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+            return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
         if not links:
             return "FAILED", [], "PARSE_NO_TABLE", "no '<YEAR> FLC List' workbook linked", None
         if rejected:
@@ -483,7 +493,7 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
                 data = Path(fixture).read_bytes() if fixture else fetch_bytes(src.url)
         except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
             status = getattr(getattr(exc, "response", None), "status_code", None)
-            return "FAILED", [], "TRANSPORT_CONNECTION", f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+            return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
         adapter = TabularListAdapter(cfg)
         name = src.url.rsplit("/", 1)[-1]
         try:
@@ -513,7 +523,7 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         html = Path(fixture).read_text(encoding="utf-8") if fixture else fetch_text(src.url)
     except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
         status = getattr(getattr(exc, "response", None), "status_code", None)
-        return "FAILED", [], "TRANSPORT_CONNECTION", f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+        return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
     adapter = TabularListAdapter(cfg)
     recs = adapter.parse_html_table(html, retrieved_at=retrieved_at)
     link_property_pages(cfg, recs, fetch_text, offline=bool(fixture))

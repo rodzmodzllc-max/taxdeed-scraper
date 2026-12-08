@@ -10,7 +10,11 @@ name: Data accuracy watchdog (daily)
 # on a hard break: duplicates within one source, active auctions past their
 # sale date above the threshold, or a source losing more than half its rows
 # since the previous run. Counts only - never a parcel, address or name.
-# The previous run's counts live in out/.harvest_cache (actions/cache).
+# The previous run's counts live in out/.harvest_cache (actions/cache). They are
+# saved after EVERY run, red ones included (2026-12-07): actions/cache itself
+# saves only when the job succeeds, so from 2026-11-11 each red run kept
+# comparing with 2026-11-10 and the same finished sales stayed "lost sources"
+# for good. The key was renamed once so the first run starts a new baseline.
 
 on:
   schedule:
@@ -39,12 +43,12 @@ jobs:
           python-version: '3.12'
 
       - name: Restore the previous run's counts
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: out/.harvest_cache
-          key: data-accuracy-${{ github.run_id }}
+          key: data-accuracy-counts-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            data-accuracy-
+            data-accuracy-counts-
 
       - name: Run the watchdog
         env:
@@ -53,6 +57,13 @@ jobs:
         run: |
           mkdir -p out/public out/.harvest_cache
           python3 scripts/data_accuracy_watchdog.py --json out/public/data-accuracy.json
+
+      - name: Save this run's counts for the next run
+        if: always() && hashFiles('out/.harvest_cache/data-accuracy-counts.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: out/.harvest_cache
+          key: data-accuracy-counts-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Prepare artifact (public evidence + encrypted raw)
         # The report is counts only and already lives in out/public/; the

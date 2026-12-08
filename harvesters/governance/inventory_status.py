@@ -251,6 +251,12 @@ def feed_auction_status(row: dict, *, today: date, feed: str) -> StatusObservati
     scheduled date and presence, no result (Florida and Texas RealAuction)."""
     ps = _pipeline_status(row.get("status"))
     if ps in GONE_PIPELINE_STATUSES:
+        prov = row.get("otc_provenance") if isinstance(row.get("otc_provenance"), dict) else {}
+        if prov.get("closed_past_sale"):
+            # sync_state_inventory.py: the county still posts the finished
+            # sale's list (Jefferson TX, 2026-12-07) - closed by its date.
+            return StatusObservation("closed", "SCHEDULED_DATE",
+                                     note=f"sale date {str(prov['closed_past_sale'])[:10]} has passed; {feed} publishes no result")
         return StatusObservation("closed", "LIST_PRESENCE", note=f"left {feed}; the result is not published there")
     sale = _date_of(row.get("sale_date"))
     if sale is None:
