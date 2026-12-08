@@ -7,6 +7,7 @@ AUCTIONS,deposit,50,Before the sale,beginner,Is a deposit required and how much?
 AUCTIONS,opening_bid,60,Before the sale,intermediate,What makes up the opening or minimum bid?,The state's tax code (opening / minimum bid section).,opening_bid
 AUCTIONS,pay_after_win,70,After you win,beginner,When and how must the winning bidder pay?,The sale platform's rules page or the county office.,payment_deadline
 AUCTIONS,extra_costs,80,After you win,intermediate,What costs are added on top of the winning bid?,The county office's fee schedule or sale rules.,costs_added
+AUCTIONS,deed_when,85,After you win,beginner,When is the deed or certificate issued?,The state's tax code (deed section) or the county office that runs the sale.,
 AUCTIONS,what_you_get,90,After you win,intermediate,What kind of deed or title does the buyer receive?,The state's tax code (deed section).,deed_type
 AUCTIONS,redemption_after_sale,100,Risks,intermediate,Can the former owner redeem after the sale?,The state's tax code (redemption section).,redemption_after_sale
 AUCTIONS,liens_survive,110,Risks,advanced,Which liens or interests survive the sale?,The state's tax code (effect of the deed / surviving interests).,surviving_liens
