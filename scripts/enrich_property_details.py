@@ -233,6 +233,9 @@ FDOR_OUT_FIELDS = ",".join([
     "JV", "AV_NSD", "TV_NSD", "LND_VAL", "JV_HMSTD",
     "ACT_YR_BLT", "EFF_YR_BLT",
     "TOT_LVG_AR", "NO_BULDNG", "NO_RES_UNT", "LND_SQFOOT",
+    # The layer's own area attribute for the parcel, read only when the roll
+    # leaves LND_SQFOOT blank - see mapped_area_sqft().
+    "Shape__Area",
     "OWN_NAME", "S_LEGAL",
     # The most recent sale, with the codes that say whether it means
     # anything. QUAL_CD1 ("Code denoting the property appraiser's sales
@@ -476,8 +479,30 @@ ALT_KEY_RULES = {
     "Hillsborough": re.compile(r"^A?(\d{10})$"),
     "Marion": re.compile(r"^(\d{5,7})$"),
     "Monroe": re.compile(r"^(\d{7})$"),
+    # Brevard's RealAuction rows carry the 7-digit tax account number; the
+    # layer's ALT_KEY for the county is that account (2026-12-08).
+    "Brevard": re.compile(r"^(\d{7})$"),
 }
 ALT_KEY_PREFIX = "ALT_KEY:"
+
+
+# Citrus and Hernando publish an appraiser key instead of a parcel number
+# ("Alternate Key" / "Parcel Key"), so `parcel` is blank, but the listing's own
+# link to the county appraiser carries that key. The layer's ALT_KEY is the same
+# number (2026-12-08: Citrus 7 digits, the matched feature has the listing's own
+# street address; Hernando 8 digits with its leading zeros). Only these two
+# published link shapes are read; the key is never derived from anything else.
+APPRAISER_KEY_RULES = {
+    "Citrus": re.compile(r"^https?://www\.citruspa\.org/_Web/datalets/datalet\.aspx\?(?:[^#]*&)?pin=(\d{7})(?:&|$)", re.I),
+    "Hernando": re.compile(r"^https?://propsearch\.hernandocountypa-florida\.us/parcel/(\d{8})/?$", re.I),
+}
+
+
+def appraiser_key(county, url):
+    """The ALT_KEY in the listing's own appraiser link, or None."""
+    rule = APPRAISER_KEY_RULES.get(COUNTY_ALIASES.get(county, county))
+    m = rule.match(str(url or "").strip()) if rule else None
+    return m.group(1) if m else None
 
 
 def alt_key_candidate(county, parcel):
@@ -562,9 +587,24 @@ def county_format_candidates(county, parcel):
     elif c == "Flagler" and re.fullmatch(r"[0-9A-Z]{19}", p):
         out.append(_blocks(p, [2, 2, 2, 4, 5, 4]))
     elif c == "Martin":
-        m = re.fullmatch(r"(\d{2}-\d{2}-\d{2}-\d{3}-\d{3}-\d{5})\.(\d)0000", p)
+        m = re.fullmatch(r"(\d{2}-\d{2}-\d{2}-\d{3}-\d{3}-\d{5})\.(\d)(?:0000)?", p)
         if m:
             out.append(f"{m.group(1)}-{m.group(2)}")
+    elif c == "Taylor":
+        # "R01754-410" -> "01754-410": the Clerk's list prefixes R (real
+        # property). Verified live 2026-12-08.
+        m = re.fullmatch(r"R(\d{5}-\d{3})", p)
+        if m:
+            out.append(m.group(1))
+    elif c == "Pinellas":
+        # The listing prints section-township-range, the layer holds range
+        # township section, space-separated: "02-29-15-87714-000-0230" ->
+        # "15 29 02 87714 000 0230" (the county appraiser's own link for the
+        # row carries the same re-ordered digits). Verified live 2026-12-08.
+        m = re.fullmatch(r"(\d{2})-(\d{2})-(\d{2})-([0-9A-Z]{5})-([0-9A-Z]{3})-([0-9A-Z]{4})", p)
+        if m:
+            sec, twp, rng, sub, blk, lot = m.groups()
+            out.append(f"{rng} {twp} {sec} {sub} {blk} {lot}")
     return [v for v in out if v and v != p]
 
 
@@ -906,7 +946,7 @@ def fetch_county_batch(county, limit, outstanding=None):
     # for a customer. The random window applies within each pass, so the
     # anti-starvation design above is kept, per ledger. Every ledger still
     # shares the county's one slice; nothing is enriched twice.
-    select = "id,source,parcel,address,county,prop_type,market,assessed,owner_name,latitude,longitude,field_provenance"
+    select = "id,source,parcel,address,county,prop_type,market,assessed,owner_name,latitude,longitude,lot_sqft,acreage,field_provenance"
     base = {
         "select": select,
         "state": f"eq.{ENRICH_STATE}",
@@ -949,7 +989,7 @@ def fetch_erased_rows(limit):
     provenance entry still naming the tax roll. They are re-looked-up and
     refilled through the same fill-blank + provenance rules as any other row.
     Returns {county: [rows]}; counties come from the rows themselves."""
-    select = "id,source,parcel,address,county,prop_type,market,assessed,owner_name,latitude,longitude,field_provenance"
+    select = "id,source,parcel,address,county,prop_type,market,assessed,owner_name,latitude,longitude,lot_sqft,acreage,field_provenance"
     out = {}
     seen = set()
     for column in ERASABLE_COLUMNS:
@@ -1497,6 +1537,43 @@ def acreage_from(attrs):
     return round(sqft / SQFT_PER_ACRE, 4)
 
 
+# Lot size from the state's parcel map (2026-12-08, owner: "there has to be a
+# way of getting size through the gis map"). The layer publishes Shape__Area
+# for every parcel. Its coordinate system is EPSG:6439, NAD83(2011) Florida GDL
+# Albers: an EQUAL-AREA projection in metres, so the attribute is the mapped
+# area in square metres. Checked live 2026-12-08 on parcels whose roll does
+# publish a size: 15,968.18 m2 = 171,880 sq ft against LND_SQFOOT 171,872;
+# 3,884.41 m2 = 41,811 against 41,818. No polygon is fetched or stored.
+#
+# Used ONLY when the roll's LND_SQFOOT is blank, and only for a use whose
+# parcel is the lot itself. A condominium / cooperative unit's feature is the
+# whole complex (Broward 4157 NW 90 Ave unit: 179,584 m2), and commercial
+# condominium units carry ordinary commercial codes, so the rule is a list of
+# uses that qualify, never a list that does not.
+SQFT_PER_M2 = 10.763910416709722
+MAPPED_AREA_USES = frozenset({0, 1, 2, 8, 10, 40, 99}) | frozenset(range(50, 70))
+_UNIT_LEGAL_RX = re.compile(r"\b(CONDO|CONDOMINIUM|CO-?OP|COOPERATIVE|UNIT\s+WEEK|TIMESHARE|APT)\b", re.I)
+MAPPED_AREA_NOTE = ("area of the parcel on the Florida statewide parcel map, converted to square feet "
+                    "- not the deed or assessed lot size")
+
+
+def mapped_area_sqft(attrs):
+    """Mapped parcel area in square feet, or None: the roll has its own size,
+    the use is not one whose parcel is the lot, the legal names a unit, or the
+    layer has no area."""
+    if _num(attrs.get("LND_SQFOOT")) is not None:
+        return None
+    if _dor_use_int(attrs.get("DOR_UC")) not in MAPPED_AREA_USES:
+        return None
+    if _UNIT_LEGAL_RX.search(str(attrs.get("S_LEGAL") or "")):
+        return None
+    area = _num(attrs.get("Shape__Area"))
+    if area is None:
+        return None
+    sqft = int(round(area * SQFT_PER_M2))
+    return sqft if sqft >= 1 else None
+
+
 def build_update_fields(row, attrs, centroid):
     """Map one matched FDOR record onto `properties` columns.
 
@@ -1566,6 +1643,8 @@ def build_update_fields(row, attrs, centroid):
         attrs.get("PHY_ADDR1"), attrs.get("PHY_CITY")
     ):
         zip_part = f" {_text(attrs.get('PHY_ZIPCD')) or ''}".rstrip()
+        if not zip_part.strip(" 0"):
+            zip_part = ""                 # the roll's 0 means no ZIP code
         fields["address"] = f"{attrs['PHY_ADDR1']}, {attrs['PHY_CITY']}, FL{zip_part}"
 
     if _num(attrs.get("JV_HMSTD")) is not None:
@@ -1624,6 +1703,14 @@ def build_update_fields(row, attrs, centroid):
         if value is not None:
             fields[column] = value
 
+    # No size on the roll: the parcel map's own area (see mapped_area_sqft).
+    # A blank only - a size any source already put on the row is kept.
+    if _num(row.get("lot_sqft")) is None and _num(row.get("acreage")) is None:
+        mapped = mapped_area_sqft(attrs)
+        if mapped is not None:
+            fields["lot_sqft"] = mapped
+            fields["acreage"] = round(mapped / SQFT_PER_ACRE, 4)
+
     # The sale-order CHECK in migration 009 pins FDOR's most-recent-first
     # ordering. A roll that violates it would fail the whole row's patch and
     # cost this property every other field too, so the prior sale is dropped
@@ -1638,6 +1725,20 @@ def build_update_fields(row, attrs, centroid):
             fields.pop(column, None)
 
     return fields
+
+
+def with_provenance(row, fields, attrs, provider, *, stamp, matched_parcel_id=None, matched_alt_key=None):
+    """`fields` plus its field_provenance: one entry per column naming the
+    layer and the spelling that matched; a size taken from the parcel map
+    says so (the app prints `derived`)."""
+    entry = provenance_entry(provider, recorded_at=stamp, matched_parcel_id=matched_parcel_id,
+                             matched_field=("ALT_KEY" if matched_alt_key else None), matched_alt_key=matched_alt_key)
+    updates = {column: dict(entry) for column in fields}
+    if mapped_area_sqft(attrs) is not None:
+        for column in ("lot_sqft", "acreage"):
+            if column in updates:
+                updates[column]["derived"] = MAPPED_AREA_NOTE
+    return {**fields, "field_provenance": merge_field_provenance(row.get("field_provenance"), updates)}
 
 
 REPORT_PATH = os.environ.get("ENRICH_REPORT", "out/public/fdor-enrichment.json")
@@ -1896,11 +1997,8 @@ def main():
             # the layer and the candidate spelling that matched.
             stamp = datetime.now(timezone.utc).isoformat()
             if fields:
-                entry = provenance_entry(provider, recorded_at=stamp, matched_parcel_id=matched_candidate,
-                                         matched_field=("ALT_KEY" if matched_alt_key else None),
-                                         matched_alt_key=matched_alt_key)
-                fields["field_provenance"] = merge_field_provenance(row.get("field_provenance"),
-                                                                    {column: dict(entry) for column in fields})
+                fields = with_provenance(row, fields, attrs, provider, stamp=stamp,
+                                         matched_parcel_id=matched_candidate, matched_alt_key=matched_alt_key)
             else:
                 total_already_populated += 1
             # Stamped only on a successful match, and in the same PATCH as the

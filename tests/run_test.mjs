@@ -331,7 +331,10 @@ results.priceMaxInputBlankWhenUncapped = await page.locator('#bidMaxInput').inpu
 // Typing a max of $9,000 with the min still at $10,000 is a crossing: the
 // control the user did NOT touch (min) snaps down to match, same rule the
 // sliders have had since Phase 63, so the filter can never be min > max.
+// Since 2026-12-08 that happens when the amount is finished (Enter or leaving
+// the field), not between two keys.
 await page.fill('#bidMaxInput', '9000');
+await page.locator('#bidMaxInput').press('Enter');
 await page.waitForTimeout(400); // > the 250ms field debounce
 results.priceMinSnappedToTypedMax = await page.locator('#bidMinInput').inputValue();
 // The handle stands on a list of amounts, so a typed $9,000 goes to the
@@ -8066,7 +8069,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v216"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v217"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },

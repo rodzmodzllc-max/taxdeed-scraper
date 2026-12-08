@@ -1317,6 +1317,7 @@
   {
    "call_sites": [
     "scripts/backfill_fdor_phase52_fields.py",
+    "scripts/enrich_fl_live_batch.py",
     "scripts/enrich_property_details.py",
     "harvesters/enrichment/geocode.py (CoordinateSource.usable)"
    ],
@@ -1339,6 +1340,7 @@
   {
    "call_sites": [
     "scripts/backfill_fdor_phase52_fields.py",
+    "scripts/enrich_fl_live_batch.py",
     "scripts/enrich_property_details.py",
     "harvesters/enrichment/geocode.py (CoordinateSource.usable)"
    ],
@@ -1361,6 +1363,7 @@
   {
    "call_sites": [
     "scripts/backfill_fdor_phase52_fields.py",
+    "scripts/enrich_fl_live_batch.py",
     "scripts/enrich_property_details.py",
     "harvesters/enrichment/geocode.py (CoordinateSource.usable)"
    ],
@@ -1383,6 +1386,7 @@
   {
    "call_sites": [
     "scripts/backfill_fdor_phase52_fields.py",
+    "scripts/enrich_fl_live_batch.py",
     "scripts/enrich_property_details.py",
     "harvesters/enrichment/geocode.py (CoordinateSource.usable)"
    ],

@@ -380,7 +380,7 @@ jobs:
     # own timeout-minutes. Run 381's job hit the 60-minute limit inside the
     # FEMA step (36 minutes of mostly-timing-out lookups), and GitHub
     # cancelled the whole run. Harvest + sync + Phase B take ~15 minutes;
-    # the enrichment step timeouts add up to 55 at most.
+    # the enrichment step timeouts add up to 58 at most.
     timeout-minutes: 80
     # Skip this job on the certificates-only schedule (12:00 UTC), but always
     # run it on the other two schedules and on manual dispatch.
@@ -648,23 +648,35 @@ jobs:
           GEOCODE_CHECKPOINT: out/.harvest_cache/geocode_checkpoint.json
         run: python3 scripts/geocode_properties.py
 
+      - name: Live Florida listings first (size and tax-roll facts, batched)
+        # 2026-12-08: what customers see now, up to 40 numbers per request, so
+        # a live row no longer waits behind certificates and closed rows.
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ENRICH_LIVE_TIME_BUDGET_SECONDS: '480'
+        run: python3 -u scripts/enrich_fl_live_batch.py
+
       - name: Backfill address/property-type enrichment (FL DOR statewide parcel lookup)
         # Enrichment is independent of every other enrichment step: one
         # failing (2026-10-10: the geocoding read hit HTTP 500) must never
         # skip FDOR / FEMA / NAIP after it. Not on a cancelled run.
         if: ${{ !cancelled() }}
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 8
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           # Refill tax-roll values a sync erased before sync_value_guard.py
           # (2026-10-26: 146 FL auction rows' FDOR `assessed`).
           ENRICH_REFILL_ERASED: "1"
-          # Stop cleanly at 13 minutes (the step timeout is 15) and abandon a
+          # Stop cleanly at 6 minutes (the step timeout is 8; the live rows have their own step above) and abandon a
           # county after 3 consecutive request errors, so one unresponsive
           # county no longer uses the whole budget (audit B15/B28).
-          ENRICH_TIME_BUDGET_SECONDS: '780'
+          ENRICH_TIME_BUDGET_SECONDS: '360'
           ENRICH_COUNTY_ERROR_STREAK: '3'
         # -u: unbuffered, so a step that is stopped still shows its progress.
         run: python3 -u scripts/enrich_property_details.py

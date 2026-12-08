@@ -196,7 +196,7 @@
     if (state) {
       var s = doc.states[state] || {}, list = open(s.listings);
       if (!list.length) return message("No current " + NAMES[state] + " listings to show right now. New lists are checked every day.");
-      count.textContent = totals(s) + " in " + NAMES[state] + ". Here are " + list.length + " of them.";
+      count.textContent = totals(s) + " in " + NAMES[state] + "." + (list.length < s.available + s.auctions ? " Here " + (list.length === 1 ? "is 1" : "are " + list.length) + " of them." : "");
       if (list.length < s.available + s.auctions) seeRest(state === "FL" ? "/" : "/" + state.toLowerCase(), state.toLowerCase());
       count.hidden = false;
       return box.replaceChildren(grid(list, state));

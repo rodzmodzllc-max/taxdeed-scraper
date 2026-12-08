@@ -781,6 +781,8 @@ def _lgbs_compose_address(raw: dict) -> str | None:
     street = (raw.get("prop_address_one") or raw.get("street_name") or "").strip()
     city = (raw.get("prop_city") or "").strip().title()
     zipcode = (raw.get("prop_zipcode") or "").strip()
+    if not zipcode.strip("0-"):
+        zipcode = ""                      # "00000" / "0": the vendor's blank
     if not street and not city:
         return None
     pieces = [p for p in [street] if p]

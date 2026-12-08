@@ -4182,3 +4182,26 @@ review -> its own group in "Who can help you finish". Stable facts:
   saved searches and "Hide slivers" use it. An unknown size never matches a minimum.
 - **Where a PDF list numbers its properties, a line with an empty case cell is not a property** (`_rows_from_table`). Pasco's legal
   descriptions had become 17 listings with invented prices.
+
+## Florida lot sizes from the state parcel map (2026-12-08)
+
+- **`scripts/enrich_fl_live_batch.py`** runs first in the deeds job. It asks the Florida DOR layer about the rows customers see now
+  (Available, and auctions not yet held) that have no tax-roll facts or no size, up to 40 numbers per request. It uses
+  `enrich_property_details.py`'s own rules. A batch that fails leaves its rows unread, never missed. `--rows file.json --dry-run` matches a
+  local file and writes nothing.
+- **No size on the roll: `mapped_area_sqft()`** uses the layer's `Shape__Area` attribute (square metres, equal-area projection); no polygon is
+  fetched or stored. Only for uses whose parcel is the lot (`MAPPED_AREA_USES`): a condominium unit's feature is the whole complex.
+  The entry's `derived` text says so and the app prints it.
+- **Blank parcel, key in the link:** Citrus and Hernando rows are matched by the key in the listing's own appraiser link (`appraiser_key()`).
+- The layer answers slowly and returns errors for valid queries. Re-ask the same question; never read an error as "no match".
+- A ZIP code of zeros is the source's blank and is not shown.
+
+## App audit fixes (2026-12-08)
+
+- **Kind of property:** `propType()` (app.js) reads the tax roll's labels ("Single Family", "RESIDENTIAL-IMPROVED"); before, House matched no Florida house. `saved_search_match.py:kind_of()` is the same rule; `saved_search_cases.json` pins both.
+- **No published price is unknown, never $0:** it sorts last both ways and never matches a price in the header search.
+- **A filter whose control is hidden on a ledger is cleared there** (`clearFiltersHiddenHere`, by `data-flt-ledger`).
+- **Saved searches** store `types`; "Show in list" resets every other filter first (`resetListFilters`).
+- **"See all N" in the header search** counts the ledger it opens, current listings only (`gsTarget`).
+- Only Florida has city / ZIP label files; a state without them names none and requests none.
+- Checks: `tests/audit/app-audit-2026-12-08.mjs`.

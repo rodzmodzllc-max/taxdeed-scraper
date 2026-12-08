@@ -128,6 +128,7 @@ def listing(r: dict) -> dict | None:
     if r.get("homestead") or (r.get("source_id") or "") in SAMPLE_EXCLUDED or r["source"] not in ("laft", "auction"):
         return None
     address = re.sub(r"\s+", " ", str(r.get("address") or "")).strip()
+    address = re.sub(r"(?:,? [A-Z]{2})? 0+$", "", address)   # "..., TX 00000": the source has no ZIP code
     address = re.sub(r"^0+ (?=[A-Za-z])", "", address)      # "0000000 Pine St": the source has no house number
     link = official_link(r)
     if not link or not (4 <= len(address) <= 90) or not r.get("county"):
