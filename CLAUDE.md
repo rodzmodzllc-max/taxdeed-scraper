@@ -4150,3 +4150,12 @@ Full description: `docs/alabama.md`. Stable facts:
   official sale page. Restore only on a written authorization.
 - Never put a stopped source in a shared store gate (`sync-harvest-to-supabase.ps1`, `stamp_seen.py`,
   `auction_events_writer.py`): one denied source there stops the sync of every Florida county.
+
+## The company directory (2026-12-08, migration 055 NOT applied)
+
+Full description: `docs/navigation.md`. Free form `/list-your-company` -> `company-listing` function -> a pending row -> Admin
+review -> its own group in "Who can help you finish". Stable facts:
+- **No client grant on `company_listings`**; visitors read approved public fields through `company_listings_for(state)`. The
+  contact e-mail is never public. `sponsored` is set by the service role only. No payment, price or ad code.
+- **Order to switch on:** apply 055, deploy `company-listing` without JWT verification, then publish the site.
+- `sw.js` -> `tdw-shell-v214`.

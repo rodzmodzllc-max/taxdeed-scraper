@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List your company — TAXACQ</title>
+<meta name="description" content="Title companies, surveyors, attorneys and others who help buyers of tax sale property can ask to be listed on TAXACQ. Free now. A person reviews each one.">
+<link rel="canonical" href="https://taxacq.com/list-your-company">
+<link rel="stylesheet" href="legal.css">
+<link rel="stylesheet" href="list-your-company.css">
+<script src="config.js"></script>
+<script src="legal.js" defer></script>
+<script src="list-your-company.js" defer></script>
+<!-- Cloudflare Web Analytics (cookieless page views; no personal data) --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "db5605bc34624f0ea18e3dc4a2734c73"}'></script>
+</head>
+<body>
+<main>
+<header class="legal-head"><a href="index.html">&larr; Back to the app</a>
+<h1>List your company</h1>
+</header>
+
+<!-- The form works without script: the server sends the visitor back to one of these. -->
+<p class="lc-result lc-ok" id="sent" role="status" tabindex="-1"><b>Thank you. We have your request.</b> A person reads each one. If it is approved, your company is shown to buyers in the area you chose.</p>
+<p class="lc-result lc-bad" id="problem" role="status" tabindex="-1"><b>We could not save it.</b> Please check the form and send it again. It needs a company name, a state, at least one county or the whole state, an e-mail address, a phone number or a website that starts with https, and both boxes ticked.</p>
+<p class="lc-result lc-bad" id="busy" role="status" tabindex="-1"><b>We could not save it right now.</b> The form is busy. Please send it again in an hour.</p>
+
+<p>People who buy tax sale property need a title company, a surveyor, an attorney and others to finish. If that is your work, ask to be listed. Buyers see your company on the properties in the counties you serve.</p>
+
+<h2 id="terms">Listing terms</h2>
+<ul>
+<li>A listing is free now. That may change later.</li>
+<li>There is no fee for a customer who finds you here.</li>
+<li>A person reviews each request. We may decline or remove a listing.</li>
+<li>A listing is not an endorsement. We do not check the quality of your work, and the page says so to buyers.</li>
+<li>Give only true facts about your own business, and tell us when they change.</li>
+<li>If your work needs a licence, give the number and the office that issued it.</li>
+</ul>
+
+<form class="lc-form" id="listForm" method="post" action="https://cqnnnvpbocafuvpzfbzu.supabase.co/functions/v1/company-listing">
+<h2>Your company</h2>
+<label>Company name<input name="company_name" required minlength="2" maxlength="120" autocomplete="organization"></label>
+<label>What you do<select name="service" required><option value="">Choose one</option><option value="title">Title company</option><option value="survey">Land surveyor</option><option value="attorney">Quiet title or real-estate attorney</option><option value="insurance">Insurance</option><option value="property_check">Property check or photos</option><option value="cleanup_repairs">Clean-up or repairs</option><option value="other">Other</option></select></label>
+<label>What you do for buyers, in one or two plain sentences (optional)<textarea name="description" maxlength="400" rows="3"></textarea></label>
+
+<h2>Where you work</h2>
+<label>State<select name="state" id="lcState" required><option value="">Choose one</option><option value="AL">Alabama</option><option value="AZ">Arizona</option><option value="CO">Colorado</option><option value="FL">Florida</option><option value="LA">Louisiana</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MO">Missouri</option><option value="OK">Oklahoma</option><option value="PA">Pennsylvania</option><option value="SC">South Carolina</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option></select></label>
+<label class="lc-check"><input type="checkbox" name="whole_state" id="lcWhole" value="yes"> We serve the whole state</label>
+<label id="lcCountiesText">Counties you serve, with a comma between them<textarea name="counties" id="lcCounties" maxlength="3000" rows="2"></textarea></label>
+<fieldset class="lc-counties" id="lcPick" hidden><legend>Counties you serve</legend><div id="lcPickList"></div></fieldset>
+<p class="lc-hint">Do you work in more than one state? Send the form once for each.</p>
+
+<h2>How buyers reach you</h2>
+<p class="lc-hint">Give a phone number, a website, or both. Buyers see them.</p>
+<label>Business phone<input name="phone" id="lcPhone" type="tel" maxlength="40" autocomplete="tel"></label>
+<label>Website<input name="website" id="lcWebsite" inputmode="url" maxlength="300" autocomplete="url" placeholder="https://"></label>
+
+<h2>Licence</h2>
+<label>Licence number (if your work needs one)<input name="licence_number" maxlength="60"></label>
+<label>Office that issued it<input name="licence_office" maxlength="120"></label>
+
+<h2>Only we see this</h2>
+<label>Business e-mail<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<p class="lc-hint">We use it only to write to you about this listing. It is never shown on the site. See the <a href="privacy.html">Privacy Policy</a>.</p>
+<div class="lc-hp" aria-hidden="true"><label>Leave this empty<input name="company_fax" tabindex="-1" autocomplete="off"></label></div>
+
+<label class="lc-check"><input type="checkbox" name="represents" value="yes" required> I represent this business.</label>
+<label class="lc-check"><input type="checkbox" name="terms" value="yes" required> <span>I accept the <a href="#terms">listing terms</a>.</span></label>
+<button type="submit">Send for review</button>
+</form>
+
+<p data-legal-needs="contactEmail">To change or remove a listing, write to <span data-legal="contactEmail"></span>.</p>
+
+<nav class="legal-nav" aria-label="Legal documents"><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="acceptable-use.html">Acceptable Use</a><a href="source-disclaimer.html">Source &amp; research disclaimer</a></nav>
+</main>
+</body>
+</html>

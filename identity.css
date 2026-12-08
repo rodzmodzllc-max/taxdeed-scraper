@@ -2188,6 +2188,10 @@ html[data-shell="v3"] .hdr-nav .nav-item[data-nav-ledger] .nav-ledger-name{displ
 .closing-help .ch-list span{font-size:.88rem;color:var(--ink-soft,#56695E)}
 .closing-help a{font-weight:600;color:var(--forest,#1F3A2E);text-decoration:underline;text-underline-offset:3px}
 .closing-help .ch-more > summary{cursor:pointer;font-weight:600;padding:.5rem 0}
+.closing-help .ch-listed:empty{display:none}
+.closing-help .ch-listed{border-top:1px solid var(--rule,#D8DED6);margin-top:.8rem;padding-top:.4rem}
+.closing-help .ch-listed-head{font-weight:600;margin:.4rem 0 .6rem}
+.closing-help .ch-sponsored{font-style:normal;font-size:.75rem;font-weight:600;border:1px solid currentColor;border-radius:4px;padding:0 .35rem;margin-left:.3rem;white-space:nowrap}
 .closing-help .ch-note{margin:.6rem 0 .3rem;font-size:.85rem;color:var(--ink-soft,#56695E)}
 :root[data-theme="dark"] .closing-help a{color:#C5D6CC}
 

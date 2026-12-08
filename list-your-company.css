@@ -1,0 +1,20 @@
+/* The "List your company" form (2026-12-08). Colours come from legal.css. */
+.lc-result{display:none;border:1px solid var(--line);border-left:4px solid var(--brand);background:var(--card);border-radius:8px;padding:.8rem 1rem;scroll-margin-top:1rem}
+.lc-result:target{display:block}
+.lc-bad{background:var(--warn-bg);color:var(--warn-ink);border-left-color:var(--warn-ink)}
+.lc-form{display:grid;gap:.9rem;margin:1.5rem 0}
+.lc-form h2{margin:1rem 0 0}
+.lc-form label{display:grid;gap:.3rem;font-weight:500;min-width:0}
+.lc-form input,.lc-form select,.lc-form textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--ink-soft);border-radius:8px;padding:.6rem .7rem;width:100%;min-height:48px}
+.lc-form textarea{resize:vertical}
+.lc-form a{color:var(--link)}
+.lc-form :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.lc-form .lc-check{display:flex;align-items:center;gap:.6rem;min-height:44px}
+.lc-form input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--brand)}
+.lc-counties{border:1px solid var(--line);border-radius:8px;padding:.4rem .8rem .6rem;margin:0;min-width:0}
+.lc-counties[hidden],.lc-form label[hidden]{display:none}
+.lc-counties>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));max-height:19rem;overflow:auto}
+.lc-hint{margin:0;font-size:.9rem;color:var(--ink-soft)}
+.lc-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lc-form button{font:inherit;font-weight:600;min-height:48px;padding:.6rem 1.4rem;border:0;border-radius:8px;background:var(--brand);color:var(--paper);cursor:pointer;justify-self:start}
+@media (max-width:30rem){.lc-form button{justify-self:stretch}}

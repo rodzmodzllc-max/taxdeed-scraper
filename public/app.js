@@ -21105,7 +21105,7 @@ var PV_LOCKED = [
   ["export", "Export", "Download a list as a spreadsheet (CSV)."]
 ];
 function previewShellHtml() {
-  const legal = '<a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="acceptable-use.html">Acceptable Use</a> · <a href="source-disclaimer.html">Source &amp; research disclaimer</a>';
+  const legal = '<a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="acceptable-use.html">Acceptable Use</a> · <a href="source-disclaimer.html">Source &amp; research disclaimer</a> · <a href="list-your-company.html">List your company</a>';
   const states = STATE_CODES.map(st => `<option value="${esc(st)}"${st === PAGE_STATE ? " selected" : ""}>${esc(STATE_META[st].name)}</option>`).join("");
   const tabs = PREVIEW_LEDGERS.map(l => `<button type="button" class="pv-tab" data-pv-tab="${l.key}" data-ledger="${l.key}">${esc(l.label)}</button>`).join("") +
     '<button type="button" class="pv-tab" data-pv-tab="guide">Buyer\'s Guide</button>';
@@ -22089,6 +22089,7 @@ function closingHelpHtml(p) {
   }
   const links = CLOSING_HELP.states[st];
   if (!links) return "";
+  if (!LISTED[st]) loadListedCompanies(st);
   const rows = closingHelpRoles(p).map(([key, name, what, ask]) => {
     const named = key === "title" ? closingHelpAgenciesHtml(p) : null;
     const official = (named ? [] : links[key] || []).map(e => `<li><a href="${esc(e.url)}" target="_blank" rel="noopener" data-ch-link="${key}">${esc(e.office)} ↗</a>${e.how ? `<span>${esc(e.how)}</span>` : ""}</li>`).join("");
@@ -22097,9 +22098,48 @@ function closingHelpHtml(p) {
   }).join("");
   return `<div class="detail-section closing-help" data-section="closinghelp">${head}
     <p class="ch-intro">You hire these yourself. Call before you pay, not after.</p>${rows}
-    <p class="ch-note">TAXACQ is not paid by any of them and does not recommend one. Check the licence before you hire. Links checked ${esc(fmtDate(CLOSING_HELP.checked_on))}.</p></div>`;
+    <p class="ch-note">TAXACQ is not paid by any of the above and does not recommend one. Check the licence before you hire. Links checked ${esc(fmtDate(CLOSING_HELP.checked_on))}.</p>
+    <div class="ch-listed" data-ch-listed="${esc(st)}" data-county="${esc(p.county)}">${listedCompaniesHtml(st, p.county)}</div></div>`;
 }
-window.__tdwClosingHelp = p => loadClosingHelp(regionOf(p)).then(() => closingHelpHtml(p));
+window.__tdwClosingHelp = p => Promise.all([loadClosingHelp(regionOf(p)), loadListedCompanies(regionOf(p))]).then(() => closingHelpHtml(p));
+
+// Companies that listed themselves (2026-12-08, migration 055): the approved
+// requests from /list-your-company, in their own group so nobody takes them for
+// an official register. Without the migration the group is not there at all.
+var LISTED = {}, LISTED_PROMISE = {};
+var LISTED_SERVICES = { title: "Title company", survey: "Land surveyor", attorney: "Attorney", insurance: "Insurance", property_check: "Property check or photos", cleanup_repairs: "Clean-up or repairs", other: "Other help" };
+function loadListedCompanies(st) {
+  if (!LISTED_PROMISE[st]) {
+    LISTED_PROMISE[st] = (async () => {
+      let rows = null, missing = false;
+      try {
+        const { data, error } = await sb.rpc("company_listings_for", { p_state: st });
+        if (!error && Array.isArray(data)) rows = data;
+        missing = !!error && error.code === "PGRST202";
+      } catch { /* offline: no group */ }
+      LISTED[st] = rows;
+      if (!rows && !missing) LISTED_PROMISE[st] = null;      // ask again with the next property
+      document.querySelectorAll(`[data-ch-listed="${st}"]`).forEach(el => { el.innerHTML = listedCompaniesHtml(st, el.dataset.county); });
+    })();
+  }
+  return LISTED_PROMISE[st];
+}
+function countyKey(c) { return String(c || "").toLowerCase().replace(/\s+(county|parish)$/, "").replace(/^saint\s/, "st ").replace(/[^a-z0-9]/g, ""); }
+function listedCompaniesHtml(st, county) {
+  const rows = LISTED[st];
+  if (!rows) return "";
+  const here = rows.filter(r => r.whole_state || (r.counties || []).some(c => countyKey(c) === countyKey(county)));
+  const li = r => {
+    const site = /^https:\/\//.test(r.website || "") ? r.website : "";
+    const reach = [r.phone ? `<a href="tel:${esc(r.phone.split(/x|ext/i)[0].replace(/[^0-9+]/g, ""))}">${esc(r.phone)}</a>` : "", site ? `<a href="${esc(site)}" target="_blank" rel="noopener nofollow ugc">Website ↗</a>` : ""].filter(Boolean).join(" · ");
+    const licence = r.licence_number ? `Licence ${esc(r.licence_number)}${r.licence_office ? `, ${esc(r.licence_office)}` : ""} (given by the company)` : "No licence number given";
+    return `<li data-listed="${esc(r.id)}"><b>${esc(r.company_name)}${r.sponsored === true ? ` <em class="ch-sponsored">Sponsored</em>` : ""}</b><span>${esc(LISTED_SERVICES[r.service] || LISTED_SERVICES.other)}</span>${r.description ? `<span>${esc(r.description)}</span>` : ""}<span>${reach}</span><span>${licence}</span></li>`;
+  };
+  const paid = here.some(r => r.sponsored === true);
+  return (here.length ? `<p class="ch-listed-head">Companies that listed themselves</p><ul class="ch-list">${here.map(li).join("")}</ul>
+    <p class="ch-note">These companies asked to be here. TAXACQ does not recommend them and has not checked their work. Look up the licence on the official list above.${paid ? " Sponsored companies pay TAXACQ and come first; the rest are A to Z." : " The order is A to Z."}</p>` : "") +
+    `<p class="ch-note"><a href="list-your-company.html">List your company</a> if you do this work in ${esc(unitLabelOf(county))}.</p>`;
+}
 
 // The Sort menu had 14 choices, most of them for one list only. Each list now
 // offers the ones that fit it. A sort set another way stays in the menu.

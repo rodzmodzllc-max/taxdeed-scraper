@@ -1531,6 +1531,30 @@ export function createClient() {
       }
       // Migration 046 (admin account actions). ?acctfns=1 "applies" it; without
       // the flag the functions are missing (PGRST202), as before 046.
+      // Company directory (migration 055). ?companies=1 = applied, ?companies=sponsored
+      // = one sponsored; absent = not deployed. Made-up companies, example.com only.
+      if (["company_listings_for", "admin_company_listings", "admin_company_listing_action"].includes(fnName)) {
+        const mode = new URLSearchParams(location.search).get("companies");
+        if (!mode) return { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
+        const co = (id, status, company_name, service, o) => Object.assign({ id, status, company_name, service, state: "FL", whole_state: false, counties: ["Citrus"],
+          phone: "555 010 0100", website: "https://example.com/", contact_email: id + "@example.com", licence_number: "", licence_office: "", description: "",
+          sponsored: false, created_at: "2026-12-08T12:00:00Z" }, o || {});
+        const db = window.__stubCompanies = window.__stubCompanies || [
+          co("c1", "pending", "FIXTURE Waiting Survey", "survey", { description: "FIXTURE <img src=x onerror=alert(1)> boundary surveys." }),
+          co("c2", "approved", "FIXTURE Alpha Title", "title", { counties: ["citrus county"], licence_number: "FX-1", licence_office: "Fixture Office" }),
+          co("c3", "approved", "FIXTURE Statewide Attorney", "attorney", { whole_state: true, counties: [], website: "javascript:alert(1)" }),
+          co("c4", "approved", "FIXTURE Other County Repairs", "cleanup_repairs", { counties: ["Bay"] }),
+          co("c5", "declined", "FIXTURE Declined Company", "other")];
+        if (mode === "sponsored") db[2].sponsored = true;
+        if (fnName === "company_listings_for") {
+          return { data: db.filter(c => c.status === "approved" && c.state === args.p_state).sort((a, b) => b.sponsored - a.sponsored || a.company_name.localeCompare(b.company_name))
+            .map(({ status, contact_email, created_at, ...pub }) => pub), error: null };
+        }
+        if (fnName === "admin_company_listings") return { data: db.map(c => ({ ...c })), error: null };
+        const i = db.findIndex(c => c.id === args.p_id);
+        if (args.p_action === "remove") db.splice(i, 1); else db[i].status = args.p_action === "approve" ? "approved" : "declined";
+        return { data: args.p_action, error: null };
+      }
       if (["admin_account_action", "admin_delete_account", "admin_set_open_access", "admin_open_access_state"].includes(fnName)) {
         const q = new URLSearchParams(location.search);
         if (!q.get("acctfns")) return { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
