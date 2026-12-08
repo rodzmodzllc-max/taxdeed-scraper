@@ -541,6 +541,7 @@ ALERT_PAGES = {
     "check-email": ("Check your e-mail", "We sent you one e-mail. Open it and press <b>Confirm my alert</b> - until then nothing more is sent. If it is not there in a few minutes, look in your spam folder."),
     "confirmed": ("Your alert is on", "You will get one e-mail the first time TAXACQ lists property for the place and list you chose. Every e-mail has an unsubscribe link."),
     "stopped": ("Alert stopped", "You will not get any more e-mail about this alert."),
+    "search-emails-off": ("Saved-search e-mails are off", "You will not get any more e-mail about your saved searches. Your searches and the alerts inside the app are unchanged. To turn the e-mails on again, sign in and open <b>Alerts</b> in the account menu."),
     "problem": ("That did not work", "The link may be old or the address was not accepted. Go back to the guide and try again, or write to <a href=\"mailto:info@taxacq.com\">info@taxacq.com</a>."),
 }
 

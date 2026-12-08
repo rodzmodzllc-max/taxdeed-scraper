@@ -694,7 +694,11 @@ function monitorQuery(q) {
     if (q.table === "product_events") window.__stubProductEvents = (window.__stubProductEvents || []).concat([row]);
     return { data: null, error: null };
   }
-  if (q._op === "upsert") { rows.length = 0; rows.push(Object.assign({ user_id: "u1" }, q._row)); window.__stubPrefUpserts = (window.__stubPrefUpserts || 0) + 1; return { data: null, error: null }; }
+  // ?mig053=0: alert_preferences without migration 053's column.
+  if (q.table === "alert_preferences" && q._op === "select" && /email_enabled_at/.test(q._cols || "") && new URLSearchParams(location.search).get("mig053") === "0") {
+    return { data: null, error: { message: "column alert_preferences.email_enabled_at does not exist", code: "42703" } };
+  }
+  if (q._op === "upsert") { const old = q.table === "alert_preferences" ? rows[0] : null; rows.length = 0; rows.push(Object.assign({ user_id: "u1" }, old, q._row)); window.__stubPrefUpserts = (window.__stubPrefUpserts || 0) + 1; return { data: null, error: null }; }
   if (q._op === "update") {
     rows.filter(matches).forEach(r => Object.assign(r, q._row));
     if (q.table === "user_alerts") window.__stubAlertUpdates = (window.__stubAlertUpdates || 0) + 1;
@@ -751,7 +755,7 @@ window.__stubResearchDb = () => RESEARCH_DB ? JSON.parse(JSON.stringify(RESEARCH
 
 class MockQuery {
   constructor(table) { this.table = table; this._op = "select"; this._filters = []; this._single = false; }
-  select() { return this; }
+  select(cols) { this._cols = String(cols || ""); return this; }
   order() { return this; }
   eq(col, val) { this._filters.push([col, val]); return this; }
   in(col, vals) { this._filters.push([col, vals, "in"]); return this; }

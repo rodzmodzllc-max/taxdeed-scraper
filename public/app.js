@@ -16827,8 +16827,9 @@ function renderShellExtras(shown, activeLedger) {
 //     MATCHING against what was recorded when the customer last marked the
 //     search seen;
 //   * alerts           - rows scripts/detect_property_changes.py wrote to
-//     user_alerts (migration 024). E-mail delivery is not configured: the
-//     preference is stored, nothing is sent, and the page says so;
+//     user_alerts (migration 024). Saved-search matches can also be e-mailed
+//     once a day (migration 053, ssEmailOn()); until that is switched on,
+//     nothing is sent and the page says so;
 //   * change history   - property_change_events, server-detected;
 //   * analytics        - product_events (insert-own, admin read). No search
 //     text, no addresses, no free text.
@@ -17287,10 +17288,12 @@ function renderSavedSearchesModal() {
       <div class="dec-sub" id="saveSearchCriteria">${esc(criteriaSummary(currentCriteria()))}</div>
       <button type="submit" class="detail-btn" id="saveSearchSubmit">Save search</button>
     </form>
+    ${ssEmailOfferHtml()}
     <p class="dec-sub ss-storage" id="savedSearchStorage">${esc(where)} The search box text is not saved; criteria are the filters above.</p>
     <div class="saved-search-list" id="savedSearchList">${mine.length ? mine.map(savedSearchItemHtml).join("") : `<div class="dash-empty">No saved searches for ${esc(STATE_INFO.name || PAGE_STATE)} yet.</div>`}</div>`;
 }
 function openSavedSearches(returnEl) {
+  MONITOR.ssJustSaved = null;
   renderSavedSearchesModal();
   if (savedSearchesUi) savedSearchesUi.open(returnEl);
 }
@@ -17301,6 +17304,22 @@ function alertItemHtml(a) {
     <span class="dec-what"><b>${esc(a.title || "")}</b>${a.detail ? `<span class="dec-sub">${esc(a.detail)}</span>` : ""}
       <span class="dec-sub">${esc(ALERT_KIND_LABELS[a.kind] || a.kind)}${p ? ` · <button type="button" class="link-btn" data-alert-open="${esc(String(a.id))}">${shortPropLabel(p)}</button>` : ""}</span></span>
   </li>`;
+}
+// Saved-search e-mails (2026-12-07): offered only when config.js says the
+// sender is on AND the server has migration 053's column (MONITOR.emailReady,
+// probed in loadMonitoring). Otherwise the page says they are not available.
+function ssEmailOn() { return MONITOR.emailReady === true && MONITOR.tables.alert_preferences === true && ssServer(); }
+function ssEmailWanted() { return ssEmailOn() && !!MONITOR.prefs && MONITOR.prefs.email_enabled === true; }
+function ssEmailAddress() { return (ME && ME.email) || "your account's address"; }
+// Right after a search is saved: the offer, or what is already set.
+function ssEmailOfferHtml() {
+  if (!ssEmailOn() || !MONITOR.ssJustSaved) return "";
+  const s = MONITOR.savedSearches.find(x => x.id === MONITOR.ssJustSaved);
+  if (!s || !s.alerts_enabled) return "";
+  if (ssEmailWanted() && MONITOR.prefs.saved_search_matches !== false) return `<p class="dec-sub ss-email-offer" id="ssEmailOffer" role="status" tabindex="-1">New matches for "${esc(s.name)}" will be e-mailed to ${esc(ssEmailAddress())}, at most once a day. Change this in the account menu, under Alerts.</p>`;
+  return `<div class="ss-email-offer" id="ssEmailOffer" role="group" aria-label="E-mail for saved searches">
+    <p><b>Saved.</b> E-mail new matches for your saved searches to ${esc(ssEmailAddress())}? At most once a day, and every e-mail has an unsubscribe link.</p>
+    <button type="button" class="detail-btn" id="ssEmailYes">E-mail me</button> <button type="button" class="detail-btn" id="ssEmailNo">No thanks</button></div>`;
 }
 function renderAlertsModal() {
   const body = document.getElementById("alertsBody");
@@ -17315,7 +17334,9 @@ function renderAlertsModal() {
     <div class="alert-prefs" id="alertPrefs">
       <label class="tog"><input type="checkbox" id="prefWatchChanges"${prefs.watch_changes !== false ? " checked" : ""}> <span>Changes to my watched properties</span></label>
       <label class="tog"><input type="checkbox" id="prefSavedSearch"${prefs.saved_search_matches !== false ? " checked" : ""}> <span>New matches for my saved searches</span></label>
-      <label class="tog"><input type="checkbox" id="prefEmail" disabled> <span>E-mail alerts are not available yet; alerts appear here only</span></label>
+      ${ssEmailOn()
+        ? `<label class="tog"><input type="checkbox" id="prefEmail"${ssEmailWanted() ? " checked" : ""}${prefs.saved_search_matches === false ? " disabled" : ""}> <span>E-mail me new matches for my saved searches, at most once a day (${esc(ssEmailAddress())})</span></label>`
+        : `<label class="tog"><input type="checkbox" id="prefEmail" disabled> <span>E-mail alerts are not available yet; alerts appear here only</span></label>`}
     </div>
     <div class="alert-actions"><span id="alertsUnreadText">${unread} unread</span>${unread ? ` <button type="button" class="detail-btn" id="alertsMarkRead">Mark all read</button>` : ""}</div>
     ${MONITOR.alerts.length ? `<ol class="dec-history alert-list" id="alertList">${MONITOR.alerts.map(alertItemHtml).join("")}</ol>`
@@ -17327,10 +17348,16 @@ function openAlerts(returnEl) {
   if (alertsUi) alertsUi.open(returnEl);
 }
 async function savePrefs(patch) {
+  const before = MONITOR.prefs;
   MONITOR.prefs = Object.assign({ watch_changes: true, saved_search_matches: true, email_enabled: false }, MONITOR.prefs || {}, patch);
-  const r = await sb.from("alert_preferences").upsert({ watch_changes: MONITOR.prefs.watch_changes, saved_search_matches: MONITOR.prefs.saved_search_matches, email_enabled: false });
-  if (r && r.error) showErrorToast("Couldn't save alert preferences: " + r.error.message);
-  else track("alert_created", { kind: "preferences", watch_changes: MONITOR.prefs.watch_changes, saved_search_matches: MONITOR.prefs.saved_search_matches });
+  const row = { watch_changes: MONITOR.prefs.watch_changes, saved_search_matches: MONITOR.prefs.saved_search_matches };
+  // The e-mail choice is written only when the person makes it here: another
+  // preference saved from an old tab never undoes an unsubscribe.
+  if (ssEmailOn() && "email_enabled" in patch) row.email_enabled = patch.email_enabled === true;
+  const r = await sb.from("alert_preferences").upsert(row);
+  if (r && r.error) { MONITOR.prefs = before; showErrorToast("Couldn't save alert preferences: " + r.error.message); return false; }
+  track("alert_created", { kind: "preferences", watch_changes: MONITOR.prefs.watch_changes, saved_search_matches: MONITOR.prefs.saved_search_matches });
+  return true;
 }
 function renderMonitorChrome() {
   const unread = MONITOR.alerts.filter(a => !a.read_at).length;
@@ -17403,12 +17430,25 @@ function installMonitoringUi() {
       const name = nameEl ? nameEl.value.trim() : "";
       if (!name) return;
       const s = await ssCreate(name, currentCriteria());
-      if (s) { renderSavedSearchesModal(); renderMonitorChrome(); }
+      if (s) {
+        MONITOR.ssJustSaved = s.id;
+        renderSavedSearchesModal(); renderMonitorChrome();
+        const offer = document.getElementById("ssEmailYes") || document.getElementById("ssEmailOffer");
+        if (offer) offer.focus();
+      }
     });
     ssBody.addEventListener("click", async e => {
       const t = e.target.closest("button, input");
       if (!t) return;
       const byId = id => MONITOR.savedSearches.find(s => s.id === id);
+      if (t.id === "ssEmailYes" || t.id === "ssEmailNo") {
+        if (t.id === "ssEmailNo") MONITOR.ssJustSaved = null;
+        else { t.disabled = true; await savePrefs({ email_enabled: true, saved_search_matches: true }); }
+        renderSavedSearchesModal();
+        const next = document.getElementById("ssEmailOffer") || document.getElementById("saveSearchName");
+        if (next) (document.getElementById("ssEmailYes") || next).focus();
+        return;
+      }
       if (t.dataset.ssApply) { const s = byId(t.dataset.ssApply); if (s) { savedSearchesUi.close(); showPage("list"); applySavedSearch(s); } }
       else if (t.dataset.ssSeen) {
         const s = byId(t.dataset.ssSeen); if (!s) return;
@@ -17453,9 +17493,14 @@ function installMonitoringUi() {
   }
   const alertsBody = document.getElementById("alertsBody");
   if (alertsBody) {
-    alertsBody.addEventListener("change", e => {
-      if (e.target.id === "prefWatchChanges") savePrefs({ watch_changes: e.target.checked });
-      if (e.target.id === "prefSavedSearch") savePrefs({ saved_search_matches: e.target.checked });
+    alertsBody.addEventListener("change", async e => {
+      const key = { prefWatchChanges: "watch_changes", prefSavedSearch: "saved_search_matches", prefEmail: "email_enabled" }[e.target.id];
+      if (!key) return;
+      const box = e.target, on = box.checked;
+      if (!(await savePrefs({ [key]: on }))) { box.checked = !on; return; }
+      // No saved-search alerts, no saved-search e-mail.
+      const mail = document.getElementById("prefEmail");
+      if (key === "saved_search_matches" && mail && ssEmailOn()) mail.disabled = !on;
     });
     alertsBody.addEventListener("click", async e => {
       const t = e.target.closest("button");
@@ -17528,6 +17573,10 @@ async function loadMonitoring() {
   MONITOR.savedSearches = MONITOR.tables.saved_searches ? (ss.data || []) : ssLocalRead();
   MONITOR.alerts = MONITOR.tables.user_alerts ? (al.data || []) : [];
   MONITOR.prefs = MONITOR.tables.alert_preferences ? (pr.data || null) : null;
+  if (String((window.TDW_CONFIG || {}).savedSearchEmail || "off") === "on" && MONITOR.tables.alert_preferences) {
+    const em = await sb.from("alert_preferences").select("email_enabled_at").limit(1);
+    MONITOR.emailReady = !(em && em.error);
+  }
   const ids = Array.from(watchedIds());
   if (ids.length) {
     const ev = await sb.from("property_change_events").select("*").in("property_id", ids).order("observed_at", { ascending: false }).limit(200);
