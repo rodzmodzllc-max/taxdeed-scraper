@@ -153,6 +153,8 @@ text-decoration:none;color:var(--ink);font-size:.92rem;min-height:44px;line-heig
 .g-moved{font-size:.92rem;color:var(--ink-soft);margin:.5rem 0}
 .g-start{display:inline-flex;align-items:center;min-height:44px;padding:.5rem 1.1rem;border-radius:999px;background:var(--forest);
 color:var(--ivory);text-decoration:none;font-weight:500}
+.g-go{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.1rem;margin:1rem 0 1.3rem}
+.g-go a:not(.g-start){display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 .g-content ul,.g-content ol{max-width:75ch}
 .g-kinds{list-style:none;padding:0;margin:.8rem 0}
 .g-kinds li{border:1px solid var(--mist);border-radius:6px;background:var(--white);padding:.8rem 1rem;margin:.6rem 0}
@@ -499,6 +501,17 @@ def cta(state_name: str, place: str | None, st: str, county: str = "", rel: str 
 """
 
 
+# A state whose only list is between sales gets no listings button (tests: NO_LISTINGS in test_launch_signed_out_pages.py).
+NO_LISTINGS = {"WY"}
+
+
+def top_links(st: str, state_name: str) -> str:
+    """Listings and sign-up above the fold (2026-12-08): our posts link to a guide, and on a phone the call to action
+    was 6 to 13 screens down."""
+    see = "" if st in NO_LISTINGS else         f'<a class="g-start" href="/listings/{st.lower()}">See {esc(state_name + " " if state_name else "current ")}listings</a> '
+    return f'<p class="g-go">{see}<a href="{esc(app_page(st or "FL"))}?signup=1">Create a free account</a></p>'
+
+
 # ------------------------------------------------------------------ pages
 
 # The words people type into a search engine for each list (2026-11-21, SEO). Florida's
@@ -548,6 +561,7 @@ def county_page(doc: dict, st: str, state: dict, county: str) -> str:
             f'<p class="g-lead">What the {esc(place)} offices publish about buying tax-sale property: who runs each '
             f"sale or list, when and where, and what a buyer must do. Every answer below was read on an official "
             f"page and links to it. Questions not yet confirmed are listed as such.</p>",
+            top_links(st, state["name"]),
             toc(doc, items),
             f'<p class="g-moved">Already bid or bought? <a href="/guides/{st.lower()}/#after-you-win">After you win in '
             f'{esc(state["name"])}</a>: the deed, redemption, title, liens and possession.</p>',
@@ -582,6 +596,7 @@ def state_page(doc: dict, st: str, state: dict, counties: list[str]) -> str:
                      f"<h1>How to buy tax-sale property in {esc(state['name'])}</h1>",
                      f'<p class="g-lead">Statewide rules and {esc(unit.lower())}-by-{esc(unit.lower())} guides, built only '
                      f"from official pages that were read and dated.</p>",
+                     top_links(st, state["name"]),
                      toc(doc, items, True) if items else "",
                      county_block, after, rules] + (["</div></div>"] if items else []) + [foot()]
     return "\n".join(body)
@@ -685,6 +700,7 @@ def start_page(doc: dict) -> str:
         '<p class="g-lead">When property taxes go unpaid, the county or state can sell the debt or the property. Each '
         "state does it in its own way. These seven steps show what is sold, what to check, and what can go wrong. The "
         "examples come from official pages, each linked and dated.</p>",
+        top_links("", ""),
         '<nav class="g-toc g-toc-steps" aria-label="On this page"><p class="g-toc-h">On this page</p><ol>'
         + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in (
             ("kinds", "1. Know what is being sold"), ("states", "2. Pick a state"), ("read", "3. Read its guide"),
@@ -827,6 +843,7 @@ def redemption_page(doc: dict) -> str:
         '<p class="g-lead">To redeem means to pay what is owed and keep the property, or get it back. In some states the '
         "owner can still do that after the sale. In others the time ends before it. Here is the rule in each state we "
         "cover, with its source.</p>",
+        top_links("", ""),
         '<nav class="g-toc g-toc-steps" aria-label="On this page"><p class="g-toc-h">On this page</p><ol>'
         '<li><a href="#after-sale">States where the owner can redeem after the sale</a></li>'
         '<li><a href="#before-sale">States where the time ends before or around the sale</a></li>'

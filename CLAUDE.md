@@ -4172,4 +4172,6 @@ review -> its own group in "Who can help you finish". Stable facts:
   and status 200.
 - `/guides/redemption`: every state's VERIFIED `redemption_after_sale` side by side. A new state must be placed in
   `REDEEM_AFTER` or `REDEEM_BEFORE` in `build_public_guides.py`, or the build stops.
+- Guides carry the listings button and "Create a free account" under the first paragraph (`top_links()`); the listings
+  pages carry "Sign up free to see the rest" beside the count.
 - `sw.js` -> `tdw-shell-v215`.

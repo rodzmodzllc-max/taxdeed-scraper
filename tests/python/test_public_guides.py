@@ -280,3 +280,15 @@ def test_a_missing_page_says_so():
     for href in ("/listings/", "/guides/", "/"):
         assert f'href="{href}"' in text
     assert "404" not in (REPO / "sitemap.xml").read_text(encoding="utf-8")
+
+
+def test_listings_and_sign_up_come_before_the_answers():
+    for p in pages():
+        if p == GUIDES / "index.html":
+            continue
+        text = p.read_text(encoding="utf-8")
+        st = p.parent.name if p.parent != GUIDES else ""
+        go = text.index('<p class="g-go">')
+        assert go < text.index("<h2"), p
+        line = text[go:text.index("</p>", go)]
+        assert "?signup=1" in line and (f'href="/listings/{st}"' in line) == (st != "wy"), p
