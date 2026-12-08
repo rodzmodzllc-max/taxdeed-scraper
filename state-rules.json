@@ -2159,7 +2159,7 @@
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
-         "publication": "APPROVED_GRANDFATHERED",
+         "publication": "RESTRICTED",
          "source_id": "fl_bid4assets_okaloosa"
         }
        ]
@@ -2336,11 +2336,11 @@
       }
      ],
      "eligibility": "OFFERED",
-     "eligibility_basis": "F.S. 197.502(6) and 197.542(1), read 2026-10-05, provide for the clerk's public sale of tax deeds with a statutory opening bid; 46 county sale sites are read in production (fl_realauction, fl_bid4assets_okaloosa).",
+     "eligibility_basis": "F.S. 197.502(6) and 197.542(1), read 2026-10-05, provide for the clerk's public sale of tax deeds with a statutory opening bid; 46 county sale sites are read in production (fl_realauction).",
      "eligibility_source_url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0197/Sections/0197.502.html",
      "eligibility_verified_on": "2026-10-05",
      "meaning": "A clerk's tax deed sale: the property itself is sold to the highest bidder at a scheduled public auction.",
-     "note": "County tax deed sales (RealAuction, Bid4Assets for Okaloosa).",
+     "note": "County tax deed sales (RealAuction). Okaloosa sells on Bid4Assets: official link only.",
      "office": "Clerk of the Circuit Court and Comptroller (per county)",
      "status": "TRACKED"
     },

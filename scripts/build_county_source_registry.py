@@ -227,6 +227,11 @@ ORANGE_COMPTROLLER_2026_11_04 = ("Orange County Comptroller written reply (relay
                                  "until such an authorization is on file.")
 
 
+OKALOOSA_CLERK_2026_11_23 = ("Okaloosa County Clerk written reply (received 2026-11-23): automated access to the Clerk's or its "
+                             "providers' systems is not authorized. Owner decision 2026-12-07: not read and not shown; link to "
+                             "the official pages only, until a written authorization is on file.")
+
+
 # The owner's customer-publication decision of 2026-10-26, the same text
 # harvesters/otc/adapters/expansion.py records for the expansion sources
 # (docs/publish-all-sources.md).
@@ -824,7 +829,11 @@ def fl_auction_rows() -> list[dict]:
                      publishing_unit_name="Okaloosa County Clerk of the Circuit Court (Bid4Assets platform)",
                      evidence_ref="scripts/harvest_okaloosa_bid4assets.ps1",
                      notes="Bid4Assets tax-deed listings for Okaloosa County (the only FL county on this platform, per the "
-                           "script's own header); per-auction detail pages read one at a time."))
+                           "script's own header). Not collected since 2026-12-07: the app links to the official pages."))
+    # The Clerk's written reply does not authorize automated access to its own or
+    # its providers' systems (data/office_replies.csv). Collection is stopped by the
+    # RESTRICTED records in data/source_permissions.csv, as for fl_laft_orange.
+    rows[-1].update(publication_status="RESTRICTED", restrictions=OKALOOSA_CLERK_2026_11_23, last_checked="2026-12-07")
     return rows
 
 

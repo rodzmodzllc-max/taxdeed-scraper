@@ -293,7 +293,8 @@ def test_inventory_basis_for_a_source_without_records_says_denied():
 
 # --- Florida PowerShell guard: allowed / missing / expired / conditional ---
 
-PS1 = ["harvest_all_counties.ps1", "harvest_okaloosa_bid4assets.ps1", "harvest_lienhub_certificates.ps1",
+# harvest_okaloosa_bid4assets.ps1 is denied by the real records (test_office_replies.py).
+PS1 = ["harvest_all_counties.ps1", "harvest_lienhub_certificates.ps1",
        "sync-harvest-to-supabase.ps1", "sync-certificates-to-supabase.ps1", "sync-laft-to-supabase.ps1"]
 
 

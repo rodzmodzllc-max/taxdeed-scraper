@@ -656,7 +656,7 @@ def test_part6_deed_job_step_order_unchanged():
     deeds_end = workflow.index("  certificates:")
     deeds_job = workflow[deeds_start:deeds_end]
     harvest_idx = deeds_job.index("harvest_all_counties.ps1")
-    okaloosa_idx = deeds_job.index("harvest_okaloosa_bid4assets.ps1")
+    assert "run: ./scripts/harvest_okaloosa_bid4assets.ps1" not in workflow   # the Clerk refused automated access
     sync_idx = deeds_job.index("sync-harvest-to-supabase.ps1")
     sanity_idx = deeds_job.index("sanity_check_deeds.ps1")
-    assert harvest_idx < okaloosa_idx < sync_idx < sanity_idx
+    assert harvest_idx < sync_idx < sanity_idx

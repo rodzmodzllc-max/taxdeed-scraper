@@ -5059,12 +5059,12 @@
    "access_note": "production harvester harvest_okaloosa_bid4assets.ps1; last completeness UNKNOWN",
    "county": "Okaloosa",
    "evidence": "scripts/harvest_okaloosa_bid4assets.ps1",
-   "governance": "APPROVED",
-   "governance_reason": "",
-   "last_checked": "2026-09-30",
-   "legacy_status": "APPROVED_GRANDFATHERED",
+   "governance": "REVIEW_REQUIRED",
+   "governance_reason": "reviewed and restricted (see the registry restrictions column)",
+   "last_checked": "2026-12-07",
+   "legacy_status": "RESTRICTED",
    "name": "the Clerk's tax deed sale calendar ('Waiting' auctions): case, parcel, opening bid, sale date (AUCTIONS)",
-   "next_action": "",
+   "next_action": "Publication / rights review (registry restrictions: Okaloosa County Clerk written reply (received 2026-11-23): automated access to the Clerk's or its providers' systems is not authorized. Owner decision 2026-12-07: not read and not shown; link to the official pages only, until a written authorization is on file.)",
    "origin": "registry",
    "publisher": "Okaloosa County Clerk of the Circuit Court (Bid4Assets platform)",
    "roles": [
@@ -15655,9 +15655,9 @@
    "sources": 11
   },
   "FL": {
-   "APPROVED": 193,
+   "APPROVED": 192,
    "HARD_BLOCKED": 0,
-   "REVIEW_REQUIRED": 14,
+   "REVIEW_REQUIRED": 15,
    "by_type": {
     "AUCTION_VENDOR": 79,
     "COURT_PUBLIC_RECORD": 1,

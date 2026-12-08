@@ -246,13 +246,14 @@ def problems(replies: list[OfficeReply] | None = None, records=None, authorizati
 
 def prohibits_reuse(source_id: str, state: str, county: str | None, replies: list[OfficeReply] | None = None) -> bool:
     """True when an office's reply prohibits collecting / reusing this
-    source's records for this county without prior written authorization.
+    source's records for this county without prior written authorization, or
+    refused automated collection (Okaloosa Clerk, 2026-11-23).
     The parity checks that keep every collected source collectable exempt
     exactly these, and nothing else. A prohibition whose owner decision is
     PENDING is recorded but not yet enforced, so it withholds nothing."""
     for r in replies if replies is not None else load():
         if (source_id in r.source_ids and r.state == state and r.county == county
-                and r.enforced_prohibition):
+                and (r.enforced_prohibition or (r.automated_collection == "PROHIBITED" and not r.pending))):
             return True
     return False
 

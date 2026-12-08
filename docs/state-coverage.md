@@ -51,7 +51,7 @@ CO - LIENS_CERTIFICATES: 141 active rows; 0 never stamped, 0 older than 36 h at 
 
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
-| AUCTIONS | OFFERED | CURRENT | 47 / 47 / 47 | 1185 | 251 | 69 | 0 of 0 | Keep reading; raise field population where a verified official layer exists (see fields). |
+| AUCTIONS | OFFERED | CURRENT | 47 / 47 / 46 | 1185 | 251 | 69 | 0 of 0 | Keep reading; raise field population where a verified official layer exists (see fields). |
 | AVAILABLE | OFFERED | CURRENT | 59 / 56 / 55 | 157 | 3 | 13 | 19 of 56 | Keep reading; raise field population where a verified official layer exists (see fields). |
 | LIENS_CERTIFICATES | OFFERED | SOURCE_FAILED_OR_STALE | 33 / 33 / 33 | 1611 | 1611 | 0 | 0 of 0 | Investigate the last read's error category (registry last_error_category / unit freshness) and restore the read; rows are kept, never closed, until a COMPLETE read. |
 

@@ -393,7 +393,7 @@ const COUNTY_INFO = {
 // Sources: the 44 Realauction-platform counties below (realtaxdeed.com /
 // realforeclose.com) are online by construction - that platform IS an online
 // bidding site. Levy and Okaloosa are on other online platforms (TaxSmartWeb
-// and Bid4Assets respectively) and are scraped by their own harvest scripts.
+// and Bid4Assets respectively). Okaloosa is link-only since 2026-12-07.
 // The in-person counties were confirmed against each County Clerk's own tax
 // deed sale page (courthouse address/time, no bidding platform mentioned).
 //
@@ -421,7 +421,7 @@ const COUNTY_FORMAT = {
   "Suwannee":"online","Volusia":"online","Walton":"online","Washington":"online",
   // --- Online (other platforms) ---
   "Levy":"online",     // TaxSmartWeb - "Levy County has chosen to conduct this tax sale via the Internet"
-  "Okaloosa":"online", // Bid4Assets - handled by harvest_okaloosa_bid4assets.ps1
+  "Okaloosa":"online", // Bid4Assets - link only, not collected
   // --- In person (courthouse sale, confirmed via Clerk site) ---
   "DeSoto":"in-person","Collier":"in-person","Hendry":"in-person","Glades":"in-person",
   "Bradford":"in-person","Columbia":"in-person","Dixie":"in-person","Franklin":"in-person",

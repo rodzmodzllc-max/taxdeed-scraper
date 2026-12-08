@@ -122,7 +122,7 @@ def test_d5_grid_rows_with_another_cell_count_are_counted():
 def test_d6_deeds_unit_freshness_uses_registry_source_ids():
     run = _step("deeds", "Per-unit freshness (deed auction counties)")["run"]
     assert "harvest_all_status.json:fl_realauction" in run
-    assert "--county-source Okaloosa=fl_bid4assets_okaloosa" in run and "fl_deeds" not in run
+    assert "okaloosa" not in run.lower() and "fl_deeds" not in run      # not collected since 2026-12-07
     import csv
     reg = list(csv.DictReader((REPO / "data/county_source_registry.csv").open(encoding="utf-8")))
     ids = {(r["county"], r["source_id"]) for r in reg if r["state"] == "FL"}

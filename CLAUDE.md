@@ -4137,3 +4137,11 @@ Full description: `docs/alabama.md`. Stable facts:
 - **Permission:** owner risk acceptance ("Do all", 2026-12-07), expiring 2027-04-12; not the State's permission, not a
   legal review. Registry rows are COUNTY units; a `STATE` unit is STATEWIDE only.
 - `sw.js` -> `tdw-shell-v210`.
+
+## Okaloosa is link-only (2026-12-07, owner decision)
+
+- The Okaloosa Clerk's reply (received 2026-11-23, `data/office_replies.csv`) does not authorize automated access to its own
+  or its providers' systems. `fl_bid4assets_okaloosa` is RESTRICTED and the workflow step is gone; the app links to the
+  official sale page. Restore only on a written authorization.
+- Never put a stopped source in a shared store gate (`sync-harvest-to-supabase.ps1`, `stamp_seen.py`,
+  `auction_events_writer.py`): one denied source there stops the sync of every Florida county.
