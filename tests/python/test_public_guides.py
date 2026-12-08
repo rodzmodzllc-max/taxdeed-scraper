@@ -7,6 +7,7 @@ Available"; Louisiana uses "Parish"; nothing noindexes /guides/.
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 import subprocess
@@ -258,3 +259,24 @@ def test_links_to_a_place_on_a_guide_page_find_it():
         assert len(re.findall(r'\sid="([^"]+)"', text)) == len(ids[p]), p      # no id twice
         for path, frag in re.findall(r'href="(/guides/[^"#]*)?#([^"]+)"', text):
             assert frag in ids[target(path) if path else p], (p, path, frag)
+
+
+def test_redemption_page_shows_every_states_own_verified_answer():
+    doc = json.loads((REPO / "public/buyers-guide.json").read_text(encoding="utf-8"))
+    text = (GUIDES / "redemption.html").read_text(encoding="utf-8")
+    for st, state in doc["states"].items():
+        a = state["ledgers"]["AUCTIONS"]["answers"]["redemption_after_sale"]
+        assert a["status"] == "VERIFIED", st
+        assert f"<h4>{state['name']}</h4>" in text and html.escape(a["answer"], quote=True) in text, st
+    for p in (GUIDES / "index.html", GUIDES / "start.html", REPO / "public/index.html"):
+        assert 'href="/guides/redemption"' in p.read_text(encoding="utf-8"), p
+
+
+def test_a_missing_page_says_so():
+    """Without a root 404.html Cloudflare Pages answers every wrong address with the home page and status 200."""
+    text = (REPO / "404.html").read_text(encoding="utf-8")
+    assert not (REPO / "public/404.html").exists()          # root-only, like robots.txt
+    assert 'content="noindex"' in text
+    for href in ("/listings/", "/guides/", "/"):
+        assert f'href="{href}"' in text
+    assert "404" not in (REPO / "sitemap.xml").read_text(encoding="utf-8")

@@ -26,7 +26,8 @@ def test_auth_gate_and_static_title_name_no_state():
         assert "<h1>TAXACQ</h1>" in gate, page
         assert "across supported states" in gate, page
         title = re.search(r"<title>(.*?)</title>", html).group(1)
-        assert title == "TAXACQ — Tax Acquisition Intelligence", page
+        assert title == ("Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ" if page == "index.html" else "TAXACQ — Tax Acquisition Intelligence"), page
+        assert not STATES.search(title), page
         assert '<div class="dash-panel-head">Data sources (all states)</div>' in html, page
         for stale in ("Florida Tax Deed Intelligence", "Texas Tax Sale Intelligence", "Adjudicated Property Tracking", "County Tax Sale Tracking"):
             assert stale not in html, (page, stale)

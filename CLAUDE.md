@@ -4159,3 +4159,17 @@ review -> its own group in "Who can help you finish". Stable facts:
   contact e-mail is never public. `sponsored` is set by the service role only. No payment, price or ad code.
 - **Order to switch on:** apply 055, deploy `company-listing` without JWT verification, then publish the site.
 - `sw.js` -> `tdw-shell-v214`.
+
+## A new visitor's way in (2026-12-08)
+
+- Sign-in card (all state pages): what the site is in plain words, then "See real listings, no sign-up" above the form.
+  A link with `?ref=` / `utm_source=` opens Create account, like `?signup=1`.
+- Sign-up asks for first and last name only. Address, company and phone are optional (Edit profile). Server:
+  `_shared/signup_request.js` `PROFILE_FIELDS`. **Redeploy `self-signup` BEFORE the front end goes live**: the older
+  function refuses a sign-up without an address. The new one still accepts an old page that sends it.
+- `index.html` has its own title and description (the state pages keep the product title).
+- `404.html` is root-only, like `robots.txt`. Without it Cloudflare Pages answers every wrong address with the home page
+  and status 200.
+- `/guides/redemption`: every state's VERIFIED `redemption_after_sale` side by side. A new state must be placed in
+  `REDEEM_AFTER` or `REDEEM_BEFORE` in `build_public_guides.py`, or the build stops.
+- `sw.js` -> `tdw-shell-v215`.

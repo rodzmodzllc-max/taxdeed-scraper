@@ -116,22 +116,26 @@ test("server: a valid password reaches createUser exactly as typed - never trimm
   }
 });
 
-test("server: company and phone are optional - name and address are required (2026-10-10)", async () => {
-  assert.deepEqual([...PROFILE_FIELDS], ["first_name", "last_name", "address"]);
-  assert.deepEqual([...OPTIONAL_PROFILE_FIELDS], ["company", "phone"]);
-  // The sign-up form's own body: no company, no phone.
-  const slim = { email: "new@example.com", first_name: "Pat", last_name: "Example", address: "1 Main St", ...pw("valid-pass-1") };
+test("server: only the name is required - address, company and phone are optional (2026-12-08)", async () => {
+  assert.deepEqual([...PROFILE_FIELDS], ["first_name", "last_name"]);
+  assert.deepEqual([...OPTIONAL_PROFILE_FIELDS], ["address", "company", "phone"]);
+  // The sign-up form's own body: no address, no company, no phone.
+  const slim = { email: "new@example.com", first_name: "Pat", last_name: "Example", ...pw("valid-pass-1") };
   let cu = fakeCreateUser();
   let r = await handleSignup(slim, cu);
   assert.equal(r.status, 200);
-  assert.deepEqual(cu.calls[0].user_metadata, { first_name: "Pat", last_name: "Example", address: "1 Main St" });
+  assert.deepEqual(cu.calls[0].user_metadata, { first_name: "Pat", last_name: "Example" });
   // Sent empty: not stored, not refused.
   cu = fakeCreateUser();
-  r = await handleSignup({ ...slim, company: "   ", phone: "" }, cu);
+  r = await handleSignup({ ...slim, address: " ", company: "   ", phone: "" }, cu);
   assert.equal(r.status, 200);
-  assert.deepEqual(Object.keys(cu.calls[0].user_metadata).sort(), ["address", "first_name", "last_name"]);
+  assert.deepEqual(Object.keys(cu.calls[0].user_metadata).sort(), ["first_name", "last_name"]);
+  // A page opened before this change still sends the address: accepted and kept.
+  cu = fakeCreateUser();
+  assert.equal((await handleSignup({ ...slim, address: "1 Main St" }, cu)).status, 200);
+  assert.equal(cu.calls[0].user_metadata.address, "1 Main St");
   // A missing required field is still refused, with wording that no longer mentions a company.
-  for (const missing of ["first_name", "last_name", "address"]) {
+  for (const missing of ["first_name", "last_name"]) {
     cu = fakeCreateUser();
     r = await handleSignup({ ...slim, [missing]: " " }, cu);
     assert.equal(r.status, 400, missing);

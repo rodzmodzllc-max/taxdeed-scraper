@@ -7,6 +7,7 @@
 Outputs (repository ROOT, like sitemap.xml / robots.txt - never mirrored from public/):
   guides/index.html                 every state, linking to its counties
   guides/start.html                 "Start here" for beginners: kinds of sale, steps, what each state sells
+  guides/redemption.html            can the old owner take it back: every state's verified answer on one page
   guides/<st>/index.html            one page per state: statewide verified answers, "After you win" + counties
   guides/<st>/<county-slug>.html    one page per county with at least one county-level VERIFIED answer
   guides/guides.css                 the shared stylesheet (TAXACQ palette)
@@ -609,6 +610,7 @@ def index_page(doc: dict, plan: dict[str, list[str]]) -> str:
             "you get - answered from each office's own official pages, every answer linked and dated. Questions not "
             "yet confirmed are marked as such, never guessed.</p>",
             '<p><a class="g-start" href="/guides/start">New to tax sales? Start here</a></p>',
+            '<p><a href="/guides/redemption">Can the old owner take it back? The rule in each state</a></p>',
             *blocks, cta("your county", None, "FL").replace("real your county listings", "real listings"), foot()]
     return "\n".join(body)
 
@@ -745,6 +747,7 @@ def start_page(doc: dict) -> str:
         "<p>Before you bid, find out when the deed or certificate comes, whether the former owner can take the property "
         "back, and what the law says about quiet title. Each state guide has an <b>After you win</b> section with "
         "those answers. Before you build on or resell a property, ask a title company or an attorney about it.</p>",
+        '<p><a href="/guides/redemption">Can the old owner take it back? Compare the states</a></p>',
         example("Example: South Carolina, where the deed comes a year or more later", "SC", "AUCTIONS", "deed_when"),
         "</section>",
         # What people asked most in the tax-sale groups (second search, 2026-12-07).
@@ -787,6 +790,63 @@ def start_page(doc: dict) -> str:
     return "\n".join([head(title, desc, rel, [page_ld("Article", title, desc, rel, modified), breadcrumb_ld(trail)], True),
                       '<div class="g-layout"><div class="g-content">', *[c for c in content if c], call, "</div></div>",
                       foot()])
+
+
+# Which side of the sale each state's rule falls on; the answer itself is always the state's own VERIFIED one. A state
+# missing from both groups fails the build (tests), so a new state is placed by a person who has read its answer.
+REDEEM_AFTER = ("AL", "LA", "MO", "SC", "TN", "TX", "WY")
+REDEEM_BEFORE = ("AZ", "CO", "FL", "MI", "MN", "OK", "PA", "WI")
+
+
+def redemption_page(doc: dict) -> str:
+    """Every state's verified redemption answer side by side (asked most in the tax-sale groups, 2026-12-08)."""
+    rel = "/guides/redemption"
+    title = f"Tax sale redemption periods by state: can the owner take it back? — {BRAND}"
+    states = doc["states"]
+    desc = (f"How long a former owner can redeem a property after a tax sale in {len(states)} states, including Florida "
+            "and Texas. Each answer links to the law or official page.")
+    missing = set(states) - set(REDEEM_AFTER) - set(REDEEM_BEFORE)
+    if missing:
+        raise SystemExit(f"redemption page: place {sorted(missing)} in REDEEM_AFTER or REDEEM_BEFORE")
+    dates: list[str] = []
+
+    def rows(codes, ledger: str, qid: str) -> str:
+        out = []
+        for st in sorted((c for c in codes if c in states), key=lambda s: states[s]["name"]):
+            a = ledger_answers(states[st]["ledgers"].get(ledger)).get(qid)
+            if a and verified(a):
+                dates.append(a["verified_on"])
+                out.append(answer_html({"question": states[st]["name"]}, a, "state", "county", False)
+                           + f'\n<p class="g-moved"><a href="/guides/{st.lower()}/">{esc(states[st]["name"])} guide</a></p>')
+        return "\n".join(out)
+
+    trail = [("Guides", "/guides/"), ("Redemption by state", rel)]
+    content = [
+        crumbs([("Guides", "/guides/"), ("Redemption by state", "")]),
+        "<h1>Can the old owner take it back?</h1>",
+        '<p class="g-lead">To redeem means to pay what is owed and keep the property, or get it back. In some states the '
+        "owner can still do that after the sale. In others the time ends before it. Here is the rule in each state we "
+        "cover, with its source.</p>",
+        '<nav class="g-toc g-toc-steps" aria-label="On this page"><p class="g-toc-h">On this page</p><ol>'
+        '<li><a href="#after-sale">States where the owner can redeem after the sale</a></li>'
+        '<li><a href="#before-sale">States where the time ends before or around the sale</a></li>'
+        '<li><a href="#liens">If you buy a tax lien</a></li></ol></nav>',
+        '<section aria-labelledby="after-sale"><h2 id="after-sale">States where the owner can redeem after the sale</h2>',
+        "<p>Find out when the clock starts, and ask an attorney before you repair, rent or resell the property.</p>",
+        rows(REDEEM_AFTER, "AUCTIONS", "redemption_after_sale"), "</section>",
+        '<section aria-labelledby="before-sale"><h2 id="before-sale">States where the time ends before or around the sale</h2>',
+        "<p>Read the exceptions. The end of redemption does not mean the title is clear.</p>",
+        rows(REDEEM_BEFORE, "AUCTIONS", "redemption_after_sale"), "</section>",
+        '<section aria-labelledby="liens"><h2 id="liens">If you buy a tax lien</h2>',
+        "<p>A lien is a claim on the property, not the property. The owner can pay it off during this time.</p>",
+        rows(states, "LIENS_CERTIFICATES", "redemption_period"), "</section>",
+        "<p>These are the general rules. A court, a bankruptcy or a federal tax lien can change them. Ask the office that "
+        "runs the sale and an attorney about the property you want.</p>",
+    ]
+    modified = max(dates) if dates else doc["generated_at"]
+    call = cta("your county", None, "FL").replace("real your county listings", "real listings")
+    return "\n".join([head(title, desc, rel, [page_ld("Article", title, desc, rel, modified), breadcrumb_ld(trail)], True),
+                      '<div class="g-layout"><div class="g-content">', *content, call, "</div></div>", foot()])
 
 
 ALERT_PAGES = {
@@ -843,7 +903,8 @@ def build() -> dict[Path, str]:
     doc = json.loads(GUIDE_JSON.read_text(encoding="utf-8"))
     plan = plan_counties(doc)
     files: dict[Path, str] = {OUT_DIR / "guides.css": CSS, OUT_DIR / "index.html": index_page(doc, plan),
-                              OUT_DIR / "start.html": start_page(doc)}
+                              OUT_DIR / "start.html": start_page(doc),
+                              OUT_DIR / "redemption.html": redemption_page(doc)}
     for st, counties in plan.items():
         state = doc["states"][st]
         files[OUT_DIR / st.lower() / "index.html"] = state_page(doc, st, state, counties)
@@ -856,7 +917,7 @@ def build() -> dict[Path, str]:
 
 
 def guide_urls(plan: dict[str, list[str]]) -> list[str]:
-    urls = [url_for("/guides/"), url_for("/guides/start")]
+    urls = [url_for("/guides/"), url_for("/guides/start"), url_for("/guides/redemption")]
     for st in sorted(plan):
         urls.append(url_for(f"/guides/{st.lower()}/"))
         urls += [url_for(f"/guides/{st.lower()}/{slug(c)}") for c in plan[st]]

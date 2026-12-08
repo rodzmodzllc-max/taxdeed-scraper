@@ -3910,10 +3910,10 @@ const lastNameEl = document.getElementById("lastName");
 const companyEl = document.getElementById("company");
 const addressEl = document.getElementById("address");
 const phoneEl = document.getElementById("phone");
-// 2026-10-10: sign-up asks for name and address only; company and phone are
-// optional and live in Edit profile. companyEl / phoneEl are null on the
-// sign-in page now and stay declared for the profile code paths.
-const SIGNUP_PROFILE_FIELDS = [firstNameEl, lastNameEl, addressEl];
+// Sign-up asks for a name only (2026-12-08: the address is no longer asked);
+// address, company and phone are optional and live in Edit profile. The three
+// elements are null on the sign-in page and stay declared.
+const SIGNUP_PROFILE_FIELDS = [firstNameEl, lastNameEl];
 
 // "Sign in" is the default; the toggle flips this to a self-serve signup
 // flow (sb.auth.signUp). NOTE: this only controls whether a Supabase Auth
@@ -3969,7 +3969,9 @@ if (authModeToggle) {
   // "Create a free account" on the public guide and listings pages (2026-12-07)
   // opens the card in create mode. After this script has run: setAuthMode uses
   // parts declared further down.
-  if (/[?&]signup=1(?:&|$)/.test(location.search)) setTimeout(() => setAuthMode("signup"), 0);
+  // So does a link from one of our posts (?ref= / utm_source=, 2026-12-08): that
+  // visitor is new far more often than not, and Sign in stays one tap away.
+  if (/[?&](?:signup=1(?:&|$)|ref=\w|utm_source=\w)/.test(location.search)) setTimeout(() => setAuthMode("signup"), 0);
 }
 
 // Supabase Auth's raw sign-up errors are written for developers. The one a
@@ -4086,19 +4088,16 @@ if (authForm) {
       if (passwordConfirmEl) passwordConfirmEl.removeAttribute("aria-invalid");
       const firstName = firstNameEl ? firstNameEl.value.trim() : "";
       const lastName = lastNameEl ? lastNameEl.value.trim() : "";
-      const address = addressEl ? addressEl.value.trim() : "";
-      // Name and address are required (2026-10-10: company and phone are no
-      // longer asked at sign-up - they are optional in Edit profile).
-      if (!firstName || !lastName || !address) {
+      if (!firstName || !lastName) {
         if (authMsg) {
           authMsg.className = "auth-msg err";
-          authMsg.textContent = "Please fill in your name and address.";
+          authMsg.textContent = "Please fill in your first and last name.";
         }
         return;
       }
       if (btn) btn.disabled = true;
       if (authMsg) { authMsg.className = "auth-msg"; authMsg.textContent = "Creating account"; }
-      const profile = { first_name: firstName, last_name: lastName, address };
+      const profile = { first_name: firstName, last_name: lastName };
       // 2026-10-04: sign-up goes through the self-signup Edge Function
       // (supabase/functions/self-signup), which creates the account already
       // confirmed and sends NO e-mail - Supabase's built-in sender allows only
@@ -4349,16 +4348,15 @@ renderOAuthButtons();
 detectOAuthProviders();
 
 // An account created through a provider has none of the sign-up form's
-// details (name, address). The pending screen asks for the missing ones,
+// details (first and last name). The pending screen asks for the missing ones,
 // pre-filled from the name the provider shared; they are saved to the
 // account's own metadata (auth.updateUser), the same place the sign-up form
 // and the Edit profile form keep them. Saving changes nothing about access -
-// approval still decides. Company and phone are optional (Edit profile),
-// so they are never demanded here (2026-10-10).
+// approval still decides. Address, company and phone are optional (Edit
+// profile), so they are never demanded here (2026-12-08).
 var PENDING_DETAIL_FIELDS = [
   ["first_name", "First name", "given-name", "text"],
-  ["last_name", "Last name", "family-name", "text"],
-  ["address", "Address", "street-address", "text"]
+  ["last_name", "Last name", "family-name", "text"]
 ];
 function pendingDetailsMissing(meta) {
   return PENDING_DETAIL_FIELDS.some(([k]) => !String((meta || {})[k] || "").trim());
@@ -4398,7 +4396,7 @@ function renderPendingDetails() {
     const data = {};
     PENDING_DETAIL_FIELDS.forEach(([k]) => { data[k] = String(form.elements[k].value || "").trim(); });
     if (Object.values(data).some(v => !v)) {
-      if (msg) { msg.className = "auth-msg err"; msg.textContent = "Please fill in your name and address."; }
+      if (msg) { msg.className = "auth-msg err"; msg.textContent = "Please fill in your first and last name."; }
       return;
     }
     const btn = form.querySelector('button[type="submit"]');
@@ -15445,9 +15443,9 @@ if (profileForm) profileForm.addEventListener("submit", async e => {
     address: PF("pfAddress").value.trim(),
     phone: PF("pfPhone").value.trim()
   };
-  // Name and address are required; company and phone are optional (2026-10-10).
-  if (!data.first_name || !data.last_name || !data.address) {
-    if (pfMsg) { pfMsg.className = "auth-msg err"; pfMsg.textContent = "Please fill in your name and address."; }
+  // Only the name is required (2026-12-08).
+  if (!data.first_name || !data.last_name) {
+    if (pfMsg) { pfMsg.className = "auth-msg err"; pfMsg.textContent = "Please fill in your first and last name."; }
     return;
   }
   if (btn) btn.disabled = true;
