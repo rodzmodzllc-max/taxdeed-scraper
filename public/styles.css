@@ -1893,6 +1893,40 @@ body[data-page="admin"] .attn-problem{font-size:.92rem;line-height:1.45}
 .detail-btn.danger{color:var(--bad);border-color:var(--bad)}
 .ss-email-offer{border:1px solid var(--card-line);border-radius:8px;padding:.6rem .7rem;margin:0 0 .6rem;background:var(--card);font-size:.82rem;overflow-wrap:anywhere}
 .ss-email-offer p{margin:0 0 .5rem}
+/* "Watch a county" (2026-12-07): app.js renderWatchPicker */
+.watch-picker{max-width:520px}
+[data-ledger] #watchPickerModal .watch-picker{height:auto;max-height:92vh;overflow-y:auto}
+#watchPickerInner #watchPickerHead{font-size:1.4rem!important;line-height:1.25;margin-right:3rem}
+#watchPickerInner > .detail-close{position:relative;top:auto}
+.watch-picker p{margin:.3rem 0 .6rem;font-size:.88rem;line-height:1.5}
+.watch-label{display:block;margin:.7rem 0 .25rem;font-size:.88rem;font-weight:700;color:var(--ink)}
+.watch-picker select,.watch-picker input[type=search]{width:100%;min-height:44px;padding:.5rem .65rem;box-sizing:border-box;border:1px solid var(--rule-strong,var(--card-line));border-radius:4px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.watch-counties{max-height:156px;overflow-y:auto;margin:.4rem 0 0;border:1px solid var(--card-line);border-radius:4px;background:var(--card)}
+.watch-row{display:flex;align-items:flex-start;gap:.6rem;min-height:44px;padding:.65rem .7rem;box-sizing:border-box;font-size:.92rem;line-height:1.35;color:var(--ink);cursor:pointer}
+.watch-row input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.watch-counties .watch-row + .watch-row{border-top:1px solid var(--card-line)}
+.watch-picker .watch-group{margin:0;padding:.5rem .7rem;border-top:1px solid var(--card-line);font-size:.78rem;font-weight:700;color:var(--ink-soft)}
+.watch-picker .watch-none{margin:0;padding:.8rem .7rem;color:var(--ink-soft)}
+.watch-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 0}
+.watch-chip{min-height:36px;padding:.3rem .7rem;border:1px solid var(--accent);border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:.84rem;cursor:pointer}
+.watch-picker .watch-missing{margin:.5rem 0 0;color:var(--ink-soft)}
+.watch-kinds{margin:.4rem 0 .3rem;padding:0;border:0;min-width:0}
+.watch-kinds .watch-row{padding:.5rem 0}
+.watch-sub{display:block;font-size:.82rem;color:var(--ink-soft)}
+.watch-email{padding:.5rem 0;overflow-wrap:anywhere}
+.watch-picker .watch-error{margin:.2rem 0;color:var(--bad);font-weight:600}
+.watch-error:empty{display:none}
+/* The two answers stay in reach while the form scrolls. */
+.watch-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;position:sticky;bottom:-1.1rem;margin:.6rem 0 -.4rem;padding:.6rem 0 1rem;background:var(--paper-white,var(--paper));border-top:1px solid var(--card-line);box-shadow:0 2rem 0 var(--paper-white,var(--paper))}
+.watch-actions .watch-error{flex:1 0 100%}
+#watchDone + .watch-actions{border-top:0}
+.watch-quiet{min-height:46px;padding:.6rem 1rem;border:0;background:none;color:var(--ink);font:inherit;font-size:.92rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.watch-actions .detail-btn:disabled{opacity:.6;cursor:default}
+.watch-actions .detail-btn{min-height:46px;padding:.6rem 1.1rem}
+.watch-picker .watch-later{margin-bottom:.9rem;font-size:.8rem;color:var(--ink-soft)}
+.watch-picker :is(button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#watchDone:focus{outline:none}
+.alert-watch{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 .6rem}
 .alert-prefs{display:flex;flex-direction:column;gap:.3rem;margin:0 0 .6rem}
 .alert-actions{display:flex;gap:.5rem;align-items:center;font-size:.78rem;margin:.2rem 0 .4rem}
 .alert-item.unread .dec-what b::before{content:"";display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:var(--accent);margin-right:.35rem;vertical-align:middle}

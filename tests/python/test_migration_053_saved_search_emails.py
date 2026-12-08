@@ -1,6 +1,6 @@
 """Migration 053 (2026-12-07): the daily saved-search e-mail.
 
-Static layer: grants, the two off-by-default switches, the workflow.
+Static layer: grants, the one switch in the database, the workflow.
 Live layer (needs a local PostgreSQL, e.g. TDW_SCRATCH_PG): a minimal auth +
 024 fixture, 053 applied twice, then who is e-mailed, what, how often, and
 what happens when a run stops half way.
@@ -27,6 +27,7 @@ def code(sql: str) -> str:
 
 C = code(SQL)
 TABLES = ("alert_email_tokens", "alert_email_batches", "alert_email_items")
+SIGNED_IN = ("saved_search_email_offered()", "admin_saved_search_email_mode()", "admin_set_saved_search_email(text)")
 
 
 def test_s01_tables_and_functions_are_for_the_service_role_only():
@@ -34,24 +35,32 @@ def test_s01_tables_and_functions_are_for_the_service_role_only():
         assert re.search(rf"alter table public\.{t} +enable row level security", C), t
         assert re.search(rf"revoke all on public\.{t} +from public, anon, authenticated", C), t
     assert "create policy" not in C
-    assert not re.search(r"grant [^;]* to [^;]*(anon|authenticated)", C)
     names = set(re.findall(r"create or replace function public\.(\w+)", C)) - {"stamp_alert_email_enabled"}
     listed = set(re.findall(r"'(\w+)\([a-z, ]*\)'", C))
-    assert names == listed
+    assert names - listed == {f.split("(")[0] for f in SIGNED_IN}
     assert C.count("security definer set search_path = public") == len(names)
+    # The only grants to a customer role: one question about oneself, and two that check is_admin().
+    assert sorted(re.findall(r"grant ([^;]*) to (?:anon|authenticated)[^;]*;", C)) == sorted(f"execute on function public.{f}" for f in SIGNED_IN)
+    for f in SIGNED_IN:
+        assert f"revoke all on function public.{f} from public, anon, authenticated" in C, f
+    assert not re.search(r"(grant|policy)[^;]*app_settings", C)
 
 
-def test_s02_the_workflow_is_inert_unless_switched_on():
+def test_s02_there_is_one_switch_and_it_is_in_the_database():
+    assert "values ('saved_search_email', '{\"mode\": \"off\"}'::jsonb) on conflict (key) do nothing" in C
+    for path in ("config.js", "public/app.js", "tests/config.js", ".github/workflows/saved-search-email.yml",
+                 "supabase/functions/saved-search-email/index.ts", "supabase/functions/_shared/saved_search_email_core.js"):
+        text = (ROOT / path).read_text(encoding="utf-8")
+        assert "savedSearchEmail" not in text and "SAVED_SEARCH_EMAIL" not in text, path
     wf = (ROOT / ".github" / "workflows" / "saved-search-email.yml").read_text(encoding="utf-8")
-    assert "if: github.event_name == 'workflow_dispatch' || vars.SAVED_SEARCH_EMAIL == 'on'" in wf
+    assert "vars." not in wf and "if: github" not in wf          # off means: the database hands out nobody
     assert re.search(r"dry_run:\s+description:.*\s+type: boolean\s+default: true", wf)
     assert "secrets." not in wf and "cancel-in-progress: false" in wf
 
 
-def test_s03_the_app_offers_nothing_unless_switched_on():
-    assert re.search(r'^\s*savedSearchEmail: "(on|off)",', (ROOT / "config.js").read_text(encoding="utf-8"), re.M)
+def test_s03_the_app_offers_nothing_unless_the_database_says_so():
     app = (ROOT / "public" / "app.js").read_text(encoding="utf-8")
-    assert 'savedSearchEmail || "off") === "on"' in app
+    assert 'sb.rpc("saved_search_email_offered")' in app and "!error && data === true" in app
     assert "E-mail alerts are not available yet; alerts appear here only" in app
 
 
@@ -66,11 +75,17 @@ end $$;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 create schema auth;
+grant usage on schema auth to anon, authenticated, service_role;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
 create table auth.users (id uuid primary key, email varchar(255), email_confirmed_at timestamptz default now(),
   banned_until timestamptz, deleted_at timestamptz);
 create table public.profiles (id uuid primary key references auth.users(id) on delete cascade, approved boolean not null default false,
-  trial_ends_at timestamptz, access_revoked_at timestamptz);
-create table public.app_settings (key text primary key, value jsonb not null);
+  is_admin boolean not null default false, trial_ends_at timestamptz, access_revoked_at timestamptz);
+create function public.is_admin() returns boolean language sql stable security definer set search_path = public as
+  $$ select coalesce((select is_admin from public.profiles where id = auth.uid()), false) $$;
+create table public.app_settings (key text primary key, value jsonb not null, updated_at timestamptz not null default now());
+alter table public.app_settings enable row level security;
+revoke all on public.app_settings from anon, authenticated;
 create table public.properties (id uuid primary key default gen_random_uuid(), state text default 'FL', county text default 'Bay',
   source text not null, source_id text, harvester_source text, status text default 'active', delisted_at timestamptz,
   publication_status text, last_seen_at timestamptz default now(), sale_date date, address text, parcel text, case_no text,
@@ -128,10 +143,11 @@ def db():
         subprocess.run([*prefix, "-d", "postgres", "-Atc", f"drop database if exists {name} with (force)"], capture_output=True)
 
 
-def reset(db, extra=""):
-    """One approved person (U) who turned e-mails on two days ago, one search, one listing, one alert."""
+def reset(db, extra="", mode='{"mode": "on"}'):
+    """The switch on; one approved person (U) who turned e-mails on two days ago, one search, one listing, one alert."""
     out = db(f"""set client_min_messages = warning;
 truncate auth.users, public.properties, public.app_settings, public.hidden cascade;
+{f"insert into public.app_settings (key, value) values ('saved_search_email', '{mode}');" if mode else ""}
 insert into auth.users (id, email) values ('{U}', 'u@example.com'), ('{V}', 'v@example.com');
 insert into public.profiles (id, approved) values ('{U}', true), ('{V}', false);
 insert into public.alert_preferences (user_id, email_enabled) values ('{U}', true);
@@ -155,12 +171,27 @@ def finish(db, row, outcome, maybe="false"):
     return db(f"set role service_role; select public.finish_saved_search_email('{row['batch_id']}', {row['attempt']}, '{outcome}', 'm', 'E', {maybe});")
 
 
+def ask(db, uid, sql, role="authenticated"):
+    return db(f"set role {role}; set request.uid = '{uid}'; {sql}")
+
+
 def due(db):
     return json.loads(db("set role service_role; select public.preview_saved_search_emails();"))["alerts"]
 
 
+def test_l00_applying_the_file_leaves_it_off(db):
+    # The fixture applied 053 twice and nothing else has touched the setting yet.
+    assert db("select value->>'mode' from public.app_settings where key = 'saved_search_email';") == "off"
+    assert db("select public.saved_search_email_mode();") == "off"
+
+
 def test_l01_customers_and_anon_reach_nothing(db):
     reset(db)
+    for f in SIGNED_IN:
+        assert "permission denied" in db(f"set role anon; select public.{f.replace('text', chr(39) + 'on' + chr(39))};"), f
+    assert "permission denied" in db("set role authenticated; select * from public.app_settings;")
+    assert "permission denied" in db("set role authenticated; update public.app_settings set value = '{\"mode\": \"on\"}';")
+    assert "permission denied" in db("set role authenticated; select public.saved_search_email_mode();")
     for role in ("anon", "authenticated"):
         for q in (*(f"select * from public.{t}" for t in TABLES), "select public.preview_saved_search_emails()",
                   "select * from public.claim_saved_search_emails()", "select * from public.alert_email_recipients()",
@@ -226,8 +257,8 @@ def test_l04_a_refused_email_is_retried_then_its_alerts_go_into_the_next_one(db)
     ("update public.profiles set approved = false;", 0),
     ("update public.profiles set approved = false, trial_ends_at = now() - interval '1 hour';", 0),
     ("update public.profiles set approved = false, trial_ends_at = now() + interval '1 hour';", 1),
-    ("update public.profiles set approved = false; insert into public.app_settings values ('open_access', '{\"enabled\": true}');", 1),
-    ("update public.profiles set access_revoked_at = now(); insert into public.app_settings values ('open_access', '{\"enabled\": true}');", 0),
+    ("update public.profiles set approved = false; insert into public.app_settings (key, value) values ('open_access', '{\"enabled\": true}');", 1),
+    ("update public.profiles set access_revoked_at = now(); insert into public.app_settings (key, value) values ('open_access', '{\"enabled\": true}');", 0),
     ("update auth.users set email_confirmed_at = null;", 0),
     ("update auth.users set banned_until = now() + interval '1 day';", 0),
     ("update public.user_alerts set kind = 'watched_status';", 0),
@@ -303,3 +334,67 @@ def test_l10_deleting_the_account_removes_everything(db):
     claim(db)
     db(f"delete from auth.users where id = '{U}';")
     assert db(" union all ".join(f"select count(*) from public.{t}" for t in TABLES) + ";").split() == ["0", "0", "0"]
+
+
+@pytest.mark.parametrize("value", [None, "{}", "null", '"on"', "true", '["on"]', '{"mode": "off"}', '{"mode": "ON"}', '{"mode": "on "}',
+                                   '{"mode": true}', '{"mode": null}', '{"mode": ["on"]}', '{"enabled": true}'])
+def test_l11_anything_but_test_or_on_is_off_and_writes_nothing(db, value):
+    reset(db, "update public.profiles set is_admin = true;", mode=value)
+    assert db("select public.saved_search_email_mode();") == "off"
+    assert ask(db, U, "select public.saved_search_email_offered();") == "f"
+    assert json.loads(db("set role service_role; select public.preview_saved_search_emails();")) == {"sending": "off", "people": 0, "alerts": 0, "listings": 0}
+    assert claim(db) == []
+    assert db(" union all ".join(f"select count(*) from public.{t}" for t in TABLES) + ";").split() == ["0", "0", "0"]
+
+
+def second_person(db):
+    """V: approved, opted in two days ago, with a search and an alert of its own."""
+    assert db(f"""set client_min_messages = warning; update public.profiles set approved = true;
+insert into public.alert_preferences (user_id, email_enabled) values ('{V}', true);
+alter table public.alert_preferences disable trigger user;
+update public.alert_preferences set email_enabled_at = now() - interval '2 days';
+alter table public.alert_preferences enable trigger user;
+insert into public.saved_searches (id, user_id, name) values ('{V}', '{V}', 'Mine');
+insert into public.user_alerts (user_id, kind, property_id, saved_search_id) values ('{V}', 'saved_search_new_match', '{P}', '{V}');""") == ""
+
+
+def test_l12_test_mode_reaches_administrators_only_and_on_everybody(db):
+    reset(db, mode='{"mode": "test"}')
+    second_person(db)
+    assert due(db) == 0 and claim(db) == []                   # nobody is an administrator
+    assert ask(db, U, "select public.saved_search_email_offered();") == "f"
+    db(f"update public.profiles set is_admin = true where id = '{U}';")
+    assert [ask(db, u, "select public.saved_search_email_offered();") for u in (U, V)] == ["t", "f"]
+    assert [r["email"] for r in claim(db)] == ["u@example.com"]
+    db("update public.app_settings set value = '{\"mode\": \"on\"}' where key = 'saved_search_email';")
+    assert [ask(db, u, "select public.saved_search_email_offered();") for u in (U, V, uuid.uuid4())] == ["t", "t", "f"]
+    assert [r["email"] for r in claim(db)] == ["v@example.com"]
+
+
+def test_l13_turning_it_off_stops_a_retry_and_test_drops_a_customers(db):
+    reset(db)
+    r = claim(db)[0]
+    finish(db, r, "failed")
+    db("update public.alert_email_batches set next_attempt_at = now();")
+    setting = "update public.app_settings set value = '{{\"mode\": \"{}\"}}' where key = 'saved_search_email';"
+    db(setting.format("off"))
+    assert claim(db) == []
+    assert db("select status, attempts from public.alert_email_batches;") == "failed|1"
+    db(setting.format("test"))
+    assert claim(db) == []                                    # U is not an administrator
+    assert db("select status from public.alert_email_batches;") == "skipped"
+
+
+def test_l14_only_an_administrator_reads_or_sets_the_mode(db):
+    reset(db, f"update public.profiles set is_admin = true where id = '{V}';", mode=None)
+    assert ask(db, U, "select public.admin_saved_search_email_mode() is null;") == "t"
+    assert "administrators only" in ask(db, U, "select public.admin_set_saved_search_email('on');")
+    assert "administrators only" in db("set role authenticated; select public.admin_set_saved_search_email('on');")
+    assert db("select public.saved_search_email_mode();") == "off"
+    assert ask(db, V, "select public.admin_saved_search_email_mode();") == "off"
+    for mode in ("test", "on", "off"):
+        assert ask(db, V, f"select public.admin_set_saved_search_email('{mode}');") == mode
+        assert ask(db, V, "select public.admin_saved_search_email_mode();") == mode
+    for bad in ("'ON'", "'yes'", "null"):
+        assert "off, test or on" in ask(db, V, f"select public.admin_set_saved_search_email({bad});")
+    assert db("select public.saved_search_email_mode();") == "off"

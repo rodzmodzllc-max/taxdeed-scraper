@@ -104,6 +104,15 @@ row-level security) whether the signed-in account is an admin. Anyone else
       <span id="adminOpenAccessText"></span>
       <button class="admin-btn admin-btn-quiet" type="button" id="adminOpenAccessToggle"></button>
     </p>
+    <!-- The daily saved-search e-mail (migration 053): the server's one switch. -->
+    <p class="admin-filters admin-open-access" id="adminSearchEmail" hidden>
+      <label for="adminSearchEmailMode">Daily e-mail for saved searches</label>
+      <select id="adminSearchEmailMode">
+        <option value="off">Off: nobody gets it</option>
+        <option value="test">Test: administrators only</option>
+        <option value="on">On: everybody who asked for it</option>
+      </select>
+    </p>
     <div class="admin-customers" id="adminCustomersList"></div>
     <p class="admin-note" id="adminAccountActionStatus" role="status" aria-live="polite"></p>
   </section>

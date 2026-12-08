@@ -117,6 +117,26 @@ The account menu has **Alerts** with an unread count. The modal carries:
 - **Preferences:** watched-property changes and saved-search matches.
 - **E-mail:** off until switched on (below). While off, a disabled checkbox says
   e-mail alerts are not available yet, and nothing is sent.
+- **Watch a county** (a parish in Louisiana): the picker below.
+
+### Watch a county (2026-12-07)
+
+A small dialog: state, one or more counties, and the kind (Auctions, Available,
+Liens & Certificates). Saving makes one ordinary saved search per kind
+(`{ledger, counties, available_only}`), so matching, alerts and e-mail need
+nothing new. `openWatchPicker()` in `app.js`; test `tests/audit/watch-picker.mjs`.
+
+- **Offered once** to an account with no saved search: after the welcome on a
+  first visit, otherwise when nothing else is open. Closing it in any way counts
+  as an answer. The account remembers it (`user_metadata.watch_asked_at`), and so
+  does the browser.
+- **Always there:** account menu and Alerts.
+- It names what TAXACQ does not read yet (`county-intelligence.json`), so nobody
+  waits for a list that does not exist.
+- The e-mail box appears only when the e-mail is offered to that person, and is
+  never ticked for them. Otherwise the dialog says new listings show up in Alerts.
+- A search saved for another state gets its starting point when that state's page
+  is first opened (`ssSetStart()`), so old listings are not called new.
 
 ### Saved-search e-mails (2026-12-07; written, NOT switched on)
 
@@ -132,32 +152,41 @@ One e-mail a day at most, with the new matches of a person's saved searches.
   choose a recipient. Logic: `_shared/saved_search_email_core.js`.
 - **Schedule:** `.github/workflows/saved-search-email.yml`.
 
-Three switches, all off by default:
+**One switch, in the database:** `public.app_settings`, key `saved_search_email`.
 
-| Switch | Where | Off means |
+| `value` | Who is e-mailed | Who sees the e-mail choice in the app |
 |---|---|---|
-| `SAVED_SEARCH_EMAIL` = `on` | Supabase Edge Function secret | the function sends nothing (the kill switch) |
-| `SAVED_SEARCH_EMAIL` = `on` | GitHub repository variable | the scheduled run is skipped |
-| `savedSearchEmail: "on"` | root `config.js` | the app offers no e-mail |
+| `{"mode":"off"}`, no row, or anything else | nobody | nobody |
+| `{"mode":"test"}` | administrators who turned it on | administrators |
+| `{"mode":"on"}` | everybody who turned it on | every signed-in account |
+
+- `claim_saved_search_emails` reads it on every call, so the sender cannot go
+  around it. Off claims nothing and writes nothing.
+- The app asks `saved_search_email_offered()`: one yes or no about the person
+  asking. Customers cannot read or change `app_settings`.
+- Administrators change it in the admin area (People, "Daily e-mail for saved
+  searches"), through `admin_set_saved_search_email()`.
+- The workflow always runs. Until the function is deployed and 053 is applied it
+  ends green with a warning.
 
 To switch on, in this order:
 
 1. The owner approves sending and confirms the postal address printed in the
    e-mail (`GUIDE_NOTIFY.address` in `_shared/guide_notify_core.js`).
 2. Merge; check that `https://taxacq.com/alerts/search-emails-off` opens.
-3. Apply `scripts/migrations/053_saved_search_emails.sql`.
+3. Apply `scripts/migrations/053_saved_search_emails.sql`. The mode is off.
 4. Deploy `saved-search-email` with JWT verification OFF (with its `_shared`
    files). `RESEND_API_KEY` is already set for guide-notify.
 5. Run the workflow by hand with "Count only" ticked: it must answer
-   `"mode":"dry_run","sending":"off"`.
-6. Test on the owner's account only: set its `alert_preferences.email_enabled`
-   to true, check that the dry run counts one person at most once an alert
-   exists, set the function secret to `on`, run the workflow with the box
-   cleared, then read the e-mail and use its unsubscribe link.
-7. Set the repository variable to `on`.
-8. Set `savedSearchEmail: "on"` in `config.js` and bump the cache in `sw.js`.
+   `"mode":"dry_run","sending":"off"` and zero people.
+6. Set the mode to **test**. As an administrator, reload the app, tick the e-mail
+   box in Alerts and have a saved search. After its next new match the dry run
+   counts one person. Run the workflow with the box cleared (or wait for the
+   schedule), read the e-mail and use its unsubscribe link.
+7. Set the mode to **on**.
 
-To stop: remove the function secret (immediate), then set `config.js` to `"off"`.
+To stop: set the mode to **off**. A call already under way finishes what it
+claimed, at most 25 e-mails; nothing more is claimed.
 
 Without 024 the modal says alerts are not enabled. Watchlist changes are still
 compared in the browser (the existing snapshot, now also comparing:

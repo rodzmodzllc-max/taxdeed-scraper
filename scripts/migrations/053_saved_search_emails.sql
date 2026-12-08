@@ -4,7 +4,17 @@
 -- scripts/detect_property_changes.py already writes every match to public.user_alerts
 -- (kind saved_search_new_match, migration 024). Nothing here matches again: it decides which
 -- of those alerts may be e-mailed, to whom, and records that they were.
--- Sender: supabase/functions/saved-search-email (off unless its own switch is set).
+-- Sender: supabase/functions/saved-search-email.
+--
+-- THE SWITCH is one row of public.app_settings (043): key 'saved_search_email', value
+--   {"mode": "off"}   nothing is claimed, so nothing is sent. Also what a missing row, a typo or
+--                     any other value means. Applying this file leaves it here.
+--   {"mode": "test"}  only administrators (profiles.is_admin) who turned the e-mails on.
+--   {"mode": "on"}    everybody who turned the e-mails on.
+-- claim_saved_search_emails reads it on every call, so the rule does not depend on the sender.
+-- app_settings keeps 043's access: RLS on, no policy, service role only. A signed-in person can ask
+-- one question, saved_search_email_offered() (is it offered to ME?), and an administrator can read
+-- and set the mode (the admin area), as 046 does for the free period.
 --
 --   alert_preferences.email_enabled_at  when the person turned the e-mails on (a trigger sets it,
 --                       never the client). Alerts older than that are never e-mailed.
@@ -12,7 +22,7 @@
 --   alert_email_batches one row per person and UTC day: the once-a-day rule and the outcome.
 --   alert_email_items   which alert went into which e-mail. alert_id is the primary key, so an
 --                       alert can be in one e-mail only.
--- The three tables and every function below are for the service role only.
+-- The three tables, and every function but those three, are for the service role only.
 --
 -- Who: e-mails on (default off), saved-search alerts on, the search's own alerts on, the account
 -- admitted as is_approved() admits it (approved, in its trial, or the free period), not cancelled,
@@ -30,8 +40,9 @@
 -- e-mail is retried for 20 hours; then its alerts are released to the next day's e-mail. One that
 -- may have been delivered is never released.
 --
--- Rollback: drop the trigger and the eight functions, the three alert_email_* tables, then
---   alter table public.alert_preferences drop column email_enabled_at;
+-- To stop sending: set the mode to off. Rollback: drop the trigger and the functions below, the three
+--   alert_email_* tables, then alter table public.alert_preferences drop column email_enabled_at;
+--   delete from public.app_settings where key = 'saved_search_email';
 
 begin;
 
@@ -96,7 +107,52 @@ revoke all on public.alert_email_batches from public, anon, authenticated;
 revoke all on public.alert_email_items   from public, anon, authenticated;
 grant all on public.alert_email_tokens, public.alert_email_batches, public.alert_email_items to service_role;
 
--- People who may be e-mailed now, with the address they sign in with.
+-- Off until an administrator says otherwise. Applying the file again never changes a mode already set.
+insert into public.app_settings (key, value) values ('saved_search_email', '{"mode": "off"}'::jsonb)
+on conflict (key) do nothing;
+
+-- 'off', 'test' or 'on'; anything that is not exactly one of the last two is 'off'.
+create or replace function public.saved_search_email_mode()
+returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce((select value ->> 'mode' from public.app_settings
+                    where key = 'saved_search_email' and value ->> 'mode' in ('test', 'on')), 'off');
+$$;
+
+-- Is the e-mail offered to the person who asks? The only thing a customer can learn about the switch.
+create or replace function public.saved_search_email_offered()
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles pr, (select public.saved_search_email_mode() as mode) s
+                  where pr.id = auth.uid() and pr.access_revoked_at is null
+                    and (s.mode = 'on' or (s.mode = 'test' and pr.is_admin)));
+$$;
+
+-- The admin area: read and set the mode. Administrators only, checked here.
+create or replace function public.admin_saved_search_email_mode()
+returns text
+language sql stable security definer set search_path = public as $$
+  select case when public.is_admin() then public.saved_search_email_mode() end;
+$$;
+
+create or replace function public.admin_set_saved_search_email(p_mode text)
+returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_admin() is not true then
+    raise exception 'admin_set_saved_search_email: administrators only' using errcode = '42501';
+  end if;
+  if p_mode is null or p_mode not in ('off', 'test', 'on') then
+    raise exception 'admin_set_saved_search_email: off, test or on' using errcode = '22023';
+  end if;
+  insert into public.app_settings (key, value, updated_at)
+  values ('saved_search_email', jsonb_build_object('mode', p_mode, 'reason', 'Set from the admin area', 'by', auth.uid()), now())
+  on conflict (key) do update set value = excluded.value, updated_at = now();
+  return public.saved_search_email_mode();
+end $$;
+
+-- People who may be e-mailed now, with the address they sign in with. Nobody while the mode is off,
+-- administrators only while it is test: every function below that picks people reads this one.
 create or replace function public.alert_email_recipients()
 returns table (user_id uuid, email text, since timestamptz)
 language sql stable security definer set search_path = public as $$
@@ -104,7 +160,9 @@ language sql stable security definer set search_path = public as $$
     from public.alert_preferences ap
     join public.profiles pr on pr.id = ap.user_id
     join auth.users u on u.id = ap.user_id
-   where ap.email_enabled and ap.email_enabled_at is not null and ap.saved_search_matches
+   where exists (select 1 from (select public.saved_search_email_mode() as mode) s
+                  where s.mode = 'on' or (s.mode = 'test' and pr.is_admin))
+     and ap.email_enabled and ap.email_enabled_at is not null and ap.saved_search_matches
      and pr.access_revoked_at is null
      and (pr.approved or pr.trial_ends_at > now()
           or coalesce((select (value->>'enabled')::boolean from public.app_settings where key = 'open_access'), false))
@@ -168,15 +226,15 @@ language sql stable security definer set search_path = public as $$
    where i.batch_id = p_batch and public.alert_email_visible(a.property_id, a.user_id);
 $$;
 
--- Dry run: counts only, writes nothing.
+-- Dry run: the mode, and how much would be sent in it now. Writes nothing.
 create or replace function public.preview_saved_search_emails()
 returns jsonb
 language sql stable security definer set search_path = public as $$
-  select jsonb_build_object('people', count(distinct user_id), 'alerts', count(*), 'listings', count(distinct property_id))
+  select jsonb_build_object('sending', public.saved_search_email_mode(), 'people', count(distinct user_id), 'alerts', count(*), 'listings', count(distinct property_id))
     from public.alert_email_due();
 $$;
 
--- Claim e-mails to send. Claims run one at a time (the advisory lock).
+-- Claim e-mails to send. Claims run one at a time (the advisory lock). Off: no row, and nothing is written.
 create or replace function public.claim_saved_search_emails(p_limit integer default 25, p_lease_seconds integer default 600)
 returns table (batch_id uuid, attempt integer, email text, token uuid, total bigint, items jsonb)
 language plpgsql security definer set search_path = public as $$
@@ -190,6 +248,7 @@ declare
   due_alerts bigint[];
 begin
   perform pg_advisory_xact_lock(hashtext('saved_search_email'));
+  if public.saved_search_email_mode() not in ('test', 'on') then return; end if;
 
   -- 1. Past the retry window.
   update public.alert_email_batches b
@@ -307,7 +366,7 @@ end $$;
 do $$
 declare f text;
 begin
-  foreach f in array array['alert_email_recipients()', 'alert_email_visible(uuid, uuid)', 'alert_email_due()',
+  foreach f in array array['saved_search_email_mode()', 'alert_email_recipients()', 'alert_email_visible(uuid, uuid)', 'alert_email_due()',
                            'alert_email_batch_alerts(uuid)', 'preview_saved_search_emails()',
                            'claim_saved_search_emails(integer, integer)',
                            'finish_saved_search_email(uuid, integer, text, text, text, boolean)',
@@ -316,5 +375,13 @@ begin
     execute format('grant execute on function public.%s to service_role', f);
   end loop;
 end $$;
+
+-- New functions are granted to anon and authenticated by default in this project, so the revoke names them.
+revoke all on function public.saved_search_email_offered() from public, anon, authenticated;
+revoke all on function public.admin_saved_search_email_mode() from public, anon, authenticated;
+revoke all on function public.admin_set_saved_search_email(text) from public, anon, authenticated;
+grant execute on function public.saved_search_email_offered() to authenticated;
+grant execute on function public.admin_saved_search_email_mode() to authenticated;
+grant execute on function public.admin_set_saved_search_email(text) to authenticated;
 
 commit;

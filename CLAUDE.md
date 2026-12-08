@@ -4117,9 +4117,12 @@ Stable facts:
 - **Guides:** `/guides/start` and "After you win" come from `build_public_guides.py` (`KIND_OF_SALE`, `AFTER_TOPICS`);
   a new state needs a `KIND_OF_SALE` entry. `deed_when` is in `JOURNEY_MAP` and `DEFAULT_JOURNEY`; keep them equal.
   The listings pages share the guide footer, so rebuild both.
-- **Saved-search e-mails are written and OFF:** migration 053, function `saved-search-email`, three switches (function
-  secret and repository variable `SAVED_SEARCH_EMAIL`, `config.js` `savedSearchEmail`). Owner approval first;
-  activation order in `docs/customer-monitoring.md` section 5.
+- **Saved-search e-mails are written and OFF:** migration 053, function `saved-search-email`. One switch, in the database:
+  `app_settings` `saved_search_email` = `{"mode":"off"|"test"|"on"}` (test = administrators only; anything else = off),
+  enforced inside `claim_saved_search_emails`. No config.js or secret switch. Owner approval first; activation order in
+  `docs/customer-monitoring.md` section 5.
+- **Watch a county** (`openWatchPicker()` in app.js): offered once to an account with no saved search, then in the account
+  menu and Alerts; it saves ordinary saved searches. The test stub's accounts count as already asked unless `?picker=1`.
 - **Sources:** `texas_closeout.DATED_LIST_SOURCE_IDS` closes a row still printed on a list dated to a held sale, never as
   sold. PBFCM "Results" PDFs are never inventory. A withdrawn ArcGIS list gets `superseded`. The accuracy watchdog
   saves its baseline after red runs too.

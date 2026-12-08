@@ -80,7 +80,7 @@ const TAB_LOADERS = {
   attention: { status: "adminAttentionStatus", what: "build the Needs attention list", run: () => refreshAttention() },
   people: { status: "adminCustomersStatus", what: "load the accounts", run: async () => {
     initAccountActions();
-    await Promise.all([refreshPending(), refreshOpenAccess()]);   // open access first: the account list names who the free period admits
+    await Promise.all([refreshPending(), refreshOpenAccess(), refreshSearchEmail()]);   // open access first: the account list names who the free period admits
     await refreshCustomers();
   } },
   usage: { status: "adminAnalysisStatus", what: "load usage", run: () => Promise.all([refreshUsageAnalysis(), refreshUsage()]) },
@@ -727,6 +727,26 @@ async function refreshOpenAccess() {
     st.textContent = turnOn ? "Free period turned on." : "Free period turned off.";
     await refreshOpenAccess();
     await refreshCustomers();
+  };
+}
+
+// The daily saved-search e-mail (migration 053): off, test (administrators
+// only) or on. The database enforces it; hidden until 053 is applied.
+async function refreshSearchEmail() {
+  const box = document.getElementById("adminSearchEmail"), sel = document.getElementById("adminSearchEmailMode");
+  if (!box || !sel) return;
+  const { data, error } = await sb.rpc("admin_saved_search_email_mode");
+  box.hidden = !!error || !["off", "test", "on"].includes(data);
+  if (box.hidden) return;
+  sel.value = data;
+  sel.onchange = async () => {
+    const want = sel.value, st = document.getElementById("adminAccountActionStatus");
+    if (want === "on" && !window.confirm("Turn the daily e-mail ON for everybody who asks for it? Do this only after a test e-mail reached you.")) { sel.value = data; return; }
+    sel.disabled = true;
+    const { error: e } = await sb.rpc("admin_set_saved_search_email", { p_mode: want });
+    sel.disabled = false;
+    st.textContent = e ? "Could not change the daily e-mail: " + e.message : `Daily e-mail for saved searches: ${sel.options[sel.selectedIndex].text}.`;
+    await refreshSearchEmail();
   };
 }
 

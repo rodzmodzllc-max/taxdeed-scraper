@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { SEARCH_EMAIL, SOURCE_LABELS, MAX_SHOWN, sendingEnabled, placeName, amountOf, officialLink, appLink, groupAlerts, listingFacts,
+import { SEARCH_EMAIL, SOURCE_LABELS, MAX_SHOWN, sendingMode, placeName, amountOf, officialLink, appLink, groupAlerts, listingFacts,
   renderEmail, runSavedSearchEmails, sendViaResend } from "../../supabase/functions/_shared/saved_search_email_core.js";
 import { GUIDE_NOTIFY } from "../../supabase/functions/_shared/guide_notify_core.js";
 
@@ -12,31 +12,37 @@ const item = (o = {}) => ({ alert_id: 1, search: "Bay lots", event: "new_listing
   url_auction: "https://bay.example.gov/sale?a=1&b=2", ...o });
 const row = (o = {}) => ({ batch_id: "b-1", attempt: 1, email: "a@example.com", token: TOKEN, total: 1, items: [item()], ...o });
 
-test("the kill switch is off unless the value is exactly 'on'", () => {
-  for (const v of [undefined, null, "", "off", "true", "1", "ON", " on"]) assert.equal(sendingEnabled(v), false, String(v));
-  assert.equal(sendingEnabled("on"), true);
+test("the mode is off unless the database says exactly 'test' or 'on'", () => {
+  for (const v of [undefined, null, "", "off", "true", true, 1, "ON", " on", ["on"], { mode: "on" }]) assert.equal(sendingMode(v), "off", String(v));
+  for (const v of ["test", "on"]) assert.equal(sendingMode(v), v);
   const ts = fs.readFileSync(new URL("../../supabase/functions/saved-search-email/index.ts", import.meta.url), "utf8");
-  assert.match(ts, /enabled: sendingEnabled\(Deno\.env\.get\("SAVED_SEARCH_EMAIL"\)\)/);
+  assert.match(ts, /mode: \(\) => rpc\("saved_search_email_mode"\)/);
+  assert.deepEqual([...ts.matchAll(/Deno\.env\.get\("(\w+)"\)/g)].map((m) => m[1]).sort(), ["RESEND_API_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_URL"]);
   assert.ok(!/req\.(json|formData|text)\(/.test(ts), "the request body is never read");
 });
 
-function fakeDb(rows) {
+function fakeDb(rows, mode = "on") {
   const log = [];
-  return { log, preview: async () => { log.push("preview"); return { people: 2, alerts: 5, listings: 4 }; },
+  return { log, mode: async () => mode, preview: async () => { log.push("preview"); return { sending: mode, people: 2, alerts: 5, listings: 4 }; },
     claim: async () => { log.push("claim"); return rows; }, finish: async (...a) => { log.push(a); return true; } };
 }
 
 test("off, not configured and dry run send nothing and claim nothing", async () => {
   const send = async () => { throw new Error("must not send"); };
-  let db = fakeDb([row()]);
-  assert.deepEqual(await runSavedSearchEmails({ enabled: false, db, send }), { mode: "send", sending: "off", claimed: 0, sent: 0, failed: 0, skipped: 0, stale: 0 });
-  assert.equal((await runSavedSearchEmails({ db, send })).sending, "off");
-  assert.equal((await runSavedSearchEmails({ enabled: true, configured: false, db, send })).error, "NOT_CONFIGURED");
+  let db = fakeDb([row()], "off");
+  assert.deepEqual(await runSavedSearchEmails({ db, send }), { mode: "send", sending: "off", claimed: 0, sent: 0, failed: 0, skipped: 0, stale: 0 });
   assert.deepEqual(db.log, []);
-  for (const enabled of [false, true]) {
-    db = fakeDb([row()]);
-    assert.deepEqual(await runSavedSearchEmails({ enabled, dryRun: true, db, send }),
-      { mode: "dry_run", sending: enabled ? "on" : "off", people: 2, alerts: 5, listings: 4 });
+  db = fakeDb([row()], undefined); db.mode = async () => null;
+  assert.equal((await runSavedSearchEmails({ db, send })).sending, "off");
+  db.mode = async () => { throw new Error("saved_search_email_mode_failed"); };     // unreadable: the run stops
+  await assert.rejects(runSavedSearchEmails({ db, send }));
+  assert.deepEqual(db.log, []);
+  db = fakeDb([row()], "test");
+  assert.equal((await runSavedSearchEmails({ configured: false, db, send })).error, "NOT_CONFIGURED");
+  assert.deepEqual(db.log, []);
+  for (const mode of ["off", "test", "on"]) {
+    db = fakeDb([row()], mode);
+    assert.deepEqual(await runSavedSearchEmails({ dryRun: true, db, send }), { mode: "dry_run", sending: mode, people: 2, alerts: 5, listings: 4 });
     assert.deepEqual(db.log, ["preview"]);
   }
 });
@@ -44,7 +50,7 @@ test("off, not configured and dry run send nothing and claim nothing", async () 
 test("one e-mail per batch, from the guide-alert address, with the unsubscribe headers and the batch's key", async () => {
   const sent = [], db = fakeDb([row(), row({ batch_id: "b-2", email: "c@example.com" })]);
   let pauses = 0;
-  const c = await runSavedSearchEmails({ enabled: true, db, send: async (m) => { sent.push(m); return { ok: true, id: "m" }; }, pause: async () => { pauses++; } });
+  const c = await runSavedSearchEmails({ db, send: async (m) => { sent.push(m); return { ok: true, id: "m" }; }, pause: async () => { pauses++; } });
   assert.equal(c.claimed, 2); assert.equal(c.sent, 2); assert.equal(pauses, 1);
   assert.equal(sent[0].from, GUIDE_NOTIFY.from);
   assert.deepEqual(sent.map((m) => m.to), ["a@example.com", "c@example.com"]);
@@ -65,7 +71,7 @@ test("the headers reach the provider; messages without headers are unchanged", a
 });
 
 test("outcomes: refused, unknown, already accepted, nothing to show", async () => {
-  const run = async (r, res) => { const db = fakeDb([r]); await runSavedSearchEmails({ enabled: true, db, send: async () => res }); return db.log[1]; };
+  const run = async (r, res) => { const db = fakeDb([r]); await runSavedSearchEmails({ db, send: async () => res }); return db.log[1]; };
   assert.deepEqual(await run(row(), { ok: false, code: "HTTP_500" }), ["b-1", 1, "failed", null, "HTTP_500", false]);
   assert.deepEqual(await run(row(), { ok: false, code: "NETWORK" }), ["b-1", 1, "failed", null, "NETWORK", true]);
   assert.deepEqual(await run(row(), { ok: false, code: "HTTP_409" }), ["b-1", 1, "failed", null, "HTTP_409", false]);

@@ -22,9 +22,10 @@ export const SEARCH_EMAIL = Object.freeze({
 });
 export const MAX_SHOWN = 20;
 
-// The kill switch. Off unless the value is exactly "on": absent, empty,
-// "true", "1" or a typo all mean off.
-export function sendingEnabled(value) { return value === "on"; }
+// The switch is in the database (app_settings 'saved_search_email', migration
+// 053): off, test (administrators only) or on. The claim enforces it; this copy
+// only stops early. Absent, empty, "true" or a typo all mean off.
+export function sendingMode(value) { return value === "on" || value === "test" ? value : "off"; }
 
 const line = (v) => String(v ?? "").replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, " ").replace(/\s+/g, " ").trim();
 const num = (v) => { const n = Number(v); return v !== null && v !== undefined && v !== "" && Number.isFinite(n) && n > 0 ? n : null; };
@@ -195,13 +196,13 @@ ${moreText ? `<p style="font-size:14px">${esc(moreText)}</p>\n` : ""}<p style="f
 }
 
 // One processing call. Returns counts only, never an address.
-// db: { preview() -> counts, claim(limit) -> rows,
+// db: { mode() -> off | test | on, preview() -> { sending, counts }, claim(limit) -> rows,
 //       finish(batch, attempt, outcome, messageId, error, maybeDelivered) -> bool }
-export async function runSavedSearchEmails({ enabled, configured = true, dryRun = false, db, send, limit = 25, pause = async () => {} }) {
-  const sending = enabled === true ? "on" : "off";
-  if (dryRun) return { mode: "dry_run", sending, ...(await db.preview()) };
+export async function runSavedSearchEmails({ configured = true, dryRun = false, db, send, limit = 25, pause = async () => {} }) {
+  if (dryRun) { const p = (await db.preview()) || {}; return { ...p, mode: "dry_run", sending: sendingMode(p.sending) }; }
+  const sending = sendingMode(await db.mode());
   const counts = { mode: "send", sending, claimed: 0, sent: 0, failed: 0, skipped: 0, stale: 0 };
-  if (enabled !== true) return counts;
+  if (sending === "off") return counts;
   if (!configured) return { ...counts, error: "NOT_CONFIGURED" };   // claim nothing that cannot be sent
   const rows = (await db.claim(limit)) || [];
   counts.claimed = rows.length;

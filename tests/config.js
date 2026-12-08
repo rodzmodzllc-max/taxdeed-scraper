@@ -22,8 +22,6 @@ try {
 try {
   window.TDW_CONFIG.unconfirmedLienGate = ["unconfirmedliens", "unconfirmed"].some(k => new URLSearchParams(location.search).get(k) === "1");
 } catch (e) { window.TDW_CONFIG.unconfirmedLienGate = false; }
-// ?ssemail=1 turns the saved-search e-mail choice on (production: "off").
-try { if (new URLSearchParams(location.search).get("ssemail") === "1") window.TDW_CONFIG.savedSearchEmail = "on"; } catch (e) { /* no location */ }
 // ?oauth=google,apple,azure turns the "Continue with ..." buttons on for the
 // sign-in tests (fixture only; the stub's signInWithOAuth never navigates).
 try {

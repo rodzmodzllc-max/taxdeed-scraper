@@ -7,14 +7,15 @@
 //   GET  ?unsubscribe=<token>         turn the e-mails off, 303 to a plain page
 //   POST ?unsubscribe=<token>         the mail program's own one-click button (RFC 8058)
 //   POST ?action=process              send what is due; returns counts
-//   POST ?action=process&dry_run=1    counts only: sends nothing, writes nothing, works while sending is off
+//   POST ?action=process&dry_run=1    counts only: sends nothing, writes nothing
 // As with guide-notify, the processing call needs no secret because it takes
 // no input that chooses a recipient: the database decides, once a day a person.
 //
-// SAVED_SEARCH_EMAIL: the kill switch. Only the exact value "on" sends; absent = off.
+// The switch is in the database: app_settings 'saved_search_email', {"mode": "off" | "test" | "on"}. The
+// claim itself returns nobody while it is off and administrators only in test.
 // Secrets: RESEND_API_KEY (shared with guide-notify); SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { SEARCH_EMAIL, UUID_RX, runSavedSearchEmails, sendViaResend, sendingEnabled } from "../_shared/saved_search_email_core.js";
+import { SEARCH_EMAIL, UUID_RX, runSavedSearchEmails, sendViaResend } from "../_shared/saved_search_email_core.js";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   { auth: { persistSession: false, autoRefreshToken: false } });
@@ -27,6 +28,7 @@ async function rpc(name: string, args: Record<string, unknown> = {}): Promise<an
   return data;
 }
 const db = {
+  mode: () => rpc("saved_search_email_mode"),
   preview: async () => (await rpc("preview_saved_search_emails")) ?? {},
   claim: async (limit: number) => (await rpc("claim_saved_search_emails", { p_limit: limit })) ?? [],
   // A lost "finish" must not stop the run: the batch is claimed again later under the same idempotency key.
@@ -56,7 +58,6 @@ Deno.serve(async (req) => {
     if (token !== null) return (await unsubscribe(token)) ? json(200, { ok: true }) : json(404, { error: "unknown_link" });
     if (q.get("action") !== "process") return json(400, { error: "unknown_action" });
     const counts = await runSavedSearchEmails({
-      enabled: sendingEnabled(Deno.env.get("SAVED_SEARCH_EMAIL")),
       configured: RESEND_API_KEY !== "",
       dryRun: q.has("dry_run"),
       db,

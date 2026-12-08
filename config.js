@@ -90,13 +90,6 @@ window.TDW_CONFIG = {
     portalFunction: "billing-portal"
   },
 
-  // Saved-search e-mails (2026-12-07, docs/customer-monitoring.md section 5). "off": the
-  // app says e-mail alerts are not available yet, and offers none. Set "on"
-  // ONLY after the sender is switched on (the SAVED_SEARCH_EMAIL variables),
-  // so the page never promises an e-mail nobody sends. Switch this off first
-  // when the sender is switched off.
-  savedSearchEmail: "off",
-
   // Business details shown on the legal pages (terms.html, privacy.html,
   // acceptable-use.html, source-disclaimer.html). Blank on purpose: each page
   // shows "not configured" until these are filled in, so an incomplete
