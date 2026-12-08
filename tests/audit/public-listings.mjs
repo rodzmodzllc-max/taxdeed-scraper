@@ -29,13 +29,17 @@ const SOLD = { generated_at: new Date().toISOString(), state: 'FL', sales: 22, m
 const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const soldHtml = execFileSync(py, ['-c', 'import sys; sys.path.insert(0, sys.argv[1]); import build_public_listings_pages as b; sys.stdout.buffer.write(b.sold_page().encode())',
   fileURLToPath(new URL('../../scripts', import.meta.url))]).toString();
+const CAL = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString(), sales: [
+  { date: day(-3), state: 'FL', county: 'Passed', properties: 4 },
+  { date: day(5), state: 'FL', county: 'Bay', properties: 1, url: 'https://example.gov/sale' },
+  { date: day(40), state: 'CO', county: 'Morgan', properties: 12, url: 'javascript:alert(1)' }] });
 const errors = [];
 const open = async (path, opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: opts.w || 1280, height: 850 } });
   const pg = await ctx.newPage();
   pg.on('pageerror', e => errors.push(path + ': ' + e.message));
   await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.request().url().includes('/public-listings/')
-    ? (opts.down ? r.abort() : r.fulfill({ json: r.request().url().includes('/under-v1.json') ? UNDER(opts.age || 0) : r.request().url().includes('/fl-sold-prices-v1.json') ? SOLD : DOC, headers: { 'access-control-allow-origin': '*' } })) : r.abort());
+    ? (opts.down ? r.abort() : r.fulfill({ json: r.request().url().includes('/calendar-v1.json') ? CAL(opts.age || 0) : r.request().url().includes('/under-v1.json') ? UNDER(opts.age || 0) : r.request().url().includes('/fl-sold-prices-v1.json') ? SOLD : DOC, headers: { 'access-control-allow-origin': '*' } })) : r.abort());
   await pg.route('**/listings/florida-sold-prices.html', r => r.fulfill({ contentType: 'text/html', body: soldHtml }));
   await pg.goto(root + path, { waitUntil: 'load' });
   await pg.waitForTimeout(opts.wait || 600);
@@ -74,6 +78,16 @@ for (const w of [1280, 390]) {
   check('soldFigures' + w, /Bay[\s\S]*17[\s\S]*\$4,128[\s\S]*\$10,100[\s\S]*1\.6 times/.test(t) && t.includes('Lake: 5') && t.includes('22 sales in 2 Florida counties, held Sep 29, 2026 to Dec 2, 2026'), t);
   check('soldNoSidewaysScroll' + w, await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
+for (const w of [1280, 390]) {
+  const pg = await open('listings/sale-calendar.html', { w });
+  const rows = await pg.locator('.l-cal li').allInnerTexts(), count = await pg.locator('#lCount').innerText();
+  check('calendarRows' + w, rows.length === 2 && /Bay County, FL\s+1 property listed/.test(rows[0]) && /Morgan County, CO\s+12 properties listed/.test(rows[1]), rows);
+  check('calendarCount' + w, count.startsWith('2 sale days in 2 counties, checked '), count);
+  check('calendarOnlyHttps' + w, await pg.locator('.l-cal a').count() === 1);
+  check('calendarNoSidewaysScroll' + w, await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+check('calendarTooOldNotShown', (await (await open('listings/sale-calendar.html', { age: 8 })).locator('#listings').innerText()).startsWith('These dates have not been updated since'));
+check('calendarFailureSaysSo', (await (await open('listings/sale-calendar.html', { down: true })).locator('#listings').innerText()).startsWith('The sale dates could not be loaded'));
 check('underOldSaysSo', (await (await open('listings/1000-or-less.html', { age: 3 })).locator('#lCount').innerText()).includes('older than usual'));
 check('underTooOldNotShown', (await (await open('listings/1000-or-less.html', { age: 8 })).locator('#listings').innerText()).startsWith('This list has not been updated since'));
 check('underFailureSaysSo', (await (await open('listings/1000-or-less.html', { down: true })).locator('#listings').innerText()).startsWith('The listings could not be loaded'));

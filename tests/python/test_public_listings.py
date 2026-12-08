@@ -143,6 +143,23 @@ def test_low_amount_sample_is_spread_over_states_and_counties_and_stable():
     assert only["total"] == 200 and len(only["listings"]) == pub.PER_COUNTY
 
 
+def test_calendar_is_counts_per_county_and_day_with_the_sales_own_page():
+    def a(i, **o):
+        return {**auction(i, 500), "county": "Bay", "sale_date": "2099-01-05", "last_seen_at": TODAY.isoformat(), "list_url": None,
+                "url_auction": "https://bay.example.gov/sale?d=1", **o}
+    rows = {"FL": [a(1), a(2), a(3, sale_date="2099-01-04", county="Lake", url_auction="https://x.example.gov/1"),
+                   a(4, sale_date="2099-01-04", county="Lake", url_auction="https://x.example.gov/2"),
+                   a(5, county="Old", last_seen_at="2020-01-01")],
+            "TX": [a(6, source_id="tx_lgbs")]}
+    d = pub.build_calendar(rows, TODAY, "n")
+    read = TODAY.isoformat()
+    assert d == {"generated_at": "n", "sales": [
+        {"date": "2099-01-04", "state": "FL", "county": "Lake", "properties": 2, "read_on": read},
+        {"date": "2099-01-05", "state": "FL", "county": "Bay", "properties": 2, "read_on": read, "url": "https://bay.example.gov/sale?d=1"}]}
+    for f in ("sitemap.xml", "listings/index.html", "guides/start.html"):
+        assert "/listings/sale-calendar" in (REPO / f).read_text(encoding="utf-8"), f
+
+
 def test_sold_prices_are_medians_per_county_and_small_counties_get_a_count_only():
     def sales(county, n):
         return [{"id": f"x{i}", "county": county, "scheduled_sale_date": f"2026-10-{i + 1:02d}", "opening_bid": 1000 + i,
@@ -178,14 +195,14 @@ def test_a_run_uploads_each_good_file_and_never_reads_sales_while_they_are_off(m
     def read(base, table, headers, q, **kw):
         tables.append(table)
         st = q["state"][3:]
-        return [low(f"{st}{i}", 500, state=st, county=f"C{i % 5}") for i in range(20)]
+        return [low(f"{st}{i}", 500, state=st, county=f"C{i % 5}") for i in range(20)] + [{**auction("a" + st, 9000), "state": st, "sale_date": "2099-01-05", "last_seen_at": "2099-01-01"}]
     monkeypatch.setenv("SUPABASE_URL", "https://x.invalid")
     monkeypatch.setenv("SUPABASE_SERVICE_KEY", "test")
     monkeypatch.setattr(pub.rest_pages, "read_all", read)
     monkeypatch.setattr(pub, "upload", lambda base, headers, name, doc: sent.update({name: doc}) or 200)
     assert pub.main(["--dry-run"]) == 0 and not sent
     assert pub.main([]) == 0
-    assert set(sent) == {"v1.json", "under-v1.json"} and set(tables) == {"properties"}
+    assert set(sent) == {"v1.json", "under-v1.json", "calendar-v1.json"} and set(tables) == {"properties"}
     assert set(sent["v1.json"]) == {"generated_at", "states"}                   # the first file keeps its shape
     assert max(len(json.dumps(d)) for d in sent.values()) < 1048576             # the bucket's size limit
     sent.clear()
