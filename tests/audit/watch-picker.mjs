@@ -1,7 +1,8 @@
 // 2026-12-07. "Watch a county": asked once of an account with no saved search
 // (after the welcome on a first visit), skippable, always reachable from the
-// account menu and Alerts. Saving creates ordinary saved searches. The e-mail box
-// appears only when the database offers it, and is never ticked for the person.
+// account menu and Alerts. Saving creates ordinary saved searches. The step after
+// saving asks how to tell the person (e-mail, push): only what the database offers,
+// never ticked for them, and it works there without a trip to Alerts.
 import { chromium } from 'playwright';
 import fs from 'fs';
 const BASE = process.env.BASE_URL || 'http://localhost:8934/index.html';
@@ -75,8 +76,7 @@ for (const o of [{ w: 1280, h: 844 }, { w: 390, h: 844 }]) {
   const tag = o.w === 390 ? 'Phone' : '';
   const pg = await open('?picker=1', o);
   await waitShown(pg);
-  check('noEmailBoxWhenNotOffered' + tag, await pg.locator('#watchEmail').count() === 0);
-  check('saysWhereAlertsAppear' + tag, /show up in Alerts/.test(await pg.locator('#watchHow').innerText()) && !/e-?mail/i.test(await pg.locator('#watchPickerBody').innerText()));
+  check('noEmailInTheForm' + tag, !/e-?mail/i.test(await pg.locator('#watchPickerBody').innerText()));
   await pg.click('#watchSave');
   check('asksForACounty' + tag, (await pg.locator('#watchError').innerText()) === 'Choose at least one county.' && (await searches(pg)).length === 0);
   await pick(pg, 'Gulf'); await pick(pg, 'Bay');
@@ -106,8 +106,9 @@ for (const o of [{ w: 1280, h: 844 }, { w: 390, h: 844 }]) {
     return m(c, { source: 'laft', county: 'Bay', status: 'active' }) && !m(c, { source: 'laft', county: 'Clay', status: 'active' }) && !m(c, { source: 'auction', county: 'Bay', status: 'active' });
   }));
   check('noPreferenceWritten' + tag, await prefs(pg) === null, await prefs(pg));
-  const done = await pg.locator('#watchDone').innerText();
-  check('confirmationPromisesNoEmail' + tag, /Bay and Gulf counties, FL/.test(done) && !/e-?mail/i.test(done), done);
+  check('nothingToAskWhenNotOffered' + tag, await pg.locator('#watchTell').count() === 0 && (await pg.locator('#watchPickerHead').innerText()) === 'You are all set');
+  const done = await pg.locator('#watchPickerBody').innerText();
+  check('confirmationPromisesNoEmail' + tag, /Bay and Gulf counties, FL/.test(done) && /show up in Alerts/.test(done) && !/e-?mail/i.test(done), done);
   await shot(pg, tag ? 'savedPhone' : 'savedDesktop');
   // The same choice again adds nothing.
   await pg.click('#watchMore');
@@ -147,25 +148,27 @@ for (const o of [{ w: 1280, h: 844 }, { w: 390, h: 844 }]) {
   await pg.context().close();
 }
 
-// ---- e-mail offered: never ticked for the person; written only when ticked ----
+// ---- e-mail offered: asked right after saving, never ticked for the person, written only when ticked ----
 for (const tick of [false, true]) {
   const pg = await open('?picker=1&ssemail=on', tick ? { w: 390, h: 844 } : {});
   if (tick) await pg.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   await waitShown(pg);
-  check('emailBoxUnticked-' + tick, await pg.locator('#watchEmail').count() === 1 && !(await pg.locator('#watchEmail').isChecked()));
   await pick(pg, 'Bay');
-  if (tick) await pg.check('#watchEmail');
-  await pg.locator('.watch-later').scrollIntoViewIfNeeded();
-  await shot(pg, tick ? 'pickerEmailPhoneDark' : 'pickerEmailDesktop');
   await save(pg);
+  check('emailBoxUnticked-' + tick, await pg.locator('#watchEmail').count() === 1 && !(await pg.locator('#watchEmail').isChecked()) && (await pg.locator('#watchPickerHead').innerText()) === 'Saved. One more question');
+  if (tick) { await pg.check('#watchEmail'); await pg.waitForFunction(() => !document.getElementById('watchEmail').disabled); }
+  await shot(pg, tick ? 'askEmailPhoneDark' : 'askEmailDesktop');
   const p = await prefs(pg);
   check('emailChoiceSaved-' + tick, tick ? !!p && p.email_matches === true && p.saved_search_matches === true : p === null, p);
-  check('confirmationMatches-' + tick, /e-mail to test@example\.com, at most once a day/.test(await pg.locator('#watchDone').innerText()) === tick);
+  check('titleFollowsTheAnswer-' + tick, ((await pg.locator('#watchPickerHead').innerText()) === 'You are all set') === tick);
+  check('saysWhereAndHowOften-' + tick, /To test@example\.com, at most once a day/.test(await pg.locator('#watchTell').innerText()));
+  if (tick) { await pg.uncheck('#watchEmail'); await pg.waitForTimeout(300); check('emailOffAgain', (await prefs(pg)).email_matches === false); }
   await pg.context().close();
 }
 for (const [q, n] of [['?picker=1&ssemail=off', 0], ['?picker=1&ssemail=test', 0], ['?picker=1&ssemail=test&ssadmin=1', 1]]) {
   const pg = await open(q);
   await waitShown(pg);
+  await pick(pg, 'Bay'); await save(pg);
   check('emailBox ' + q, await pg.locator('#watchEmail').count() === n);
   await pg.context().close();
 }

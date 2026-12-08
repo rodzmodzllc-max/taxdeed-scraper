@@ -1913,13 +1913,14 @@ body[data-page="admin"] .attn-problem{font-size:.92rem;line-height:1.45}
 .watch-kinds{margin:.4rem 0 .3rem;padding:0;border:0;min-width:0}
 .watch-kinds .watch-row{padding:.5rem 0}
 .watch-sub{display:block;font-size:.82rem;color:var(--ink-soft)}
-.watch-email{padding:.5rem 0;overflow-wrap:anywhere}
+.watch-tell{overflow-wrap:anywhere}
+#watchForm .watch-tell{margin:0 0 .8rem;border-bottom:1px solid var(--card-line)}
 .watch-picker .watch-error{margin:.2rem 0;color:var(--bad);font-weight:600}
 .watch-error:empty{display:none}
 /* The two answers stay in reach while the form scrolls. */
 .watch-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;position:sticky;bottom:-1.1rem;margin:.6rem 0 -.4rem;padding:.6rem 0 1rem;background:var(--paper-white,var(--paper));border-top:1px solid var(--card-line);box-shadow:0 2rem 0 var(--paper-white,var(--paper))}
 .watch-actions .watch-error{flex:1 0 100%}
-#watchDone + .watch-actions{border-top:0}
+#watchTellBox + .watch-actions{border-top:0}
 .watch-quiet{min-height:46px;padding:.6rem 1rem;border:0;background:none;color:var(--ink);font:inherit;font-size:.92rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .watch-actions .detail-btn:disabled{opacity:.6;cursor:default}
 .watch-actions .detail-btn{min-height:46px;padding:.6rem 1.1rem}

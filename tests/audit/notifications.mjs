@@ -118,6 +118,57 @@ for (const [q, push] of [['?ssemail=on', 0], ['?ssemail=on&push=off', 0], ['?sse
   check('lastTypeOffRemovesDevice', await pg.evaluate(() => !localStorage.getItem('__sub') && localStorage.getItem('__stub_push') === '[]'));
   await pg.context().close();
 }
+// ---- the same question in "Watch a county": no trip to Alerts ----
+const watch = async pg => { await pg.evaluate(() => document.querySelector('#watchMenuItem').click()); await pg.waitForSelector('#watchCountySearch'); };
+const watchBay = async pg => { await watch(pg); await pg.fill('#watchCountySearch', 'Bay'); await pg.check('[data-watch-county="Bay"]'); await pg.click('#watchSave'); await pg.waitForSelector('#watchDone'); };
+const stored = pg => pg.evaluate(() => window.__stubMonitorDb.alert_preferences[0] || null);
+{
+  const pg = await open('?ssemail=on&push=on', { w: 390 });
+  await watch(pg);
+  check('watchFirstTimeFormHasNoBoxes', await pg.locator('#watchTell').count() === 0);
+  await pg.click('#watchSkip'); await settle(pg);
+  await watchBay(pg);
+  check('watchAsksBoth', await pg.locator('#watchEmail:not(:checked)').count() === 1 && await pg.locator('#watchPush:not(:checked)').count() === 1 && await pg.evaluate(() => window.__asked) === 0);
+  const small = await pg.locator('#watchTell .watch-row').evaluateAll(els => els.filter(e => e.getBoundingClientRect().height < 44).length);
+  check('watchTellTapTargets', small === 0, small);
+  check('watchTellFits', await pg.evaluate(() => { const i = document.getElementById('watchPickerInner'); return i.scrollWidth <= i.clientWidth && document.getElementById('watchDoneBtn').getBoundingClientRect().bottom <= innerHeight; }));
+  await shot(pg, 'watchAskPhone');
+  await pg.check('#watchPush'); await settle(pg);
+  check('watchPushOnHere', await pg.isChecked('#watchPush') && await pg.evaluate(() => window.__asked) === 1 && (await calls(pg, 'save_push_device')).length === 1);
+  await pg.check('#watchEmail'); await settle(pg);
+  const p = await stored(pg);
+  check('watchBothSaved', !!p && p.push_matches === true && p.email_matches === true && p.saved_search_matches === true && p.push_changes !== true && p.email_changes !== true, p);
+  check('watchFocusStays', await pg.evaluate(() => document.activeElement.id) === 'watchEmail');
+  await shot(pg, 'watchAnsweredPhone');
+  await pg.click('#watchDoneBtn'); await settle(pg);
+  // Someone who already watches places finds the question on top of the form.
+  await watch(pg);
+  check('watchAgainShowsTheAnswer', await pg.isChecked('#watchForm #watchEmail') && await pg.isChecked('#watchForm #watchPush'));
+  await shot(pg, 'watchAgainPhone');
+  await pg.uncheck('#watchPush'); await settle(pg);
+  check('watchPushOffAgain', (await stored(pg)).push_matches === false && await pg.evaluate(() => !localStorage.getItem('__sub')));
+  await pg.click('#watchSkip'); await settle(pg);
+  await alerts(pg);
+  check('watchAndAlertsAgree', await pg.isChecked('#prefEmailMatches') && !(await pg.isChecked('#prefPushMatches')));
+  await pg.context().close();
+}
+for (const [name, q, o, sel, re] of [
+  ['watchDenied', '?push=on', { push: { answer: 'denied' } }, '#watchPushNote', /blocked on this device/],
+  ['watchDismissed', '?push=on', { push: { answer: 'default' } }, '#watchTellError', /not given permission/],
+  ['watchNotSaved', '?push=on&pushfail=1', {}, '#watchTellError', /could not be turned on/]]) {
+  const pg = await open(q, o);
+  await watchBay(pg);
+  await pg.click('#watchPush'); await settle(pg);
+  check(name, re.test(await pg.locator(sel).innerText()) && await pg.locator('#watchPush:checked').count() === 0 && !((await stored(pg)) || {}).push_matches, await pg.locator('#watchTellBox').innerText());
+  await pg.context().close();
+}
+{
+  const pg = await open('?ssemail=on&push=on', { w: 390, ua: IPHONE, push: { support: false } });
+  await watchBay(pg);
+  check('watchIphoneSaysHow', await pg.locator('#watchPush').count() === 0 && /Add to Home Screen/.test(await pg.locator('#watchPushNote').innerText()) && await pg.locator('#watchEmail').count() === 1);
+  await shot(pg, 'watchIphone');
+  await pg.context().close();
+}
 // ---- every other state ----
 {
   const pg = await open('?push=on', { push: { answer: 'denied' } });

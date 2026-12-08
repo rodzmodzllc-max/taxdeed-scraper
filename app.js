@@ -17529,18 +17529,23 @@ async function onNotifyChange(box) {
   if (!m) return;
   const key = `${m[1].toLowerCase()}_${m[2].toLowerCase()}`;
   if (m[1] === "Email") { await savePrefs({ [key]: on }); renderNotify(box.id); return; }
+  await setPushChoice(key, on);
+  renderNotify(box.id);
+}
+// One push choice, from Alerts or from "Watch a county". false: not saved.
+async function setPushChoice(key, on, also) {
   const state = pushState();
   PUSH.note = "";
   // Asking the browser comes first: it is allowed only right after the tap.
-  if (on && state === "ready" && !(await turnPushOnHere())) { renderNotify(box.id); return; }
+  if (on && state === "ready" && !(await turnPushOnHere())) return false;
   // With no device left from before, an older choice for the other type is not silently turned back on.
   const other = key === "push_matches" ? "push_changes" : "push_matches";
-  const patch = { [key]: on };
+  const patch = Object.assign({ [key]: on }, also || {});
   if (on && state === "ready" && PUSH.devices <= 1 && PUSH.fresh) patch[other] = false;
   PUSH.fresh = false;
   const ok = await savePrefs(patch);
   if (ok && !on && MONITOR.prefs.push_matches !== true && MONITOR.prefs.push_changes !== true) await forgetPushDevice();
-  renderNotify(box.id);
+  return ok;
 }
 
 // ---- push on this device (migration 054) ----
@@ -17556,15 +17561,19 @@ function pushState() {
   if (Notification.permission === "denied") return "denied";
   return PUSH.here ? "on" : "ready";
 }
+var PUSH_HELP = {
+  install: "To get push on an iPhone or iPad, put TAXACQ on your home screen first: tap Share, then Add to Home Screen. Open TAXACQ from there and turn push on. You need iOS 16.4 or newer.",
+  denied: "Notifications from TAXACQ are blocked on this device. To allow them, open this site's settings in your browser (the icon next to the address), or the notification settings of your phone or computer, allow notifications for TAXACQ, then reload this page."
+};
 function pushNoteHtml(state) {
   if (state === "off") return "";
   const others = PUSH.devices > 0;
   const btn = (id, text) => ` <button type="button" class="detail-btn" id="${id}"${PUSH.busy ? " disabled" : ""}>${text}</button>`;
   const when = "At most two a day, between 8 AM and 9 PM Eastern.";
   const text = {
-    install: `To get push on an iPhone or iPad, put TAXACQ on your home screen first: tap Share, then Add to Home Screen. Open TAXACQ from there and come back to Alerts. You need iOS 16.4 or newer.`,
+    install: PUSH_HELP.install,
     old: isAppleTouch() ? "This iPhone or iPad cannot show push notifications. You need iOS 16.4 or newer." : "This browser cannot show push notifications. Current versions of Chrome, Edge, Firefox and Safari can.",
-    denied: "Notifications from TAXACQ are blocked on this device. To allow them, open this site's settings in your browser (the icon next to the address), or the notification settings of your phone or computer, allow notifications for TAXACQ, then reload this page.",
+    denied: PUSH_HELP.denied,
     on: `Push is on for this device. ${when}`,
     ready: others ? `Push goes to your other ${PUSH.devices === 1 ? "device" : "devices"}, not to this one.`
       : `Tick Push above, and your browser asks if TAXACQ may notify you. ${when}`
@@ -17949,7 +17958,7 @@ var WATCH_KINDS = [
   ["laft", "Available", "Buy from the county now"],
   ["certificate", "Liens & Certificates", "The tax debt on a property, not the property itself"]
 ];
-var WATCH = { ui: null, st: null, counties: new Set(), kinds: new Set(), names: null, saved: null, busy: false, timer: null, askedFor: null };
+var WATCH = { ui: null, st: null, counties: new Set(), kinds: new Set(), names: null, saved: null, busy: false, timer: null, askedFor: null, telling: false, tellError: "" };
 function watchUnit(st, n) {
   const m = STATE_META[st] || {};
   return n === 1 ? (m.unit || "County").toLowerCase() : (m.units || "counties");
@@ -17998,29 +18007,68 @@ function watchChosenHtml() {
   return (chips ? `<div class="watch-chips">${chips}</div>` : "")
     + (missing.length ? `<p class="watch-missing">We do not read these lists yet: ${esc(missing.join("; "))}. Nothing will show up for them until we do.</p>` : "");
 }
-function watchEmailHtml() {
-  if (!ssServer()) return `<p class="watch-how">Your choice is saved in this browser only. Alerts are not available yet.</p>`;
-  if (!ssEmailOn()) return `<p class="watch-how" id="watchHow">New listings show up in Alerts, in your account menu.</p>`;
-  if (ssEmailWanted()) return `<p class="watch-how" id="watchHow">New listings show up in Alerts, in your account menu, and in an e-mail to ${esc(ssEmailAddress())}, ${emailHowOften()}.</p>`;
-  return `<p class="watch-how" id="watchHow">New listings show up in Alerts, in your account menu.</p>
-    <label class="watch-row watch-email"><input type="checkbox" id="watchEmail"> <span>Also e-mail them to me (${esc(ssEmailAddress())}). At most one e-mail a day, and you can unsubscribe in every one.</span></label>`;
+// "How should we tell you?": asked here, so nobody has to look for it in the
+// account menu. Nothing is ticked for the person, every tick counts at once,
+// and the browser asks about push only after the tap on Push.
+function watchPushOn() {
+  const p = MONITOR.prefs || {};
+  return pushState() === "on" && p.push_matches === true && p.saved_search_matches !== false;
+}
+function watchMailOn() { return ssEmailWanted() && MONITOR.prefs.saved_search_matches !== false; }
+function watchCanTell() { return ssServer() && (ssEmailOn() || !["off", "old"].includes(pushState())); }
+function watchTellHtml() {
+  if (!ssServer()) return `<p class="watch-how" id="watchHow">Your choice is saved in this browser only. Alerts are not available yet.</p>`;
+  if (!watchCanTell()) return `<p class="watch-how" id="watchHow">New listings show up in Alerts, in your account menu.</p>`;
+  const state = pushState(), box = (id, on, name, sub) => `<label class="watch-row"><input type="checkbox" id="${id}"${on ? " checked" : ""}${WATCH.telling ? " disabled" : ""}> <span><b>${name}</b> <span class="watch-sub">${sub}</span></span></label>`;
+  return `<fieldset class="watch-kinds watch-tell" id="watchTell"><legend class="watch-label">How should we tell you about new listings?</legend>
+    ${ssEmailOn() ? box("watchEmail", watchMailOn(), "E-mail", `To ${esc(ssEmailAddress())}, ${emailHowOften()}. You can unsubscribe in every one.`) : ""}
+    ${state === "ready" || state === "on" ? box("watchPush", watchPushOn(), "Push on this device", "At most two a day, between 8 AM and 9 PM Eastern. Your browser may ask you to allow it.") : ""}
+    ${state === "install" || state === "denied" ? `<p class="watch-sub" id="watchPushNote" data-state="${state}">${PUSH_HELP[state]}</p>` : ""}
+    <p class="watch-error" id="watchTellError" role="alert">${esc(WATCH.tellError)}</p>
+    ${(MONITOR.prefs || {}).saved_search_matches === false ? "" : `<p class="watch-sub" id="watchHow">They show up in the app too, under Alerts.</p>`}</fieldset>`;
+}
+function watchDoneTitle() {
+  const ask = watchCanTell() && (ssEmailOn() || pushState() === "ready");
+  return ask && !watchMailOn() && !watchPushOn() ? "Saved. One more question" : "You are all set";
+}
+function refreshWatchTell(focusId) {
+  const el = document.getElementById("watchTellBox");
+  if (!el) return;
+  el.innerHTML = watchTellHtml();
+  if (WATCH.saved) document.getElementById("watchPickerHead").textContent = watchDoneTitle();
+  const f = focusId && (document.getElementById(focusId) || document.getElementById("watchDone"));
+  if (f) f.focus({ preventScroll: true });
+}
+async function onWatchTell(box) {
+  if (WATCH.telling) return;
+  const on = box.checked, mail = box.id === "watchEmail";
+  WATCH.telling = true; WATCH.tellError = "";
+  document.querySelectorAll("#watchTell input").forEach(i => { i.disabled = true; });
+  // Asking to be told turns saved-search alerts back on if they were off.
+  const also = on ? { saved_search_matches: true } : {};
+  let ok = false;
+  try { ok = mail ? await savePrefs(Object.assign({ email_matches: on }, also)) : await setPushChoice("push_matches", on, also); } catch { ok = false; }
+  WATCH.telling = false;
+  if (!ok && pushState() !== "denied") WATCH.tellError = (!mail && PUSH.note) || "That could not be saved. Check your connection and try again.";
+  refreshWatchTell(box.id);
 }
 function renderWatchPicker() {
   const body = document.getElementById("watchPickerBody"), head = document.getElementById("watchPickerHead");
   if (!body || !head) return;
   if (WATCH.saved) {
     const s = WATCH.saved;
-    head.textContent = "You are all set";
-    body.innerHTML = `<div id="watchDone" role="status" tabindex="-1"><p>We are watching <b>${esc(watchPlace(s.st, s.counties))}</b> for you: ${esc(andList(s.kinds))}.</p>
-      <p>${!ssServer() ? "Saved in this browser only. Alerts are not available yet." : `New listings will show up in Alerts, in your account menu${ssEmailWanted() ? `, and in an e-mail to ${esc(ssEmailAddress())}, ${emailHowOften()}` : ""}.`}</p>
-      ${s.emailFailed ? `<p class="watch-error">The e-mail could not be turned on. You can try again in Alerts.</p>` : ""}</div>
+    head.textContent = watchDoneTitle();
+    body.innerHTML = `<div id="watchDone" role="status" tabindex="-1"><p>We are watching <b>${esc(watchPlace(s.st, s.counties))}</b> for you: ${esc(andList(s.kinds))}.</p></div>
+      <div id="watchTellBox">${watchTellHtml()}</div>
       <div class="watch-actions"><button type="button" class="detail-btn" id="watchDoneBtn">Done</button><button type="button" class="watch-quiet" id="watchMore">Watch more places</button></div>`;
     return;
   }
-  const st = WATCH.st, units = watchUnit(st, 2);
+  // Someone who already watches places can answer without picking them again.
+  const st = WATCH.st, units = watchUnit(st, 2), watching = MONITOR.savedSearches.length > 0;
   head.textContent = `Which ${units} should we watch for you?`;
   body.innerHTML = `<form id="watchForm" novalidate>
     <p class="watch-lead">Pick your places and we will tell you when something new is listed there.</p>
+    ${watching && watchCanTell() ? `<div id="watchTellBox">${watchTellHtml()}</div>` : ""}
     <label class="watch-label" for="watchState">State</label>
     <select id="watchState">${STATE_CODES.slice().sort((a, b) => STATE_META[a].name.localeCompare(STATE_META[b].name)).map(c => `<option value="${c}"${c === st ? " selected" : ""}>${esc(STATE_META[c].name)}</option>`).join("")}</select>
     <label class="watch-label" for="watchCountySearch">${units[0].toUpperCase() + units.slice(1)}, one or more</label>
@@ -18029,7 +18077,7 @@ function renderWatchPicker() {
     <div id="watchChosen" aria-live="polite">${watchChosenHtml()}</div>
     <fieldset class="watch-kinds"><legend class="watch-label">What kind?</legend>
       ${WATCH_KINDS.map(([k, name, sub]) => `<label class="watch-row"><input type="checkbox" data-watch-kind="${k}"${WATCH.kinds.has(k) ? " checked" : ""}> <span><b>${esc(name)}</b> <span class="watch-sub">${esc(sub)}</span></span></label>`).join("")}</fieldset>
-    ${watchEmailHtml()}
+    ${ssServer() ? "" : watchTellHtml()}
     <p class="watch-later">You can do this any time: account menu, ${esc(watchMenuLabel())}.</p>
     <div class="watch-actions"><p class="watch-error" id="watchError" role="alert"></p><button type="submit" class="detail-btn" id="watchSave">Start watching</button><button type="button" class="watch-quiet" id="watchSkip">Not now</button></div></form>`;
 }
@@ -18046,7 +18094,7 @@ async function setWatchState(st) {
 function openWatchPicker(returnEl) {
   if (!WATCH.ui) return;
   stopWatchOffer();
-  WATCH.saved = null; WATCH.busy = false;
+  WATCH.saved = null; WATCH.busy = false; WATCH.tellError = "";
   WATCH.kinds = new Set(["auction", "laft"]);
   setWatchState(PAGE_STATE);
   WATCH.ui.open(returnEl);
@@ -18059,7 +18107,6 @@ async function saveWatchPicker() {
   const fail = (text, sel) => { const e = document.getElementById("watchError"); if (e) e.textContent = text; const f = sel && document.querySelector(sel); if (f) f.focus(); };
   if (!counties.length) return fail(`Choose at least one ${watchUnit(st, 1)}.`, "#watchCountySearch");
   if (!kinds.length) return fail("Choose at least one kind.", "[data-watch-kind]");
-  const mailBox = document.getElementById("watchEmail"), wantsMail = !!(mailBox && mailBox.checked);
   const btn = document.getElementById("watchSave");
   WATCH.busy = true; fail(""); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
   let ok = true;
@@ -18069,18 +18116,13 @@ async function saveWatchPicker() {
     if (same) { if (ssServer() && !same.alerts_enabled) await ssPersist(same, { alerts_enabled: true }); continue; }
     if (!(await ssCreate(`${watchPlace(st, counties)}: ${name}`, criteria, st))) { ok = false; break; }
   }
-  // Asking to be told turns saved-search alerts back on if they were off. The
-  // e-mail choice is written only when the box was ticked.
-  let emailFailed = false;
-  if (ok && ssServer() && (wantsMail || (MONITOR.prefs && MONITOR.prefs.saved_search_matches === false))) {
-    const saved = await savePrefs(Object.assign({ saved_search_matches: true }, wantsMail ? { email_matches: true } : {}));
-    emailFailed = wantsMail && !saved;
-  }
+  // Asking to be told turns saved-search alerts back on if they were off.
+  if (ok && ssServer() && MONITOR.prefs && MONITOR.prefs.saved_search_matches === false) await savePrefs({ saved_search_matches: true });
   WATCH.busy = false;
   renderMonitorChrome();
   if (!ok) { if (btn) { btn.disabled = false; btn.textContent = "Start watching"; } return fail("That could not be saved. Check your connection and try again."); }
   markWatchAsked();
-  WATCH.saved = { st, counties, kinds: kinds.map(x => x[1]), emailFailed };
+  WATCH.saved = { st, counties, kinds: kinds.map(x => x[1]) };
   renderWatchPicker();
   const done = document.getElementById("watchDone");
   if (done) done.focus();
@@ -18135,6 +18177,7 @@ function installWatchPicker() {
   modal.addEventListener("input", e => { if (e.target.id === "watchCountySearch") refreshWatchCounties(); });
   modal.addEventListener("change", e => {
     const t = e.target, flip = (set, v) => { if (t.checked) set.add(v); else set.delete(v); };
+    if (t.id === "watchEmail" || t.id === "watchPush") { onWatchTell(t); return; }
     if (t.id === "watchState") { setWatchState(t.value); const s = document.getElementById("watchState"); if (s) s.focus(); return; }
     if (t.dataset.watchCounty) flip(WATCH.counties, t.dataset.watchCounty);
     else if (t.dataset.watchKind) flip(WATCH.kinds, t.dataset.watchKind);
