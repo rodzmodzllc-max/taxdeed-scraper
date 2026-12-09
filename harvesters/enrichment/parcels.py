@@ -54,6 +54,11 @@ TRANSPORTS = ("arcgis", "socrata", "county_file")
 # A county file URL: https only, with a {fips} placeholder for the county.
 FILE_TEMPLATE_RE = re.compile(r"^https://[^?#\s]+\{fips\}[^?#\s]*\.zip$")
 
+def _al_ador_ppin(v: str) -> str:
+    d = re.sub(r"\D", "", v)
+    return d[2:18] if len(d) in (18, 19, 20, 22) and d[2:8] != "000000" else ""
+
+
 # Deterministic identifier normalizations. Each is a pure function of the
 # string; none guesses, pads or re-derives an identifier.
 ID_RULES: dict[str, Callable[[str], str]] = {
@@ -89,7 +94,25 @@ ID_RULES: dict[str, Callable[[str], str]] = {
     # layer carries several placeholder polygons numbered that way).
     # A ROW-side rule only (ParcelSourceConfig.row_id_rule): the county layers
     # publish the 16 digits themselves.
-    "al_ador_ppin": lambda v: (lambda d: d[2:18] if len(d) in (18, 19, 20, 22) and d[2:8] != "000000" else "")(re.sub(r"\D", "", v)),
+    "al_ador_ppin": lambda v: _al_ador_ppin(v),
+    # Outlines in all states (2026-12-09). ROW-side rules for Alabama counties
+    # whose layer writes the same parcel number in another width (each read
+    # live and sample-matched 2026-12-09):
+    # - Shelby County's layer writes a ONE-digit range (TT R SS Q BBB PPP.SSS,
+    #   15 digits): the transcript's two-digit range must start with 0, and
+    #   that 0 is dropped; a range of 10 or more yields no key (never guessed).
+    "al_ppin_r1": lambda v: (lambda k: k[:2] + k[3:] if k and k[2] == "0" else "")(_al_ador_ppin(v)),
+    # - Russell County's layer writes a TWO-digit quarter (TT RR SS QQ BBB
+    #   PPP.SSS, 17 digits): the transcript's one-digit quarter gains the
+    #   leading 0 the layer writes.
+    "al_ppin_q2": lambda v: (lambda k: k[:6] + "0" + k[6:] if k else "")(_al_ador_ppin(v)),
+    # Shelby County (TN) Assessor parcel id (2026-12-09): the layer's TPARCEL is
+    # the parcel id with its blanks written as 0 - 13 characters, or 14 when a
+    # suffix LETTER follows. The Land Bank portal writes 14 characters, a
+    # trailing 0 standing for "no suffix". A 14-character id ending in 0 drops
+    # that 0; anything else is kept as written (the layer has no 14-character
+    # TPARCEL ending in a digit, read live 2026-12-09). Both sides.
+    "tn_shelby_parcel": lambda v: (lambda u: u[:13] if len(u) == 14 and u.endswith("0") else u)(v.strip().upper()),
 }
 
 # How a normalized row key is SPELLED in a layer's query, when the layer stores
@@ -98,6 +121,15 @@ ID_RULES: dict[str, Callable[[str], str]] = {
 QUERY_SPELLINGS: dict[str, Callable[[str], str]] = {
     # 16 digits as NNNNNNNNNNNNN.NNN (Mobile County Revenue Commission's Parcel_Number)
     "ppin_dot3": lambda k: f"{k[:-3]}.{k[-3:]}" if len(k) > 3 else k,
+    # Outlines in all states (2026-12-09), each read live from the layer:
+    # 16 digits as TT-RR-SS-Q-BBB-PPP.SSS (Madison County AL's ParcelNum)
+    "ppin_dashed": lambda k: f"{k[0:2]}-{k[2:4]}-{k[4:6]}-{k[6]}-{k[7:10]}-{k[10:13]}.{k[13:16]}" if len(k) == 16 else k,
+    # 15 digits as TT R SS Q BBB PPP.SSS (Shelby County AL's Assess_Num)
+    "ppin_r1_spaced": lambda k: f"{k[0:2]} {k[2]} {k[3:5]} {k[5]} {k[6:9]} {k[9:12]}.{k[12:15]}" if len(k) == 15 else k,
+    # 17 digits as TT RR SS QQ BBB PPP.SSS (Russell County AL's PARCELID)
+    "ppin_q2_spaced": lambda k: f"{k[0:2]} {k[2:4]} {k[4:6]} {k[6:8]} {k[8:11]} {k[11:14]}.{k[14:17]}" if len(k) == 17 else k,
+    # 12 digits as NNN-NNNN-NNNNN (Sauk County's PARCELID in the Wisconsin V12 layer)
+    "dash_3_4_5": lambda k: f"{k[:3]}-{k[3:7]}-{k[7:]}" if len(k) == 12 else k,
 }
 
 # Columns this pipeline may write, and their type. Anything else in a field
@@ -247,6 +279,15 @@ class ParcelSourceConfig:
     # With id_query "normalized": a QUERY_SPELLINGS key writing the row key the
     # way the layer stores it. None = the key as is.
     query_spelling: str | None = None
+    # 2026-12-09 (outlines in all states): county -> QUERY_SPELLINGS key, for a
+    # statewide layer whose counties store the same identifier differently
+    # (the Wisconsin V12 layer: Dane writes digits only, Sauk NNN-NNNN-NNNNN).
+    # A county without an entry uses query_spelling.
+    county_query_spellings: dict = field(default_factory=dict)
+    # 2026-12-09: the host still asks for TLS legacy renegotiation, which
+    # OpenSSL 3 refuses by default (Shelby County TN's assessor server). Only
+    # the renegotiation option is relaxed; certificates are still verified.
+    legacy_tls_renegotiation: bool = False
 
     def __post_init__(self) -> None:
         if self.transport not in TRANSPORTS:
@@ -285,6 +326,9 @@ class ParcelSourceConfig:
                 raise ValueError(f"{self.source_id}: a row_id_rule needs an arcgis layer queried with id_query 'normalized'")
         if self.query_spelling is not None and (self.query_spelling not in QUERY_SPELLINGS or self.id_query != "normalized"):
             raise ValueError(f"{self.source_id}: query_spelling must be a QUERY_SPELLINGS key used with id_query 'normalized'")
+        if self.county_query_spellings and (self.id_query != "normalized"
+                                            or any(v not in QUERY_SPELLINGS for v in self.county_query_spellings.values())):
+            raise ValueError(f"{self.source_id}: county_query_spellings must name QUERY_SPELLINGS keys used with id_query 'normalized'")
         bad_cond = set(self.conditional_map) & set(self.field_map)
         if bad_cond:
             raise ValueError(f"{self.source_id}: column(s) {sorted(bad_cond)} are both mapped and conditional")
@@ -463,7 +507,8 @@ def query_where_clauses(cfg: ParcelSourceConfig, county: str, raw_ids: Iterable[
         # PIN written without its dashes): ask for exactly that string. The
         # ids are the ROWS' identifiers, so the row's rule applies; a
         # query_spelling writes the key the way the layer stores it.
-        spell = QUERY_SPELLINGS[cfg.query_spelling] if cfg.query_spelling else (lambda k: k)
+        spelling = cfg.county_query_spellings.get(county) or cfg.query_spelling
+        spell = QUERY_SPELLINGS[spelling] if spelling else (lambda k: k)
         ids = sorted({spell(k) for k in (normalize_id(i, cfg.row_rule_for()) for i in ids) if k})
     out = []
     for i in range(0, len(ids), cfg.batch_size):

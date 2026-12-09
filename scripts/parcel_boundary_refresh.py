@@ -35,8 +35,10 @@ counts only: no parcel identifier, no geometry and no address is printed.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
+import ssl
 import sys
 import time
 import urllib.parse
@@ -108,6 +110,15 @@ SOCRATA_LIMIT = 5000
 LAYER_RETRIES = 2
 
 
+def legacy_tls_opener():
+    """urlopen for a host that still asks for TLS legacy renegotiation
+    (OpenSSL 3 refuses it by default). Only that option changes: the
+    certificate and host name are verified as usual."""
+    ctx = ssl.create_default_context()
+    ctx.options |= getattr(ssl, "OP_LEGACY_SERVER_CONNECT", 0x4)
+    return functools.partial(urllib.request.urlopen, context=ctx)
+
+
 def _get_json(url: str, *, opener, data: bytes | None = None):
     headers = {"User-Agent": USER_AGENT}
     if data is not None:
@@ -165,7 +176,10 @@ def layer_records(src, rows: list[dict]) -> tuple[list[dict], dict]:
         if not (in_scope and cfg.takes_row(r)):
             counts["out_of_row_scope"] += 1
             continue
-        key = normalize_id(r.get(cfg.row_id_column), cfg.id_rule)
+        # The ROW's rule (row_id_rule when the row writes the identifier in
+        # another form than the layer - an ADOR transcript parcel), exactly as
+        # the enrichment's match_rows() applies it.
+        key = normalize_id(r.get(cfg.row_id_column), cfg.row_rule_for(county if cfg.county_id else None))
         ck = cfg.county_value(county).strip().upper() if cfg.county_field else ""
         out.append({"id": r.get("id"), "state": r.get("state"), "county": county,
                     "_bkey": f"{ck}#{key}" if key else "", "_parcel": r.get(cfg.row_id_column)})
@@ -181,6 +195,8 @@ def layer_read(src, records: list[dict], *, opener=urllib.request.urlopen, sleep
     cfg = src.enrichment
     counts: dict = {}
     oid = ""
+    if getattr(cfg, "legacy_tls_renegotiation", False) and opener is urllib.request.urlopen:
+        opener = legacy_tls_opener()
     if cfg.transport == "arcgis":
         oid, why = layer_metadata(src, opener=opener)
         if why:
@@ -295,7 +311,8 @@ class Db:
 
     def source_row_present(self, source_id: str) -> bool:
         """The source's parcel_boundary_sources row exists (a layer source's
-        row comes from 057_parcel_boundary_layer_sources.sql)."""
+        row comes from 057_parcel_boundary_layer_sources.sql or
+        058_parcel_boundary_sources_all_states.sql)."""
         try:
             got = self._req("GET", "/rest/v1/parcel_boundary_sources?select=source_id"
                                    f"&source_id=eq.{urllib.parse.quote(source_id)}")
@@ -425,7 +442,7 @@ def run(source_id: str, *, apply: bool, db: Db, read=arcgis_read, out=print, tod
         return run_files(src, apply=apply, db=db, out=out, **(files or {}))
     if src.enrichment is not None:
         if not db.source_row_present(src.source_id):
-            out(f"{source_id}: no parcel_boundary_sources row (057_parcel_boundary_layer_sources.sql not applied): "
+            out(f"{source_id}: no parcel_boundary_sources row (057 / 058 parcel boundary source migration not applied): "
                 "nothing read, nothing written")
             return 4
         return run_layer(src, apply=apply, db=db, out=out, **({"read": layer_reader} if layer_reader else {}))

@@ -20,7 +20,9 @@ from harvesters.enrichment import sources as S  # noqa: E402
 
 AL = [c for c in S.all_sources() if c.state == "AL"]
 CODE = "99"                         # not a real ADOR county code
-PPIN = "1234567890123456"           # synthetic 16-digit county parcel number
+# Synthetic 16-digit county parcel number. Its range (digits 3-4) starts with 0,
+# so the one-digit-range form (Shelby County) exists for it too.
+PPIN = "1204567890123456"
 
 
 @pytest.mark.parametrize("tail", ["", "0", "00", "0000", "0100"])
@@ -39,17 +41,41 @@ def test_rule_yields_no_key_for_other_shapes(value):
     assert P.normalize_id(value, "al_ador_ppin") is None
 
 
-def test_nine_layers_registered_once_per_county():
+# How each layer stores the synthetic PPIN above (read live per layer, 2026-12-09).
+STORED = {
+    None: PPIN,                                       # the 16 digits as they are
+    "ppin_dot3": "1204567890123.456",                 # Mobile
+    "ppin_dashed": "12-04-56-7-890-123.456",          # Madison
+    "ppin_r1_spaced": "12 4 56 7 890 123.456",        # Shelby: one-digit range
+    "ppin_q2_spaced": "12 04 56 07 890 123.456",      # Russell: two-digit quarter
+}
+
+
+def test_layers_registered_once_per_county():
     counties = [c.counties for c in AL]
     assert sorted(x for (x,) in counties) == sorted(
-        ["Jefferson", "Montgomery", "Mobile", "Calhoun", "Etowah", "Talladega", "Houston", "Morgan", "Baldwin"])
+        ["Jefferson", "Montgomery", "Mobile", "Calhoun", "Etowah", "Talladega", "Houston", "Morgan", "Baldwin",
+         # Outlines in all states (2026-12-09)
+         "Shelby", "Russell", "Dallas", "Macon", "Barbour", "DeKalb", "Madison"])
+
+
+@pytest.mark.parametrize("value,rule,key", [
+    (CODE + PPIN + "0000", "al_ppin_r1", "124567890123456"),
+    (CODE + "1214567890123456", "al_ppin_r1", None),          # a range of 10 or more: never guessed
+    (CODE + PPIN, "al_ppin_q2", "12045607890123456"),
+    (CODE + PPIN[:13], "al_ppin_q2", None),
+])
+def test_width_rules_rewrite_only_a_sixteen_digit_number(value, rule, key):
+    assert P.normalize_id(value, rule) == key
 
 
 @pytest.mark.parametrize("cfg", AL, ids=lambda c: c.source_id)
 def test_each_layer_is_cleared_and_scoped_like_maricopa(cfg):
     assert cfg.centroid and cfg.columns_verified and cfg.publication_status == "APPROVED"
     assert cfg.field_map == {} and cfg.row_source_ids == ("al_ador_transcripts",)
-    assert cfg.row_id_rule == "al_ador_ppin" and cfg.id_rule == "digits" and cfg.id_query == "normalized"
+    width = {"ppin_r1_spaced": "al_ppin_r1", "ppin_q2_spaced": "al_ppin_q2"}
+    assert cfg.row_id_rule == width.get(cfg.query_spelling, "al_ador_ppin")
+    assert cfg.id_rule == "digits" and cfg.id_query == "normalized" and cfg.query_spelling in STORED
     ok, why = P.enrichment_allowed(cfg)
     assert ok, why
 
@@ -58,13 +84,12 @@ def test_each_layer_is_cleared_and_scoped_like_maricopa(cfg):
 def test_query_asks_for_the_layer_spelling_of_the_row_key(cfg):
     (url,) = P.query_urls(cfg, cfg.counties[0], [CODE + PPIN + "0000", CODE + PPIN[:13]])
     where = parse_qs(urlparse(url).query)["where"][0]
-    expected = f"{PPIN[:13]}.{PPIN[13:]}" if cfg.query_spelling == "ppin_dot3" else PPIN
-    assert where == f"{cfg.id_field} IN ('{expected}')"
+    assert where == f"{cfg.id_field} IN ('{STORED[cfg.query_spelling]}')"
 
 
 @pytest.mark.parametrize("cfg", AL, ids=lambda c: c.source_id)
 def test_match_uses_the_row_rule_and_the_layer_rule(cfg):
-    stored = f"{PPIN[:13]}.{PPIN[13:]}" if cfg.query_spelling == "ppin_dot3" else PPIN
+    stored = STORED[cfg.query_spelling]
     feats = [{"attributes": {cfg.id_field: stored}, "geometry": {"rings": [[[-86.8, 33.5], [-86.7, 33.5], [-86.7, 33.6], [-86.8, 33.5]]]}}]
     idx = P.index_features(cfg, feats)
     rows = [{"id": "a", "county": cfg.counties[0], "parcel": CODE + PPIN + "0000"},
@@ -90,7 +115,9 @@ def test_row_rule_needs_a_normalized_arcgis_query():
 
 def test_permission_rows_match_the_maricopa_model():
     with open(ROOT / "data" / "source_permissions.csv", encoding="utf-8", newline="") as f:
-        rows = [r for r in csv.DictReader(f) if r["source_id"] in {c.source_id for c in AL}]
+        # The attribute ('*') records; the outline records (dataset
+        # parcel_boundary_geometry) are pinned by test_parcel_boundary_layers.py.
+        rows = [r for r in csv.DictReader(f) if r["source_id"] in {c.source_id for c in AL} and r["dataset"] == "*"]
     assert len(rows) == 2 * len(AL)
     assert {(r["source_id"], r["operation"]) for r in rows} == {(c.source_id, op) for c in AL for op in ("enrich", "fetch")}
     for r in rows:

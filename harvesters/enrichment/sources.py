@@ -154,9 +154,17 @@ WI_SCO_V12 = register(ParcelSourceConfig(
                "improvement_value": "IMPVALUE", "market": "ESTFMKVALUE", "acreage": "ASSDACRES"},
     licence="'This data free for public consumption as of: 06/30/2026' (item); 'This data is provided free of charge' (SCO "
             "data page). No explicit commercial reuse / redistribution grant read - UNREVIEWED.",
-    publication_status="UNREVIEWED", county_field="CONAME", county_values={"Green": "GREEN", "Dane": "DANE"},
+    publication_status="UNREVIEWED", county_field="CONAME",
+    county_values={"Green": "GREEN", "Dane": "DANE", "Sauk": "SAUK"},
     value_year_field="TAXROLLYEAR", centroid=True, columns_verified=True, batch_size=50,
-    notes="five-state sprint evidence (2026-10-01): layer fields, count 3,574,646, Green / Dane PARCELID shapes.",
+    # 2026-12-09 (outlines in all states, read live): Green and Dane write
+    # PARCELID as digits only, Sauk as NNN-NNNN-NNNNN - so the query asks for
+    # the digits key, spelled with Sauk's dashes there.
+    id_query="normalized", county_query_spellings={"Sauk": "dash_3_4_5"},
+    notes="five-state sprint evidence (2026-10-01): layer fields, count 3,574,646, Green / Dane PARCELID shapes. "
+          "2026-12-09: PARCELID shapes read live per county (Green 13 digits, Dane 12 digits, Sauk NNN-NNNN-NNNNN); "
+          "all 16 Dane and 2 Sauk listings matched exactly one polygon each. Publication stays UNREVIEWED for its "
+          "attributes; its OUTLINES are owner-approved (harvesters/boundary/sources.py OWNER_DISPLAY_APPROVED).",
 ))
 
 
@@ -429,10 +437,10 @@ AL_ROWS = ("al_ador_transcripts",)
 
 
 def _al_layer(source_id: str, county: str, agency: str, dataset: str, landing_url: str, layer_url: str, id_field: str,
-              licence: str, notes: str, **extra) -> ParcelSourceConfig:
+              licence: str, notes: str, row_id_rule: str = "al_ador_ppin", **extra) -> ParcelSourceConfig:
     return register(ParcelSourceConfig(
         source_id=source_id, state="AL", agency=agency, dataset=dataset, landing_url=landing_url, layer_url=layer_url,
-        id_field=id_field, id_rule="digits", row_id_rule="al_ador_ppin", id_query="normalized", field_map={},
+        id_field=id_field, id_rule="digits", row_id_rule=row_id_rule, id_query="normalized", field_map={},
         licence=licence + " " + OWNER_2026_12_09_AL, publication_status="APPROVED", centroid=True,
         columns_verified=True, batch_size=100, counties=(county,), row_source_ids=AL_ROWS, notes=notes, **extra))
 
@@ -539,6 +547,163 @@ AL_BALDWIN_PARCELS = _al_layer(
     id_field="PARCELID", licence=_KCS,
     notes="Fields read live 2026-12-09 (PARCELID = the 16-digit number without the county code, PID the dashed form "
           "with it, polygon; 162,710 features). Sample of 22 Baldwin listings: 22 matched exactly one feature.")
+
+# ---------------------------------------------------------------------------
+# Outlines in all states (owner, 2026-12-09, verbatim: "Outlines in all
+# states", after "Yes outlines on all properties"). More Alabama counties with
+# transcript listings, each the county's own public parcel service, located
+# and outlined like the nine above. Fields and geometry type read live and the
+# county's listings sample-matched on 2026-12-09 (counts only, in the notes).
+# "Capture CAMA" services (gis.capturecama.com, maps.shelbyal.com
+# CaptureServices) are the county Revenue / Tax office's own public parcel maps
+# run by its CAMA contractor; no login, key or payment, no click-through on
+# the REST service.
+# ---------------------------------------------------------------------------
+OWNER_2026_12_09_ALL_STATES = ("Owner's decision 2026-12-09 ('Outlines in all states', after 'Yes outlines on all "
+                               "properties'): official government parcel layers approved for display while the product is "
+                               "free; revisit before any paid feature.")
+_CAPTURE = ("Served for the county by its CAMA / GIS contractor (Capture CAMA); no copyright, licence or use terms "
+            "published on the service.")
+
+AL_SHELBY_PARCELS = _al_layer(
+    "al_shelby_county_parcels", "Shelby",
+    agency="Shelby County, Alabama Property Tax Commissioner (parcel map, Capture CAMA services)",
+    dataset="PropertyTaxOfficeBase MapServer layer 92 'PARCEL'",
+    landing_url="https://maps.shelbyal.com/gisserver/rest/services/CaptureServices/PropertyTaxOfficeBase/MapServer",
+    layer_url="https://maps.shelbyal.com/gisserver/rest/services/CaptureServices/PropertyTaxOfficeBase/MapServer/92",
+    id_field="Assess_Num", licence=_CAPTURE, row_id_rule="al_ppin_r1", query_spelling="ppin_r1_spaced",
+    notes="Fields read live 2026-12-09 (Assess_Num = the parcel number written TT R SS Q BBB PPP.SSS - a ONE-digit "
+          "range, 15 digits; polygon; 108,766 features). Sample of 40 Shelby listings: 40 matched exactly one feature.")
+
+AL_RUSSELL_PARCELS = _al_layer(
+    "al_russell_county_parcels", "Russell",
+    agency="Russell County Revenue Commissioner, Alabama (parcel map, Capture CAMA)",
+    dataset="RussellAL MapServer layer 133 'Parcel'",
+    landing_url="https://gis.capturecama.com/arcgis/rest/services/RussellAL/RussellAL/MapServer",
+    layer_url="https://gis.capturecama.com/arcgis/rest/services/RussellAL/RussellAL/MapServer/133",
+    id_field="PARCELID", licence=_CAPTURE, row_id_rule="al_ppin_q2", query_spelling="ppin_q2_spaced",
+    notes="Fields read live 2026-12-09 (PARCELID = the parcel number written TT RR SS QQ BBB PPP.SSS - a TWO-digit "
+          "quarter, 17 digits; polygon). Sample of 40 Russell listings: 38 matched exactly one feature; 1 hit two "
+          "features (AMBIGUOUS, nothing written); 1 carries a 15-digit number (no key).")
+
+AL_DALLAS_PARCELS = _al_layer(
+    "al_dallas_county_parcels", "Dallas",
+    agency="Dallas County, Alabama (parcel map, Capture CAMA)",
+    dataset="DallasCapture MapServer layer 163 'PARCEL'",
+    landing_url="https://gis.capturecama.com/arcgis/rest/services/DallasAL/DallasCapture/MapServer",
+    layer_url="https://gis.capturecama.com/arcgis/rest/services/DallasAL/DallasCapture/MapServer/163",
+    id_field="PARCEL_ID", licence=_CAPTURE,
+    notes="Fields read live 2026-12-09 (PARCEL_ID = the 16-digit parcel number, polygon). Sample of 40 Dallas "
+          "listings: 36 matched exactly one feature; 2 not on the layer; 2 carry a 15-digit number (no key).")
+
+AL_MACON_PARCELS = _al_layer(
+    "al_macon_county_parcels", "Macon",
+    agency="Macon County, Alabama (parcel map, Capture CAMA)",
+    dataset="MaconCapture MapServer layer 1 'Parcel_Polygon'",
+    landing_url="https://gis.capturecama.com/arcgis/rest/services/MaconAL/MaconCapture/MapServer",
+    layer_url="https://gis.capturecama.com/arcgis/rest/services/MaconAL/MaconCapture/MapServer/1",
+    id_field="PARCELID", licence=_CAPTURE,
+    notes="Fields read live 2026-12-09 (PARCELID = the 16-digit parcel number, polygon). All 17 Macon listings "
+          "read: 13 matched exactly one feature; 4 carry a 15-digit number (no key).")
+
+AL_BARBOUR_PARCELS = _al_layer(
+    "al_barbour_county_parcels", "Barbour",
+    agency="Barbour County, Alabama (parcel map, Capture CAMA)",
+    dataset="BarbourCapture MapServer layer 213 'Parcel'",
+    landing_url="https://gis.capturecama.com/arcgis/rest/services/BarbourAL/BarbourCapture/MapServer",
+    layer_url="https://gis.capturecama.com/arcgis/rest/services/BarbourAL/BarbourCapture/MapServer/213",
+    id_field="PARCELID", licence=_CAPTURE,
+    notes="Fields read live 2026-12-09 (PARCELID = the 16-digit parcel number, polygon). All 3 Barbour listings "
+          "read: 2 matched exactly one feature; 1 not on the layer.")
+
+AL_DEKALB_PARCELS = _al_layer(
+    "al_dekalb_county_parcels", "DeKalb",
+    agency="DeKalb County Revenue Commission, Alabama (Public ISV, hosted by KCS)",
+    dataset="Dekalb_Public_ISV MapServer layer 48 'Current Parcels'",
+    landing_url="https://isv.kcsgis.com/al.dekalb_revenue/",
+    layer_url="https://al28portal.kcsgis.com/al28server/rest/services/Dekalb_Public_ISV/MapServer/48",
+    id_field="PARCELID", licence=_KCS,
+    notes="Fields read live 2026-12-09 (PARCELID = the 16-digit parcel number, polygon). All 8 DeKalb listings read: "
+          "8 matched exactly one feature.")
+
+AL_MADISON_PARCELS = _al_layer(
+    "al_madison_county_parcels", "Madison",
+    agency="Madison County Tax Assessor, Alabama (Public ISV, hosted by KCS)",
+    dataset="Madison_Public_ISV MapServer layer 185 'Parcels'",
+    landing_url="https://web3.kcsgis.com/kcsgis/rest/services/Madison/Madison_Public_ISV/MapServer",
+    layer_url="https://web3.kcsgis.com/kcsgis/rest/services/Madison/Madison_Public_ISV/MapServer/185",
+    id_field="ParcelNum", licence=_KCS, query_spelling="ppin_dashed",
+    notes="Fields read live 2026-12-09 (ParcelNum = the 16-digit parcel number written TT-RR-SS-Q-BBB-PPP.SSS, "
+          "polygon). All 5 Madison listings read: 5 matched exactly one feature.")
+
+
+# Tennessee - Shelby County Assessor of Property certified parcels (2026-12-09,
+# outlines in all states). The state's Comptroller layer covers 86 counties and
+# NOT Shelby (read live), so the Assessor's own layer is used. Outline only: no
+# attribute is mapped.
+TN_SHELBY_ASSESSOR_PARCELS = register(ParcelSourceConfig(
+    source_id="tn_shelby_assessor_parcels", state="TN",
+    agency="Shelby County Assessor of Property, Memphis, TN (GIS)",
+    dataset="Parcel/CERTParcel MapServer layer 0 (certified parcels)",
+    landing_url="https://scgis.shelbycountytn.gov/serverhigh/rest/services/Parcel/CERTParcel/MapServer",
+    layer_url="https://scgis.shelbycountytn.gov/serverhigh/rest/services/Parcel/CERTParcel/MapServer/0",
+    id_field="TPARCEL", id_rule="tn_shelby_parcel", id_query="normalized", field_map={},
+    licence="Service copyright 'Shelby County Assessor of Property, Memphis, TN'; no licence or use terms published. "
+            + OWNER_2026_12_09_ALL_STATES,
+    publication_status="APPROVED", columns_verified=True, batch_size=100, counties=("Shelby",),
+    row_source_ids=("tn_shelby_landbank",), legacy_tls_renegotiation=True,
+    notes="Fields read live 2026-12-09 (TPARCEL = the parcel id with blanks written as 0, 13 characters or 14 with a "
+          "suffix letter; polygon; 353,334 features). Sample of 60 Land Bank listings: 60 matched exactly one feature. "
+          "The host needs TLS legacy renegotiation (legacy_tls_renegotiation).",
+))
+
+# South Carolina - York County's own parcel layer (2026-12-09, outlines in all
+# states). TAXMAPID is the tax sale list's own identifier. Outline only.
+SC_YORK_COUNTY_PARCELS = register(ParcelSourceConfig(
+    source_id="sc_york_county_parcels", state="SC",
+    agency="York County Government, South Carolina (GIS)",
+    dataset="Parcels FeatureServer layer 0",
+    landing_url="https://www.arcgis.com/home/item.html?id=c27c00901daa4f0484c47a3719a8f03b",
+    layer_url="https://services1.arcgis.com/2AGLxyiJoNiVHKwq/arcgis/rest/services/Parcels/FeatureServer/0",
+    id_field="TAXMAPID", id_rule="exact", field_map={},
+    licence="Item licence field: a disclaimer only (no warranty; 'THIS MAP IS NOT A LEGAL SURVEY'). No reuse licence. "
+            + OWNER_2026_12_09_ALL_STATES,
+    publication_status="APPROVED", columns_verified=True, batch_size=100, counties=("York",),
+    notes="Fields read live 2026-12-09 (TAXMAPID = the 10-digit tax map id, polygon; 134,559 features). Sample of 80 "
+          "York tax sale listings: 80 matched exactly one feature.",
+))
+
+# Minnesota - MnGeo's compilation of the counties that publish their parcels as
+# open data (Ramsey and Wright among them; Hubbard is not), and Hubbard
+# County's own open-data tax parcels (2026-12-09, outlines in all states).
+MN_MNGEO_OPEN_PARCELS = register(ParcelSourceConfig(
+    source_id="mn_mngeo_open_parcels", state="MN",
+    agency="Minnesota Geospatial Information Office (MnGeo), from the counties' own open parcel data",
+    dataset="Parcels, Compiled from Opt-In Open Data Counties, Minnesota - plan_parcels_open FeatureServer layer 0",
+    landing_url="https://gisdata.mn.gov/dataset/plan-parcels-open",
+    layer_url="https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/plan_parcels_open/FeatureServer/0",
+    id_field="county_pin", id_rule="exact", field_map={},
+    licence="Item licence field: 'Please view MnGeo's data disclaimer'; no reuse licence text read. "
+            + OWNER_2026_12_09_ALL_STATES,
+    publication_status="APPROVED", columns_verified=True, batch_size=100, counties=("Ramsey", "Wright"),
+    county_field="co_name",
+    notes="Fields read live 2026-12-09 (county_pin = the county's own PIN, co_name the county; polygon; 2,714,537 "
+          "features). All 34 Ramsey and 31 Wright listings read: every one matched exactly one feature.",
+))
+
+MN_HUBBARD_COUNTY_PARCELS = register(ParcelSourceConfig(
+    source_id="mn_hubbard_county_parcels", state="MN",
+    agency="Hubbard County, Minnesota (GIS / Environmental Services)",
+    dataset="OpenData/Hubbard_County_Tax_Parcels FeatureServer layer 0 'Tax Parcels'",
+    landing_url="https://gis.co.hubbard.mn.us/arcgis/rest/services/OpenData/Hubbard_County_Tax_Parcels/FeatureServer",
+    layer_url="https://gis.co.hubbard.mn.us/arcgis/rest/services/OpenData/Hubbard_County_Tax_Parcels/FeatureServer/0",
+    id_field="DOTPIN", id_rule="exact", field_map={},
+    licence="Service copyright 'Hubbard County GIS, Hubbard County Environmental Services ...'; published in the "
+            "county's OpenData folder; no licence text read. " + OWNER_2026_12_09_ALL_STATES,
+    publication_status="APPROVED", columns_verified=True, batch_size=100, counties=("Hubbard",),
+    notes="Fields read live 2026-12-09 (DOTPIN = the parcel number written NN.NN.NNNNN, polygon; 29,248 features). "
+          "All 7 Hubbard listings read: 7 matched exactly one feature.",
+))
 
 # Pennsylvania - Fayette County parcels on PASDA (Penn State), "Fayette County
 # Parcels region 202602". TAXIDNUM (NN-NN-NNNN) matched 12 of 20 sampled

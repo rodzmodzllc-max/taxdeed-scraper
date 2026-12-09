@@ -139,6 +139,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PARCELID = the 16-digit parcel number, polygon). All 3 Barbour listings read: 2 matched exactly one feature; 1 not on the layer.",
+   "county": "Barbour",
+   "evidence": "Fields read live 2026-12-09 (PARCELID = the 16-digit parcel number, polygon). All 3 Barbour listings read: 2 matched exactly one feature; 1 not on the layer.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "BarbourCapture MapServer layer 213 'Parcel'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Barbour County, Alabama (parcel map, Capture CAMA)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_barbour_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://gis.capturecama.com/arcgis/rest/services/BarbourAL/BarbourCapture/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state AL; last completeness UNKNOWN",
    "county": "Bibb",
    "evidence": "LIVE CAPTURE 2026-12-07 (live read 2026-12-07 (workstation, docs/alabama.md)): Alabama Department of Revenue, Property Tax Division - al_ador_transcripts; OWNER DECISION 2026-12-07 ('Do all'; published on an internal risk acceptance; INTERIM permission); docs/alabama.md",
@@ -686,6 +708,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PARCEL_ID = the 16-digit parcel number, polygon). Sample of 40 Dallas listings: 36 matched exactly one feature; 2 not on the layer; 2 carry a 15-digit number (no key).",
+   "county": "Dallas",
+   "evidence": "Fields read live 2026-12-09 (PARCEL_ID = the 16-digit parcel number, polygon). Sample of 40 Dallas listings: 36 matched exactly one feature; 2 not on the layer; 2 carry a 15-digit number (no key).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "DallasCapture MapServer layer 163 'PARCEL'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Dallas County, Alabama (parcel map, Capture CAMA)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_dallas_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://gis.capturecama.com/arcgis/rest/services/DallasAL/DallasCapture/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state AL; last completeness UNKNOWN",
    "county": "DeKalb",
    "evidence": "LIVE CAPTURE 2026-12-07 (live read 2026-12-07 (workstation, docs/alabama.md)): Alabama Department of Revenue, Property Tax Division - al_ador_transcripts; OWNER DECISION 2026-12-07 ('Do all'; published on an internal risk acceptance; INTERIM permission); docs/alabama.md",
@@ -708,6 +752,28 @@
    "source_type": "DOCUMENT",
    "state": "AL",
    "url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PARCELID = the 16-digit parcel number, polygon). All 8 DeKalb listings read: 8 matched exactly one feature.",
+   "county": "DeKalb",
+   "evidence": "Fields read live 2026-12-09 (PARCELID = the 16-digit parcel number, polygon). All 8 DeKalb listings read: 8 matched exactly one feature.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Dekalb_Public_ISV MapServer layer 48 'Current Parcels'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "DeKalb County Revenue Commission, Alabama (Public ISV, hosted by KCS)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_dekalb_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://isv.kcsgis.com/al.dekalb_revenue/"
   },
   {
    "access": "ACCESSIBLE",
@@ -1252,6 +1318,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PARCELID = the 16-digit parcel number, polygon). All 17 Macon listings read: 13 matched exactly one feature; 4 carry a 15-digit number (no key).",
+   "county": "Macon",
+   "evidence": "Fields read live 2026-12-09 (PARCELID = the 16-digit parcel number, polygon). All 17 Macon listings read: 13 matched exactly one feature; 4 carry a 15-digit number (no key).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "MaconCapture MapServer layer 1 'Parcel_Polygon'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Macon County, Alabama (parcel map, Capture CAMA)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_macon_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://gis.capturecama.com/arcgis/rest/services/MaconAL/MaconCapture/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state AL; last completeness UNKNOWN",
    "county": "Madison",
    "evidence": "LIVE CAPTURE 2026-12-07 (live read 2026-12-07 (workstation, docs/alabama.md)): Alabama Department of Revenue, Property Tax Division - al_ador_transcripts; OWNER DECISION 2026-12-07 ('Do all'; published on an internal risk acceptance; INTERIM permission); docs/alabama.md",
@@ -1274,6 +1362,28 @@
    "source_type": "DOCUMENT",
    "state": "AL",
    "url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (ParcelNum = the 16-digit parcel number written TT-RR-SS-Q-BBB-PPP.SSS, polygon). All 5 Madison listings read: 5 matched exactly one feature.",
+   "county": "Madison",
+   "evidence": "Fields read live 2026-12-09 (ParcelNum = the 16-digit parcel number written TT-RR-SS-Q-BBB-PPP.SSS, polygon). All 5 Madison listings read: 5 matched exactly one feature.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Madison_Public_ISV MapServer layer 185 'Parcels'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Madison County Tax Assessor, Alabama (Public ISV, hosted by KCS)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_madison_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://web3.kcsgis.com/kcsgis/rest/services/Madison/Madison_Public_ISV/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -1642,6 +1752,28 @@
    "url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/"
   },
   {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PARCELID = the parcel number written TT RR SS QQ BBB PPP.SSS - a TWO-digit quarter, 17 digits; polygon). Sample of 40 Russell listings: 38 matched exactly one feature; 1 hit two features (AMBIGUOUS, nothing written); 1 carries a 15-digit number (no key).",
+   "county": "Russell",
+   "evidence": "Fields read live 2026-12-09 (PARCELID = the parcel number written TT RR SS QQ BBB PPP.SSS - a TWO-digit quarter, 17 digits; polygon). Sample of 40 Russell listings: 38 matched exactly one feature; 1 hit two features (AMBIGUOUS, nothing written); 1 carries a 15-digit number (no key).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "RussellAL MapServer layer 133 'Parcel'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Russell County Revenue Commissioner, Alabama (parcel map, Capture CAMA)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_russell_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://gis.capturecama.com/arcgis/rest/services/RussellAL/RussellAL/MapServer"
+  },
+  {
    "access": "NOT_CHECKED",
    "access_note": "verification SEARCH_EVIDENCE_ONLY",
    "county": "STATEWIDE",
@@ -1690,6 +1822,28 @@
    "source_type": "DOCUMENT",
    "state": "AL",
    "url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (Assess_Num = the parcel number written TT R SS Q BBB PPP.SSS - a ONE-digit range, 15 digits; polygon; 108,766 features). Sample of 40 Shelby listings: 40 matched exactly one feature.",
+   "county": "Shelby",
+   "evidence": "Fields read live 2026-12-09 (Assess_Num = the parcel number written TT R SS Q BBB PPP.SSS - a ONE-digit range, 15 digits; polygon; 108,766 features). Sample of 40 Shelby listings: 40 matched exactly one feature.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "PropertyTaxOfficeBase MapServer layer 92 'PARCEL'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Shelby County, Alabama Property Tax Commissioner (parcel map, Capture CAMA services)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_shelby_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://maps.shelbyal.com/gisserver/rest/services/CaptureServices/PropertyTaxOfficeBase/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -9477,6 +9631,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (DOTPIN = the parcel number written NN.NN.NNNNN, polygon; 29,248 features). All 7 Hubbard listings read: 7 matched exactly one feature.",
+   "county": "Hubbard",
+   "evidence": "Fields read live 2026-12-09 (DOTPIN = the parcel number written NN.NN.NNNNN, polygon; 29,248 features). All 7 Hubbard listings read: 7 matched exactly one feature.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "OpenData/Hubbard_County_Tax_Parcels FeatureServer layer 0 'Tax Parcels'",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Hubbard County, Minnesota (GIS / Environmental Services)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "mn_hubbard_county_parcels",
+   "source_type": "GIS",
+   "state": "MN",
+   "url": "https://gis.co.hubbard.mn.us/arcgis/rest/services/OpenData/Hubbard_County_Tax_Parcels/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state MN; last completeness UNKNOWN",
    "county": "Hubbard",
    "evidence": "LIVE CAPTURE 2026-10-26 (live structure read 2026-10-26): Hubbard County - mn_hubbard_tfl_otc; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
@@ -9612,6 +9787,27 @@
    "source_type": "GOVERNMENT",
    "state": "MN",
    "url": "https://www.ramseycountymn.gov/residents/property-home/taxes-values/productive-properties/tax-forfeited-public-sales/spring-2026-tax-forfeited-land-online-auction/over-counter-property-list"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (county_pin = the county's own PIN, co_name the county; polygon; 2,714,537 features). All 34 Ramsey and 31 Wright listings read: every one matched exactly one feature.",
+   "county": "Ramsey,Wright",
+   "evidence": "Fields read live 2026-12-09 (county_pin = the county's own PIN, co_name the county; polygon; 2,714,537 features). All 34 Ramsey and 31 Wright listings read: every one matched exactly one feature.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Parcels, Compiled from Opt-In Open Data Counties, Minnesota - plan_parcels_open FeatureServer layer 0",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Minnesota Geospatial Information Office (MnGeo), from the counties' own open parcel data",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "mn_mngeo_open_parcels",
+   "source_type": "GIS",
+   "state": "MN",
+   "url": "https://gisdata.mn.gov/dataset/plan-parcels-open"
   },
   {
    "access": "ACCESSIBLE",
@@ -10471,6 +10667,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (TAXMAPID = the 10-digit tax map id, polygon; 134,559 features). Sample of 80 York tax sale listings: 80 matched exactly one feature.",
+   "county": "York",
+   "evidence": "Fields read live 2026-12-09 (TAXMAPID = the 10-digit tax map id, polygon; 134,559 features). Sample of 80 York tax sale listings: 80 matched exactly one feature.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Parcels FeatureServer layer 0",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "York County Government, South Carolina (GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "sc_york_county_parcels",
+   "source_type": "GIS",
+   "state": "SC",
+   "url": "https://www.arcgis.com/home/item.html?id=c27c00901daa4f0484c47a3719a8f03b"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state SC; last completeness UNKNOWN",
    "county": "York",
    "evidence": "LIVE CAPTURE 2026-09-30 (GitHub Actions runs 36778382226, 36779189506, 36780071129, pass-4 2026-09-30): York County 'Tax Sale Properties 2026 View' layer; OWNER PUBLICATION DECISION 2026-09-30; docs/six-state-expansion.md",
@@ -10513,6 +10730,27 @@
    "source_type": "GOVERNMENT",
    "state": "SC",
    "url": "https://www.yorkcountysc.gov/216/Tax-Collection"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (TPARCEL = the parcel id with blanks written as 0, 13 characters or 14 with a suffix letter; polygon; 353,334 features). Sample of 60 Land Bank listings: 60 matched exactly one feature. The host needs TLS legacy renegotiation (legacy_tls_renegotiation).",
+   "county": "Shelby",
+   "evidence": "Fields read live 2026-12-09 (TPARCEL = the parcel id with blanks written as 0, 13 characters or 14 with a suffix letter; polygon; 353,334 features). Sample of 60 Land Bank listings: 60 matched exactly one feature. The host needs TLS legacy renegotiation (legacy_tls_renegotiation).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Parcel/CERTParcel MapServer layer 0 (certified parcels)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Shelby County Assessor of Property, Memphis, TN (GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tn_shelby_assessor_parcels",
+   "source_type": "GIS",
+   "state": "TN",
+   "url": "https://scgis.shelbycountytn.gov/serverhigh/rest/services/Parcel/CERTParcel/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -15653,9 +15891,9 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "columns verified live; five-state sprint evidence (2026-10-01): layer fields, count 3,574,646, Green / Dane PARCELID shapes.",
+   "access_note": "columns verified live; five-state sprint evidence (2026-10-01): layer fields, count 3,574,646, Green / Dane PARCELID shapes. 2026-12-09: PARCELID shapes read live per county (Green 13 digits, Dane 12 digits, Sauk NNN-NNNN-NNNNN); all 16 Dane and 2 Sauk listings matched exactly one polygon each. Publication stays UNREVIEWED for its attributes; its OUTLINES are owner-approved (harvesters/boundary/sources.py OWNER_DISPLAY_APPROVED).",
    "county": "STATEWIDE",
-   "evidence": "five-state sprint evidence (2026-10-01): layer fields, count 3,574,646, Green / Dane PARCELID shapes.",
+   "evidence": "five-state sprint evidence (2026-10-01): layer fields, count 3,574,646, Green / Dane PARCELID shapes. 2026-12-09: PARCELID shapes read live per county (Green 13 digits, Dane 12 digits, Sauk NNN-NNNN-NNNNN); all 16 Dane and 2 Sauk listings matched exactly one polygon each. Publication stays UNREVIEWED for its attributes; its OUTLINES are owner-approved (harvesters/boundary/sources.py OWNER_DISPLAY_APPROVED).",
    "governance": "REVIEW_REQUIRED",
    "governance_reason": "no publication / reuse review recorded yet; licence: 'This data free for public consumption as of: 06/30/2026' (item); 'This data is provided free of charge' (SCO data page). No explicit commercial reuse / redistribution grant read - UNREVIEWED.",
    "last_checked": "",
@@ -15836,15 +16074,15 @@
  ],
  "summary": {
   "AL": {
-   "APPROVED": 77,
+   "APPROVED": 84,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 1,
    "by_type": {
     "DOCUMENT": 67,
-    "GIS": 9,
+    "GIS": 16,
     "GOVERNMENT": 2
    },
-   "sources": 78
+   "sources": 85
   },
   "AR": {
    "APPROVED": 0,
@@ -15915,13 +16153,14 @@
    "sources": 100
   },
   "MN": {
-   "APPROVED": 7,
+   "APPROVED": 9,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
+    "GIS": 2,
     "GOVERNMENT": 7
    },
-   "sources": 7
+   "sources": 9
   },
   "MO": {
    "APPROVED": 6,
@@ -15966,24 +16205,25 @@
    "sources": 8
   },
   "SC": {
-   "APPROVED": 10,
+   "APPROVED": 11,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 8,
    "by_type": {
     "DOCUMENT": 4,
-    "GIS": 4,
+    "GIS": 5,
     "GOVERNMENT": 10
    },
-   "sources": 18
+   "sources": 19
   },
   "TN": {
-   "APPROVED": 2,
+   "APPROVED": 3,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
+    "GIS": 1,
     "GOVERNMENT": 2
    },
-   "sources": 2
+   "sources": 3
   },
   "TX": {
    "APPROVED": 158,
