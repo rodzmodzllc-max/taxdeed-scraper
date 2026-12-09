@@ -4210,8 +4210,9 @@ review -> its own group in "Who can help you finish". Stable facts:
 
 ## Audit, second pass: guides, other browsers, live errors (2026-12-08, PR 359)
 
-- **Guide drift is real.** `scripts/capture_buyers_guide.py` re-read all 1,957
-  answers: Brevard (fax, payment forms), Marion (text moved), Hardee, Walton,
+- **Guide drift is real.** `scripts/capture_buyers_guide.py` checked 1,957
+  answers (185 sit on pages that block automated reads and were NOT
+  re-read): Brevard (fax, payment forms), Marion (text moved), Hardee, Walton,
   Gonzales, Victoria and Oklahoma 68 O.S. 3129(C) had changed. A changed page
   means updating the answer, `data/purchase_path_evidence.csv`, the versioned
   rule in `data/state_rules.csv` with its history row, then every `build_*`
