@@ -37,6 +37,9 @@ EXPIRES = "2027-04-12"
 DS = S.LAYER_DATASET
 LAYERS = {s.source_id: s for s in S.LAYER_SOURCES}
 M057 = (REPO / "scripts/migrations/057_parcel_boundary_layer_sources.sql").read_text(encoding="utf-8")
+M058 = (REPO / "scripts/migrations/058_parcel_boundary_sources_all_states.sql").read_text(encoding="utf-8")
+# The layers PR 365 added (057) and the ones "Outlines in all states" added (058).
+ALL_STATES_IDS = {sid for sid in S.LAYER_SOURCE_IDS if sid.startswith(("al_", "tn_", "mn_", "wi_")) or sid == "sc_york_county_parcels"}
 M059 = (REPO / "scripts/migrations/059_parcel_boundary_outline_sources.sql").read_text(encoding="utf-8")
 # Outline-only layers (owner, 2026-12-09: "Outlines in all states"): no attribute column, no '*' record.
 OUTLINE_ONLY = set(ES.OUTLINE_SOURCE_IDS_2026_12_09)
@@ -50,7 +53,7 @@ def test_every_listed_layer_is_a_boundary_source_and_florida_keeps_the_dor_files
     assert set(LAYERS) == set(S.LAYER_SOURCE_IDS)
     assert all(s.state != "FL" for s in LAYERS.values())
     states = {s.state for s in LAYERS.values()}
-    assert {"AZ", "CO", "LA", "MI", "MO", "OK", "PA", "SC", "TX"} <= states
+    assert {"AZ", "CO", "LA", "MI", "MO", "OK", "PA", "SC", "TX", "AL", "TN", "MN", "WI"} <= states
 
 
 def test_only_approved_verified_polygon_layers_qualify():
@@ -58,13 +61,25 @@ def test_only_approved_verified_polygon_layers_qualify():
     for sid, src in LAYERS.items():
         cfg = by_id[sid]
         assert src.enrichment is cfg and S.layer_qualifies(cfg) == ""
-        assert cfg.publication_status == "APPROVED" and cfg.columns_verified
+        assert cfg.columns_verified
+        assert cfg.publication_status == "APPROVED" or sid in S.OWNER_DISPLAY_APPROVED, sid
     # Point layers, tables, UNREVIEWED layers and per-county files never are.
     for sid in ("sc_horry_address_points", "co_douglas_property_locations", "co_douglas_property_improvements",
-                "wi_sco_v12_parcels", "tx_jim_wells_cad_parcels", "tx_txgio_stratmap_parcels", "la_ebr_tax_roll"):
+                "tx_jim_wells_cad_parcels", "tx_txgio_stratmap_parcels", "la_ebr_tax_roll"):
         assert sid not in S.SOURCES, sid
-    assert S.layer_qualifies(by_id["wi_sco_v12_parcels"]) == "PUBLICATION_NOT_APPROVED"
+    assert S.layer_qualifies(by_id["tx_jim_wells_cad_parcels"]) == "PUBLICATION_NOT_APPROVED"
     assert S.layer_qualifies(by_id["tx_txgio_stratmap_parcels"]) == "NO_POLYGON_READ_PATH"
+
+
+def test_wisconsin_v12_outlines_are_owner_approved_but_its_attributes_stay_unreviewed():
+    # "Outlines in all states" (2026-12-09): the V12 layer is a boundary source
+    # for the counties with listings; the attribute enrichment still refuses it.
+    from harvesters.enrichment import parcels as EP
+    cfg = next(c for c in ES.all_sources() if c.source_id == "wi_sco_v12_parcels")
+    assert cfg.publication_status == "UNREVIEWED" and "Outlines in all states" in S.OWNER_DISPLAY_APPROVED[cfg.source_id]
+    assert LAYERS["wi_sco_v12_parcels"].counties == ("Dane", "Sauk")
+    assert not EP.enrichment_allowed(cfg)[0]
+    assert set(S.OWNER_DISPLAY_APPROVED) == {"wi_sco_v12_parcels"}
 
 
 def test_the_join_is_the_enrichment_layers_own():
@@ -105,11 +120,14 @@ def test_the_geometry_records_never_change_the_attribute_decisions():
     for sid, src in LAYERS.items():
         attr = P.authorize(sid, "fetch", state=src.state, today=TODAY)
         geo = P.authorize(sid, "fetch", state=src.state, dataset=DS, today=TODAY)
-        if sid in OUTLINE_ONLY:
-            # An outline-only layer has no attribute record: only its geometry is allowed.
-            assert geo.allowed and not attr.allowed and attr.reason_code == "NO_RECORD", (sid, attr.reason_code)
-        else:
-            assert attr.allowed and geo.allowed and attr.record_line != geo.record_line
+        assert geo.allowed and attr.record_line != geo.record_line
+        star = [r for r in PERM_ROWS if r["source_id"] == sid and r["dataset"] == "*" and r["operation"] == "fetch"]
+        if sid == "wi_sco_v12_parcels":
+            assert not attr.allowed          # its '*' records stay unreviewed: no attribute fetch
+        elif star:
+            assert attr.allowed
+        else:                                # an outline-only layer (2026-12-09) has no attribute record
+            assert attr.reason_code == "NO_RECORD", sid
         assert P.authorize(sid, "display", state=src.state, today=TODAY).reason_code == "NO_RECORD"
         for op in ("redistribute", "fetch_via_proxy", "enrich"):
             d = P.authorize(sid, op, state=src.state, dataset=DS, today=TODAY)
@@ -155,7 +173,7 @@ def test_register_rows_say_what_they_are():
         assert a.basis == "OWNER_INTERIM_ACCEPTANCE" and a.status == "APPROVED_WITH_CONDITIONS"
         assert a.decided_on == "2026-12-09" and a.evidence_supplied_on == "2026-12-09"
         assert '"Yes outlines on all properties"' in a.evidence_ref
-        if sid in OUTLINE_ONLY:
+        if sid in ALL_STATES_IDS or sid in OUTLINE_ONLY:
             assert '"Outlines in all states"' in a.evidence_ref
         assert a.evidence_sender == "" and a.evidence_received_on == ""       # nothing invented
         assert "not the source's permission" in a.evidence_limitation and EXPIRES in a.evidence_limitation
@@ -166,18 +184,18 @@ def test_register_rows_say_what_they_are():
     assert not A.validate(list(reg.values()))
 
 
-@pytest.mark.parametrize("name", ["057", "059"])
-def test_migrations_057_and_059_seed_every_layer_from_the_register_and_are_additive(name):
+@pytest.mark.parametrize("name", ["057", "058", "059"])
+def test_migrations_057_058_and_059_seed_every_layer_from_the_register_and_are_additive(name):
     reg = A.load()
-    sql = {"057": M057, "059": M059}[name]
-    mine = {sid for sid in LAYERS if (sid in OUTLINE_ONLY) == (name == "059")}
-    assert mine
-    for sid in mine:
+    sql = {"057": M057, "058": M058, "059": M059}[name]
+    ids = {"057": set(LAYERS) - ALL_STATES_IDS - OUTLINE_ONLY, "058": ALL_STATES_IDS, "059": OUTLINE_ONLY}[name]
+    assert ids
+    for sid in ids:
         a = reg[sid]
         assert f"('{sid}', '{LAYERS[sid].state}'" in sql
         for v in (a.credit, a.change_notice, a.disclaimer, a.metadata_url, a.expected_refresh_cadence):
             assert "'" + v.replace("'", "''") + "'" in sql, (sid, v[:40])
-    for sid in set(LAYERS) - mine:
+    for sid in set(LAYERS) - ids:
         assert f"('{sid}'," not in sql, sid                  # each layer is seeded by exactly one file
     code = "\n".join(l for l in sql.splitlines() if not l.strip().startswith("--")).lower()
     assert "on conflict (source_id) do nothing;" in code
@@ -466,3 +484,92 @@ def test_workflow_is_manual_dry_run_by_default_with_a_weekly_schedule():
     assert "permissions:\n  contents: read" in WORKFLOW
     # Nothing is uploaded: CI shows counts only.
     assert "upload-artifact" not in WORKFLOW
+
+
+# --- outlines in all states (2026-12-09) ------------------------------------------
+# Every identifier below is SYNTHETIC, shaped like the source's own form.
+
+def test_the_new_states_layers_are_scoped_to_their_counties_with_listings():
+    assert LAYERS["tn_shelby_assessor_parcels"].counties == ("Shelby",)
+    assert LAYERS["sc_york_county_parcels"].counties == ("York",)
+    assert LAYERS["mn_mngeo_open_parcels"].counties == ("Ramsey", "Wright")
+    assert LAYERS["mn_hubbard_county_parcels"].counties == ("Hubbard",)
+    assert {s.counties for s in LAYERS.values() if s.state == "AL"} >= {("Jefferson",), ("Shelby",), ("Russell",)}
+    assert LAYERS["tn_shelby_assessor_parcels"].enrichment.legacy_tls_renegotiation
+    assert not any(s.enrichment.legacy_tls_renegotiation for sid, s in LAYERS.items() if sid != "tn_shelby_assessor_parcels")
+
+
+@pytest.mark.parametrize("value,key", [
+    ("01234500000120", "0123450000012"),     # 14 characters, trailing 0 = no suffix
+    ("0123450000012A", "0123450000012A"),    # a suffix letter stays
+    ("0123450000012", "0123450000012"),      # the layer's own 13 characters
+    (" d0123a0b000120 ", "D0123A0B00012"),
+])
+def test_shelby_tn_rule_writes_the_layers_tparcel(value, key):
+    from harvesters.enrichment import parcels as EP
+    assert EP.normalize_id(value, "tn_shelby_parcel") == key
+
+
+def test_a_shelby_tn_read_asks_for_tparcel_and_joins_the_land_bank_row():
+    src = LAYERS["tn_shelby_assessor_parcels"]
+    rows = [{"id": "a", "state": "TN", "county": "Shelby", "parcel": "01234500000120", "source_id": "tn_shelby_landbank"},
+            {"id": "b", "state": "TN", "county": "Shelby", "parcel": "01234500000130", "source_id": "another_source"}]
+    seen = []
+    recs, (status, feats, _) = read(src, rows, layer_opener(
+        lambda where: [{"type": "Feature", "properties": {"TPARCEL": "0123450000012", "OBJECTID": 7},
+                        "geometry": sq(-90.0, 35.1)}], seen=seen))
+    assert [r["_bkey"] for r in recs] == ["#0123450000012"]          # the other source's row is out of scope
+    assert seen[0]["where"] == "TPARCEL IN ('0123450000012')"
+    assert status == "COMPLETE" and [f["properties"]["_bkey"] for f in feats] == ["#0123450000012"]
+
+
+def test_the_shelby_tn_host_gets_the_legacy_renegotiation_opener_and_nothing_else_changes(monkeypatch):
+    import ssl
+    real = R.legacy_tls_opener
+    calls = []
+    monkeypatch.setattr(R, "legacy_tls_opener", lambda: (calls.append(1), lambda req, timeout: _Resp({"error": {}}))[1])
+    src = LAYERS["tn_shelby_assessor_parcels"]
+    status, _, counts = R.layer_read(src, [], sleep=lambda s: None)
+    assert calls == [1] and status == "INCOMPLETE" and counts == {"LAYER_METADATA_UNREADABLE": 1}
+    # The real opener keeps certificate verification on.
+    ctx = real().keywords["context"]
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+
+
+def test_an_alabama_read_uses_the_rows_rule_and_the_layers_width():
+    src = LAYERS["al_russell_county_parcels"]
+    rows = [{"id": "a", "state": "AL", "county": "Russell", "parcel": "99" + "1204567890123456" + "0",
+             "source_id": "al_ador_transcripts"}]
+    seen = []
+    recs, (status, feats, _) = read(src, rows, layer_opener(
+        lambda where: [{"type": "Feature", "properties": {"PARCELID": "12 04 56 07 890 123.456", "OBJECTID": 3},
+                        "geometry": sq(-85.1, 32.3)}], seen=seen))
+    assert recs[0]["_bkey"] == "#12045607890123456"
+    assert seen[0]["where"] == "PARCELID IN ('12 04 56 07 890 123.456')"
+    assert status == "COMPLETE" and len(feats) == 1
+
+
+@pytest.mark.parametrize("county,parcel,asked", [
+    ("Dane", "0123-456-7890-1", "UPPER(CONAME) = 'DANE' AND (PARCELID IN ('012345678901'))"),
+    ("Sauk", "012-3456-78901", "UPPER(CONAME) = 'SAUK' AND (PARCELID IN ('012-3456-78901'))"),
+])
+def test_wisconsin_v12_asks_each_county_in_its_own_spelling(county, parcel, asked):
+    src = LAYERS["wi_sco_v12_parcels"]
+    stored = asked.split("('")[1].rstrip("'))")
+    seen = []
+    recs, (status, feats, _) = read(src, [{"id": "a", "state": "WI", "county": county, "parcel": parcel}], layer_opener(
+        lambda where: [{"type": "Feature", "properties": {"PARCELID": stored, "CONAME": county.upper(), "OBJECTID": 1},
+                        "geometry": sq(-89.4, 43.1)}], seen=seen))
+    assert seen[0]["where"] == asked
+    assert status == "COMPLETE" and len(feats) == 1 and recs[0]["_bkey"] == f"{county.upper()}#012345678901"
+
+
+def test_a_statewide_minnesota_read_never_matches_across_counties():
+    src = LAYERS["mn_mngeo_open_parcels"]
+    rows = [{"id": "a", "state": "MN", "county": "Ramsey", "parcel": "012345678901"},
+            {"id": "b", "state": "MN", "county": "Hennepin", "parcel": "012345678902"}]
+    recs, (status, feats, _) = read(src, rows, layer_opener(
+        lambda where: [{"type": "Feature", "properties": {"county_pin": "012345678901", "co_name": "Wright", "objectid": 1},
+                        "geometry": sq(-93.1, 44.9)}]))
+    assert [r["_bkey"] for r in recs] == ["RAMSEY#012345678901"]     # Hennepin is not in the layer's scope
+    assert status == "COMPLETE" and feats == []                     # a Wright feature never meets a Ramsey row

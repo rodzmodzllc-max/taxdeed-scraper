@@ -34,9 +34,10 @@ APP = (REPO / "public/app.js").read_text(encoding="utf-8")
 M034 = (REPO / "scripts/migrations/034_parcel_boundaries.sql").read_text(encoding="utf-8")
 M035 = (REPO / "scripts/migrations/035_parcel_boundary_county_refresh.sql").read_text(encoding="utf-8")
 M057 = (REPO / "scripts/migrations/057_parcel_boundary_layer_sources.sql").read_text(encoding="utf-8")
+M058 = (REPO / "scripts/migrations/058_parcel_boundary_sources_all_states.sql").read_text(encoding="utf-8")
 M059 = (REPO / "scripts/migrations/059_parcel_boundary_outline_sources.sql").read_text(encoding="utf-8")
-# 034 as deployed, the 035 upgrade, the 057 layer sources, the 059 outline-only layer sources
-M_BOUNDARY = M034 + "\n" + M035 + "\n" + M057 + "\n" + M059
+# 034 as deployed, the 035 upgrade, the 057 and 058 layer sources, the 059 outline-only layer sources
+M_BOUNDARY = M034 + "\n" + M035 + "\n" + M057 + "\n" + M058 + "\n" + M059
 
 
 def poly(x, y, h=0.0003, extra=True):
@@ -118,10 +119,12 @@ def test_florida_reads_local_dor_files_once_the_readme_is_recorded():
     assert S.FL_DOR.feature_key_field == "PARCELNO" and S.FL_DOR.id_rule == "exact"
 
 
+# wi_sco_v12_parcels left this list on 2026-12-09: its outlines are owner-approved
+# ("Outlines in all states"; tests/python/test_parcel_boundary_layers.py).
 @pytest.mark.parametrize("source_id,state,dataset", [
     ("fl_fdor_cadastral", "FL", "parcel_centroid"), ("fl_fdor_cadastral", "FL", None),
     ("fl_santa_rosa_parcels", "FL", None), ("tx_jim_wells_cad_parcels", "TX", None),
-    ("wi_sco_v12_parcels", "WI", None), ("fl_dor_statewide", "FL", None),
+    ("fl_dor_statewide", "FL", None),
 ])
 def test_unrelated_sources_are_never_approved_to_store_or_display_geometry(source_id, state, dataset):
     for op in ("store", "display"):

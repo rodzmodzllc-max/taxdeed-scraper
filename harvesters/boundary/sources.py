@@ -105,8 +105,8 @@ UT_UGRC = BoundarySource(
 # Only layers whose geometry type was read live on 2026-12-09 as
 # esriGeometryPolygon (or, for Socrata, whose geometry column the dataset
 # defines as the parcel's shape) are listed; point layers (Horry address
-# points), tables (Douglas CO account tables), UNREVIEWED layers (WI V12,
-# Jim Wells CAD) and the per-county StratMap files (no feature identifier in
+# points), tables (Douglas CO account tables), UNREVIEWED layers (Jim Wells
+# CAD; WI V12 only through OWNER_DISPLAY_APPROVED, 2026-12-09) and the per-county StratMap files (no feature identifier in
 # the file read, one download per county) are not. Florida keeps the DOR files.
 # Permission: data/source_permissions.csv records fetch / store / display for
 # dataset parcel_boundary_geometry (owner's interim risk acceptance, excluded
@@ -139,6 +139,34 @@ LAYER_SOURCE_IDS: dict[str, tuple | None] = {
     "tx_bandera_cad_parcels": None,
     "tx_smith_parcels": None,
     "tx_bowie_parcels": None,
+    # Outlines in all states (product owner, 2026-12-09, verbatim: "Outlines
+    # in all states"). Alabama: the counties' own layers PR 366 registered for
+    # locations, and more counties read live and sample-matched the same day.
+    "al_jefferson_county_parcels": None,
+    "al_montgomery_county_parcels": None,
+    "al_mobile_revenue_parcels": None,
+    "al_calhoun_county_parcels": None,
+    "al_etowah_county_parcels": None,
+    "al_talladega_county_parcels": None,
+    "al_houston_county_parcels": None,
+    "al_morgan_county_parcels": None,
+    "al_baldwin_county_parcels": None,
+    "al_shelby_county_parcels": None,
+    "al_russell_county_parcels": None,
+    "al_dallas_county_parcels": None,
+    "al_macon_county_parcels": None,
+    "al_barbour_county_parcels": None,
+    "al_dekalb_county_parcels": None,
+    "al_madison_county_parcels": None,
+    # Tennessee: Shelby County Assessor (the state Comptroller layer omits Shelby).
+    "tn_shelby_assessor_parcels": None,
+    # South Carolina: York County's own layer.
+    "sc_york_county_parcels": None,
+    # Minnesota: MnGeo's open-county compilation (Ramsey, Wright) and Hubbard County.
+    "mn_mngeo_open_parcels": None,
+    "mn_hubbard_county_parcels": None,
+    # Wisconsin: the statewide V12 layer, for the counties with listings.
+    "wi_sco_v12_parcels": ("Dane", "Sauk"),
     # Outlines in all states (owner, 2026-12-09, verbatim: "Outlines in all
     # states"): official county / city / appraisal-district polygon layers
     # registered for their outlines only (harvesters/enrichment/sources.py
@@ -146,10 +174,21 @@ LAYER_SOURCE_IDS: dict[str, tuple | None] = {
     **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_09},
 }
 
+# Owner display approvals for a layer whose ATTRIBUTE publication stays
+# unreviewed (product owner, 2026-12-09, verbatim: "Outlines in all states" -
+# official government parcel layers approved for display while the product is
+# free). Outlines only: the attribute enrichment still refuses the layer
+# (harvesters/enrichment/parcels.py enrichment_allowed reads publication_status).
+OWNER_DISPLAY_APPROVED: dict[str, str] = {
+    "wi_sco_v12_parcels": "2026-12-09: the Wisconsin State Cartographer's Office V12 statewide parcel layer (official "
+                          "state compilation of the counties' parcels) approved by the product owner for parcel "
+                          "outlines (\"Outlines in all states\"); its attributes stay UNREVIEWED.",
+}
+
 
 def layer_qualifies(cfg) -> str:
     """'' when an enrichment layer may be a boundary source, else why not."""
-    if cfg.publication_status not in APPROVED_PUBLICATION:
+    if cfg.publication_status not in APPROVED_PUBLICATION and cfg.source_id not in OWNER_DISPLAY_APPROVED:
         return "PUBLICATION_NOT_APPROVED"
     if not cfg.columns_verified:
         return "COLUMNS_NOT_VERIFIED"

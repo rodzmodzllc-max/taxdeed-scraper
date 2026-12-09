@@ -1,6 +1,7 @@
 # Parcel outlines outside Florida, from the official government parcel layers
 # the attribute enrichment already reads (harvesters/boundary/sources.py
-# LAYER_SOURCES: AZ, CO, LA, MI, MO, OK, PA, SC and TX layers). Owner,
+# LAYER_SOURCES: AZ, CO, LA, MI, MO, OK, PA, SC and TX layers; since
+# 2026-12-09 "Outlines in all states" also AL, TN, MN and WI). Owner,
 # 2026-12-09: "Yes outlines on all properties" - shown while the product is
 # free (interim permission records, excluded from the paid tier, expire
 # 2027-04-12).
@@ -11,9 +12,9 @@
 # scheduled run (Mondays, next to the Florida one) applies with the same rules
 # as a manual apply. Each source is one whole read: any failed or truncated
 # batch makes that source INCOMPLETE and nothing of it is written; nothing is
-# ever deleted. A source whose parcel_boundary_sources row is missing (057 not
-# applied) is refused before any request. Needs SUPABASE_URL /
-# SUPABASE_SERVICE_KEY and migrations 034 + 057 applied.
+# ever deleted. A source whose parcel_boundary_sources row is missing (057 /
+# 058 not applied) is refused before any request. Needs SUPABASE_URL /
+# SUPABASE_SERVICE_KEY and migrations 034 + 057 + 058 applied.
 # See scripts/parcel_boundary_refresh.py.
 
 name: parcel-boundaries-layers

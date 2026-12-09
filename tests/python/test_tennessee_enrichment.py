@@ -167,7 +167,14 @@ def test_a_configured_portal_date_field_is_used_and_never_the_read_time():
 # ------------------------------------------------------------- C parcel enrichment
 
 def test_no_tennessee_parcel_source_is_configured_or_cleared():
-    assert for_state("TN") is None and for_county("TN", "Shelby") == []
+    # Since 2026-12-09 ("Outlines in all states") the Shelby County Assessor's
+    # layer is registered for parcel OUTLINES only: no attribute is mapped and
+    # it has no attribute ('*') permission record, so enrichment refuses it.
+    from harvesters.enrichment import parcels as EP
+    assert for_state("TN") is None
+    (cfg,) = for_county("TN", "Shelby")
+    assert cfg.source_id == "tn_shelby_assessor_parcels" and cfg.field_map == {}
+    assert not EP.enrichment_allowed(cfg)[0]
     import enrich_statewide_parcels as ESP
     assert ESP.run("TN", [{"id": "x", "county": "Shelby", "parcel": "07001200000010"}], lambda u: pytest.fail("request"),
                    recorded_at="2026-10-10T00:00:00+00:00")["skipped"] == "no statewide parcel source configured"

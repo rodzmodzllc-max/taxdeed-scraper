@@ -272,3 +272,45 @@ source's permission.
 - **Runs**: `.github/workflows/parcel-boundaries-layers.yml` - manual dispatch
   (dry_run by default, apply needs confirm `APPLY`, `source` = one id or
   `layers`) and a weekly scheduled apply, Mondays 10:05 UTC.
+
+### Outlines in all states (2026-12-09)
+
+The product owner, 2026-12-09, verbatim: "Outlines in all states" (after "Yes
+outlines on all properties"). More official government parcel layers became
+boundary sources, with the same rules as above (exact identifier match, one
+feature per record, a failed or partial read writes nothing, nothing deleted,
+counts-only logs). Each layer's fields and geometry type were read live and the
+county's listings sample-matched on 2026-12-09; the counts are in each
+config's `notes` (`harvesters/enrichment/sources.py`).
+
+- **Alabama**: the nine county layers registered for locations (Jefferson,
+  Montgomery, Mobile, Calhoun, Etowah, Talladega, Houston, Morgan, Baldwin),
+  plus Shelby, Russell, Dallas, Macon, Barbour, DeKalb and Madison (also
+  located, like the nine). Shelby's layer writes a one-digit range and
+  Russell's a two-digit quarter: row rules `al_ppin_r1` / `al_ppin_q2` and
+  query spellings `ppin_r1_spaced` / `ppin_q2_spaced`; Madison's dashed form is
+  `ppin_dashed`. Capture CAMA (gis.capturecama.com, maps.shelbyal.com) and KCS
+  services are the county offices' own public parcel maps run by their
+  contractors.
+- **Tennessee**: the Shelby County Assessor's certified parcels
+  (`tn_shelby_assessor_parcels`; the state Comptroller layer omits Shelby),
+  rule `tn_shelby_parcel` (the Land Bank's trailing 0 = no suffix). The host
+  needs TLS legacy renegotiation (`legacy_tls_renegotiation`; certificates are
+  still verified).
+- **South Carolina**: York County's own parcels (`sc_york_county_parcels`,
+  TAXMAPID).
+- **Minnesota**: MnGeo's open-county compilation for Ramsey and Wright
+  (`mn_mngeo_open_parcels`, county_pin + co_name) and Hubbard County's own
+  tax parcels (`mn_hubbard_county_parcels`, DOTPIN).
+- **Wisconsin**: the V12 statewide layer for Dane and Sauk. Its attribute
+  publication stays UNREVIEWED (the enrichment still refuses it); its outlines
+  are owner-approved (`OWNER_DISPLAY_APPROVED` in
+  `harvesters/boundary/sources.py`). Sauk writes PARCELID with dashes:
+  `county_query_spellings` = `dash_3_4_5`.
+- **Storage**: `scripts/migrations/058_parcel_boundary_sources_all_states.sql`
+  (NOT applied) adds their `parcel_boundary_sources` rows.
+- **Not covered**: Geneva AL (no public parcel layer found), Colbert AL (the
+  county's KCS service needs a token), Bullock AL (its layer writes the county
+  code into the number; not configured), the other Alabama counties with a
+  handful of listings (not surveyed in this pass), and Georgetown SC (the
+  statewide SCDOT parcel service needs a token).
