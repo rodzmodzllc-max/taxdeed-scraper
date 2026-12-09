@@ -1845,7 +1845,7 @@
    "last_checked": "",
    "legacy_status": "APPROVED",
    "name": "Parcels - Assessor ArcGIS MapServer layer 0",
-   "next_action": "enrichment refused: no recorded fetch permission [UNKNOWN_SOURCE]",
+   "next_action": "",
    "origin": "parcel_config",
    "publisher": "Maricopa County Assessor's Office",
    "roles": [

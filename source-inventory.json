@@ -1837,6 +1837,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (APN, APN_DASH, LATITUDE, LONGITUDE, PHYSICAL_* , polygon). Sample of 20 Maricopa State CP listings without coordinates: 20 matched exactly one feature each, all with polygon geometry.",
+   "county": "Maricopa",
+   "evidence": "Fields read live 2026-12-09 (APN, APN_DASH, LATITUDE, LONGITUDE, PHYSICAL_* , polygon). Sample of 20 Maricopa State CP listings without coordinates: 20 matched exactly one feature each, all with polygon geometry.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Parcels - Assessor ArcGIS MapServer layer 0",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Maricopa County Assessor's Office",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "az_maricopa_assessor_parcels",
+   "source_type": "GIS",
+   "state": "AZ",
+   "url": "https://mcassessor.maricopa.gov/page/data_sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state AZ; last completeness UNKNOWN",
    "county": "Navajo",
    "evidence": "LIVE CAPTURE 2026-11-30 (live read 2026-11-30 (workstation, docs/arizona.md)): Navajo County - az_navajo_back_tax_auction; OWNER INSTRUCTION 2026-11-30 ('add arizona'; published, legal review pending; INTERIM permission); docs/arizona.md",
@@ -15635,13 +15657,14 @@
    "sources": 1
   },
   "AZ": {
-   "APPROVED": 3,
+   "APPROVED": 4,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 1,
    "by_type": {
-    "DOCUMENT": 4
+    "DOCUMENT": 4,
+    "GIS": 1
    },
-   "sources": 4
+   "sources": 5
   },
   "CO": {
    "APPROVED": 11,
