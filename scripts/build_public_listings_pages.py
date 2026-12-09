@@ -36,7 +36,10 @@ def doc_head(title: str, desc: str, rel: str, trail: list[tuple[str, str]]) -> s
     return g.head(title, desc, rel, [g.breadcrumb_ld(trail)]).replace(
         '<link rel="stylesheet" href="/guides/guides.css">',
         '<link rel="stylesheet" href="/guides/guides.css">\n<link rel="stylesheet" href="/listings/listings.css">\n'
-        '<script defer src="/listings/listings.js"></script>')
+        '<script src="/lang.js"></script>\n<script defer src="/listings/listings.js"></script>').replace(
+        '<a class="g-top-cta" href="/guides/">County guides</a></nav>',
+        '<a class="g-top-cta" href="/guides/">County guides</a> '
+        '<button type="button" class="g-top-cta l-lang" data-lang-switch data-no-lang hidden></button></nav>')
 
 
 def other_pages(skip: str = "") -> str:

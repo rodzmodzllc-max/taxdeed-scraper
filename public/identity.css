@@ -2236,3 +2236,11 @@ html[data-shell="v3"] .hdr-nav .nav-item[data-nav-ledger] .nav-ledger-name{displ
 .cty-head + .cty-section:not(#_){border-top:0;padding-top:0}
 .cty-fold{border-top:2px solid var(--forest,#1F3A2E);margin:1.6rem 0 0}
 .cty-fold > summary{cursor:pointer;font-weight:600;padding:.9rem 0;min-height:48px}
+
+/* The language switch (lang.js): names the other language. */
+#authGate .auth-brand{position:relative}
+#authGate button.lang-switch{width:auto!important;min-height:44px;margin:0 0 0 auto!important;padding:0 .2rem!important;border:0!important;background:none!important;color:var(--forest)!important;font:500 .95rem Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;text-decoration:underline!important;text-underline-offset:3px;cursor:pointer}
+#authGate button.lang-switch[hidden]{display:none!important}
+/* Spanish words are longer: the official ledger names leave the bar, the phone tabs tighten. */
+@media (max-width:1699px){html[lang="es"][data-shell="v3"] .hdr-nav .nav-ledger-official{display:none}}
+html[lang="es"] .nav-bottom .nav-bottom-item:not(#_){letter-spacing:0!important;font-size:.66rem!important}

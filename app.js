@@ -1670,6 +1670,8 @@ function alabamaOtherCertificates(p) {
   if (!p || (p.source_id || p.harvester_source) !== "al_ador_transcripts") return [];
   return relatedRecordsFor(p).filter(o => (o.source_id || o.harvester_source) === "al_ador_transcripts" && !isGone(o));
 }
+// The label as this file wrote it: lang.js may be showing it in Spanish.
+function enText(node) { return window.tdwLang ? window.tdwLang.original(node) : node.textContent; }
 const datedListText = p => `Adjudicated · list as of ${p.list_as_of ? fmtDate(p.list_as_of) : "date not published"}`;
 
 const state = {
@@ -6146,8 +6148,8 @@ function refreshWatchState() {
     if (btn.hasAttribute("aria-pressed")) btn.setAttribute("aria-pressed", String(on));
     if (btn.hasAttribute("aria-label")) btn.setAttribute("aria-label", on ? "On your watchlist - tap to remove" : "Add to watchlist");
     btn.querySelectorAll("svg[fill], svg path[fill]").forEach(el => el.setAttribute("fill", on ? "currentColor" : "none"));
-    const pair = btn.classList.contains("xt-btn") ? ["On watchlist", "Watch"] : btn.textContent.includes("Watchlist") ? ["On Watchlist", "Add to Watchlist"] : ["Watching", "Watch"];
-    const swap = node => { const t = node.textContent.trim(); if (t === pair[0] || t === pair[1]) node.textContent = on ? pair[0] : pair[1]; };
+    const pair = btn.classList.contains("xt-btn") ? ["On watchlist", "Watch"] : enText(btn).includes("Watchlist") ? ["On Watchlist", "Add to Watchlist"] : ["Watching", "Watch"];
+    const swap = node => { const t = enText(node).trim(); if (t === pair[0] || t === pair[1]) node.textContent = on ? pair[0] : pair[1]; };
     const span = btn.querySelector("span");
     if (span) swap(span);
     else Array.from(btn.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim()).forEach(swap);
@@ -22121,7 +22123,7 @@ function installFewFilters() {
   label("acreageMin", "Smallest size, in acres"); label("acqStateFilter", "Buying steps"); label("saleFromFilter", "Sale on or after"); label("saleToFilter", "Sale on or before");
   const acq = document.getElementById("acqStateFilter");
   if (acq) Array.from(acq.options).forEach(o => { if (o.value === "verified") o.textContent = "Confirmed"; else if (o.value === "not_verified") o.textContent = "Not confirmed yet"; });
-  panel.querySelectorAll(".filters-section-title").forEach(t => { if (t.textContent.trim() === "More filters") t.textContent = `Kind and ${UNIT_WORD.toLowerCase()}`; });
+  panel.querySelectorAll(".filters-section-title").forEach(t => { if (enText(t).trim() === "More filters") t.textContent = `Kind and ${UNIT_WORD.toLowerCase()}`; });
   const type = panel.querySelector("#typeDropdown > summary"), cty = panel.querySelector("#countyDropdown > summary");
   if (type) type.firstChild.textContent = "Kind of property ";
   if (cty) cty.firstChild.textContent = `More than one ${UNIT_WORD.toLowerCase()} `;

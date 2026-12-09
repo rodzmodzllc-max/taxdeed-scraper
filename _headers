@@ -185,6 +185,10 @@
   Cache-Control: no-cache
 /boot.js
   Cache-Control: no-cache
+/lang.js
+  Cache-Control: no-cache
+/lang-es.js
+  Cache-Control: no-cache
 /supabase-loader.js
   Cache-Control: no-cache
 /supabase-js.umd.js
