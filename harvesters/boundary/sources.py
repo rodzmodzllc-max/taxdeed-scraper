@@ -167,6 +167,11 @@ LAYER_SOURCE_IDS: dict[str, tuple | None] = {
     "mn_hubbard_county_parcels": None,
     # Wisconsin: the statewide V12 layer, for the counties with listings.
     "wi_sco_v12_parcels": ("Dane", "Sauk"),
+    # Outlines in all states (owner, 2026-12-09, verbatim: "Outlines in all
+    # states"): official county / city / appraisal-district polygon layers
+    # registered for their outlines only (harvesters/enrichment/sources.py
+    # OUTLINE_SOURCE_IDS_2026_12_09 - no attribute column, no '*' permission).
+    **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_09},
 }
 
 # Owner display approvals for a layer whose ATTRIBUTE publication stays

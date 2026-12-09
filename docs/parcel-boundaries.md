@@ -262,6 +262,13 @@ source's permission.
 - **Storage**: `scripts/migrations/057_parcel_boundary_layer_sources.sql`
   (NOT applied) adds one `parcel_boundary_sources` row per layer; a source
   without its row is refused before any request.
+- **Outline-only layers** (owner, 2026-12-09: "Outlines in all states"):
+  `harvesters/enrichment/sources.py` `OUTLINE_SOURCE_IDS_2026_12_09` - 19
+  official county / city / appraisal-district polygon layers in PA, MO, MI
+  and TX registered with an empty field map and no centroid, so the
+  attribute enrichment never requests them and they carry no `'*'` record,
+  only the three `parcel_boundary_geometry` records. Their rows come from
+  `scripts/migrations/059_parcel_boundary_outline_sources.sql` (NOT applied).
 - **Runs**: `.github/workflows/parcel-boundaries-layers.yml` - manual dispatch
   (dry_run by default, apply needs confirm `APPLY`, `source` = one id or
   `layers`) and a weekly scheduled apply, Mondays 10:05 UTC.
