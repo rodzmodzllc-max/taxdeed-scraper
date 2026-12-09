@@ -2469,7 +2469,7 @@ await fpFailPage.close();
     const reset = await gateText(bp);
     results.brandGate[file] = {
       tagline: ((await bp.locator('#authGate .auth-tagline').first().textContent()) || '').trim(),
-      sub: /across supported states/.test(login),
+      sub: /Tax sale property from public offices, in one search\./.test(login),
       loginNoState: !STATE_WORDS.test(login),
       signupNoState: !STATE_WORDS.test(signup),
       resetNoState: !STATE_WORDS.test(reset),
@@ -5423,7 +5423,8 @@ await navMap.close();
           ledgers: Object.fromEntries([...root.querySelectorAll('.rules-ledger')].map(li => [li.dataset.ledger, li.dataset.status])),
           items: items.length,
           verifiedWithoutStatus: items.filter(i => i.dataset.status !== 'VERIFIED' && /Verified \w/.test(i.querySelector('.rule-meta') ? i.querySelector('.rule-meta').textContent : '')).length,
-          unverifiedLabelled: items.filter(i => i.dataset.status !== 'VERIFIED').every(i => /Not verified/.test(i.textContent)),
+          // A superseded version (history) has no status of its own: it names the old one.
+          unverifiedLabelled: items.filter(i => !i.dataset.historyTopic && i.dataset.status !== 'VERIFIED').every(i => /Not verified/.test(i.textContent)),
           countyScoped: items.filter(i => i.dataset.scope === 'county').map(i => (i.querySelector('.rule-scope') || {}).textContent),
           noScores: !/score|confidence|rating/i.test(root.textContent),
           hash: location.hash,
