@@ -117,6 +117,46 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py az_maricopa_assessor_parcels (fields read live and 20 of 20 sampled listings matched 2026-12-09); Assessor Data Downloads FAQ https://mcassessor.maricopa.gov/page/data_sales/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes\" - locate Maricopa listings with the Assessor parcel map while the product is free)",
+   "source_id": "az_maricopa_assessor_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py az_maricopa_assessor_parcels (fields read live and 20 of 20 sampled listings matched 2026-12-09); Assessor Data Downloads FAQ https://mcassessor.maricopa.gov/page/data_sales/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AZ",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes\" - locate Maricopa listings with the Assessor parcel map while the product is free)",
+   "source_id": "az_maricopa_assessor_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -9200,12 +9240,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 463
+   "2027-04-12": 465
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 68
   },
-  "records": 463,
-  "sources": 128
+  "records": 465,
+  "sources": 129
  }
 }
