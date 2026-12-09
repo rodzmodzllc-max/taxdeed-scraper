@@ -21738,6 +21738,76 @@ function syncAuthModeTabs(signUp) {
   if (gate) gate.classList.toggle("auth-signup", !!signUp);
 }
 installAuthModeTabs();
+
+// ---- Moving preview of real properties on the sign-in page (owner, 2026-12-08) ----
+// Reads the public example file: one property per state, with no address, parcel
+// number or official link in it. Only priced examples are drawn, each amount under
+// the name its source gives it. Without a fresh file the drawn sample stays on a
+// wide screen and the strip goes away on a phone. Fetched only while signed out.
+function installSignupPreview() {
+  const strip = document.getElementById("authStrip"), wide = document.querySelector("#authGate .auth-preview");
+  if (!gate || !strip) return;
+  const name = st => (STATE_META[st] && STATE_META[st].name) || st;
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; return n; };
+  const card = c => {
+    const li = mk("div", "ap-card"), ph = mk("div", "ap-photo");
+    li.dataset.ledger = c.ledger === "auction" ? "auction" : "available";
+    if (/^https:\/\//.test(String(c.photo || ""))) {
+      const img = document.createElement("img");
+      img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.src = c.photo;
+      img.addEventListener("error", () => img.remove());
+      ph.append(img);
+    }
+    const unit = /City$/.test(c.county) ? "" : c.st === "LA" ? " Parish" : " County";
+    li.append(ph, mk("b", "ap-price", "$" + Math.round(c.amount).toLocaleString("en-US")), mk("span", "ap-label", c.amount_label),
+      mk("span", "ap-place", c.county + unit), mk("span", "ap-place", name(c.st)));
+    return li;
+  };
+  // Two copies, so the loop has no visible end.
+  const track = list => {
+    const t = mk("div", "ap-track");
+    for (let i = 0; i < 2; i++) { const g = mk("div", "ap-group"); g.append(...list.map(card)); t.append(g); }
+    return t;
+  };
+  const off = () => { strip.hidden = true; };
+  const load = async () => {
+    let d;
+    try {
+      const r = await fetch(String(window.TDW_CONFIG.supabaseUrl).replace(/\/+$/, "") + "/storage/v1/object/public/public-listings/v1.json");
+      if (!r.ok) return off();
+      d = await r.json();
+    } catch { return off(); }
+    const today = new Date().toISOString().slice(0, 10);
+    if (!d || !(Date.now() - Date.parse(d.generated_at) < 7 * 864e5)) return off();
+    const priced = Object.entries(d.states || {}).map(([st, s]) => {
+      const c = ((s && s.listings) || []).find(x => Number(x.amount) > 0 && x.amount_label && x.county && !x.dated_list && !(x.sale_date && String(x.sale_date) < today));
+      return c && { ...c, st, amount: Number(c.amount) };
+    }).filter(Boolean);
+    const pictured = priced.filter(c => c.photo), all = pictured.length >= 6 ? pictured : priced;
+    if (all.length < 4) return off();
+    strip.querySelector(".auth-strip-view").replaceChildren(track(all));
+    strip.classList.add("on");
+    if (!wide) return;
+    const cols = [0, 1, 2].map(i => { const c = mk("div", "ap-col"); const k = Math.floor(i * all.length / 3); c.append(track([...all.slice(k), ...all.slice(0, k)])); return c; });
+    wide.replaceChildren(...cols);
+    wide.classList.add("on");
+    const note = document.querySelector("#authGate .auth-preview-note");
+    if (note) {
+      const b = mk("button", "auth-motion", "Pause"); b.type = "button";
+      note.replaceChildren("Real properties on public lists ", b);
+      note.closest("aside").removeAttribute("aria-hidden");
+    }
+  };
+  gate.addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest(".auth-motion")) return;
+    const stop = gate.classList.toggle("auth-still");
+    gate.querySelectorAll(".auth-motion").forEach(b => { b.textContent = stop ? "Play" : "Pause"; });
+  });
+  if (!gate.hidden) { load(); return; }
+  const seen = new MutationObserver(() => { if (!gate.hidden) { seen.disconnect(); load(); } });
+  seen.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
+}
+installSignupPreview();
 window.__tdwTiers = () => ({ account: accountTier(), selectable: tiersSelectable(), page: pageTier(), role: ACCESS && ACCESS.role });
 
 

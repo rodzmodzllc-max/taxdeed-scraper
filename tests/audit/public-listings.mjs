@@ -113,7 +113,38 @@ check('soldFailureSaysSo', (await (await open('listings/florida-sold-prices.html
 {
   const pg = await open('index.html?authtest=1&signup=1', { wait: 2500 });
   check('signupOpensCreateForm', await pg.locator('#signInBtn').innerText().then(t => /create account/i.test(t)) && await pg.locator('#passwordConfirm').isVisible());
-  check('signInCardOffersListings', await pg.locator('a.auth-see-listings[href="/listings/"]').count() === 1);
+  check('noListingsLinkOnSignIn', await pg.locator('#authGate a[href*="/listings"]').count() === 0);
+}
+// The moving preview on the sign-in page (2026-12-08): real priced examples, never an address.
+{
+  const states = Object.fromEntries(['FL', 'TX', 'OK', 'PA', 'MI'].map(s => [s, { listings: [L({ county: s === 'FL' ? '<img src=x onerror=window.__x=1>' : s + 'county' })] }]));
+  states.LA = { listings: [L({ county: 'Dated', dated_list: true })] };
+  states.AZ = { listings: [L({ county: 'Passed', ledger: 'auction', sale_date: day(-2) })] };
+  const signIn = async (w, how, page = 'index.html') => {
+    const pg = await (await b.newContext({ viewport: { width: w, height: 850 }, reducedMotion: 'no-preference' })).newPage();
+    pg.on('pageerror', e => errors.push('preview: ' + e.message));
+    await pg.route(/\/public-listings\//, r => how === 'down' ? r.abort() : r.fulfill({ json: { generated_at: new Date(Date.now() - (how === 'old' ? 9 : 0) * 864e5).toISOString(), states }, headers: { 'access-control-allow-origin': '*' } }));
+    await pg.goto(root + page + '?authtest=1', { waitUntil: 'load' }); await pg.waitForTimeout(1500);
+    return pg;
+  };
+  for (const page of ['index.html', 'tx.html', 'la.html']) {
+    const pg = await signIn(390, '', page), text = await pg.locator('#authStrip').innerText();
+    check('previewOnPhone ' + page, await pg.locator('#authStrip .ap-card').count() === 10 && await pg.locator('#authStrip').isVisible(), text);
+    check('previewHasNoAddress ' + page, !/TEST ST|example\.gov|Dated|Passed/.test(await pg.locator('#authGate').innerHTML()) && !(await pg.evaluate(() => window.__x)));
+    check('previewNoSidewaysScroll ' + page, await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  const pg = await signIn(390);
+  const x = () => pg.evaluate(() => document.querySelector('#authStrip .ap-track').getBoundingClientRect().x);
+  const a1 = await x(); await pg.waitForTimeout(400); check('previewMoves', await x() < a1);
+  await pg.click('#authStrip .auth-motion'); const a2 = await x(); await pg.waitForTimeout(400);
+  const a3 = await x(), word = await pg.locator('#authStrip .auth-motion').innerText();
+  check('previewPauses', Math.abs(a3 - a2) < 1 && word === 'Play', [a2, a3, word]);
+  const wide = await signIn(1280);
+  check('previewOnDesktop', await wide.locator('.auth-preview .ap-col').count() === 3 && /Real properties/i.test(await wide.locator('.auth-preview-note').innerText()) && !(await wide.locator('#authStrip').isVisible()));
+  for (const how of ['down', 'old']) {
+    const ph = await signIn(390, how), dk = await signIn(1280, how);
+    check('previewGone ' + how, !(await ph.locator('#authStrip').isVisible()) && /Illustrative/i.test(await dk.locator('.auth-preview-note').innerText()));
+  }
 }
 check('noPageErrors', errors.length === 0, errors);
 await b.close();
