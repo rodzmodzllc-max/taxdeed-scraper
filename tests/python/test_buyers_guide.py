@@ -293,3 +293,10 @@ def test_capture_reads_docx_and_xlsx_sources(tmp_path):
         z.writestr("xl/worksheets/sheet1.xml", f'<worksheet xmlns="{S}"><sheetData><row><c t="s"><v>0</v></c><c><v>42</v></c></row></sheetData></worksheet>')
     text = C.page_text(xlsx.getvalue(), "", "https://county.example.gov/list.xlsx")
     assert "Bids are due by noon." in text and "42" in text
+
+
+def test_match_quote_ignores_spaces_inside_a_word_but_not_a_changed_word():
+    q = "with approval of the county commissioners and the county excise board"
+    assert G.match_quote(q, "only with approval of the coun ty commissioners and the county exc ise board .") == "FOUND"
+    assert G.match_quote(q, "only with approval of the city commissioners and the county excise board.") == "NOT_FOUND"
+    assert G.match_quote("no refunds", "nor efunds") == "NOT_FOUND"   # short pieces match exactly

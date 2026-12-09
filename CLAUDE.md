@@ -4207,3 +4207,17 @@ review -> its own group in "Who can help you finish". Stable facts:
 - **"See all N" in the header search** counts the ledger it opens, current listings only (`gsTarget`).
 - Only Florida has city / ZIP label files; a state without them names none and requests none.
 - Checks: `tests/audit/app-audit-2026-12-08.mjs`.
+
+## Audit, second pass: guides, other browsers, live errors (2026-12-08, PR 359)
+
+- **Guide drift is real.** `scripts/capture_buyers_guide.py` re-read all 1,957
+  answers: Brevard (fax, payment forms), Marion (text moved), Hardee, Walton,
+  Gonzales, Victoria and Oklahoma 68 O.S. 3129(C) had changed. A changed page
+  means updating the answer, `data/purchase_path_evidence.csv`, the versioned
+  rule in `data/state_rules.csv` with its history row, then every `build_*`
+  file. `match_quote` ignores spaces for pieces of 25+ characters.
+- **Other browsers:** `tests/browsers/cross_browser.mjs` walks the app on
+  WebKit (desktop and iPhone size) and Firefox in CI.
+- **Migration `056_auction_results_index.sql` is NOT applied.** Every app load
+  reads `auction_event_observations` where `feed = 'closed'` with no index for
+  it; with the table out of memory that hit the 8 s limit on real phones.

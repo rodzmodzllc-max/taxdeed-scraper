@@ -1244,15 +1244,15 @@
     },
     {
      "county": "Brevard",
-     "evidence": "Clerk's Lands Available page and the list document itself say a request for the current minimum bid must be in writing (email, fax or mail) and payment is accepted in the Titusville office only, in certified funds; first come, first served",
+     "evidence": "Clerk's Tax Deeds & Auctions page says a request for the purchase amount must be in writing (email, fax or mail) and payment is accepted in the Titusville office only, in cash, cashier's check or money order; first come, first served",
      "evidence_url": "https://www.brevardclerk.us/services/clerk-services/property-sales/tax-deeds-auctions/",
-     "instructions": "If, after review, you are interested in purchasing a property from the List of Lands Available, please submit a request in writing for the current minimum bid. Requests for bid amounts must be in writing and can be sent via email to taxdeedclerks@brevardclerk.us, fax to 321-637-2011, or by mail to Brevard County Clerk of Court, PO Box 219, Titusville, FL 32781-0219 Attn: Tax Deed Clerks. Please allow up to 30 days for a response. Payments are accepted in our Titusville office only; payment must be in certified funds. Properties on the List of Lands Available are sold on a first come, first serve basis.",
-     "observed_on": "2026-10-29",
+     "instructions": "If, after review, you are interested in purchasing the property, please submit a request. Requests for purchase amounts must be in writing and can be sent via email to: taxdeedclerks@brevardclerk.us, fax to (321) 637-7792, or by mail to Brevard County Clerk of Court, PO Box 219, Titusville, FL 32781-0219 Attn: Tax Deed Clerks. Please allow up to 30 days for your requested purchase amount. Payments are accepted in our Titusville office only. Payment must be in the form of cash, cashier's check or money order. Properties on the List of Lands Available are sold on a first-come, first-served basis.",
+     "observed_on": "2026-12-08",
      "office": "Brevard County Clerk of Court - Tax Deed Clerks (Titusville office)",
      "path_type": "phone_mail",
      "source_id": "fl_laft_pdfs",
      "source_title": "Tax Deeds & Auctions | Brevard County Clerk of Court",
-     "steps": "Review the List of Lands Available (the Clerk's PDF list) | Request the current minimum bid in writing: e-mail taxdeedclerks@brevardclerk.us, fax 321-637-2011, or mail to PO Box 219, Titusville, FL 32781-0219, Attn: Tax Deed Clerks | Allow up to 30 days for the bid amount (the amounts shown online are not the current bid) | Pay in certified funds at the Titusville office - payments are accepted there only; first come, first served"
+     "steps": "Review the List of Lands Available (the Clerk's PDF list) | Request the current purchase amount in writing: e-mail taxdeedclerks@brevardclerk.us, fax (321) 637-7792, or mail to PO Box 219, Titusville, FL 32781-0219, Attn: Tax Deed Clerks | Allow up to 30 days for the purchase amount (the amounts shown online are not the current amount) | Pay by cash, cashier's check or money order at the Titusville office - payments are accepted there only; first come, first served"
     },
     {
      "county": "Calhoun",
@@ -1388,15 +1388,15 @@
     },
     {
      "county": "Marion",
-     "evidence": "Clerk's Tax Deeds and Lands Available for Taxes page (linked from the Land Available for Taxes Information page) states the purchase amount (opening bid plus omitted years' taxes), where the current month's amounts are published, the accepted payment forms, the recording fees and documentary stamps, and that a tax deed is issued on receipt of the funds",
-     "evidence_url": "https://www.marioncountyclerk.org/departments/records-recording/tax-deeds-and-lands-available-for-taxes/",
-     "instructions": "The list of Lands Available for Taxes is properties that were offered, but not purchased, at a Tax Deed Sale. After 90 days, any person or governmental unit may purchase the land for the opening bid, plus omitted years' taxes, as cited in Florida Administrative Code 12D-13.064(3). The current month's purchase amounts of the properties available for purchase can be found in the \"Lands Available for Taxes Information\" portion of this site. The purchase amount is payable by certified check, cashier's check, or money order. Recording fees of $10.00 for the first page and $8.50 for each additional page, and documentary stamps at 70 cents per hundred dollars are also collected. Upon receipt of the funds to purchase a property from the list of Lands Available for Taxes, a tax deed is issued as requested.",
-     "observed_on": "2026-09-30",
+     "evidence": "Clerk's Land Available for Taxes Information page states the purchase amount (opening bid plus omitted years' taxes), where the current month's amounts are published, the accepted payment forms, the recording fees and documentary stamps, and that a tax deed is issued on receipt of the funds",
+     "evidence_url": "https://www.marioncountyclerk.org/departments/records-recording/tax-deeds-and-lands-available-for-taxes/land-available-for-taxes-information/",
+     "instructions": "The list of Lands Available for Taxes are properties that were offered, but not purchased, at a Tax Deed Sale. After 90 days, any person or governmental unit may purchase the land for the opening bid, plus omitted years' taxes, pursuant to Chapter 197, Florida Statutes. The current month's purchase amounts of the properties available can be found in the \"Lands Available for Taxes Information\" portion of this site. The purchase amount is payable by certified check, cashier's check, or money order. Recording fees of $10.00 for the first page and $8.50 for each additional page, and documentary stamp tax at 70¢ per hundred dollars are also collected. These fees may be paid by personal check or money order. Upon receipt of the funds to purchase a property from the list of Lands Available for Taxes, a tax deed is issued as requested. Payments will not be returned unless the property is no longer available for purchase.",
+     "observed_on": "2026-12-08",
      "office": "Marion County Clerk of Court and Comptroller",
      "path_type": "amount_plus_costs",
      "source_id": "fl_laft_pdfs",
-     "source_title": "Tax Deeds | Marion County Clerk of Court and Comptroller",
-     "steps": "Find the property's current month purchase amount on the Clerk's \"Lands Available for Taxes Information\" page | Pay the purchase amount - the opening bid plus omitted years' taxes (F.A.C. 12D-13.064(3)) - by certified check, cashier's check or money order | Pay the recording fees ($10.00 for the first page, $8.50 for each additional page) and documentary stamps (70 cents per hundred dollars) by certified check, cashier's check or money order | On receipt of the funds, the Clerk issues a tax deed as requested"
+     "source_title": "Land Available for Taxes Information | Marion County Clerk of Court and Comptroller",
+     "steps": "Find the property's current month purchase amount on the Clerk's \"Land Available for Taxes Information\" page | Pay the purchase amount - the opening bid plus omitted years' taxes - by certified check, cashier's check or money order | Pay the recording fees ($10.00 for the first page, $8.50 for each additional page) and documentary stamp tax (70 cents per hundred dollars) by personal check or money order | On receipt of the funds, the Clerk issues a tax deed as requested; payments are not returned unless the property is no longer available"
     },
     {
      "county": "Orange",
@@ -1482,7 +1482,7 @@
      "version": "1"
     },
     {
-     "changed_on": "2026-10-11",
+     "changed_on": "2026-12-08",
      "county": "Brevard",
      "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
      "evidence": "data/purchase_path_evidence.csv: FL/fl_laft_pdfs/Brevard (phone_mail; review_state verified)",
@@ -1495,12 +1495,12 @@
      "source_title": "Tax Deeds & Auctions | Brevard County Clerk of Court",
      "source_url": "https://www.brevardclerk.us/services/clerk-services/property-sales/tax-deeds-auctions/",
      "state": "FL",
-     "statement": "Clerk's Lands Available page and the list document itself say a request for the current minimum bid must be in writing (email, fax or mail) and payment is accepted in the Titusville office only, in certified funds; first come, first served",
+     "statement": "Clerk's Tax Deeds & Auctions page says a request for the purchase amount must be in writing (email, fax or mail) and payment is accepted in the Titusville office only, in cash, cashier's check or money order; first come, first served",
      "status": "VERIFIED",
      "test_ref": "tests/python/test_gap_closure.py",
      "topic": "acquisition_procedure_available",
-     "verified_on": "2026-10-29",
-     "version": "1"
+     "verified_on": "2026-12-08",
+     "version": "2"
     },
     {
      "changed_on": "2026-10-11",
@@ -1734,7 +1734,7 @@
      "version": "1"
     },
     {
-     "changed_on": "2026-10-11",
+     "changed_on": "2026-12-08",
      "county": "Marion",
      "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
      "evidence": "data/purchase_path_evidence.csv: FL/fl_laft_pdfs/Marion (amount_plus_costs; review_state verified)",
@@ -1744,15 +1744,15 @@
      "office": "Marion County Clerk of Court and Comptroller",
      "related_sources": "fl_laft_pdfs",
      "scope": "county",
-     "source_title": "Tax Deeds | Marion County Clerk of Court and Comptroller",
-     "source_url": "https://www.marioncountyclerk.org/departments/records-recording/tax-deeds-and-lands-available-for-taxes/",
+     "source_title": "Land Available for Taxes Information | Marion County Clerk of Court and Comptroller",
+     "source_url": "https://www.marioncountyclerk.org/departments/records-recording/tax-deeds-and-lands-available-for-taxes/land-available-for-taxes-information/",
      "state": "FL",
-     "statement": "Clerk's Tax Deeds and Lands Available for Taxes page (linked from the Land Available for Taxes Information page) states the purchase amount (opening bid plus omitted years' taxes), where the current month's amounts are published, the accepted payment forms, the recording fees and documentary stamps, and that a tax deed is issued on receipt of the funds",
+     "statement": "Clerk's Land Available for Taxes Information page states the purchase amount (opening bid plus omitted years' taxes), where the current month's amounts are published, the accepted payment forms, the recording fees and documentary stamps, and that a tax deed is issued on receipt of the funds",
      "status": "VERIFIED",
      "test_ref": "tests/python/test_gap_closure.py",
      "topic": "acquisition_procedure_available",
-     "verified_on": "2026-09-30",
-     "version": "1"
+     "verified_on": "2026-12-08",
+     "version": "2"
     },
     {
      "changed_on": "2026-10-11",
@@ -1860,7 +1860,28 @@
      "version": "1"
     }
    ],
-   "history": [],
+   "history": [
+    {
+     "affects": "data/purchase_path_evidence.csv and the county guide; updated together",
+     "change": "The Clerk's page changed (re-read 2026-12-08): payment is now cash, cashier's check or money order, and the fax number is new.",
+     "changed_on": "2026-12-08",
+     "county": "Brevard",
+     "prior_statement": "Clerk's Lands Available page and the list document itself say a request for the current minimum bid must be in writing (email, fax or mail) and payment is accepted in the Titusville office only, in certified funds; first come, first served",
+     "prior_status": "VERIFIED",
+     "topic": "acquisition_procedure_available",
+     "version": "1"
+    },
+    {
+     "affects": "data/purchase_path_evidence.csv and the county guide; updated together",
+     "change": "The Clerk moved the text to its Land Available for Taxes Information page (re-read 2026-12-08); fees may now be paid by personal check or money order.",
+     "changed_on": "2026-12-08",
+     "county": "Marion",
+     "prior_statement": "Clerk's Tax Deeds and Lands Available for Taxes page (linked from the Land Available for Taxes Information page) states the purchase amount (opening bid plus omitted years' taxes), where the current month's amounts are published, the accepted payment forms, the recording fees and documentary stamps, and that a tax deed is issued on receipt of the funds",
+     "prior_status": "VERIFIED",
+     "topic": "acquisition_procedure_available",
+     "version": "1"
+    }
+   ],
    "ledgers": {
     "AUCTIONS": {
      "coverage": [
@@ -9222,7 +9243,7 @@
     },
     {
      "check": "rule_history",
-     "detail": "every rule is at version 1",
+     "detail": "2 rule(s) with a recorded prior version",
      "state": "FL",
      "status": "PASS"
     },

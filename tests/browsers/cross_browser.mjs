@@ -13,7 +13,8 @@ shapes.phone = ENGINE === 'firefox' ? { viewport: { width: 390, height: 844 } } 
 const wide = pg => pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const open = async (ctx, url) => {
   const pg = await ctx.newPage();
-  pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
+  // WebKit reports a request this test blocks, or one cut off by a reload, as a page error.
+  pg.errs = []; pg.on('pageerror', e => { if (!/due to access control checks/.test(e.message)) pg.errs.push(e.message); });
   await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
   await pg.goto(url, { waitUntil: 'load' }); await pg.waitForTimeout(2500);
   return pg;
