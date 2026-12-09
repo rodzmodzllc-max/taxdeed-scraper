@@ -395,19 +395,37 @@ def query_urls(cfg: ParcelSourceConfig, county: str, raw_ids: Iterable[str]) -> 
     if cfg.transport == "county_file":
         # One file per county; the identifiers are filtered while it is read.
         return [cfg.file_url(county)] if ids and county in cfg.county_id else []
+    urls = []
+    for where in query_where_clauses(cfg, county, ids):
+        if cfg.transport == "socrata":
+            urls.append(cfg.layer_url + "?" + urlencode({"$where": where, "$select": ",".join(cfg.out_fields()), "$limit": 5000}))
+            continue
+        params = {"where": where, "outFields": ",".join(cfg.out_fields()),
+                  "returnGeometry": "true" if (cfg.centroid or cfg.derived_lot_area) else "false",
+                  "outSR": "4326", "f": "json"}
+        urls.append(cfg.layer_url + "/query?" + urlencode(params))
+    return urls
+
+
+def query_where_clauses(cfg: ParcelSourceConfig, county: str, raw_ids: Iterable[str]) -> list[str]:
+    """The where clause of each identifier batch query_urls() asks an ArcGIS
+    or Socrata layer: the identifiers quoted / numeric / normalized as the
+    layer stores them, every identifier attribute, and - for a statewide
+    layer - the county. Shared with the parcel-boundary reader
+    (harvesters/boundary), so both ask for exactly the same features."""
+    ids = sorted({str(i).strip() for i in raw_ids if str(i or "").strip()})
     if cfg.id_query == "number":
         ids = sorted({k for k in (normalize_id(i, cfg.id_rule) for i in ids) if k and k.isdigit()}, key=int)
     elif cfg.id_query == "normalized":
         # The layer stores the identifier in its normalized spelling (e.g. a
         # PIN written without its dashes): ask for exactly that string.
         ids = sorted({k for k in (normalize_id(i, cfg.id_rule) for i in ids) if k})
-    urls = []
+    out = []
     for i in range(0, len(ids), cfg.batch_size):
         chunk = ids[i:i + cfg.batch_size]
         in_list = ",".join(x if cfg.id_query == "number" else _sql_str(x) for x in chunk)
         if cfg.transport == "socrata":
-            where = " OR ".join(f"{f} in({in_list})" for f in cfg.id_fields())
-            urls.append(cfg.layer_url + "?" + urlencode({"$where": where, "$select": ",".join(cfg.out_fields()), "$limit": 5000}))
+            out.append(" OR ".join(f"{f} in({in_list})" for f in cfg.id_fields()))
             continue
         where = " OR ".join(f"{f} IN ({in_list})" for f in cfg.id_fields())
         where = f"({where})" if len(cfg.id_fields()) > 1 else where
@@ -415,11 +433,8 @@ def query_urls(cfg: ParcelSourceConfig, county: str, raw_ids: Iterable[str]) -> 
             # Case-insensitive on the county NAME only (layers spell it "Morgan" or
             # "MORGAN"); the identifier stays an exact IN list.
             where = f"UPPER({cfg.county_field}) = {_sql_str(cfg.county_value(county).upper())} AND ({where})"
-        params = {"where": where, "outFields": ",".join(cfg.out_fields()),
-                  "returnGeometry": "true" if (cfg.centroid or cfg.derived_lot_area) else "false",
-                  "outSR": "4326", "f": "json"}
-        urls.append(cfg.layer_url + "/query?" + urlencode(params))
-    return urls
+        out.append(where)
+    return out
 
 
 def post_form(url: str) -> tuple[str, bytes] | None:

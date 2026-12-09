@@ -1,0 +1,87 @@
+# Parcel outlines outside Florida, from the official government parcel layers
+# the attribute enrichment already reads (harvesters/boundary/sources.py
+# LAYER_SOURCES: AZ, CO, LA, MI, MO, OK, PA, SC and TX layers). Owner,
+# 2026-12-09: "Yes outlines on all properties" - shown while the product is
+# free (interim permission records, excluded from the paid tier, expire
+# 2027-04-12).
+#
+# Manual dispatch defaults to dry_run: each layer is read for the active
+# properties in its scope, matched exactly, and only counts are printed -
+# nothing is written. apply needs confirm to be exactly APPLY. The weekly
+# scheduled run (Mondays, next to the Florida one) applies with the same rules
+# as a manual apply. Each source is one whole read: any failed or truncated
+# batch makes that source INCOMPLETE and nothing of it is written; nothing is
+# ever deleted. A source whose parcel_boundary_sources row is missing (057 not
+# applied) is refused before any request. Needs SUPABASE_URL /
+# SUPABASE_SERVICE_KEY and migrations 034 + 057 applied.
+# See scripts/parcel_boundary_refresh.py.
+
+name: parcel-boundaries-layers
+
+on:
+  schedule:
+    # Mondays 10:05 UTC: after the Florida outlines run (09:20), clear of the harvests.
+    - cron: "5 10 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry_run (default, no writes) or apply"
+        type: choice
+        options: [dry_run, apply]
+        default: dry_run
+        required: true
+      confirm:
+        description: "Type APPLY to allow writes when mode is apply"
+        type: string
+        default: ""
+        required: false
+      source:
+        description: "One layer source id, or 'layers' for every layer source"
+        type: string
+        default: "layers"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parcel-boundaries-layers
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyshp pyproj
+
+      - name: Readiness (no request, no database)
+        run: python3 scripts/parcel_boundary_refresh.py
+
+      - name: Refresh layer outlines
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          MODE: ${{ github.event_name == 'schedule' && 'apply' || inputs.mode }}
+          CONFIRM: ${{ github.event_name == 'schedule' && 'APPLY' || inputs.confirm }}
+          SOURCE: ${{ inputs.source || 'layers' }}
+        run: |
+          case "$SOURCE" in
+            *[!a-z0-9_]*|"") echo "source must be a source id or 'layers'"; exit 2 ;;
+          esac
+          if [ "$MODE" = "apply" ]; then
+            if [ "$CONFIRM" != "APPLY" ]; then
+              echo "mode apply needs confirm APPLY: nothing read, nothing written"
+              exit 2
+            fi
+            python3 scripts/parcel_boundary_refresh.py --source "$SOURCE" --apply --confirm-apply
+          else
+            python3 scripts/parcel_boundary_refresh.py --source "$SOURCE" --dry-run
+          fi

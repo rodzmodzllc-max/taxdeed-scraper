@@ -59,8 +59,11 @@ UT_DISCLAIMER = {(UT, "disclaimer"): "UGRC disclaimer text (test fixture)"}
 
 def test_register_records_both_sources_with_conditions():
     reg = A.load()
-    assert set(reg) == {FL, UT}
-    for a in reg.values():
+    # Since 2026-12-09 the register also holds the owner-accepted parcel
+    # layers (basis OWNER_INTERIM_ACCEPTANCE, test_parcel_boundary_layers.py).
+    assert {FL, UT} <= set(reg)
+    assert {sid for sid, a in reg.items() if a.basis != "OWNER_INTERIM_ACCEPTANCE"} == {FL, UT}
+    for a in (reg[FL], reg[UT]):
         assert a.status == "APPROVED_WITH_CONDITIONS"
         assert a.dataset_scope and a.excluded_scope and a.permitted_activities and a.conditions
         assert a.evidence_sender and a.evidence_supplied_on == "2026-10-20"

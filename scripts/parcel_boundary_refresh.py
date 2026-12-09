@@ -3,6 +3,8 @@
     python3 scripts/parcel_boundary_refresh.py                     # readiness only: no request, no database
     python3 scripts/parcel_boundary_refresh.py --source ut_ugrc_lir_saltlake --dry-run
     python3 scripts/parcel_boundary_refresh.py --source ut_ugrc_lir_saltlake --apply --confirm-apply
+    python3 scripts/parcel_boundary_refresh.py --source az_maricopa_assessor_parcels --dry-run
+    python3 scripts/parcel_boundary_refresh.py --source layers --dry-run   # every enrichment parcel layer, one after another
     python3 scripts/parcel_boundary_refresh.py --source fl_dor_pto_parcel_gis --county Leon \
         --files /path/to/leon_pin.zip --dry-run          # a DOR county PIN shapefile a person downloaded
 
@@ -21,7 +23,13 @@ What a run may change:
 * nothing is ever deleted.
 
 Called by the manual Broward workflow (scripts/load_florida_broward_boundaries.py,
-.github/workflows/parcel-boundaries-broward.yml); no schedule runs it. Output is
+.github/workflows/parcel-boundaries-broward.yml) and, for the parcel layers the
+attribute enrichment reads (harvesters/boundary/sources.py LAYER_SOURCES), by
+.github/workflows/parcel-boundaries-layers.yml (weekly dry run, apply only on a
+confirmed manual dispatch). A layer source uses the enrichment layer's own
+identifier query and exact join (harvesters/enrichment/parcels.py
+query_where_clauses / index_features); its whole read is one unit - any failed
+or truncated batch makes it INCOMPLETE and nothing is written. Output is
 counts only: no parcel identifier, no geometry and no address is printed.
 """
 from __future__ import annotations
@@ -30,6 +38,7 @@ import argparse
 import json
 import os
 import sys
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -40,7 +49,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from harvesters.boundary import fl_dor  # noqa: E402
 from harvesters.boundary import plan as boundary_plan  # noqa: E402
-from harvesters.boundary.sources import SOURCES, readiness  # noqa: E402
+from harvesters.boundary.sources import LAYER_SOURCES, SOURCES, readiness  # noqa: E402
+from harvesters.enrichment import parcels as enrichment_parcels  # noqa: E402
 from harvesters.enrichment.parcels import normalize_id  # noqa: E402
 from harvesters.governance.source_approvals import RefreshState, apply_refresh  # noqa: E402
 
@@ -92,6 +102,170 @@ def arcgis_read(src, keys: list[str], *, opener=urllib.request.urlopen) -> tuple
     return "COMPLETE", features
 
 
+# --- an enrichment parcel layer, read for its polygons ------------------------
+
+SOCRATA_LIMIT = 5000
+LAYER_RETRIES = 2
+
+
+def _get_json(url: str, *, opener, data: bytes | None = None):
+    headers = {"User-Agent": USER_AGENT}
+    if data is not None:
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
+    with opener(req, timeout=120) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _with_retry(fn, *, retries: int, sleep):
+    """fn() until it returns something other than None, at most 1 + retries
+    times. A retried batch that finally answers is a complete batch; one that
+    never does leaves the whole read INCOMPLETE."""
+    for attempt in range(retries + 1):
+        try:
+            got = fn()
+        except Exception:  # noqa: BLE001 - a transport error is a failed attempt
+            got = None
+        if got is not None:
+            return got
+        if attempt < retries:
+            sleep(2.0 * (attempt + 1))
+    return None
+
+
+def layer_metadata(src, *, opener=urllib.request.urlopen) -> tuple[str, str]:
+    """(object-id field, '') for an ArcGIS layer that publishes polygons and
+    answers GeoJSON, else ('', reason). Read live on every run, so a layer
+    that changed its geometry type is refused, never guessed."""
+    try:
+        meta = _get_json(f"{src.layer_url}?f=json", opener=opener)
+    except Exception:  # noqa: BLE001
+        return "", "LAYER_METADATA_UNREADABLE"
+    if not isinstance(meta, dict) or "error" in meta:
+        return "", "LAYER_METADATA_UNREADABLE"
+    if meta.get("geometryType") != "esriGeometryPolygon":
+        return "", "LAYER_NOT_POLYGON"
+    if "geojson" not in str(meta.get("supportedQueryFormats") or "").lower():
+        return "", "LAYER_NO_GEOJSON"
+    oid = meta.get("objectIdField") or next(
+        (f.get("name") for f in meta.get("fields") or [] if f.get("type") == "esriFieldTypeOID"), "")
+    return (oid, "") if oid else ("", "LAYER_NO_OBJECT_ID")
+
+
+def layer_records(src, rows: list[dict]) -> tuple[list[dict], dict]:
+    """The rows this layer may join (its own row scope and counties), each as
+    {id, state, county, _bkey, _parcel}: _bkey is the layer's own normalized
+    identifier (prefixed with the layer's county value for a statewide layer),
+    _parcel the record's identifier as stored."""
+    cfg = src.enrichment
+    out, counts = [], {"out_of_row_scope": 0}
+    for r in rows:
+        county = r.get("county") or ""
+        in_scope = county in src.counties if src.counties else cfg.covers(county)
+        if not (in_scope and cfg.takes_row(r)):
+            counts["out_of_row_scope"] += 1
+            continue
+        key = normalize_id(r.get(cfg.row_id_column), cfg.id_rule)
+        ck = cfg.county_value(county).strip().upper() if cfg.county_field else ""
+        out.append({"id": r.get("id"), "state": r.get("state"), "county": county,
+                    "_bkey": f"{ck}#{key}" if key else "", "_parcel": r.get(cfg.row_id_column)})
+    return out, counts
+
+
+def layer_read(src, records: list[dict], *, opener=urllib.request.urlopen, sleep=time.sleep,
+               retries: int = LAYER_RETRIES) -> tuple[str, list[dict], dict]:
+    """(status, features, counts) for `records` (from layer_records). Each
+    returned feature carries `_bkey` - the key it is indexed under by the
+    enrichment's own index_features() - and `_fid`, the layer's feature id.
+    COMPLETE only when every batch answered without error or truncation."""
+    cfg = src.enrichment
+    counts: dict = {}
+    oid = ""
+    if cfg.transport == "arcgis":
+        oid, why = layer_metadata(src, opener=opener)
+        if why:
+            counts[why] = 1
+            return "INCOMPLETE", [], counts
+    by_county: dict[str, list[dict]] = {}
+    for r in records:
+        if r["_bkey"]:
+            by_county.setdefault(r["county"], []).append(r)
+    features: list[dict] = []
+    for county, crow in sorted(by_county.items()):
+        raw: list[dict] = []
+        for where in enrichment_parcels.query_where_clauses(cfg, county, [r["_parcel"] for r in crow]):
+            if cfg.transport == "socrata":
+                gf = cfg.geometry_field
+                qs = urllib.parse.urlencode({"$where": where, "$select": ",".join([":id", *cfg.id_fields(), gf]),
+                                             "$order": ":id", "$limit": SOCRATA_LIMIT})
+
+                def ask(qs=qs):
+                    body = _get_json(f"{cfg.layer_url}?{qs}", opener=opener)
+                    return body if isinstance(body, list) else None
+                body = _with_retry(ask, retries=retries, sleep=sleep)
+                if body is None or len(body) >= SOCRATA_LIMIT:
+                    return "INCOMPLETE", [], counts
+                raw += [{"attributes": {k: v for k, v in rec.items() if k != gf}, "geometry": rec.get(gf),
+                         "_fid": rec.get(":id")} for rec in body if isinstance(rec, dict)]
+                continue
+            fields = sorted({*cfg.id_fields(), oid, *([cfg.county_field] if cfg.county_field else [])})
+            form = urllib.parse.urlencode({"where": where, "outFields": ",".join(fields), "returnGeometry": "true",
+                                           "outSR": "4326", "f": "geojson"}).encode("ascii")
+
+            def ask(form=form):
+                body = _get_json(f"{cfg.layer_url}/query", opener=opener, data=form)
+                if not isinstance(body, dict) or "error" in body or body.get("type") != "FeatureCollection":
+                    return None
+                return body
+            body = _with_retry(ask, retries=retries, sleep=sleep)
+            if body is None:
+                return "INCOMPLETE", [], counts
+            if body.get("exceededTransferLimit") or (body.get("properties") or {}).get("exceededTransferLimit"):
+                return "INCOMPLETE", [], counts
+            raw += [{"attributes": dict(f.get("properties") or {}), "geometry": f.get("geometry"),
+                     "_fid": (f.get("properties") or {}).get(oid)} for f in body.get("features") or []]
+        # The enrichment's own index: identifier attribute(s), identifier rule
+        # and county value exactly as the attribute join uses them.
+        idx = enrichment_parcels.index_features(cfg, raw)
+        wanted = {r["_bkey"] for r in crow}
+        for (ck, key), fts in idx.items():
+            bkey = f"{ck}#{key}"
+            if bkey not in wanted:
+                continue
+            if any(boundary_plan.MULTI_PARCEL_SEPARATORS.search(str(ft["attributes"].get(ft["_matched_field"]) or ""))
+                   for ft in fts):
+                counts["MULTI_PARCEL_FEATURE"] = counts.get("MULTI_PARCEL_FEATURE", 0) + len(fts)
+                continue
+            for ft in fts:
+                features.append({"properties": {"_bkey": bkey, "_fid": ft.get("_fid")}, "geometry": ft.get("geometry")})
+    return "COMPLETE", features, counts
+
+
+def run_layer(src, *, apply: bool, db, read=layer_read, out=print) -> int:
+    rows = db.properties(src)
+    records, scope = layer_records(src, rows)
+    keyed = [r for r in records if r["_bkey"]]
+    if not keyed:
+        out(f"{src.source_id}: no active property with an identifier in scope; requests: 0; writes: 0")
+        return 0
+    started = now_iso()
+    status, features, read_counts = read(src, records)
+    stored = db.stored([x["id"] for x in records]) if status == "COMPLETE" else {}
+    plan = boundary_plan.plan_refresh(records, features, stored, src, read_status=status, observed_at=started)
+    counts = {k: v for k, v in sorted({**scope, **read_counts, **plan["counts"]}.items()) if v}
+    out(f"{src.source_id}: read {status}; records {len(rows)} (joinable {len(keyed)}); features {len(features)}; "
+        f"plan {json.dumps(counts)}")
+    if not apply:
+        out(f"dry run: would write {len(plan['rows'])}; would record refresh status {status}")
+        return 0
+    payload = [{k: v for k, v in row.items() if k != "change"} for row in plan["rows"]]
+    result = db.upsert(src.source_id, payload) if payload else {}
+    db.record_refresh(src.source_id, status, started)
+    out(f"written: {json.dumps(result)}; refresh recorded as {status}"
+        + ("" if status == "COMPLETE" else " (last successful refresh unchanged)"))
+    return 0 if status == "COMPLETE" else 5
+
+
 # --- the database ---------------------------------------------------------------
 
 class Db:
@@ -119,12 +293,25 @@ class Db:
         except Exception:  # noqa: BLE001 - absent table / function = not applied
             return False
 
+    def source_row_present(self, source_id: str) -> bool:
+        """The source's parcel_boundary_sources row exists (a layer source's
+        row comes from 057_parcel_boundary_layer_sources.sql)."""
+        try:
+            got = self._req("GET", "/rest/v1/parcel_boundary_sources?select=source_id"
+                                   f"&source_id=eq.{urllib.parse.quote(source_id)}")
+        except Exception:  # noqa: BLE001
+            return False
+        return bool(got)
+
     def properties(self, src, county: str | None = None, source: str | None = None) -> list[dict]:
         import rest_pages  # noqa: PLC0415 - scripts/ helper
         if src.location == "files":
             # Florida: the join key is derived from field_provenance; the use
             # code decides the condominium / right-of-way exclusions.
             select = "id,state,county,parcel,dor_use_code,field_provenance,latitude,longitude"
+        elif src.enrichment is not None:
+            # The layer's own row scope (source ids) and identifier column.
+            select = f"id,state,county,source_id,harvester_source,{src.enrichment.row_id_column}"
         else:
             select = f"id,state,county,{src.record_key}"
         params = {"select": select, "state": f"eq.{src.state}", "status": "eq.active"}
@@ -218,7 +405,8 @@ def run_files(src, *, apply: bool, db, out, county: str = "", path: str = "", va
     return 0 if status == "COMPLETE" else 5
 
 
-def run(source_id: str, *, apply: bool, db: Db, read=arcgis_read, out=print, today=None, files: dict | None = None) -> int:
+def run(source_id: str, *, apply: bool, db: Db, read=arcgis_read, out=print, today=None, files: dict | None = None,
+        layer_reader=None) -> int:
     src = SOURCES.get(source_id)
     if src is None:
         out(f"unknown boundary source {source_id}")
@@ -235,6 +423,12 @@ def run(source_id: str, *, apply: bool, db: Db, read=arcgis_read, out=print, tod
         return 4
     if src.location == "files":
         return run_files(src, apply=apply, db=db, out=out, **(files or {}))
+    if src.enrichment is not None:
+        if not db.source_row_present(src.source_id):
+            out(f"{source_id}: no parcel_boundary_sources row (057_parcel_boundary_layer_sources.sql not applied): "
+                "nothing read, nothing written")
+            return 4
+        return run_layer(src, apply=apply, db=db, out=out, **({"read": layer_reader} if layer_reader else {}))
     records = db.properties(src)
     norm = lambda v: normalize_id(v, src.id_rule)  # noqa: E731
     keys = sorted({k for k in (norm(x.get(src.record_key)) for x in records) if k})
@@ -260,9 +454,25 @@ def run(source_id: str, *, apply: bool, db: Db, read=arcgis_read, out=print, tod
     return 0 if status == "COMPLETE" else 5
 
 
+def run_layers(*, apply: bool, db, out=print, **kw) -> int:
+    """Every layer source in turn. One source's refusal or failed read never
+    stops the others; the exit code is the worst one seen."""
+    worst = 0
+    for src in LAYER_SOURCES:
+        try:
+            rc = run(src.source_id, apply=apply, db=db, out=out, **kw)
+        except Exception as exc:  # noqa: BLE001 - counted, never printed with data
+            out(f"{src.source_id}: stopped ({type(exc).__name__}); nothing more written for it")
+            rc = 6
+        worst = max(worst, rc)
+    out(f"layers: {len(LAYER_SOURCES)} sources run; worst exit {worst}")
+    return worst
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source", choices=sorted(SOURCES))
+    ap.add_argument("--source", choices=sorted(SOURCES) + ["layers"],
+                    help="one source, or 'layers' for every enrichment parcel layer in turn")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="read the source and the database, write nothing")
     mode.add_argument("--apply", action="store_true", help="write boundaries (needs --confirm-apply)")
@@ -288,6 +498,8 @@ def main(argv=None) -> int:
     if not (url and key):
         print("SUPABASE_URL / SUPABASE_SERVICE_KEY are not set: nothing read, nothing written")
         return 2
+    if a.source == "layers":
+        return run_layers(apply=a.apply, db=Db(url, key))
     return run(a.source, apply=a.apply, db=Db(url, key),
                files={"county": a.county, "path": a.files, "variant": a.variant,
                       "allow_par_geometry": a.allow_par_geometry, "source": a.records_source or None,

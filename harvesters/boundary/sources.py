@@ -1,4 +1,4 @@
-"""The two parcel-boundary sources and their gates.
+"""The parcel-boundary sources and their gates.
 
 Each is the SAME source id the approval register and the permission records
 use (data/source_approvals.csv, data/source_permissions.csv); there is no
@@ -28,6 +28,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from harvesters.enrichment import sources as enrichment_sources
+from harvesters.enrichment.parcels import APPROVED_PUBLICATION
 from harvesters.enrichment.sources import UT_UGRC_LIR
 from harvesters.governance import permissions, source_approvals
 
@@ -48,6 +50,11 @@ class BoundarySource:
     join_configured: bool
     not_configured_reason: str = ""
     location: str = "arcgis"         # arcgis (layer_url) | files (local shapefiles given per run)
+    # A boundary source built from an attribute-enrichment parcel layer
+    # (harvesters/enrichment/sources.py): its identifier query, county filter
+    # and exact join are that layer's own (scripts/parcel_boundary_refresh.py
+    # layer_read / layer_records). None for the two original sources.
+    enrichment: object = None
 
 
 FL_DOR = BoundarySource(
@@ -90,7 +97,86 @@ UT_UGRC = BoundarySource(
     record_key="parcel", id_rule=UT_UGRC_LIR.id_rule, join_configured=True,
 )
 
-SOURCES: dict[str, BoundarySource] = {s.source_id: s for s in (FL_DOR, UT_UGRC)}
+# ---------------------------------------------------------------------------
+# Outlines on every state (product owner, 2026-12-09, verbatim: "Yes outlines
+# on all properties"). The official government parcel layers the attribute
+# enrichment already reads become boundary sources too, with the SAME exact
+# join (identifier attribute(s), identifier rule, county filter, row scope).
+# Only layers whose geometry type was read live on 2026-12-09 as
+# esriGeometryPolygon (or, for Socrata, whose geometry column the dataset
+# defines as the parcel's shape) are listed; point layers (Horry address
+# points), tables (Douglas CO account tables), UNREVIEWED layers (WI V12,
+# Jim Wells CAD) and the per-county StratMap files (no feature identifier in
+# the file read, one download per county) are not. Florida keeps the DOR files.
+# Permission: data/source_permissions.csv records fetch / store / display for
+# dataset parcel_boundary_geometry (owner's interim risk acceptance, excluded
+# from the paid tier, expires 2027-04-12); approval rows in
+# data/source_approvals.csv (basis OWNER_INTERIM_ACCEPTANCE).
+# ---------------------------------------------------------------------------
+LAYER_DATASET = "parcel_boundary_geometry"
+LAYER_DECIDED_ON = "2026-12-09"
+# source_id -> county scope override (None = the layer's own scope).
+LAYER_SOURCE_IDS: dict[str, tuple | None] = {
+    "co_oit_public_parcels": None,
+    # The dataset is East Baton Rouge Parish's own tax parcels (registered
+    # without a county scope because the parish rows are its only rows).
+    "la_ebr_tax_parcels": ("East Baton Rouge",),
+    "mo_stl_parcels_coordinates": None,
+    "mi_wayne_county_parcels": None,
+    "mi_detroit_assessor_parcels": None,
+    "ok_oklahoma_county_parcels": None,
+    "ok_okc_government_owned_parcels": None,
+    "az_maricopa_assessor_parcels": None,
+    "pa_fayette_pasda_parcels": None,
+    "sc_horry_county_parcels": None,
+    "sc_horry_assessor_parcels": None,
+    "sc_oconee_county_parcels": None,
+    "tx_hcad_parcels": None,
+    "tx_tarrant_parcels": None,
+    "tx_hunt_cad_parcels": None,
+    "tx_harrison_cad_parcels": None,
+    "tx_grimes_cad_parcels": None,
+    "tx_bandera_cad_parcels": None,
+    "tx_smith_parcels": None,
+    "tx_bowie_parcels": None,
+}
+
+
+def layer_qualifies(cfg) -> str:
+    """'' when an enrichment layer may be a boundary source, else why not."""
+    if cfg.publication_status not in APPROVED_PUBLICATION:
+        return "PUBLICATION_NOT_APPROVED"
+    if not cfg.columns_verified:
+        return "COLUMNS_NOT_VERIFIED"
+    if cfg.transport == "arcgis":
+        return ""
+    if cfg.transport == "socrata" and cfg.geometry_field:
+        return ""
+    return "NO_POLYGON_READ_PATH"
+
+
+def _from_layer(cfg, counties) -> BoundarySource:
+    return BoundarySource(
+        source_id=cfg.source_id, state=cfg.state, provider=cfg.agency, dataset=cfg.dataset,
+        permission_dataset=LAYER_DATASET, counties=tuple(counties if counties is not None else cfg.counties),
+        layer_url=cfg.layer_url, feature_key_field="_bkey", feature_id_field="_fid",
+        record_key="_bkey", id_rule="exact", join_configured=True,
+        location="socrata" if cfg.transport == "socrata" else "arcgis", enrichment=cfg)
+
+
+def _layer_sources() -> list[BoundarySource]:
+    by_id = {c.source_id: c for c in enrichment_sources.all_sources()}
+    out = []
+    for sid, counties in LAYER_SOURCE_IDS.items():
+        cfg = by_id.get(sid)
+        if cfg is not None and not layer_qualifies(cfg):
+            out.append(_from_layer(cfg, counties))
+    return out
+
+
+LAYER_SOURCES: tuple[BoundarySource, ...] = tuple(_layer_sources())
+
+SOURCES: dict[str, BoundarySource] = {s.source_id: s for s in (FL_DOR, UT_UGRC, *LAYER_SOURCES)}
 
 
 def authorize(src: BoundarySource, operation: str, *, county: str | None = None, today=None):
@@ -109,15 +195,17 @@ def readiness(src: BoundarySource, *, today=None) -> dict:
         reasons.append("NOT_IN_APPROVAL_REGISTER")
     elif not any(d.startswith(src.source_id + " <- ") and "MAPPED" in d for d in approval.covered_datasets):
         reasons.append("DATASET_NOT_MAPPED")
+    if src.enrichment is not None and layer_qualifies(src.enrichment):
+        reasons.append("LAYER_" + layer_qualifies(src.enrichment))
     # A layer is requested (fetch); local shapefiles a person downloaded are
     # read (parse). Either way the result is stored.
-    for op in (("fetch", "store") if src.location == "arcgis" else ("parse", "store")):
+    for op in (("parse", "store") if src.location == "files" else ("fetch", "store")):
         d = authorize(src, op, today=today)
         if not d.allowed:
             reasons.append(f"{op.upper()}_{d.reason_code}")
     if not src.join_configured:
         reasons.append(src.not_configured_reason.split(":", 1)[0] or "JOIN_NOT_CONFIGURED")
-    if src.location == "arcgis" and not src.layer_url:
+    if src.location != "files" and not src.layer_url:
         reasons.append("NO_SOURCE_LOCATION_CONFIGURED")
     display = authorize(src, "display", today=today)
     return {"source_id": src.source_id, "runnable": not reasons, "reasons": reasons,
