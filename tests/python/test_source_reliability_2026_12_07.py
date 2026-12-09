@@ -201,6 +201,19 @@ def test_watchdog_one_parcel_two_listed_cases_is_info_a_stale_twin_is_hard():
     assert W.evaluate([fl(1), fl(2, last_seen_at=None)], [], None, NOW)["hard_breaks"]
 
 
+def test_watchdog_several_state_certificates_on_one_parcel_are_info_a_stale_twin_is_hard():
+    def al(i, **kw):
+        return _row(i, **{"state": "AL", "county": "Talladega", "source": "laft", "ledger_type": "buy", "source_id": "al_ador_transcripts",
+                          "sale_date": None, "parcel": "SYN-1", **kw})
+    rep = W.evaluate([al(1), al(2)], [], None, NOW)
+    assert rep["duplicates"]["available_parcel_several_certificates"] == {"AL|AVAILABLE|al_ador_transcripts": 1}
+    assert rep["hard_breaks"] == []
+    assert W.evaluate([al(1), al(2, last_seen_at="2026-12-05T07:00:00Z")], [], None, NOW)["hard_breaks"]
+    assert W.evaluate([al(1), al(2, case_no=al(1)["case_no"])], [], None, NOW)["hard_breaks"]
+    # any other Available list still has one row per parcel
+    assert W.evaluate([al(1, source_id="sc_x"), al(2, source_id="sc_x")], [], None, NOW)["hard_breaks"]
+
+
 def test_watchdog_retired_registry_rows_are_not_failing_units():
     reg = [{"state": "FL", "county": c, "source_id": "fl_laft_pioneer", "last_attempt_status": "FAILED",
             "last_attempt_at": "2026-12-07T14:00:00Z", "last_success_at": None} for c in ("Walton", "Palm Beach")]

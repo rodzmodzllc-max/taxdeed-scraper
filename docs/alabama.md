@@ -38,7 +38,7 @@ It links 68 PDFs, updated weekly: 67 counties, with two files for Jefferson
 | Largest | Jefferson 11,457; Montgomery 1,143; Mobile 822; Calhoun 635; Etowah 586 |
 | No parcel ID | 1 |
 | No description | 153: 84 blank in the source, 69 withheld (below) |
-| Parcels with two certificates | 22 (both kept) |
+| Parcels with several certificates | 22 (all kept: each C/S# is its own record; the daily check reports them, it does not fail on them) |
 | Years sold to the State | 1952 to 2026 |
 
 The identity (`case_no`) is the C/S#: county code, year and serial number.

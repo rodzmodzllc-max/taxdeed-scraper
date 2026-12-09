@@ -1664,6 +1664,12 @@ function alabamaStateHeld(p) {
     : age < 3 ? "Assignment of the tax sale certificate, not a deed (held less than three years)"
     : "Assignment of the certificate or a tax deed, depending on the date it was sold to the State" };
 }
+// The State can hold several certificates on one parcel number; each is its own
+// record. The other ones it lists now, by certificate number.
+function alabamaOtherCertificates(p) {
+  if (!p || (p.source_id || p.harvester_source) !== "al_ador_transcripts") return [];
+  return relatedRecordsFor(p).filter(o => (o.source_id || o.harvester_source) === "al_ador_transcripts" && !isGone(o));
+}
 const datedListText = p => `Adjudicated · list as of ${p.list_as_of ? fmtDate(p.list_as_of) : "date not published"}`;
 
 const state = {
@@ -6591,7 +6597,7 @@ function card(p, showCounty, ctx) {
       <div class="prop-address">${titleLine}</div>
       ${countyLineHtml(p, cx)}
       <div class="prop-ids">
-        ${hasAddress ? (hasParcel(p) ? `<span class="prop-parcel-line">Parcel # ${esc(parcelOf(p))}</span>` : `<span class="prop-parcel-line muted">Parcel # not published</span>`) : ""}
+        ${hasAddress ? (hasParcel(p) ? `<span class="prop-parcel-line">Parcel # ${esc(parcelOf(p))}</span>` : `<span class="prop-parcel-line muted">Parcel # not published</span>`) : ""}${alabamaOtherCertificates(p).length ? `<span class="prop-parcel-line" data-al-cert="1">Certificate ${esc(p.case_no)} (one of ${alabamaOtherCertificates(p).length + 1} on this parcel)</span>` : ""}
       </div>
       <div class="card-price">${ledger === "laft" ? availableHeadlineHtml(p) : `<div class="card-stat-label">${auctionBidLabel(p, true)}</div><div class="card-stat-val bid${bidPublished ? "" : " unpublished"}"${bidPublished ? ` title="${esc(`Exact amount ${fmtMoney(p.bid)}. Cards round to whole dollars.`)}"` : ""}>${bidPublished ? bidDisplayCard(p) : "Not published"}</div>`}</div>
       ${mrvHtml(p)}
@@ -9479,6 +9485,8 @@ function acquireBlockHtml(p) {
     howRows.push(["Method", esc(a.label)]);
     const held = alabamaStateHeld(p);
     if (held) howRows.push(["What you receive", `${esc(held.receives)}<span class="acq-sub">Sold to the State in ${esc(String(held.year))}. The State says neither an assignment nor a tax deed gives clear title.</span>`]);
+    const alOthers = alabamaOtherCertificates(p);
+    if (alOthers.length) howRows.push(["Other certificates", `The State lists this parcel number under ${alOthers.length + 1} certificates. This one is ${esc(p.case_no)}; also ${alOthers.map(o => { const h = alabamaStateHeld(o); return `<button type="button" class="link-btn" data-action="viewdetails" data-pid="${esc(String(o.id))}">${esc(o.case_no)}</button>${h ? ` (sold to the State in ${esc(String(h.year))})` : ""}`; }).join(", ")}.<span class="acq-sub">Ask the State which ones you need to buy, and compare the legal descriptions: they can differ.</span>`]);
     if (a.steps.length) howRows.push(["Instructions", `<ol class="acq-steps">${a.steps.map(st => `<li>${esc(st)}</li>`).join("")}</ol>`]);
     else if (a.instructions) howRows.push(["Instructions", esc(a.instructions)]);
     if (state === "partial") howRows.push(["Additional acquisition details", notYet]);

@@ -33,7 +33,10 @@ const list = await pg.evaluate(() => ({
 }));
 check('bodyIsAlabama', list.state === 'AL' && list.picker === 'AL', [list.state, list.picker]);
 check('listCopy', /no street address and no price/.test(list.text), list.text.slice(0, 600));
-check('threeFixtureCards', list.cards === 3, list.cards);
+check('fourFixtureCards', list.cards === 4, list.cards);
+const certLines = await pg.evaluate(() => [...document.querySelectorAll('.prop-card [data-al-cert]')].map(e => e.textContent).sort());
+check('repeatedParcelCardsNameTheirCertificate', JSON.stringify(certLines) === JSON.stringify(['Certificate 03090001 (one of 2 on this parcel)', 'Certificate 03210004 (one of 2 on this parcel)']), certLines);
+if (SHOTS) { await pg.locator('.prop-card [data-al-cert]').first().evaluate(e => e.scrollIntoView({ block: 'center' })); await shot(pg, 'al-desktop-certs'); }
 check('noUndefined', !/undefined|NaN/.test(list.text), null);
 await shot(pg, 'al-desktop-list');
 
@@ -56,8 +59,14 @@ check('listDateShown', /Nov 25, 2026/.test(old.text), old.text.slice(0, 2500));
 check('noPriceShown', !/\$\d/.test(old.text.replace(/\$0\b/g, '')), (old.text.match(/.{30}\$\d.{20}/g) || []).slice(0, 4));
 await shot(old.p, 'al-desktop-detail');
 if (SHOTS) { await old.p.locator('[data-acq-q]:visible dt', { hasText: 'What you receive' }).first().scrollIntoViewIfNeeded(); await shot(old.p, 'al-desktop-detail-2'); }
+// One parcel, two certificates (2026-12-08): both stay, and each names the other.
+check('otherCertificateNamed', /under 2 certificates\. This one is 03090001; also 03210004 \(sold to the State in 2021\)/.test(old.text), (old.text.match(/Other certificates.{200}/) || [])[0]);
+await old.p.locator('[data-acq-q]:visible .link-btn', { hasText: '03210004' }).first().click();
+await old.p.waitForTimeout(800);
+check('otherCertificateOpens', /This one is 03210004; also 03090001/.test(await old.p.evaluate(() => document.body.textContent.replace(/\s+/g, ' '))), null);
 const recent = await detail('pal2', 1280);
 check('under3IsAnAssignment', /Assignment of the tax sale certificate, not a deed/.test(recent.text), null);
+check('singleCertificateSaysNothing', !/Other certificates/.test(recent.text), null);
 const edge = await detail('pal3', 1280);
 check('thirdYearSaysEither', /Assignment of the certificate or a tax deed, depending on the date/.test(edge.text), null);
 

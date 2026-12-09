@@ -93,6 +93,9 @@ PAST_AUCTION_MAX = int(os.environ.get("WATCHDOG_PAST_AUCTION_MAX", "25"))
 DROP_RATIO = 0.5
 DROP_MIN_ROWS = int(os.environ.get("WATCHDOG_DROP_MIN_ROWS", "20"))
 FAILING_HOURS = 48
+# Available lists whose rows are certificates, not parcels: Alabama numbers every
+# tax sale certificate it holds (C/S#) and can hold several on one parcel.
+CERTIFICATE_LIST_SOURCE_IDS = frozenset({"al_ador_transcripts"})
 SAME_READ_HOURS = 6     # two rows last seen this close together were read by the same run
 BAD_STATUSES = frozenset({"FAILED", "INCOMPLETE"})
 
@@ -163,7 +166,7 @@ def tally(rows, now: datetime) -> dict:
 
 
 def listed_as_separate_cases(group) -> bool:
-    """[(case, last_seen)] of one auction parcel: every row has its own case
+    """[(case, last_seen)] of one parcel: every row has its own case
     number and all were read by the same run, so the source lists each case."""
     cases = [c for c, _ in group]
     seen = [t for _, t in group]
@@ -202,6 +205,7 @@ def duplicates(rows) -> dict:
     parcel_hard = defaultdict(int)
     parcel_info = defaultdict(int)
     parcel_cases = defaultdict(int)
+    parcel_state_certs = defaultdict(int)
     for (ledger, src, key), group in parcel_groups.items():
         if len(group) > 1:
             name = f"{key[0]}|{ledger}|{src}"
@@ -209,11 +213,14 @@ def duplicates(rows) -> dict:
                 parcel_info[name] += 1
             elif ledger == "AUCTIONS" and listed_as_separate_cases(group):
                 parcel_cases[name] += 1
+            elif src in CERTIFICATE_LIST_SOURCE_IDS and listed_as_separate_cases(group):
+                parcel_state_certs[name] += 1
             else:
                 parcel_hard[name] += 1
     return {"dup_case_same_source": dict(same), "dup_case_cross_source": dict(cross),
             "dup_parcel_hard": dict(parcel_hard), "dup_parcel_certificates": dict(parcel_info),
-            "auction_parcel_several_cases": dict(parcel_cases)}
+            "auction_parcel_several_cases": dict(parcel_cases),
+            "available_parcel_several_certificates": dict(parcel_state_certs)}
 
 
 def past_dated_auctions(rows, now: datetime, grace_days: int = PAST_GRACE_DAYS, *, listed_after_due: bool = False) -> dict:
@@ -356,6 +363,8 @@ def render(report: dict) -> str:
                          ("duplicate property key, Auctions / Available", report["duplicates"]["dup_parcel_hard"]),
                          ("several certificates per parcel (info)", report["duplicates"]["dup_parcel_certificates"]),
                          ("one auction parcel under several case numbers (info)", report["duplicates"]["auction_parcel_several_cases"]),
+                         ("one Available parcel under several State certificates (info)",
+                          report["duplicates"]["available_parcel_several_certificates"]),
                          ("auctions past their sale date", report["past_dated_auctions"]),
                          ("past the bid deadline, still offered by the county (info)", report["listed_after_bid_due"]),
                          ("registry units FAILED / INCOMPLETE >= 48 h", report["failing_units"]),
