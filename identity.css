@@ -1121,12 +1121,14 @@ body:has(#authGate:not([hidden])){padding-bottom:0!important}
 .naip-live{position:relative}
 /* xMidYMid slice matches the aerial's object-fit: cover, so the outline stays on the parcel at any box shape. */
 .parcel-boundary{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:hidden}
-/* A red line on the aerial, no fill (2026-10-22, the owner's reference): the
-   ground stays visible inside the parcel; a faint dark halo keeps the line
-   readable over light roofs and sand. */
-.parcel-boundary .pb-halo{fill:none;stroke:rgba(0,0,0,.35);stroke-width:4px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+/* 2026-12-09 (owner: the red outline looked pasted on): the ground around
+   the parcel is dimmed (pb-dim: the frame minus the parcel, even-odd), and a
+   thin white line with a soft dark edge marks the lot - the parcel itself
+   keeps the aerial's full brightness, so it reads as part of the picture. */
+.parcel-boundary .pb-dim{fill:rgba(8,12,20,.3);stroke:none}
+.parcel-boundary .pb-halo{fill:none;stroke:rgba(0,0,0,.45);stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .parcel-boundary .pb-fill{fill:none;stroke:none}
-.parcel-boundary .pb-line{fill:none;stroke:#ff2a1f;stroke-width:2.25px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.parcel-boundary .pb-line{fill:none;stroke:#fff;stroke-width:1.75px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 /* With an outline drawn, the long caption is one truncated line on the left, so it never covers the parcel. */
 .naip-live.has-boundary .photo-caption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;right:auto;box-sizing:border-box;max-width:calc(50% - .5rem)}
 .naip-live .pb-attrib{position:absolute;right:.4rem;bottom:.4rem;z-index:2;box-sizing:border-box;max-width:calc(50% - .5rem);padding:.1rem .4rem;border-radius:3px;
