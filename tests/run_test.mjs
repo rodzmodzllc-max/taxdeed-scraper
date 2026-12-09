@@ -331,7 +331,10 @@ results.priceMaxInputBlankWhenUncapped = await page.locator('#bidMaxInput').inpu
 // Typing a max of $9,000 with the min still at $10,000 is a crossing: the
 // control the user did NOT touch (min) snaps down to match, same rule the
 // sliders have had since Phase 63, so the filter can never be min > max.
+// Since 2026-12-08 that happens when the amount is finished (Enter or leaving
+// the field), not between two keys.
 await page.fill('#bidMaxInput', '9000');
+await page.locator('#bidMaxInput').press('Enter');
 await page.waitForTimeout(400); // > the 250ms field debounce
 results.priceMinSnappedToTypedMax = await page.locator('#bidMinInput').inputValue();
 // The handle stands on a list of amounts, so a typed $9,000 goes to the
@@ -2457,16 +2460,16 @@ await fpFailPage.close();
     await bp.waitForTimeout(300);
     const login = await gateText(bp);
     const title = await bp.title();
-    await bp.click('#authModeToggle');
+    await bp.click('.auth-tab[aria-pressed="false"]');
     await bp.waitForTimeout(150);
     const signup = await gateText(bp);
-    await bp.click('#authModeToggle');
+    await bp.click('.auth-tab[aria-pressed="false"]');
     await bp.click('#forgotPasswordBtn');
     await bp.waitForTimeout(150);
     const reset = await gateText(bp);
     results.brandGate[file] = {
       tagline: ((await bp.locator('#authGate .auth-tagline').first().textContent()) || '').trim(),
-      sub: /across supported states/.test(login),
+      sub: /Tax sale property from public offices, in one search\./.test(login),
       loginNoState: !STATE_WORDS.test(login),
       signupNoState: !STATE_WORDS.test(signup),
       resetNoState: !STATE_WORDS.test(reset),
@@ -3458,7 +3461,7 @@ await navMap.close();
   const openAdmin = async pg => { await pg.goto(ADMIN_URL, { waitUntil: 'networkidle' }); await pg.waitForTimeout(600); };
   const onAdminShell = async pg => pg.evaluate(() => /admin\.html/.test(location.pathname) && !document.getElementById('adminShell').hidden);
   const fillSignUp = async (pg, email, password) => {
-    await pg.click('#authModeToggle');
+    await pg.click('.auth-tab[aria-pressed="false"]');
     await pg.fill('#firstName', 'Pat'); await pg.fill('#lastName', 'Example');
     await pg.fill('#email', email); await pg.fill('#password', password); await pg.fill('#passwordConfirm', password);
     await pg.click('#signInBtn');
@@ -3473,7 +3476,7 @@ await navMap.close();
   // A. Anonymous visitor: the sign-up form is offered; /admin is refused.
   const visitor = await ctx.newPage();
   await visitor.goto(APP_URL + '#/auctions', { waitUntil: 'networkidle' });
-  await visitor.click('#authModeToggle');
+  await visitor.click('.auth-tab[aria-pressed="false"]');
   results.signupFormOffered = await visitor.locator('#passwordConfirm').isVisible() && await visitor.locator('#firstName').isVisible();
   results.signupButtonText = ((await visitor.locator('#signInBtn').textContent()) || '').trim();
   await openAdmin(visitor);
@@ -3640,7 +3643,7 @@ await navMap.close();
   // rule too (supabase/functions/_shared/signup_password.js).
   const pwReq = await newPage({ viewport: { width: 1000, height: 800 } });
   await pwReq.goto(APP_URL + '&selfsignup=1' + '#/auctions', { waitUntil: 'networkidle' });
-  await pwReq.click('#authModeToggle');
+  await pwReq.click('.auth-tab[aria-pressed="false"]');
   results.signupPasswordField = await pwReq.evaluate(() => {
     const pw = document.getElementById('password');
     return { label: pw.closest('label').querySelector('span').textContent, required: pw.required, minLength: pw.minLength,
@@ -3695,7 +3698,7 @@ await navMap.close();
   // Sign-up -> back to sign-in: the field is a plain password field again (no minimum).
   const pwBack = await newPage({ viewport: { width: 1000, height: 800 } });
   await pwBack.goto(APP_URL + '#/auctions', { waitUntil: 'networkidle' });
-  await pwBack.click('#authModeToggle'); await pwBack.click('#authModeToggle');
+  await pwBack.click('.auth-tab[aria-pressed="false"]'); await pwBack.click('.auth-tab[aria-pressed="false"]');
   results.signupPasswordFieldSignin = await pwBack.evaluate(() => {
     const pw = document.getElementById('password');
     return { label: pw.closest('label').querySelector('span').textContent, minLength: pw.minLength, autocomplete: pw.autocomplete };
@@ -3717,7 +3720,7 @@ await navMap.close();
   results.oauthButtonMinHeight = await oaOn.evaluate(() => Math.min(...[...document.querySelectorAll('[data-oauth]')].map(b => Math.round(b.getBoundingClientRect().height))) >= 44);
   for (const p of ['google', 'azure']) { await oaOn.click(`[data-oauth="${p}"]`); await oaOn.waitForTimeout(150); }
   results.oauthCalls = await oaOn.evaluate(() => (window.__stubOAuthCalls || []).map(c => [c.provider, c.redirectTo.endsWith('/index.html'), c.scopes]));
-  await oaOn.click('#authModeToggle');
+  await oaOn.click('.auth-tab[aria-pressed="false"]');
   results.oauthShownInSignup = await oaOn.locator('[data-oauth]').count();
   await oaOn.close();
   const oaFail = await newPage({ viewport: { width: 1000, height: 800 } });
@@ -4499,7 +4502,7 @@ await navMap.close();
         brand: document.querySelector('#authGate h1').textContent.trim(), tagline: document.querySelector('#authGate .auth-tagline').textContent.trim(),
         bg: getComputedStyle(document.body).backgroundColor }));
       if ((await overflow(a)) > 0) problems.push(`${w}:login:overflow`);
-      await a.click('#authModeToggle'); await a.waitForTimeout(150);
+      await a.click('.auth-tab[aria-pressed="false"]'); await a.waitForTimeout(150);
       if ((await overflow(a)) > 0) problems.push(`${w}:signup:overflow`);
       const signupFields = await a.locator('#authGate .auth-field:visible').count();
       await a.close();
@@ -5420,7 +5423,8 @@ await navMap.close();
           ledgers: Object.fromEntries([...root.querySelectorAll('.rules-ledger')].map(li => [li.dataset.ledger, li.dataset.status])),
           items: items.length,
           verifiedWithoutStatus: items.filter(i => i.dataset.status !== 'VERIFIED' && /Verified \w/.test(i.querySelector('.rule-meta') ? i.querySelector('.rule-meta').textContent : '')).length,
-          unverifiedLabelled: items.filter(i => i.dataset.status !== 'VERIFIED').every(i => /Not verified/.test(i.textContent)),
+          // A superseded version (history) has no status of its own: it names the old one.
+          unverifiedLabelled: items.filter(i => !i.dataset.historyTopic && i.dataset.status !== 'VERIFIED').every(i => /Not verified/.test(i.textContent)),
           countyScoped: items.filter(i => i.dataset.scope === 'county').map(i => (i.querySelector('.rule-scope') || {}).textContent),
           noScores: !/score|confidence|rating/i.test(root.textContent),
           hash: location.hash,
@@ -8066,7 +8070,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v215"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v217"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -8454,7 +8458,7 @@ const EXPECTED = {
   rdCountyPanel: {"shaded": []},
   rdNavCert: {"hash": "#/certificates", "title": "Liens & Certificates in Florida 1"},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   rdNavAuction: {"hash": "#/auctions", "title": "Auctions in Florida 9"},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
-  rdGlobal: {"rows": ["p15:Available"], "all": "See all 1 result in the list →", "expanded": "true"},
+  rdGlobal: {"rows": ["p15:Available"], "all": "See the 1 result in Available →", "expanded": "true"},
   rdGlobalOpen: {"modal": false, "crumbs": ["Home/Available/15 Manatee Ln"]},
   // audit F94: 'because it appears on <source>' (never '... lists lists it').
   rdDetail: {"tabs": ["How to buy", "Money", "Check first", "Property", "Your notes", "History", "Sources"], "why": ["It is in the Available ledger for Florida because it appears on its source list.", "Last read from the source Nd ago (Sep 20, 2026).", "Its source is approved for customer publication."], "acquire": 1},

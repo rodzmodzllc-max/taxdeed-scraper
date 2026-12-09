@@ -13,13 +13,14 @@ never "at least 1 acre").
 """
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timezone
 
 GONE = frozenset({"closed", "expired", "gone", "sold", "redeemed", "cancelled", "canceled"})
 URL_TYPES = frozenset({"direct_property_url", "county_instructions", "application_page", "application_download"})
 CRITERIA_KEYS = ("ledger", "counties", "acreage_min", "acreage_max", "assessed_min", "assessed_max", "taxable_min",
                  "taxable_max", "bid_min", "bid_max", "sale_from", "sale_to", "available_only", "land_use",
-                 "acquisition", "imagery", "fresh_days", "source_ids")
+                 "acquisition", "imagery", "fresh_days", "source_ids", "types")
 
 
 def _num(v):
@@ -38,6 +39,12 @@ def opening_bid(row: dict):
     return None
 
 
+def acres(row: dict):
+    """The published acreage, else the lot area in acres: many lists publish only square feet."""
+    a, sqft = _num(row.get("acreage")), _num(row.get("lot_sqft"))
+    return a if a and a > 0 else sqft / 43560 if sqft and sqft > 0 else None
+
+
 def acquisition_verified(row: dict) -> bool:
     t = row.get("purchase_path_type")
     return bool(t) and t != "none_published"
@@ -45,6 +52,28 @@ def acquisition_verified(row: dict) -> bool:
 
 def has_imagery(row: dict) -> bool:
     return bool(row.get("photo_url"))
+
+
+def kind_of(row: dict) -> str:
+    """The app's kind-of-property bucket: propType() in public/app.js, rule for rule. Change both together."""
+    s = str(row.get("prop_type") or "").lower()
+    if not s or "unknown" in s:
+        return "Unknown"
+    if "vacant" in s:
+        return "Vacant Lot"
+    if "mobile" in s or "manuf" in s or re.search(r"\bmh\b", s):
+        return "Mobile/Manuf."
+    if "townho" in s:
+        return "Townhome"
+    if "condo" in s or "cooperative" in s:
+        return "Condo"
+    if "common area" in s:
+        return "Unknown"
+    if re.search(r"store|office|warehouse|\bcomm(ercial)?\b|\bindustrial\b|\bhotel|\bmotel", s):
+        return "Commercial"
+    if re.search(r"sfr|duplex|single[- ]family|multi[- ]family|\bhouse\b|\bresidential\b|\d\s*/\s*\d", s):
+        return "House"
+    return "Unknown"
 
 
 def _between(v, lo, hi) -> bool:
@@ -64,7 +93,7 @@ def matches(criteria: dict, row: dict, *, now: datetime | None = None) -> bool:
     # the source the row was harvested from (source_id, else harvester_source)
     if c.get("source_ids") and (row.get("source_id") or row.get("harvester_source")) not in set(c["source_ids"]):
         return False
-    if not _between(_num(row.get("acreage")), _num(c.get("acreage_min")), _num(c.get("acreage_max"))):
+    if not _between(acres(row), _num(c.get("acreage_min")), _num(c.get("acreage_max"))):
         return False
     if not _between(_num(row.get("assessed")), _num(c.get("assessed_min")), _num(c.get("assessed_max"))):
         return False
@@ -77,6 +106,8 @@ def matches(criteria: dict, row: dict, *, now: datetime | None = None) -> bool:
         if not sd or (c.get("sale_from") and sd < c["sale_from"]) or (c.get("sale_to") and sd > c["sale_to"]):
             return False
     if c.get("available_only") and str(row.get("status") or "active").lower() in GONE:
+        return False
+    if c.get("types") and kind_of(row) not in set(c["types"]):
         return False
     if c.get("land_use"):
         lu = " ".join(str(row.get(k) or "") for k in ("land_use", "prop_type")).lower()
@@ -111,7 +142,7 @@ def clean_criteria(criteria: dict) -> dict:
     out = {}
     for k in CRITERIA_KEYS:
         v = (criteria or {}).get(k)
-        if v in (None, "", [], False):
+        if v is None or v is False or v == "" or v == []:  # never `in`: 0 == False, and bid_min 0 means "has a price"
             continue
         out[k] = v
     return out

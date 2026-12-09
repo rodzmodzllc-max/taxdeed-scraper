@@ -258,7 +258,7 @@ def test_e10_committed_registry_alone_establishes_no_path_and_only_captured_evid
         assert path.url in ("", None) or ev.path_type in PE.URL_TYPES
         prov = path.provenance()
         assert prov["purchase_evidence_url"] == ev.evidence_url and prov["purchase_instructions"] == ev.instructions
-        assert prov["purchase_path_observed_on"] == ev.observed_on and ev.observed_on in ("2026-09-30", "2026-10-01", "2026-10-29")  # 10-29: Brevard re-read (audit F84)
+        assert prov["purchase_path_observed_on"] == ev.observed_on and ev.observed_on in ("2026-09-30", "2026-10-01", "2026-12-08")  # 12-08: Brevard and Marion re-read (their pages changed)
     fl_evidence = [k for k, e in evidence.items() if e.state == "FL"]
     assert typed == len(fl_evidence), (typed, len(fl_evidence))                  # every committed FL row is reachable
     # Every path type the table uses is a real, labelled type - the frontend names it.
@@ -493,7 +493,7 @@ def test_f03_filters_read_stored_fields_and_the_admin_panel_is_admin_gated():
     for f in ("public/index.html", "public/tx.html"):
         html = (REPO / f).read_text(encoding="utf-8")
         assert 'id="adminPublication" hidden' in html and 'id="availLandUseFilter"' in html and 'id="availGeocoded"' in html and 'id="availValues"' in html
-    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v215"') == 1
+    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v217"') == 1
 
 
 # ==================== 8. regressions ====================

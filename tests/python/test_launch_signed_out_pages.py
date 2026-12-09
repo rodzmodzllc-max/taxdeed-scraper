@@ -105,7 +105,10 @@ def test_index_carries_the_product_section_after_the_gates():
             assert f'href="{page}"' not in section, state
             continue
         assert f'<a href="{page}">{state}</a>' in section, state
-    assert "data-landing-signup" in section and "data-landing-signin" in section
+    assert section.count("data-landing-signup") == 1
+    # 2026-12-08: each thing once on the sign-up page.
+    assert section.count("<article") == 3 and "terms.html" not in section and "/listings/" not in section
+    assert not re.search(r"auction|lien|available", gate, re.I) and gate.count("/listings/") == 1
     for word in ("score", "guarantee", "ROI", "profit"):
         assert word.lower() not in section.lower() or "No scores" in section, word
     assert "Not a title search" not in section or True

@@ -75,20 +75,20 @@ const CANVAS_ID = "exploreMapCanvas";
 // FL only so it still loads, and app.js logs the mismatch.
 const STATE_ASSETS = {
   FL: { basemap: "fl-counties.svg", cities: "fl-cities.json", zips: "fl-zips.json" },
-  TX: { basemap: "tx-counties.svg", cities: "tx-cities.json", zips: "tx-zips.json" },
-  LA: { basemap: "la-parishes.svg", cities: "la-cities.json", zips: "la-zips.json", unit: "Parish" },
-  MI: { basemap: "mi-counties.svg", cities: "mi-cities.json", zips: "mi-zips.json" },
-  WY: { basemap: "wy-counties.svg", cities: "wy-cities.json", zips: "wy-zips.json" },
-  SC: { basemap: "sc-counties.svg", cities: "sc-cities.json", zips: "sc-zips.json" },
-  CO: { basemap: "co-counties.svg", cities: "co-cities.json", zips: "co-zips.json" },
-  WI: { basemap: "wi-counties.svg", cities: "wi-cities.json", zips: "wi-zips.json" },
-  MO: { basemap: "mo-counties.svg", cities: "mo-cities.json", zips: "mo-zips.json" },
-  OK: { basemap: "ok-counties.svg", cities: "ok-cities.json", zips: "ok-zips.json" },
-  PA: { basemap: "pa-counties.svg", cities: "pa-cities.json", zips: "pa-zips.json" },
-  MN: { basemap: "mn-counties.svg", cities: "mn-cities.json", zips: "mn-zips.json" },
-  TN: { basemap: "tn-counties.svg", cities: "tn-cities.json", zips: "tn-zips.json" },
-  AZ: { basemap: "az-counties.svg", cities: "az-cities.json", zips: "az-zips.json" },
-  AL: { basemap: "al-counties.svg", cities: "al-cities.json", zips: "al-zips.json" }
+  TX: { basemap: "tx-counties.svg" },
+  LA: { basemap: "la-parishes.svg", unit: "Parish" },
+  MI: { basemap: "mi-counties.svg" },
+  WY: { basemap: "wy-counties.svg" },
+  SC: { basemap: "sc-counties.svg" },
+  CO: { basemap: "co-counties.svg" },
+  WI: { basemap: "wi-counties.svg" },
+  MO: { basemap: "mo-counties.svg" },
+  OK: { basemap: "ok-counties.svg" },
+  PA: { basemap: "pa-counties.svg" },
+  MN: { basemap: "mn-counties.svg" },
+  TN: { basemap: "tn-counties.svg" },
+  AZ: { basemap: "az-counties.svg" },
+  AL: { basemap: "al-counties.svg" }
 };
 const PAGE_STATE = STATE_ASSETS[document.body.dataset.state] ? document.body.dataset.state : "FL";
 const STATE_INFO = STATE_ASSETS[PAGE_STATE];
@@ -400,10 +400,9 @@ function hasPin(p) {
 // before.
 async function loadCities() {
   try {
-    // tx-cities.json doesn't exist yet (deliberately deferred - see
-    // fl-tx-region-switcher.md) - this 404s and falls into the catch below,
-    // same as being offline with a cold cache. The map is fine without city
-    // labels; this is not a silent failure to fix, it's the designed fallback.
+    // Only Florida has a city and a ZIP file. A state without them names none
+    // in STATE_ASSETS, so nothing is requested; the map is fine without labels.
+    if (!STATE_INFO.cities) return;
     const res = await fetch(STATE_INFO.cities);
     if (!res.ok) return;
     cities = await res.json();
@@ -430,7 +429,7 @@ async function loadCities() {
 // already thinks in them.
 async function loadZips() {
   try {
-    // tx-zips.json is likewise deferred - see loadCities() above.
+    if (!STATE_INFO.zips) return;
     const res = await fetch(STATE_INFO.zips);
     if (!res.ok) return;
     zips = await res.json();
@@ -851,7 +850,10 @@ function draw() {
   // Zoomed into a county: individual pins instead of one summary bubble.
   // If the filters moved on and that county no longer has rows, fall back to
   // the statewide view rather than showing an empty magnified county.
-  if (zoomCounty && !byCounty.has(zoomCounty)) { zoomOut(); return; }
+  // Unless the county is still the one chosen in the toolbar ("My watchlist"
+  // with nothing saved there): then the choice stands and the panel says so.
+  const chosen = $("mapCountySelect");
+  if (zoomCounty && !byCounty.has(zoomCounty) && !(chosen && chosen.value === zoomCounty)) { zoomOut(); return; }
   if (zoomCounty) { drawPins(svg, layer, byCounty.get(zoomCounty) || []); return; }
   if (canvas) canvas.classList.remove("zoomed");
   drawZipAreas(svg, null, null);
@@ -1240,7 +1242,11 @@ function renderStrip(list, placedCount) {
   const missing = list.length - (placedCount || 0);
   // Say plainly how many could not be placed. Showing 8 pins for a county of
   // 241 properties without saying so would read as "this county has 8".
-  const note = !placedCount
+  const note = !list.length
+    ? `<p class="strip-note">Nothing here matches what you picked above.</p>`
+    : !placedCount && list.length === 1
+    ? `<p class="strip-note">This one has no mapped coordinates yet — pick it below.</p>`
+    : !placedCount
     ? `<p class="strip-note">None of these ${list.length} have mapped coordinates yet — pick one below.</p>`
     : missing
       ? `<p class="strip-note"><b>${placedCount}</b> of ${list.length} are mapped. The rest are listed here.</p>`

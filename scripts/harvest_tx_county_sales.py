@@ -692,7 +692,9 @@ def harvest_trinity(session):
 # ORIGINAL_OPENING_BID; bids are submitted on the form.
 
 RANDALL_PAGE = "https://www.randallcounty.gov/293/Sheriff-Sale"
-RANDALL_ENTRY = re.compile(r"^(?P<n>\d{1,3})\.\s+(?P<acct>\d[\d ]{4,9}\d)\s+(?P<desc>.*?)\s*\$(?P<amt>[\d,]+(?:\.\d{2})?)\s*(?P<rest>.*)$")
+# The account is one run of digits, or six digits the PDF set apart ('1 66910'):
+# never the digits that open the description ('117823 40 ft of Lot 7').
+RANDALL_ENTRY = re.compile(r"^(?P<n>\d{1,3})\.\s+(?P<acct>\d{5,10}|(?=\d{1,3} )\d(?: ?\d){5})\s+(?P<desc>.*?)\s*\$(?P<amt>[\d,]+(?:\.\d{2})?)\s*(?P<rest>.*)$")
 
 
 def parse_randall_text(text: str, url: str) -> tuple[list[dict], dict]:

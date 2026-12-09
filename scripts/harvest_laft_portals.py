@@ -185,9 +185,11 @@ def classify(meta: dict) -> tuple[str, str | None]:
         return "INCOMPLETE", "PARSE_COUNT_MISMATCH"
     if total == 0:
         return "EMPTY", None
-    if meta.get("rows", 0) == 0 and meta.get("rejected", 0) > 0:
+    # Rows the grid carries but this reader did not keep: an unreadable
+    # identifier, or no row with the status it knows (the wording changed).
+    if meta.get("rejected", 0) > 0 or meta.get("rows", 0) == 0:
         return "INCOMPLETE", "PARSE_FORMAT_CHANGE"
-    return ("COMPLETE", None) if meta.get("rows", 0) > 0 else ("EMPTY", None)
+    return "COMPLETE", None
 
 
 def main() -> int:

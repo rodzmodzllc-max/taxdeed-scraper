@@ -496,7 +496,7 @@ def cta(state_name: str, place: str | None, st: str, county: str = "", rel: str 
 <h2 id="g-cta-h">See what is listed in {esc(where)}</h2>
 <p>TAXACQ shows each listing with its official source, when that source was last read, and the office's own process for acquiring it. TAXACQ is free during early access - no approval wait, no card.</p>
 <a class="g-primary" href="{esc(app_page(st))}?signup=1">Create a free account</a>
-<a class="g-secondary" href="/listings/{st.lower() if state_name != "your county" else ""}">See real {esc(state_name)} listings, no account needed</a>
+<a class="g-secondary" href="/listings/{st.lower() if state_name != "your county" else ""}">See what is listed in {esc(state_name)} now</a>
 {form}</section>
 """
 

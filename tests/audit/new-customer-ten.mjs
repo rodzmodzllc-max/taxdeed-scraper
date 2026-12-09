@@ -194,13 +194,10 @@ for (const [mode, note] of [['absent', 'coming'], ['error', 'unavailable']]) {
   await r1.pg.close();
   const r2 = await open('?look=merged&newuser=1', { ctx });
   check('welcome-shown-once', await r2.pg.evaluate(() => !document.getElementById('welcomeIntro')), null);
-  await r2.pg.click('#accountBtn'); await r2.pg.waitForTimeout(200);
-  await r2.pg.click('#accountGoto [data-goto="help"]'); await r2.pg.waitForTimeout(500);
-  await r2.pg.evaluate(() => { document.querySelector('#pageHelp [data-welcome-open]').closest('details').open = true; });
-  await r2.pg.click('#pageHelp [data-welcome-open]'); await r2.pg.waitForTimeout(300);
-  check('welcome-reopens-from-help', await r2.pg.evaluate(() => !!document.getElementById('welcomeIntro')), null);
-  await r2.pg.keyboard.press('Escape'); await r2.pg.waitForTimeout(150);
-  check('welcome-closes-on-escape', await r2.pg.evaluate(() => !document.getElementById('welcomeIntro')), null);
+  // 2026-12-08: what the lists are is said in one place, the Help page, and Home links to it.
+  await r2.pg.evaluate(() => { location.hash = '#/dashboard'; }); await r2.pg.waitForTimeout(500);
+  await r2.pg.click('.home-lists-what a'); await r2.pg.waitForTimeout(500);
+  check('home-links-to-the-one-explanation', await r2.pg.evaluate(() => !document.getElementById('pageHelp').hidden && /without waiting for an auction/.test(document.getElementById('pageHelp').textContent) && !document.querySelector('#pageHelp [data-goto="welcome"]')), null);
   await ctx.close();
   const { ctx: c3, pg: p3 } = await open('?look=merged');
   check('welcome-not-forced-on-established-account', await p3.evaluate(() => !document.getElementById('welcomeIntro') && !!document.querySelector('#accountMenu [data-goto="help"]')), null);
@@ -226,9 +223,9 @@ for (const [mode, note] of [['absent', 'coming'], ['error', 'unavailable']]) {
     const bs = [...document.querySelectorAll('#authModeTabs [data-auth-tab]')];
     return { n: bs.length, labels: bs.map(x => x.textContent), boxes: bs.map(x => { const r = x.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }),
       pressed: bs.map(x => x.getAttribute('aria-pressed')), beforeForm: !!document.getElementById('authModeTabs') && !!(document.getElementById('authModeTabs').compareDocumentPosition(document.getElementById('authForm')) & Node.DOCUMENT_POSITION_FOLLOWING),
-      toggle: !!document.getElementById('authModeToggle') };
+      oneControl: !document.getElementById('authModeToggle') };
   });
-  check('signup-as-prominent-as-signin', t.n === 2 && t.labels.join('|') === 'Sign in|Create account' && Math.abs(t.boxes[0][0] - t.boxes[1][0]) <= 2 && t.boxes[0][1] === t.boxes[1][1] && t.boxes[0][1] >= 44 && t.beforeForm && t.toggle, t);
+  check('signup-as-prominent-as-signin', t.n === 2 && t.labels.join('|') === 'Sign in|Create account' && Math.abs(t.boxes[0][0] - t.boxes[1][0]) <= 2 && t.boxes[0][1] === t.boxes[1][1] && t.boxes[0][1] >= 44 && t.beforeForm && t.oneControl, t);
   await pg.click('[data-auth-tab="signup"]'); await pg.waitForTimeout(200);
   const s = await pg.evaluate(() => ({ mode: document.getElementById('signInBtn').textContent, first: !document.getElementById('firstName').hidden,
     note: (document.getElementById('authSignupNote') || {}).hidden === false ? document.getElementById('authSignupNote').textContent : null,
@@ -236,8 +233,8 @@ for (const [mode, note] of [['absent', 'coming'], ['error', 'unavailable']]) {
     side: (() => { const a = document.getElementById('firstName').getBoundingClientRect(), c = document.getElementById('lastName').getBoundingClientRect(); return Math.abs(a.top - c.top) < 2; })() }));
   check('signup-mode-says-free-trial-no-approval-wait', s.mode === 'Create account' && s.first && s.pressed === 'true' && /free during early access/i.test(s.note || '') && /no approval wait/.test(s.note || ''), s);   // 043: free during early access (owner 2026-11-22)
   check('signup-form-short-names-side-by-side', s.side, s);
-  await pg.click('#authModeToggle'); await pg.waitForTimeout(150);
-  check('legacy-toggle-still-switches-and-syncs-tabs', await pg.evaluate(() => document.getElementById('signInBtn').textContent === 'Sign in' && document.querySelector('[data-auth-tab="signin"]').getAttribute('aria-pressed') === 'true'), null);
+  await pg.click('[data-auth-tab="signin"]'); await pg.waitForTimeout(150);
+  check('tabs-switch-back-to-sign-in', await pg.evaluate(() => document.getElementById('signInBtn').textContent === 'Sign in' && document.querySelector('[data-auth-tab="signin"]').getAttribute('aria-pressed') === 'true'), null);
   await ctx.close();
   const o = await open('?stubauth=1&look=merged&oauth=google');
   check('google-button-kept-with-trial-note', await o.pg.evaluate(() => !!document.querySelector('#authGate [data-oauth="google"]') && /free during early access/i.test((document.querySelector('.oauth-note') || {}).textContent || '')), null);

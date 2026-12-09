@@ -166,7 +166,8 @@ def plan(harvest: list[dict], stored: list[dict], units: dict, permitted: set[st
     as_rows = [{"state": s, "source": src, "county": c, "case_no": a} for s, src, c, a in listed]
     sids = set(SOURCE_IDS) & set(permitted)
     active = [r for r in stored if r.get("status") == "active" and r.get("harvester_source") in sids]
-    closes = SI.plan_close(STATE, as_rows, active, units, sids)
+    closes = SI.plan_close(STATE, as_rows, active, units, sids,
+                           today=(now or datetime.now(timezone.utc)).date().isoformat())
     by_id = {r["id"]: r for r in active}
 
     refused: dict[str, int] = {}

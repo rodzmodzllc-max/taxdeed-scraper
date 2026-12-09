@@ -781,6 +781,8 @@ def _lgbs_compose_address(raw: dict) -> str | None:
     street = (raw.get("prop_address_one") or raw.get("street_name") or "").strip()
     city = (raw.get("prop_city") or "").strip().title()
     zipcode = (raw.get("prop_zipcode") or "").strip()
+    if not zipcode.strip("0-"):
+        zipcode = ""                      # "00000" / "0": the vendor's blank
     if not street and not city:
         return None
     pieces = [p for p in [street] if p]
@@ -1145,13 +1147,11 @@ def _realauction_get_field(block: str, label: str) -> str | None:
 def _realauction_to_float(value: str | None) -> float | None:
     if not value:
         return None
-    import re
-
-    cleaned = re.sub(r"[^0-9.]", "", value)
     try:
-        return float(cleaned) if cleaned else None
-    except ValueError:
-        return None
+        from harvesters.money import figure  # noqa: PLC0415
+    except ImportError:  # pragma: no cover - loaded with harvesters/ on sys.path only
+        from money import figure  # type: ignore  # noqa: PLC0415
+    return figure(value)
 
 
 def _realauction_date_to_iso(mmddyyyy: str) -> str | None:

@@ -21,7 +21,6 @@
 @media (min-width:1024px){ #pageDashboard .home-hero:not(#_){padding:1.6rem 0 1.2rem!important} }
 #pageDashboard .home-title:not(#_){font-weight:300!important;font-size:1.75rem!important;margin:0 0 .3rem}
 @media (min-width:1024px){ #pageDashboard .home-title:not(#_){font-size:2.4rem!important} }
-#pageDashboard .home-sub:not(#_){font-size:.9rem!important;margin:0 0 .8rem}
 .home-scope .link-btn{font-size:inherit}
 
 /* ---------- Ledger strip ---------- */

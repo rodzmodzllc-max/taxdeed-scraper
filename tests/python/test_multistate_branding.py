@@ -24,7 +24,7 @@ def test_auth_gate_and_static_title_name_no_state():
         assert not STATES.search(gate), page
         assert '<p class="auth-tagline">Tax Acquisition Intelligence</p>' in gate, page
         assert "<h1>TAXACQ</h1>" in gate, page
-        assert "across supported states" in gate, page
+        assert "Tax sale property from public offices, in one search." in gate, page
         title = re.search(r"<title>(.*?)</title>", html).group(1)
         assert title == ("Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ" if page == "index.html" else "TAXACQ — Tax Acquisition Intelligence"), page
         assert not STATES.search(title), page

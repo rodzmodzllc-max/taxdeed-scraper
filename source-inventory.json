@@ -2468,12 +2468,12 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "verified capture, observed 2026-10-29",
+   "access_note": "verified capture, observed 2026-12-08",
    "county": "Brevard",
    "evidence": "Captured by scripts/capture_purchase_evidence.py (harvest-and-sync job=evidence, run 36698285461, 2026-09-30) from the source's own page; wording quoted from the capture; reviewed by the maintainer against that capture. Re-read 2026-10-29 (",
    "governance": "APPROVED",
    "governance_reason": "",
-   "last_checked": "2026-10-29",
+   "last_checked": "2026-12-08",
    "legacy_status": "",
    "name": "Tax Deeds & Auctions | Brevard County Clerk of Court",
    "next_action": "",
@@ -4725,14 +4725,14 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "verified capture, observed 2026-09-30",
+   "access_note": "verified capture, observed 2026-12-08",
    "county": "Marion",
    "evidence": "Captured by scripts/capture_purchase_evidence.py --follow (harvest-and-sync job=evidence, runs 36717720575 and 36718027256, 2026-09-30): the page was reached by a link present on the county's own Land Available for Taxes Information page; w",
    "governance": "APPROVED",
    "governance_reason": "",
-   "last_checked": "2026-09-30",
+   "last_checked": "2026-12-08",
    "legacy_status": "",
-   "name": "Tax Deeds | Marion County Clerk of Court and Comptroller",
+   "name": "Land Available for Taxes Information | Marion County Clerk of Court and Comptroller",
    "next_action": "",
    "origin": "evidence",
    "publisher": "Marion County Clerk of Court and Comptroller",
@@ -4743,7 +4743,7 @@
    "source_id": "evidence:FL:Marion:16",
    "source_type": "GOVERNMENT",
    "state": "FL",
-   "url": "https://www.marioncountyclerk.org/departments/records-recording/tax-deeds-and-lands-available-for-taxes/"
+   "url": "https://www.marioncountyclerk.org/departments/records-recording/tax-deeds-and-lands-available-for-taxes/land-available-for-taxes-information/"
   },
   {
    "access": "ACCESSIBLE",

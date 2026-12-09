@@ -4112,6 +4112,8 @@ Stable facts:
   property page. It reuses the app's own facts and links; TAXACQ does not check title. No calendar file for past sales.
 - **Low-amount pages:** `publish_public_listings.py` also writes `under-v1.json` (same row rules as `v1.json`) for
   `/listings/1000-or-less` and `/listings/5000-or-less`. Opening bids are never shown as prices.
+- **Without an account, at most 3 properties per state, all pages together** (owner, 2026-12-08: `PER_STATE`). The low-amount
+  pages show only properties already in the state's 3. The page caps at 3 too. Counts stay the full counts.
 - **Florida sold prices are ON** (`SOLD_PRICES_PUBLIC`): `/listings/florida-sold-prices`, county medians from 10 sales. Owner risk
   acceptance 2026-12-07 in `data/source_permissions.csv`, not a legal review. How to turn it off: `docs/admin.md`.
 - **Guides:** `/guides/start` and "After you win" come from `build_public_guides.py` (`KIND_OF_SALE`, `AFTER_TOPICS`);
@@ -4175,3 +4177,48 @@ review -> its own group in "Who can help you finish". Stable facts:
 - Guides carry the listings button and "Create a free account" under the first paragraph (`top_links()`); the listings
   pages carry "Sign up free to see the rest" beside the count.
 - `sw.js` -> `tdw-shell-v215`.
+
+## Property size and wrapped list lines (2026-12-08)
+
+- **Size is `acreage`, else `lot_sqft` / 43560** (`mrvAcres()` in app.js, `acres()` in `saved_search_match.py`; change both). The size filters,
+  saved searches and "Hide slivers" use it. An unknown size never matches a minimum.
+- **Where a PDF list numbers its properties, a line with an empty case cell is not a property** (`_rows_from_table`). Pasco's legal
+  descriptions had become 17 listings with invented prices.
+
+## Florida lot sizes from the state parcel map (2026-12-08)
+
+- **`scripts/enrich_fl_live_batch.py`** runs first in the deeds job. It asks the Florida DOR layer about the rows customers see now
+  (Available, and auctions not yet held) that have no tax-roll facts or no size, up to 40 numbers per request. It uses
+  `enrich_property_details.py`'s own rules. A batch that fails leaves its rows unread, never missed. `--rows file.json --dry-run` matches a
+  local file and writes nothing.
+- **No size on the roll: `mapped_area_sqft()`** uses the layer's `Shape__Area` attribute (square metres, equal-area projection); no polygon is
+  fetched or stored. Only for uses whose parcel is the lot (`MAPPED_AREA_USES`): a condominium unit's feature is the whole complex.
+  The entry's `derived` text says so and the app prints it.
+- **Blank parcel, key in the link:** Citrus and Hernando rows are matched by the key in the listing's own appraiser link (`appraiser_key()`).
+- The layer answers slowly and returns errors for valid queries. Re-ask the same question; never read an error as "no match".
+- A ZIP code of zeros is the source's blank and is not shown.
+
+## App audit fixes (2026-12-08)
+
+- **Kind of property:** `propType()` (app.js) reads the tax roll's labels ("Single Family", "RESIDENTIAL-IMPROVED"); before, House matched no Florida house. `saved_search_match.py:kind_of()` is the same rule; `saved_search_cases.json` pins both.
+- **No published price is unknown, never $0:** it sorts last both ways and never matches a price in the header search.
+- **A filter whose control is hidden on a ledger is cleared there** (`clearFiltersHiddenHere`, by `data-flt-ledger`).
+- **Saved searches** store `types`; "Show in list" resets every other filter first (`resetListFilters`).
+- **"See all N" in the header search** counts the ledger it opens, current listings only (`gsTarget`).
+- Only Florida has city / ZIP label files; a state without them names none and requests none.
+- Checks: `tests/audit/app-audit-2026-12-08.mjs`.
+
+## Audit, second pass: guides, other browsers, live errors (2026-12-08, PR 359)
+
+- **Guide drift is real.** `scripts/capture_buyers_guide.py` checked 1,957
+  answers (185 sit on pages that block automated reads and were NOT
+  re-read): Brevard (fax, payment forms), Marion (text moved), Hardee, Walton,
+  Gonzales, Victoria and Oklahoma 68 O.S. 3129(C) had changed. A changed page
+  means updating the answer, `data/purchase_path_evidence.csv`, the versioned
+  rule in `data/state_rules.csv` with its history row, then every `build_*`
+  file. `match_quote` ignores spaces for pieces of 25+ characters.
+- **Other browsers:** `tests/browsers/cross_browser.mjs` walks the app on
+  WebKit (desktop and iPhone size) and Firefox in CI.
+- **Migration `056_auction_results_index.sql` is NOT applied.** Every app load
+  reads `auction_event_observations` where `feed = 'closed'` with no index for
+  it; with the table out of memory that hit the 8 s limit on real phones.

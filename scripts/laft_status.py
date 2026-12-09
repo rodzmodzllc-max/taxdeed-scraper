@@ -192,12 +192,26 @@ AMOUNT_KIND_BY_HEADER = {
 #   - an identifier contains at least one digit;
 #   - a parcel is at most IDENT_MAX_LEN characters, a case number at most
 #     CASE_MAX_LEN, after whitespace is collapsed;
-#   - it contains no line break.
+#   - it contains no line break;
+#   - (2026-12-08) it is not a piece of a legal description, a page or update
+#     line, a date or a money figure (_NOT_IDENTIFIER): pieces of Pasco's legal
+#     descriptions were listed as properties. Words and layouts only, never a
+#     parcel's own shape of digits, letters and separators.
 # A row whose parcel OR case number fails the gate is dropped whole and
 # counted in the parser outcome as `rejected` - never "repaired".
 IDENT_MAX_LEN = 40
 CASE_MAX_LEN = 60
 _HAS_DIGIT = re.compile(r"\d")
+_NOT_IDENTIFIER = re.compile(
+    r"(?:\bO\.?R\.?|ORB|RB|BK|BOOK|PB|DB)\s*\d+\s*,?\s*(?:PG|PAGE)S?\b|"     # deed / plat book and page
+    r"(?:ORB?|RB|BK|BOOK|PB|DB)\d+(?:PG|PAGE)\d*|"
+    r"^(?:PAGE|PG)\s*\d+(?:\s*(?:OF|/)\s*\d+)?$|"
+    r"^(?:UPDATED|REVISED|PRINTED|AS OF|TOTALS?\b)|"
+    r"\d\s*DEG\s*\d*|\d\s*['\u2019\"]\s*\d*|\d\s*(?:FT|FEET)\s*(?:TH|TO|OF|ALG)|"   # metes and bounds
+    r"\b[NSEW]{0,2}\s*1/[24]\s*(?:OF\b|SEC)|"
+    r"DESC\s*(?:AS|IN)|THENCE|ACCORDING|RECORDED|CORNER|SUBDIV|"
+    r"\bLOTS?\s*\d+.*\bBL(?:OC)?K\b|"
+    r"^\d{1,2}/\d{1,2}/\d{4}$|^\$|^\d{1,3}(?:,\d{3})+\.\d{2}$", re.I)   # a date, a money figure
 
 
 def plausible_identifier(value, *, kind: str = "parcel") -> bool:
@@ -206,14 +220,15 @@ def plausible_identifier(value, *, kind: str = "parcel") -> bool:
     text = re.sub(r"[ \t]+", " ", str(value)).strip()
     if not text or "\n" in text or "\r" in text:
         return False
-    if not _HAS_DIGIT.search(text):
+    if not _HAS_DIGIT.search(text) or _NOT_IDENTIFIER.search(text):
         return False
     return len(text) <= (CASE_MAX_LEN if kind == "case_no" else IDENT_MAX_LEN)
 
 
 def identifier_rejection_reason(value, *, kind: str = "parcel") -> str | None:
     """Why `plausible_identifier(value, kind=kind)` is False, as a short code
-    (counts-only logging): 'blank', 'line_break', 'no_digit', 'too_long'.
+    (counts-only logging): 'blank', 'line_break', 'no_digit', 'not_an_identifier',
+    'too_long'.
     None when the value passes."""
     if plausible_identifier(value, kind=kind):
         return None
@@ -224,6 +239,8 @@ def identifier_rejection_reason(value, *, kind: str = "parcel") -> str | None:
         return "line_break"
     if not _HAS_DIGIT.search(text):
         return "no_digit"
+    if _NOT_IDENTIFIER.search(text):
+        return "not_an_identifier"
     return "too_long"
 
 
@@ -248,6 +265,43 @@ def record_identifiers_plausible(record: dict) -> bool:
     if case_no is not None and str(case_no).strip() and not plausible_identifier(case_no, kind="case_no"):
         return False
     return True
+
+
+_FOOTER = re.compile(r"\s*(?:grand\s+)?(?:totals?|notes?|page|updated|\*)", re.I)
+
+
+def unread_property(record: dict) -> bool:
+    """Is a row the gate dropped a property the reader could not read (the
+    list was then not read in full), rather than a heading, a footer or a piece
+    of a legal description? Yes when its identifier runs over a line or the
+    length limit, or when it carries a dollar price with a whole parcel or with
+    no identifier at all."""
+    ids = [(str(record[k]), k) for k in ("case_no", "parcel") if str(record.get(k) or "").strip()]
+    cells = [str(v) for k, v in record.items() if k not in ("county", "source", "url_auction", "notes", "bid_kind")]
+    if any(_FOOTER.match(c) for c in cells) or any(_NOT_IDENTIFIER.search(v) for v, _ in ids):
+        return False
+    if any(identifier_rejection_reason(v, kind=k) in ("line_break", "too_long") and len(_HAS_DIGIT.findall(v)) >= 6
+           for v, k in ids):
+        return True
+    if not re.fullmatch(r"\$\s*\d[\d,]*(?:\.\d{2})?\s*\**", str(record.get("bid") or "").strip()):
+        return False
+    return not ids or any(len(_HAS_DIGIT.findall(v)) >= 6 for v, _ in ids)
+
+
+# ---------------------------------------------------------------------------
+# Close-out backstop (2026-12-08)
+# ---------------------------------------------------------------------------
+# A COMPLETE read that lost most of its list (a layout change, a page that was
+# not read) closes the listings it missed. More than half of a unit holding at
+# least CLOSE_GUARD_MIN real listings is never closed by one read, unless the
+# source itself says it is empty or publishes each row's own status. Refusing
+# is safe: a row that is not read again goes stale and is hidden.
+CLOSE_GUARD_MIN = 5
+
+
+def close_out_collapsed(active: int, absent: int) -> bool:
+    """True when closing `absent` of `active` real listings is refused."""
+    return active >= CLOSE_GUARD_MIN and absent * 2 > active
 
 
 # ---------------------------------------------------------------------------

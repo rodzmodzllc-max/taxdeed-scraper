@@ -15,12 +15,14 @@ const check = (name, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + name +
 const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const L = (o = {}) => ({ ledger: 'available', county: 'Leon', address: '1 TEST ST', url: 'https://example.gov/a', amount: 2500, amount_label: 'Opening bid', read_on: day(-1), ...o });
 const DOC = { generated_at: new Date().toISOString(), states: {
-  FL: { available: 189, auctions: 1869, listings: [L({ ledger: 'auction', sale_date: day(9), address: '<img src=x onerror=window.__x=1>' }), L({ ledger: 'auction', sale_date: day(-3), address: 'PASSED SALE' }), L(), L({ url: 'javascript:alert(1)', address: 'BAD LINK' })] },
+  FL: { available: 189, auctions: 1869, listings: [L({ ledger: 'auction', sale_date: day(-3), county: 'PASSED SALE' }), L({ county: '<img src=x onerror=window.__x=1>' })] },
   LA: { available: 4520, auctions: 0, listings: [L({ county: 'East Baton Rouge', dated_list: true, amount: undefined, list_as_of: '2026-05-06' })] },
+  MI: { available: 400, auctions: 30, listings: [...Array(6)].map((_, i) => L({ ledger: 'auction', sale_date: day(9), address: 'A' + i })).concat([...Array(6)].map((_, i) => L({ address: 'B' + i }))) },
   WY: { available: 0, auctions: 0, listings: [] } } };
 const group = (total, listings) => ({ total, counties: 3, listings });
 const caps = { 1000: { amounts: group(40, [L({ state: 'OK', county: 'Oklahoma', amount: 245, amount_label: 'Published amount' })]),
-  bids: group(7, [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900 }), L({ state: 'FL', ledger: 'auction', sale_date: day(-3), address: 'PASSED SALE' })]) } };
+  bids: group(7, [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900 }), L({ state: 'FL', ledger: 'auction', sale_date: day(-3), county: 'PASSED SALE' })]) },
+  5000: { amounts: group(40, [...Array(2)].map(() => L({ state: 'OK', amount_label: 'Published amount' }))), bids: group(9, [...Array(5)].map(() => L({ state: 'OK' }))) } };
 const UNDER = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString(), caps });
 const SOLD = { generated_at: new Date().toISOString(), state: 'FL', sales: 22, min_sales: 10, from: '2026-09-29', to: '2026-12-02',
   counties: [{ county: 'Bay', sales: 17, from: '2026-09-29', to: '2026-12-01', median_opening_bid: 4128, median_sold_price: 10100, median_sold_to_opening: 1.6 }],
@@ -49,20 +51,32 @@ if (!fs.existsSync(new URL('../../listings/index.html', import.meta.url))) { con
 {
   const pg = await open('listings/fl.html');
   const text = await pg.locator('#listings').innerText();
-  check('cardsDrawn', await pg.locator('.l-card').count() === 3, await pg.locator('.l-card').count());
+  check('cardsDrawn', await pg.locator('.l-card').count() === 1, await pg.locator('.l-card').count());
   check('passedSaleHidden', !text.includes('PASSED SALE'));
   check('valuesAreText', text.includes('<img src=x') && !(await pg.evaluate(() => window.__x)));
-  check('onlyHttpsLinks', (await pg.locator('.l-link').evaluateAll(a => a.map(x => x.href))).every(h => h.startsWith('https://')));
+  // An older file still carries them; the page never shows the address or the official link.
+  check('addressAndOfficialLinkNeedAnAccount', !text.includes('1 TEST ST') && !(await pg.locator('main').innerHTML()).includes('example.gov')
+    && (await pg.locator('.l-link').evaluateAll(a => a.map(x => x.getAttribute('href')))).join() === '/?signup=1&ref=listings-fl', text);
   check('amountNamed', text.includes('Opening bid') && text.includes('$2,500'));
   check('countLine', (await pg.locator('#lCount').innerText()).startsWith('1,869 properties going to auction and 189 properties on available lists in Florida'), await pg.locator('#lCount').innerText());
 }
 {
   const pg = await open('listings/index.html?utm_source=Facebook&utm_medium=organic&utm_campaign=dec26_dyk1', { w: 375 });
-  check('indexStates', (await pg.locator('.l-state h2').allInnerTexts()).join() === 'Florida,Louisiana', await pg.locator('.l-state h2').allInnerTexts());
+  check('indexStates', (await pg.locator('.l-card h2').allInnerTexts()).join() === 'Florida,Louisiana,Michigan', await pg.locator('.l-card h2').allInnerTexts());
   check('parishAndNoPrice', /East Baton Rouge Parish, LA[\s\S]*No price published/.test(await pg.locator('#listings').innerText()));
-  check('datedListNotCalledAvailable', (await pg.locator('.l-state').nth(1).innerText()).includes('4,520 properties on the adjudicated property list'));
+  check('datedListNotCalledAvailable', (await pg.locator('.l-card').nth(1).innerText()).includes('4,520 properties on the adjudicated property list'));
   check('noSidewaysScroll', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   check('utmKept', (await pg.evaluate(() => JSON.parse(localStorage.getItem('tdw_ref_v1')).ref)) === 'facebook-dec26_dyk1');
+}
+{
+  // An older file with 12 for a state still shows 1, and the way to the rest is an account.
+  const pg = await open('listings/mi.html');
+  check('onePerState', await pg.locator('.l-card').count() === 1 && (await pg.locator('#lCount').innerText()).includes('Here is one of them'), await pg.locator('#lCount').innerText());
+  const ix = await open('listings/index.html');
+  check('onePerStateOnIndex', await ix.locator('.l-card').count() === 3);
+  check('restNeedsAnAccount', (await ix.locator('.l-link').evaluateAll(a => a.map(x => x.getAttribute('href')))).join() === '/?signup=1&ref=listings-fl,/la?signup=1&ref=listings-la,/mi?signup=1&ref=listings-mi');
+  const un = await open('listings/5000-or-less.html');
+  check('onePerStateUnder', await un.locator('.l-card').count() === 1, await un.locator('.l-card').count());
 }
 check('emptyStateSaysSo', (await (await open('listings/wy.html')).locator('#listings').innerText()).startsWith('No current Wyoming listings'));
 check('failureSaysSo', (await (await open('listings/tx.html', { down: true })).locator('#listings').innerText()).startsWith('The listings could not be loaded'));

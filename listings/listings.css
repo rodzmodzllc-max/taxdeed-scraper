@@ -13,12 +13,13 @@
 .l-body{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
 .l-kind{font-size:.8rem;font-weight:600;color:var(--lc);margin:0}
 .l-card h3{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
+.l-card h2{margin:0;padding:0;border:0;font-size:1.25rem}
+.l-total{margin:0 0 .3rem;padding-bottom:.5rem;border-bottom:1px solid var(--mist);font-size:.88rem}
 .l-place,.l-facts,.l-read{margin:0;font-size:.88rem;color:var(--ink-soft)}
 .l-amount{margin:.2rem 0;font-size:1.3rem;font-weight:600}
 .l-amount span{display:block;font-size:.8rem;font-weight:400;color:var(--ink-soft)}
 .l-amount.l-none{font-size:1rem;font-weight:500}
 .l-link{margin-top:auto;min-height:44px;display:inline-flex;align-items:center;font-weight:600}
-.l-more{margin:.8rem 0 0}
 .g-list a[aria-current]{border-color:var(--forest);font-weight:600}
 .l-know{background:var(--white);border:1px solid var(--mist);border-left:4px solid var(--rust);border-radius:6px;padding:.8rem 1rem;margin:1rem 0}
 .l-know p{margin:0}

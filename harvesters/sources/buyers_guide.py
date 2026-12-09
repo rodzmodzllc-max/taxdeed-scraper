@@ -141,12 +141,18 @@ def quote_sha(quote: str) -> str:
 
 
 def match_quote(quote: str, page_text: str) -> str:
-    """FOUND when every piece is on the page, PARTIAL when some are, else NOT_FOUND."""
+    """FOUND when every piece is on the page, PARTIAL when some are, else NOT_FOUND.
+
+    A piece of 25+ characters also matches with spaces ignored: link text and
+    the Oklahoma statutes' .rtf put a space inside or after a word ("coun ty"),
+    and where it falls changes with every edition. The letters must still all
+    be there, in order."""
     pieces = quote_pieces(quote)
     if not pieces:
         return "NOT_FOUND"
     text = normalize(page_text)
-    hits = sum(1 for p in pieces if p in text)
+    joined = text.replace(" ", "")
+    hits = sum(1 for p in pieces if p in text or (len(p) >= 25 and p.replace(" ", "") in joined))
     return "FOUND" if hits == len(pieces) else "PARTIAL" if hits else "NOT_FOUND"
 
 

@@ -57,6 +57,7 @@ from typing import Callable
 
 from ...governance import states
 from ...governance.states import PublishingUnit
+from ...money import figure
 from ..model import AmountKind, InventoryType, OtcRecord, SourceAuthority
 from . import common
 from .common import CountyOutcome, Evidence, GateDecision, HarvestResult
@@ -252,12 +253,7 @@ def parse_geolocation(value) -> tuple[float, float] | None:
 
 
 def _num(value) -> float | None:
-    if value is None:
-        return None
-    cleaned = re.sub(r"[^0-9.]", "", str(value))
-    if not re.match(r"^\d+(\.\d+)?$", cleaned):
-        return None
-    return float(cleaned)
+    return figure(value)
 
 
 def _value(value) -> float | None:

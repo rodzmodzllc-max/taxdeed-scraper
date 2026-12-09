@@ -50,6 +50,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from field_provenance import is_blank, merge_field_provenance, provenance_entry  # noqa: E402
 
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent))  # harvesters.* (repo root)
+from harvesters.money import figure  # noqa: E402
+
 SOURCE = "county_list"
 
 # column -> harvest key. Same names on both sides today; the mapping exists
@@ -88,7 +91,6 @@ def harvest_value(row: dict, column: str):
     return None
 
 
-_NUM_RE = re.compile(r"^\d+(\.\d+)?$")
 _YES = frozenset({"y", "yes", "true", "x", "hx", "homestead", "homestead exemption"})
 # Every format a Florida list has been seen to publish a date in. Each is an
 # unambiguous, complete calendar date; a two-digit year (%y) is accepted only
@@ -109,11 +111,8 @@ def parse_text(raw) -> str | None:
 def parse_positive_number(raw) -> float | None:
     if is_blank(raw):
         return None
-    cleaned = re.sub(r"[^0-9.]", "", str(raw))
-    if not _NUM_RE.match(cleaned):
-        return None
-    value = float(cleaned)
-    return value if value > 0 else None
+    value = figure(raw)
+    return value if value is not None and value > 0 else None
 
 
 def parse_yes(raw) -> bool | None:

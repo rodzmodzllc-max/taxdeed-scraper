@@ -304,7 +304,7 @@ def test_p03_html_harvester_keeps_row_links_and_records_the_lists_own_sold_rows_
     assert [r["case_no"] for r in kept] == ["S-1"] and PDF.SOLD_ROWS == [{"county": "Hendry", "case_no": "S-2", "parcel": "11-23", "source": "laft"}]
     PDF.SOLD_ROWS.clear()
     from harvest_cache import PARSER_VERSION
-    assert PARSER_VERSION == 3
+    assert PARSER_VERSION == 5
 
 
 # ==================== 5. unit freshness and back-off ====================
@@ -438,6 +438,6 @@ def test_x01_workflow_steps_are_non_blocking_and_after_the_sync():
 
 
 def test_x02_docs_and_service_worker():
-    assert 'const CACHE = "tdw-shell-v215"' in (REPO / "public/sw.js").read_text(encoding="utf-8")
+    assert 'const CACHE = "tdw-shell-v217"' in (REPO / "public/sw.js").read_text(encoding="utf-8")
     model = (REPO / "docs/otc-inventory-model.md").read_text(encoding="utf-8")
     assert "## 16." in model and "inventory_status" in model and "laft_purchase_link_rules.csv" in model

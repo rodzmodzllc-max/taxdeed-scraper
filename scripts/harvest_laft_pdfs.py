@@ -52,9 +52,12 @@ import requests
 from harvest_cache import PARSER_VERSION, conditional_get, load_cache, record_cache_stats, save_cache
 import laft_status as _LS  # noqa: E402 - permission gate
 from laft_status import (StatusRecorder, amount_kind_for_header, describe_exception, extract_list_as_of,
-                         record_identifiers_plausible, record_rejection_reason)
+                         plausible_identifier, record_identifiers_plausible, record_rejection_reason, unread_property)
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(1, str(HERE.parent))  # harvesters.* (repo root)
+from harvesters.money import figure  # noqa: E402
+
 SOURCES_CSV = HERE / "../data/laft_pdf_sources.csv"
 OUT_DIR = HERE / "../out"
 OUT_JSON = OUT_DIR / "harvest_laft.json"
@@ -372,21 +375,77 @@ def record_sold_identity(record: dict) -> None:
         SOLD_ROWS.append({"county": ident["county"], "case_no": ident.get("case_no"), "parcel": ident.get("parcel"), "source": "laft"})
 
 
-def _rows_from_table(table: list, county: str, source_url: str, rejected: list | None = None) -> list[dict]:
+# A property printed as a line of text, for a page whose rows were not read: a
+# dollar amount beside a parcel-length number that is not a telephone number.
+_PHONE_RE = re.compile(r"\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}")
+
+
+def property_lines(text: str) -> int:
+    """How many lines of a page read as a property (counts only)."""
+    n = 0
+    for line in (text or "").splitlines():
+        rest = _PHONE_RE.sub(" ", line)
+        if re.search(r"\$\s?\d[\d,]*\.\d{2}", rest) and any(
+                len(re.findall(r"\d", tok)) >= 6 and plausible_identifier(tok)
+                for tok in rest.split() if not re.search(r"[$/]", tok) and not re.fullmatch(r"[\d,]+\.\d{2}", tok)):
+            n += 1
+    return n
+
+
+def _fits_columns(record: dict) -> bool:
+    """A row read under the header of an earlier page: its price is a figure
+    and its date a date, else the columns have moved."""
+    return ((record.get("bid") is None or figure(record["bid"]) is not None)
+            and (record.get("sale_date") is None or re.fullmatch(r"\d{1,4}[/-]\d{1,2}[/-]\d{2,4}", record["sale_date"]) is not None))
+
+
+def _rows_from_table(table: list, county: str, source_url: str, rejected: list | None = None,
+                     carry: dict | None = None) -> list[dict]:
     """`rejected` (optional list) collects the count of rows dropped by the
     identifier plausibility gate (laft_status.record_identifiers_plausible)
     so extract_rows_with_outcome() can report them; the values themselves
-    are never logged."""
+    are never logged. `carry` (optional dict) keeps the list's header from
+    page to page: a later page often prints its rows without one."""
     rows: list[dict] = []
-    if not table or len(table) < 2:
+    if not table or (len(table) < 2 and not carry):
         return rows
     found_header = _find_header_row(table)
-    if not found_header:
+    carried = False
+    if found_header:
+        header_idx, field_names = found_header
+        header_keys = [normalize_header_key(str(c)) if c else "" for c in table[header_idx]]
+        body = table[header_idx + 1:]
+        if carry is not None and any(f in ("case_no", "parcel") for f in field_names):
+            carry.update(field_names=field_names, header_keys=header_keys, numbered=False)
+    elif carry and len(table[0]) == len(carry["field_names"]):
+        field_names, header_keys, body, carried = carry["field_names"], carry["header_keys"], table, True
+    else:
         return rows  # not a recognizable data table - e.g. a stray formatting grid
-    header_idx, field_names = found_header
-    header_keys = [normalize_header_key(str(c)) if c else "" for c in table[header_idx]]
-    body = table[header_idx + 1:]
-    for raw in body:
+    # Where the list numbers its properties, a line with an empty case cell is
+    # the rest of the property above it (Pasco prints the legal description
+    # under each row, and its pieces land in the parcel and bid columns: 17
+    # of them were listed as properties until 2026-12-08). Never a
+    # property; counted with the other rejected rows.
+    case_col = field_names.index("case_no") if "case_no" in field_names else None
+
+    def case_cell(raw) -> str:
+        return str(raw[case_col] or "").strip() if case_col is not None and case_col < len(raw) else ""
+
+    numbered = any(re.search(r"\d", case_cell(raw)) for raw in body)
+    if carried:
+        numbered = numbered or carry["numbered"]
+    elif carry:
+        carry["numbered"] = numbered
+    parcel_col = field_names.index("parcel") if "parcel" in field_names else None
+
+    def cut_parcel(i: int) -> bool:
+        """The parcel goes on in the line above or below: this is a piece."""
+        def cell(j: int) -> str:
+            return str(body[j][parcel_col] or "").strip() if 0 <= j < len(body) and parcel_col < len(body[j]) else ""
+        return parcel_col is not None and (cell(i).endswith("-") or (
+            not (numbered and case_cell(body[i - 1] if i else [])) and cell(i - 1).endswith("-")))
+
+    for i_raw, raw in enumerate(body):
         # Defense in depth: a "no properties" notice can render as a
         # 1-column/1-row table rather than page-level text (this is what
         # actually happened for DeSoto - looks_empty() missed it because of
@@ -402,6 +461,8 @@ def _rows_from_table(table: list, county: str, source_url: str, rejected: list |
             if not field or i >= len(raw) or raw[i] is None:
                 continue
             val = str(raw[i]).strip()
+            if field == "parcel":
+                val = re.sub(r"-\s*\n\s*", "-", val)     # a parcel wrapped at its own hyphen
             if val:
                 record[field] = val
                 if field == "bid":
@@ -424,8 +485,11 @@ def _rows_from_table(table: list, county: str, source_url: str, rejected: list |
             # paragraph that landed in the parcel/case cell is not a
             # property (Volusia "IDNUMBER", Pasco's whole-page run - see
             # laft_status.plausible_identifier). Dropped whole, counted.
-            if not record_identifiers_plausible(record):
-                _reject(rejected, record)
+            if (numbered and not case_cell(raw)) or not record_identifiers_plausible(record):
+                _reject(rejected, record, unread=unread_property(record))
+                continue
+            if cut_parcel(i_raw) or (carried and not _fits_columns(record)):
+                _reject(rejected, record, unread=True)
                 continue
             rows.append(finalize_record(record))
     return rows
@@ -478,14 +542,19 @@ class RejectLog(list):
     def __init__(self) -> None:
         super().__init__()
         self.reasons: Counter = Counter()
+        self.unread = 0          # dropped rows that are properties (laft_status.unread_property)
+        self.cases: set = set()  # their case numbers, so the second strategy does not bring a piece back
 
 
-def _reject(rejected: list | None, record: dict) -> None:
+def _reject(rejected: list | None, record: dict, *, unread: bool = False) -> None:
     if rejected is None:
         return
     rejected.append(1)
     if isinstance(rejected, RejectLog):
         rejected.reasons[record_rejection_reason(record) or "unknown"] += 1
+        rejected.unread += unread
+        if unread and record.get("case_no"):
+            rejected.cases.add(record["case_no"])
 
 
 def _keep_label_record(current: dict | None, records: list[dict], rejected: list | None) -> None:
@@ -519,7 +588,10 @@ def extract_rows_with_outcome(pdf_bytes: bytes, county: str, source_url: str) ->
     any layout neither table strategy nor the label scanner recognises) is
     an INCOMPLETE observation - the list may well be empty, but this parser
     did not confirm it."""
-    outcome = {"empty_marker": False, "table_seen": False, "rows": 0, "rejected": 0, "list_as_of": None}
+    outcome = {"empty_marker": False, "table_seen": False, "rows": 0, "rejected": 0, "list_as_of": None,
+               # Properties in the document this parser did not read: never
+               # a COMPLETE read, nothing may be closed from it.
+               "unread": 0}
     rejected: list = RejectLog()
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
         full_text = "\n".join(p.extract_text() or "" for p in pdf.pages)
@@ -527,9 +599,9 @@ def extract_rows_with_outcome(pdf_bytes: bytes, county: str, source_url: str) ->
         # laft_status.extract_list_as_of); the filename fallback is applied
         # by main(), which knows the URL.
         outcome["list_as_of"] = extract_list_as_of(full_text)
-        if looks_empty(full_text):
-            outcome["empty_marker"] = True
-            return [], outcome
+        # The wording may be boilerplate above a filled list ("If there are no
+        # properties listed below ..."), so the tables are read first.
+        says_empty = looks_empty(full_text)
 
         rows: list[dict] = []
         text_strategy_settings = {
@@ -538,15 +610,23 @@ def extract_rows_with_outcome(pdf_bytes: bytes, county: str, source_url: str) ->
             "snap_tolerance": 3,
             "join_tolerance": 3,
         }
+        carried: dict[str, dict] = {"lines": {}, "text": {}}     # the two strategies cut columns differently
+        unread_pages: list[int] = []
         for page in pdf.pages:
+            sold_before = len(SOLD_ROWS)
+            by_lines = RejectLog()
+            line_rows: list[dict] = []
+            by_text = RejectLog()
+            text_rows: list[dict] = []
             page_tables = page.extract_tables()
             # Always also try the text-alignment strategy, even when the
             # default (line-based) detector found something - a table can be
             # "found" with the wrong column boundaries (e.g. a merged
             # header/data cell) and silently yield zero valid rows, which
             # looks identical to "no table at all" unless both strategies
-            # get a chance. Whichever strategy produces usable rows wins;
-            # if both do, results are deduped by (case_no, parcel) below.
+            # get a chance. Where the line-based detector read a case or a
+            # parcel, its row stands: the text strategy cuts a wrapped parcel
+            # into pieces, and a piece was the parcel of a real case.
             if not page_tables:
                 page_tables = page.extract_tables(table_settings=text_strategy_settings)
                 strategy_used = ["text"] * len(page_tables)
@@ -559,7 +639,8 @@ def extract_rows_with_outcome(pdf_bytes: bytes, county: str, source_url: str) ->
             for table, strat in zip(page_tables, strategy_used):
                 if table:
                     outcome["table_seen"] = True
-                found = _rows_from_table(table, county, source_url, rejected)
+                log = by_lines if strat == "lines" else by_text
+                found = _rows_from_table(table, county, source_url, log, carried[strat])
                 if not found and table:
                     # Diagnostic only, never fatal - lets a CI run reveal
                     # exactly why a real, non-empty PDF still produced 0
@@ -570,9 +651,28 @@ def extract_rows_with_outcome(pdf_bytes: bytes, county: str, source_url: str) ->
                     print(f"      [debug] {strat} strategy found a "
                           f"{len(table)}-row table but 0 usable rows - "
                           f"header: {header_preview}", flush=True)
-                rows.extend(found)
+                (line_rows if strat == "lines" else text_rows).extend(found)
+            cases = {r.get("case_no") for r in line_rows} | by_lines.cases
+            parcels = {r.get("parcel") for r in line_rows if r.get("parcel")}
+            page_rows = line_rows + [r for r in text_rows if r.get("case_no") not in cases
+                                     and (not r.get("parcel") or r["parcel"] not in parcels)]
+            rows.extend(page_rows)
+            rejected.extend(by_lines + by_text)
+            rejected.reasons.update(by_lines.reasons + by_text.reasons)
+            # The pieces the text strategy drops beside a read table are not
+            # properties; on its own, what it drops counts.
+            rejected.unread += by_lines.unread or (0 if line_rows else by_text.unread)
+            if not page_rows and len(SOLD_ROWS) == sold_before and not by_lines.unread and not by_text.unread:
+                unread_pages.append(property_lines(page.extract_text() or ""))
+        if rows:
+            rejected.unread += sum(unread_pages)        # a page of the list that gave no row
 
-        if not rows:
+        if not rows and says_empty and not rejected.unread and not sum(unread_pages):
+            outcome["empty_marker"] = True
+            return [], outcome
+        if rows and says_empty:
+            rejected.unread += 1                        # the document says both: never a complete read
+        if not rows and not says_empty:
             # Neither table strategy found anything grid-like at all (e.g. a
             # "Sale #: ... Sale Date: ... Parcel #: ..." label block per
             # property, with no column alignment to detect as a table
@@ -597,6 +697,7 @@ def extract_rows_with_outcome(pdf_bytes: bytes, county: str, source_url: str) ->
         rows = deduped
     outcome["rows"] = len(rows)
     outcome["rejected"] = len(rejected)
+    outcome["unread"] = rejected.unread
     outcome["rejected_reasons"] = dict(sorted(rejected.reasons.items()))
     if not rows and not rejected and county in HEADER_ONLY_EMPTY_COUNTIES and header_only_list(full_text):
         outcome["empty_table"] = True
@@ -806,6 +907,7 @@ def main() -> int:
 
             if status in ("not_modified", "unchanged") and entry and "rows" in entry:
                 rows = entry["rows"]
+                cacheable = True
                 reused += 1
                 why = "server says unchanged" if status == "not_modified" else "identical content"
                 print(f"      unchanged ({why}) - reusing {len(rows)} cached rows, parse skipped", flush=True)
@@ -825,7 +927,13 @@ def main() -> int:
                     why = ", ".join(f"{k} {v}" for k, v in (outcome.get("rejected_reasons") or {}).items())
                     print(f"      {outcome['rejected']} row(s) rejected by the identifier gate (not a parcel/case number)"
                           + (f": {why}" if why else ""), flush=True)
-                if rows:
+                # A partial read is never replayed from the cache as complete.
+                cacheable = not outcome["unread"]
+                if outcome["unread"]:
+                    print(f"      {len(rows)} properties, {outcome['unread']} line(s) of the list not read - INCOMPLETE", flush=True)
+                    recorder.incomplete(county, "PARSE_FORMAT_CHANGE", "properties of the list were not read",
+                                        row_count=len(rows), **status_kw, **doc_kw)
+                elif rows:
                     print(f"      {len(rows)} properties", flush=True)
                     recorder.complete(county, len(rows), **status_kw, **doc_kw)
                 elif outcome["empty_marker"]:
@@ -855,7 +963,7 @@ def main() -> int:
             all_rows.extend(rows)
             # Only cache rows we actually believe in. Caching a zero-row parse
             # would let one bad parse suppress a county until the PDF changed.
-            if rows:
+            if rows and cacheable:
                 validators["rows"] = rows
                 validators["list_as_of"] = doc_kw.get("list_as_of")
                 new_cache[url_used] = validators
