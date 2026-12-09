@@ -4222,3 +4222,23 @@ review -> its own group in "Who can help you finish". Stable facts:
 - **Migration `056_auction_results_index.sql` is NOT applied.** Every app load
   reads `auction_event_observations` where `feed = 'closed'` with no index for
   it; with the table out of memory that hit the 8 s limit on real phones.
+
+## The site in Spanish (2026-12-08, sw v220)
+
+Owner: "Make the option to translate our page." Stable facts:
+- **`public/lang.js`** (classic script, in the head after `boot.js`) is the
+  switch and the engine; **`public/lang-es.js`** is the Spanish text, loaded
+  only when Spanish is chosen. English is the default, whatever the browser's
+  language. The choice is `localStorage.tdw_lang`; `?lang=es` / `?lang=en`
+  links set it. No outside translator: nothing is sent anywhere.
+- **Any element with `data-lang-switch`** is a switch: the sign-in card, the
+  account menu and the public listings pages' header.
+- **Keys** are the English text as printed, with numbers as `#`, dates as `@`
+  and a printed # as `№`. A reworded English string falls back to English:
+  add its new key to `lang-es.js` in the same change.
+- **Code that compares its own labels must use `enText(node)`** (app.js), never
+  `textContent`: the page may be showing Spanish.
+- **Stays in English on purpose:** official wording and laws, Buyer's Guide
+  answers, state rules, legal pages, county guide pages, the company form,
+  e-mails, names, addresses and what members write (`SKIP` in lang.js).
+- Test: `tests/audit/spanish.mjs`.

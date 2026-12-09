@@ -52,6 +52,7 @@ existing markup; no id, class or data attribute changes meaning in it. -->
 <meta name="apple-mobile-web-app-title" content="TAXACQ">
 <script src="config.js"></script>
 <script src="boot.js"></script>
+<script src="lang.js"></script>
 <!-- Cloudflare Web Analytics (cookieless page views; no personal data) --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "db5605bc34624f0ea18e3dc4a2734c73"}'></script>
 </head>
 <body data-state="LA">
@@ -73,6 +74,7 @@ existing markup; no id, class or data attribute changes meaning in it. -->
 <div class="auth-brand">
 <img class="brand-mark brand-mark-auth" src="icons/icon-192.png?v=3" width="72" height="72" alt="" aria-hidden="true">
 <h1>TAXACQ</h1>
+<button type="button" class="lang-switch" data-lang-switch data-no-lang hidden></button>
 </div>
 <p class="auth-tagline">Tax Acquisition Intelligence</p>
 <p class="auth-subtagline">Tax sale property from public offices, in one search.</p>
@@ -219,6 +221,7 @@ state's page and carries the current route along. -->
     <button class="account-item" id="themeBtn" type="button" role="menuitem">
       <span id="themeIcon">☼</span> Theme: <span id="themeLabel">Auto</span>
     </button>
+    <button class="account-item" type="button" role="menuitem" data-lang-switch data-no-lang hidden></button>
     <button class="account-item" id="installBtn" type="button" role="menuitem" hidden>Install app</button>
     <button class="account-item" id="helpBtnMenu" type="button" role="menuitem">How to read this data</button>
     <button class="account-item" id="supportBtnMenu" type="button" role="menuitem">Contact support</button>

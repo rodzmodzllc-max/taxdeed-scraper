@@ -79,6 +79,8 @@ DEPLOYED_BUNDLE_FILES = (
     # 2026-10-03 boot resilience: startup watchdog + supabase-js loader and
     # its same-origin fallback copy.
     "boot.js",
+    "lang.js",
+    "lang-es.js",
     "supabase-loader.js",
     "supabase-js.umd.js",
     # Added Phase 54/55 (map page rebuild + satellite basemap toggle). Both

@@ -48,3 +48,5 @@
 .l-table tbody td,.l-table tbody td:nth-child(3){display:flex;justify-content:space-between;gap:1rem;text-align:right}
 .l-table tbody td::before{content:attr(data-label);color:var(--ink-soft);text-align:left}
 }
+
+.l-lang{min-height:44px;padding:0;border:0;background:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
