@@ -7378,6 +7378,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: polygon layer; PIN equals the land bank listing parcel exactly, one feature each, for 13 of 15 sampled (the two others are township parcels outside the city).",
+   "county": "Calhoun",
+   "evidence": "Read 2026-12-09: polygon layer; PIN equals the land bank listing parcel exactly, one feature each, for 13 of 15 sampled (the two others are township parcels outside the city).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Parcels FeatureServer layer 2 (BC_Utility.DBO.Parcel)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "City of Battle Creek, Michigan (Assessor's parcel layer)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "mi_battle_creek_parcels",
+   "source_type": "GIS",
+   "state": "MI",
+   "url": "https://services6.arcgis.com/cuKwt0IKP5B84jop/arcgis/rest/services/Parcels/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state MI; last completeness UNKNOWN",
    "county": "Calhoun",
    "evidence": "LIVE CAPTURE 2026-10-26 (live structure read 2026-10-26): Calhoun County - mi_calhoun_landbank; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
@@ -8894,6 +8915,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: polygon layer (a 2023-05-03 county snapshot); PIN equals the listing parcel exactly for 5 of 15 sampled - every sampled number in the county's township format. The land bank's 90/91/92-series numbers (most of its list) are on no public layer read (neither this one nor the City of Saginaw's), so they stay unmatched.",
+   "county": "Saginaw",
+   "evidence": "Read 2026-12-09: polygon layer (a 2023-05-03 county snapshot); PIN equals the listing parcel exactly for 5 of 15 sampled - every sampled number in the county's township format. The land bank's 90/91/92-series numbers (most of its list) are on no public layer read (neither this one nor the City of Saginaw's), so they stay unmatched.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "County_Parcels FeatureServer layer 1 (County_Parcels_5_3_23)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Saginaw County, Michigan (County GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "mi_saginaw_county_parcels",
+   "source_type": "GIS",
+   "state": "MI",
+   "url": "https://services3.arcgis.com/CmHnqlf5e6ltOCrY/arcgis/rest/services/County_Parcels/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state MI; last completeness UNKNOWN",
    "county": "Saginaw",
    "evidence": "LIVE CAPTURE 2026-10-26 (live structure read 2026-10-26): Saginaw County - mi_saginaw_landbank; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
@@ -9439,6 +9481,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: polygon layer of the city's parcels (GeoJSON query); APN (the county parcel number with its 'JA' county prefix) equals the land bank listing parcel exactly, one feature each (15 of 15 sampled).",
+   "county": "Jackson",
+   "evidence": "Read 2026-12-09: polygon layer of the city's parcels (GeoJSON query); APN (the county parcel number with its 'JA' county prefix) equals the land bank listing parcel exactly, one feature each (15 of 15 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "AGOL MapServer layer 6 (Parcels)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "City of Kansas City, Missouri (City GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "mo_kcmo_parcels",
+   "source_type": "GIS",
+   "state": "MO",
+   "url": "https://mapd.kcmo.org/kcgis/rest/services/AGOL/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state MO; last completeness UNKNOWN",
    "county": "Jackson",
    "evidence": "LIVE CAPTURE 2026-10-26 (live structure read 2026-10-26): Jackson County - mo_kc_landbank; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
@@ -9728,6 +9791,27 @@
    "source_type": "GOVERNMENT",
    "state": "OK",
    "url": "https://docs.oklahomacounty.org/treasurer/CountyOwnedList.asp"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: polygon layer (GeoJSON query); PIN (16 characters, the county's parcel id) equals the listing parcel exactly, one feature each (15 of 15 sampled).",
+   "county": "Allegheny",
+   "evidence": "Read 2026-12-09: polygon layer (GeoJSON query); PIN (16 characters, the county's parcel id) equals the listing parcel exactly, one feature each (15 of 15 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "OPENDATA/Parcels MapServer layer 0 (Parcel)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Allegheny County, PA (County GIS open data)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "pa_allegheny_county_parcels",
+   "source_type": "GIS",
+   "state": "PA",
+   "url": "https://gisdata.alleghenycounty.us/arcgis/rest/services/OPENDATA/Parcels/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -10499,6 +10583,27 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://atascosa.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id equals the account, one feature each for 11 of 12 sampled.",
+   "county": "Atascosa",
+   "evidence": "Read 2026-12-09: prop_id equals the account, one feature each for 11 of 12 sampled.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "AtascosaCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Atascosa Central Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_atascosa_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services8.arcgis.com/q1dyPay4QViMab9g/arcgis/rest/services/AtascosaCADWebService/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -11277,6 +11382,27 @@
    "url": "https://www.dallascounty.org/Assets/uploads/docs/public-works/TaxFCResaleFAQ_2024_Bids.pdf"
   },
   {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: polygon layer covering the county (about 698,000 parcels), described as a copy of the appraisal district's public parcel data; GIS_Acct equals the DCAD account exactly, one feature each (12 of 12 sampled).",
+   "county": "Dallas",
+   "evidence": "Read 2026-12-09: polygon layer covering the county (about 698,000 parcels), described as a copy of the appraisal district's public parcel data; GIS_Acct equals the DCAD account exactly, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "CurrentDcadParcels FeatureServer layer 0 (Current Dallas Appraisal Parcels)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Dallas Central Appraisal District parcels (published by the City of Dallas GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_dallas_dcad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services2.arcgis.com/rwnOSbfKSwyTBcwN/arcgis/rest/services/CurrentDcadParcels/FeatureServer"
+  },
+  {
    "access": "NOT_CHECKED",
    "access_note": "verification SEARCH_EVIDENCE_ONLY",
    "county": "Dallas",
@@ -11418,6 +11544,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id equals the account, one feature each (12 of 12 sampled).",
+   "county": "Dimmit",
+   "evidence": "Read 2026-12-09: prop_id equals the account, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "DimmitCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Dimmit County Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_dimmit_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services8.arcgis.com/LnmYQjpj3hrjkj1L/arcgis/rest/services/DimmitCADWebService/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
    "county": "Dimmit",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
@@ -11485,6 +11632,27 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://elpaso.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: geo_id equals the account exactly as written, one feature each (12 of 12 sampled).",
+   "county": "El Paso",
+   "evidence": "Read 2026-12-09: geo_id equals the account exactly as written, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "ElPasoCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "El Paso Central Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_el_paso_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services2.arcgis.com/fKvlzLJczghwPYHS/arcgis/rest/services/ElPasoCADWebService/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -11991,6 +12159,27 @@
    "source_type": "DOCUMENT",
    "state": "TX",
    "url": "https://www.greggcounty.texas.gov/assets/main/tax-assessor-collector/tax-resale-property.pdf"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id equals the account; one feature for 8 of 12 sampled, several for 4 (never attached).",
+   "county": "Gregg",
+   "evidence": "Read 2026-12-09: prop_id equals the account; one feature for 8 of 12 sampled, several for 4 (never attached).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "GreggCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Gregg Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_gregg_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services7.arcgis.com/GGLRLGImTaR7VQAH/arcgis/rest/services/GreggCADWebService/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -13187,6 +13376,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id equals the account, one feature each (12 of 12 sampled).",
+   "county": "Lamar",
+   "evidence": "Read 2026-12-09: prop_id equals the account, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "LamarCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Lamar County Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_lamar_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services3.arcgis.com/f4WhMvUzLwYd9QH8/arcgis/rest/services/LamarCADWebService/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "SOURCE_EMPTY: Only a 2020 sale notice and the Comptroller's office directory - no resale process",
    "county": "Leon",
    "evidence": "runs 36858070184 / 36865836152 (docs/available-ledger.md 13.5)",
@@ -13505,6 +13715,27 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://matagorda.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id equals the account's digits (written with or without the 'R' real-property prefix), one feature each for 11 of 12 sampled.",
+   "county": "Matagorda",
+   "evidence": "Read 2026-12-09: prop_id equals the account's digits (written with or without the 'R' real-property prefix), one feature each for 11 of 12 sampled.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "MatagordaCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Matagorda County Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_matagorda_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services7.arcgis.com/pOoGFPnvGO2DVZ5T/arcgis/rest/services/MatagordaCADWebService/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -13974,6 +14205,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: geo_id equals the account exactly as written, one feature each for 11 of 12 sampled.",
+   "county": "Nueces",
+   "evidence": "Read 2026-12-09: geo_id equals the account exactly as written, one feature each for 11 of 12 sampled.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "NuecesCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Nueces County Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_nueces_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/NuecesCADWebService/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness UNKNOWN",
    "county": "Orange",
    "evidence": "data/tx_realauction_counties.csv; harvesters/governance/registry.py tx_realauction",
@@ -14061,6 +14313,27 @@
    "source_type": "DOCUMENT",
    "state": "TX",
    "url": "https://www.co.orange.tx.us/media/TaxAssessorCollector/2025/TRUST_All%20forms%20combined%201.pdf"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: geo_id equals the account exactly as written, one feature each (12 of 12 sampled).",
+   "county": "Orange",
+   "evidence": "Read 2026-12-09: geo_id equals the account exactly as written, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "OrangeCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Orange County Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_orange_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services3.arcgis.com/HiTjmoyc4HjgiceA/arcgis/rest/services/OrangeCADWebService/FeatureServer"
   },
   {
    "access": "NOT_CHECKED",
@@ -14437,6 +14710,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id equals the account's digits after its 'R' prefix, one feature each (12 of 12 sampled).",
+   "county": "San Jacinto",
+   "evidence": "Read 2026-12-09: prop_id equals the account's digits after its 'R' prefix, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "SanJacintoCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "San Jacinto Central Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_san_jacinto_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services8.arcgis.com/Cj28SFmpkCtGCeEQ/arcgis/rest/services/SanJacintoCADWebService/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
    "county": "San Jacinto",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
@@ -14480,6 +14774,27 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://sanpatricio.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id equals the account; one feature for 9 of 12 sampled, several features for 2 (never attached), none for 1.",
+   "county": "San Patricio",
+   "evidence": "Read 2026-12-09: prop_id equals the account; one feature for 9 of 12 sampled, several features for 2 (never attached), none for 1.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "SanPatricioCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "San Patricio County Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_san_patricio_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services8.arcgis.com/EPyTHdGc5BhnbNty/arcgis/rest/services/SanPatricioCADWebService/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -14572,6 +14887,27 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://www.pbfcm.com/taxsale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id equals the account without its leading zeros, one feature each (12 of 12 sampled).",
+   "county": "Starr",
+   "evidence": "Read 2026-12-09: prop_id equals the account without its leading zeros, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "StarrCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Starr County Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_starr_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services.arcgis.com/eeOR7tCg5imWJmGV/arcgis/rest/services/StarrCADWebService/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -14852,6 +15188,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id (integer) equals the account, one feature each (12 of 12 sampled).",
+   "county": "Trinity",
+   "evidence": "Read 2026-12-09: prop_id (integer) equals the account, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "TrinityCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Trinity Central Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_trinity_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services6.arcgis.com/hLftBSoB3mrzkhE4/arcgis/rest/services/TrinityCADWebService/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
    "county": "Trinity",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
@@ -14895,6 +15252,27 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://tylercounty.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id equals the account's digits after its 'R' prefix; one feature for 9 of 12 sampled, several for 2 (never attached), none for 1.",
+   "county": "Tyler",
+   "evidence": "Read 2026-12-09: prop_id equals the account's digits after its 'R' prefix; one feature for 9 of 12 sampled, several for 2 (never attached), none for 1.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "TylerCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Tyler County Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_tyler_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/TylerCADWebService/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -15081,6 +15459,27 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://www.pbfcm.com/taxresale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: prop_id equals the 'R' account's digits; one feature for 8 of 12 sampled. 'N' mineral-interest accounts are no real-property identifier (r_account) and are never matched.",
+   "county": "Waller",
+   "evidence": "Read 2026-12-09: prop_id equals the 'R' account's digits; one feature for 8 of 12 sampled. 'N' mineral-interest accounts are no real-property identifier (r_account) and are never matched.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "WallerCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Waller County Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_waller_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services3.arcgis.com/KKhSlBnH1Rm0YK62/arcgis/rest/services/WallerCADWebService/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -15704,16 +16103,16 @@
    "sources": 11
   },
   "MI": {
-   "APPROVED": 98,
+   "APPROVED": 100,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 2,
    "by_type": {
     "AUCTION_VENDOR": 83,
     "DOCUMENT": 1,
-    "GIS": 3,
+    "GIS": 5,
     "GOVERNMENT": 13
    },
-   "sources": 100
+   "sources": 102
   },
   "MN": {
    "APPROVED": 7,
@@ -15725,15 +16124,15 @@
    "sources": 7
   },
   "MO": {
-   "APPROVED": 6,
+   "APPROVED": 7,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "DOCUMENT": 1,
-    "GIS": 1,
+    "GIS": 2,
     "GOVERNMENT": 4
    },
-   "sources": 6
+   "sources": 7
   },
   "NATIONAL": {
    "APPROVED": 3,
@@ -15756,15 +16155,15 @@
    "sources": 3
   },
   "PA": {
-   "APPROVED": 8,
+   "APPROVED": 9,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "DOCUMENT": 1,
-    "GIS": 1,
+    "GIS": 2,
     "GOVERNMENT": 6
    },
-   "sources": 8
+   "sources": 9
   },
   "SC": {
    "APPROVED": 10,
@@ -15787,19 +16186,19 @@
    "sources": 2
   },
   "TX": {
-   "APPROVED": 158,
+   "APPROVED": 173,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 54,
    "by_type": {
     "AUCTION_VENDOR": 30,
     "COURT_PUBLIC_RECORD": 1,
     "DOCUMENT": 29,
-    "GIS": 14,
+    "GIS": 29,
     "GOVERNMENT": 36,
     "PUBLIC_NOTICE": 1,
     "THIRD_PARTY": 101
    },
-   "sources": 212
+   "sources": 227
   },
   "UT": {
    "APPROVED": 1,

@@ -295,7 +295,8 @@ class Db:
 
     def source_row_present(self, source_id: str) -> bool:
         """The source's parcel_boundary_sources row exists (a layer source's
-        row comes from 057_parcel_boundary_layer_sources.sql)."""
+        row comes from 057_parcel_boundary_layer_sources.sql or, for the
+        outline-only layers, 059_parcel_boundary_outline_sources.sql)."""
         try:
             got = self._req("GET", "/rest/v1/parcel_boundary_sources?select=source_id"
                                    f"&source_id=eq.{urllib.parse.quote(source_id)}")
@@ -425,7 +426,8 @@ def run(source_id: str, *, apply: bool, db: Db, read=arcgis_read, out=print, tod
         return run_files(src, apply=apply, db=db, out=out, **(files or {}))
     if src.enrichment is not None:
         if not db.source_row_present(src.source_id):
-            out(f"{source_id}: no parcel_boundary_sources row (057_parcel_boundary_layer_sources.sql not applied): "
+            out(f"{source_id}: no parcel_boundary_sources row (057_parcel_boundary_layer_sources.sql or "
+                "059_parcel_boundary_outline_sources.sql not applied): "
                 "nothing read, nothing written")
             return 4
         return run_layer(src, apply=apply, db=db, out=out, **({"read": layer_reader} if layer_reader else {}))

@@ -1067,3 +1067,177 @@ FL_BROWARD_BEDBATH = _fl_bedbath(
     "not on the layer and stay unmatched); BEDS / BATHS.")
 FL_BEDBATH_SOURCE_IDS = ("fl_hillsborough_pa_parcels", "fl_lee_parcels", "fl_miami_dade_pa_parcels", "fl_volusia_parcels",
                          "fl_orange_pa_parcels", "fl_broward_parcels")
+
+
+# ---------------------------------------------------------------------------
+# Outlines in all states (owner, 2026-12-09, verbatim: "Outlines in all
+# states", after "Yes outlines on all properties"). Official county / city /
+# appraisal-district parcel POLYGON layers registered ONLY so that
+# harvesters/boundary/sources.py can read their outlines with an exact
+# identifier join. They map no column (empty field map, no centroid, no
+# derived area): the attribute enrichment finds nothing to fill from them and
+# never requests them, and they hold no '*' permission record - only the
+# fetch / store / display records for dataset parcel_boundary_geometry
+# (data/source_permissions.csv). Each layer's geometry type, fields and
+# identifier were read live on 2026-12-09 and matched against a sample of our
+# own active records (counts in each config's notes; no identifier is
+# written down here). A key that hits several features is AMBIGUOUS and is
+# never attached (harvesters/boundary/plan.py).
+# ---------------------------------------------------------------------------
+OWNER_2026_12_09_OUTLINES = ("Owner instruction 2026-12-09 ('Outlines in all states'): an official parcel layer read for "
+                             "parcel outlines only (exact identifier match); interim internal risk acceptance, legal "
+                             "review pending.")
+
+
+def _outline_layer(source_id, state, county, agency, dataset, layer_url, id_field, id_rule, id_query, licence, notes,
+                   row_id_column="parcel", row_source_ids=()):
+    return register(ParcelSourceConfig(
+        source_id=source_id, state=state, agency=agency, dataset=dataset,
+        landing_url=layer_url.rsplit("/", 1)[0], layer_url=layer_url,
+        id_field=id_field, id_rule=id_rule, id_query=id_query, row_id_column=row_id_column,
+        field_map={}, licence=licence + " " + OWNER_2026_12_09_OUTLINES,
+        publication_status="APPROVED", counties=(county,), centroid=False, columns_verified=True, fill_blank_only=True,
+        row_source_ids=row_source_ids, batch_size=50, notes=notes))
+
+
+def _tx_outline_layer(source_id, county, agency, dataset, layer_url, id_field, id_rule, id_query, notes,
+                      licence="No licence text on the layer."):
+    return _outline_layer(source_id, "TX", county, agency, dataset, layer_url, id_field, id_rule, id_query, licence, notes,
+                          row_id_column="case_no", row_source_ids=TX_CAD_ACCOUNT_ROW_SOURCES)
+
+
+PA_ALLEGHENY_PARCELS = _outline_layer(
+    "pa_allegheny_county_parcels", "PA", "Allegheny", "Allegheny County, PA (County GIS open data)",
+    "OPENDATA/Parcels MapServer layer 0 (Parcel)",
+    "https://gisdata.alleghenycounty.us/arcgis/rest/services/OPENDATA/Parcels/MapServer/0",
+    "PIN", "exact", "string", "No licence text on the layer.",
+    "Read 2026-12-09: polygon layer (GeoJSON query); PIN (16 characters, the county's parcel id) equals the listing parcel "
+    "exactly, one feature each (15 of 15 sampled).")
+MO_KCMO_PARCELS = _outline_layer(
+    "mo_kcmo_parcels", "MO", "Jackson", "City of Kansas City, Missouri (City GIS)",
+    "AGOL MapServer layer 6 (Parcels)",
+    "https://mapd.kcmo.org/kcgis/rest/services/AGOL/MapServer/6",
+    "APN", "exact", "string", "No licence text on the layer.",
+    "Read 2026-12-09: polygon layer of the city's parcels (GeoJSON query); APN (the county parcel number with its 'JA' "
+    "county prefix) equals the land bank listing parcel exactly, one feature each (15 of 15 sampled).")
+MI_SAGINAW_PARCELS = _outline_layer(
+    "mi_saginaw_county_parcels", "MI", "Saginaw", "Saginaw County, Michigan (County GIS)",
+    "County_Parcels FeatureServer layer 1 (County_Parcels_5_3_23)",
+    "https://services3.arcgis.com/CmHnqlf5e6ltOCrY/arcgis/rest/services/County_Parcels/FeatureServer/1",
+    "PIN", "exact", "string", "No licence text on the layer.",
+    "Read 2026-12-09: polygon layer (a 2023-05-03 county snapshot); PIN equals the listing parcel exactly for 5 of 15 "
+    "sampled - every sampled number in the county's township format. The land bank's 90/91/92-series numbers (most of "
+    "its list) are on no public layer read (neither this one nor the City of Saginaw's), so they stay unmatched.")
+MI_BATTLE_CREEK_PARCELS = _outline_layer(
+    "mi_battle_creek_parcels", "MI", "Calhoun", "City of Battle Creek, Michigan (Assessor's parcel layer)",
+    "Parcels FeatureServer layer 2 (BC_Utility.DBO.Parcel)",
+    "https://services6.arcgis.com/cuKwt0IKP5B84jop/arcgis/rest/services/Parcels/FeatureServer/2",
+    "PIN", "exact", "string",
+    "No licence text; the layer's description says the Assessor's Office maintains it and that the polygons are "
+    "approximate.",
+    "Read 2026-12-09: polygon layer; PIN equals the land bank listing parcel exactly, one feature each, for 13 of 15 "
+    "sampled (the two others are township parcels outside the city).")
+
+TX_DALLAS_PARCELS = _tx_outline_layer(
+    "tx_dallas_dcad_parcels", "Dallas", "Dallas Central Appraisal District parcels (published by the City of Dallas GIS)",
+    "CurrentDcadParcels FeatureServer layer 0 (Current Dallas Appraisal Parcels)",
+    "https://services2.arcgis.com/rwnOSbfKSwyTBcwN/arcgis/rest/services/CurrentDcadParcels/FeatureServer/0",
+    "GIS_Acct", "exact", "string",
+    "Read 2026-12-09: polygon layer covering the county (about 698,000 parcels), described as a copy of the appraisal "
+    "district's public parcel data; GIS_Acct equals the DCAD account exactly, one feature each (12 of 12 sampled).",
+    licence="No licence text; the item states it is not a survey and is for informational purposes.")
+TX_TRINITY_CAD = _tx_outline_layer(
+    "tx_trinity_cad_parcels", "Trinity", "Trinity Central Appraisal District (GIS hosted by BIS Consultants)",
+    "TrinityCADWebService - Parcels",
+    "https://services6.arcgis.com/hLftBSoB3mrzkhE4/arcgis/rest/services/TrinityCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number",
+    "Read 2026-12-09: prop_id (integer) equals the account, one feature each (12 of 12 sampled).")
+TX_ORANGE_CAD = _tx_outline_layer(
+    "tx_orange_cad_parcels", "Orange", "Orange County Appraisal District (GIS hosted by BIS Consultants)",
+    "OrangeCADWebService - Parcels",
+    "https://services3.arcgis.com/HiTjmoyc4HjgiceA/arcgis/rest/services/OrangeCADWebService/FeatureServer/0",
+    "geo_id", "exact", "string",
+    "Read 2026-12-09: geo_id equals the account exactly as written, one feature each (12 of 12 sampled).")
+TX_SAN_PATRICIO_CAD = _tx_outline_layer(
+    "tx_san_patricio_cad_parcels", "San Patricio", "San Patricio County Appraisal District (GIS hosted by BIS Consultants)",
+    "SanPatricioCADWebService - Parcels",
+    "https://services8.arcgis.com/EPyTHdGc5BhnbNty/arcgis/rest/services/SanPatricioCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number",
+    "Read 2026-12-09: prop_id equals the account; one feature for 9 of 12 sampled, several features for 2 (never "
+    "attached), none for 1.")
+TX_MATAGORDA_CAD = _tx_outline_layer(
+    "tx_matagorda_cad_parcels", "Matagorda", "Matagorda County Appraisal District (GIS hosted by BIS Consultants)",
+    "MatagordaCADWebService - Parcels",
+    "https://services7.arcgis.com/pOoGFPnvGO2DVZ5T/arcgis/rest/services/MatagordaCADWebService/FeatureServer/0",
+    "prop_id", "r_account", "number",
+    "Read 2026-12-09: prop_id equals the account's digits (written with or without the 'R' real-property prefix), one "
+    "feature each for 11 of 12 sampled.")
+TX_SAN_JACINTO_CAD = _tx_outline_layer(
+    "tx_san_jacinto_cad_parcels", "San Jacinto", "San Jacinto Central Appraisal District (GIS hosted by BIS Consultants)",
+    "SanJacintoCADWebService - Parcels",
+    "https://services8.arcgis.com/Cj28SFmpkCtGCeEQ/arcgis/rest/services/SanJacintoCADWebService/FeatureServer/0",
+    "prop_id", "r_account", "number",
+    "Read 2026-12-09: prop_id equals the account's digits after its 'R' prefix, one feature each (12 of 12 sampled).")
+TX_ATASCOSA_CAD = _tx_outline_layer(
+    "tx_atascosa_cad_parcels", "Atascosa", "Atascosa Central Appraisal District (GIS hosted by BIS Consultants)",
+    "AtascosaCADWebService - Parcels",
+    "https://services8.arcgis.com/q1dyPay4QViMab9g/arcgis/rest/services/AtascosaCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number",
+    "Read 2026-12-09: prop_id equals the account, one feature each for 11 of 12 sampled.")
+TX_STARR_CAD = _tx_outline_layer(
+    "tx_starr_cad_parcels", "Starr", "Starr County Appraisal District (GIS hosted by BIS Consultants)",
+    "StarrCADWebService - Parcels",
+    "https://services.arcgis.com/eeOR7tCg5imWJmGV/arcgis/rest/services/StarrCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number",
+    "Read 2026-12-09: prop_id equals the account without its leading zeros, one feature each (12 of 12 sampled).")
+TX_DIMMIT_CAD = _tx_outline_layer(
+    "tx_dimmit_cad_parcels", "Dimmit", "Dimmit County Appraisal District (GIS hosted by BIS Consultants)",
+    "DimmitCADWebService - Parcels",
+    "https://services8.arcgis.com/LnmYQjpj3hrjkj1L/arcgis/rest/services/DimmitCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number",
+    "Read 2026-12-09: prop_id equals the account, one feature each (12 of 12 sampled).")
+TX_EL_PASO_CAD = _tx_outline_layer(
+    "tx_el_paso_cad_parcels", "El Paso", "El Paso Central Appraisal District (GIS hosted by BIS Consultants)",
+    "ElPasoCADWebService - Parcels",
+    "https://services2.arcgis.com/fKvlzLJczghwPYHS/arcgis/rest/services/ElPasoCADWebService/FeatureServer/0",
+    "geo_id", "exact", "string",
+    "Read 2026-12-09: geo_id equals the account exactly as written, one feature each (12 of 12 sampled).")
+TX_GREGG_CAD = _tx_outline_layer(
+    "tx_gregg_cad_parcels", "Gregg", "Gregg Appraisal District (GIS hosted by BIS Consultants)",
+    "GreggCADWebService - Parcels",
+    "https://services7.arcgis.com/GGLRLGImTaR7VQAH/arcgis/rest/services/GreggCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number",
+    "Read 2026-12-09: prop_id equals the account; one feature for 8 of 12 sampled, several for 4 (never attached).")
+TX_LAMAR_CAD = _tx_outline_layer(
+    "tx_lamar_cad_parcels", "Lamar", "Lamar County Appraisal District (GIS hosted by BIS Consultants)",
+    "LamarCADWebService - Parcels",
+    "https://services3.arcgis.com/f4WhMvUzLwYd9QH8/arcgis/rest/services/LamarCADWebService/FeatureServer/0",
+    "prop_id", "numeric", "number",
+    "Read 2026-12-09: prop_id equals the account, one feature each (12 of 12 sampled).")
+TX_NUECES_CAD = _tx_outline_layer(
+    "tx_nueces_cad_parcels", "Nueces", "Nueces County Appraisal District (GIS hosted by BIS Consultants)",
+    "NuecesCADWebService - Parcels",
+    "https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/NuecesCADWebService/FeatureServer/0",
+    "geo_id", "exact", "string",
+    "Read 2026-12-09: geo_id equals the account exactly as written, one feature each for 11 of 12 sampled.")
+TX_TYLER_CAD = _tx_outline_layer(
+    "tx_tyler_cad_parcels", "Tyler", "Tyler County Appraisal District (GIS hosted by BIS Consultants)",
+    "TylerCADWebService - Parcels",
+    "https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/TylerCADWebService/FeatureServer/0",
+    "prop_id", "r_account", "number",
+    "Read 2026-12-09: prop_id equals the account's digits after its 'R' prefix; one feature for 9 of 12 sampled, several "
+    "for 2 (never attached), none for 1.")
+TX_WALLER_CAD = _tx_outline_layer(
+    "tx_waller_cad_parcels", "Waller", "Waller County Appraisal District (GIS hosted by BIS Consultants)",
+    "WallerCADWebService - Parcels",
+    "https://services3.arcgis.com/KKhSlBnH1Rm0YK62/arcgis/rest/services/WallerCADWebService/FeatureServer/0",
+    "prop_id", "r_account", "number",
+    "Read 2026-12-09: prop_id equals the 'R' account's digits; one feature for 8 of 12 sampled. 'N' mineral-interest "
+    "accounts are no real-property identifier (r_account) and are never matched.")
+
+OUTLINE_SOURCE_IDS_2026_12_09 = (
+    "pa_allegheny_county_parcels", "mo_kcmo_parcels", "mi_saginaw_county_parcels", "mi_battle_creek_parcels",
+    "tx_dallas_dcad_parcels", "tx_trinity_cad_parcels", "tx_orange_cad_parcels", "tx_san_patricio_cad_parcels",
+    "tx_matagorda_cad_parcels", "tx_san_jacinto_cad_parcels", "tx_atascosa_cad_parcels", "tx_starr_cad_parcels",
+    "tx_dimmit_cad_parcels", "tx_el_paso_cad_parcels", "tx_gregg_cad_parcels", "tx_lamar_cad_parcels",
+    "tx_nueces_cad_parcels", "tx_tyler_cad_parcels", "tx_waller_cad_parcels")

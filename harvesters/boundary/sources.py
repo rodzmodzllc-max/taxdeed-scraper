@@ -139,6 +139,11 @@ LAYER_SOURCE_IDS: dict[str, tuple | None] = {
     "tx_bandera_cad_parcels": None,
     "tx_smith_parcels": None,
     "tx_bowie_parcels": None,
+    # Outlines in all states (owner, 2026-12-09, verbatim: "Outlines in all
+    # states"): official county / city / appraisal-district polygon layers
+    # registered for their outlines only (harvesters/enrichment/sources.py
+    # OUTLINE_SOURCE_IDS_2026_12_09 - no attribute column, no '*' permission).
+    **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_09},
 }
 
 

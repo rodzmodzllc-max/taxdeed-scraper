@@ -34,7 +34,9 @@ APP = (REPO / "public/app.js").read_text(encoding="utf-8")
 M034 = (REPO / "scripts/migrations/034_parcel_boundaries.sql").read_text(encoding="utf-8")
 M035 = (REPO / "scripts/migrations/035_parcel_boundary_county_refresh.sql").read_text(encoding="utf-8")
 M057 = (REPO / "scripts/migrations/057_parcel_boundary_layer_sources.sql").read_text(encoding="utf-8")
-M_BOUNDARY = M034 + "\n" + M035 + "\n" + M057   # 034 as deployed, the 035 upgrade, the 057 layer sources
+M059 = (REPO / "scripts/migrations/059_parcel_boundary_outline_sources.sql").read_text(encoding="utf-8")
+# 034 as deployed, the 035 upgrade, the 057 layer sources, the 059 outline-only layer sources
+M_BOUNDARY = M034 + "\n" + M035 + "\n" + M057 + "\n" + M059
 
 
 def poly(x, y, h=0.0003, extra=True):

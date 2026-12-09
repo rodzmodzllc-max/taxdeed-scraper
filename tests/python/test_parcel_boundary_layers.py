@@ -37,6 +37,9 @@ EXPIRES = "2027-04-12"
 DS = S.LAYER_DATASET
 LAYERS = {s.source_id: s for s in S.LAYER_SOURCES}
 M057 = (REPO / "scripts/migrations/057_parcel_boundary_layer_sources.sql").read_text(encoding="utf-8")
+M059 = (REPO / "scripts/migrations/059_parcel_boundary_outline_sources.sql").read_text(encoding="utf-8")
+# Outline-only layers (owner, 2026-12-09: "Outlines in all states"): no attribute column, no '*' record.
+OUTLINE_ONLY = set(ES.OUTLINE_SOURCE_IDS_2026_12_09)
 WORKFLOW = (REPO / ".github/workflows/parcel-boundaries-layers.yml").read_text(encoding="utf-8")
 PERM_ROWS = list(csv.DictReader((REPO / "data/source_permissions.csv").open(newline="", encoding="utf-8")))
 
@@ -102,7 +105,11 @@ def test_the_geometry_records_never_change_the_attribute_decisions():
     for sid, src in LAYERS.items():
         attr = P.authorize(sid, "fetch", state=src.state, today=TODAY)
         geo = P.authorize(sid, "fetch", state=src.state, dataset=DS, today=TODAY)
-        assert attr.allowed and geo.allowed and attr.record_line != geo.record_line
+        if sid in OUTLINE_ONLY:
+            # An outline-only layer has no attribute record: only its geometry is allowed.
+            assert geo.allowed and not attr.allowed and attr.reason_code == "NO_RECORD", (sid, attr.reason_code)
+        else:
+            assert attr.allowed and geo.allowed and attr.record_line != geo.record_line
         assert P.authorize(sid, "display", state=src.state, today=TODAY).reason_code == "NO_RECORD"
         for op in ("redistribute", "fetch_via_proxy", "enrich"):
             d = P.authorize(sid, op, state=src.state, dataset=DS, today=TODAY)
@@ -148,6 +155,8 @@ def test_register_rows_say_what_they_are():
         assert a.basis == "OWNER_INTERIM_ACCEPTANCE" and a.status == "APPROVED_WITH_CONDITIONS"
         assert a.decided_on == "2026-12-09" and a.evidence_supplied_on == "2026-12-09"
         assert '"Yes outlines on all properties"' in a.evidence_ref
+        if sid in OUTLINE_ONLY:
+            assert '"Outlines in all states"' in a.evidence_ref
         assert a.evidence_sender == "" and a.evidence_received_on == ""       # nothing invented
         assert "not the source's permission" in a.evidence_limitation and EXPIRES in a.evidence_limitation
         assert a.permitted_activities == ("fetch", "store", "display")
@@ -157,18 +166,35 @@ def test_register_rows_say_what_they_are():
     assert not A.validate(list(reg.values()))
 
 
-def test_migration_057_seeds_every_layer_from_the_register_and_is_additive():
+@pytest.mark.parametrize("name", ["057", "059"])
+def test_migrations_057_and_059_seed_every_layer_from_the_register_and_are_additive(name):
     reg = A.load()
-    for sid in LAYERS:
+    sql = {"057": M057, "059": M059}[name]
+    mine = {sid for sid in LAYERS if (sid in OUTLINE_ONLY) == (name == "059")}
+    assert mine
+    for sid in mine:
         a = reg[sid]
-        assert f"('{sid}', '{LAYERS[sid].state}'" in M057
+        assert f"('{sid}', '{LAYERS[sid].state}'" in sql
         for v in (a.credit, a.change_notice, a.disclaimer, a.metadata_url, a.expected_refresh_cadence):
-            assert "'" + v.replace("'", "''") + "'" in M057, (sid, v[:40])
-    code = "\n".join(l for l in M057.splitlines() if not l.strip().startswith("--")).lower()
+            assert "'" + v.replace("'", "''") + "'" in sql, (sid, v[:40])
+    for sid in set(LAYERS) - mine:
+        assert f"('{sid}'," not in sql, sid                  # each layer is seeded by exactly one file
+    code = "\n".join(l for l in sql.splitlines() if not l.strip().startswith("--")).lower()
     assert "on conflict (source_id) do nothing;" in code
     for bad in ("delete ", "drop ", "truncate", "update ", "alter "):
         assert bad not in code, bad
-    assert "not applied" in M057.lower()
+    assert "not applied" in sql.lower()
+
+
+def test_outline_only_layers_map_no_column_and_hold_only_geometry_records():
+    by_id = {c.source_id: c for c in ES.all_sources()}
+    assert OUTLINE_ONLY <= set(LAYERS)
+    assert {LAYERS[s].state for s in OUTLINE_ONLY} == {"PA", "MO", "MI", "TX"}
+    for sid in OUTLINE_ONLY:
+        cfg = by_id[sid]
+        assert cfg.written_columns() == frozenset() and not cfg.centroid and cfg.field_map == {}
+        assert len(cfg.counties) == 1 and cfg.layer_url.startswith("https://")
+        assert not [r for r in PERM_ROWS if r["source_id"] == sid and r["dataset"] != DS], sid
 
 
 # --- the read --------------------------------------------------------------------
