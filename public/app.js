@@ -2972,7 +2972,7 @@ function drawBoundary(host, boundary) {
   const d = boundaryPath(boundary.polygons, box, w, h);
   host.querySelectorAll(".parcel-boundary, .pb-attrib, .pb-state, [data-pb-credit], .pc-outline-info").forEach(n => n.remove());
   host.insertAdjacentHTML("beforeend",
-    `<svg class="parcel-boundary" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="pb-halo" d="${d}"/><path class="pb-fill" fill-rule="evenodd" d="${d}"/><path class="pb-line" d="${d}"/></svg>` +
+    `<svg class="parcel-boundary" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="pb-dim" fill-rule="evenodd" d="M0 0H${w}V${h}H0Z ${d}"/><path class="pb-halo" d="${d}"/><path class="pb-fill" fill-rule="evenodd" d="${d}"/><path class="pb-line" d="${d}"/></svg>` +
     `<span class="pb-attrib" title="${esc(boundary.attribution.credit)}">${esc(boundary.attribution.credit)}</span>`);
   const next = host.nextElementSibling;
   if (next && next.matches && next.matches("[data-pb-credit]")) next.remove();

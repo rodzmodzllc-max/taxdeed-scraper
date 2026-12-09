@@ -10,8 +10,15 @@ export const BOUNDARY_RPC = "get_property_boundary";
 // Tolerance, in degrees, for "the source point sits inside the parcel's own
 // bounding box". About 55 m: a listed point on the road edge still counts.
 export const POINT_TOLERANCE_DEG = 0.0005;
-// Pad around the parcel when the aerial is fitted, as a share of the larger side.
-export const FIT_PAD = 0.25;
+// Pad around the parcel when the aerial is fitted, as a share of the larger
+// side (2026-12-09, owner: the outlines looked pasted on). 0.25 cropped so
+// tight the lot filled the picture and the aerial was blown up past its own
+// detail; 0.6 shows the street and the neighbours, so the outline reads as
+// part of the place.
+export const FIT_PAD = 0.6;
+// The narrowest ground width a fitted aerial covers, in metres: a small lot
+// still shows its block.
+export const MIN_FRAME_M = 70;
 
 const isFiniteNumber = v => typeof v === "number" && Number.isFinite(v);
 
@@ -97,6 +104,9 @@ export function fitBox(bbox, aspect) {
   let sx = bbox.maxX - bbox.minX, sy = bbox.maxY - bbox.minY;
   const pad = Math.max(sx, sy) * FIT_PAD;
   sx += pad * 2; sy += pad * 2;
+  // Never narrower than MIN_FRAME_M of ground (111,320 m per degree of longitude at the equator).
+  const minSx = MIN_FRAME_M / (111320 * c);
+  if (sx < minSx) sx = minSx;
   // Ground width / height must equal the image aspect: sx * c / sy = aspect.
   if ((sx * c) / sy >= aspect) sy = (sx * c) / aspect;
   else sx = (sy * aspect) / c;
