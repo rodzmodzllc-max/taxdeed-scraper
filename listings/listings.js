@@ -35,7 +35,9 @@
     return parts.join(" and ");
   }
 
-  function card(c, st) {
+  // One example per state, without its address or official page (owner, 2026-12-08):
+  // a free account opens those. `s`, the state's totals, is given on the page of all states.
+  function card(c, st, s) {
     var li = el("li", "l-card");
     li.dataset.ledger = c.ledger;
     if (https(c.photo)) {
@@ -48,7 +50,8 @@
     var b = el("div", "l-body");
     b.append(el("p", "l-kind", c.ledger === "auction" ? "Auction on " + day(c.sale_date)
       : c.dated_list ? "On the adjudicated property list" : "Available without an auction"));
-    b.append(el("h3", "", c.address), el("p", "l-place", place(c.county, st)));
+    if (s) b.prepend(el("h2", "", NAMES[st]), el("p", "l-total", totals(s)));
+    b.append(el(s ? "p" : "h3", s ? "l-place" : "", place(c.county, st)));
     var a = el("p", "l-amount");
     if (c.amount) a.append(el("span", "", c.amount_label), document.createTextNode(money(c.amount)));
     else { a.classList.add("l-none"); a.textContent = "No price published. Ask the office."; }
@@ -57,12 +60,9 @@
     if (facts.length) b.append(el("p", "l-facts", facts.join(" · ")));
     var read = [c.list_as_of ? "List dated " + day(c.list_as_of) : "", c.read_on ? "Checked " + day(c.read_on) : ""].filter(Boolean);
     if (read.length) b.append(el("p", "l-read", read.join(" · ")));
-    if (https(c.url)) {
-      var link = el("a", "l-link", "Open the official page");
-      link.href = c.url; link.target = "_blank"; link.rel = "noopener"; link.referrerPolicy = "origin";
-      link.setAttribute("aria-label", "Open the official page for " + c.address + " (new tab)");
-      b.append(link);
-    }
+    var more = signup(s ? "See all in " + NAMES[st] : "See the address and official page", appPage(st), st.toLowerCase());
+    more.className = "l-link";
+    b.append(more);
     li.append(b);
     return li;
   }
@@ -71,14 +71,9 @@
     list.forEach(function (c) { ul.append(card(c, st)); });
     return ul;
   }
-  // At most 3 properties per state without an account (owner, 2026-12-08). The
-  // published file holds no more; this also covers an older file.
-  function three(list) {
-    var auctions = list.filter(function (c) { return c.ledger === "auction"; });
-    var other = list.filter(function (c) { return c.ledger !== "auction"; });
-    // Both lists where a state has both, so an auction never hides what is available now.
-    var pick = other.slice(0, auctions.length ? 2 : 3);
-    return pick.concat(auctions.slice(0, 3 - pick.length));
+  // The published file holds one property per state; this also covers an older file.
+  function one(list) {
+    return (list.filter(function (c) { return c.ledger !== "auction"; }).concat(list)).slice(0, 1);
   }
   // A sale that has passed since the file was written is never shown.
   function open(list) {
@@ -112,7 +107,7 @@
     var out = [], shown = [], per = {};
     [["amounts", "Published prices and amounts", "The amount under the name its source gives it. The total to pay may be higher."],
       ["bids", "Opening bids and minimums", "Where bidding or an offer starts. Not a price: a property can sell for much more."]].forEach(function (g) {
-      var list = open(d[g[0]].listings).filter(function (c) { per[c.state] = (per[c.state] || 0) + 1; return per[c.state] <= 3; }), sec;
+      var list = open(d[g[0]].listings).filter(function (c) { per[c.state] = (per[c.state] || 0) + 1; return per[c.state] <= 1; }), sec;
       if (!list.length) return;
       sec = section(g[1], plural(d[g[0]].total, "match", "matches") + " in " + plural(d[g[0]].counties, "county", "counties") + ". " + (list.length < d[g[0]].total ? "Showing " + list.length + ". " : "") + g[2]);
       var ul = el("ul", "l-grid");
@@ -205,9 +200,9 @@
   function draw(doc) {
     if (view) return view === "sold" ? drawSold(doc) : view === "calendar" ? drawCalendar(doc) : drawUnder(doc);
     if (state) {
-      var s = doc.states[state] || {}, list = three(open(s.listings));
+      var s = doc.states[state] || {}, list = one(open(s.listings));
       if (!list.length) return message("No current " + NAMES[state] + " listings to show right now. New lists are checked every day.");
-      count.textContent = totals(s) + " in " + NAMES[state] + "." + (list.length < s.available + s.auctions ? " Here " + (list.length === 1 ? "is 1" : "are " + list.length) + " of them." : "");
+      count.textContent = totals(s) + " in " + NAMES[state] + "." + (list.length < s.available + s.auctions ? " Here is one of them." : "");
       if (list.length < s.available + s.auctions) seeRest(appPage(state), state.toLowerCase());
       count.hidden = false;
       return box.replaceChildren(grid(list, state));
@@ -218,16 +213,14 @@
       var s = doc.states[st], list = s ? open(s.listings) : [];
       if (!list.length) return;
       all += s.available + s.auctions;
-      var pick = three(list), sec = el("section", "l-state"), more = el("p", "l-more");
-      if (pick.length < s.available + s.auctions) more.append(signup("Sign up free to see all " + NAMES[st] + " listings", appPage(st), st.toLowerCase()));
-      sec.append(el("h2", "", NAMES[st]), el("p", "g-summary", totals(s)), grid(pick, st), more);
-      out.push(sec);
+      out.push(card(one(list)[0], st, s));
     });
     if (!out.length) return message("No listings to show right now. New lists are checked every day.");
-    count.textContent = num(all) + " properties on the lists TAXACQ follows, in " + out.length + " states. Here are a few from each.";
-    seeRest("/", "");
+    count.textContent = num(all) + " properties on the lists TAXACQ follows, in " + out.length + " states.";
     count.hidden = false;
-    box.replaceChildren.apply(box, out);
+    var ul = el("ul", "l-grid");
+    ul.append.apply(ul, out);
+    box.replaceChildren(ul);
   }
 
   fetch(SRC).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(draw)

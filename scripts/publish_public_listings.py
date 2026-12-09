@@ -13,9 +13,9 @@ Which rows (stricter than the signed-in app wherever the two differ):
   - Available rows their source confirmed in the last 7 days; auctions from two days ahead;
   - never a homestead property, never an amount under $100;
   - never a source in SAMPLE_EXCLUDED: lists whose publisher's terms are disputed stay behind sign-in.
-Which fields: address, county, kind, size, the published amount under the name its source gives it, the
-sale date, the official link, when it was read, and the stored public aerial image. Never an owner, case number,
-coordinate, assessed value or internal id; a parcel number only where the list names the property by nothing else.
+Which fields: county, kind, size, the published amount under the name its source gives it, the
+sale date, when it was read, and the stored public aerial image. Never an address, parcel
+number, official link (a free account opens those), owner, case number, coordinate, assessed value or internal id.
 
 Four files, so a page still open on an older one keeps working:
   v1.json        the sample per state, at most PER_STATE properties;
@@ -44,8 +44,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rest_pages  # noqa: E402
 
 BUCKET, OBJECT = "public-listings", "v1.json"
-PER_STATE = 3       # owner, 2026-12-08: no more than 3 properties per state without an account, all pages together
-MIN_SHOWN = 20
+PER_STATE = 1       # owner, 2026-12-08 ("we giving too much before the sign up"): one example per state, all pages together
+MEMBERS_ONLY = ("address", "url")      # never in a public file: they are what a free account opens
+MIN_SHOWN = 8
 MIN_AMOUNT = 100
 STATES = ("AL", "AZ", "CO", "FL", "LA", "MI", "MN", "MO", "OK", "PA", "SC", "TN", "TX", "WI", "WY")
 # Not counted and not sampled: the app shows customers only a subset of these two.
@@ -124,7 +125,7 @@ def kind_text(r: dict) -> str:
 
 
 def listing(r: dict) -> dict | None:
-    """The public card for a row, or None when it may not or cannot be shown."""
+    """The card for a row (public_card() is what leaves this script), or None when it may not or cannot be shown."""
     if r.get("homestead") or (r.get("source_id") or "") in SAMPLE_EXCLUDED or r["source"] not in ("laft", "auction"):
         return None
     address = re.sub(r"\s+", " ", str(r.get("address") or "")).strip()
@@ -157,6 +158,10 @@ def listing(r: dict) -> dict | None:
         if r.get("photo_captured_year"):
             out["photo_year"] = int(r["photo_captured_year"])
     return out
+
+
+def public_card(c: dict) -> dict:
+    return {k: v for k, v in c.items() if k not in MEMBERS_ONLY}
 
 
 def is_bid(c: dict) -> bool:
@@ -230,7 +235,7 @@ def build_under(rows_by_state: dict[str, list[dict]], today: datetime.date, now:
                 g["total"] += 1
                 g["counties"].add((st, c["county"]))
                 if any(c is p for p in public):
-                    g["listings"].append({"state": st, **c})
+                    g["listings"].append({"state": st, **public_card(c)})
     for groups in out["caps"].values():
         for g in groups.values():
             g["counties"] = len(g["counties"])
@@ -287,7 +292,7 @@ def build(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) 
     for st, rows in rows_by_state.items():
         out["states"][st] = {"available": sum(r["source"] == "laft" for r in rows),
                              "auctions": sum(r["source"] == "auction" for r in rows),
-                             "listings": sample(candidates(rows, today))}
+                             "listings": [public_card(c) for c in sample(candidates(rows, today))]}
     return out
 
 

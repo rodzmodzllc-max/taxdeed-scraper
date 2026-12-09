@@ -1314,17 +1314,11 @@ const LEDGERS = {
     title: "Auctions",
     nav: "Auctions",
     sub: "Property in a county tax deed sale: scheduled sales as last harvested from the county's auction site.",
-    // Home ledger strip (2026-11-09): one short line, never clamped mid-word.
-    // homeLine is state-neutral (expansion states inherit it); homeLineFL is
-    // Florida's own wording.
-    homeLine: "Scheduled tax sales, open to bidding.",
-    homeLineFL: "County tax deed sales with a scheduled date - you bid.",
     how: "You bid against other buyers on the county's own auction site. The figure shown is the opening bid, not the final price.",
     empty: "No auctions match. Auctions appear here once a county schedules a sale date - try clearing filters, or check Lands Available for property that failed to sell at auction.",
     tx: {
       title: "Auctions — Sheriff/Constable sales",
       sub: "Open to competitive bidding at a county Sheriff's or Constable's sale.",
-      homeLine: "Sheriff's and Constable's sales, open to bidding.",
       // Audit F72 (2026-11-03): rows come from several vendor listings (LGBS,
       // PBFCM, MVBA, GovEase), county RealAuction sheriff-sale sites and
       // county tax-office lists (Harris, Jefferson) - the ledger names no
@@ -1337,7 +1331,6 @@ const LEDGERS = {
     },
     la: {
       sub: "No Louisiana auction source is tracked.",
-      homeLine: "No Louisiana auction source is tracked.",
       how: "Louisiana tax sales are not harvested by this app.",
       empty: "No Louisiana auctions are tracked. Louisiana coverage is one parish's adjudicated-property list (see Available)."
     }
@@ -1348,14 +1341,11 @@ const LEDGERS = {
     title: "Available",
     nav: "Available",
     question: "What can I acquire now?",
-    homeLine: "Property offered outside an auction, as each source lists it.",
-    homeLineFL: "Lands Available for Taxes - bought over the counter, no bidding.",
     sub: "Property purchasable after a sale: Florida's Lands Available for Taxes list. Failed to sell at auction; bought over the counter from the Clerk - no bidding, no sale date. The listed opening bid is not the price to buy now: the Clerk adds later years' taxes, interest and fees.",
     how: "No auction and no competition - first come, first served from the clerk. The figure shown is the opening bid, not the price: statute adds interest, later years' taxes, documentary stamps and recording fees, and the clerk's statement gives the amount due.",
     empty: "No Lands Available listings match. This list is small by nature - a county only adds a parcel here after it fails to sell at auction, and it leaves again as soon as someone buys it.",
     tx: {
       title: "Available — Struck-off property",
-      homeLine: "Struck off at a sale and held by the taxing unit.",
       sub: "Failed to sell at auction; the taxing unit now holds it. Whether and how the unit resells it is set per taxing unit (Tex. Tax Code 34.05 - not verified against the statute's text): a struck-off listing is not automatically for sale, and not at a fixed price. Whether, and how long, the former owner can still redeem is Texas law that TAXACQ has not verified - see State rules.",
       // Audit F72: rows come from vendor listings (LGBS, PBFCM, MVBA) and the
       // counties' own trust / resale lists (Bexar, Montgomery, Orange,
@@ -1369,7 +1359,6 @@ const LEDGERS = {
     // Parish's own rows-updated date, never as available now.
     la: {
       title: "Available — Adjudicated Property",
-      homeLine: "Adjudicated property on the Parish's dated list.",
       sub: "Property adjudicated to East Baton Rouge Parish after no one bought it at the tax sale, from the Parish's open-data list. Each row shows the date the Parish last updated the list - it is not a statement that the property is available now.",
       how: "The list publishes no price. Under the Parish's process you make an offer (the price is negotiated) and pay the Parish's advanced costs separately - see each property's acquisition section. Confirm the property's current status with the Parish before acting.",
       empty: "No adjudicated properties match. Louisiana coverage is one parish (East Baton Rouge)."
@@ -1381,15 +1370,12 @@ const LEDGERS = {
     title: "Liens & Certificates",
     nav: "Liens & Certificates",
     question: "What tax lien or certificate am I buying?",
-    homeLine: "Tax liens and certificates - a claim on the property, not the land.",
-    homeLineFL: "County-held tax certificates, bought by assignment - a lien, not the land.",
     sub: "The lien instrument itself, never the land: county-held tax certificates available for purchase by assignment - a debt secured by the property, not the property.",
     how: "You are buying the lien, not the land. It earns interest until the owner redeems it; only if nobody redeems can you apply for a deed.",
     empty: "No certificates match. Certificates are county-held liens - the list moves as owners redeem them.",
     tx: {
       title: "Redeemable Tax Deeds",
       nav: "Redeemable Deeds",
-      homeLine: "Deeds still open to the former owner's redemption.",
       question: "What redeemable deed am I looking at?",
       sub: "A deed you already own, still subject to the former owner's right to redeem it for a premium under Texas law (Tex. Tax Code §34.21 - not verified against the statute's text here).",
       how: "Not a lien purchase - you own the deed. Not verified against the statute's text: the former owner can redeem within 180 days (25% flat premium) or 2 years for homestead/agricultural/mineral property (25% year 1, 50% year 2), on the aggregate cost, not the bid alone. General summary for orientation only - this app does not track redemption status or deadlines; confirm terms with a Texas attorney.",
@@ -1398,7 +1384,6 @@ const LEDGERS = {
     },
     la: {
       sub: "No Louisiana lien or certificate source is tracked.",
-      homeLine: "No Louisiana lien or certificate source is tracked.",
       how: "Louisiana tax-sale certificates are not harvested by this app.",
       empty: "No Louisiana liens or certificates are tracked."
     }
@@ -3906,7 +3891,6 @@ const authMsg = document.getElementById("authMsg");
 // Validation and progress messages are announced to screen readers.
 if (authMsg && !authMsg.hasAttribute("aria-live")) authMsg.setAttribute("aria-live", "polite");
 const authLead = document.getElementById("authLead");
-const authModeToggle = document.getElementById("authModeToggle");
 const passwordConfirmEl = document.getElementById("passwordConfirm");
 // Extra sign-up-only profile fields - same hidden/required toggle pattern as
 // passwordConfirmEl above, driven by setAuthMode(). Only relevant to signup;
@@ -3933,7 +3917,6 @@ function setAuthMode(mode) {
   if (authLead) authLead.textContent = signUp ? "Create an account" : "Sign in to continue";
   const btn = document.getElementById("signInBtn");
   if (btn) btn.textContent = signUp ? "Create account" : "Sign in";
-  if (authModeToggle) authModeToggle.textContent = signUp ? "Already have an account? Sign in" : "Need an account? Create one";
   if (passwordConfirmEl) { passwordConfirmEl.hidden = !signUp; passwordConfirmEl.required = signUp; passwordConfirmEl.value = ""; }
   SIGNUP_PROFILE_FIELDS.forEach(el => { if (el) { el.hidden = !signUp; el.required = signUp; el.value = ""; } });
   const pw = document.getElementById("password");
@@ -3953,9 +3936,6 @@ function setAuthMode(mode) {
   showResendConfirmation(false);
   syncAuthModeTabs(signUp);
 }
-if (authModeToggle) {
-  authModeToggle.addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
-}
 // Signed-out product section (index.html #landing, launch 2026-11-02): its
 // buttons only switch the sign-in card's mode and scroll - no request, no
 // state of their own. The card's "What TAXACQ is" link scrolls down to it.
@@ -3971,7 +3951,6 @@ if (authModeToggle) {
     if (first) setTimeout(() => first.focus({ preventScroll: true }), 400);
   };
   document.querySelectorAll("[data-landing-signup]").forEach(b => b.addEventListener("click", () => toCard("signup")));
-  document.querySelectorAll("[data-landing-signin]").forEach(b => b.addEventListener("click", () => toCard("signin")));
   // "Create a free account" on the public guide and listings pages (2026-12-07)
   // opens the card in create mode. After this script has run: setAuthMode uses
   // parts declared further down.
@@ -18804,10 +18783,6 @@ function applyNaturalQuery(nq) {
 // CSS only (home.css): the element's text is always the real figure.
 var HOME_FIRST_PAINT_DONE = false;
 var HOME_FIRST_PAINT = false;
-function homeLedgerLine(k) {
-  const cfg = ledgerCopy(k);
-  return (PAGE_STATE === "FL" && cfg.homeLineFL) || cfg.homeLine || cfg.sub || "";
-}
 function homeLedgerCardHtml(k, i) {
   const rows = shellActiveRows(k);
   const cfg = ledgerCopy(k);
@@ -18838,7 +18813,7 @@ function homeLedgerCardHtml(k, i) {
     <span class="home-ledger-kicker">${esc(ledgerNavName(k).toUpperCase())}</span>
     <span class="home-ledger-count${countUp ? " countup" : ""}" id="homeCount_${esc(k)}"${countUp ? ` style="--to:${n}"` : ""}>${countText}</span>
     <span class="home-ledger-unit">${zero ? `<span class="home-ledger-zero" title="${esc(zc.text)}">${esc(zeroLabel)}</span>` : `${esc(unit)}${PROPERTIES_LOADED && n ? ` across ${counties} ${esc(unitWordFor(counties))}` : ""}`}${extra.length ? " · " + extra.join(" · ") : ""}</span>
-    <span class="home-ledger-blurb">${esc(!fin && PROPERTIES_LOADED ? "Loading…" : zero ? zc.text : homeLedgerLine(k))}</span>
+    <span class="home-ledger-blurb">${esc(!fin && PROPERTIES_LOADED ? "Loading…" : zero ? zc.text : "")}</span>
     <span class="home-ledger-go">${k === "laft" ? "Explore" : "Open"} &rarr;</span>
   </button>`;
 }
@@ -21429,7 +21404,7 @@ var WELCOME_KEY = "tdw_welcome_v1";
 var WELCOME_NEW_DAYS = 60;
 var WELCOME_STEPS = {
   full: [
-    ["Pick a list", "Available (buy from the county now), Auctions (upcoming tax sales) or Liens & Certificates."],
+    ["Pick a list", "Available, Auctions or Liens & Certificates. How TAXACQ works, in the account menu, says what each one is."],
     ["Open a property", "Each record shows what it is, where it is and what the source published - with the source named and dated."],
     ["Follow How to acquire", "It leads to the official source: the county or office that sells it. Confirm the details there before you pay."]
   ],
@@ -21494,7 +21469,6 @@ function openWelcome(kind) {
     <p class="welcome-eyebrow">Welcome to TAXACQ</p>
     <h2 id="welcomeHead">Three steps from a listing to the official source</h2>
     ${welcomeStepsHtml("full")}
-    <p class="welcome-note">Every feature is explained under How TAXACQ works, in the account menu.</p>
     <button type="button" class="welcome-go" data-welcome-close>Get started</button>
   </div>`;
   document.body.appendChild(wrap);
@@ -21554,7 +21528,6 @@ function goFeature(k, btn) {
   else if (k === "watch") openWatchPicker(btn);
   else if (k === "alerts") openAlerts(btn);
   else if (k === "words") helpUi.open(btn);
-  else if (k === "welcome") openWelcome("full");
   else if (k === "support") { const b = document.getElementById("supportBtnMenu"); if (b) b.click(); }
   else if (SHELL_PAGES[k]) showPage(k);
 }
@@ -21648,7 +21621,6 @@ function helpTopics() {
     ["Learn how buying works", [
       ["guide", "Buyer's Guide", "The questions to settle before you pay, answered for each kind of sale.", [`Choose the kind of sale, then a ${unit}.`, "Read the answer. Its official source is next to it."]],
       ["words", "What the words mean", "How to read the figures, the dates and the labels.", ["Open it whenever a label is unclear."]],
-      ["welcome", "The three-step introduction", "The short version shown when you joined.", []],
       ["support", "Ask us", "Something is wrong, missing or hard to follow.", ["Write to us. Say which property or page it is about."]]
     ]]
   ];
@@ -21657,7 +21629,7 @@ function renderHelpPage() {
   const sec = ensureSimplePage("help");
   const topic = ([k, name, what, how]) => `<details class="help-topic"><summary><b>${esc(name)}</b><span>${esc(what)}</span></summary>
       ${how.length ? `<ol>${how.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
-      ${k ? `<button type="button" class="detail-btn" data-goto="${k}"${k === "welcome" ? ` data-welcome-open="1"` : ""}>Open ${esc(k === "saved" ? "Saved" : k === "list" ? "the list" : name)}</button>` : ""}</details>`;
+      ${k ? `<button type="button" class="detail-btn" data-goto="${k}">Open ${esc(k === "saved" ? "Saved" : k === "list" ? "the list" : name)}</button>` : ""}</details>`;
   sec.innerHTML = `<header class="cty-head"><h1 class="cty-title">How TAXACQ works</h1>
     <p class="cty-lede">TAXACQ shows what public offices publish about tax sales. You buy from the office, not from us. Tap a name to see how to use it.</p></header>
     <ol class="help-path"><li><b>Find</b> a property on a list or the map.</li><li><b>Check</b> it against the official source.</li><li><b>Watch</b> it so we tell you when it changes.</li><li><b>Buy</b> from the office or the auction site.</li></ol>
@@ -21746,7 +21718,7 @@ function installAuthModeTabs() {
   note.id = "authSignupNote";
   note.className = "auth-signup-note";
   note.hidden = true;
-  note.innerHTML = "<b>Free during early access, no approval wait.</b> Your account opens the Guided view of every listing as soon as you sign up - no card needed.";
+  note.innerHTML = "<b>Free during early access, no approval wait.</b> No card needed.";
   lead.after(note);
   tabs.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-auth-tab]");

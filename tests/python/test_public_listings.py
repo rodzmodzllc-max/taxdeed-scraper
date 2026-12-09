@@ -15,6 +15,7 @@ import publish_public_listings as pub  # noqa: E402
 TODAY = datetime.date(2026, 12, 7)
 ALLOWED = {"ledger", "county", "address", "url", "amount", "amount_label", "sale_date", "kind", "acres", "read_on",
            "list_as_of", "dated_list", "photo", "photo_year"}
+PUBLIC = ALLOWED - {"address", "url"}
 
 
 def row(i=1, **kw):
@@ -66,11 +67,15 @@ def test_sample_spreads_counties_mixes_both_lists_and_is_stable_within_a_week():
     rows.append(row(999, county="Soon", source="auction", sale_date="2026-12-08", url_auction="https://x.gov/a"))
     def pick(rows, day=TODAY):
         return pub.sample(pub.candidates(rows, day))
-    s = pick(rows)
-    assert pub.PER_STATE == 3 and [c["ledger"] for c in s] == ["auction", "available", "available"]
+
+    def pick3(rows, day=TODAY):
+        return pub.sample(pub.candidates(rows, day), 3)
+    assert pub.PER_STATE == 1 and len(pick(rows)) == 1
+    s = pick3(rows)
+    assert [c["ledger"] for c in s] == ["auction", "available", "available"]
     assert len({c["county"] for c in s}) == 3 and "Soon" not in {c["county"] for c in s}
-    assert s == pick(list(reversed(rows)), TODAY + datetime.timedelta(days=1))
-    assert len(pick(rows[:2])) == 2 and [c["ledger"] for c in pick(rows[60:])] == ["auction"] * 3
+    assert s == pick3(list(reversed(rows)), TODAY + datetime.timedelta(days=1))
+    assert len(pick3(rows[:2])) == 2 and [c["ledger"] for c in pick3(rows[60:])] == ["auction"] * 3
     assert pick([]) == []
     assert 300 in [c["amount"] for c in pick(rows + [low(500, 300, county="C1", address="LOT 4")])]
 
@@ -119,7 +124,7 @@ def test_low_amount_file_keeps_the_row_rules_and_counts_only_what_matches():
     for x in d["caps"].values():
         for v in x.values():
             for c in v["listings"]:
-                assert set(c) <= ALLOWED | {"state"} and c["amount"] >= pub.MIN_AMOUNT
+                assert set(c) <= PUBLIC | {"state"} and c["amount"] >= pub.MIN_AMOUNT
 
 
 def test_a_bid_is_never_among_the_prices():
@@ -133,15 +138,17 @@ def test_a_bid_is_never_among_the_prices():
     assert prices == {"Purchase price", "Estimated purchase price", "Published amount"}
 
 
-def test_no_page_adds_a_fourth_property_for_a_state():
-    """Owner, 2026-12-08: at most 3 properties per state without an account, all pages together."""
+def test_one_example_per_state_and_never_its_address_or_link():
+    """Owner, 2026-12-08: "we giving too much before the sign up". One per state, all pages together."""
     rows = {"OK": [low(i, 300 + i * 30, state="OK", county=f"O{i % 4}") for i in range(200)],
             "MI": [low(1000 + i, 300, state="MI", county=f"M{i % 6}") for i in range(60)]
             + [auction(5000 + i, 700, state="MI", county="Wayne") for i in range(9)],
             "AZ": [low(2000, 300, state="AZ", county="Maricopa")]}
     v1, under = pub.build(rows, TODAY, "n"), pub.build_under(rows, TODAY, "n")
     public = {st: {json.dumps(c, sort_keys=True) for c in s["listings"]} for st, s in v1["states"].items()}
-    assert {st: len(s["listings"]) for st, s in v1["states"].items()} == {"OK": 3, "MI": 3, "AZ": 1}
+    assert {st: len(s["listings"]) for st, s in v1["states"].items()} == {"OK": 1, "MI": 1, "AZ": 1}
+    text = json.dumps([v1, under])
+    assert "TEST DR" not in text and "http" not in text
     for groups in under["caps"].values():
         for g in groups.values():
             for c in g["listings"]:

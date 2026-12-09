@@ -2460,10 +2460,10 @@ await fpFailPage.close();
     await bp.waitForTimeout(300);
     const login = await gateText(bp);
     const title = await bp.title();
-    await bp.click('#authModeToggle');
+    await bp.click('.auth-tab[aria-pressed="false"]');
     await bp.waitForTimeout(150);
     const signup = await gateText(bp);
-    await bp.click('#authModeToggle');
+    await bp.click('.auth-tab[aria-pressed="false"]');
     await bp.click('#forgotPasswordBtn');
     await bp.waitForTimeout(150);
     const reset = await gateText(bp);
@@ -3461,7 +3461,7 @@ await navMap.close();
   const openAdmin = async pg => { await pg.goto(ADMIN_URL, { waitUntil: 'networkidle' }); await pg.waitForTimeout(600); };
   const onAdminShell = async pg => pg.evaluate(() => /admin\.html/.test(location.pathname) && !document.getElementById('adminShell').hidden);
   const fillSignUp = async (pg, email, password) => {
-    await pg.click('#authModeToggle');
+    await pg.click('.auth-tab[aria-pressed="false"]');
     await pg.fill('#firstName', 'Pat'); await pg.fill('#lastName', 'Example');
     await pg.fill('#email', email); await pg.fill('#password', password); await pg.fill('#passwordConfirm', password);
     await pg.click('#signInBtn');
@@ -3476,7 +3476,7 @@ await navMap.close();
   // A. Anonymous visitor: the sign-up form is offered; /admin is refused.
   const visitor = await ctx.newPage();
   await visitor.goto(APP_URL + '#/auctions', { waitUntil: 'networkidle' });
-  await visitor.click('#authModeToggle');
+  await visitor.click('.auth-tab[aria-pressed="false"]');
   results.signupFormOffered = await visitor.locator('#passwordConfirm').isVisible() && await visitor.locator('#firstName').isVisible();
   results.signupButtonText = ((await visitor.locator('#signInBtn').textContent()) || '').trim();
   await openAdmin(visitor);
@@ -3643,7 +3643,7 @@ await navMap.close();
   // rule too (supabase/functions/_shared/signup_password.js).
   const pwReq = await newPage({ viewport: { width: 1000, height: 800 } });
   await pwReq.goto(APP_URL + '&selfsignup=1' + '#/auctions', { waitUntil: 'networkidle' });
-  await pwReq.click('#authModeToggle');
+  await pwReq.click('.auth-tab[aria-pressed="false"]');
   results.signupPasswordField = await pwReq.evaluate(() => {
     const pw = document.getElementById('password');
     return { label: pw.closest('label').querySelector('span').textContent, required: pw.required, minLength: pw.minLength,
@@ -3698,7 +3698,7 @@ await navMap.close();
   // Sign-up -> back to sign-in: the field is a plain password field again (no minimum).
   const pwBack = await newPage({ viewport: { width: 1000, height: 800 } });
   await pwBack.goto(APP_URL + '#/auctions', { waitUntil: 'networkidle' });
-  await pwBack.click('#authModeToggle'); await pwBack.click('#authModeToggle');
+  await pwBack.click('.auth-tab[aria-pressed="false"]'); await pwBack.click('.auth-tab[aria-pressed="false"]');
   results.signupPasswordFieldSignin = await pwBack.evaluate(() => {
     const pw = document.getElementById('password');
     return { label: pw.closest('label').querySelector('span').textContent, minLength: pw.minLength, autocomplete: pw.autocomplete };
@@ -3720,7 +3720,7 @@ await navMap.close();
   results.oauthButtonMinHeight = await oaOn.evaluate(() => Math.min(...[...document.querySelectorAll('[data-oauth]')].map(b => Math.round(b.getBoundingClientRect().height))) >= 44);
   for (const p of ['google', 'azure']) { await oaOn.click(`[data-oauth="${p}"]`); await oaOn.waitForTimeout(150); }
   results.oauthCalls = await oaOn.evaluate(() => (window.__stubOAuthCalls || []).map(c => [c.provider, c.redirectTo.endsWith('/index.html'), c.scopes]));
-  await oaOn.click('#authModeToggle');
+  await oaOn.click('.auth-tab[aria-pressed="false"]');
   results.oauthShownInSignup = await oaOn.locator('[data-oauth]').count();
   await oaOn.close();
   const oaFail = await newPage({ viewport: { width: 1000, height: 800 } });
@@ -4502,7 +4502,7 @@ await navMap.close();
         brand: document.querySelector('#authGate h1').textContent.trim(), tagline: document.querySelector('#authGate .auth-tagline').textContent.trim(),
         bg: getComputedStyle(document.body).backgroundColor }));
       if ((await overflow(a)) > 0) problems.push(`${w}:login:overflow`);
-      await a.click('#authModeToggle'); await a.waitForTimeout(150);
+      await a.click('.auth-tab[aria-pressed="false"]'); await a.waitForTimeout(150);
       if ((await overflow(a)) > 0) problems.push(`${w}:signup:overflow`);
       const signupFields = await a.locator('#authGate .auth-field:visible').count();
       await a.close();
