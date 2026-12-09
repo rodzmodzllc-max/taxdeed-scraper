@@ -382,6 +382,31 @@ OK_OKLAHOMA_COUNTY_PARCELS = register(ParcelSourceConfig(
           "acres filled on 20, legal on 21; market / assessed / taxable are 0 on county-owned parcels and are not mapped.",
 ))
 
+# Arizona - Maricopa County Assessor "Parcels" (the Assessor's own ArcGIS
+# server, MapServer layer 0, polygons, maxRecordCount 1,000). `APN` is the
+# parcel number without dashes, the same form Maricopa's State CP list
+# publishes (one listing writes it with dashes; the alnum rule removes them on
+# both sides). Coordinates only: the centroid of the matched parcel's own
+# polygon. The partial list address is left as the list published it.
+AZ_MARICOPA_PARCELS = register(ParcelSourceConfig(
+    source_id="az_maricopa_assessor_parcels", state="AZ",
+    agency="Maricopa County Assessor's Office",
+    dataset="Parcels - Assessor ArcGIS MapServer layer 0",
+    landing_url="https://mcassessor.maricopa.gov/page/data_sales/",
+    layer_url="https://gis.mcassessor.maricopa.gov/arcgis/rest/services/Parcels/MapServer/0",
+    id_field="APN", id_rule="alnum", field_map={},
+    licence=("Service copyright / licence fields blank; accessInformation 'Maricopa County Assessor's Office'. Assessor "
+             "Data Downloads FAQ: selling or building products is allowed 'subject to applicable laws and disclosure "
+             "requirements'; commercial users must comply with Arizona law on the commercial use of public records, and "
+             "'Incorporating parcel data into a paid property platform may be commercial.' Owner's decision 2026-12-09: "
+             "approved for locating listings while the product is free; revisit the Assessor's commercial-purpose form "
+             "before any paid feature."),
+    publication_status="APPROVED", centroid=True, columns_verified=True, batch_size=100,
+    counties=("Maricopa",),
+    notes="Fields read live 2026-12-09 (APN, APN_DASH, LATITUDE, LONGITUDE, PHYSICAL_* , polygon). Sample of 20 Maricopa "
+          "State CP listings without coordinates: 20 matched exactly one feature each, all with polygon geometry.",
+))
+
 # Pennsylvania - Fayette County parcels on PASDA (Penn State), "Fayette County
 # Parcels region 202602". TAXIDNUM (NN-NN-NNNN) matched 12 of 20 sampled
 # repository parcels exactly; the others carry a unit suffix (-77, -98, ...)
