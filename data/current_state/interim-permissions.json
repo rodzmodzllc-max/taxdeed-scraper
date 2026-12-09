@@ -125,6 +125,366 @@
    "dataset": "*",
    "effective_on": "2026-12-09",
    "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_baldwin_county_parcels (fields read live and listings sample-matched 2026-12-09); https://isv.kcsgis.com/al.baldwin_revenue/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_baldwin_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_baldwin_county_parcels (fields read live and listings sample-matched 2026-12-09); https://isv.kcsgis.com/al.baldwin_revenue/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_baldwin_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_calhoun_county_parcels (fields read live and listings sample-matched 2026-12-09); https://gis.calhouncounty.org/arcgis/rest/services/Parcel_Viewer_IPV/MapServer",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_calhoun_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_calhoun_county_parcels (fields read live and listings sample-matched 2026-12-09); https://gis.calhouncounty.org/arcgis/rest/services/Parcel_Viewer_IPV/MapServer",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_calhoun_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_etowah_county_parcels (fields read live and listings sample-matched 2026-12-09); https://isv.kcsgis.com/al.etowah_revenue/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_etowah_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_etowah_county_parcels (fields read live and listings sample-matched 2026-12-09); https://isv.kcsgis.com/al.etowah_revenue/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_etowah_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_houston_county_parcels (fields read live and listings sample-matched 2026-12-09); https://isv.kcsgis.com/al.houston_revenue/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_houston_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_houston_county_parcels (fields read live and listings sample-matched 2026-12-09); https://isv.kcsgis.com/al.houston_revenue/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_houston_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_jefferson_county_parcels (fields read live and listings sample-matched 2026-12-09); https://jccgis.jccal.org/server/rest/services/Basemap/Parcels/MapServer",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_jefferson_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_jefferson_county_parcels (fields read live and listings sample-matched 2026-12-09); https://jccgis.jccal.org/server/rest/services/Basemap/Parcels/MapServer",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_jefferson_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_mobile_revenue_parcels (fields read live and listings sample-matched 2026-12-09); https://www.arcgis.com/home/item.html?id=07c93ca64bbf4fb8a8d49b7ea80ef067",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_mobile_revenue_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_mobile_revenue_parcels (fields read live and listings sample-matched 2026-12-09); https://www.arcgis.com/home/item.html?id=07c93ca64bbf4fb8a8d49b7ea80ef067",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_mobile_revenue_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_montgomery_county_parcels (fields read live and listings sample-matched 2026-12-09); https://mgmgis.montgomeryal.gov/arcgis/rest/services/Parcels/MapServer",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_montgomery_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_montgomery_county_parcels (fields read live and listings sample-matched 2026-12-09); https://mgmgis.montgomeryal.gov/arcgis/rest/services/Parcels/MapServer",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_montgomery_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_morgan_county_parcels (fields read live and listings sample-matched 2026-12-09); https://isv.kcsgis.com/al.morgan_revenue/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_morgan_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_morgan_county_parcels (fields read live and listings sample-matched 2026-12-09); https://isv.kcsgis.com/al.morgan_revenue/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_morgan_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_talladega_county_parcels (fields read live and listings sample-matched 2026-12-09); https://isv.kcsgis.com/al.talladega_revenue/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_talladega_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "harvesters/enrichment/sources.py al_talladega_county_parcels (fields read live and listings sample-matched 2026-12-09); https://isv.kcsgis.com/al.talladega_revenue/",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "AL",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties / And map locations\" - place Alabama listings with official county parcel maps while the product is free)",
+   "source_id": "al_talladega_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
    "evidence_ref": "harvesters/enrichment/sources.py az_maricopa_assessor_parcels (fields read live and 20 of 20 sampled listings matched 2026-12-09); Assessor Data Downloads FAQ https://mcassessor.maricopa.gov/page/data_sales/",
    "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
    "expires_on": "2027-04-12",
@@ -9240,12 +9600,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 465
+   "2027-04-12": 483
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 68
   },
-  "records": 465,
-  "sources": 129
+  "records": 483,
+  "sources": 138
  }
 }

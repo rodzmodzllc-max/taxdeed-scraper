@@ -92,6 +92,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PARCELID = the 16-digit number without the county code, PID the dashed form with it, polygon; 162,710 features). Sample of 22 Baldwin listings: 22 matched exactly one feature.",
+   "county": "Baldwin",
+   "evidence": "Fields read live 2026-12-09 (PARCELID = the 16-digit number without the county code, PID the dashed form with it, polygon; 162,710 features). Sample of 22 Baldwin listings: 22 matched exactly one feature.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Baldwin_Public_ISV MapServer layer 31 'Parcels'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Baldwin County Revenue Commission, Alabama (Public ISV, hosted by KCS)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_baldwin_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://isv.kcsgis.com/al.baldwin_revenue/"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state AL; last completeness UNKNOWN",
    "county": "Barbour",
    "evidence": "LIVE CAPTURE 2026-12-07 (live read 2026-12-07 (workstation, docs/alabama.md)): Alabama Department of Revenue, Property Tax Division - al_ador_transcripts; OWNER DECISION 2026-12-07 ('Do all'; published on an internal risk acceptance; INTERIM permission); docs/alabama.md",
@@ -239,6 +261,28 @@
    "source_type": "DOCUMENT",
    "state": "AL",
    "url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PARCEL_NUMBER = the 16-digit number, polygon; 75,679 features). Sample of 22 Calhoun listings: 21 matched exactly one feature; 1 carries a placeholder number (no key).",
+   "county": "Calhoun",
+   "evidence": "Fields read live 2026-12-09 (PARCEL_NUMBER = the 16-digit number, polygon; 75,679 features). Sample of 22 Calhoun listings: 21 matched exactly one feature; 1 carries a placeholder number (no key).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Parcel_Viewer_IPV MapServer layer 106 'Owner Parcels'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Calhoun County, Alabama (county mapping office, Parcel Viewer)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_calhoun_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://gis.calhouncounty.org/arcgis/rest/services/Parcel_Viewer_IPV/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -742,6 +786,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PARCELID = the 16-digit number, polygon; 75,757 features). Sample of 22 Etowah listings: 22 matched exactly one feature. (The City of Gadsden's TaxParcel layer returns no geometry and covers the city only - not used.)",
+   "county": "Etowah",
+   "evidence": "Fields read live 2026-12-09 (PARCELID = the 16-digit number, polygon; 75,757 features). Sample of 22 Etowah listings: 22 matched exactly one feature. (The City of Gadsden's TaxParcel layer returns no geometry and covers the city only - not used.)",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Etowah_Public_ISV MapServer layer 91 'Parcels'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Etowah County Revenue Commission, Alabama (Parcel Viewer, hosted by KCS)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_etowah_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://isv.kcsgis.com/al.etowah_revenue/"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state AL; last completeness UNKNOWN",
    "county": "Fayette",
    "evidence": "LIVE CAPTURE 2026-12-07 (live read 2026-12-07 (workstation, docs/alabama.md)): Alabama Department of Revenue, Property Tax Division - al_ador_transcripts; OWNER DECISION 2026-12-07 ('Do all'; published on an internal risk acceptance; INTERIM permission); docs/alabama.md",
@@ -917,6 +983,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PARCEL_NUMBER = the 16-digit number, polygon; 61,752 features). Sample of 22 Houston listings: 22 matched exactly one feature.",
+   "county": "Houston",
+   "evidence": "Fields read live 2026-12-09 (PARCEL_NUMBER = the 16-digit number, polygon; 61,752 features). Sample of 22 Houston listings: 22 matched exactly one feature.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Houston_Public_ISV MapServer layer 42 'Parcels'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Houston County Revenue Commission, Alabama (Public ISV, hosted by KCS)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_houston_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://isv.kcsgis.com/al.houston_revenue/"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state AL; last completeness UNKNOWN",
    "county": "Jackson",
    "evidence": "LIVE CAPTURE 2026-12-07 (live read 2026-12-07 (workstation, docs/alabama.md)): Alabama Department of Revenue, Property Tax Division - al_ador_transcripts; OWNER DECISION 2026-12-07 ('Do all'; published on an internal risk acceptance; INTERIM permission); docs/alabama.md",
@@ -964,6 +1052,28 @@
    "source_type": "DOCUMENT",
    "state": "AL",
    "url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PID = the 16-digit parcel number, polygon; 410,194 features). Samples of 24 and 200 Jefferson listings (Birmingham and Bessemer divisions): 22 of 24 and 189 of 200 matched exactly one feature; 3 of 200 hit two features (AMBIGUOUS, nothing written); 2 of 200 carry a placeholder number (no key).",
+   "county": "Jefferson",
+   "evidence": "Fields read live 2026-12-09 (PID = the 16-digit parcel number, polygon; 410,194 features). Samples of 24 and 200 Jefferson listings (Birmingham and Bessemer divisions): 22 of 24 and 189 of 200 matched exactly one feature; 3 of 200 hit two features (AMBIGUOUS, nothing written); 2 of 200 carry a placeholder number (no key).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Parcels - Basemap/Parcels MapServer layer 0 (rebuilt nightly from the Tax Assessor's boundaries)",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Jefferson County Commission, Alabama (Information Technology Services - GIS Division)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_jefferson_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://jccgis.jccal.org/server/rest/services/Basemap/Parcels/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -1267,6 +1377,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (Parcel_Number = the 16-digit number written NNNNNNNNNNNNN.NNN, polygon; 214,100 features). Sample of 22 Mobile listings: 14 of the 15 with a 16-digit number matched exactly one feature; 7 carry a 13- or 15-digit Mobile number with no sub-parcel digits (no key - never padded).",
+   "county": "Mobile",
+   "evidence": "Fields read live 2026-12-09 (Parcel_Number = the 16-digit number written NNNNNNNNNNNNN.NNN, polygon; 214,100 features). Sample of 22 Mobile listings: 14 of the 15 with a 16-digit number matched exactly one feature; 7 carry a 13- or 15-digit Mobile number with no sub-parcel digits (no key - never padded).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Mobile County Alabama Tax Parcels - MCRC_Public_Parcels FeatureServer layer 0",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Mobile County Revenue Commission, Alabama (Mapping Department)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_mobile_revenue_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://www.arcgis.com/home/item.html?id=07c93ca64bbf4fb8a8d49b7ea80ef067"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state AL; last completeness UNKNOWN",
    "county": "Monroe",
    "evidence": "LIVE CAPTURE 2026-12-07 (live read 2026-12-07 (workstation, docs/alabama.md)): Alabama Department of Revenue, Property Tax Division - al_ador_transcripts; OWNER DECISION 2026-12-07 ('Do all'; published on an internal risk acceptance; INTERIM permission); docs/alabama.md",
@@ -1317,6 +1449,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PID = the 16-digit parcel number, ParcelNo the spaced form, polygon; 106,251 features across the county's municipality codes). Sample of 22 Montgomery listings: 21 matched exactly one feature; 1 carries a 17-digit number (no key).",
+   "county": "Montgomery",
+   "evidence": "Fields read live 2026-12-09 (PID = the 16-digit parcel number, ParcelNo the spaced form, polygon; 106,251 features across the county's municipality codes). Sample of 22 Montgomery listings: 21 matched exactly one feature; 1 carries a 17-digit number (no key).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Parcels - DBO.Parcels MapServer layer 0",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "City of Montgomery, Alabama GIS (county-wide tax parcels, every municipality code)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_montgomery_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://mgmgis.montgomeryal.gov/arcgis/rest/services/Parcels/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state AL; last completeness UNKNOWN",
    "county": "Morgan",
    "evidence": "LIVE CAPTURE 2026-12-07 (live read 2026-12-07 (workstation, docs/alabama.md)): Alabama Department of Revenue, Property Tax Division - al_ador_transcripts; OWNER DECISION 2026-12-07 ('Do all'; published on an internal risk acceptance; INTERIM permission); docs/alabama.md",
@@ -1339,6 +1493,28 @@
    "source_type": "DOCUMENT",
    "state": "AL",
    "url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PID = the 16-digit number, polygon; 76,972 features). Sample of 22 Morgan listings: 22 matched exactly one feature.",
+   "county": "Morgan",
+   "evidence": "Fields read live 2026-12-09 (PID = the 16-digit number, polygon; 76,972 features). Sample of 22 Morgan listings: 22 matched exactly one feature.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Morgan County Revenue GIS (Public) - Morgan_Public_ISV MapServer layer 132 'Parcels'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Morgan County Revenue Commission, Alabama (Revenue GIS, hosted by KCS)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_morgan_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://isv.kcsgis.com/al.morgan_revenue/"
   },
   {
    "access": "ACCESSIBLE",
@@ -1589,6 +1765,28 @@
    "source_type": "DOCUMENT",
    "state": "AL",
    "url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PARCELID = the 16-digit number, polygon; 58,013 features). Sample of 22 Talladega listings: 22 matched exactly one feature.",
+   "county": "Talladega",
+   "evidence": "Fields read live 2026-12-09 (PARCELID = the 16-digit number, polygon; 58,013 features). Sample of 22 Talladega listings: 22 matched exactly one feature.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Talladega County Revenue GIS (Public) - Talladega_Public_ISV MapServer layer 51 'Parcels'",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Talladega County Revenue Commission, Alabama (Revenue GIS, hosted by KCS)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "al_talladega_county_parcels",
+   "source_type": "GIS",
+   "state": "AL",
+   "url": "https://isv.kcsgis.com/al.talladega_revenue/"
   },
   {
    "access": "ACCESSIBLE",
@@ -15638,14 +15836,15 @@
  ],
  "summary": {
   "AL": {
-   "APPROVED": 68,
+   "APPROVED": 77,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 1,
    "by_type": {
     "DOCUMENT": 67,
+    "GIS": 9,
     "GOVERNMENT": 2
    },
-   "sources": 69
+   "sources": 78
   },
   "AR": {
    "APPROVED": 0,

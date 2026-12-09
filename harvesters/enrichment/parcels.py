@@ -41,7 +41,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable
 from urllib.parse import urlencode
 
-__all__ = ["ID_RULES", "ParcelSourceConfig", "MatchResult", "Coverage", "normalize_id", "enrichment_allowed",
+__all__ = ["ID_RULES", "QUERY_SPELLINGS", "ParcelSourceConfig", "MatchResult", "Coverage", "normalize_id", "enrichment_allowed",
            "query_urls", "post_form", "socrata_features", "index_features", "match_rows", "plan_update", "polygon_centroid", "polygon_area_sqft",
            "LAYER_URL_RE", "DERIVED_AREA_NOTE"]
 
@@ -76,6 +76,28 @@ ID_RULES: dict[str, Callable[[str], str]] = {
     # parcel polygon through the bare number (TX enrichment, 2026-10-28:
     # Waller's PBFCM list carries both 'R' parcels and 'N' mineral leases).
     "r_account": lambda v: (lambda m: m.group(1).lstrip("0") if m else "")(re.fullmatch(r"R?(\d+)", v.strip().upper())),
+    # An Alabama Department of Revenue tax-sale transcript's PARCEL ID (2026-12-09,
+    # Alabama locations): the two-digit ADOR county code (the same two digits that
+    # open the row's C/S number), then the county's own 16-digit parcel number
+    # (TT RR SS Q BBB PPP.SSS written without separators), then 0, 1, 2 or 4
+    # trailing digits the county layers do not publish. The key is those 16
+    # digits - the county code and the trailing digits are dropped, nothing is
+    # padded. Any other length (a 13- or 15-digit Mobile account, a 21-digit
+    # value) has no 16-digit parcel number in this form and yields no key; so
+    # does a number whose township, range and section are all zero (a
+    # placeholder such as a personal-property or unmapped account - Jefferson's
+    # layer carries several placeholder polygons numbered that way).
+    # A ROW-side rule only (ParcelSourceConfig.row_id_rule): the county layers
+    # publish the 16 digits themselves.
+    "al_ador_ppin": lambda v: (lambda d: d[2:18] if len(d) in (18, 19, 20, 22) and d[2:8] != "000000" else "")(re.sub(r"\D", "", v)),
+}
+
+# How a normalized row key is SPELLED in a layer's query, when the layer stores
+# its identifier with separators the key does not carry (id_query "normalized").
+# The answer is still matched on the normalized form of both sides.
+QUERY_SPELLINGS: dict[str, Callable[[str], str]] = {
+    # 16 digits as NNNNNNNNNNNNN.NNN (Mobile County Revenue Commission's Parcel_Number)
+    "ppin_dot3": lambda k: f"{k[:-3]}.{k[-3:]}" if len(k) > 3 else k,
 }
 
 # Columns this pipeline may write, and their type. Anything else in a field
@@ -217,6 +239,14 @@ class ParcelSourceConfig:
     # socrata transport: the dataset column holding the parcel geometry
     # (GeoJSON), read only for derived_lot_area and / or centroid.
     geometry_field: str | None = None
+    # 2026-12-09 (Alabama locations): the rule applied to the ROW's identifier
+    # when the row writes it differently from the layer (an ADOR transcript's
+    # parcel carries the state's county code before the county parcel number).
+    # None = id_rule on both sides. The layer side always uses id_rule.
+    row_id_rule: str | None = None
+    # With id_query "normalized": a QUERY_SPELLINGS key writing the row key the
+    # way the layer stores it. None = the key as is.
+    query_spelling: str | None = None
 
     def __post_init__(self) -> None:
         if self.transport not in TRANSPORTS:
@@ -248,6 +278,13 @@ class ParcelSourceConfig:
             raise ValueError(f"{self.source_id}: id_query must be string, number or normalized")
         if self.id_rule not in ID_RULES:
             raise ValueError(f"{self.source_id}: unknown id_rule {self.id_rule!r}")
+        if self.row_id_rule is not None:
+            if self.row_id_rule not in ID_RULES:
+                raise ValueError(f"{self.source_id}: unknown row_id_rule {self.row_id_rule!r}")
+            if self.county_id or self.transport != "arcgis" or self.id_query != "normalized":
+                raise ValueError(f"{self.source_id}: a row_id_rule needs an arcgis layer queried with id_query 'normalized'")
+        if self.query_spelling is not None and (self.query_spelling not in QUERY_SPELLINGS or self.id_query != "normalized"):
+            raise ValueError(f"{self.source_id}: query_spelling must be a QUERY_SPELLINGS key used with id_query 'normalized'")
         bad_cond = set(self.conditional_map) & set(self.field_map)
         if bad_cond:
             raise ValueError(f"{self.source_id}: column(s) {sorted(bad_cond)} are both mapped and conditional")
@@ -295,6 +332,11 @@ class ParcelSourceConfig:
         if county is not None and county in self.county_id:
             return self.county_id[county][1]
         return self.id_rule
+
+    def row_rule_for(self, county: str | None = None) -> str:
+        """The rule normalizing the ROW's identifier (id_rule unless the row
+        writes the identifier in another form - row_id_rule)."""
+        return self.row_id_rule or self.id_rule_for(county)
 
     def file_url(self, county: str) -> str:
         return self.file_url_template.format(fips=self.county_fips[county])
@@ -399,8 +441,11 @@ def query_urls(cfg: ParcelSourceConfig, county: str, raw_ids: Iterable[str]) -> 
         ids = sorted({k for k in (normalize_id(i, cfg.id_rule) for i in ids) if k and k.isdigit()}, key=int)
     elif cfg.id_query == "normalized":
         # The layer stores the identifier in its normalized spelling (e.g. a
-        # PIN written without its dashes): ask for exactly that string.
-        ids = sorted({k for k in (normalize_id(i, cfg.id_rule) for i in ids) if k})
+        # PIN written without its dashes): ask for exactly that string. The
+        # ids are the ROWS' identifiers, so the row's rule applies; a
+        # query_spelling writes the key the way the layer stores it.
+        spell = QUERY_SPELLINGS[cfg.query_spelling] if cfg.query_spelling else (lambda k: k)
+        ids = sorted({spell(k) for k in (normalize_id(i, cfg.row_rule_for()) for i in ids) if k})
     urls = []
     for i in range(0, len(ids), cfg.batch_size):
         chunk = ids[i:i + cfg.batch_size]
@@ -506,7 +551,7 @@ def match_rows(cfg: ParcelSourceConfig, rows: Iterable[dict], index: dict[tuple[
     out = []
     for r in rows:
         county_key = r.get("county") if cfg.county_id else None
-        rule = cfg.id_rule_for(county_key)
+        rule = cfg.row_rule_for(county_key)
         key = normalize_id(r.get(cfg.row_id_column), rule)
         if key is None:
             out.append(MatchResult(r["id"], "NO_IDENTIFIER", reason="row carries no parcel/account identifier with a digit"))
@@ -743,7 +788,7 @@ def plan_update(cfg: ParcelSourceConfig, row: dict, match: MatchResult, *, recor
     layer = cfg.file_url(county_key) if cfg.transport == "county_file" and county_key in cfg.county_fips else cfg.layer_url
     meta = {"source_id": cfg.source_id, "dataset": cfg.dataset, "agency": cfg.agency, "layer_url": layer,
             "matched_id_field": match.feature.get("_matched_field") or cfg.id_field, "matched_row_column": cfg.row_id_column,
-            "matched_parcel_id": match.key, "id_rule": cfg.id_rule_for(county_key),
+            "matched_parcel_id": match.key, "id_rule": cfg.row_rule_for(county_key),
             "licence": cfg.licence, "value_year": year, "recorded_at": recorded_at}
     if cfg.latest_field and attrs.get(cfg.latest_field) not in (None, ""):
         meta["record_of"] = f"{cfg.latest_field}={attrs.get(cfg.latest_field)} (latest published)"
