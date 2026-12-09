@@ -133,7 +133,8 @@ def test_acquisition_card_and_dashboard_share_one_verified_rule():
 
 
 def test_signin_preview_is_labelled_illustrative_and_carries_no_live_data():
-    # The owner decision: the signed-out page shows illustrative content only.
+    # The drawn sample in the HTML stays labelled; app.js swaps in real public
+    # examples and their own caption (owner, 2026-12-08, "a scrolling preview of properties").
     for page in ["index.html", "la.html", "tx.html"]:
         text = _page(page)
         assert "Illustrative example — not a live listing." in text, page
