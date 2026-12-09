@@ -220,3 +220,90 @@ Florida shows credit and changes only. The response leaves attribution and discl
 4. Decide whether to wire the writer into a workflow, and on what schedule.
 
 PR #144 (`feat/parcel-boundary-storage`) carried an earlier, unmerged design for the same storage. This change supersedes its permission matrix with the approval register and renumbers its migration. Its bigint `property_id` is corrected to `uuid`, which is what `properties.id` actually is.
+
+## Outlines in every state: the enrichment parcel layers (2026-12-09)
+
+The product owner, 2026-12-09, verbatim: "Yes outlines on all properties". That
+is recorded as the owner's display decision for official government parcel
+layers while the product is free - an internal risk acceptance, not the
+source's permission.
+
+- **Sources** (`harvesters/boundary/sources.py` `LAYER_SOURCE_IDS` /
+  `LAYER_SOURCES`): every APPROVED, column-verified parcel layer of the
+  attribute enrichment (`harvesters/enrichment/sources.py`) whose geometry
+  type was read live as polygons - CO OIT statewide parcels, EBR tax parcels
+  (LA, Socrata `the_geom`), St. Louis City (MO), Wayne County and Detroit (MI),
+  Oklahoma County and OKC government-owned parcels (OK), Maricopa (AZ),
+  Fayette (PA), Horry (two layers) and Oconee (SC), and the Harris, Tarrant,
+  Hunt, Harrison, Grimes, Bandera, Smith and Bowie appraisal-district layers
+  (TX). Not: point layers (Horry address points), tables (Douglas CO),
+  UNREVIEWED layers (WI V12, Jim Wells CAD), the StratMap per-county files (no
+  feature identifier in the file read) and Florida's county layers (Florida
+  keeps the DOR files).
+- **Join**: the layer's own (`parcels.query_where_clauses` for the query,
+  `parcels.index_features` for the match): its identifier attribute(s) and
+  rule, its row scope (`row_source_ids`) and, for a statewide layer, the
+  county. A key that reaches two features is AMBIGUOUS; a feature naming
+  several parcels or sharing its polygon with another identifier is refused;
+  the plan rules above apply unchanged.
+- **Read**: the layer's metadata first (polygon, GeoJSON, object-id field) -
+  anything else refuses the read. Every batch is POSTed, retried twice; one
+  that still fails or is truncated makes the whole source INCOMPLETE and
+  nothing of it is written.
+- **Permission**: `data/source_permissions.csv` fetch / store / display for
+  dataset `parcel_boundary_geometry` (OWNER_PERMISSION_REQUIRED /
+  INTERNAL_RISK_ACCEPTANCE, effective 2026-12-09, expires 2027-04-12,
+  `excluded_from_paid_tier`, display also `attribution_terms_recorded`).
+  `permissions._applicable` now prefers a record naming the asked dataset
+  over a `'*'` record in the same jurisdiction tier (a `'*'` BLOCKED /
+  RESTRICTED record still denies), so the layers' `'*'` attribute records
+  are untouched. Approval rows: `data/source_approvals.csv`, basis
+  `OWNER_INTERIM_ACCEPTANCE`.
+- **Storage**: `scripts/migrations/057_parcel_boundary_layer_sources.sql`
+  (NOT applied) adds one `parcel_boundary_sources` row per layer; a source
+  without its row is refused before any request.
+- **Runs**: `.github/workflows/parcel-boundaries-layers.yml` - manual dispatch
+  (dry_run by default, apply needs confirm `APPLY`, `source` = one id or
+  `layers`) and a weekly scheduled apply, Mondays 10:05 UTC.
+
+### Outlines in all states (2026-12-09)
+
+The product owner, 2026-12-09, verbatim: "Outlines in all states" (after "Yes
+outlines on all properties"). More official government parcel layers became
+boundary sources, with the same rules as above (exact identifier match, one
+feature per record, a failed or partial read writes nothing, nothing deleted,
+counts-only logs). Each layer's fields and geometry type were read live and the
+county's listings sample-matched on 2026-12-09; the counts are in each
+config's `notes` (`harvesters/enrichment/sources.py`).
+
+- **Alabama**: the nine county layers registered for locations (Jefferson,
+  Montgomery, Mobile, Calhoun, Etowah, Talladega, Houston, Morgan, Baldwin),
+  plus Shelby, Russell, Dallas, Macon, Barbour, DeKalb and Madison (also
+  located, like the nine). Shelby's layer writes a one-digit range and
+  Russell's a two-digit quarter: row rules `al_ppin_r1` / `al_ppin_q2` and
+  query spellings `ppin_r1_spaced` / `ppin_q2_spaced`; Madison's dashed form is
+  `ppin_dashed`. Capture CAMA (gis.capturecama.com, maps.shelbyal.com) and KCS
+  services are the county offices' own public parcel maps run by their
+  contractors.
+- **Tennessee**: the Shelby County Assessor's certified parcels
+  (`tn_shelby_assessor_parcels`; the state Comptroller layer omits Shelby),
+  rule `tn_shelby_parcel` (the Land Bank's trailing 0 = no suffix). The host
+  needs TLS legacy renegotiation (`legacy_tls_renegotiation`; certificates are
+  still verified).
+- **South Carolina**: York County's own parcels (`sc_york_county_parcels`,
+  TAXMAPID).
+- **Minnesota**: MnGeo's open-county compilation for Ramsey and Wright
+  (`mn_mngeo_open_parcels`, county_pin + co_name) and Hubbard County's own
+  tax parcels (`mn_hubbard_county_parcels`, DOTPIN).
+- **Wisconsin**: the V12 statewide layer for Dane and Sauk. Its attribute
+  publication stays UNREVIEWED (the enrichment still refuses it); its outlines
+  are owner-approved (`OWNER_DISPLAY_APPROVED` in
+  `harvesters/boundary/sources.py`). Sauk writes PARCELID with dashes:
+  `county_query_spellings` = `dash_3_4_5`.
+- **Storage**: `scripts/migrations/058_parcel_boundary_sources_all_states.sql`
+  (NOT applied) adds their `parcel_boundary_sources` rows.
+- **Not covered**: Geneva AL (no public parcel layer found), Colbert AL (the
+  county's KCS service needs a token), Bullock AL (its layer writes the county
+  code into the number; not configured), the other Alabama counties with a
+  handful of listings (not surveyed in this pass), and Georgetown SC (the
+  statewide SCDOT parcel service needs a token).

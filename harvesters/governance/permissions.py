@@ -404,8 +404,25 @@ def _applicable(records, source_id, operation, state, county, dataset) -> list[P
         [r for r in cands if r.state == "US"],
     ):
         if tier:
-            return tier
+            return _most_specific_dataset(tier, dataset)
     return []
+
+
+def _most_specific_dataset(tier: list[PermissionRecord], dataset: str | None) -> list[PermissionRecord]:
+    """Within one jurisdiction tier, records naming the asked dataset beat '*'
+    records - the same rule as a county row beating a state row (2026-12-09:
+    a parcel layer's '*' fetch record for attributes and its own
+    parcel_boundary_geometry records). A '*' record that BLOCKS or RESTRICTS
+    is never out-ranked: then every record of the tier applies, so the block
+    (or the conflict) still denies."""
+    if dataset is None:
+        return tier
+    exact = [r for r in tier if r.dataset == dataset]
+    if not exact or len(exact) == len(tier):
+        return tier
+    if any(r.status in ("BLOCKED", "RESTRICTED") for r in tier if r.dataset == "*"):
+        return tier
+    return exact
 
 
 class Permissions:

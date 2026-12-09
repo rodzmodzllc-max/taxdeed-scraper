@@ -147,7 +147,9 @@ def plan_refresh(records: list[dict], raw_features: list[dict], stored: dict, sr
             f, rec = feature_of[pid], by_pid[pid]
             rows.append({
                 "property_id": pid, "state": rec.get("state") or src.state, "county": rec.get("county") or "",
-                "parcel": str(rec.get(src.record_key) or ""), "source_id": src.source_id,
+                # A layer source joins on a derived key (_bkey); the record's
+                # own identifier as it holds it travels as _parcel.
+                "parcel": str(rec.get("_parcel", rec.get(src.record_key)) or ""), "source_id": src.source_id,
                 "source_dataset": dataset or src.dataset, "source_feature_id": f["feature_id"],
                 "source_dataset_date": dataset_date,
                 "geometry": f["geometry"], "content_sha256": f["sha256"],

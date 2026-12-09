@@ -33,7 +33,10 @@ FL, UT = "fl_dor_pto_parcel_gis", "ut_ugrc_lir_saltlake"
 APP = (REPO / "public/app.js").read_text(encoding="utf-8")
 M034 = (REPO / "scripts/migrations/034_parcel_boundaries.sql").read_text(encoding="utf-8")
 M035 = (REPO / "scripts/migrations/035_parcel_boundary_county_refresh.sql").read_text(encoding="utf-8")
-M_BOUNDARY = M034 + "\n" + M035          # 034 as deployed, then the 035 upgrade
+M057 = (REPO / "scripts/migrations/057_parcel_boundary_layer_sources.sql").read_text(encoding="utf-8")
+M058 = (REPO / "scripts/migrations/058_parcel_boundary_sources_all_states.sql").read_text(encoding="utf-8")
+# 034 as deployed, the 035 upgrade, the 057 and 058 layer sources
+M_BOUNDARY = M034 + "\n" + M035 + "\n" + M057 + "\n" + M058
 
 
 def poly(x, y, h=0.0003, extra=True):
@@ -50,8 +53,12 @@ def feat(pid, oid, geom):
 
 # --- exact source-to-dataset scope mapping -----------------------------------
 
-def test_boundary_sources_are_exactly_the_two_approved_sources():
-    assert set(S.SOURCES) == set(A.load()) == {FL, UT}
+def test_boundary_sources_are_exactly_the_approved_sources():
+    # The two written / published approvals, plus the enrichment parcel layers
+    # the owner approved for outlines on 2026-12-09 (test_parcel_boundary_layers.py).
+    layers = {s.source_id for s in S.LAYER_SOURCES}
+    assert set(S.SOURCES) == set(A.load()) == {FL, UT} | layers
+    assert FL not in layers and UT not in layers
 
 
 def test_each_source_maps_its_own_dataset_and_names_what_is_unresolved():
@@ -87,7 +94,7 @@ def test_expected_cadence_is_separate_from_the_actual_refresh():
 
 
 def test_evidence_records_only_what_was_supplied():
-    for a in A.load().values():
+    for a in (A.load()[FL], A.load()[UT]):
         assert a.evidence_received_on == ""             # never supplied, never invented
         assert "Implement Confirmed Florida DOR and Utah UGRC Parcel Approvals" in a.evidence_ref
         assert "@" not in a.evidence_ref + a.evidence_sender   # no address recorded
@@ -111,10 +118,12 @@ def test_florida_reads_local_dor_files_once_the_readme_is_recorded():
     assert S.FL_DOR.feature_key_field == "PARCELNO" and S.FL_DOR.id_rule == "exact"
 
 
+# wi_sco_v12_parcels left this list on 2026-12-09: its outlines are owner-approved
+# ("Outlines in all states"; tests/python/test_parcel_boundary_layers.py).
 @pytest.mark.parametrize("source_id,state,dataset", [
     ("fl_fdor_cadastral", "FL", "parcel_centroid"), ("fl_fdor_cadastral", "FL", None),
-    ("fl_santa_rosa_parcels", "FL", None), ("co_oit_public_parcels", "CO", None),
-    ("wi_sco_v12_parcels", "WI", None), ("fl_dor_statewide", "FL", None),
+    ("fl_santa_rosa_parcels", "FL", None), ("tx_jim_wells_cad_parcels", "TX", None),
+    ("fl_dor_statewide", "FL", None),
 ])
 def test_unrelated_sources_are_never_approved_to_store_or_display_geometry(source_id, state, dataset):
     for op in ("store", "display"):
@@ -442,7 +451,7 @@ def test_the_owners_summaries_of_both_replies_are_recorded_as_summaries():
     fl, ut = reg[FL].evidence_ref, reg[UT].evidence_ref
     assert "no separate county-level permissions required" in fl and "mid-August and early September" in fl
     assert "all statewide and county parcels fall under this licence" in ut and "no strict limits on caching" in ut
-    for a in reg.values():
+    for a in (reg[FL], reg[UT]):
         assert "owner's summary of the reply" in a.evidence_ref
         assert "not in this repository" in a.evidence_limitation.lower()     # still not the original
 

@@ -53,7 +53,11 @@ COLUMNS = (
     "technical_readme_reviewed_on", "technical_caveats", "reviewer", "decided_on",
 )
 STATUSES = ("APPROVED_WITH_CONDITIONS", "APPROVED")
-BASES = ("WRITTEN_PERMISSION", "PUBLISHED_LICENSE")
+# OWNER_INTERIM_ACCEPTANCE (2026-12-09, owner: "Yes outlines on all
+# properties"): the product owner's internal risk acceptance for an official
+# government parcel layer that publishes no reuse licence - never a grant by
+# the source; its permission records are interim and expire.
+BASES = ("WRITTEN_PERMISSION", "PUBLISHED_LICENSE", "OWNER_INTERIM_ACCEPTANCE")
 # The register states TAXACQ's own last successful refresh. NEVER = no
 # successful refresh has happened (no ingestion path ran); UNKNOWN = it cannot
 # be verified; otherwise an ISO timestamp of a COMPLETE read.
