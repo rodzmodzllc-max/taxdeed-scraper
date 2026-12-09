@@ -407,6 +407,139 @@ AZ_MARICOPA_PARCELS = register(ParcelSourceConfig(
           "State CP listings without coordinates: 20 matched exactly one feature each, all with polygon geometry.",
 ))
 
+# ---------------------------------------------------------------------------
+# Alabama locations (2026-12-09). The owner's decision of 2026-12-09 ("Yes
+# outlines on all properties / And map locations"): place the Alabama listings
+# with the counties' own parcel maps while the product is free. Every Alabama
+# listing is an ADOR tax-sale transcript row whose `parcel` is the two-digit
+# ADOR county code followed by the county's 16-digit parcel number (and 0, 1,
+# 2 or 4 trailing digits); the `al_ador_ppin` row rule keeps exactly those 16
+# digits, which each layer below publishes as its own parcel-number attribute.
+# Coordinates only (the centroid of the matched parcel's own polygon); the
+# list's address field is left as the list published it. Fields read live and
+# about 20 listings per county sample-matched on 2026-12-09 (counts, never
+# values, in each config's notes). Layers marked "KCS" are the county Revenue
+# Commission's own public parcel service (its "Internet Spatial Viewer"),
+# hosted for the county by its GIS contractor KCS on kcsgis.com; no login,
+# key or payment, and the REST service itself has no click-through.
+# ---------------------------------------------------------------------------
+OWNER_2026_12_09_AL = ("Owner's decision 2026-12-09 ('Yes outlines on all properties / And map locations'): approved for "
+                       "locating Alabama listings while the product is free; revisit before any paid feature.")
+AL_ROWS = ("al_ador_transcripts",)
+
+
+def _al_layer(source_id: str, county: str, agency: str, dataset: str, landing_url: str, layer_url: str, id_field: str,
+              licence: str, notes: str, **extra) -> ParcelSourceConfig:
+    return register(ParcelSourceConfig(
+        source_id=source_id, state="AL", agency=agency, dataset=dataset, landing_url=landing_url, layer_url=layer_url,
+        id_field=id_field, id_rule="digits", row_id_rule="al_ador_ppin", id_query="normalized", field_map={},
+        licence=licence + " " + OWNER_2026_12_09_AL, publication_status="APPROVED", centroid=True,
+        columns_verified=True, batch_size=100, counties=(county,), row_source_ids=AL_ROWS, notes=notes, **extra))
+
+
+AL_JEFFERSON_PARCELS = _al_layer(
+    "al_jefferson_county_parcels", "Jefferson",
+    agency="Jefferson County Commission, Alabama (Information Technology Services - GIS Division)",
+    dataset="Parcels - Basemap/Parcels MapServer layer 0 (rebuilt nightly from the Tax Assessor's boundaries)",
+    landing_url="https://jccgis.jccal.org/server/rest/services/Basemap/Parcels/MapServer",
+    layer_url="https://jccgis.jccal.org/server/rest/services/Basemap/Parcels/MapServer/0", id_field="PID",
+    licence="Service copyright 'Jefferson County Commission; Information Technology Services - GIS Division'; no "
+            "licence or use terms published on the service.",
+    notes="Fields read live 2026-12-09 (PID = the 16-digit parcel number, polygon; 410,194 features). Samples of 24 and "
+          "200 Jefferson listings (Birmingham and Bessemer divisions): 22 of 24 and 189 of 200 matched exactly one "
+          "feature; 3 of 200 hit two features (AMBIGUOUS, nothing written); 2 of 200 carry a placeholder number (no key).")
+
+AL_MONTGOMERY_PARCELS = _al_layer(
+    "al_montgomery_county_parcels", "Montgomery",
+    agency="City of Montgomery, Alabama GIS (county-wide tax parcels, every municipality code)",
+    dataset="Parcels - DBO.Parcels MapServer layer 0",
+    landing_url="https://mgmgis.montgomeryal.gov/arcgis/rest/services/Parcels/MapServer",
+    layer_url="https://mgmgis.montgomeryal.gov/arcgis/rest/services/Parcels/MapServer/0", id_field="PID",
+    licence="Service copyright and description blank; no licence or use terms published.",
+    notes="Fields read live 2026-12-09 (PID = the 16-digit parcel number, ParcelNo the spaced form, polygon; 106,251 "
+          "features across the county's municipality codes). Sample of 22 Montgomery listings: 21 matched exactly one "
+          "feature; 1 carries a 17-digit number (no key).")
+
+AL_MOBILE_PARCELS = _al_layer(
+    "al_mobile_revenue_parcels", "Mobile",
+    agency="Mobile County Revenue Commission, Alabama (Mapping Department)",
+    dataset="Mobile County Alabama Tax Parcels - MCRC_Public_Parcels FeatureServer layer 0",
+    landing_url="https://www.arcgis.com/home/item.html?id=07c93ca64bbf4fb8a8d49b7ea80ef067",
+    layer_url="https://services8.arcgis.com/HND1NcQt6vgOGn1z/arcgis/rest/services/MCRC_Public_Parcels/FeatureServer/0",
+    id_field="Parcel_Number",
+    licence="Item licence field: a disclaimer only ('for informational purposes only ... not suitable for legal, "
+            "engineering, or surveying purposes ... This data is for tax purposes only'); accessInformation 'Mapping "
+            "Department, Mobile County Revenue Commission'. Used only to place tax-sale listings.",
+    notes="Fields read live 2026-12-09 (Parcel_Number = the 16-digit number written NNNNNNNNNNNNN.NNN, polygon; "
+          "214,100 features). Sample of 22 Mobile listings: 14 of the 15 with a 16-digit number matched exactly one "
+          "feature; 7 carry a 13- or 15-digit Mobile number with no sub-parcel digits (no key - never padded).",
+    query_spelling="ppin_dot3")
+
+AL_CALHOUN_PARCELS = _al_layer(
+    "al_calhoun_county_parcels", "Calhoun",
+    agency="Calhoun County, Alabama (county mapping office, Parcel Viewer)",
+    dataset="Parcel_Viewer_IPV MapServer layer 106 'Owner Parcels'",
+    landing_url="https://gis.calhouncounty.org/arcgis/rest/services/Parcel_Viewer_IPV/MapServer",
+    layer_url="https://gis.calhouncounty.org/arcgis/rest/services/Parcel_Viewer_IPV/MapServer/106", id_field="PARCEL_NUMBER",
+    licence="Service description: 'considered reliable but is not guaranteed ... not to be used for conveyance it is "
+            "for reference only.' No licence published.",
+    notes="Fields read live 2026-12-09 (PARCEL_NUMBER = the 16-digit number, polygon; 75,679 features). Sample of 22 "
+          "Calhoun listings: 21 matched exactly one feature; 1 carries a placeholder number (no key).")
+
+_KCS = ("Hosted for the county by its GIS contractor KCS (service copyright 'KCS'); the county's public parcel viewer "
+        "shows a no-warranty disclaimer; no licence or use terms published on the service.")
+
+AL_ETOWAH_PARCELS = _al_layer(
+    "al_etowah_county_parcels", "Etowah",
+    agency="Etowah County Revenue Commission, Alabama (Parcel Viewer, hosted by KCS)",
+    dataset="Etowah_Public_ISV MapServer layer 91 'Parcels'",
+    landing_url="https://isv.kcsgis.com/al.etowah_revenue/",
+    layer_url="https://web3.kcsgis.com/kcsgis/rest/services/Etowah/Etowah_Public_ISV/MapServer/91", id_field="PARCELID",
+    licence=_KCS,
+    notes="Fields read live 2026-12-09 (PARCELID = the 16-digit number, polygon; 75,757 features). Sample of 22 Etowah "
+          "listings: 22 matched exactly one feature. (The City of Gadsden's TaxParcel layer returns no geometry and "
+          "covers the city only - not used.)")
+
+AL_TALLADEGA_PARCELS = _al_layer(
+    "al_talladega_county_parcels", "Talladega",
+    agency="Talladega County Revenue Commission, Alabama (Revenue GIS, hosted by KCS)",
+    dataset="Talladega County Revenue GIS (Public) - Talladega_Public_ISV MapServer layer 51 'Parcels'",
+    landing_url="https://isv.kcsgis.com/al.talladega_revenue/",
+    layer_url="https://al61portal.kcsgis.com/al61server/rest/services/Talladega_Public_ISV/MapServer/51", id_field="PARCELID",
+    licence=_KCS,
+    notes="Fields read live 2026-12-09 (PARCELID = the 16-digit number, polygon; 58,013 features). Sample of 22 "
+          "Talladega listings: 22 matched exactly one feature.")
+
+AL_HOUSTON_PARCELS = _al_layer(
+    "al_houston_county_parcels", "Houston",
+    agency="Houston County Revenue Commission, Alabama (Public ISV, hosted by KCS)",
+    dataset="Houston_Public_ISV MapServer layer 42 'Parcels'",
+    landing_url="https://isv.kcsgis.com/al.houston_revenue/",
+    layer_url="https://al38portal.kcsgis.com/al38server/rest/services/Revenue/Houston_Public_ISV/MapServer/42",
+    id_field="PARCEL_NUMBER", licence=_KCS,
+    notes="Fields read live 2026-12-09 (PARCEL_NUMBER = the 16-digit number, polygon; 61,752 features). Sample of 22 "
+          "Houston listings: 22 matched exactly one feature.")
+
+AL_MORGAN_PARCELS = _al_layer(
+    "al_morgan_county_parcels", "Morgan",
+    agency="Morgan County Revenue Commission, Alabama (Revenue GIS, hosted by KCS)",
+    dataset="Morgan County Revenue GIS (Public) - Morgan_Public_ISV MapServer layer 132 'Parcels'",
+    landing_url="https://isv.kcsgis.com/al.morgan_revenue/",
+    layer_url="https://al52portal.kcsgis.com/al52server/rest/services/Mapping/Morgan_Public_ISV/MapServer/132",
+    id_field="PID", licence=_KCS,
+    notes="Fields read live 2026-12-09 (PID = the 16-digit number, polygon; 76,972 features). Sample of 22 Morgan "
+          "listings: 22 matched exactly one feature.")
+
+AL_BALDWIN_PARCELS = _al_layer(
+    "al_baldwin_county_parcels", "Baldwin",
+    agency="Baldwin County Revenue Commission, Alabama (Public ISV, hosted by KCS)",
+    dataset="Baldwin_Public_ISV MapServer layer 31 'Parcels'",
+    landing_url="https://isv.kcsgis.com/al.baldwin_revenue/",
+    layer_url="https://web6.kcsgis.com/kcsgis/rest/services/Baldwin/Baldwin_Public_ISV/MapServer/31",
+    id_field="PARCELID", licence=_KCS,
+    notes="Fields read live 2026-12-09 (PARCELID = the 16-digit number without the county code, PID the dashed form "
+          "with it, polygon; 162,710 features). Sample of 22 Baldwin listings: 22 matched exactly one feature.")
+
 # Pennsylvania - Fayette County parcels on PASDA (Penn State), "Fayette County
 # Parcels region 202602". TAXIDNUM (NN-NN-NNNN) matched 12 of 20 sampled
 # repository parcels exactly; the others carry a unit suffix (-77, -98, ...)
