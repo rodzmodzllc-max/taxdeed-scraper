@@ -10,7 +10,11 @@ topics; the rules below apply to every source):
 * stacked polygons / several features for one identifier -> AMBIGUOUS;
 * one feature whose identifier field lists several parcels -> refused
   (MULTI_PARCEL_FEATURE), never attached to any of them;
-* one feature claimed by two records (duplicate records) -> AMBIGUOUS for all;
+* one feature claimed by several records that carry the SAME identifier in
+  the same state and county (several listings or certificates on one parcel)
+  -> attached to EVERY one of them (counted as shared_parcel); a feature
+  claimed by records with DIFFERENT identifiers (or counties) -> AMBIGUOUS for
+  all, never shared;
 * a condominium unit or any record with no polygon of its own -> UNMATCHED;
 * a feature with no usable geometry -> INVALID_GEOMETRY for its record;
 * one geometry shared by features with DIFFERENT identifiers (a multi-parcel
@@ -37,6 +41,11 @@ def _key(src: BoundarySource):
     if src.id_rule == "exact":
         return lambda v: "" if v is None else str(v).rstrip(" \x00")
     return lambda v: normalize_id(v, src.id_rule) or ""
+
+
+def _owner(rec: dict, key: str, src: BoundarySource) -> tuple[str, str, str]:
+    """(state, county, identifier) of a record as its boundary row is written."""
+    return (rec.get("state") or src.state, rec.get("county") or "", key)
 
 
 def prepare_features(raw_features: list[dict], src: BoundarySource) -> tuple[list[dict], dict]:
@@ -115,11 +124,23 @@ def plan_refresh(records: list[dict], raw_features: list[dict], stored: dict, sr
 
     matches = match_geometries(eligible, features, record_key=src.record_key, feature_key=src.feature_key_field,
                                normalize=norm)
+    # Who claims each feature: (state, county, identifier) exactly as the row
+    # will be written. Several records on ONE parcel (same identifier, same
+    # county and state) all get its outline; a feature claimed under two
+    # different identifiers or counties is attached to none of them.
+    by_pid = {r.get("id"): r for r in eligible}
+    owners: dict = {}
+    for m in matches:
+        if m.outcome == "MATCHED":
+            owners.setdefault(m.feature["feature_id"], set()).add(_owner(by_pid.get(m.property_id) or {}, m.key, src))
     claims = Counter(m.feature["feature_id"] for m in matches if m.outcome == "MATCHED")
     fixed: list[GeometryMatch] = []
     for m in matches:
-        if m.outcome == "MATCHED" and claims[m.feature["feature_id"]] > 1:
+        if m.outcome == "MATCHED" and len(owners[m.feature["feature_id"]]) > 1:
             fixed.append(GeometryMatch(m.property_id, m.key, "AMBIGUOUS"))
+        elif m.outcome == "MATCHED" and claims[m.feature["feature_id"]] > 1:
+            counts["shared_parcel"] += 1
+            fixed.append(m)
         elif m.outcome == "UNMATCHED" and m.key in multi_keys:
             fixed.append(GeometryMatch(m.property_id, m.key, "MULTI_PARCEL_GEOMETRY"))
         elif m.outcome == "UNMATCHED" and m.key in invalid_keys:
@@ -130,7 +151,6 @@ def plan_refresh(records: list[dict], raw_features: list[dict], stored: dict, sr
         counts[m.outcome.lower()] += 1
 
     # plan_geometry_refresh compares geometries; give it the content hashes.
-    by_pid = {r.get("id"): r for r in eligible}
     hashed = [GeometryMatch(m.property_id, m.key, m.outcome, {"geometry": m.feature["sha256"], "_f": m.feature})
               if m.outcome == "MATCHED" else GeometryMatch(
                   m.property_id, m.key,
@@ -139,6 +159,7 @@ def plan_refresh(records: list[dict], raw_features: list[dict], stored: dict, sr
     own = {pid: {"geometry": row.get("content_sha256")} for pid, row in stored.items() if pid not in other}
     plan = plan_geometry_refresh(own, hashed, source_id=src.source_id, read_status="COMPLETE", observed_at=observed_at)
     feature_of = {m.property_id: m.feature["_f"] for m in hashed if m.outcome == "MATCHED"}
+    key_of = {m.property_id: m.key for m in hashed if m.outcome == "MATCHED"}
     credit = attribution(src.source_id).get("credit", "")
     rows = []
     for kind in ("insert", "replace"):
@@ -151,6 +172,10 @@ def plan_refresh(records: list[dict], raw_features: list[dict], stored: dict, sr
                 # own identifier as it holds it travels as _parcel.
                 "parcel": str(rec.get("_parcel", rec.get(src.record_key)) or ""), "source_id": src.source_id,
                 "source_dataset": dataset or src.dataset, "source_feature_id": f["feature_id"],
+                # The normalized identifier the feature was joined on: the
+                # database lets one feature serve several properties only
+                # under one (state, county, match_key) (migration 060).
+                "match_key": key_of[pid],
                 "source_dataset_date": dataset_date,
                 "geometry": f["geometry"], "content_sha256": f["sha256"],
                 "match_method": rec.get("join_method") or "EXACT_PARCEL_ID",

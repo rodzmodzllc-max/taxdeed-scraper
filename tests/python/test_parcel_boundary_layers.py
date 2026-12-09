@@ -286,6 +286,24 @@ def test_a_layer_read_joins_exactly_one_feature_per_key_with_the_layers_own_rule
     assert seen[0]["returnGeometry"] == "true" and seen[0]["outSR"] == "4326"
 
 
+def test_several_certificates_on_one_maricopa_parcel_all_get_its_outline():
+    # One state-held certificate per tax year: the same APN on several rows.
+    rows = az_rows("101-01-001", "101-01-001", "10101001", "101-01-002", "101-01-002", "101-01-003")
+    recs, (status, feats, _) = read(AZ, rows, layer_opener(
+        lambda where: [feat("10101001", 1), feat("10101002", 2, x=-111.95), feat("10101002", 3, x=-111.9),
+                       feat("10101003", 4, x=-111.8)]))
+    assert status == "COMPLETE"
+    from harvesters.boundary import plan as PL
+    plan = PL.plan_refresh(recs, feats, {}, AZ, read_status=status, observed_at="2026-12-10T00:00:00Z")
+    by = {r["property_id"]: r for r in plan["rows"]}
+    assert sorted(by) == ["p0", "p1", "p2", "p5"]              # p3/p4: their APN has two features
+    assert {by[p]["source_feature_id"] for p in ("p0", "p1", "p2")} == {"1"} and by["p5"]["source_feature_id"] == "4"
+    assert len({by[p]["match_key"] for p in ("p0", "p1", "p2")}) == 1 != len({by["p0"]["match_key"], by["p5"]["match_key"]})
+    assert [by[p]["parcel"] for p in ("p0", "p1", "p2")] == ["101-01-001", "101-01-001", "10101001"]
+    c = plan["counts"]
+    assert c["shared_parcel"] == 3 and c["ambiguous"] == 2 and c["insert"] == 4 and c["deleted"] == 0
+
+
 def test_a_statewide_layer_is_asked_county_by_county_and_never_matched_across_counties():
     co = LAYERS["co_oit_public_parcels"]
     rows = [{"id": "m", "state": "CO", "county": "Morgan", "parcel": "R001", "source_id": "x"},
