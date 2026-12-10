@@ -284,6 +284,90 @@ def run_latest_dated_document(src, fetch_text, fetch_bytes, *, retrieved_at, fix
     return "FAILED", [], "PARSE_FORMAT_CHANGE", f"no offered identifier row in {name} ({fmt})", None
 
 
+OKTR_PAUSE_SECONDS = 1.5      # between two requests to oktaxrolls.com (county page, then its file)
+
+
+def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: str | None = None, sleep=None):
+    """A county page that links its list file from a menu (oktaxrolls.com,
+    Oklahoma, 2026-12-10): read the page, follow its ONE link matching the
+    config's document_link_pattern (the file name changes with each upload, so
+    it is never pinned), read that text PDF as tables (`pdf_table`) or text
+    blocks (`pdf_text_blocks`). list_as_of = the date the document prints
+    (text_as_of_pattern), else a date in its file name. Offline (`fixture`) the
+    fixture IS the document.
+
+    FAILED, never EMPTY: a transport error, a page with no list link or two
+    different ones (PARSE_NO_TABLE), a file that is not a PDF or yields no
+    identifier row (PARSE_FORMAT_CHANGE - a scanned list too). EMPTY only on the
+    document's own statement that nothing is listed (document_empty_patterns,
+    with no identifier anywhere in its text).
+    -> (status, records, category, detail, empty_signal)."""
+    import dataclasses  # noqa: PLC0415
+    import time  # noqa: PLC0415
+    from harvesters.otc.adapters.tabular import (  # noqa: PLC0415
+        find_document_link, list_as_of_from_name, pdf_table_rows, pdf_text, text_as_of, text_block_rows)
+    cfg = src.config
+    pause = sleep or time.sleep
+    doc_url = link_text = None
+    try:
+        if fixture:
+            data, name = Path(fixture).read_bytes(), Path(fixture).name
+        else:
+            pause(OKTR_PAUSE_SECONDS)
+            try:
+                picked = find_document_link(fetch_text(src.url), src.url, cfg)
+            except ValueError as exc:
+                return "FAILED", [], "PARSE_NO_TABLE", str(exc), None
+            if picked is None:
+                return "FAILED", [], "PARSE_NO_TABLE", "no list link on the county page", None
+            doc_url, link_text = picked
+            pause(OKTR_PAUSE_SECONDS)
+            data = fetch_bytes(doc_url)
+            name = doc_url.rstrip("/").rsplit("/", 1)[-1]
+    except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+    if data[:5] != PDF_MAGIC:
+        return "FAILED", [], "PARSE_FORMAT_CHANGE", f"linked file {name} is not a PDF", None
+    run_cfg = dataclasses.replace(cfg, document_url=doc_url) if doc_url else cfg
+    adapter = TabularListAdapter(run_cfg)
+    try:
+        text = pdf_text(data)
+        if (cfg.document_empty_patterns and not re.search(cfg.id_pattern or r"(?!)", text)
+                and any(re.search(p, text, re.I) for p in cfg.document_empty_patterns)):
+            print(f"{cfg.source_id}: file={name} states that nothing is listed")
+            return "EMPTY", [], None, None, "empty_marker"
+        if cfg.document_format == "pdf_text_blocks":
+            missed: list[int] = []
+            rows = text_block_rows(text, cfg.block_start, cfg.line_pattern, cfg.line_columns,
+                                   id_pattern=cfg.id_pattern, unread=missed)
+            adapter.unread_rows += len(missed)
+        else:
+            rows = pdf_table_rows(data)
+        recs = adapter.parse_rows(rows, retrieved_at=retrieved_at, document_name=name)
+    except Exception as exc:  # noqa: BLE001 - an unreadable file is a format change, never "empty"
+        return "FAILED", [], "PARSE_FORMAT_CHANGE", type(exc).__name__, None
+    if cfg.text_id_pattern:
+        printed = {m.group(0) for m in re.finditer(r"(?<![\w-])(?:" + cfg.text_id_pattern + r")(?![\w-])", text)}
+        adapter.unread_rows += len(printed - {r.case_no for r in recs})
+    as_of = text_as_of(text, cfg)
+    if as_of is None and link_text:
+        as_of = list_as_of_from_name(link_text, cfg)
+    for r in recs:
+        r.provenance["document"] = f"the county page's County Owned file ({cfg.document_format})"
+        if as_of is not None and r.list_as_of is None:
+            r.list_as_of = as_of
+            r.provenance["list_as_of"] = "the date the document prints for its list"
+    # Counts and the public file name only - never a row value.
+    print(f"{cfg.source_id}: file={name} format={cfg.document_format} rows={len(recs)} bad-id={adapter.rejected_ids} "
+          f"unread={adapter.unread_rows} as_of={'yes' if as_of else 'no'}")
+    if recs and unread_detail(adapter):
+        return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", unread_detail(adapter), None
+    if recs:
+        return "COMPLETE", recs, None, None, None
+    return "FAILED", [], "PARSE_FORMAT_CHANGE", f"no identifier row in {name} (a scanned or changed list)", None
+
+
 def unread_detail(adapter) -> str | None:
     """Why a list that gave rows was not read in full (count only), else None."""
     return f"{adapter.unread_rows} listed row(s) not read" if adapter.unread_rows else None
@@ -541,6 +625,8 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         return ("COMPLETE", recs, None, None, None) if recs else ("EMPTY", [], None, None, "no_list_past_redemption")
     if src.kind == "al_transcript":
         return run_al_transcript(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
+    if src.kind == "linked_document":
+        return run_linked_document(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
     if src.kind == "latest_dated_document":
         return run_latest_dated_document(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
     if src.kind in ("csv", "pdf_table", "browser_csv", "pdf_text_lines"):

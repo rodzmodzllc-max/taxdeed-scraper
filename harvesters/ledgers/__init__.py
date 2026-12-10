@@ -183,6 +183,14 @@ SOURCE_LEDGERS: dict[str, frozenset[Ledger]] = {
     "az_navajo_back_tax_auction": frozenset({Ledger.AUCTIONS}),
     # Alabama (2026-12-07): the Department of Revenue's county transcripts - docs/alabama.md.
     "al_ador_transcripts": frozenset({Ledger.AVAILABLE}),
+    # Oklahoma county-owned lists on oktaxrolls.com (2026-12-10) - docs/review/ok-oktaxrolls-county-owned-2026-12-10.md.
+    "ok_pittsburg_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_garvin_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_leflore_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_ottawa_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_caddo_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_mayes_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_rogers_county_owned": frozenset({Ledger.AVAILABLE}),
 }
 # tx_pbfcm / tx_mvba / tx_govease were unblocked by the owner's decision of 2026-10-26
 # ("Do not block vendors ..."; terms risk accepted, legal review pending). tx_ctsa stays blocked (paywall).

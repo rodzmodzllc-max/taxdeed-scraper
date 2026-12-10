@@ -490,6 +490,75 @@
    "quote": "You may request a price quote for state-held tax delinquent property by submitting an electronic application. Once your price quote is processed it will be emailed to you.",
    "evidence": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/ (live read 2026-12-07; docs/alabama.md)",
    "observed_on": "2026-12-07"
+  },
+  {
+   "state": "OK",
+   "source_id": "ok_pittsburg_county_owned",
+   "basis": "BID_SUBMISSION",
+   "figure_note": "No price is printed per parcel. County-owned property is sold by bid through the County Treasurer; ask the Treasurer how to bid.",
+   "quote": "'COUNTY OWNED PROPERTY LIST UPDATED: 10/13/2026' (the list's own title; no price column)",
+   "evidence": "https://oktaxrolls.com/county/Pittsburg (Menu, County Owned file county_owned_property5.pdf, read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "OK",
+   "source_id": "ok_garvin_county_owned",
+   "basis": "BID_SUBMISSION",
+   "figure_label": "Amount (county's column)",
+   "figure_note": "The county's Amount column, kept as published - not a purchase price or a minimum bid.",
+   "quote": "'COUNTY OWNED PROPERTY as of 7/23/26'; columns 'Parcel', 'Legal Description', 'Town', 'Amount', 'Resale Date'",
+   "evidence": "https://oktaxrolls.com/county/Garvin (Menu, County Owned file COUNTY_OWNED_PROPERTY_Jul_23_2026.pdf, read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "OK",
+   "source_id": "ok_leflore_county_owned",
+   "basis": "BID_SUBMISSION",
+   "figure_label": "Total (taxes plus liens, county's column)",
+   "figure_note": "The county's TOTAL column (taxes plus liens), kept as published - not a purchase price. Bids go on the county's 'Proposed Bid on County Owned Property' form.",
+   "quote": "'COUNTY OWNED PROPERTY INFORMATION'; columns 'TAXES', 'LIENS', 'TOTAL'; 'LAST UPDATED 10/29/2025'",
+   "evidence": "https://oktaxrolls.com/county/LeFlore (Menu, County Owned file County_Owned_Properties1.pdf, read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "OK",
+   "source_id": "ok_ottawa_county_owned",
+   "basis": "BID_SUBMISSION",
+   "figure_note": "No price is printed per parcel. Bids follow the county's published County-Owned Properties Bid Process.",
+   "quote": "'County-Owned Properties' '*List is subject to change daily.*' (no price column); menu 'County-Owned Properties List & Bid Process'",
+   "evidence": "https://oktaxrolls.com/county/Ottawa (Menu, County Owned file COUNTY_OWNED_PROPERTIES_LIST_10-01-2026.pdf, read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "OK",
+   "source_id": "ok_caddo_county_owned",
+   "basis": "BID_SUBMISSION",
+   "figure_label": "Beginning bid (county's column)",
+   "figure_note": "The county's starting bid; its procedures require a deposit of the starting bid plus estimated publication costs.",
+   "application_costs": "At least $150.00 estimated publication (advertising) costs, deposited with the starting bid",
+   "application_costs_in_price": "no",
+   "quote": "'A deposit of the starting bid amount plus a minimum of $150.00 (estimated publication costs) are required in the form of Certified Funds.' Column 'Beginning Bid'.",
+   "evidence": "https://oktaxrolls.com/county/Caddo (Menu, County Owned file COUNTY_OWNED_PROPERTY3.pdf, read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "OK",
+   "source_id": "ok_mayes_county_owned",
+   "basis": "BID_SUBMISSION",
+   "figure_label": "Amount due at sale (county's column)",
+   "figure_note": "The amount due at the county's resale, kept as published - not a purchase price.",
+   "quote": "'COUNTY OWNED PROPERTY'; columns 'AMT DUE AT SALE', 'EXPENSES', 'LIENS'",
+   "evidence": "https://oktaxrolls.com/county/Mayes (Menu, County Owned file County_Owned_Property2.pdf, read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "OK",
+   "source_id": "ok_rogers_county_owned",
+   "basis": "BID_SUBMISSION",
+   "figure_note": "The county states it holds no county-owned property; a list posted later is read the same way.",
+   "quote": "'Currently, we do not have any county owned property.'",
+   "evidence": "https://oktaxrolls.com/county/Rogers (Menu, County Owned file County_Owned_Property.pdf, read 2026-12-10)",
+   "observed_on": "2026-12-10"
   }
  ]
 }

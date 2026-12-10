@@ -358,12 +358,19 @@
   {
    "candidates": [],
    "last_reads": {
-    "UNKNOWN": 1
+    "UNKNOWN": 8
    },
    "production_counties": [
-    "Oklahoma"
+    "Caddo",
+    "Garvin",
+    "Le Flore",
+    "Mayes",
+    "Oklahoma",
+    "Ottawa",
+    "Pittsburg",
+    "Rogers"
    ],
-   "production_sources": 1,
+   "production_sources": 8,
    "rejected": [],
    "research": {},
    "state": "OK",
