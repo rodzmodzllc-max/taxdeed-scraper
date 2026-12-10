@@ -166,13 +166,19 @@ async function clickInFilters(pg, sel) {
   await pg.click(sel);
   if (await pg.locator('#filtersPanel').evaluate(el => el.classList.contains('open')).catch(() => false)) { await pg.click('#filtersToggle').catch(() => {}); await pg.waitForTimeout(150); }
 }
-// Simpler app (2026-12-08): the account menu goes to Home, Saved, Counties,
-// the Guide and Help; what a person keeps is opened from the Saved page.
+// Account redesign (2026-12-09): the avatar menu keeps only "you", "learn" and
+// settings; Saved is in the header (desktop) or the bottom bar (phone), and
+// the county pages are reached from Help & contact > Data sources.
 async function gotoVia(pg, go) {
   const kept = ['searches', 'research', 'watchlist', 'watch'].includes(go);
-  await pg.click('#accountBtn');
-  await pg.click(`#accountGoto [data-goto="${kept ? 'saved' : go}"]`);
-  if (kept) { await pg.waitForSelector('#pageSaved:not([hidden])'); await pg.waitForTimeout(150); await pg.click(`#pageSaved [data-goto="${go}"]`); }
+  if (kept || go === 'saved') {
+    await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-page="saved"]')].find(e => e.offsetParent); b.click(); });
+    if (kept) { await pg.waitForSelector('#pageSaved:not([hidden])'); await pg.waitForTimeout(150); await pg.click(`#pageSaved [data-goto="${go}"]`); }
+  } else {
+    await pg.click('#accountBtn'); await pg.click('#qmHelp');
+    await pg.waitForSelector('#pageHelp:not([hidden])'); await pg.waitForTimeout(150);
+    await pg.click(`#helpSources [data-goto="${go}"]`);
+  }
   await pg.waitForTimeout(500);
 }
 // Phone: the header search sits behind a search button (2026-10-25).
@@ -404,7 +410,6 @@ results.heartTextAfter = await page.locator(`#main .prop-card[data-pid="${await 
 const themeBefore = await page.locator('#themeLabel').textContent();
 await page.click('#accountBtn');
 await page.waitForTimeout(150);
-await page.click('#acctSettingsBtn');
 await page.click('#themeBtn');
 await page.waitForTimeout(150);
 const themeAfter = await page.locator('#themeLabel').textContent();
@@ -2630,7 +2635,8 @@ await daPage.goto(BASE_URL + '#/auctions', { waitUntil: 'networkidle' });
 await daPage.waitForTimeout(500);
 await daPage.click('#accountBtn');
 await daPage.waitForTimeout(100);
-await daPage.click('#acctSettingsBtn');
+await daPage.click('#qmProfile');
+await daPage.waitForSelector('#pageProfile:not([hidden])');
 await daPage.click('#deleteAccountBtn');
 await daPage.waitForTimeout(150);
 results.deleteModalVisible = await daPage.locator('#deleteAccountModal').isVisible();
@@ -2652,7 +2658,8 @@ await daMissingPage.goto(BASE_URL + '?rpcmissing=1' + '#/auctions', { waitUntil:
 await daMissingPage.waitForTimeout(500);
 await daMissingPage.click('#accountBtn');
 await daMissingPage.waitForTimeout(100);
-await daMissingPage.click('#acctSettingsBtn');
+await daMissingPage.click('#qmProfile');
+await daMissingPage.waitForSelector('#pageProfile:not([hidden])');
 await daMissingPage.click('#deleteAccountBtn');
 await daMissingPage.waitForTimeout(150);
 await daMissingPage.fill('#daConfirm', 'DELETE');
@@ -3142,13 +3149,17 @@ results.govWorkspace = {
   approvalRows: (await adminPub.locator('#adminApprovalsList > *').count()) > 0
 };
 await adminPub.click('#accountBtn'); await adminPub.waitForTimeout(200);
+// Account redesign (2026-12-09): governance left the avatar menu; an admin
+// reaches it from admin.html (#adminGovernanceLink) or the #/governance route.
 results.govMenu = {
   itemVisible: await adminPub.locator('#governanceMenuItem').isVisible(),
-  itemText: ((await adminPub.locator('#governanceMenuItem').textContent()) || '').trim(),
-  // the item sits in the existing account menu, after "Admin area", before the Help group / Sign out
+  inMenu: await adminPub.evaluate(() => !!document.querySelector('#accountMenu #governanceMenuItem')),
+  adminVisible: await adminPub.locator('#adminAreaLink').isVisible(),
   order: await adminPub.locator('#accountMenu .account-item:not([hidden])').evaluateAll(els => els.map(e => e.id).filter(Boolean))
 };
-await adminPub.click('#governanceMenuItem'); await adminPub.waitForTimeout(700);
+await adminPub.keyboard.press('Escape'); await adminPub.waitForTimeout(200);
+// The in-app opener (the parked entry's own handler, as admin tools use it).
+await adminPub.evaluate(() => document.getElementById('governanceMenuItem').click()); await adminPub.waitForTimeout(700);
 results.govOpened = {
   viewVisible: await adminPub.locator('#governanceModal').isVisible(),
   hash: await adminPub.evaluate(() => location.hash),
@@ -3190,8 +3201,9 @@ const govPhone = await newPage({ viewport: { width: 360, height: 780 } });
 await govPhone.goto(BASE_URL + '?profile=admin' + '#/auctions', { waitUntil: 'networkidle' });
 await govPhone.waitForTimeout(900);
 await govPhone.click('#accountBtn'); await govPhone.waitForTimeout(200);
-const phoneItem = await govPhone.locator('#governanceMenuItem').isVisible();
-await govPhone.click('#governanceMenuItem'); await govPhone.waitForTimeout(700);
+const phoneItem = await govPhone.locator('#adminAreaLink').isVisible();
+await govPhone.keyboard.press('Escape'); await govPhone.waitForTimeout(200);
+await govPhone.evaluate(() => { location.hash = '#/governance'; }); await govPhone.waitForTimeout(700);
 results.govPhone = {
   itemVisible: phoneItem,
   viewVisible: await govPhone.locator('#governanceModal').isVisible(),
@@ -5034,26 +5046,22 @@ await navMap.close();
     mp.on('pageerror', e => errors.push('account goto pageerror: ' + e.message));
     await mp.goto(BASE_URL.replace('index.html', 'index.html?v=goto') + '#/dashboard', { waitUntil: 'networkidle' });
     await mp.waitForSelector('#accountBtn', { timeout: 10000 });
+    // 2026-12-09: the avatar menu is "you / learn / settings"; Saved is in the
+    // bottom bar and the county pages are under Help & contact > Data sources.
     const viaGoto = async (go, sel) => {
-      await mp.click('#accountBtn');
-      await mp.click(`#accountGoto [data-goto="${go === 'research' ? 'saved' : go}"]`);
-      if (go === 'research') { await mp.waitForSelector('#pageSaved:not([hidden])'); await mp.waitForTimeout(150); await mp.click('#pageSaved [data-goto="research"]'); }
+      if (go === 'research') { await mp.click('.nav-bottom-item[data-page="saved"]'); await mp.waitForSelector('#pageSaved:not([hidden])'); await mp.waitForTimeout(150); await mp.click('#pageSaved [data-goto="research"]'); }
+      else { await mp.click('#accountBtn'); await mp.click('#qmHelp'); await mp.waitForSelector('#pageHelp:not([hidden])'); await mp.waitForTimeout(150); await mp.click(`#helpSources [data-goto="${go}"]`); }
       return mp.waitForSelector(sel, { timeout: 5000 }).then(async () => ({ hash: await mp.evaluate(() => location.hash), menuClosed: await mp.evaluate(() => document.getElementById('accountMenu').hidden) }), () => null);
     };
     await mp.click('#accountBtn');
-    const labels = await mp.evaluate(() => [...document.querySelectorAll('#accountGoto [data-goto]')].filter(b => b.offsetParent).map(b => b.textContent));
-    await mp.keyboard.press('Escape'); await mp.evaluate(() => { const m = document.getElementById('accountMenu'); if (!m.hidden) document.getElementById('navBottomAccount').click(); });
+    const labels = await mp.evaluate(() => [...document.querySelectorAll('#accountMenu .qm-item .qm-label')].filter(b => b.offsetParent).map(b => b.textContent.trim()));
+    await mp.keyboard.press('Escape'); await mp.evaluate(() => { const m = document.getElementById('accountMenu'); if (!m.hidden) document.getElementById('accountBtn').click(); });
     await mp.waitForTimeout(450);
     const research = await viaGoto('research', '#pageResearch:not([hidden])');
     await mp.waitForTimeout(450);
     const counties = await viaGoto('counties', '#pageCounty .cty-index');
     await mp.close();
-    const dp = await newPage({ viewport: { width: 1440, height: 900 } });
-    await dp.goto(BASE_URL.replace('index.html', 'index.html?v=goto') + '#/dashboard', { waitUntil: 'networkidle' });
-    await dp.waitForSelector('#accountGoto', { state: 'attached', timeout: 10000 });
-    const desktopHidden = await dp.evaluate(() => getComputedStyle(document.getElementById('accountGoto')).display === 'none');
-    await dp.close();
-    results.accountGotoPhone = { labels, research, counties, desktopHidden };
+    results.accountGotoPhone = { labels, research, counties };
   }
   // ---- Record origins: what each key fact is based on (2026-10-10) ----
   // In-page reads use bare ids: the record opens in #detailPanel on desktop
@@ -6225,7 +6233,7 @@ await navMap.close();
       || await tryClick(`#hdrNav .nav-item[data-page="${page}"]`)
       || (page === 'dashboard' && await tryClick('#hdrHomeBtn'))
       || (page === 'list' && await tryClick('#hdrNav .nav-item[data-nav-ledger="laft"]'))
-      || (page === 'watchlist' && await (async () => { await pg.click('#accountBtn'); await pg.waitForTimeout(150); if (!await tryClick('#accountGoto [data-goto="saved"]')) return false; await pg.waitForTimeout(300); return tryClick('#pageSaved [data-goto="watchlist"]'); })()); // 2026-12-08: on the Saved page
+      || (page === 'watchlist' && await (async () => { if (!await tryClick('[data-page="saved"]:visible')) return false; await pg.waitForTimeout(300); return tryClick('#pageSaved [data-goto="watchlist"]'); })()); // 2026-12-08: on the Saved page; 2026-12-09: Saved is in the header / bottom bar
     if (!done) throw new Error('no visible route to ' + page);
     await pg.waitForTimeout(350);
   };
@@ -7097,7 +7105,9 @@ await big.press('#globalSearchInput', 'Enter');
   });
   const menuBilling = async pg => {
     await pg.click('#accountBtn'); await pg.waitForTimeout(100);
-    await pg.click('#acctSettingsBtn'); await pg.click('#billingBtnMenu'); await pg.waitForTimeout(150);
+    await pg.click('#qmProfile'); await pg.waitForSelector('#pageProfile:not([hidden])');
+    await pg.click('#pfTab-plan'); await pg.waitForTimeout(150);
+    await pg.click('#billingBtnMenu'); await pg.waitForTimeout(150);
     return pg.evaluate(() => [...document.querySelectorAll('#billingList .billing-row')].map(r => r.querySelector('dt').textContent + ': ' + r.querySelector('dd').textContent.replace(/\s+/g, ' ').trim().replace(/[A-Z][a-z]{2} \d{1,2}, \d{4}/g, '<date>')));
   };
 
@@ -7193,7 +7203,8 @@ await big.press('#globalSearchInput', 'Enter');
   // 8. Support: account, billing, data / source and technical topics.
   const sup = await cfgPage(prevCfg, BASE_URL + '#/list');
   await sup.click('#accountBtn'); await sup.waitForTimeout(100);
-  await sup.click('#supportBtnMenu'); await sup.waitForTimeout(150);
+  await sup.click('#qmHelp'); await sup.waitForSelector('#pageHelp:not([hidden])');
+  await sup.click('#helpTopicBtn'); await sup.waitForTimeout(150);
   results.paidSupportTopics = await sup.locator('#supportBody .support-topic').evaluateAll(els => els.map(e => e.dataset.topic));
   results.paidSupportUnconfigured = await sup.locator('#supportUnconfigured').isVisible();
   await sup.close();
@@ -7212,7 +7223,8 @@ await big.press('#globalSearchInput', 'Enter');
     contactHref: await lpc.locator('[data-legal="contactEmail"] a').first().getAttribute('href') };
   await lpc.close();
   const authLinks = await cfgPage(baseCfg, BASE_URL + '?authtest=1');
-  results.paidAuthLegalLinks = await authLinks.locator('#authGate .auth-legal-links a').evaluateAll(els => els.map(e => e.getAttribute('href')));
+  // 2026-12-10: the sign-in card's legal line moved into the signed-out page's footer (Legal column).
+  results.paidAuthLegalLinks = await authLinks.locator('#landingFooter .sf-legal a').evaluateAll(els => els.map(e => e.getAttribute('href')));
   await authLinks.close();
 
   // 10. Admin: who can use the product and why.
@@ -7561,15 +7573,14 @@ await big.press('#globalSearchInput', 'Enter');
     await pg.waitForTimeout(150);
     const question = await inView('.ib.open > .ib-pop');
     await pg.keyboard.press('Escape');
-    // Below 768px the Look choice lives in the account menu (2026-11-09);
-    // wider, it is the header's own Look menu. Either must open on screen.
+    // Below 768px the Look choice lives on Profile & settings > Account
+    // (2026-12-09); wider, it is the header's own Look menu. Either must open on screen.
     const lookInHeader = await pg.locator('#lookBtn').isVisible();
-    await pg.click(lookInHeader ? '#lookBtn' : '#accountBtn');
-    await pg.waitForTimeout(150);
-    // The account menu's settings are behind one entry (2026-12-08).
-    if (!lookInHeader) { await pg.click('#acctSettingsBtn'); await pg.waitForTimeout(150); }
+    const backHash = await pg.evaluate(() => location.hash);
+    if (lookInHeader) { await pg.click('#lookBtn'); await pg.waitForTimeout(150); }
+    else { await pg.click('#accountBtn'); await pg.waitForTimeout(150); await pg.click('#qmProfile'); await pg.waitForTimeout(500); }
     const look = await inView(lookInHeader ? '#lookMenu' : '#lookMenuInAccount');
-    await pg.click(lookInHeader ? '#lookBtn' : '#accountBtn');
+    if (lookInHeader) await pg.click('#lookBtn'); else await pg.evaluate(h => { location.hash = h; }, backHash);
     await pg.evaluate(() => { location.hash = '#/lands'; });
     await pg.waitForTimeout(700);
     const pb = pg.locator('#main .card-price-info .ib-btn').first();
@@ -7986,6 +7997,116 @@ await big.press('#globalSearchInput', 'Enter');
   await es.close();
 }
 
+
+// ==================== Account, profile, help and footer (2026-12-09) ====================
+// The avatar quick menu (customer / admin), Profile & settings tabs, your
+// picture (initials fallback, colour, upload once migration 062 exists),
+// signing out other devices, the watchlist pop-up, Help & contact search,
+// the site footer on list / map / learn, and the legal pages.
+{
+  const menuLabels = pg => pg.evaluate(() => [...document.querySelectorAll('#accountMenu .qm-item')].filter(b => b.offsetParent).map(b => (b.querySelector('.qm-label') || b).textContent.replace(/\s+/g, ' ').trim()));
+  const cust = await newPage({ viewport: { width: 1400, height: 900 } });
+  cust.on('pageerror', e => errors.push('account pageerror: ' + e.message));
+  await cust.goto(BASE_URL + '#/lands', { waitUntil: 'networkidle' });
+  await cust.waitForTimeout(600);
+  await cust.click('#accountBtn'); await cust.waitForTimeout(200);
+  results.qmCustomer = await cust.evaluate(() => ({
+    sections: [...document.querySelectorAll('#accountMenu .qm-sec')].map(e => e.textContent.trim()),
+    who: !!document.querySelector('#accountMenu .qm-who .qa-avatar'), plan: document.getElementById('qmPlan').textContent.trim(),
+    gone: ['termsBtnMenu', 'supportBtnMenu', 'deleteAccountBtn', 'changePasswordBtn', 'billingBtnMenu', 'governanceMenuItem', 'acctSettingsBtn'].filter(id => { const e = document.getElementById(id); return e && document.getElementById('accountMenu').contains(e) && e.offsetParent; }),
+    admin: !!(document.getElementById('adminAreaLink') && document.getElementById('adminAreaLink').offsetParent),
+    lang: (document.querySelector('#accountMenu [data-lang-switch]') || {}).textContent }));
+  results.qmCustomerItems = await menuLabels(cust);
+  // Profile & settings: four tabs, each panel renders; initials fallback.
+  await cust.click('#qmProfile'); await cust.waitForSelector('#pageProfile:not([hidden])');
+  const tabs = {};
+  for (const t of ['account', 'security', 'plan', 'alerts']) {
+    await cust.click('#pfTab-' + t); await cust.waitForTimeout(150);
+    tabs[t] = await cust.evaluate(t => ({ selected: document.getElementById('pfTab-' + t).getAttribute('aria-selected'), panel: !!document.querySelector('#pfPanel-' + t), hash: location.hash }), t);
+  }
+  results.pfTabs = tabs;
+  await cust.click('#pfTab-account'); await cust.waitForTimeout(150);
+  results.pfInitials = await cust.evaluate(() => ({ hero: document.querySelector('#pfHeroAv .qa-avatar').textContent.trim(), header: document.getElementById('accountInitials').textContent.trim(),
+    uploadOffered: !!document.getElementById('pfAvatarFile'), later: !!document.getElementById('pfAvatarLater'), swatches: document.querySelectorAll('.pf-swatch').length,
+    stats: ['pfStatWatch', 'pfStatSearches', 'pfStatPlaces'].map(id => !!document.getElementById(id)), danger: !!document.querySelector('#pfDeleteSlot #deleteAccountBtn') }));
+  await cust.click('.pf-swatch[data-pf-color="clay"]'); await cust.waitForTimeout(300);
+  results.pfColour = await cust.evaluate(() => ({ stored: JSON.parse(localStorage.getItem('tdw_avatar_v1') || '{}').color, header: getComputedStyle(document.getElementById('accountInitials')).getPropertyValue('--qa-bg').trim(),
+    pressed: document.querySelector('.pf-swatch[data-pf-color="clay"]').getAttribute('aria-pressed') }));
+  await cust.click('#pfTab-security'); await cust.waitForTimeout(150);
+  await cust.click('#pfSignOutOthers'); await cust.waitForTimeout(400);
+  results.pfSignOutOthers = await cust.evaluate(() => ({ calls: window.__stubSignOutCalls || [], stillIn: !document.getElementById('app').hidden }));
+  // The watchlist pop-up: per-ledger tabs with counts, items, the full page.
+  await cust.evaluate(() => { location.hash = '#/lands'; }); await cust.waitForTimeout(500);
+  await cust.evaluate(() => { [...document.querySelectorAll('#main [data-action="bidlist"]')].slice(0, 2).forEach(b => b.click()); });
+  await cust.waitForTimeout(500);
+  await cust.click('#accountBtn'); await cust.waitForTimeout(150);
+  await cust.click('#qmWatchlist'); await cust.waitForTimeout(400);
+  results.watchPop = await cust.evaluate(() => ({ open: !document.getElementById('watchPopModal').hidden,
+    tabs: [...document.querySelectorAll('#watchPopTabs [data-wp-tab]')].map(b => b.textContent.replace(/\s+/g, ' ').trim() + (b.getAttribute('aria-selected') === 'true' ? '*' : '')),
+    items: document.querySelectorAll('#watchPopBody .qa-wl-item').length }));
+  await cust.click('#watchPopTabs [data-wp-tab="auction"]'); await cust.waitForTimeout(150);
+  results.watchPopAuctions = await cust.evaluate(() => ({ items: document.querySelectorAll('#watchPopBody .qa-wl-item').length, empty: !!document.querySelector('#watchPopBody .qa-empty') }));
+  await cust.click('#watchPopAll'); await cust.waitForTimeout(500);
+  results.watchPopFull = await cust.evaluate(() => ({ closed: document.getElementById('watchPopModal').hidden, hash: location.hash }));
+  await cust.close();
+
+  // Admin: the menu carries "Admin"; governance is not in it.
+  const adm = await newPage({ viewport: { width: 1400, height: 900 } });
+  await adm.goto(BASE_URL + '?profile=admin#/lands', { waitUntil: 'networkidle' });
+  await adm.waitForTimeout(700);
+  await adm.click('#accountBtn'); await adm.waitForTimeout(200);
+  results.qmAdminItems = await menuLabels(adm);
+  await adm.close();
+
+  // Your picture once migration 062 exists: upload resized to 256px WebP in the own folder.
+  const av = await newPage({ viewport: { width: 390, height: 844 } });
+  await av.goto(BASE_URL.replace('index.html', 'index.html?avatars=1') + '#/profile', { waitUntil: 'networkidle' });
+  await av.waitForSelector('#pageProfile:not([hidden])'); await av.waitForTimeout(400);
+  const png = await av.evaluate(async () => { const c = document.createElement('canvas'); c.width = 640; c.height = 400; const x = c.getContext('2d'); x.fillStyle = '#2F5A43'; x.fillRect(0, 0, 640, 400); return c.toDataURL('image/png').split(',')[1]; });
+  results.pfUploadOffered = await av.evaluate(() => !!document.getElementById('pfAvatarFile'));
+  // The stub's public URL is not a real host: serve the picture so the header can show it.
+  await av.route(/fake-project\.supabase\.co\/storage\/v1\/object\/public\/avatars\//, r => r.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from(png, 'base64') }));
+  await av.setInputFiles('#pfAvatarFile', { name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await av.waitForTimeout(1200);
+  results.pfUpload = await av.evaluate(() => { const u = (window.__stubUploads || [])[0] || {}; const img = document.querySelector('#accountInitials img');
+    return { bucket: u.bucket, path: /^[^/]+\/avatar\.webp$/.test(u.path || ''), type: u.type, headerImg: !!img && /\/avatars\//.test(img.getAttribute('src')), saved: /\/avatars\//.test(window.__stubAvatarRow().avatar_url || '') }; });
+  await av.setInputFiles('#pfAvatarFile', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
+  await av.waitForTimeout(300);
+  results.pfUploadRefusesText = await av.evaluate(() => (window.__stubUploads || []).length === 1 && /image/i.test(document.getElementById('pfAvatarNote').textContent));
+  results.pfPhoneFits = await av.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  await av.close();
+
+  // Help & contact: the search filters the answers.
+  const hp = await newPage({ viewport: { width: 390, height: 844 } });
+  await hp.goto(BASE_URL + '#/help', { waitUntil: 'networkidle' });
+  await hp.waitForSelector('#helpSearch'); await hp.waitForTimeout(300);
+  const helpState = () => hp.evaluate(() => ({ shown: [...document.querySelectorAll('#pageHelp [data-help-item]')].filter(e => !e.hidden).length, count: document.getElementById('helpCount').textContent, none: !document.getElementById('helpNone').hidden }));
+  const before = await helpState();
+  await hp.fill('#helpSearch', 'price'); await hp.waitForTimeout(150);
+  const price = await helpState();
+  await hp.fill('#helpSearch', 'zzqqxx'); await hp.waitForTimeout(150);
+  const nothing = await helpState();
+  results.helpSearch = { all: before.shown > 8, priceFewer: price.shown > 0 && price.shown < before.shown, priceCount: /^\d+ answers?$/.test(price.count), nothing: nothing.shown === 0 && nothing.none,
+    faq: await hp.locator('#helpFaq details.help-faq').count(), mail: /^mailto:/.test(await hp.getAttribute('#helpMail', 'href')), report: /^mailto:/.test(await hp.getAttribute('#helpReport', 'href')), suggest: /^mailto:/.test(await hp.getAttribute('#helpSuggest', 'href')) };
+  await hp.close();
+
+  // The site footer under the list, the map and Learn.
+  const ft = await newPage({ viewport: { width: 1400, height: 900 } });
+  const foot = {};
+  for (const h of ['#/lands', '#/map', '#/learn']) {
+    await ft.goto(BASE_URL + h, { waitUntil: 'networkidle' }); await ft.waitForTimeout(500);
+    foot[h] = await ft.evaluate(() => { const f = document.getElementById('siteFooter'); return f ? { visible: !!f.offsetParent, links: [...f.querySelectorAll('a,button')].map(a => a.textContent.trim() + (a.getAttribute('href') ? '=' + a.getAttribute('href') : '')), fine: /Educational only/.test(f.textContent) } : null; });
+  }
+  results.siteFooter = foot;
+  // Legal pages open (privacy carries the new paragraphs).
+  for (const f of ['privacy', 'terms']) {
+    const r = await ft.goto(BASE_URL.replace('index.html', f + '.html'), { waitUntil: 'load' });
+    results['legal_' + f] = { status: r.status(), h1: ((await ft.locator('h1').first().textContent()) || '').trim(),
+      updated: f === 'privacy' ? /Last updated 2026-12-09/.test(await ft.content()) && /OpenStreetMap/.test(await ft.content()) && /Your picture/.test(await ft.content()) : true };
+  }
+  await ft.close();
+}
+
 await browser.close();
 
 // ============================================================
@@ -8189,7 +8310,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v222"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v224"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -9225,7 +9346,7 @@ const EXPECTED = {
   availCsvP15Path: true,
   govStatePages: Object.fromEntries(['mi', 'wy', 'sc', 'co', 'wi'].map(f => [f, { admView: true, admHash: '#/governance', onWorkspace: false, userView: false, userItem: false, userHashRewritten: true }])),
   govWorkspace: { inlinePanelVisible: false, panelInsideView: true, panelOnWorkspace: false, approvalsVisible: true, approvalRows: true },
-  govMenu: {"itemVisible": true, "itemText": "Source Publication Governance", "order": ["alertsMenuItem", "acctSettingsBtn", "editProfileBtn", "changePasswordBtn", "billingBtnMenu", "themeBtn", "deleteAccountBtn", "adminAreaLink", "governanceMenuItem", "supportBtnMenu", "termsBtnMenu", "signOutBtn"]},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md); 2026-11-10: Account / Help groups (admin entries close the Account group, Terms joins Help)
+  govMenu: {"itemVisible": false, "inMenu": false, "adminVisible": true, "order": ["qmProfile", "qmWatchlist", "qmSearches", "alertsMenuItem", "qmLearnPage", "qmLearn", "qmGuide", "qmHelp", "themeBtn", "adminAreaLink", "signOutBtn"]},   // account redesign 2026-12-09: governance left the menu (admin.html / #/governance)
   govOpened: { viewVisible: true, hash: '#/governance', menuClosed: true, title: 'Source Publication Governance' },
   govClosedByBack: { hidden: true, hash: '#/auctions' },
   govAdminRoute: { visible: true, rows: 5, hash: '#/governance' },
@@ -9481,7 +9602,7 @@ const EXPECTED = {
   researchEmptyToCounties: "#/counties",
   researchPipeline: ["DISCOVERED=1", "RESEARCHING=0", "DUE_DILIGENCE=1", "ACQUISITION_READY=0", "PASSED=0", "ACQUIRED=0"],
   researchPipelineFilter: ["DUE_DILIGENCE"],
-  accountGotoPhone: {"labels": ["Home", "Saved", "Counties", "Buyer's Guide", "How TAXACQ works"], "research": {"hash": "#/research", "menuClosed": true}, "counties": {"hash": "#/counties", "menuClosed": true}, "desktopHidden": false},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
+  accountGotoPhone: {"labels": ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Sign out"], "research": {"hash": "#/research", "menuClosed": true}, "counties": {"hash": "#/counties", "menuClosed": true}},   // account redesign 2026-12-09
   countyRecords: {"auction": ["p1"], "certificate": ["p4"]},
   countyRecordOpens: "#/auctions/p1",
   // Current acquisition amounts (2026-10-06).
@@ -9532,6 +9653,24 @@ const EXPECTED = {
   learnAfterReload: {"progress": ["1 of 5 done", "0 of 5 done", "0 of 5 done"], "done": "1", "mark": true, "pressed": "true", "reopened": "true"},
   learnToGuide: {"guide": true, "ledger": "AVAILABLE", "focused": true, "backLink": true, "hash": "#/guide?ledger=AVAILABLE"},
   learnNoSpeech: {"listen": 0, "noOverflow": true},
+  qmCustomer: {"sections": ["You", "Learn"], "who": true, "plan": "Free plan", "gone": [], "admin": false, "lang": "Español"},
+  qmCustomerItems: ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Español", "Sign out"],
+  qmAdminItems: ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Español", "Admin", "View as a customer", "Sign out"],
+  pfTabs: {"account": {"selected": "true", "panel": true, "hash": "#/profile"}, "security": {"selected": "true", "panel": true, "hash": "#/profile?tab=security"}, "plan": {"selected": "true", "panel": true, "hash": "#/profile?tab=plan"}, "alerts": {"selected": "true", "panel": true, "hash": "#/profile?tab=alerts"}},
+  pfInitials: {"hero": "T", "header": "T", "uploadOffered": false, "later": true, "swatches": 6, "stats": [true, true, true], "danger": true},
+  pfColour: {"stored": "clay", "header": "#8C4B30", "pressed": "true"},
+  pfSignOutOthers: {"calls": ["others"], "stillIn": true},
+  watchPop: {"open": true, "tabs": ["Available 2*", "Auctions 0", "Liens 0"], "items": 2},
+  watchPopAuctions: {"items": 0, "empty": true},
+  watchPopFull: {"closed": true, "hash": "#/watchlist"},
+  pfUploadOffered: true,
+  pfUpload: {"bucket": "avatars", "path": true, "type": "image/webp", "headerImg": true, "saved": true},
+  pfUploadRefusesText: true,
+  pfPhoneFits: true,
+  helpSearch: {"all": true, "priceFewer": true, "priceCount": true, "nothing": true, "faq": 8, "mail": true, "report": true, "suggest": true},
+  siteFooter: Object.fromEntries(['#/lands', '#/map', '#/learn'].map(h => [h, {"visible": true, "links": ["About us=#/help?topic=about", "How it works=#/help?topic=how", "Learn=#/learn", "Contact us=#/help?topic=contact", "FAQ=#/help?topic=faq", "Data sources=#/help?topic=sources", "Terms=terms.html", "Privacy=privacy.html", "Disclaimer"], "fine": true}])),
+  legal_privacy: {"status": 200, "h1": "Privacy Policy", "updated": true},
+  legal_terms: {"status": 200, "h1": "Terms of Service", "updated": true},
   learnSpanish: {"lang": "es", "title": "Aprenda cómo funcionan las ventas por impuestos", "progress": "0 de 5 completadas", "soon": "Próximamente", "disclaimer": "Solo educativo. No es asesoría legal, fiscal ni de inversión.", "voice": ["es-US"], "spokenSpanish": true}
 };
 

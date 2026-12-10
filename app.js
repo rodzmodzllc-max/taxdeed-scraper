@@ -87,6 +87,39 @@ const PAGE_STATE = (() => {
   return STATE_META[wanted] ? wanted : "FL";
 })();
 const STATE_INFO = STATE_META[PAGE_STATE];
+// ==================== FEATURES: later things are a switch (2026-12-09) ====================
+// One place for the parts that are built but not switched on. Each flag only
+// decides what the app SHOWS; the server still decides what anyone may do.
+//   billing      - Profile > Plan & billing shows "Manage billing" (Stripe portal,
+//                  migration 027) instead of "None yet". Off: TAXACQ is free.
+//   mfa          - Profile > Security offers two-step sign-in (Supabase Auth MFA,
+//                  TOTP enroll / verify / unenroll). Off until the owner turns MFA on
+//                  in the Supabase dashboard and wants it offered.
+//   alertsSending - Profile > Alerts and Help say e-mail / phone alerts are being
+//                  sent. The real switches are app_settings saved_search_email /
+//                  push_alerts (migrations 053 / 054); keep this in step with them.
+//   paidClasses  - reserved for the Learn page's paid classes (another change).
+//   introVideoUrl - the signed-out page's intro video (index.html #introVideoCard).
+//                  Empty: no card at all. Set it to a file on this site (e.g.
+//                  "/media/taxacq-intro.mp4"): the CSP allows media from 'self' only.
+//   introVideoCaptions - its WebVTT captions file, same rule (optional).
+const FEATURES = Object.freeze({ billing: false, mfa: false, alertsSending: false, paidClasses: false,
+  introVideoUrl: "", introVideoCaptions: "" });
+// Your picture (migration 062, written, NOT applied): a photo or logo in the public
+// `avatars` bucket, or your initials on one of these six brand colours. Until 062
+// exists the colour is kept in this browser only (AVATAR_LOCAL_KEY).
+const AVATAR_COLORS = [["forest", "#1F3A2E", "Forest"], ["pine", "#2F5A43", "Pine"], ["moss", "#5B6E3A", "Moss"],
+  ["brass", "#9A6A1E", "Brass"], ["clay", "#8C4B30", "Clay"], ["teal", "#2F5B5B", "Teal"]];
+const AVATAR_LOCAL_KEY = "tdw_avatar_v1";
+const AVATAR_MAX_INPUT = 2 * 1024 * 1024;   // 2 MB before resizing
+const AVATAR_SIZE = 256;                    // stored as a 256 px square
+const AVATAR = { server: null, url: "", color: "", busy: false, note: "" };
+// The account pages' own state (declared here: routes can open them during start-up).
+const PROFILE_PAGE = { tab: "account" };
+const HELP_PAGE = { topic: null };
+const WATCH_POP = { ui: null, tab: null };
+const MFA = { factors: [], enrolling: null, msg: "" };
+const PROFILE_TABS = [["account", "Account"], ["security", "Security"], ["plan", "Plan & billing"], ["alerts", "Alerts"]];
 // The publishing unit every row on this page names: county (FL, TX) or
 // parish (LA). A state page only ever holds its own state's rows.
 const UNIT_WORD = STATE_INFO.unit || "County";
@@ -3944,14 +3977,34 @@ function setAuthMode(mode) {
   showResendConfirmation(false);
   syncAuthModeTabs(signUp);
 }
-// Signed-out product section (index.html #landing, launch 2026-11-02): its
-// buttons only switch the sign-in card's mode and scroll - no request, no
-// state of their own. The card's "What TAXACQ is" link scrolls down to it.
+// Signed-out page (index.html): its buttons only switch the sign-in card's mode
+// and scroll - no request, no state of their own. The intro video card
+// (2026-12-10) shows only once FEATURES.introVideoUrl is set; it opens a pop-up
+// player (native <dialog>: Esc closes, focus returns to the card) whose one
+// button closes it and opens the card in create-account mode.
 {
-  const landing = document.getElementById("landing");
-  const learn = document.getElementById("authLearnMore");
-  if (learn && landing) learn.addEventListener("click", () => landing.scrollIntoView({ behavior: "smooth", block: "start" }));
-  else if (learn) learn.hidden = true;
+  const videoCard = document.getElementById("introVideoCard");
+  const player = document.getElementById("introPlayer");
+  const video = document.getElementById("introVideo");
+  const videoUrl = String(FEATURES.introVideoUrl || "").trim();
+  if (videoCard && player && video && videoUrl && typeof player.showModal === "function") {
+    videoCard.hidden = false;
+    const track = document.getElementById("introVideoCaptions");
+    const captions = String(FEATURES.introVideoCaptions || "").trim();
+    if (track && !captions) track.remove();
+    const close = () => { if (player.open) player.close(); };
+    videoCard.addEventListener("click", () => {
+      if (!video.getAttribute("src")) { video.src = videoUrl; if (track && captions) track.src = captions; }
+      player.classList.remove("is-ended");
+      player.showModal();
+      document.getElementById("introPlayerClose").focus();
+    });
+    document.getElementById("introPlayerClose").addEventListener("click", close);
+    player.addEventListener("click", e => { if (e.target === player) close(); });   // the backdrop
+    player.addEventListener("close", () => { video.pause(); videoCard.focus(); });
+    video.addEventListener("ended", () => { player.classList.add("is-ended"); document.getElementById("introSignupBtn").focus(); });
+    document.getElementById("introSignupBtn").addEventListener("click", close);
+  }
   const toCard = (mode) => {
     setAuthMode(mode);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -4849,6 +4902,7 @@ function renderSkeleton() {
 }
 
 async function showApp() {
+  loadAvatar();   // your picture: never blocks the first paint
   if (gate) gate.hidden = true;
   if (pendingGate) pendingGate.hidden = true;
   if (app) app.hidden = false;
@@ -4948,7 +5002,9 @@ async function showApp() {
   // List on its landing ledger - Available first wherever it has rows (see
   // landingLedger). Home stays one click away (#/dashboard) and in the nav.
   else if (route && route.page === "list") showPage("list");
-  else if (route && (route.page === "watchlist" || route.page === "saved" || route.page === "help")) showPage(route.page);
+  else if (route && route.page === "help") { HELP_PAGE.topic = route.topic || null; showPage("help"); }
+  else if (route && route.page === "profile") openProfilePage(route.tab);
+  else if (route && (route.page === "watchlist" || route.page === "saved")) showPage(route.page);
   else if (route && route.page === "dashboard") showPage("dashboard");
   else showPage("list");
   startIdleWatch();
@@ -8558,7 +8614,7 @@ async function researchAfterOpen(p) {
 var GUIDE_PAGE = GUIDE_PAGE || { county: null, ledger: null };
 // The page a cold start is heading for, named on the loading skeleton (see the list head).
 var BOOT_PAGE_NAME = "";
-var BOOT_PAGE_NAMES = { saved: "Saved", help: "How TAXACQ works", watchlist: "Watchlist", map: "Map", dashboard: "Home", guide: "Buyer's Guide", learn: "Learn", county: "Counties", research: "My research", rules: "State rules" };
+var BOOT_PAGE_NAMES = { saved: "Saved", help: "Help & contact", profile: "Profile & settings", watchlist: "Watchlist", map: "Map", dashboard: "Home", guide: "Buyer's Guide", learn: "Learn", county: "Counties", research: "My research", rules: "State rules" };
 var GUIDE_LEDGER_FOR_SOURCE = { auction: "AUCTIONS", laft: "AVAILABLE", certificate: "LIENS_CERTIFICATES" };
 function ensureGuideSection() {
   let sec = document.getElementById("pageGuide");
@@ -14055,7 +14111,11 @@ function routeFromHash() {
   try { new URLSearchParams(qs).forEach((v, k) => { params[k] = v; }); } catch { /* malformed query */ }
   if (SLUG_TO_LEDGER[seg]) return { page: "list", ledger: SLUG_TO_LEDGER[seg], pid: sub, params };
   if (seg === "list") return { page: "list", ledger: sub && SLUG_TO_LEDGER[sub] ? SLUG_TO_LEDGER[sub] : null, pid: null, params };
-  if (seg === "dashboard" || seg === "map" || seg === "watchlist" || seg === "saved" || seg === "help") return { page: seg, ledger: null, pid: null, params };
+  if (seg === "dashboard" || seg === "map" || seg === "watchlist" || seg === "saved") return { page: seg, ledger: null, pid: null, params };
+  // Help & contact (2026-12-09): #/help and #/help?topic=<faq|contact|about|sources|how>.
+  if (seg === "help") return { page: "help", topic: params.topic || null, ledger: null, pid: null, params };
+  // Profile & settings (2026-12-09): #/profile and #/profile?tab=<account|security|plan|alerts>.
+  if (seg === "profile") return { page: "profile", tab: params.tab || null, ledger: null, pid: null, params };
   // County Intelligence (2026-10-06): #/counties (the state's index) and
   // #/county/<name> (one county's page). The county belongs to PAGE_STATE.
   if (seg === "counties") return { page: "county", county: null, ledger: null, pid: null, params };
@@ -14116,6 +14176,7 @@ function pageHash(name) {
   if (name === "guide") return guidePageHash();
   if (name === "learn") return learnPageHash();
   if (name === "watchlist" || name === "saved" || name === "help") return "#/" + name;
+  if (name === "profile") return profilePageHash();
   return "#/" + (LEDGERS[state.ledger] || LEDGERS.auction).slug;
 }
 // replaceState, never pushState: the Android-back stack (BACK_LAYERS) owns
@@ -14427,7 +14488,14 @@ window.addEventListener("hashchange", () => {
   } else if (r.page === "county") {
     if (r.county) { if (shellPage !== "county" || COUNTY_PAGE.county !== r.county) openCountyPage(r.county, PAGE_STATE); }
     else if (shellPage !== "county" || COUNTY_PAGE.view !== "index") openCountyIndex();
-  } else if (r.page === "watchlist" || r.page === "saved" || r.page === "help") {
+  } else if (r.page === "help") {
+    HELP_PAGE.topic = r.topic || null;
+    if (shellPage !== "help") showPage("help"); else showHelpTopic();
+  } else if (r.page === "profile") {
+    const modal = document.getElementById("detailModal");
+    if (modal && !modal.hidden) { popping = true; try { closeDetail(); } finally { popping = false; } }
+    if (shellPage !== "profile" || (r.tab && r.tab !== PROFILE_PAGE.tab)) openProfilePage(r.tab);
+  } else if (r.page === "watchlist" || r.page === "saved") {
     if (shellPage !== r.page) showPage(r.page);
   } else if (r.page === "guide") {
     // Buyer's Guide sprint (2026-11-12): #/guide typed or linked while a record
@@ -15461,20 +15529,17 @@ function openAccountMenu() {
   if (nameEl) nameEl.textContent = name || "Signed in";
   if (mailEl) mailEl.textContent = (ME && ME.email) || "";
   setAcctSettings(false);
+  renderQuickMenu();
   accountMenu.hidden = false;
   accountBtn.setAttribute("aria-expanded", "true");
   pushBackLayer("account", closeAccountMenu);
 }
 
-// Initials rather than a photo: no upload to store, and it still tells you at
-// a glance which account you are in.
+// Your picture (2026-12-09): a photo or logo when one is stored (migration 062),
+// else your initials on the colour you chose. paintAvatars() draws every copy:
+// the header badge, the quick menu and the profile page.
 function refreshAccountBadge() {
-  const el = document.getElementById("accountInitials");
-  if (!el) return;
-  const m = accountMeta();
-  const initials = [m.first_name, m.last_name].filter(Boolean)
-    .map(v => String(v).trim().charAt(0).toUpperCase()).join("");
-  el.textContent = initials || (ME && ME.email ? ME.email.charAt(0).toUpperCase() : "·");
+  paintAvatars();
 }
 
 if (accountBtn) {
@@ -15519,6 +15584,7 @@ function openProfileModal() {
   if (PF("pfCompany")) PF("pfCompany").value = m.company || "";
   if (PF("pfAddress")) PF("pfAddress").value = m.address || "";
   if (PF("pfPhone")) PF("pfPhone").value = m.phone || "";
+  if (PF("pfHomeState")) PF("pfHomeState").value = STATE_META[m.home_state] ? m.home_state : "";
   if (pfMsg) { pfMsg.textContent = ""; pfMsg.className = "auth-msg"; }
   profileModal.hidden = false;
   pushBackLayer("profile", closeProfileModal);
@@ -15543,6 +15609,7 @@ if (profileForm) profileForm.addEventListener("submit", async e => {
     address: PF("pfAddress").value.trim(),
     phone: PF("pfPhone").value.trim()
   };
+  if (PF("pfHomeState")) data.home_state = STATE_META[PF("pfHomeState").value] ? PF("pfHomeState").value : "";
   // Only the name is required (2026-12-08).
   if (!data.first_name || !data.last_name) {
     if (pfMsg) { pfMsg.className = "auth-msg err"; pfMsg.textContent = "Please fill in your first and last name."; }
@@ -15558,8 +15625,9 @@ if (profileForm) profileForm.addEventListener("submit", async e => {
   }
   // Keep the in-memory user in step so the badge and the menu update without
   // a reload.
-  if (res && res.user) ME = res.user;
+  if (res && res.user) ME = Object.assign({}, ME || {}, res.user);
   refreshAccountBadge();
+  if (shellPage === "profile") renderProfilePage();
   if (pfMsg) { pfMsg.className = "auth-msg"; pfMsg.textContent = "Saved."; }
   setTimeout(closeProfileModal, 700);
 });
@@ -15943,6 +16011,7 @@ const deleteAccountUi = simpleModal("deleteaccount", { modal: "deleteAccountModa
     if (typed !== "DELETE") { if (msg) { msg.className = "auth-msg err"; msg.textContent = "Type DELETE (all capitals) to confirm."; } return; }
     if (btn) btn.disabled = true;
     if (msg) { msg.className = "auth-msg"; msg.textContent = "Deleting your account…"; }
+    await removeAvatarFiles();   // the picture file goes first (Storage API; 062)
     const { error } = await sb.rpc("delete_my_account");
     if (error) {
       if (btn) btn.disabled = false;
@@ -15958,7 +16027,7 @@ const deleteAccountUi = simpleModal("deleteaccount", { modal: "deleteAccountModa
     }
     stopIdleWatch();
     sessionStorage.setItem("tdw_signout_reason", "deleted");
-    try { localStorage.removeItem(WATCH_SNAPSHOT_KEY); } catch { /* ignore */ }
+    try { localStorage.removeItem(WATCH_SNAPSHOT_KEY); localStorage.removeItem(AVATAR_LOCAL_KEY); } catch { /* ignore */ }
     await forgetPushDevice();
     await sb.auth.signOut();
     location.reload();
@@ -16061,7 +16130,7 @@ function renderBillingModal() {
   const canManage = ACCESS.source === "entitlement" && cfg.enabled && e && e.subscription_status;
   body.innerHTML = `<dl class="billing-list" id="billingList">${rows.join("")}</dl>
     ${canManage ? `<button type="button" class="detail-btn" id="billingPortalBtn">Manage billing</button>` : ""}
-    <p class="terms-note">Billing questions: Contact support (account menu) and choose "Billing problem".</p>
+    <p class="terms-note">Billing questions: Help &amp; contact (account menu) and choose "Billing problem".</p>
     <div class="auth-msg" id="billingMsg" role="status"></div>`;
   const btn = document.getElementById("billingPortalBtn");
   if (btn) btn.addEventListener("click", () => openBillingPortal("billingMsg"));
@@ -16334,7 +16403,7 @@ let shellPage = "list";
 // Intelligence, My Research and State rules, and since the 2026-10-10 remediation the
 // Watchlist too - a page of its own (#/watchlist), no longer a layer over the
 // List. "auctions" is accepted as the List page's old name.
-const SHELL_PAGES = { dashboard: "pageDashboard", list: "pageList", map: "pageMap", county: "pageCounty", research: "pageResearch", rules: "pageRules", guide: "pageGuide", learn: "pageLearn", watchlist: "pageWatchlist", saved: "pageSaved", help: "pageHelp" };
+const SHELL_PAGES = { dashboard: "pageDashboard", list: "pageList", map: "pageMap", county: "pageCounty", research: "pageResearch", rules: "pageRules", guide: "pageGuide", learn: "pageLearn", watchlist: "pageWatchlist", saved: "pageSaved", help: "pageHelp", profile: "pageProfile" };
 
 // Browser title per route (remediation): the title follows the page on
 // screen - Home, Map, County, Research, the List's ledger, or an open
@@ -16350,7 +16419,8 @@ function applyPageTitle(propertyLabel) {
   else if (page === "map") head = "Map";
   else if (page === "county") head = unitPlural();
   else if (page === "saved") head = "Saved";
-  else if (page === "help") head = "How TAXACQ works";
+  else if (page === "help") head = "Help & contact";
+  else if (page === "profile") head = "Profile & settings";
   else if (page === "guide") head = "Buyer's Guide";
   else if (page === "learn") head = "Learn";
   else if (page === "rules") head = "State rules";   // audit F98
@@ -16368,6 +16438,7 @@ function showPage(name) {
   if (name === "guide") ensureGuideSection();
   if (name === "learn") ensureLearnSection();
   if (name === "saved" || name === "help") ensureSimplePage(name);
+  if (name === "profile") ensureProfileSection();
   // Watchlist (remediation, 2026-10-10): a page of its own, reached from the
   // rail, the phone bar, the List chip and #/watchlist - no longer a modal
   // over the List. The page remembers where it was opened from so "Back"
@@ -16406,6 +16477,7 @@ function showPage(name) {
   if (name === "watchlist") renderWatchlistPage();
   if (name === "saved") renderSavedPage();
   if (name === "help") renderHelpPage();
+  if (name === "profile") renderProfilePage();
   renderPageHow(name);
   syncPageHash();
   applyPageTitle();
@@ -21701,7 +21773,7 @@ function helpTopics() {
       ["rules", "State rules", "The state's own rules on tax sales, with the sources.", ["Open it when you are new to a state.", "Treat it as reading, not legal advice."]]
     ]],
     ["Keep track", [
-      ["saved", "Saved", "One page for everything below.", ["Use the Saved button in the menu."]],
+      ["saved", "Saved", "One page for everything below.", ["Use Saved at the top of the page, or in the bar at the bottom of a phone screen."]],
       ["watchlist", "Watchlist", `The few you are serious about, up to ${BID_LIST_MAX}.`, ["Press Watch, or Add to Watchlist, on a property.", "We tell you when its date, price or status changes."]],
       ["saved", "Favorites", "A quick bookmark, with no limit.", ["Press the heart ♡ on a property.", "Find them again under Saved."]],
       ["research", "My Research", "Your own lists, with notes and progress.", ["Open a property's full record and find My research.", "Name a list and save the property to it.", "Set how far you are: Researching, Due diligence, Passed."]],
@@ -21719,14 +21791,43 @@ function helpTopics() {
 }
 function renderHelpPage() {
   const sec = ensureSimplePage("help");
-  const topic = ([k, name, what, how]) => `<details class="help-topic"><summary><b>${esc(name)}</b><span>${esc(what)}</span></summary>
+  sec.setAttribute("aria-label", "Help & contact");
+  const topic = gi => ([k, name, what, how]) => `<details class="help-topic" data-help-item data-help-in="how${gi}" data-help-en="${esc(name + " " + what + " " + how.join(" "))}"><summary><b>${esc(name)}</b><span>${esc(what)}</span></summary>
       ${how.length ? `<ol>${how.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
       ${k ? `<button type="button" class="detail-btn" data-goto="${k}">Open ${esc(k === "saved" ? "Saved" : k === "list" ? "the list" : name)}</button>` : ""}</details>`;
-  sec.innerHTML = `<header class="cty-head"><h1 class="cty-title">How TAXACQ works</h1>
-    <p class="cty-lede">TAXACQ shows what public offices publish about tax sales. You buy from the office, not from us. Tap a name to see how to use it.</p></header>
-    <ol class="help-path"><li><b>Find</b> a property on a list or the map.</li><li><b>Check</b> it against the official source.</li><li><b>Watch</b> it so we tell you when it changes.</li><li><b>Buy</b> from the office or the auction site.</li></ol>
-    ${helpTopics().map(([g, items]) => `<h2 class="simple-group">${esc(g)}</h2>${items.map(topic).join("")}`).join("")}
+  const faq = helpFaq().map(([q, a]) => `<details class="help-faq" data-help-item data-help-in="faq" data-help-en="${esc(q + " " + a)}"><summary><b>${esc(q)}</b></summary><p>${esc(a)}</p></details>`).join("");
+  const mail = qaSupportEmail();
+  const where = `Page: ${location.href.split("#")[0]}`;
+  sec.innerHTML = `<header class="cty-head"><h1 class="cty-title">Help &amp; contact</h1>
+    <p class="cty-lede">Answers to common questions, how to reach us, and how every part of TAXACQ works.</p></header>
+    <div class="help-search" role="search">${qaIcon("search")}<input type="search" id="helpSearch" placeholder="Search help" aria-label="Search help" autocomplete="off"><span class="help-count" id="helpCount" aria-live="polite"></span></div>
+    <section class="help-sec" id="helpFaq" data-help-group="faq"><h2 class="simple-group">Common questions</h2>${faq}</section>
+    <p class="help-none" id="helpNone" hidden>Nothing matches. Try other words, or write to us below.</p>
+    <section class="help-sec help-contact" id="helpContact"><h2 class="simple-group">Still need help?</h2>
+      <ul class="help-contact-list">
+        <li><a class="help-contact-row" id="helpMail" href="${esc(qaMailto("[TAXACQ] Question"))}">${qaIcon("help")}<span>E-mail <b data-no-lang>${esc(mail)}</b></span><span aria-hidden="true">›</span></a></li>
+        <li><a class="help-contact-row" id="helpReport" href="${esc(qaMailto("[TAXACQ] Report a wrong listing", `Which property or county:\n\nWhat looks wrong:\n\n---\n${where}`))}">${qaIcon("flag")}<span>Report a wrong listing</span><span aria-hidden="true">›</span></a></li>
+        <li><a class="help-contact-row" id="helpSuggest" href="${esc(qaMailto("[TAXACQ] Suggest a county", "County and state:\n\nWhere the office publishes its list (a link, if you have one):\n"))}">${qaIcon("search")}<span>Suggest a county</span><span aria-hidden="true">›</span></a></li>
+        <li><button type="button" class="help-contact-row" id="helpTopicBtn">${qaIcon("check")}<span>Choose a topic: account, a listing, a source, a problem</span><span aria-hidden="true">›</span></button></li>
+      </ul>
+      <p class="help-note">The e-mail links open an e-mail to us. Say which property, county or page it is about.</p></section>
+    <section class="help-sec" id="helpAbout"><h2 class="simple-group">About TAXACQ</h2>
+      <p>TAXACQ is an independent, educational project. It reads the lists that county and state offices publish about tax sales, links to each one and shows when it was last checked. It is free for now.</p>
+      <p>TAXACQ does not sell property, hold auctions or act for buyers, and it does not give legal, tax or investment advice.</p></section>
+    <section class="help-sec" id="helpSources"><h2 class="simple-group">Data sources</h2>
+      <p>Every list belongs to the office that publishes it: a county clerk, tax collector or treasurer, a state department, or the auction site a county uses. Each property names its source, links to it and shows when it was last read. If TAXACQ and the office disagree, the office is right.</p>
+      <p class="help-links"><button type="button" class="detail-btn" data-goto="counties">What we read in each ${esc(UNIT_WORD.toLowerCase())}</button> <button type="button" class="detail-btn" data-goto="rules">State rules and their sources</button></p></section>
+    <section class="help-sec" id="helpHow"><h2 class="simple-group">How TAXACQ works</h2>
+      <p class="cty-lede">TAXACQ shows what public offices publish about tax sales. You buy from the office, not from us. Tap a name to see how to use it.</p>
+      <ol class="help-path"><li><b>Find</b> a property on a list or the map.</li><li><b>Check</b> it against the official source.</li><li><b>Watch</b> it so we tell you when it changes.</li><li><b>Buy</b> from the office or the auction site.</li></ol>
+      ${helpTopics().map(([g, items], gi) => `<div class="help-group" data-help-group="how${gi}"><h3 class="simple-group">${esc(g)}</h3>${items.map(topic(gi)).join("")}</div>`).join("")}
+    </section>
     ${pageHowHidden() ? `<p class="simple-foot"><button type="button" class="link-btn" data-page-how-show="1">Show the “How this page works” line again</button></p>` : ""}`;
+  const inp = document.getElementById("helpSearch");
+  if (inp) inp.addEventListener("input", () => filterHelp(inp.value));
+  const topicBtn = document.getElementById("helpTopicBtn");
+  if (topicBtn) topicBtn.addEventListener("click", () => openSupportModal({}));
+  if (HELP_PAGE.topic) setTimeout(showHelpTopic, 0);
 }
 
 // One folded line at the top of each page that needs it. Not on the Map (it
@@ -22357,6 +22458,712 @@ function installShortSort() {
   window.addEventListener("tdw:rendered", sync); sync();
 }
 installShortSort();
+
+// ==================== Account, profile, help and footer (2026-12-09) ====================
+// Owner-approved redesign (mockups v3, screens 1, 2, 3, 5 and C), in the app's own
+// forest / brass identity:
+//   * the avatar quick menu (#accountMenu, opened by the header badge): who you are,
+//     then You / Learn, appearance and language, Install, Admin, Sign out;
+//   * your picture: a photo or logo (Storage bucket `avatars`, migration 062) or your
+//     initials on one of six brand colours;
+//   * #/profile, a page: hero, three numbers, tabs Account / Security / Plan & billing
+//     / Alerts and the danger zone. It reuses the existing flows: the edit-profile,
+//     change-password, delete-account and billing buttons MOVE here (their handlers
+//     are bound by id), Alerts opens the existing Alerts / Watch a county / Saved
+//     searches windows;
+//   * the watchlist pop-up (per ledger, with the "what changed" snapshot);
+//   * #/help: Help & contact (search, questions, contact, about, data sources) with
+//     "How TAXACQ works" kept underneath;
+//   * the site footer under every page of the app.
+// Nothing here reads or writes property data. Later things are switches: FEATURES.
+
+// ---- small helpers ----
+function qaIcon(name) {
+  const d = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    flag: '<path d="M5 21V4a1 1 0 011-1c1.2 0 1.2 1 3 1s1.8-1 3.5-1 1.3 1 3.5 1a1 1 0 011 1v9a1 1 0 01-1 1c-2.2 0-2.3-1-3.5-1s-1.3 1-3.5 1-1.8-1-3-1"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+    bell: '<path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',
+    check: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.7-2.5 2-2.5 3.5M12 17h.01"/>',
+    moon: '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
+    install: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6z"/>',
+    out: '<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
+    pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5M8 7h7"/>'
+  }[name] || "";
+  return `<svg class="qa-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+}
+function qaSupportEmail() {
+  // The configured support address; else the address the Privacy Policy names.
+  return String((window.TDW_CONFIG || {}).supportEmail || "").trim() || "info@taxacq.com";
+}
+function qaMailto(subject, body) {
+  return `mailto:${qaSupportEmail()}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
+}
+function qaFullName() {
+  const m = accountMeta();
+  return [m.first_name, m.last_name].filter(Boolean).join(" ").trim();
+}
+function qaMemberSince() {
+  const t = ME && ME.created_at ? Date.parse(ME.created_at) : NaN;
+  return Number.isNaN(t) ? "" : new Date(t).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+function qaHomeState() {
+  const st = accountMeta().home_state;
+  return STATE_META[st] ? STATE_META[st].name : "";
+}
+function qaPlanLabel() { return FEATURES.billing && ACCESS && ACCESS.entitlement && ACCESS.entitlement.subscription_status ? "Paid plan" : "Free plan"; }
+// Distinct places watched through saved searches ("Watch a county" saves those).
+function qaWatchedPlaces() {
+  const set = new Set();
+  (MONITOR.savedSearches || []).forEach(s => ((s.criteria || {}).counties || []).forEach(c => set.add((s.state || PAGE_STATE) + "|" + c)));
+  return set.size;
+}
+// Watchlist rows on this state's page whose snapshot says they changed.
+function qaChangedIds() {
+  const items = WATCH_CHANGES && Array.isArray(WATCH_CHANGES.items) ? WATCH_CHANGES.items : [];
+  return new Set(items.filter(i => !i.gone && BIDLIST.has(i.pid)).map(i => i.pid));
+}
+function qaChangeChip(pid) {
+  const items = WATCH_CHANGES && Array.isArray(WATCH_CHANGES.items) ? WATCH_CHANGES.items : [];
+  const it = items.find(i => i.pid === pid && !i.gone);
+  if (!it || !it.changes.length) return "";
+  if (it.changes.length > 1) return `${it.changes.length} changes`;
+  const field = it.changes[0].split(":")[0];
+  return { "Sale date": "Sale date changed", "Opening bid": "Opening bid changed", "Status": "Status changed" }[field] || "Changed";
+}
+function qaAlertsState() {
+  if (MONITOR.tables.user_alerts !== true) return MONITOR.loaded ? "Not yet" : "";
+  const unread = (MONITOR.alerts || []).filter(a => !a.read_at).length;
+  if (unread) return `${unread} new`;
+  const p = MONITOR.prefs || {};
+  return p.saved_search_matches === false && p.watch_changes === false ? "Off" : "On";
+}
+
+// ---- your picture ----
+function avatarColorHex(key) { const c = AVATAR_COLORS.find(x => x[0] === key); return (c || AVATAR_COLORS[0])[1]; }
+function avatarInitials() {
+  const m = accountMeta();
+  const s = [m.first_name, m.last_name].filter(Boolean).map(v => String(v).trim().charAt(0).toUpperCase()).join("");
+  return s || (ME && ME.email ? ME.email.charAt(0).toUpperCase() : "·");
+}
+function readAvatarLocal() {
+  try { const v = JSON.parse(localStorage.getItem(AVATAR_LOCAL_KEY) || "null"); return v && typeof v === "object" ? v : {}; } catch { return {}; }
+}
+function writeAvatarLocal(patch) {
+  try { localStorage.setItem(AVATAR_LOCAL_KEY, JSON.stringify(Object.assign(readAvatarLocal(), patch))); } catch { /* private mode: lasts the visit */ }
+}
+// One avatar: the photo when there is one (falls back to the initials if it fails
+// to load - see the error listener below), else the initials on the colour.
+function avatarInner() {
+  const ini = esc(avatarInitials());
+  return AVATAR.url
+    ? `<img class="qa-avatar-img" src="${esc(AVATAR.url)}" alt="" data-initials="${ini}" decoding="async">`
+    : `<span class="qa-avatar-ini" aria-hidden="true">${ini}</span>`;
+}
+function avatarHtml(size) {
+  return `<span class="qa-avatar qa-avatar-${size}" style="--qa-bg:${avatarColorHex(AVATAR.color)}" data-avatar>${avatarInner()}</span>`;
+}
+function paintAvatars() {
+  const badge = document.getElementById("accountInitials");
+  if (badge) {
+    badge.classList.add("qa-avatar", "qa-avatar-sm");
+    badge.setAttribute("data-avatar", "");
+    badge.style.setProperty("--qa-bg", avatarColorHex(AVATAR.color));
+    badge.innerHTML = avatarInner();
+  }
+  document.querySelectorAll(".qa-avatar[data-avatar]:not(#accountInitials)").forEach(el => {
+    el.style.setProperty("--qa-bg", avatarColorHex(AVATAR.color));
+    el.innerHTML = avatarInner();
+  });
+  const btn = document.getElementById("accountBtn");
+  if (btn) btn.setAttribute("aria-label", (qaFullName() || "Account") + " - account menu");
+}
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (!img || !img.classList || !img.classList.contains("qa-avatar-img")) return;
+  const span = document.createElement("span");
+  span.className = "qa-avatar-ini"; span.setAttribute("aria-hidden", "true");
+  span.textContent = img.dataset.initials || "·";
+  img.replaceWith(span);
+}, true);
+function isMissingColumn(err) {
+  const msg = String((err && err.message) || "");
+  return !!err && (err.code === "42703" || err.code === "PGRST204" || /avatar_(url|color)/.test(msg));
+}
+// Feature-detect migration 062 the way MONITOR.tables does: read the two columns;
+// a missing column (42703) means "not yet", and the colour stays in this browser.
+async function loadAvatar() {
+  const local = readAvatarLocal();
+  AVATAR.color = AVATAR_COLORS.some(c => c[0] === local.color) ? local.color : "forest";
+  paintAvatars();
+  if (!ME) return;
+  let res = null;
+  try { res = await sb.from("profiles").select("avatar_url,avatar_color").eq("id", ME.id).maybeSingle(); } catch (e) { res = { error: e }; }
+  if (!res || res.error) { AVATAR.server = res && res.error && !isMissingColumn(res.error) && !isMissingTable(res.error) ? null : false; }
+  else {
+    AVATAR.server = true;
+    const row = res.data || {};
+    if (AVATAR_COLORS.some(c => c[0] === row.avatar_color)) AVATAR.color = row.avatar_color;
+    AVATAR.url = /^https:\/\//.test(row.avatar_url || "") ? row.avatar_url : "";
+  }
+  paintAvatars();
+  let here; try { here = shellPage; } catch { here = null; }
+  if (here === "profile") renderProfilePage();
+}
+// Save the picture choice: on the account once 062 exists, else in this browser.
+async function saveAvatarChoice(url, color) {
+  writeAvatarLocal({ color });
+  if (AVATAR.server !== true) { AVATAR.color = color; paintAvatars(); return true; }
+  let r;
+  try { r = await sb.rpc("set_my_avatar", { p_avatar_url: url || null, p_avatar_color: color }); } catch (e) { r = { error: e }; }
+  if (r && r.error) {
+    if (r.error.code === "PGRST202") { AVATAR.server = false; AVATAR.color = color; paintAvatars(); return true; }
+    showErrorToast("Couldn't save your picture: " + (r.error.message || "network"));
+    return false;
+  }
+  AVATAR.url = url || ""; AVATAR.color = color;
+  paintAvatars();
+  return true;
+}
+// A picture is made 256 px square (centre crop) and WebP before it is sent; the
+// original never leaves the browser. Images only, at most 2 MB.
+function resizeAvatar(file) {
+  return new Promise((resolve, reject) => {
+    const src = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      if (!side) { URL.revokeObjectURL(src); reject(new Error("empty")); return; }
+      const c = document.createElement("canvas");
+      c.width = c.height = AVATAR_SIZE;
+      const g = c.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+      URL.revokeObjectURL(src);
+      c.toBlob(b => (b ? resolve(b) : reject(new Error("encode"))), "image/webp", 0.86);
+    };
+    img.onerror = () => { URL.revokeObjectURL(src); reject(new Error("decode")); };
+    img.src = src;
+  });
+}
+function avatarPath(type) { return `${ME.id}/avatar.${type === "image/webp" ? "webp" : type === "image/png" ? "png" : "jpg"}`; }
+async function uploadAvatar(file) {
+  if (!file || !ME || AVATAR.busy) return;
+  if (!/^image\//.test(file.type || "")) { AVATAR.note = "Choose an image file (a photo or a logo)."; renderProfilePage(); return; }
+  if (file.size > AVATAR_MAX_INPUT) { AVATAR.note = "That image is larger than 2 MB. Choose a smaller one."; renderProfilePage(); return; }
+  AVATAR.busy = true; AVATAR.note = "Saving your picture…"; renderProfilePage();
+  try {
+    const blob = await resizeAvatar(file);
+    const type = /^image\/(webp|png|jpeg)$/.test(blob.type) ? blob.type : "image/webp";
+    const path = avatarPath(type);
+    const up = await sb.storage.from("avatars").upload(path, blob, { upsert: true, contentType: type, cacheControl: "3600" });
+    if (up && up.error) throw up.error;
+    const pub = sb.storage.from("avatars").getPublicUrl(path);
+    const url = pub && pub.data && pub.data.publicUrl ? `${pub.data.publicUrl}?v=${Date.now()}` : "";
+    if (!url) throw new Error("no address");
+    const ok = await saveAvatarChoice(url, AVATAR.color || "forest");
+    AVATAR.note = ok ? "Saved." : "";
+  } catch (e) {
+    AVATAR.note = "Your picture could not be saved. Check your connection and try again.";
+  }
+  AVATAR.busy = false;
+  renderProfilePage();
+}
+async function removeAvatarFiles() {
+  if (!ME || AVATAR.server !== true || !sb.storage) return;
+  try { await sb.storage.from("avatars").remove(["webp", "png", "jpg"].map(x => `${ME.id}/avatar.${x}`)); } catch { /* the account deletion goes on */ }
+}
+async function removeAvatar() {
+  if (AVATAR.busy) return;
+  AVATAR.busy = true;
+  await removeAvatarFiles();
+  const ok = await saveAvatarChoice(null, AVATAR.color || "forest");
+  if (ok) { AVATAR.url = ""; paintAvatars(); }
+  AVATAR.busy = false; AVATAR.note = ok ? "Picture removed." : "";
+  renderProfilePage();
+}
+
+// ---- the quick menu ----
+// Built once over the existing menu: the entries that stay MOVE into their new
+// group (theme, language, install, admin, customer preview, sign out, Alerts keep
+// their ids and handlers); the ones that left the menu move to the profile page or
+// to a parking box (their handlers stay bound - Help, Terms and support live on
+// the Help page and the footer now).
+function qmItem(id, icon, label, aside, extra) {
+  return `<button class="account-item qm-item" id="${id}" type="button" role="menuitem"${extra || ""}>${qaIcon(icon)}<span class="qm-label">${esc(label)}</span><span class="qm-aside" id="${id}Aside">${aside || ""}</span></button>`;
+}
+function installQuickMenu() {
+  const menu = document.getElementById("accountMenu");
+  if (!menu || menu.dataset.quick) return;
+  menu.dataset.quick = "1";
+  let park = document.getElementById("acctParking");
+  if (!park) { park = document.createElement("div"); park.id = "acctParking"; park.hidden = true; document.body.appendChild(park); }
+  const keep = id => document.getElementById(id);
+  const theme = keep("themeBtn"), lang = menu.querySelector("[data-lang-switch]"), install = keep("installBtn");
+  const admin = keep("adminAreaLink"), preview = menu.querySelector("[data-customer-preview]"), out = keep("signOutBtn");
+  const alerts = keep("alertsMenuItem");
+  // Everything else leaves the menu (kept in the DOM, handlers intact).
+  [...menu.children].forEach(el => park.appendChild(el));
+  menu.innerHTML = `<div class="qm-who" id="qmWho">${avatarHtml("md")}<div class="qm-who-text"><p class="qm-name" id="qmName" data-no-lang></p><p class="qm-meta"><span id="qmCompany" data-no-lang></span><span class="qm-plan" id="qmPlan"></span></p></div></div>
+    <p class="qm-sec" id="qmSecYou">You</p>
+    ${qmItem("qmProfile", "user", "Profile & settings", "›")}
+    ${qmItem("qmWatchlist", "flag", "My watchlist", "")}
+    ${qmItem("qmSearches", "search", "Saved searches", "")}
+    <span id="qmAlertsSlot"></span>
+    <p class="qm-sec" id="qmSecLearn">Learn</p>
+    ${qmItem("qmLearnPage", "book", "Learn", "›")}
+    ${qmItem("qmLearn", "play", "How it works", "›")}
+    ${qmItem("qmGuide", "check", "Buyer's checklist", "›")}
+    ${qmItem("qmHelp", "help", "Help & contact", "›")}
+    <hr class="qm-rule" role="separator">
+    <div class="qm-row" id="qmPrefs"></div>
+    <span id="qmInstallSlot"></span>
+    <span id="qmAdminSlot"></span>
+    <hr class="qm-rule" role="separator">
+    <span id="qmOutSlot"></span>`;
+  const prefs = document.getElementById("qmPrefs");
+  if (theme) {
+    theme.classList.add("qm-item", "qm-half");
+    theme.innerHTML = `${qaIcon("moon")}<span class="qm-label">Dark mode</span> <span class="qm-aside"><span id="themeIcon" aria-hidden="true"></span><span id="themeLabel"></span></span>`;
+    prefs.appendChild(theme);
+    applyTheme(themeMode);
+  }
+  if (lang) { lang.classList.add("qm-item", "qm-half", "qm-lang"); prefs.appendChild(lang); }
+  if (install) { install.classList.add("qm-item"); install.innerHTML = `${qaIcon("install")}<span class="qm-label">Install app</span>`; document.getElementById("qmInstallSlot").replaceWith(install); }
+  else document.getElementById("qmInstallSlot").remove();
+  const adminSlot = document.getElementById("qmAdminSlot");
+  if (admin) { admin.classList.add("qm-item"); admin.innerHTML = `${qaIcon("shield")}<span class="qm-label">Admin</span><span class="qm-aside">Only you</span>`; adminSlot.before(admin); }
+  if (preview) { preview.classList.add("qm-item", "qm-sub"); adminSlot.before(preview); }
+  adminSlot.remove();
+  if (out) { out.classList.add("qm-item", "qm-out"); out.classList.remove("danger"); out.innerHTML = `${qaIcon("out")}<span class="qm-label">Sign out</span>`; document.getElementById("qmOutSlot").replaceWith(out); }
+  if (alerts) placeAlertsItem(alerts);
+  menu.addEventListener("click", e => {
+    const b = e.target.closest("[id^='qm']");
+    if (!b || b.tagName !== "BUTTON") return;
+    const go = {
+      qmProfile: () => openProfilePage("account"),
+      qmWatchlist: () => openWatchPop(document.getElementById("accountBtn")),
+      qmSearches: () => openSavedSearches(document.getElementById("accountBtn")),
+      qmLearnPage: () => openLearnPage(null),
+      // The footer's "How it works" (Help & contact), not a second way into Learn.
+      qmLearn: () => { HELP_PAGE.topic = "how"; showPage("help"); },
+      qmGuide: () => openGuidePage(null, null),
+      qmHelp: () => { HELP_PAGE.topic = null; showPage("help"); }
+    }[b.id];
+    if (go) afterSelfBack(go);
+  });
+  // The edit-profile modal asks for the home state too (stored with the name, in
+  // the account's own metadata - no table).
+  const submit = document.getElementById("pfSubmitBtn");
+  if (submit && !document.getElementById("pfHomeState")) {
+    const opts = STATE_CODES.slice().sort((a, b) => STATE_META[a].name.localeCompare(STATE_META[b].name))
+      .map(c => `<option value="${c}">${esc(STATE_META[c].name)}</option>`).join("");
+    submit.insertAdjacentHTML("beforebegin", `<label class="pf-field"><span>Home state (optional)</span><select id="pfHomeState"><option value="">Not set</option>${opts}</select></label>`);
+  }
+  paintAvatars();
+}
+// The Alerts entry is made by installMonitoringUi(); it keeps its id and its
+// unread badge and sits last in "You".
+function placeAlertsItem(alerts) {
+  const slot = document.getElementById("qmAlertsSlot");
+  const menu = document.getElementById("accountMenu");
+  if (!alerts || !menu) return;
+  if (!alerts.classList.contains("qm-item")) {
+    alerts.classList.add("qm-item");
+    const badge = document.getElementById("alertsUnread");
+    alerts.innerHTML = `${qaIcon("bell")}<span class="qm-label">Alerts</span><span class="qm-aside" id="qmAlertsAside"></span>`;
+    if (badge) alerts.appendChild(badge);
+  }
+  if (slot) slot.replaceWith(alerts);
+  else if (alerts.parentNode !== menu) { const learn = document.getElementById("qmSecLearn"); if (learn) learn.before(alerts); }
+}
+// Fresh numbers each time the menu opens.
+function renderQuickMenu() {
+  const menu = document.getElementById("accountMenu");
+  if (!menu || !menu.dataset.quick) return;
+  const alerts = document.getElementById("alertsMenuItem");
+  if (alerts) placeAlertsItem(alerts);
+  const put = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  put("qmName", qaFullName() || (ME && ME.email) || "Signed in");
+  const m = accountMeta();
+  put("qmCompany", m.company || (qaFullName() && ME && ME.email) || "");
+  put("qmPlan", qaPlanLabel());
+  const changed = qaChangedIds().size;
+  const wl = document.getElementById("qmWatchlistAside");
+  if (wl) { wl.textContent = changed ? `${changed} changed` : (BIDLIST.size ? String(BIDLIST.size) : ""); wl.classList.toggle("qm-badge", !!changed); }
+  put("qmSearchesAside", String((MONITOR.savedSearches || []).length));
+  // Unread alerts already show as the entry's own badge (#alertsUnread).
+  const unread = MONITOR.tables.user_alerts === true && (MONITOR.alerts || []).some(a => !a.read_at);
+  put("qmAlertsAside", unread ? "" : qaAlertsState());
+  const admin = document.getElementById("adminAreaLink");
+  if (admin) admin.hidden = !IS_ADMIN;
+  paintAvatars();
+}
+
+// ---- the watchlist pop-up ----
+function ensureWatchPop() {
+  if (WATCH_POP.ui) return WATCH_POP.ui;
+  document.body.insertAdjacentHTML("beforeend", `<div class="detail-modal qa-sheet" id="watchPopModal" hidden>
+    <div class="detail-modal-inner qa-sheet-inner" id="watchPopInner" role="dialog" aria-modal="true" aria-labelledby="watchPopHead">
+      <button class="detail-close" id="watchPopClose" type="button" aria-label="Close">&times;</button>
+      <h2 class="qa-sheet-title" id="watchPopHead">My watchlist</h2>
+      <div class="qa-seg" id="watchPopTabs" role="tablist" aria-label="Lists"></div>
+      <div id="watchPopBody"></div>
+      <button type="button" class="link-btn qa-sheet-more" id="watchPopAll">Open full watchlist ›</button>
+    </div></div>`);
+  WATCH_POP.ui = simpleModal("watchpop", { modal: "watchPopModal", close: "watchPopClose" });
+  const modal = document.getElementById("watchPopModal");
+  modal.addEventListener("click", e => {
+    if (e.target === modal) { WATCH_POP.ui.close(); return; }
+    const tab = e.target.closest("[data-wp-tab]");
+    if (tab) { WATCH_POP.tab = tab.dataset.wpTab; renderWatchPop(); const t = document.querySelector(`[data-wp-tab="${WATCH_POP.tab}"]`); if (t) t.focus(); return; }
+    const item = e.target.closest("[data-wp-pid]");
+    if (item) {
+      const p = ALL.find(x => String(x.id) === item.dataset.wpPid);
+      WATCH_POP.ui.close();
+      if (p) afterSelfBack(() => openDetail(p));
+      return;
+    }
+    if (e.target.closest("#watchPopAll")) { WATCH_POP.ui.close(); afterSelfBack(() => showPage("watchlist")); }
+  });
+  modal.addEventListener("keydown", e => {
+    const t = e.target.closest && e.target.closest("[data-wp-tab]");
+    if (!t || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    const all = [...modal.querySelectorAll("[data-wp-tab]")];
+    const next = all[(all.indexOf(t) + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
+    if (next) { WATCH_POP.tab = next.dataset.wpTab; renderWatchPop(); const n = modal.querySelector(`[data-wp-tab="${WATCH_POP.tab}"]`); if (n) n.focus(); }
+  });
+  return WATCH_POP.ui;
+}
+function renderWatchPop() {
+  const tabs = document.getElementById("watchPopTabs"), body = document.getElementById("watchPopBody");
+  if (!tabs || !body) return;
+  const rows = bidListRows();
+  const changed = qaChangedIds();
+  const keys = ["laft", "auction", "certificate"];
+  const by = k => rows.filter(p => p.source === k);
+  if (!keys.includes(WATCH_POP.tab)) WATCH_POP.tab = keys.find(k => by(k).some(p => changed.has(p.id))) || keys.find(k => by(k).length) || "laft";
+  tabs.innerHTML = keys.map(k => {
+    const on = k === WATCH_POP.tab;
+    return `<button type="button" role="tab" class="qa-seg-btn" data-wp-tab="${k}" data-ledger="${k}" aria-selected="${on}" tabindex="${on ? 0 : -1}" aria-controls="watchPopBody"><span>${esc(barLedgerShortName(k))}</span> <b>${by(k).length}</b></button>`;
+  }).join("");
+  const list = by(WATCH_POP.tab);
+  const elsewhere = BIDLIST_ORDER.filter(id => !ALL.some(p => p.id === id)).length;
+  body.setAttribute("role", "tabpanel");
+  body.innerHTML = list.length
+    ? `<ul class="qa-wl">${list.map(p => {
+      const chip = qaChangeChip(p.id);
+      return `<li><button type="button" class="qa-wl-item" data-wp-pid="${esc(p.id)}"><span class="qa-wl-text"><b data-no-lang>${esc(unitLabelOf(p.county))}, ${esc(regionOf(p))}</b><span>${esc(ledgerNavName(p.source))} · <span data-no-lang>${shortPropLabel(p)}</span></span></span>${chip ? `<span class="qa-chg">${esc(chip)}</span>` : ""}</button></li>`;
+    }).join("")}</ul>`
+    : `<p class="qa-empty">${rows.length ? "Nothing on your watchlist in this list." : `Your watchlist is empty. Press Watch on a property to add it - up to ${BID_LIST_MAX}.`}</p>`;
+  if (elsewhere) body.insertAdjacentHTML("beforeend", `<p class="qa-note">${elsewhere} more saved under another state.</p>`);
+  if (WATCH_CHANGES && WATCH_CHANGES.since && changed.size) body.insertAdjacentHTML("beforeend", `<p class="qa-note">Changes since your last visit in this browser.</p>`);
+}
+function openWatchPop(returnEl) {
+  const ui = ensureWatchPop();
+  WATCH_POP.tab = null;
+  renderWatchPop();
+  ui.open(returnEl);
+}
+
+// ---- Profile & settings (#/profile) ----
+function profilePageHash() { return "#/profile" + (PROFILE_PAGE.tab && PROFILE_PAGE.tab !== "account" ? "?tab=" + PROFILE_PAGE.tab : ""); }
+function openProfilePage(tab) {
+  PROFILE_PAGE.tab = PROFILE_TABS.some(t => t[0] === tab) ? tab : "account";
+  let here; try { here = shellPage; } catch { here = null; }
+  if (here === "profile") { renderProfilePage(); syncPageHash(); } else showPage("profile");
+}
+function ensureProfileSection() {
+  let sec = document.getElementById("pageProfile");
+  if (sec) return sec;
+  const map = document.getElementById("pageMap");
+  sec = document.createElement("section");
+  sec.className = "page simple-page pf-page";
+  sec.id = "pageProfile"; sec.hidden = true;
+  sec.setAttribute("aria-label", "Profile & settings");
+  if (map && map.parentNode) map.parentNode.insertBefore(sec, map.nextSibling);
+  else (document.getElementById("app") || document.body).appendChild(sec);
+  sec.addEventListener("click", onProfileClick);
+  sec.addEventListener("change", onProfileChange);
+  sec.addEventListener("keydown", e => {
+    const t = e.target.closest && e.target.closest("[data-pf-tab]");
+    if (!t || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    const i = PROFILE_TABS.findIndex(x => x[0] === t.dataset.pfTab);
+    const next = PROFILE_TABS[(i + (e.key === "ArrowRight" ? 1 : PROFILE_TABS.length - 1)) % PROFILE_TABS.length][0];
+    openProfilePage(next);
+    const n = document.querySelector(`[data-pf-tab="${next}"]`); if (n) n.focus();
+  });
+  return sec;
+}
+function pfRow(label, value, action) {
+  return `<div class="pf-row-line"><span class="pf-row-k">${esc(label)}</span><span class="pf-row-v">${value}</span>${action || ""}</div>`;
+}
+function pfAccountHtml() {
+  const m = accountMeta();
+  const swatches = AVATAR_COLORS.map(([k, hex, name]) => `<button type="button" class="pf-swatch" data-pf-color="${k}" style="--qa-bg:${hex}" aria-pressed="${k === AVATAR.color}" aria-label="${esc(name)}" title="${esc(name)}">${esc(avatarInitials())}</button>`).join("");
+  const upload = AVATAR.server === true
+    ? `<label class="detail-btn pf-upload"${AVATAR.busy ? " aria-disabled=\"true\"" : ""}>${qaIcon("pencil")}<span>${AVATAR.url ? "Change photo or logo" : "Upload a photo or logo"}</span><input type="file" id="pfAvatarFile" accept="image/*"${AVATAR.busy ? " disabled" : ""}></label>
+       ${AVATAR.url ? `<button type="button" class="link-btn" id="pfAvatarRemove">Remove the photo</button>` : ""}
+       <p class="pf-hint">An image up to 2 MB. It is made a small square before it is saved, and anyone who sees your name can see it.</p>`
+    : `<p class="pf-hint" id="pfAvatarLater">Photo and logo upload is not switched on yet. Your colour is kept in this browser.</p>`;
+  return `<section class="pf-panel" id="pfPanel-account" role="tabpanel" aria-labelledby="pfTab-account">
+    <h2 class="pf-group">Your picture</h2>
+    <div class="pf-pic">${upload}</div>
+    <p class="pf-hint">No picture? Pick a colour for your initials.</p>
+    <div class="pf-swatches" role="group" aria-label="Colour for your initials">${swatches}</div>
+    <p class="pf-note" role="status" id="pfAvatarNote">${esc(AVATAR.note || "")}</p>
+    <h2 class="pf-group">Account</h2>
+    <div class="pf-rows">
+      ${pfRow("Name", `<span data-no-lang>${esc(qaFullName() || "Not set")}</span>`)}
+      ${pfRow("Company", `<span data-no-lang>${esc(m.company || "Not set")}</span>`)}
+      ${pfRow("Home state", esc(qaHomeState() || "Not set"))}
+      ${pfRow("E-mail", `<span data-no-lang>${esc((ME && ME.email) || "")}</span>`)}
+    </div>
+    <div class="pf-actions" id="pfEditSlot"></div>
+    <div id="pfLookSlot"></div>
+  </section>`;
+}
+function pfSecurityHtml() {
+  const mfa = FEATURES.mfa && sb.auth && sb.auth.mfa
+    ? `<div class="pf-mfa" id="pfMfa"><p class="pf-hint">Loading…</p></div>`
+    : pfRow("Two-step sign-in", `<span class="pf-soon">Coming soon</span>`, `<span class="pf-switch" role="switch" aria-checked="false" aria-disabled="true" aria-label="Two-step sign-in"></span>`);
+  return `<section class="pf-panel" id="pfPanel-security" role="tabpanel" aria-labelledby="pfTab-security">
+    <h2 class="pf-group">Password</h2>
+    <div class="pf-actions" id="pfPasswordSlot"></div>
+    <h2 class="pf-group">Signed-in devices</h2>
+    <p class="pf-hint">Signed in somewhere you no longer use? This signs out every other browser and phone. This one stays signed in.</p>
+    <div class="pf-actions"><button type="button" class="detail-btn" id="pfSignOutOthers">Sign out other devices</button></div>
+    <p class="pf-note" role="status" id="pfOthersNote"></p>
+    <h2 class="pf-group">Two-step sign-in</h2>
+    <div class="pf-rows">${mfa}</div>
+  </section>`;
+}
+function pfPlanHtml() {
+  const live = FEATURES.billing;
+  return `<section class="pf-panel" id="pfPanel-plan" role="tabpanel" aria-labelledby="pfTab-plan">
+    <div class="pf-rows">
+      ${pfRow("Plan", `<b>${live ? esc(qaPlanLabel()) : "Free"}</b>`)}
+      ${pfRow("Payment method", live ? "In the billing portal" : "None yet")}
+      ${pfRow("Receipts", live ? "In the billing portal" : "None yet")}
+    </div>
+    <div class="pf-actions" id="pfBillingSlot"></div>
+    <p class="pf-hint">${live ? "Card, receipts and cancelling are handled in the billing portal." : "TAXACQ is free for now. Nothing here asks for a card."}</p>
+  </section>`;
+}
+function pfAlertsHtml() {
+  const p = MONITOR.prefs || {};
+  const ready = MONITOR.tables.user_alerts === true;
+  const onOff = v => (v === false ? "Off" : "On");
+  const sending = FEATURES.alertsSending;
+  return `<section class="pf-panel" id="pfPanel-alerts" role="tabpanel" aria-labelledby="pfTab-alerts">
+    <div class="pf-rows">
+      ${pfRow("New listings in my places, in the app", ready ? onOff(p.saved_search_matches) : "Not yet")}
+      ${pfRow("Changes to my watchlist, in the app", ready ? onOff(p.watch_changes) : "Not yet")}
+      ${pfRow("E-mail and phone notifications", sending ? "Set them in Alerts" : "Not switched on yet")}
+      ${pfRow("Watched places", String(qaWatchedPlaces()), `<button type="button" class="link-btn" id="pfWatchBtn">${esc(watchMenuLabel())} ›</button>`)}
+      ${pfRow("Saved searches", String((MONITOR.savedSearches || []).length), `<button type="button" class="link-btn" id="pfSearchesBtn">Open ›</button>`)}
+    </div>
+    <div class="pf-actions"><button type="button" class="detail-btn" id="pfAlertsBtn">Open Alerts</button></div>
+    <p class="pf-hint">${sending ? "Choose in Alerts what we tell you about, and how." : "Alerts show in the app for now. E-mail and phone alerts come later; you will choose them here."}</p>
+  </section>`;
+}
+function renderProfilePage() {
+  const sec = ensureProfileSection();
+  const tab = PROFILE_TABS.some(t => t[0] === PROFILE_PAGE.tab) ? PROFILE_PAGE.tab : "account";
+  const m = accountMeta();
+  const since = qaMemberSince();
+  const sub = [m.company, qaHomeState()].filter(Boolean).map(esc).join(" · ");
+  // The moved buttons go back to the parking box while the page is redrawn.
+  const park = document.getElementById("acctParking") || document.body;
+  ["editProfileBtn", "changePasswordBtn", "billingBtnMenu", "deleteAccountBtn", "lookMenuInAccount"].forEach(id => { const el = document.getElementById(id); if (el && sec.contains(el)) park.appendChild(el); });
+  const panel = { account: pfAccountHtml, security: pfSecurityHtml, plan: pfPlanHtml, alerts: pfAlertsHtml }[tab]();
+  sec.innerHTML = `<div class="pf-wrap">
+    <header class="pf-hero">
+      <button type="button" class="pf-hero-av" id="pfHeroAv" aria-label="Change your picture">${avatarHtml("lg")}<span class="pf-pencil" aria-hidden="true">${qaIcon("pencil")}</span></button>
+      <div class="pf-hero-text">
+        <p class="cty-kicker">Profile &amp; settings</p>
+        <h1 class="pf-name" data-no-lang>${esc(qaFullName() || (ME && ME.email) || "Your account")}</h1>
+        ${sub ? `<p class="pf-sub" data-no-lang>${sub}</p>` : ""}
+        <p class="pf-chips">${since ? `<span class="pf-chip">Member since ${esc(since)}</span>` : ""}<span class="pf-chip pf-chip-plan">${esc(qaPlanLabel())}</span></p>
+      </div>
+    </header>
+    <ul class="pf-stats">
+      <li><b id="pfStatWatch">${BIDLIST.size}</b><span>Watching</span></li>
+      <li><b id="pfStatSearches">${(MONITOR.savedSearches || []).length}</b><span>Saved searches</span></li>
+      <li><b id="pfStatPlaces">${qaWatchedPlaces()}</b><span>${esc(unitPlural())} watched</span></li>
+    </ul>
+    <div class="pf-tabs" role="tablist" aria-label="Settings">${PROFILE_TABS.map(([k, t]) => `<button type="button" role="tab" class="pf-tab" id="pfTab-${k}" data-pf-tab="${k}" aria-selected="${k === tab}" aria-controls="pfPanel-${k}" tabindex="${k === tab ? 0 : -1}">${esc(t)}</button>`).join("")}</div>
+    ${panel}
+    <section class="pf-danger" aria-labelledby="pfDangerHead"><h2 class="pf-group" id="pfDangerHead">Danger zone</h2>
+      <p class="pf-hint">Deleting your account removes your profile, watchlist, favorites, notes, saved searches and alerts. It cannot be undone.</p>
+      <div class="pf-actions" id="pfDeleteSlot"></div></section>
+  </div>`;
+  const slot = (slotId, btnId, cls, label) => {
+    const s = document.getElementById(slotId), b = document.getElementById(btnId);
+    if (!s || !b) return;
+    b.removeAttribute("role");
+    b.className = cls;
+    if (label) b.textContent = label;
+    b.hidden = false;
+    s.appendChild(b);
+  };
+  if (tab === "account") {
+    slot("pfEditSlot", "editProfileBtn", "detail-btn", "Edit name, company and home state");
+    const look = document.getElementById("lookMenuInAccount"), ls = document.getElementById("pfLookSlot");
+    if (look && ls) { ls.innerHTML = `<h2 class="pf-group">Look</h2><p class="pf-hint">How the lists are drawn on this device.</p>`; ls.appendChild(look); look.classList.add("pf-look"); }
+  }
+  if (tab === "security") slot("pfPasswordSlot", "changePasswordBtn", "detail-btn", "Change password");
+  // The existing plan window (who you are, what you see, any subscription).
+  if (tab === "plan") slot("pfBillingSlot", "billingBtnMenu", "detail-btn", FEATURES.billing ? "Manage billing" : "Plan details");
+  slot("pfDeleteSlot", "deleteAccountBtn", "detail-btn pf-delete", "Delete my account");
+  if (tab === "security" && FEATURES.mfa) renderMfa();
+}
+function onProfileClick(e) {
+  const t = e.target;
+  const tab = t.closest("[data-pf-tab]");
+  if (tab) { openProfilePage(tab.dataset.pfTab); const n = document.getElementById("pfTab-" + PROFILE_PAGE.tab); if (n) n.focus(); return; }
+  const sw = t.closest("[data-pf-color]");
+  if (sw) { AVATAR.note = ""; saveAvatarChoice(AVATAR.url, sw.dataset.pfColor).then(() => renderProfilePage()); return; }
+  if (t.closest("#pfHeroAv")) {
+    if (PROFILE_PAGE.tab !== "account") openProfilePage("account");
+    const f = document.getElementById("pfAvatarFile") || document.querySelector(".pf-swatch[aria-pressed='true']");
+    if (f) { f.focus(); if (f.id === "pfAvatarFile") f.click(); }
+    return;
+  }
+  if (t.closest("#pfAvatarRemove")) { removeAvatar(); return; }
+  if (t.closest("#pfSignOutOthers")) { signOutOthers(); return; }
+  if (t.closest("#pfWatchBtn")) { openWatchPicker(t.closest("button")); return; }
+  if (t.closest("#pfSearchesBtn")) { openSavedSearches(t.closest("button")); return; }
+  if (t.closest("#pfAlertsBtn")) { openAlerts(t.closest("button")); return; }
+  const mfa = t.closest("[data-mfa]");
+  if (mfa) onMfaClick(mfa);
+}
+function onProfileChange(e) {
+  if (e.target.id === "pfAvatarFile") { const f = e.target.files && e.target.files[0]; uploadAvatar(f); }
+}
+async function signOutOthers() {
+  const note = document.getElementById("pfOthersNote"), btn = document.getElementById("pfSignOutOthers");
+  if (btn) btn.disabled = true;
+  if (note) note.textContent = "Signing out other devices…";
+  let error = null;
+  try { ({ error } = await sb.auth.signOut({ scope: "others" })); } catch (e) { error = e; }
+  if (btn) btn.disabled = false;
+  if (note) note.textContent = error ? "That did not work. Check your connection and try again." : "Done. Every other device is signed out.";
+}
+// Two-step sign-in (Supabase Auth MFA, TOTP). Drawn only with FEATURES.mfa on.
+async function renderMfa() {
+  const box = document.getElementById("pfMfa");
+  if (!box || !sb.auth.mfa) return;
+  if (!MFA.enrolling) {
+    try { const { data } = await sb.auth.mfa.listFactors(); MFA.factors = ((data && data.totp) || []).filter(f => f.status === "verified"); } catch { MFA.factors = []; }
+  }
+  const on = MFA.factors.length > 0;
+  box.innerHTML = MFA.enrolling
+    ? `<p class="pf-hint">Scan this with an authenticator app, then type the six-digit code it shows.</p>
+       <img class="pf-mfa-qr" src="${esc(MFA.enrolling.qr)}" alt="QR code for your authenticator app" width="180" height="180">
+       <label class="pf-field"><span>Code</span><input id="pfMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+       <div class="pf-actions"><button type="button" class="detail-btn" data-mfa="verify">Turn on</button><button type="button" class="link-btn" data-mfa="cancel">Cancel</button></div>`
+    : pfRow("Two-step sign-in", on ? "On" : "Off", `<button type="button" class="detail-btn" data-mfa="${on ? "off" : "on"}">${on ? "Turn off" : "Turn on"}</button>`);
+  if (MFA.msg) box.insertAdjacentHTML("beforeend", `<p class="pf-note" role="status">${esc(MFA.msg)}</p>`);
+}
+async function onMfaClick(b) {
+  const act = b.dataset.mfa;
+  MFA.msg = "";
+  try {
+    if (act === "on") {
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp" });
+      if (error) throw error;
+      MFA.enrolling = { id: data.id, qr: data.totp && data.totp.qr_code };
+    } else if (act === "verify" && MFA.enrolling) {
+      const code = ((document.getElementById("pfMfaCode") || {}).value || "").trim();
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: MFA.enrolling.id, code });
+      if (error) throw error;
+      MFA.enrolling = null; MFA.msg = "Two-step sign-in is on.";
+    } else if (act === "cancel" && MFA.enrolling) {
+      await sb.auth.mfa.unenroll({ factorId: MFA.enrolling.id });
+      MFA.enrolling = null;
+    } else if (act === "off" && MFA.factors[0]) {
+      const { error } = await sb.auth.mfa.unenroll({ factorId: MFA.factors[0].id });
+      if (error) throw error;
+      MFA.msg = "Two-step sign-in is off.";
+    }
+  } catch (e) { MFA.msg = "That did not work: " + ((e && e.message) || "network"); }
+  renderMfa();
+}
+
+// ---- Help & contact (#/help) ----
+function helpFaq() {
+  const sending = FEATURES.alertsSending;
+  return [
+    ["Where does this data come from?", "Each list is published by a county or state office, or the auction site it uses. We read it, link to it and show when we last checked it."],
+    ["Is the price shown what I will pay?", "No. It is the figure the list publishes. Fees, interest and newer taxes are often added. Ask the office for today's amount."],
+    ["A property left the list. Was it sold?", "Not always. It is no longer on the list the office publishes. We say sold only when the office publishes a result."],
+    ["Can TAXACQ buy it for me or give advice?", "No. TAXACQ is an educational tool. You buy from the office or the auction site. For advice, talk to a title company or an attorney."],
+    ["Why can't I see more properties?", "Without an account the public pages show a few properties per state. With a free account you see every list."],
+    ["How do I hear when something changes?", sending ? "Watch a property or a place. We tell you in the app, and by e-mail or on your phone if you choose that in Alerts." : "Watch a property or a place. We tell you in the app, under Alerts. E-mail and phone alerts are not switched on yet."],
+    ["Does TAXACQ cost anything?", "No. TAXACQ is free for now. Nothing in the app asks for a card."],
+    ["How current is a listing?", "Each property shows when its source was last read. Lists change between reads, so confirm with the office before you act."]
+  ];
+}
+function showHelpTopic() {
+  const t = HELP_PAGE.topic;
+  HELP_PAGE.topic = null;
+  const id = { faq: "helpFaq", contact: "helpContact", about: "helpAbout", sources: "helpSources", how: "helpHow" }[t];
+  const el = id && document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ block: "start", behavior: "auto" });
+    const h = el.querySelector("h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+  // The topic is a one-off: the page's own address stays #/help.
+  if (/^#\/help\?/.test(location.hash || "")) try { history.replaceState(history.state, "", "#/help"); } catch { /* file:// */ }
+}
+function filterHelp(q) {
+  const words = String(q || "").toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  document.querySelectorAll("#pageHelp [data-help-item]").forEach(d => {
+    const hay = (d.textContent || "").toLowerCase() + " " + (window.tdwLang ? String(d.dataset.helpEn || "").toLowerCase() : "");
+    const ok = words.every(w => hay.includes(w));
+    d.hidden = !ok;
+    if (ok) shown++;
+  });
+  document.querySelectorAll("#pageHelp [data-help-group]").forEach(g => {
+    const any = [...document.querySelectorAll(`#pageHelp [data-help-item][data-help-in="${g.dataset.helpGroup}"]`)].some(d => !d.hidden);
+    g.hidden = !any;
+  });
+  const none = document.getElementById("helpNone");
+  if (none) none.hidden = !(words.length && !shown);
+  const count = document.getElementById("helpCount");
+  if (count) count.textContent = words.length ? (shown === 1 ? "1 answer" : `${shown} answers`) : "";
+}
+
+// ---- the site footer: under every page of the app (not admin.html) ----
+function installSiteFooter() {
+  if (document.getElementById("siteFooter")) return;
+  const main = document.querySelector("#app .shell-main");
+  if (!main) return;
+  const a = (href, t, id) => `<li><a href="${href}"${id ? ` id="${id}"` : ""}>${t}</a></li>`;
+  main.insertAdjacentHTML("beforeend", `<footer class="site-footer" id="siteFooter" aria-label="Site">
+    <div class="sf-cols">
+      <nav class="sf-col" aria-labelledby="sfHeadTaxacq"><p class="sf-head" id="sfHeadTaxacq">TAXACQ</p><ul>
+        ${a("#/help?topic=about", "About us", "sfAbout")}${a("#/help?topic=how", "How it works", "sfHow")}${a("#/learn", "Learn", "sfLearn")}</ul></nav>
+      <nav class="sf-col" aria-labelledby="sfHeadHelp"><p class="sf-head" id="sfHeadHelp">Help</p><ul>
+        ${a("#/help?topic=contact", "Contact us", "sfContact")}${a("#/help?topic=faq", "FAQ", "sfFaq")}${a("#/help?topic=sources", "Data sources", "sfSources")}</ul></nav>
+      <nav class="sf-col" aria-labelledby="sfHeadLegal"><p class="sf-head" id="sfHeadLegal">Legal</p><ul>
+        ${a("terms.html", "Terms", "sfTerms")}${a("privacy.html", "Privacy", "sfPrivacy")}<li><button type="button" class="sf-link" id="sfDisclaimer">Disclaimer</button></li></ul></nav>
+    </div>
+    <p class="sf-fine">Educational only. Not legal, tax or investment advice. Each list belongs to the county office that publishes it. © 2026 TAXACQ</p>
+  </footer>`);
+  const btn = document.getElementById("sfDisclaimer");
+  if (btn) btn.addEventListener("click", () => openTermsModal());
+}
+
+installQuickMenu();
+installSiteFooter();
 
 window.__tdwSweepFiller = sweepFiller;
 if (document.body) installFillerSweep(); else document.addEventListener("DOMContentLoaded", installFillerSweep);

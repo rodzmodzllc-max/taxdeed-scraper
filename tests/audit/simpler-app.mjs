@@ -22,13 +22,17 @@ for (const vp of [{ width: 360, height: 740 }, { width: 1280, height: 900 }]) {
   const t = vp.width + '-';
   const pg = await open('#/dashboard', vp);
   await pg.click('#accountBtn'); await pg.waitForTimeout(200);
-  const menu = () => pg.evaluate(() => [...document.querySelectorAll('#accountMenu .account-item')].filter(e => e.offsetParent).map(e => (e.childNodes[0].textContent || e.textContent).trim()));
+  // Account redesign (2026-12-09): the avatar menu is "You", "Learn", dark mode /
+  // language and Sign out; the cap stays 11. Settings live on #/profile.
+  const menu = () => pg.evaluate(() => [...document.querySelectorAll('#accountMenu .qm-item')].filter(e => e.offsetParent).map(e => (e.querySelector('.qm-label') || e).textContent.trim()));
   const short = await menu();
-  check(t + 'menu-is-short', short.length <= 11 && short[0] === 'Home' && short.includes('Saved') && short.includes('Settings') && !short.includes('Change password'), short);
-  await pg.click('#acctSettingsBtn'); await pg.waitForTimeout(100);
-  const long = await menu();
-  check(t + 'settings-opens-in-place', long.includes('Change password') && long.includes('Delete my account'), long);
-  await pg.click('#accountGoto [data-goto="saved"]'); await pg.waitForTimeout(700);
+  check(t + 'menu-is-short', short.length <= 11 && short[0] === 'Profile & settings' && short.includes('Help & contact') && short.includes('Sign out') && !short.includes('Change password') && !short.includes('Delete my account'), short);
+  await pg.click('#qmProfile'); await pg.waitForTimeout(500);
+  const prof = await pg.evaluate(() => { const p = document.getElementById('pageProfile'); return { shown: !!p && !p.hidden, del: !!(p && p.querySelector('#deleteAccountBtn')) }; });
+  await pg.click('#pfTab-security'); await pg.waitForTimeout(150);
+  const pw = await pg.evaluate(() => !!document.querySelector('#pageProfile #changePasswordBtn'));
+  check(t + 'settings-on-profile-page', prof.shown && prof.del && pw, { prof, pw });
+  await pg.evaluate(() => [...document.querySelectorAll('[data-page="saved"]')].find(e => e.offsetParent).click()); await pg.waitForTimeout(700);
   const s = await pg.evaluate(() => ({ hash: location.hash, shown: !document.getElementById('pageSaved').hidden, rows: [...document.querySelectorAll('#pageSaved .simple-row')].filter(r => r.querySelector('p').textContent.trim()).length }));
   check(t + 'saved-page', s.hash === '#/saved' && s.shown && s.rows === 6, s);
   check(t + 'saved-no-overflow', await overflow(pg) <= 1, await overflow(pg));

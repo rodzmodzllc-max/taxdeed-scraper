@@ -194,8 +194,9 @@ html[data-shell="v3"] .hdr-guide:not(#_){white-space:nowrap}
 }
 @media (min-width:1024px) and (max-width:1279.98px){
   html[data-shell="v3"] .hdr-nav .nav-item:not(#_){padding:0 .45rem!important}
-  /* No room for a sixth entry here: the Guide stays in the account menu's Go to group. */
-  html[data-shell="v3"] .hdr-nav .hdr-guide:not(#_){display:none!important}
+  /* No room for a sixth entry here: the Guide stays in the account menu (Learn >
+     Buyer's checklist). Saved stays: since 2026-12-09 the menu no longer carries it. */
+  html[data-shell="v3"] .hdr-nav #hdrGuideBtn:not(#_){display:none!important}
   html[data-shell="v3"] .look-btn .look-name:not(#_){display:none}
   html[data-shell="v3"] .look-btn:not(#_){width:44px;padding:0;justify-content:center}
 }

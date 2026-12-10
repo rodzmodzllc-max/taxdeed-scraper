@@ -200,7 +200,7 @@ for (const [mode, note] of [['absent', 'coming'], ['error', 'unavailable']]) {
   check('home-links-to-the-one-explanation', await r2.pg.evaluate(() => !document.getElementById('pageHelp').hidden && /without waiting for an auction/.test(document.getElementById('pageHelp').textContent) && !document.querySelector('#pageHelp [data-goto="welcome"]')), null);
   await ctx.close();
   const { ctx: c3, pg: p3 } = await open('?look=merged');
-  check('welcome-not-forced-on-established-account', await p3.evaluate(() => !document.getElementById('welcomeIntro') && !!document.querySelector('#accountMenu [data-goto="help"]')), null);
+  check('welcome-not-forced-on-established-account', await p3.evaluate(() => !document.getElementById('welcomeIntro') && !!document.querySelector('#accountMenu #qmHelp')), null);
   await c3.close();
   // pending: the lighter inline card
   const pctx = await b.newContext({ viewport: DESK, serviceWorkers: 'block' });

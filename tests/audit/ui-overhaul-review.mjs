@@ -114,16 +114,18 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   await pg.click('#accountBtn').catch(() => {});
   await pg.waitForTimeout(300);
   const r = await pg.evaluate(() => {
-    const m = document.getElementById('accountMenu'), bar = document.getElementById('navBottom'), del = document.getElementById('deleteAccountBtn');
+    // 2026-12-09: the menu's last row is Sign out; account settings are on #/profile.
+    const m = document.getElementById('accountMenu'), bar = document.getElementById('navBottom'), del = document.getElementById('signOutBtn');
     if (!m || m.hidden || !del) return null;
-    document.getElementById('acctSettingsBtn').click();
     del.scrollIntoView({ block: 'end' });
     const barTop = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
-    return { menuBottom: Math.round(m.getBoundingClientRect().bottom), delBottom: Math.round(del.getBoundingClientRect().bottom), barTop: Math.round(barTop),
-      settings: [...document.querySelectorAll('#acctSettings .account-item')].map(h => h.id).filter(Boolean) };
+    return { menuBottom: Math.round(m.getBoundingClientRect().bottom), delBottom: Math.round(del.getBoundingClientRect().bottom), barTop: Math.round(barTop), theme: m.contains(document.getElementById('themeBtn')) };
   });
   check('accountMenuAboveBar', !!r && r.menuBottom <= r.barTop && r.delBottom <= r.barTop, r);
-  check('accountMenuSettings', !!r && ['editProfileBtn', 'changePasswordBtn', 'themeBtn', 'deleteAccountBtn'].every(h => r.settings.includes(h)), r && r.settings);
+  await pg.click('#qmProfile').catch(() => {}); await pg.waitForTimeout(500);
+  const ids = [];
+  for (const t of ['account', 'security']) { await pg.click('#pfTab-' + t).catch(() => {}); await pg.waitForTimeout(150); ids.push(...await pg.evaluate(() => ['editProfileBtn', 'changePasswordBtn', 'deleteAccountBtn'].filter(h => { const e = document.querySelector('#pageProfile #' + h); return e && e.offsetParent; }))); }
+  check('accountMenuSettings', !!r && r.theme && ['editProfileBtn', 'changePasswordBtn', 'deleteAccountBtn'].every(h => ids.includes(h)), { r, ids });
   await pg.context().close();
 }
 

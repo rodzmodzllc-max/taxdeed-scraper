@@ -98,16 +98,21 @@ def test_index_carries_the_product_section_after_the_gates():
     assert gate_start < pending < plan < landing < app
     gate = re.sub(r"<!--.*?-->", "", html[gate_start:pending], flags=re.S)
     assert not STATES.search(gate)                      # the sign-in block still names no state
-    assert 'id="authLearnMore"' in gate
+    # 2026-12-10: the "How it works" link and the legal line left the card (the footer below carries them).
+    assert 'id="authLearnMore"' not in gate and "terms.html" not in gate
     section = html[landing:app]
     for state, page in ((s, p) for p, s in STATE_PAGES.items()):
         if page in NO_LISTINGS:
             assert f'href="{page}"' not in section, state
             continue
         assert f'<a href="{page}">{state}</a>' in section, state
-    assert section.count("data-landing-signup") == 1
-    # 2026-12-08: each thing once on the sign-up page.
-    assert section.count("<article") == 3 and "terms.html" not in section and "/listings/" not in section
+    # 2026-12-10: the section is the site footer - no ledger cards, no second sign-up
+    # button (the intro video player's one button sits in the gate), the legal pages once.
+    assert section.count("data-landing-signup") == 0 and gate.count("data-landing-signup") == 1
+    assert section.count("<article") == 0 and "/listings/" not in section
+    assert 'id="landingFooter"' in section
+    for page in LEGAL_PAGES:
+        assert section.count(f'href="{page}"') == 1, page
     assert not re.search(r"auction|lien|available", gate, re.I) and "/listings/" not in gate and gate.count('id="authStrip"') == 1
     for word in ("score", "guarantee", "ROI", "profit"):
         assert word.lower() not in section.lower() or "No scores" in section, word
@@ -119,7 +124,7 @@ def test_index_carries_the_product_section_after_the_gates():
     css = (PUBLIC / "identity.css").read_text(encoding="utf-8")
     assert "#authGate[hidden] ~ #landing{display:none}" in css
     app_js = (PUBLIC / "app.js").read_text(encoding="utf-8")
-    assert '"[data-landing-signup]"' in app_js and 'getElementById("authLearnMore")' in app_js
+    assert '"[data-landing-signup]"' in app_js and 'getElementById("introVideoCard")' in app_js
 
 
 def test_sitemap_and_robots_name_the_product_pages_only():

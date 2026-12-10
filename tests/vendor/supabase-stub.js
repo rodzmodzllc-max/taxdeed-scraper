@@ -811,6 +811,11 @@ function researchQuery(q) {
 }
 window.__stubResearchDb = () => RESEARCH_DB ? JSON.parse(JSON.stringify(RESEARCH_DB)) : null;
 
+// Your picture (migration 062): ?avatars=1 = applied (columns, set_my_avatar,
+// the avatars bucket). Uploads are recorded, never stored.
+const STUB_AVATARS = new URLSearchParams(location.search).get("avatars") === "1";
+const STUB_AVATAR_ROW = { avatar_url: null, avatar_color: null };
+window.__stubAvatarRow = () => Object.assign({}, STUB_AVATAR_ROW);
 class MockQuery {
   constructor(table) { this.table = table; this._op = "select"; this._filters = []; this._single = false; }
   select(cols) { this._cols = String(cols || ""); return this; }
@@ -862,6 +867,12 @@ class MockQuery {
           .map(u => ({ id: u.id, email: u.email, approved: u.approved, is_admin: u.is_admin, requested_at: u.requested_at || null }));
         result = { data: this._single ? (rows[0] || null) : rows, error: null };
       }
+    } else if (this.table === "profiles" && /avatar_/.test(this._cols || "") && !STUB_AVATARS) {
+      // Migration 062 (profiles.avatar_url / avatar_color) is not applied
+      // unless ?avatars=1: the columns do not exist yet.
+      result = { data: null, error: { message: "column profiles.avatar_url does not exist", code: "42703" } };
+    } else if (this.table === "profiles" && /avatar_/.test(this._cols || "")) {
+      result = { data: { avatar_url: STUB_AVATAR_ROW.avatar_url, avatar_color: STUB_AVATAR_ROW.avatar_color }, error: null };
     } else if (this.table === "profiles") {
       if (PROFILES_TABLE === null) {
         // Simulates schema-v6-approvals.sql not having been run yet.
@@ -1202,7 +1213,9 @@ export function createClient() {
         }
         return { data: { user: { id: "u2", email }, session: null }, error: null };
       },
-      async signOut() {
+      async signOut(opts) {
+        window.__stubSignOutCalls = (window.__stubSignOutCalls || []).concat([(opts && opts.scope) || "local"]);
+        if (opts && opts.scope === "others") return { error: null };
         if (STUB_AUTH) { try { sessionStorage.removeItem(STUB_SESSION_KEY); } catch { /* ignore */ } stubEmit("SIGNED_OUT", null); }
         return {};
       },
@@ -1247,6 +1260,18 @@ export function createClient() {
     // the app then signs in); ?selfsignup=bad answers a validation refusal.
     // Without the flag the function is "not deployed" (404) and the app falls
     // back to auth.signUp, which is what every older sign-up check exercises.
+    storage: {
+      from(bucket) {
+        return {
+          async upload(path, blob, opts) {
+            window.__stubUploads = (window.__stubUploads || []).concat([{ bucket, path, type: (opts && opts.contentType) || (blob && blob.type) || "", size: blob ? blob.size : 0 }]);
+            return STUB_AVATARS ? { data: { path }, error: null } : { data: null, error: { message: "Bucket not found", statusCode: "404" } };
+          },
+          getPublicUrl(path) { return { data: { publicUrl: "https://fake-project.supabase.co/storage/v1/object/public/" + bucket + "/" + path } }; },
+          async remove(paths) { window.__stubRemoves = (window.__stubRemoves || []).concat([{ bucket, paths }]); return { data: [], error: null }; }
+        };
+      }
+    },
     functions: {
       async invoke(name, opts) {
         // Paid beta: billing-checkout / billing-portal. ?billingfn=ok answers
@@ -1356,6 +1381,12 @@ export function createClient() {
       }
       // SaaS hardening: self-service account deletion (migration 015).
       // ?rpcmissing=1 mimics a deployment where 015 has not been applied.
+      if (fnName === "set_my_avatar") {
+        if (!STUB_AVATARS) return { data: null, error: { message: "Could not find the function public.set_my_avatar in the schema cache", code: "PGRST202" } };
+        STUB_AVATAR_ROW.avatar_url = (args && args.p_avatar_url) || null;
+        STUB_AVATAR_ROW.avatar_color = (args && args.p_avatar_color) || null;
+        return { data: null, error: null };
+      }
       if (fnName === "delete_my_account") {
         window.__stubDeleteCalls = (window.__stubDeleteCalls || 0) + 1;
         if (new URLSearchParams(location.search).get("rpcmissing") === "1") {

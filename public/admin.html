@@ -184,9 +184,11 @@ row-level security) whether the signed-in account is an admin. Anyone else
   </section>
   <section class="admin-card admin-tools">
     <p class="admin-label">Administrative tools</p>
-    <p class="admin-note">Source publication reviews are in the application's admin panel; every administrative operation is enforced on the server by the administrator role.</p>
+    <p class="admin-note">Source publication reviews open in the application, in their own administrator view; every administrative operation is enforced on the server by the administrator role.</p>
     <p class="admin-actions">
       <a class="admin-btn" id="adminOpenApp" href="index.html">Open the application</a>
+      <!-- 2026-12-09: moved here from the account menu. The view refuses non-admins (app.js openGovernance). -->
+      <a class="admin-btn" id="adminGovernanceLink" href="index.html#/governance">Source Publication Governance</a>
       <button class="admin-btn admin-btn-quiet" id="adminSignOut" type="button">Sign out</button>
     </p>
   </section>

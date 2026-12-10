@@ -47,8 +47,8 @@ const save = async pg => { await pg.click('#watchSave'); await pg.waitForSelecto
   const again = await open('?picker=1&newuser=1', { ctx });
   await settle(again);
   check('notAskedTwice', !(await shown(again)));
-  await again.click('#accountBtn');
-  await again.click('#accountGoto [data-goto="saved"]'); await again.waitForTimeout(500);
+  // 2026-12-09: Saved is in the header / bottom bar, not the avatar menu.
+  await again.evaluate(() => [...document.querySelectorAll('[data-page="saved"]')].find(e => e.offsetParent).click()); await again.waitForTimeout(500);
   await again.click('#watchMenuItem');
   check('stillInTheMenu', await waitShown(again));
   await ctx.close();

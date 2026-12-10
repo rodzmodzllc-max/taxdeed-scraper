@@ -4256,3 +4256,39 @@ Owner: teach people how it's done; the paid parts show as "Coming soon". Full de
   scrolls to `#bgStep-<step>`.
 - **Listen** = `window.speechSynthesis` (en-US / es-US by the Spanish switch), no button where it is missing; progress
   = `localStorage.tdw_learn_done_v1`. Tests: the `learn*` keys in `tests/run_test.mjs`.
+
+## Account, profile, help and footer (2026-12-09, sw v223, migration 062 NOT applied)
+
+The account/learn redesign (screens 1, 2, 3, 5, C of the v3 mockups), forest and brass. All in app.js
+"Account, profile, help and footer" + identity.css section 17; no index/state-page markup change except the
+terms note wording.
+- **`FEATURES`** (top of app.js, after `STATE_INFO`): `billing`, `mfa`, `alertsSending`, `paidClasses` - all off.
+- **Avatar quick menu** (`installQuickMenu`, `renderQuickMenu`): who (avatar, name, company, plan), You (Profile &
+  settings, My watchlist with "N changed", Saved searches, Alerts), Learn (How it works = `#/learn`, Buyer's
+  checklist, Help & contact), Dark mode + language, Install app, Admin (admins), Sign out. The old menu's elements
+  are MOVED, never recreated: unused ones wait in hidden `#acctParking` with their handlers. Saved is the header /
+  bottom-bar entry (kept visible at 1024-1279px now); governance is `admin.html` (`#adminGovernanceLink`) or
+  `#/governance`.
+- **`#/profile`** (`#/profile?tab=account|security|plan|alerts`, `SHELL_PAGES.profile` = `#pageProfile`): hero,
+  three counts, four tabs, danger zone. Edit / password / plan / delete are the existing buttons moved into slots.
+  "Sign out other devices" = `signOut({ scope: "others" })`. MFA only with `FEATURES.mfa`.
+- **Your picture**: initials on one of six colours (`AVATAR_COLORS`), or an upload resized in the browser to a
+  256px WebP at `avatars/<uid>/avatar.webp`. Migration `062_profile_avatars.sql` (NOT applied) adds
+  `profiles.avatar_url` / `avatar_color`, the only writer `set_my_avatar()` (security definer; profiles keeps no
+  owner UPDATE policy) and the public `avatars` bucket with own-folder PERMISSIVE policies. Without 062 the column
+  read fails (42703), upload is not offered and the colour stays in `localStorage.tdw_avatar_v1`. Stub: `?avatars=1`.
+- **Watchlist pop-up** (`#watchPopModal`): per-ledger tabs with counts, change chips, "Open full watchlist".
+- **`#/help`** = Help & contact: search over FAQ + topics, contact rows (mailto `supportEmail` else
+  info@taxacq.com; `#helpTopicBtn` opens the existing support form), About, Data sources, How TAXACQ works.
+- **Site footer** (`#siteFooter`, in `#app .shell-main`, not admin.html). Privacy page: picture, browser storage,
+  map / imagery providers, "Last updated 2026-12-09".
+- Tests: `qm*`, `pf*`, `watchPop*`, `helpSearch`, `siteFooter`, `legal_*` keys in `tests/run_test.mjs`;
+  `tests/python/test_migration_062_profile_avatars.py`.
+- 2026-12-10 follow-up: the menu's Learn section is Learn (`#qmLearnPage` = `#/learn`), How it works (`#qmLearn` =
+  Help topic `how`, like the footer), Buyer's checklist, Help & contact - 11 items for a customer, the
+  simpler-app cap. No "Terms · Privacy · Help" line on `#/profile` (the footer has them). The signed-out page
+  (`index.html`): under the form only `#introVideoCard`, shown once `FEATURES.introVideoUrl` names a same-origin
+  file (CSP media is 'self'); it opens `#introPlayer` (native `<dialog>`, captions from
+  `FEATURES.introVideoCaptions`, one "Create your free account" button). `#landing` is now only
+  `#landingFooter`: the site footer with public links (guides, contact, list your company), Follow, Legal (the
+  four legal pages; the card's own legal line is gone) and the state pages as small links (Wyoming stays off).

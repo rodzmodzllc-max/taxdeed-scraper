@@ -119,10 +119,22 @@ hidden field. -->
 <button class="auth-mode-toggle" id="forgotPasswordBtn" type="button">Forgot password?</button>
 <button class="auth-mode-toggle" id="resendConfirmBtn" type="button" hidden>Resend confirmation email</button>
 <div class="auth-msg" id="authMsg"></div>
-<p class="auth-more"><button class="auth-mode-toggle auth-learn" id="authLearnMore" type="button">How it works</button></p>
-<p class="auth-legal-links"><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="acceptable-use.html">Acceptable Use</a> · <a href="source-disclaimer.html">Source &amp; research disclaimer</a></p>
+<!-- The intro video (2026-12-10): one card that opens a pop-up player. Hidden
+until FEATURES.introVideoUrl in app.js names a same-origin file (the CSP allows
+media from 'self' only), so there is never a dead link. The legal links that sat
+here are in the footer below. -->
+<button type="button" class="auth-video" id="introVideoCard" aria-haspopup="dialog" hidden>
+<span class="auth-video-poster" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+<span class="auth-video-text"><b>Want to know what TAXACQ is about?</b><span>Click here to learn more</span></span>
+</button>
 </div>
 </div>
+<!-- The intro video player (2026-12-10): outside #authGate so the gate's form styles do not reach it. -->
+<dialog class="intro-player" id="introPlayer" aria-labelledby="introPlayerTitle">
+<div class="intro-player-head"><h2 id="introPlayerTitle">What TAXACQ is</h2><button type="button" class="intro-player-close" id="introPlayerClose" aria-label="Close video">&times;</button></div>
+<video id="introVideo" controls playsinline preload="metadata"><track kind="captions" id="introVideoCaptions" srclang="en" label="English"></video>
+<p class="intro-player-cta"><button type="button" class="landing-btn" id="introSignupBtn" data-landing-signup>Create your free account</button></p>
+</dialog>
 
 <!-- ============ pending approval ============
 Shown instead of the app for a signed-in account whose profiles.approved
@@ -160,44 +172,29 @@ own page; access is granted only by the verified stripe-webhook. -->
 </div>
 </div>
 
-<!-- ============ signed-out product section (launch, 2026-11-02) ============
+<!-- ============ signed-out footer (launch 2026-11-02, cleaned up 2026-12-10) ============
 Shown below the sign-in split for a visitor who is not signed in (identity.css:
 #authGate[hidden] ~ #landing is display:none, so it follows the gate's own
-state and needs no script). index.html only - the root of the product domain
-is where an advertisement or a search result lands. Every sentence here is a
-statement about what the app does today; no counts, no scores, no promises
-about outcomes. -->
-<section id="landing" class="landing" aria-labelledby="landingHeading">
-<div class="landing-inner">
-<h2 id="landingHeading">How it works</h2>
-<p class="landing-lead">Public offices sell property and tax debts when taxes go unpaid. TAXACQ puts their lists in one place. You buy from the office, never from us.</p>
-
-<div class="landing-ledgers">
-<article class="landing-ledger" data-ledger="laft">
-<h3>Available</h3>
-<p>Property you can ask the office about now. No auction to wait for.</p>
-</article>
-<article class="landing-ledger" data-ledger="auction">
-<h3>Auctions</h3>
-<p>Property going to a public sale on a set date. Buyers bid against each other.</p>
-</article>
-<article class="landing-ledger" data-ledger="certificate">
-<h3>Liens &amp; Certificates</h3>
-<p>A tax debt, not the property. What a buyer receives depends on the state.</p>
-</article>
+state and needs no script). index.html only. The same site footer the app
+draws (identity.css .site-footer), with links that work before sign-in: the
+public guides instead of the in-app Learn and Help pages, the social pages,
+and the state pages as small text links so search engines still find them. -->
+<section id="landing" class="landing" aria-label="TAXACQ">
+<footer class="site-footer landing-footer" id="landingFooter" aria-label="Site">
+<div class="sf-cols sf-cols-4">
+<nav class="sf-col" aria-labelledby="lfHeadLearn"><p class="sf-head" id="lfHeadLearn">Learn</p><ul>
+<li><a href="/guides/start">How it works</a></li><li><a href="/guides/">Free county guides</a></li><li><a href="/guides/redemption">Can the old owner take it back?</a></li></ul></nav>
+<nav class="sf-col" aria-labelledby="lfHeadTaxacq"><p class="sf-head" id="lfHeadTaxacq">TAXACQ</p><ul>
+<li><a href="mailto:info@taxacq.com">Contact us</a></li><li><a href="list-your-company.html">List your company</a></li></ul></nav>
+<nav class="sf-col" aria-labelledby="lfHeadFollow"><p class="sf-head" id="lfHeadFollow">Follow</p><ul>
+<li><a href="https://www.facebook.com/profile.php?id=61596716684328" rel="noopener">Facebook</a></li><li><a href="https://www.youtube.com/@taxacq" rel="noopener">YouTube</a></li><li><a href="https://x.com/Taxacq" rel="noopener">X</a></li><li><a href="https://www.instagram.com/taxacq/" rel="noopener">Instagram</a></li></ul></nav>
+<nav class="sf-col sf-legal" aria-labelledby="lfHeadLegal"><p class="sf-head" id="lfHeadLegal">Legal</p><ul>
+<li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="acceptable-use.html">Acceptable Use</a></li><li><a href="source-disclaimer.html">Source &amp; research disclaimer</a></li></ul></nav>
+<nav class="sf-col sf-states-col" aria-labelledby="lfHeadStates"><p class="sf-head" id="lfHeadStates">States</p>
+<p class="sf-states"><a href="index.html">Florida</a> <a href="tx.html">Texas</a> <a href="la.html">Louisiana</a> <a href="mi.html">Michigan</a> <a href="sc.html">South Carolina</a> <a href="co.html">Colorado</a> <a href="wi.html">Wisconsin</a> <a href="mo.html">Missouri</a> <a href="ok.html">Oklahoma</a> <a href="pa.html">Pennsylvania</a> <a href="mn.html">Minnesota</a> <a href="tn.html">Tennessee</a> <a href="az.html">Arizona</a> <a href="al.html">Alabama</a></p></nav>
 </div>
-
-<h3>States</h3>
-<p class="landing-states">
-<a href="index.html">Florida</a> <a href="tx.html">Texas</a> <a href="la.html">Louisiana</a> <a href="mi.html">Michigan</a> <a href="sc.html">South Carolina</a> <a href="co.html">Colorado</a> <a href="wi.html">Wisconsin</a> <a href="mo.html">Missouri</a> <a href="ok.html">Oklahoma</a> <a href="pa.html">Pennsylvania</a> <a href="mn.html">Minnesota</a> <a href="tn.html">Tennessee</a> <a href="az.html">Arizona</a> <a href="al.html">Alabama</a>
-</p>
-<p class="landing-note"><a href="/guides/">Free county guides</a> · <a href="/guides/start">New to tax sales? Start here</a> · <a href="/guides/redemption">Can the old owner take it back?</a></p>
-
-<button type="button" class="landing-btn" data-landing-signup>Create your free account</button>
-
-<p class="landing-foot">TAXACQ gives facts from public records. No scores, no estimates, no legal or investment advice.</p>
-<p class="landing-foot">Follow: <a href="https://www.facebook.com/profile.php?id=61596716684328" rel="noopener">Facebook</a> · <a href="https://www.youtube.com/@taxacq" rel="noopener">YouTube</a> · <a href="https://x.com/Taxacq" rel="noopener">X</a> · <a href="https://www.instagram.com/taxacq/" rel="noopener">Instagram</a> · Questions: <a href="mailto:info@taxacq.com">info@taxacq.com</a> · <a href="list-your-company.html">List your company</a></p>
-</div>
+<p class="sf-fine">Educational only. Not legal, tax or investment advice. Each list belongs to the county office that publishes it. © 2026 TAXACQ</p>
+</footer>
 </section>
 
 <!-- ============ app ============ -->
@@ -1018,7 +1015,7 @@ inventing an address - see docs/production-configuration.md section 4. -->
 <h3>Legal documents</h3>
 <p class="terms-legal-links"><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="acceptable-use.html">Acceptable Use</a> · <a href="source-disclaimer.html">Source &amp; research disclaimer</a></p>
 
-<p class="terms-note">Questions about any of this: use Contact support (account menu or footer).</p>
+<p class="terms-note">Questions about any of this: see Help &amp; contact, in the account menu or the footer.</p>
 </div>
 </div>
 </div>
