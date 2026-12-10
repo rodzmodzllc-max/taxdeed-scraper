@@ -46,6 +46,18 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "az_lapaz_tax_deeded_land",
+   "state": "AZ",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "az_maricopa_state_cp",
    "state": "AZ",
    "publication_status": "UNREVIEWED",
@@ -549,6 +561,18 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "mn_crowwing_otc",
+   "state": "MN",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "mn_hennepin_tax_forfeit",
    "state": "MN",
    "publication_status": "APPROVED",
@@ -562,6 +586,30 @@
   },
   {
    "source_id": "mn_hubbard_tfl_otc",
+   "state": "MN",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "mn_itasca_emv_auction",
+   "state": "MN",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "mn_itasca_tax_forfeited_otc",
    "state": "MN",
    "publication_status": "APPROVED",
    "commercial_scope": "CUSTOMER_APPROVED",
@@ -588,6 +636,18 @@
     "acquisition": "gap"
    },
    "reason": "Customer-published by the owner's 2026-10-26 decision (legal review pending); not in the paid beta."
+  },
+  {
+   "source_id": "mn_stlouis_settlement_sale",
+   "state": "MN",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
   },
   {
    "source_id": "mn_stpaul_hra_properties",
@@ -660,6 +720,18 @@
    "reason": "Customer-published by the owner's 2026-10-26 decision (legal review pending); not in the paid beta."
   },
   {
+   "source_id": "pa_erie_repository",
+   "state": "PA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "pa_fayette_repository",
    "state": "PA",
    "publication_status": "APPROVED",
@@ -678,6 +750,18 @@
   },
   {
    "source_id": "pa_pittsburgh_city_property",
+   "state": "PA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "pa_schuylkill_repository",
    "state": "PA",
    "publication_status": "APPROVED",
    "commercial_scope": "CUSTOMER_APPROVED",
