@@ -77,7 +77,8 @@ await pg.waitForTimeout(400);
 const houses = await pg.evaluate(() => window.__tdwLastRender.rows.length);
 await set(pg, 'soonOnly', true); await pg.waitForTimeout(700);
 if (await pg.isVisible('#filtersDone')) await pg.click('#filtersDone');
-await pg.click('#accountBtn'); await pg.click('#accountGoto [data-goto="saved"]'); await pg.waitForTimeout(500);
+// 2026-12-09: Saved is in the header / bottom bar, not the avatar menu.
+await pg.evaluate(() => [...document.querySelectorAll('[data-page="saved"]')].find(e => e.offsetParent).click()); await pg.waitForTimeout(500);
 await pg.click('#pageSaved [data-goto="searches"]'); await pg.waitForTimeout(600);
 const says = await pg.evaluate(() => ['saveSearchCriteria', 'saveSearchLeftOut'].map(i => (document.getElementById(i) || {}).textContent || ''));
 check('saved-search-keeps-the-kind', /House/.test(says[0]) && /soon/.test(says[1]), says);

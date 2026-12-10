@@ -127,7 +127,9 @@ const anims = (pg, sel) => pg.evaluate(sel => { const el = document.querySelecto
   check('cardLiftReleased', await card.evaluate(e => getComputedStyle(e).transform) === 'none', null);
   // A desktop modal (Edit profile): backdrop fades, panel rises.
   await pg.click('#accountBtn'); await pg.waitForTimeout(250);
-  await pg.click('#acctSettingsBtn'); await pg.click('#editProfileBtn'); await pg.waitForTimeout(30);
+  // 2026-12-09: Edit sits on Profile & settings > Account.
+  await pg.click('#qmProfile'); await pg.waitForSelector('#pageProfile:not([hidden])'); await pg.waitForTimeout(300);
+  await pg.click('#editProfileBtn'); await pg.waitForTimeout(30);
   const ma = await pg.evaluate(() => { const m = document.getElementById('profileModal'); return m && !m.hidden ? { m: m.getAnimations().map(a => a.animationName), i: m.querySelector('.detail-modal-inner').getAnimations().map(a => a.animationName) } : null; });
   check('modalBackdropFadePanelRise', !!ma && ma.m.includes('tdw-backdrop-in') && ma.i.includes('tdw-panel-rise'), ma);
   await pg.waitForTimeout(400);

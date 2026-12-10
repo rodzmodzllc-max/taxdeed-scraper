@@ -49,10 +49,9 @@ const barState = pg => pg.evaluate(() => [...document.querySelectorAll('#navBott
     pad: parseFloat(getComputedStyle(document.body).paddingBottom) }));
   check('barHeightMeasured', h.v === h.bar + 'px' && h.pad >= h.bar, h);
   check('barItemsAtLeast44', await pg.evaluate(() => [...document.querySelectorAll('#navBottom .nav-bottom-item')].every(e => e.offsetWidth >= 44 && e.offsetHeight >= 44)), null);
-  // Account sheet "Go to": Home first, and it opens Home.
-  await pg.click('#accountBtn'); await pg.waitForTimeout(200);
-  check('gotoHomeFirst', (await pg.locator('#accountGoto [data-goto]').first().getAttribute('data-goto')) === 'dashboard', null);
-  await pg.click('#accountGoto [data-goto="dashboard"]'); await pg.waitForTimeout(700);
+  // Home is the brand mark (2026-12-09: the avatar menu no longer has a "Go to" group).
+  check('gotoHomeFirst', await pg.locator('#hdrHomeBtn').isVisible(), null);
+  await pg.click('#hdrHomeBtn'); await pg.waitForTimeout(700);
   check('gotoHomeOpensHome', await pg.evaluate(() => !document.getElementById('pageDashboard').hidden && location.hash === '#/dashboard'), await pg.evaluate(() => location.hash));
   check('barNothingLitOnHome', (await barState(pg)).every(s => !s.on), await barState(pg));
   await pg.context().close();
@@ -150,7 +149,10 @@ const barState = pg => pg.evaluate(() => [...document.querySelectorAll('#navBott
 for (const look of ['merged', 'tactile', 'terrain', 'classic']) {
   const pg = await open(`mi.html?profile=admin&bigcounty=600&look=${look}#/lands`);
   await pg.waitForTimeout(800);
-  await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await pg.waitForTimeout(500);
+  // 2026-12-09: the site footer follows the list; "the end" is where the footer
+  // meets the bar (scrolled further, only the footer is on screen).
+  await pg.evaluate(() => { const f = document.getElementById('siteFooter'), bar = document.getElementById('navBottom').getBoundingClientRect().top;
+    window.scrollTo(0, f ? f.getBoundingClientRect().top + scrollY - bar : document.documentElement.scrollHeight); }); await pg.waitForTimeout(500);
   const r = await pg.evaluate(() => {
     const barTop = document.getElementById('navBottom').getBoundingClientRect().top;
     const ctrls = [...document.querySelectorAll('.xpm-more, .group-more, #xpStage button, #main button')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && r.bottom > 0 && r.top < innerHeight; });

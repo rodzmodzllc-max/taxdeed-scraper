@@ -331,7 +331,8 @@ const readShort = pg => pg.evaluate(() => [...document.querySelectorAll('.bg-sho
 }
 {
   const { pg } = await open('index.html#/lands');
-  const has = await pg.evaluate(() => [...document.querySelectorAll('#accountGoto [data-goto="guide"]')].length === 1);
+  // 2026-12-09: the avatar menu's Learn group names it "Buyer's checklist".
+  const has = await pg.evaluate(() => document.querySelectorAll('#accountMenu #qmGuide').length === 1);
   check('guideInAccountMenu', has, has);
   await pg.closeAll();
 }
