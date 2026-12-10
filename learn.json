@@ -265,5 +265,12 @@
     {"id": "county-checklists", "title": "Printable county checklists", "text": "One page per county to take with you: what to check, what to bring and who to call."},
     {"id": "live-qa", "title": "Live monthly Q&A", "text": "Bring your questions about how the process works and get plain answers."},
     {"id": "case-studies", "title": "Practice case studies", "text": "Walk through a real listing from finding it to the deed, one step at a time."}
-  ]
+  ],
+  "videos": {
+    "_comment": "Learn by state (2026-12-10): one short video per ledger, the same for every state, and one clip for a kind of sale a state does not offer. Put a file on this site in url (e.g. \"/media/learn-available.mp4\") and, optionally, its WebVTT captions in captions. Same-origin only: the CSP allows media from 'self'. While url is empty the tile shows \"Video coming soon\" (no link).",
+    "AVAILABLE": {"url": "", "captions": ""},
+    "AUCTIONS": {"url": "", "captions": ""},
+    "LIENS_CERTIFICATES": {"url": "", "captions": ""},
+    "notOffered": {"url": "", "captions": ""}
+  }
 }

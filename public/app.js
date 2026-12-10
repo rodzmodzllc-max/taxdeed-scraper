@@ -4921,7 +4921,7 @@ async function showApp() {
   // county's own process.
   if (route && route.page === "guide" && !PROPERTIES_LOADED) { try { openGuidePage(route.county, route.guideLedger, route.guideStep); } catch { /* opened after the load instead */ } }
   // Learn needs no property rows either (learn.json only).
-  if (route && route.page === "learn" && !PROPERTIES_LOADED) { try { openLearnPage(route.lesson); } catch { /* opened after the load instead */ } }
+  if (route && route.page === "learn" && !PROPERTIES_LOADED) { try { openLearnPage(route.lesson, route.learnState); } catch { /* opened after the load instead */ } }
   // Phase 58: same idea, one level deeper - #/auctions/12345 should reopen
   // that property's card, not just land on the Auctions list. Captured here,
   // before setLedger() below replaces the hash with the bare "#/slug" (losing
@@ -4997,7 +4997,7 @@ async function showApp() {
   else if (route && route.page === "research") openResearchPage();
   else if (route && route.page === "rules") openRulesPage(route.county);
   else if (route && route.page === "guide") openGuidePage(route.county, route.guideLedger, route.guideStep);
-  else if (route && route.page === "learn") openLearnPage(route.lesson);
+  else if (route && route.page === "learn") openLearnPage(route.lesson, route.learnState);
   // Landing (2026-10-13): a bare URL, or any route not named here, opens the
   // List on its landing ledger - Available first wherever it has rows (see
   // landingLedger). Home stays one click away (#/dashboard) and in the nav.
@@ -8751,7 +8751,9 @@ function renderGuidePage() {
 // come show as "Coming soon" only. Each lesson links to its Buyer's Guide step
 // for this state, the course's ledger and the county the reader has chosen.
 // var / function declarations: showPage() can run during init (TDZ).
-var LEARN_PAGE = LEARN_PAGE || { lesson: null };
+// Learn by state (2026-12-10): ?state=<code> picks the state the ledger cards
+// describe (any STATE_META state); unset = this page's state.
+var LEARN_PAGE = LEARN_PAGE || { lesson: null, state: null };
 function ensureLearnSection() {
   let sec = document.getElementById("pageLearn");
   if (sec) return sec;
@@ -8766,10 +8768,20 @@ function ensureLearnSection() {
   return sec;
 }
 function learnPageHash() {
-  return "#/learn" + (LEARN_PAGE.lesson ? "?lesson=" + encodeURIComponent(LEARN_PAGE.lesson) : "");
+  const q = new URLSearchParams();
+  if (LEARN_PAGE.state) q.set("state", LEARN_PAGE.state);
+  if (LEARN_PAGE.lesson) q.set("lesson", LEARN_PAGE.lesson);
+  const qs = q.toString();
+  return "#/learn" + (qs ? "?" + qs : "");
 }
-function openLearnPage(lesson) {
+function learnStateParam(st) {
+  const s = String(st || "").toUpperCase();
+  return STATE_META[s] ? s : null;
+}
+// state: a STATE_META code, null to go back to this page's state, undefined to keep the one chosen.
+function openLearnPage(lesson, state) {
   LEARN_PAGE.lesson = /^[a-z-]+$/.test(lesson || "") ? lesson : null;
+  if (state !== undefined) LEARN_PAGE.state = learnStateParam(state);
   showPage("learn");
 }
 // The county the reader is looking at: the guide's, else the List's one county.
@@ -8785,6 +8797,14 @@ function renderLearnPage() {
   const county = learnCounty();
   const ctx = {
     state: PAGE_STATE, stateName: meta.name || PAGE_STATE, unit: UNIT_WORD, county, lesson: LEARN_PAGE.lesson,
+    // Learn by state: every state this app has, the one shown, and the Buyer's Guide on that state's own page.
+    states: STATE_CODES.map(c => ({ code: c, name: STATE_META[c].name })),
+    learnState: LEARN_PAGE.state || PAGE_STATE,
+    stateGuideHref: (st, ledger) => {
+      const h = "#/guide?ledger=" + encodeURIComponent(ledger);
+      return st === PAGE_STATE || !STATE_META[st] ? h : STATE_META[st].page + (location.search || "") + h;
+    },
+    onState: st => { LEARN_PAGE.state = learnStateParam(st); syncPageHash(); },
     esc, placeName: c => unitLabelOf(c),
     guideHref: (ledger, step) => {
       const q = new URLSearchParams();
@@ -14124,8 +14144,8 @@ function routeFromHash() {
   if (seg === "rules") return { page: "rules", county: params.county || null, ledger: null, pid: null, params };
   // Buyer's Guide (2026-10-29): #/guide?ledger=AUCTIONS&county=<name>.
   if (seg === "guide") return { page: "guide", county: params.county || null, guideLedger: params.ledger || null, guideStep: params.step || null, ledger: null, pid: null, params };
-  // Learn (2026-12-09): #/learn and #/learn?lesson=<id>.
-  if (seg === "learn") return { page: "learn", lesson: params.lesson || null, ledger: null, pid: null, params };
+  // Learn (2026-12-09): #/learn and #/learn?lesson=<id>; by state (2026-12-10): ?state=<code>.
+  if (seg === "learn") return { page: "learn", lesson: params.lesson || null, learnState: params.state || null, ledger: null, pid: null, params };
   if (seg === "county") {
     let county = null;
     try { county = sub ? decodeURIComponent(sub) : null; } catch { county = null; }
@@ -14210,6 +14230,8 @@ function stateSwitchHash() {
   if (r && r.page === "county") return "#/counties";
   if (r && r.page === "rules") return "#/rules";
   if (r && r.page === "guide") return "#/guide" + (r.guideLedger ? "?ledger=" + encodeURIComponent(r.guideLedger) : "");
+  // Learn by state: switching the app's state shows that state's cards (the chosen one is dropped).
+  if (r && r.page === "learn") return "#/learn" + (r.lesson ? "?lesson=" + encodeURIComponent(r.lesson) : "");
   if (r && r.page === "map" && r.params && r.params.county) {
     const q = new URLSearchParams(r.params); q.delete("county");
     const qs = q.toString();
@@ -14512,7 +14534,8 @@ window.addEventListener("hashchange", () => {
   } else if (r.page === "learn") {
     const modal = document.getElementById("detailModal");
     if (modal && !modal.hidden) { popping = true; try { closeDetail(); } finally { popping = false; } }
-    if (shellPage !== "learn" || (r.lesson || null) !== LEARN_PAGE.lesson) openLearnPage(r.lesson);
+    const st = learnStateParam(r.learnState);
+    if (shellPage !== "learn" || (r.lesson || null) !== LEARN_PAGE.lesson || st !== LEARN_PAGE.state) openLearnPage(r.lesson, st);
   }
 });
 
