@@ -14070,31 +14070,6 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "deep probe run 36922621158: prop_id 0, geo_id 0",
-   "county": "Liberty",
-   "evidence": "scripts/discover_sources.py --deep (run 36922621158)",
-   "governance": "REVIEW_REQUIRED",
-   "governance_reason": "No licence or terms stated; 0 of 113 AVAILABLE rows match (row case_no is 15 digits, layer prop_id 5 digits; geo_id empty) - no deterministic key",
-   "last_checked": "2026-10-01",
-   "legacy_status": "REVIEW_REQUIRED",
-   "name": "LibertyCADWebService - Parcels",
-   "next_action": "Find a published crosswalk between the account number and prop_id; then terms review",
-   "origin": "catalog",
-   "publisher": "Liberty County Appraisal District (GIS hosted by BIS Consultants)",
-   "roles": [
-    "acreage",
-    "assessment",
-    "coordinates",
-    "identity",
-    "legal"
-   ],
-   "source_id": "tx_liberty_cad_parcels",
-   "source_type": "GIS",
-   "state": "TX",
-   "url": "https://services3.arcgis.com/LbQai106UcFy2LlR/arcgis/rest/services/LibertyCADWebService/FeatureServer/0"
-  },
-  {
-   "access": "ACCESSIBLE",
    "access_note": "SOURCE_EMPTY: County pages carry foreclosure notices only",
    "county": "Liberty",
    "evidence": "runs 36858070184 / 36865836152 (docs/available-ledger.md 13.5)",
@@ -16837,17 +16812,17 @@
   "TX": {
    "APPROVED": 183,
    "HARD_BLOCKED": 0,
-   "REVIEW_REQUIRED": 54,
+   "REVIEW_REQUIRED": 53,
    "by_type": {
     "AUCTION_VENDOR": 30,
     "COURT_PUBLIC_RECORD": 1,
     "DOCUMENT": 29,
-    "GIS": 39,
+    "GIS": 38,
     "GOVERNMENT": 36,
     "PUBLIC_NOTICE": 1,
     "THIRD_PARTY": 101
    },
-   "sources": 237
+   "sources": 236
   },
   "UT": {
    "APPROVED": 1,
