@@ -7867,6 +7867,125 @@ await big.press('#globalSearchInput', 'Enter');
   await pg.close();
 }
 
+// ---- Learn page (#/learn, 2026-12-09) ---------------------------------------
+// Three free courses (one per ledger, five lessons each), progress kept in this
+// browser, "Listen" through the browser's own speech (stubbed here), the
+// coming-soon cards with no price, the disclaimer on every lesson, the link to
+// the lesson's Buyer's Guide step, and the Spanish switch.
+{
+  const learnRead = pg => pg.evaluate(() => {
+    const sec = document.getElementById('pageLearn');
+    const t = sel => { const e = sec && sec.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
+    return {
+      visible: !!sec && !sec.hidden, title: t('.lp-title'), hash: location.hash, docTitle: document.title.split(' · ')[0],
+      greeting: !!t('.lp-greet'), avatar: !!(sec && sec.querySelector('.lp-char svg')),
+      courses: sec ? [...sec.querySelectorAll('[data-learn-course]')].map(c => [c.dataset.learnCourse, c.querySelectorAll('[data-learn-lesson]').length]) : [],
+      progress: sec ? [...sec.querySelectorAll('[data-learn-progress]')].map(p => p.textContent.trim()) : [],
+    };
+  });
+  // A speech engine that records what it is asked to say.
+  const fakeSpeech = () => {
+    window.__spoken = []; window.__cancelled = 0;
+    const fake = { speak(u) { window.__spoken.push({ text: u.text, lang: u.lang }); }, cancel() { window.__cancelled++; }, getVoices() { return []; } };
+    try { Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true, writable: true }); } catch { /* read-only: the real one stays */ }
+  };
+  const pg = await newPage({ viewport: { width: 1280, height: 900 } });
+  pg.on('pageerror', e => errors.push('learn pageerror: ' + e.message));
+  await pg.addInitScript(fakeSpeech);
+  // Reached from "How TAXACQ works" (the account menu stays short) and from the Buyer's Guide hero (below).
+  await pg.goto(BASE_URL + '#/help', { waitUntil: 'networkidle' });
+  await pg.waitForSelector('#pageHelp [data-goto="learn"]', { state: 'attached', timeout: 10000 });
+  await pg.evaluate(() => document.querySelector('#pageHelp [data-goto="learn"]').click());
+  await pg.waitForSelector('#pageLearn .lp-course', { timeout: 10000 });
+  results.learnFromHelp = await pg.evaluate(() => location.hash);
+  results.learnOpen = await learnRead(pg);
+  // Open the first lesson: hash, disclaimer, guide link, then mark it done.
+  await pg.click('[data-learn-open="available-find"]');
+  await pg.waitForTimeout(200);
+  results.learnLesson = await pg.evaluate(() => {
+    const li = document.querySelector('[data-learn-lesson="available-find"]');
+    const panel = li.querySelector('.lp-panel');
+    return { expanded: li.querySelector('[data-learn-open]').getAttribute('aria-expanded'), panelVisible: !panel.hidden && panel.offsetHeight > 0,
+      hash: location.hash, paragraphs: panel.querySelectorAll('.lp-p').length, steps: panel.querySelectorAll('.lp-steps li').length,
+      disclaimer: (panel.querySelector('[data-learn-disclaimer]') || {}).textContent || null,
+      guideHref: panel.querySelector('[data-learn-guide]').getAttribute('href') };
+  });
+  results.learnDisclaimers = await pg.evaluate(() => [...document.querySelectorAll('#pageLearn [data-learn-lesson] [data-learn-disclaimer]')].filter(p => p.textContent.trim() === 'Educational only. Not legal, tax or investment advice.').length);
+  // Listen reads the lesson aloud in English; pressing again stops it.
+  await pg.click('[data-learn-lesson="available-find"] [data-learn-listen]');
+  await pg.waitForTimeout(150);
+  results.learnListen = await pg.evaluate(() => {
+    const b = document.querySelector('[data-learn-lesson="available-find"] [data-learn-listen]');
+    return { buttons: document.querySelectorAll('#pageLearn [data-learn-listen]').length, label: b.textContent.trim(), pressed: b.getAttribute('aria-pressed'),
+      spoken: window.__spoken.length > 3, firstText: (window.__spoken[0] || {}).text || null, langs: [...new Set(window.__spoken.map(s => s.lang))] };
+  });
+  await pg.click('[data-learn-lesson="available-find"] [data-learn-listen]');
+  await pg.waitForTimeout(150);
+  results.learnListenStop = await pg.evaluate(() => ({ label: document.querySelector('[data-learn-lesson="available-find"] [data-learn-listen]').textContent.trim(), cancelled: window.__cancelled > 0 }));
+  await pg.click('[data-learn-lesson="available-find"] [data-learn-done]');
+  await pg.waitForTimeout(200);
+  results.learnDoneNow = await pg.evaluate(() => ({ progress: document.querySelector('[data-learn-course="AVAILABLE"] [data-learn-progress]').textContent.trim(),
+    stored: localStorage.getItem('tdw_learn_done_v1') }));
+  // Coming soon: four muted cards, no price, nothing to press.
+  results.learnSoon = await pg.evaluate(() => {
+    const sec = document.querySelector('#pageLearn .lp-soon');
+    const cards = sec ? [...sec.querySelectorAll('[data-learn-soon]')] : [];
+    return { heading: sec ? sec.querySelector('h2').textContent.trim() : null, cards: cards.map(c => c.dataset.learnSoon),
+      allComingSoon: cards.every(c => c.querySelector('.lp-soon-tag').textContent.trim() === 'Coming soon'),
+      noPrice: !/\$|price|per month|\/mo\b/i.test(sec ? sec.textContent : '$'), controls: sec ? sec.querySelectorAll('button, a, input, form').length : -1 };
+  });
+  // Progress survives a reload; the lesson in the hash opens again.
+  await pg.reload({ waitUntil: 'networkidle' });
+  await pg.waitForSelector('#pageLearn .lp-course', { timeout: 10000 });
+  results.learnAfterReload = await pg.evaluate(() => {
+    const li = document.querySelector('[data-learn-lesson="available-find"]');
+    return { progress: [...document.querySelectorAll('#pageLearn [data-learn-progress]')].map(p => p.textContent.trim()), done: li.dataset.done || null,
+      mark: !li.querySelector('.lp-done-mark').hidden, pressed: li.querySelector('[data-learn-done]').getAttribute('aria-pressed'),
+      reopened: li.querySelector('[data-learn-open]').getAttribute('aria-expanded') };
+  });
+  // The lesson's link opens the Buyer's Guide at that journey step, and the guide links back.
+  await pg.click('[data-learn-lesson="available-find"] [data-learn-guide]');
+  await pg.waitForSelector('#pageGuide .bg-step', { timeout: 10000 });
+  await pg.waitForTimeout(400);
+  results.learnToGuide = await pg.evaluate(() => ({ guide: !document.getElementById('pageGuide').hidden, ledger: (document.querySelector('#pageGuide .bg-page') || {}).dataset?.ledger || null,
+    focused: !!(document.activeElement && document.activeElement.closest('#bgStep-find')), backLink: !!document.querySelector('#pageGuide .bg-hero a[href="#/learn"]'), hash: location.hash }));
+  await pg.close();
+
+  // No speech engine: no Listen button at all.
+  const ns = await newPage({ viewport: { width: 360, height: 800 } });
+  ns.on('pageerror', e => errors.push('learn-nospeech pageerror: ' + e.message));
+  await ns.addInitScript(() => {
+    try { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true, writable: true }); } catch { /* ignore */ }
+    try { window.SpeechSynthesisUtterance = undefined; } catch { /* ignore */ }
+  });
+  await ns.goto(BASE_URL + '#/learn', { waitUntil: 'networkidle' });
+  await ns.waitForSelector('#pageLearn .lp-course', { timeout: 10000 });
+  await ns.click('[data-learn-open="auctions-risks"]');
+  await ns.waitForTimeout(150);
+  results.learnNoSpeech = await ns.evaluate(() => ({ listen: document.querySelectorAll('#pageLearn [data-learn-listen]').length,
+    noOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1 }));
+  await ns.close();
+
+  // Spanish: the page title, the progress line and the voice follow the switch.
+  const es = await newPage({ viewport: { width: 1280, height: 900 } });
+  es.on('pageerror', e => errors.push('learn-es pageerror: ' + e.message));
+  await es.addInitScript(() => { try { localStorage.setItem('tdw_lang', 'es'); } catch { /* ignore */ } });
+  await es.addInitScript(fakeSpeech);
+  await es.goto(BASE_URL + '#/learn', { waitUntil: 'networkidle' });
+  await es.waitForSelector('#pageLearn .lp-course', { timeout: 10000 });
+  await es.waitForTimeout(600);
+  await es.click('[data-learn-open="liens-check"]');
+  await es.waitForTimeout(200);
+  await es.click('[data-learn-lesson="liens-check"] [data-learn-listen]');
+  await es.waitForTimeout(200);
+  results.learnSpanish = await es.evaluate(() => ({ lang: document.documentElement.lang, title: document.querySelector('#pageLearn .lp-title').textContent.trim(),
+    progress: document.querySelector('[data-learn-course="AUCTIONS"] [data-learn-progress]').textContent.trim(),
+    soon: document.querySelector('#pageLearn .lp-soon-tag').textContent.trim(),
+    disclaimer: document.querySelector('[data-learn-lesson="liens-check"] [data-learn-disclaimer]').textContent.trim(),
+    voice: [...new Set(window.__spoken.map(s => s.lang))], spokenSpanish: /^Comprobar/.test((window.__spoken[0] || {}).text || '') }));
+  await es.close();
+}
+
 await browser.close();
 
 // ============================================================
@@ -8070,7 +8189,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v221"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v222"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -9400,7 +9519,20 @@ const EXPECTED = {
   refineDossier: {"status": ["Ledger", "Status", "Last read", "Your research (your label, not an official status)"], "lastRead": "Sep 20, 2026", "order": ["acquire", "dossier-status", "lien-banner", "risk", "truth", "sources"], "lede": true, "noScoreWords": true},
   refineViewports: [],
   // Available price honesty (2026-10-05).
-  priceWording: {"openingBid": {"label": "Opening bid", "partial": true, "note": "Not the full price: the source publishes this as a starting amount. Ask the county for the current total.", "total": null, "expired": null, "gap": "Current purchase total not on file - the listed figure is the opening bid only"}, "fixed": {"label": "Purchase price", "partial": false, "note": "As the source publishes it - confirm the amount due before paying.", "total": null, "expired": null, "gap": null}, "expiredStatement": {"label": "Total due", "partial": true, "note": "Last clerk statement $27,689.42, valid through Aug 31, 2026 - that date has passed. Request an updated statement from the clerk.", "total": 27689.42, "expired": true, "gap": "County purchase statement has expired - request an updated total"}, "currentStatement": {"label": "Total due from purchaser", "partial": true, "note": "Clerk statement, valid if received by Dec 31, 2099.", "total": 27689.42, "expired": false, "gap": null}}
+  priceWording: {"openingBid": {"label": "Opening bid", "partial": true, "note": "Not the full price: the source publishes this as a starting amount. Ask the county for the current total.", "total": null, "expired": null, "gap": "Current purchase total not on file - the listed figure is the opening bid only"}, "fixed": {"label": "Purchase price", "partial": false, "note": "As the source publishes it - confirm the amount due before paying.", "total": null, "expired": null, "gap": null}, "expiredStatement": {"label": "Total due", "partial": true, "note": "Last clerk statement $27,689.42, valid through Aug 31, 2026 - that date has passed. Request an updated statement from the clerk.", "total": 27689.42, "expired": true, "gap": "County purchase statement has expired - request an updated total"}, "currentStatement": {"label": "Total due from purchaser", "partial": true, "note": "Clerk statement, valid if received by Dec 31, 2099.", "total": 27689.42, "expired": false, "gap": null}},
+  // Learn page (2026-12-09).
+  learnOpen: {"visible": true, "title": "Learn how tax sales work", "hash": "#/learn", "docTitle": "Learn", "greeting": true, "avatar": true, "courses": [["AVAILABLE", 5], ["AUCTIONS", 5], ["LIENS_CERTIFICATES", 5]], "progress": ["0 of 5 done", "0 of 5 done", "0 of 5 done"]},
+  learnFromHelp: "#/learn",
+  learnLesson: {"expanded": "true", "panelVisible": true, "hash": "#/learn?lesson=available-find", "paragraphs": 2, "steps": 4, "disclaimer": "Educational only. Not legal, tax or investment advice.", "guideHref": "#/guide?ledger=AVAILABLE&step=find"},
+  learnDisclaimers: 15,
+  learnListen: {"buttons": 15, "label": "Stop", "pressed": "true", "spoken": true, "firstText": "Find it", "langs": ["en-US"]},
+  learnListenStop: {"label": "Listen", "cancelled": true},
+  learnDoneNow: {"progress": "1 of 5 done", "stored": "[\"available-find\"]"},
+  learnSoon: {"heading": "More ways to learn (coming soon)", "cards": ["county-walkthroughs", "county-checklists", "live-qa", "case-studies"], "allComingSoon": true, "noPrice": true, "controls": 0},
+  learnAfterReload: {"progress": ["1 of 5 done", "0 of 5 done", "0 of 5 done"], "done": "1", "mark": true, "pressed": "true", "reopened": "true"},
+  learnToGuide: {"guide": true, "ledger": "AVAILABLE", "focused": true, "backLink": true, "hash": "#/guide?ledger=AVAILABLE"},
+  learnNoSpeech: {"listen": 0, "noOverflow": true},
+  learnSpanish: {"lang": "es", "title": "Aprenda cómo funcionan las ventas por impuestos", "progress": "0 de 5 completadas", "soon": "Próximamente", "disclaimer": "Solo educativo. No es asesoría legal, fiscal ni de inversión.", "voice": ["es-US"], "spokenSpanish": true}
 };
 
 const mismatches = [];

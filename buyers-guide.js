@@ -383,6 +383,7 @@ function draw(root, ctx, data) {
       <h1 class="bg-title">${e(LEDGER_HERO[ledger])} in ${e(place)}</h1>
       <p class="bg-lede">How it works, what it costs and how to buy - each answer from an official page, with its source and the date it was checked.</p>
       <p class="bg-legal">Answers describe the public process, not any one property. Not legal advice - confirm with the office before you pay.${model.mode === "rules" ? " The full guide is being prepared; these answers come from the verified rules on file." : ""}</p>
+      <p class="bg-learn"><a href="#/learn" data-bg-learn>New to this? Free lessons on how it's done <span aria-hidden="true">→</span></a></p>
     </header>
     <div class="bg-controls">
       ${ledgerTabsHtml(order, ledger, ctx)}

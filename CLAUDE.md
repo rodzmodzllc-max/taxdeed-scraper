@@ -4242,3 +4242,17 @@ Owner: "Make the option to translate our page." Stable facts:
   answers, state rules, legal pages, county guide pages, the company form,
   e-mails, names, addresses and what members write (`SKIP` in lang.js).
 - Test: `tests/audit/spanish.mjs`.
+
+## Learn page (2026-12-09, sw v222, no migration)
+
+Owner: teach people how it's done; the paid parts show as "Coming soon". Full description: `docs/learn.md`.
+- **`#/learn`** (`#/learn?lesson=<id>`): `public/learn.js` / `.css` / `.json`, loaded on demand by app.js
+  (`renderLearnPage`, `LEARN_PAGE`, `SHELL_PAGES.learn`). Reached from the help page ("How TAXACQ works") and the
+  Buyer's Guide hero (and back); not in the account menu, which is kept short. A drawn SVG guide character, three free courses (Available / Auctions / Liens &
+  Certificates) x five lessons in the guide's journey order, "Coming soon" cards (no price, no button).
+- **Content rules** (`tests/python/test_learn.py`): general facts only, no digits anywhere in a lesson, no advice or
+  promised return, the disclaimer on every lesson, a Spanish entry in `lang-es.js` for every string. State and county
+  facts stay in the Buyer's Guide: each lesson links `#/guide?ledger=&county=&step=`; app.js reads `step` once and
+  scrolls to `#bgStep-<step>`.
+- **Listen** = `window.speechSynthesis` (en-US / es-US by the Spanish switch), no button where it is missing; progress
+  = `localStorage.tdw_learn_done_v1`. Tests: the `learn*` keys in `tests/run_test.mjs`.
