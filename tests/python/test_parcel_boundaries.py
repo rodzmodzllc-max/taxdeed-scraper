@@ -235,10 +235,59 @@ def test_plan_associates_only_one_exact_identifier_match():
     assert c["unclaimed_features"] == 1 and c["deleted"] == 0
 
 
-def test_one_feature_claimed_by_two_records_is_attached_to_neither():
-    recs = [{"id": "x", "parcel": "15011010010000"}, {"id": "y", "parcel": "1501101001-0000"}]
+def test_records_on_one_parcel_all_get_its_one_feature():
+    # Several listings / certificates on the same parcel: the same identifier
+    # (under the source's own rule), same state and county, one feature.
+    recs = [{"id": "x", "state": "UT", "county": "Salt Lake", "parcel": "15011010010000"},
+            {"id": "y", "state": "UT", "county": "Salt Lake", "parcel": "1501101001-0000"},
+            {"id": "z", "state": "UT", "county": "Salt Lake", "parcel": "15011010010000"}]
+    plan = PL.plan_refresh(recs, FEATS[:1], {}, S.UT_UGRC, read_status="COMPLETE", observed_at="t")
+    assert sorted(r["property_id"] for r in plan["rows"]) == ["x", "y", "z"]
+    assert {r["source_feature_id"] for r in plan["rows"]} == {"1"}
+    assert {r["match_key"] for r in plan["rows"]} == {"15011010010000"}
+    assert {r["parcel"] for r in plan["rows"]} == {"15011010010000", "1501101001-0000"}   # each its own
+    c = plan["counts"]
+    assert c["matched"] == 3 and c["shared_parcel"] == 3 and c["insert"] == 3 and "ambiguous" not in c
+
+
+def test_a_shared_parcel_key_with_two_features_still_attaches_nothing():
+    recs = [{"id": "x", "state": "UT", "county": "Salt Lake", "parcel": "15011010020000"},
+            {"id": "y", "state": "UT", "county": "Salt Lake", "parcel": "15011010020000"}]
+    plan = PL.plan_refresh(recs, FEATS, {}, S.UT_UGRC, read_status="COMPLETE", observed_at="t")
+    assert plan["rows"] == [] and plan["counts"]["ambiguous"] == 2
+
+
+def test_one_feature_claimed_from_two_counties_is_attached_to_neither():
+    recs = [{"id": "x", "state": "UT", "county": "Salt Lake", "parcel": "15011010010000"},
+            {"id": "y", "state": "UT", "county": "Utah", "parcel": "15011010010000"}]
     plan = PL.plan_refresh(recs, FEATS[:1], {}, S.UT_UGRC, read_status="COMPLETE", observed_at="t")
     assert plan["rows"] == [] and plan["counts"]["ambiguous"] == 2
+
+
+def test_records_with_different_identifiers_never_share_a_feature():
+    recs = [{"id": "x", "state": "UT", "county": "Salt Lake", "parcel": "15011010010000"},
+            {"id": "y", "state": "UT", "county": "Salt Lake", "parcel": "15011019990000"}]
+    plan = PL.plan_refresh(recs, FEATS, {}, S.UT_UGRC, read_status="COMPLETE", observed_at="t")
+    by = {r["property_id"]: r["source_feature_id"] for r in plan["rows"]}
+    assert by == {"x": "1", "y": "9"} and "shared_parcel" not in plan["counts"]
+
+
+def test_a_sibling_already_holding_the_outline_is_unchanged_and_the_new_one_is_inserted():
+    recs = [{"id": "x", "state": "UT", "county": "Salt Lake", "parcel": "15011010010000"},
+            {"id": "y", "state": "UT", "county": "Salt Lake", "parcel": "15011010010000"}]
+    first = PL.plan_refresh(recs[:1], FEATS[:1], {}, S.UT_UGRC, read_status="COMPLETE", observed_at="t1")
+    sha = first["rows"][0]["content_sha256"]
+    plan = PL.plan_refresh(recs, FEATS[:1], {"x": {"source_id": UT, "content_sha256": sha}}, S.UT_UGRC,
+                           read_status="COMPLETE", observed_at="t2")
+    assert [(r["property_id"], r["change"]) for r in plan["rows"]] == [("y", "insert")]
+    assert plan["counts"]["unchanged"] == 1 and plan["counts"]["deleted"] == 0
+
+
+@pytest.mark.parametrize("status", ["INCOMPLETE", "FAILED", ""])
+def test_a_failed_read_writes_nothing_for_a_shared_parcel_either(status):
+    recs = [{"id": "x", "parcel": "15011010010000"}, {"id": "y", "parcel": "15011010010000"}]
+    plan = PL.plan_refresh(recs, FEATS[:1], {}, S.UT_UGRC, read_status=status, observed_at="t")
+    assert plan["rows"] == [] and plan["counts"] == {"skipped_read_not_complete": 1}
 
 
 def test_unchanged_geometry_is_not_rewritten_and_a_changed_one_replaces_its_own_row():
@@ -433,6 +482,11 @@ def test_exports_and_list_payloads_never_carry_geometry():
     assert "BOUNDARY_CACHE" in APP and "fetchPropertyBoundary(sb, pid, row)" in APP
     for path in sorted((REPO / "scripts/migrations").glob("0*.sql")):
         if path.name in ("034_parcel_boundaries.sql", "035_parcel_boundary_county_refresh.sql"):
+            continue
+        if path.name == "060_parcel_boundary_shared_parcel.sql":
+            # The writer's rule only: no list, export or customer read is touched.
+            body = path.read_text(encoding="utf-8").lower()
+            assert "get_properties" not in body and "function public.get_property_boundary" not in body
             continue
         assert "parcel_boundaries" not in path.read_text(encoding="utf-8")
 

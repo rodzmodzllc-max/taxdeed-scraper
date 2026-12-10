@@ -245,11 +245,14 @@ def test_matching_is_exact_no_leading_zero_case_or_dash_normalization(tmp_path):
     assert out["counts"]["unmatched"] == 3 and out["counts"]["unclaimed_features"] == 2
 
 
-def test_stacked_polygons_and_duplicate_records_are_ambiguous(tmp_path):
+def test_stacked_polygons_are_ambiguous_and_records_on_one_parcel_share_its_polygon(tmp_path):
     fs = feats_from(tmp_path, [("100", [square(-84.3, 30.4)]), ("100", [square(-84.3, 30.4, 0.0005)]),
                                ("200", [square(-84.31, 30.4)])])
-    out = plan([rec("a", "100"), rec("b", "200"), rec("c", "200")], fs)
-    assert out["rows"] == [] and out["counts"]["ambiguous"] == 3
+    out = plan([rec("a", "100"), rec("d", "100"), rec("b", "200"), rec("c", "200")], fs)
+    # 100 has two polygons: nobody gets one. 200 has one: both certificates on it get it.
+    assert sorted(r["property_id"] for r in out["rows"]) == ["b", "c"]
+    assert {r["source_feature_id"] for r in out["rows"]} == {"2"} and {r["match_key"] for r in out["rows"]} == {"200"}
+    assert out["counts"]["ambiguous"] == 2 and out["counts"]["shared_parcel"] == 2
 
 
 def test_a_multi_parcel_polygon_is_attached_to_none_of_its_parcels(tmp_path):
