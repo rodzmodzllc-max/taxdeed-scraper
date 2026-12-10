@@ -173,6 +173,32 @@ class TabularConfig:
     browser_clicks: tuple[str, ...] = ()
     browser_button: str | None = None
     browser_button_context: str | None = None
+    # Oklahoma county treasurers on oktaxrolls.com (2026-12-10). The list file
+    # is linked from the county page's menu and its file name changes with each
+    # upload ("county_owned_property5.pdf"), so it is found on every run, never
+    # pinned: `document_link_pattern` (regex, case-insensitive) is matched
+    # against the link's own text, its menu heading and its file name;
+    # `document_link_exclude` (matched against the link text and file name only)
+    # drops bid forms and instructions. Exactly one distinct file must match.
+    document_link_pattern: str | None = None
+    document_link_exclude: str | None = None
+    # How the linked file is read: "pdf_table" (pdfplumber's tables, header-mapped)
+    # or "pdf_text_blocks" (a list printed as text, one record per block).
+    document_format: str = "pdf_table"
+    # pdf_text_blocks: a record begins at a line matching `block_start` (full
+    # match) and runs to the next one; its lines joined by newlines must match
+    # `line_pattern` in full (re.DOTALL), its groups being the cells named by
+    # `line_columns`. A block that does not match is never a row.
+    block_start: str | None = None
+    # The list's own date printed in the document ("UPDATED: 10/13/2026"): a
+    # regex whose group 1 is the date. Never the retrieval or upload date.
+    text_as_of_pattern: str | None = None
+    # The document's own statement that nothing is listed ("Currently, we do not
+    # have any county owned property"). Read only when no identifier is found.
+    document_empty_patterns: tuple[str, ...] = ()
+    # Every distinct match of this regex in the document text must be a record
+    # read; each one missing counts as an unread row (the read is INCOMPLETE).
+    text_id_pattern: str | None = None
 
 
 def listed_ids(text: str, column: str) -> set[str]:
@@ -534,6 +560,96 @@ def pdf_text_line_rows(data: bytes, pattern: str, columns: tuple[str, ...], *, i
                 elif unread is not None and id_pattern and re.match(id_pattern, line.strip()):
                     unread.append(1)
     return rows
+
+
+def pdf_text(data: bytes) -> str:
+    """Every page's text of a PDF, joined by newlines ('' for a scanned PDF)."""
+    import pdfplumber  # noqa: PLC0415 - only the PDF sources need it
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        return "\n".join(page.extract_text() or "" for page in pdf.pages)
+
+
+def text_block_rows(text: str, start: str, pattern: str, columns: tuple[str, ...], *, id_pattern: str | None = None,
+                    unread: list[int] | None = None) -> list[list[str]]:
+    """The rows of a list printed as text blocks (Pittsburg County OK: a
+    date line, an account line, the parcel line, then the legal description
+    lines). A block begins at a line `start` matches in full and runs to the
+    next; its lines joined by newlines must match `pattern` in full (DOTALL) -
+    its groups are the cells named by `columns`, after a header row of
+    `columns`. A block that does not match, or a line before the first block
+    carrying an identifier, adds one entry to `unread` (the list was not read
+    in full) - never a guessed row."""
+    rx = re.compile(pattern, re.DOTALL)
+    blocks: list[list[str]] = []
+    for line in (ln.strip() for ln in text.splitlines()):
+        if not line:
+            continue
+        if re.fullmatch(start, line):
+            blocks.append([line])
+        elif blocks:
+            blocks[-1].append(line)
+        elif unread is not None and id_pattern and re.search(id_pattern, line):
+            unread.append(1)
+    rows: list[list[str]] = [list(columns)]
+    for block in blocks:
+        m = rx.fullmatch("\n".join(block))
+        if m:
+            rows.append([g or "" for g in m.groups()])
+        elif unread is not None:
+            unread.append(1)
+    return rows
+
+
+AS_OF_FORMATS = ("%m/%d/%Y", "%m/%d/%y", "%m-%d-%Y", "%m-%d-%y", "%B %d, %Y", "%b %d %Y", "%B %d %Y")
+
+
+def text_as_of(text: str, cfg: TabularConfig) -> date | None:
+    """The list's own printed date (cfg.text_as_of_pattern, group 1) - or None."""
+    if not cfg.text_as_of_pattern:
+        return None
+    m = re.search(cfg.text_as_of_pattern, text or "", re.I)
+    if not m:
+        return None
+    token = re.sub(r"\s+", " ", m.group(1)).strip()
+    for fmt in AS_OF_FORMATS:
+        try:
+            return datetime.strptime(token, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def find_document_link(html: str | bytes, base_url: str, cfg: TabularConfig) -> tuple[str, str] | None:
+    """(url, link text) of the one file a county page links for this list, by
+    cfg.document_link_pattern over the link's text, its menu heading and its
+    file name (cfg.document_link_exclude drops forms and instructions). Only
+    https links on the page's own host count. None when no link matches;
+    ValueError when two different files match (never a guess)."""
+    from urllib.parse import unquote, urljoin, urlsplit  # noqa: PLC0415
+    from bs4 import BeautifulSoup  # noqa: PLC0415
+    host = urlsplit(base_url).hostname
+    found: dict[str, str] = {}
+    for a in BeautifulSoup(html, "html.parser").find_all("a", href=True):
+        href = urljoin(base_url, a["href"].strip())
+        parts = urlsplit(href)
+        if parts.scheme != "https" or parts.hostname != host:
+            continue
+        text = a.get_text(" ", strip=True)
+        name = unquote(parts.path.rstrip("/").rsplit("/", 1)[-1])
+        heading = ""
+        menu = a.find_parent("ul")
+        owner = menu.find_parent("li") if menu is not None else None
+        head = owner.find("a", recursive=False) if owner is not None else None
+        if head is not None and head is not a:
+            heading = head.get_text(" ", strip=True)
+        if not re.search(cfg.document_link_pattern or r"(?!)", " | ".join((text, heading, name)), re.I):
+            continue
+        if cfg.document_link_exclude and re.search(cfg.document_link_exclude, f"{text} | {name}", re.I):
+            continue
+        found.setdefault(href, text)
+    if len(found) > 1:
+        raise ValueError(f"{len(found)} different files match the list link")
+    return next(iter(found.items()), None)
 
 
 def _cell(value) -> str:

@@ -10117,6 +10117,102 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Caddo",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Caddo County - ok_caddo_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Caddo County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Caddo:ok_caddo_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Caddo"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Garvin",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Garvin County - ok_garvin_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Garvin County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Garvin:ok_garvin_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Garvin"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Le Flore",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Le Flore County - ok_leflore_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Le Flore County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Le Flore:ok_leflore_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/LeFlore"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Mayes",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Mayes County - ok_mayes_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Mayes County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Mayes:ok_mayes_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Mayes"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "columns verified live; Fields read live 2026-10-27 (maxRecordCount 2,000; editingInfo dataLastEditDate 2023-12-01). Match of the 195 county-owned list parcels: 155 exactly one feature, 3 ambiguous, 37 absent.",
    "county": "Oklahoma",
    "evidence": "Fields read live 2026-10-27 (maxRecordCount 2,000; editingInfo dataLastEditDate 2023-12-01). Match of the 195 county-owned list parcels: 155 exactly one feature, 3 ambiguous, 37 absent.",
@@ -10185,6 +10281,78 @@
    "source_type": "GOVERNMENT",
    "state": "OK",
    "url": "https://docs.oklahomacounty.org/treasurer/CountyOwnedList.asp"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Ottawa",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Ottawa County - ok_ottawa_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Ottawa County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Ottawa:ok_ottawa_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Ottawa"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Pittsburg",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Pittsburg County - ok_pittsburg_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Pittsburg County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Pittsburg:ok_pittsburg_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Pittsburg"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Rogers",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Rogers County - ok_rogers_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Rogers County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Rogers:ok_rogers_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Rogers"
   },
   {
    "access": "ACCESSIBLE",
@@ -16768,14 +16936,15 @@
    "sources": 4
   },
   "OK": {
-   "APPROVED": 3,
+   "APPROVED": 10,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
+    "DOCUMENT": 7,
     "GIS": 2,
     "GOVERNMENT": 1
    },
-   "sources": 3
+   "sources": 10
   },
   "PA": {
    "APPROVED": 9,

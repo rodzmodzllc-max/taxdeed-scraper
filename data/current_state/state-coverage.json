@@ -10077,9 +10077,10 @@
     "AVAILABLE": {
      "acquisition": {
       "by_status": {
+       "NOT_FOUND": 7,
        "VERIFIED": 1
       },
-      "units": 1,
+      "units": 8,
       "verified_units": [
        "Oklahoma (ok_oklahoma_county_owned)"
       ]
@@ -10219,14 +10220,89 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 1,
+      "approved_for_customers": 8,
       "counties": [
-       "Oklahoma"
+       "Caddo",
+       "Garvin",
+       "Le Flore",
+       "Mayes",
+       "Oklahoma",
+       "Ottawa",
+       "Pittsburg",
+       "Rogers"
       ],
-      "implemented": 1,
-      "known": 1,
-      "restricted": 1,
+      "implemented": 8,
+      "known": 8,
+      "restricted": 8,
       "rows": [
+       {
+        "amount_kind": "OPENING_BID",
+        "approved_for_customers": true,
+        "canonical_url": "https://oktaxrolls.com/county/Caddo",
+        "county": "Caddo",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state OK",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Caddo County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "ok_caddo_county_owned",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://oktaxrolls.com/county/Garvin",
+        "county": "Garvin",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state OK",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Garvin County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "ok_garvin_county_owned",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://oktaxrolls.com/county/LeFlore",
+        "county": "Le Flore",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state OK",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Le Flore County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "ok_leflore_county_owned",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://oktaxrolls.com/county/Mayes",
+        "county": "Mayes",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state OK",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Mayes County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "ok_mayes_county_owned",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
         "approved_for_customers": true,
@@ -10243,9 +10319,60 @@
         "source_id": "ok_oklahoma_county_owned",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://oktaxrolls.com/county/Ottawa",
+        "county": "Ottawa",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state OK",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Ottawa County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "ok_ottawa_county_owned",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://oktaxrolls.com/county/Pittsburg",
+        "county": "Pittsburg",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state OK",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Pittsburg County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "ok_pittsburg_county_owned",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://oktaxrolls.com/county/Rogers",
+        "county": "Rogers",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state OK",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Rogers County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "ok_rogers_county_owned",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 1
+      "with_evidence": 8
      },
      "tracked": "TRACKED",
      "withheld": {

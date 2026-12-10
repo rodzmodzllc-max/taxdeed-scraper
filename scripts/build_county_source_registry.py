@@ -720,13 +720,17 @@ def expansion_rows() -> list[dict]:
                    # Each catalog's spreadsheet is /catalog/getCsv/id/<catalog id>; the id changes per sale, so
                    # no single document URL exists. The template with an empty id is a dead link (audit B41) and
                    # is never stored - the canonical (county catalog list) page is the source link.
-                   "tax_sale_info": ""}.get(src.kind, "")
+                   "tax_sale_info": "",
+                   # Oklahoma (oktaxrolls.com): the file name changes with each upload; the county page is the source
+                   # link and the harvester follows its County Owned link on every run - no pinned document.
+                   "linked_document": ""}.get(src.kind, "")
             access, fmt = {"arcgis": ("JSON_ENDPOINT", "JSON"), "epropertyplus": ("JSON_ENDPOINT", "JSON"),
                            "tax_sale_info": ("HTTP_GET_HTML", "CSV"), "paged_table": ("HTTP_GET_HTML", "HTML_TABLE"), "sc_flc_pdf": ("HTTP_GET_PDF", "PDF"),
                            "pdf_table": ("HTTP_GET_PDF", "PDF"), "csv": ("HTTP_GET_HTML", "CSV"),
                            "al_transcript": ("HTTP_GET_PDF", "PDF"),
                            "pdf_text_lines": ("HTTP_GET_PDF", "PDF"), "browser_csv": ("HEADLESS_BROWSER", "CSV"),
                            "latest_dated_document": ("HTTP_GET_HTML", "XLSX"),
+                           "linked_document": ("HTTP_GET_HTML", "PDF"),
                            "xlsx_flc_lists": ("HTTP_GET_HTML", "XLSX")}.get(src.kind, ("HTTP_GET_HTML", "HTML_TABLE"))
             unit_kind, unit_name = EXPANSION_PUBLISHERS.get(
                 cfg.source_id, ("COUNTY", cfg.county if cfg.county.endswith(" City") else f"{cfg.county} County"))

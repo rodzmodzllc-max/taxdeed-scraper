@@ -1524,9 +1524,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Missouri available parcels match. Missouri coverage is the City of St. Louis Land Reutilization Authority inventory and the Land Bank of Kansas City's portal."
     },
     "OK": {
-      "sub": "County-owned property the Oklahoma County Treasurer lists for sale: 'Once the County owns these properties, they can be purchased by the public through a bidding process.'",
-      "how": "Bid on the Treasurer's bid form (a PDF, submitted offline). The figure shown is the list's 'Suggested Initial Bid Amount' as published - a suggestion, not a stated minimum or price. The county's own list says 'BUYER BEWARE'.",
-      "empty": "No Oklahoma county-owned property matches. Oklahoma coverage is Oklahoma County's county-owned property list."
+      "sub": "County-owned property Oklahoma county treasurers list for sale: Oklahoma County's list ('Once the County owns these properties, they can be purchased by the public through a bidding process.') and the County Owned lists the Pittsburg, Garvin, Le Flore, Ottawa, Caddo and Mayes county treasurers post on oktaxrolls.com.",
+      "how": "Bid through the County Treasurer. Oklahoma County takes bids on its bid form (a PDF, submitted offline); the other counties' lists say how on their own pages. A figure is shown only as the county's list prints it (a suggested or beginning bid, or an amount due) - never a price.",
+      "empty": "No Oklahoma county-owned property matches. Oklahoma coverage is the county-owned lists of Oklahoma County and of the Pittsburg, Garvin, Le Flore, Ottawa, Caddo, Mayes and Rogers county treasurers."
     },
     "PA": {
       "sub": "Properties on the Fayette County Tax Claim Bureau's repository list, shown with the list's own date (rows the list marks 'Bid Received' are not shown), and City of Pittsburgh city-owned property its portal marks 'Available for Sale'.",
@@ -1655,6 +1655,13 @@ var AVAILABLE_PROGRAMS = {
   mn_ramsey_tax_forfeit: "Tax-forfeited land",
   pa_fayette_repository: "Repository list (unsold at tax sale)",
   ok_oklahoma_county_owned: "County-owned property",
+  ok_pittsburg_county_owned: "County-owned property",
+  ok_garvin_county_owned: "County-owned property",
+  ok_leflore_county_owned: "County-owned property",
+  ok_ottawa_county_owned: "County-owned property",
+  ok_caddo_county_owned: "County-owned property",
+  ok_mayes_county_owned: "County-owned property",
+  ok_rogers_county_owned: "County-owned property",
   sc_horry_forfeited_land: "Forfeited Land Commission list", sc_georgetown_forfeited_land: "Forfeited Land Commission list",
   // 2026-10-27: the new-sources sprint's AVAILABLE sources, in each source's own terms
   // (harvesters/otc/adapters/expansion.py notes; docs/new-sources-2026-10-26.md).
@@ -3821,6 +3828,13 @@ const HARVESTER_SOURCE_NAMES = {
   mo_stl_lra_inventory: "St. Louis Land Reutilization Authority inventory (City of St. Louis open data)",
   mo_kc_landbank: "Land Bank of Kansas City, Missouri (ePropertyPlus portal)",
   ok_oklahoma_county_owned: "Oklahoma County Treasurer - County Owned Property list",
+  ok_pittsburg_county_owned: "Pittsburg County Treasurer - County Owned list (oktaxrolls.com)",
+  ok_garvin_county_owned: "Garvin County Treasurer - County Owned list (oktaxrolls.com)",
+  ok_leflore_county_owned: "Le Flore County Treasurer - County Owned list (oktaxrolls.com)",
+  ok_ottawa_county_owned: "Ottawa County Treasurer - County Owned list (oktaxrolls.com)",
+  ok_caddo_county_owned: "Caddo County Treasurer - County Owned list (oktaxrolls.com)",
+  ok_mayes_county_owned: "Mayes County Treasurer - County Owned list (oktaxrolls.com)",
+  ok_rogers_county_owned: "Rogers County Treasurer - County Owned list (oktaxrolls.com)",
   pa_fayette_repository: "Fayette County Tax Claim Bureau - Repository Sale list",
   pa_pittsburgh_city_property: "City of Pittsburgh - city-owned property (ePropertyPlus portal)",
   mn_ramsey_tax_forfeit: "Ramsey County - tax-forfeited land (public data layer)",
@@ -15896,7 +15910,7 @@ const SOURCE_ID_LEDGERS = {
   co_morgan_treasurer_deed_auctions: ["auction"], wi_dane_tax_deed_auction: ["auction"], sc_oconee_tax_sale_list: ["auction"],
   mi_detroit_landbank_lots: ["laft"], mi_detroit_landbank_programs: ["laft"], mi_oceana_landbank: ["laft"],
   sc_horry_forfeited_land: ["laft"], sc_georgetown_forfeited_land: ["laft"], mo_stl_lra_inventory: ["laft"],
-  ok_oklahoma_county_owned: ["laft"], pa_fayette_repository: ["laft"], mn_ramsey_tax_forfeit: ["laft"],
+  ok_oklahoma_county_owned: ["laft"], ok_pittsburg_county_owned: ["laft"], ok_garvin_county_owned: ["laft"], ok_leflore_county_owned: ["laft"], ok_ottawa_county_owned: ["laft"], ok_caddo_county_owned: ["laft"], ok_mayes_county_owned: ["laft"], ok_rogers_county_owned: ["laft"], pa_fayette_repository: ["laft"], mn_ramsey_tax_forfeit: ["laft"],
   tn_shelby_landbank: ["laft"], mo_kc_landbank: ["laft"], pa_pittsburgh_city_property: ["laft"],
   mi_wayne_county_landbank: ["laft"], mi_saginaw_landbank: ["laft"], mi_calhoun_landbank: ["laft"],
   mi_tax_sale_info_auction: ["auction"], mi_tax_sale_info_surplus: ["laft"], sc_horry_tax_sale: ["auction"],

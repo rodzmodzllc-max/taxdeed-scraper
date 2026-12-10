@@ -5083,6 +5083,46 @@
     "AVAILABLE": {
      "coverage": [
       {
+       "county": "Caddo",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "ok_caddo_county_owned"
+        }
+       ]
+      },
+      {
+       "county": "Garvin",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "ok_garvin_county_owned"
+        }
+       ]
+      },
+      {
+       "county": "Le Flore",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "ok_leflore_county_owned"
+        }
+       ]
+      },
+      {
+       "county": "Mayes",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "ok_mayes_county_owned"
+        }
+       ]
+      },
+      {
        "county": "Oklahoma",
        "procedures": [
         "county_owned_sale"
@@ -5092,6 +5132,36 @@
          "authority": "GOVERNMENT_DIRECT",
          "publication": "APPROVED",
          "source_id": "ok_oklahoma_county_owned"
+        }
+       ]
+      },
+      {
+       "county": "Ottawa",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "ok_ottawa_county_owned"
+        }
+       ]
+      },
+      {
+       "county": "Pittsburg",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "ok_pittsburg_county_owned"
+        }
+       ]
+      },
+      {
+       "county": "Rogers",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "ok_rogers_county_owned"
         }
        ]
       }
@@ -10058,8 +10128,8 @@
     "BLOCKED": 0,
     "FAIL": 0,
     "NOT_APPLICABLE": 2,
-    "NOT_VERIFIED": 4,
-    "PASS": 15
+    "NOT_VERIFIED": 5,
+    "PASS": 21
    },
    "findings": [
     {
@@ -10104,21 +10174,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 1 source(s) (ok_oklahoma_county_owned) read 2026-10-04",
+     "detail": "COUNTY_DEPENDENT: 8 source(s) (ok_caddo_county_owned, ok_garvin_county_owned, ok_leflore_county_owned, ok_mayes_county_owned, ok_oklahoma_county_owned, ok_ottawa_county_owned, ok_pittsburg_county_owned, ok_rogers_county_owned) read 2026-10-04",
      "state": "OK",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "1 county: Oklahoma",
+     "detail": "8 counties: Caddo, Garvin, Le Flore, Mayes, Oklahoma, Ottawa, Pittsburg, Rogers",
      "state": "OK",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: ok_oklahoma_county_owned",
+     "detail": "TRACKED: ok_caddo_county_owned, ok_garvin_county_owned, ok_leflore_county_owned, ok_mayes_county_owned, ok_oklahoma_county_owned, ok_ottawa_county_owned, ok_pittsburg_county_owned, ok_rogers_county_owned",
      "state": "OK",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -10169,19 +10239,68 @@
      "detail": "AVAILABLE",
      "state": "OK",
      "status": "PASS",
+     "subject": "ok_caddo_county_owned"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "OK",
+     "status": "PASS",
+     "subject": "ok_garvin_county_owned"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "OK",
+     "status": "PASS",
+     "subject": "ok_leflore_county_owned"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "OK",
+     "status": "PASS",
+     "subject": "ok_mayes_county_owned"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "OK",
+     "status": "PASS",
      "subject": "ok_oklahoma_county_owned"
     },
     {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "OK",
+     "status": "PASS",
+     "subject": "ok_ottawa_county_owned"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "OK",
+     "status": "PASS",
+     "subject": "ok_pittsburg_county_owned"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "OK",
+     "status": "PASS",
+     "subject": "ok_rogers_county_owned"
+    },
+    {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (1)",
+     "detail": "every AVAILABLE source has a terms row (8)",
      "state": "OK",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "1/1 AVAILABLE unit(s) with a verified official process",
+     "detail": "1/8 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "OK",
-     "status": "PASS"
+     "status": "NOT_VERIFIED"
     },
     {
      "check": "state_page",

@@ -18,6 +18,7 @@ county-held certificates ARE certificates (LIENS & CERTIFICATES).
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from ..model import AmountKind, InventoryType, PurchaseUrlKind, SourceAuthority
@@ -931,8 +932,106 @@ MI_TSI_SURPLUS = tuple(TSI.TaxSaleInfoConfig(
     notes="Tax-Sale.info surplus property catalogs: lots that failed to sell at the county's tax-foreclosure auction, "
           "re-offered first come first served through the site's surplus lot request form. The catalog's 'Minimum Bid' is "
           "kept as a published amount of unspecified kind.") for c in TSI.SURPLUS_COUNTIES)
+# ---------------------------------------------------------------------------
+# Oklahoma county treasurers on oktaxrolls.com (2026-12-10). The site hosts the
+# official Treasurer pages of 73 Oklahoma counties (https://oktaxrolls.com/
+# links county/<Name>); a county's "County Owned" list - property the county
+# bought in at its June resale and now offers by bid - is a file linked from the
+# page's Menu. Pittsburg County's Treasurer pointed to its list there by e-mail
+# on 2026-12-10. Survey of every county page (counts only):
+# docs/review/ok-oktaxrolls-county-owned-2026-12-10.md. The file name changes
+# with each upload, so the harvester reads the county page on every run and
+# follows its one County Owned link (tabular.find_document_link); the PDF URL
+# is never pinned. The site refuses curl's default User-Agent (403) and serves
+# the browser headers harvest_expansion.py already sends; requests are spaced
+# (OKTR_PAUSE_SECONDS). Only text PDFs are read: scanned lists (Grady, Hughes,
+# Jefferson, Osage, Pushmataha, Sequoyah), Word files (Beckham, Comanche,
+# Washington) and lists revised years ago (Logan 2021, Wagoner 2019) are not.
+# A "Previous Owner" column (Caddo, Mayes) and Pittsburg's parenthesised name
+# after the parcel number are never mapped. Same owner decision as the
+# 2026-10-26 sprint: INTERIM permission records, publication APPROVED, legal
+# review pending.
+# ---------------------------------------------------------------------------
+OKTR_HOME = "https://oktaxrolls.com/"
+OKTR_LINK = r"county[\s_-]*owned|countyowned|co\.?\s*owned"
+OKTR_LINK_EXCLUDE = r"instruction|\bbid\b|guideline|procedure|message|\bform\b|packet"
+# An Oklahoma parcel number as the county prints it (0000-15-09N-17E-0-107-02).
+# Kept exactly as printed, including the lists' own slips seen on 2026-12-10: a
+# letter in a segment, a fifth segment of up to three characters, a last
+# segment of one digit, a missing fifth segment.
+OK_PARCEL_ID = r"[0-9A-Z]\d{3}-\d{2}-\d{2,3}[A-Z]?-\d{2,3}[A-Z]?(?:-[0-9A-Z]{1,3})?-\d{3}-\d{1,2}"
+OKTR_READ = "2026-12-10"
+
+
+def _oktr(county: str, page: str, *, columns: ColumnMap, notes: str, amount_kind: AmountKind = AmountKind.NOT_PUBLISHED,
+          id_pattern: str = OK_PARCEL_ID, **kw) -> TabularConfig:
+    slug = re.sub(r"[^a-z]", "", county.lower())
+    return TabularConfig(
+        source_id=f"ok_{slug}_county_owned", state="OK", county=county,
+        source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+        columns=columns, amount_kind=amount_kind, id_pattern=id_pattern,
+        # Every parcel number printed anywhere in the file must be a row read
+        # (a table cell the PDF split never disappears silently).
+        text_id_pattern=OK_PARCEL_ID if id_pattern == OK_PARCEL_ID else None,
+        list_url=f"{OKTR_HOME}county/{page}", document_link_pattern=OKTR_LINK, document_link_exclude=OKTR_LINK_EXCLUDE,
+        columns_verified=True, notes=notes, **kw)
+
+
+OKTR_COUNTY_OWNED = (
+    # "COUNTY OWNED PROPERTY LIST UPDATED: <date>", printed as text blocks:
+    # resale month, account number, parcel number (sometimes followed by a
+    # parenthesised name - never read), then the legal description lines.
+    _oktr("Pittsburg", "Pittsburg", document_format="pdf_text_blocks",
+          columns=ColumnMap(case_no=("PARCEL",), parcel=("PARCEL",), legal_desc=("LEGAL DESCRIPTION",)),
+          block_start=r"\d{1,2}/\d{4}",
+          line_pattern=r"\d{1,2}/\d{4}\n\d{3,7}\n(" + OK_PARCEL_ID + r")(?:[ ]*\([^()\n]*\))?(?:\n(.+))?",
+          line_columns=("PARCEL", "LEGAL DESCRIPTION"),
+          text_as_of_pattern=r"UPDATED:\s*(\d{1,2}/\d{1,2}/\d{4})",
+          notes="Pittsburg County Treasurer 'County Owned Property List' (oktaxrolls.com Menu -> County Owned List; the "
+                "Treasurer's e-mail of 2026-12-10 points to it). Property the county holds after its resale, offered by "
+                "bid through the Treasurer. No price is printed per parcel."),
+    _oktr("Garvin", "Garvin", columns=ColumnMap(case_no=("Parcel",), parcel=("Parcel",), legal_desc=("Legal Description",),
+                                                amount=("Amount",)),
+          amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, header_required=("Parcel", "Amount"),
+          text_as_of_pattern=r"as of\s+(\d{1,2}/\d{1,2}/\d{2,4})",
+          notes="Garvin County Treasurer 'COUNTY OWNED PROPERTY as of <date>' (table: Parcel, Legal Description, Town, Amount, "
+                "Resale Date). The Amount column is kept as published - never called a price or a minimum bid."),
+    _oktr("Le Flore", "LeFlore", columns=ColumnMap(case_no=("PARCEL NUMBER",), parcel=("PARCEL NUMBER",), amount=("TOTAL",)),
+          amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, header_required=("PARCEL NUMBER", "TOTAL"),
+          text_as_of_pattern=r"LAST UPDATED\s+(\d{1,2}/\d{1,2}/\d{4})",
+          notes="Le Flore County Treasurer 'County Owned Property Information' (table: school district, parcel number, book / "
+                "page, taxes, liens, total, map). The TOTAL column (taxes plus liens) is kept as published - not a price. "
+                "Bids on the county's 'Proposed Bid on County Owned Property' form."),
+    _oktr("Ottawa", "Ottawa", columns=ColumnMap(case_no=("Parcel",), parcel=("Parcel",), legal_desc=("Legal Description",)),
+          header_required=("Parcel", "Legal Description"),
+          list_as_of_pattern=r"(\d{1,2}-\d{1,2}-\d{4})", list_as_of_formats=("%m-%d-%Y",),
+          notes="Ottawa County 'County-Owned Properties' list (table: Tax ID, Parcel, Address/Lot, size, Legal Description, "
+                "Location, area, undivided-interest note), dated in its file name. Bids under the county's published "
+                "County-Owned Properties Bid Process. No price is printed per parcel."),
+    _oktr("Caddo", "Caddo", columns=ColumnMap(case_no=("ACCT #",), legal_desc=("Legal Description",), amount=("Beginning Bid",)),
+          amount_kind=AmountKind.OPENING_BID, id_pattern=r"\d{1,6}", header_required=("ACCT #", "Beginning Bid"),
+          notes="Caddo County Treasurer 'County Owned Property' (Commissioner's Sale procedures, O.S. 68 3135, then a table: "
+                "account, previous owner - never read -, legal description, year acquired, beginning bid). Identified by the "
+                "account number as printed; the beginning bid is the published opening bid."),
+    _oktr("Mayes", "Mayes", columns=ColumnMap(case_no=("PARCEL ID",), parcel=("PARCEL ID",), legal_desc=("ACRES / LOTS",),
+                                              amount=("AMT DUE AT SALE",)),
+          amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, header_required=("PARCEL ID", "AMT DUE AT SALE"),
+          notes="Mayes County Treasurer 'County Owned Property' (table: sale year, tax id, parcel id, school district, town, "
+                "acres / lots, amount due at sale, expenses, liens, previous owner - never read). The amount due at sale is "
+                "kept as published - not a price."),
+    # "COUNTY OWNED PROPERTY - Currently, we do not have any county owned property."
+    _oktr("Rogers", "Rogers", columns=ColumnMap(case_no=("PARCEL",), parcel=("PARCEL",)),
+          document_empty_patterns=(r"do not have any county\s+owned property",),
+          notes="Rogers County Treasurer 'County Owned Property' file. Read 2026-12-10 it states the county holds no county "
+                "owned property (EMPTY); a list posted there later is read the same way as the other counties' tables."),
+)
+OKTR_SOURCE_IDS = frozenset(c.source_id for c in OKTR_COUNTY_OWNED)
+SOURCE_READ_DAYS.update({sid: OKTR_READ for sid in OKTR_SOURCE_IDS})
+SOURCE_READ_EVIDENCE.update({sid: (f"live read {OKTR_READ} of the county's oktaxrolls.com page and its County Owned file "
+                                   "(docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)",) for sid in OKTR_SOURCE_IDS})
+
 # Owner decision 2026-10-26: every new source of the new-sources sprint (collected and customer-published).
-NEW_SOURCE_IDS = frozenset(c.source_id for c in NEW_EPP_SOURCES + NEW_TABLE_SOURCES + MI_TSI_AUCTIONS + MI_TSI_SURPLUS)
+NEW_SOURCE_IDS = frozenset(c.source_id for c in NEW_EPP_SOURCES + NEW_TABLE_SOURCES + MI_TSI_AUCTIONS + MI_TSI_SURPLUS + OKTR_COUNTY_OWNED)
 
 
 
@@ -1080,6 +1179,7 @@ class ExpansionSource:
                                   # | "latest_dated_document"
                                   # | "browser_csv" | "pdf_text_lines" (Arizona 2026-11-30)
                                   # | "al_transcript" (Alabama 2026-12-07)
+                                  # | "linked_document" (Oklahoma oktaxrolls.com 2026-12-10)
     config: object
     url: str                      # what is fetched
 
@@ -1111,7 +1211,9 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("arcgis", WI_SAUK_OFFER_TO_PURCHASE, WI_SAUK_OFFER_TO_PURCHASE.layer_url)),
     "MO": (ExpansionSource("csv", MO_STL_LRA, MO_STL_LRA.document_url),
            ExpansionSource("epropertyplus", MO_KC_LANDBANK, MO_KC_LANDBANK.portal)),
-    "OK": (ExpansionSource("html_table", OK_OKLAHOMA_COUNTY_OWNED, OK_OKLAHOMA_COUNTY_OWNED.list_url),),
+    "OK": (ExpansionSource("html_table", OK_OKLAHOMA_COUNTY_OWNED, OK_OKLAHOMA_COUNTY_OWNED.list_url),
+           # url = the county page every run reads; the County Owned file link comes from that page.
+           *(ExpansionSource("linked_document", c, c.list_url) for c in OKTR_COUNTY_OWNED)),
     "PA": (ExpansionSource("latest_dated_document", PA_FAYETTE_REPOSITORY, PA_FAYETTE_PAGE),
            ExpansionSource("epropertyplus", PA_PITTSBURGH_CITY_PROPERTY, PA_PITTSBURGH_CITY_PROPERTY.portal)),
     "MN": (ExpansionSource("arcgis", MN_RAMSEY_TAX_FORFEIT, MN_RAMSEY_TAX_FORFEIT.layer_url),

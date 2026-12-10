@@ -206,7 +206,7 @@ def test_r01_committed_registry_is_unchanged_county_level_and_still_valid():
     # 227 (2026-10-01, five-state sprint) = 222 + Douglas CO (2, CC BY-SA 4.0) and the three
     # implemented-but-UNREVIEWED county sources (Morgan CO deed auctions, Dane WI, Oconee SC).
     # 232 = 227 + the AVAILABLE sprint's five held MI / SC AVAILABLE sources (expansion.py).
-    assert len(rows) == 287 + 93 + 37 + 3 + 1 + 67 and {r.state for r in rows} == {"FL", "TX", "AL", "AR", "LA", "AZ", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN"}  # + PBFCM / MVBA / GovEase and the county sources (2026-10-26) + 93 new-sources sprint rows (Wright MN scheduled 2026-10-27) + Sauk WI (2026-12-01) + Alabama, one row per county (2026-12-07)
+    assert len(rows) == 287 + 93 + 37 + 3 + 1 + 67 + 7 and {r.state for r in rows} == {"FL", "TX", "AL", "AR", "LA", "AZ", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN"}  # + PBFCM / MVBA / GovEase and the county sources (2026-10-26) + 93 new-sources sprint rows (Wright MN scheduled 2026-10-27) + Sauk WI (2026-12-01) + Alabama, one row per county (2026-12-07) + 7 Oklahoma county-owned lists (2026-12-10)
     available = [r for r in rows if r.state in ("FL", "TX") and "AVAILABLE" in r.ledger_set or r.state in ("FL", "TX") and not r.ledger_set]
     assert len(available) == 112 - 3 - 14 + 55 + 37   # + 37 PBFCM / MVBA vendor counties (2026-11-30)
     assert all(r.publishing_unit == "COUNTY" for r in rows if r.state in ("FL", "TX"))
