@@ -93,6 +93,12 @@ _AUTHORITY = {
     "mn_hubbard_tfl_otc": ("other_government", "Hubbard County Tax-Forfeited Land"),
     "wi_sauk_tax_foreclosure_otp": ("county_treasurer", "Sauk County Treasurer"),
     "sc_greenville_forfeited_land": ("other_government", "Greenville County Forfeited Land Commission"),
+    "az_lapaz_tax_deeded_land": ("other_government", "La Paz County Board of Supervisors"),
+    "pa_erie_repository": ("other_government", "Erie County Tax Claim Bureau"),
+    "pa_schuylkill_repository": ("other_government", "Schuylkill County Tax Claim Bureau"),
+    "mn_stlouis_settlement_sale": ("other_government", "St. Louis County Land and Minerals Department"),
+    "mn_itasca_tax_forfeited_otc": ("other_government", "Itasca County Land Department (Real Estate)"),
+    "mn_crowwing_otc": ("other_government", "Crow Wing County Land Services"),
     "al_ador_transcripts": ("other_government", "Alabama Department of Revenue, Property Tax Division"),
     "mi_tax_sale_info_surplus": ("other_government", "Michigan county treasurer (foreclosing governmental unit) via Tax-Sale.info"),
 }
