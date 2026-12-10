@@ -548,7 +548,14 @@ TN_SHELBY_LANDBANK = EppConfig(
 NEW_SOURCES_EVIDENCE_RUNS: tuple[str, ...] = ("live structure read 2026-10-26",)
 # Sources added to NEW_TABLE_SOURCES after the 2026-10-26 sprint (same owner decision), each read live on its own day.
 SOURCE_READ_DAYS: dict[str, str] = {"wi_sauk_tax_foreclosure_otp": "2026-12-01",
-                                    "mn_hennepin_tax_forfeit": "2026-12-10", "sc_greenville_forfeited_land": "2026-12-10"}
+                                    "mn_hennepin_tax_forfeit": "2026-12-10", "sc_greenville_forfeited_land": "2026-12-10",
+                                    "az_lapaz_tax_deeded_land": "2026-12-10",
+                                    "pa_erie_repository": "2026-12-10",
+                                    "pa_schuylkill_repository": "2026-12-10",
+                                    "mn_stlouis_settlement_sale": "2026-12-10",
+                                    "mn_itasca_tax_forfeited_otc": "2026-12-10",
+                                    "mn_itasca_emv_auction": "2026-12-10",
+                                    "mn_crowwing_otc": "2026-12-10"}
 SOURCE_READ_EVIDENCE: dict[str, tuple[str, ...]] = {
     "wi_sauk_tax_foreclosure_otp": ("live structure read 2026-12-01: layer 0 fields, 2 parcels marked 'OFFER TO PURCHASE'; "
                                     "the Treasurer's Offer to Purchase page",),
@@ -557,6 +564,13 @@ SOURCE_READ_EVIDENCE: dict[str, tuple[str, ...]] = {
                                 "labels; the county's tax-forfeited land page names the portal as its inventory site",),
     "sc_greenville_forfeited_land": ("live read 2026-12-10: FLCProperties.pdf, one page, the county's own statement 'Currently "
                                      "there are no Forfeited Land Properties available.'; linked from the Treasurer's page",),
+    "az_lapaz_tax_deeded_land": ("live read 2026-12-10: 2026 Compiled Tax Deeded Property List (dated 4-06-2026), 22 'Parcel #' lines",),
+    "pa_erie_repository": ("live read 2026-12-10: 2026-Repository-List-PUBLIC.xlsx linked as 'Repository List' on the Tax Sales page; 167 parcels, 7 'PENDING'",),
+    "pa_schuylkill_repository": ("live read 2026-12-10: 'Repository Listing as of 7-13-26' linked on the Repository page; 378 parcels",),
+    "mn_stlouis_settlement_sale": ("live read 2026-12-10: Winter 2026-27 Tax-Forfeited Settlement Sale Available book linked on the Tax-Forfeited Land Sales page; 275 tracts",),
+    "mn_itasca_tax_forfeited_otc": ("live read 2026-12-10: 2026 OTC General Listing (revised 8/18/2026) linked on the Real Estate page; 6 parcels",),
+    "mn_itasca_emv_auction": ("live read 2026-12-10: EMV Auction Listing 12-14-2026 linked on the Real Estate page; 21 parcels",),
+    "mn_crowwing_otc": ("live read 2026-12-10: 2026 Over the Counter List 12/08/2026; 153 tracts",),
 }
 OWNER_INTERIM_2026_10_26 = ("Owner decision 2026-10-26 (collect every property from every source; terms / licensing risk "
                             "accepted, legal review to follow): collected and synced under INTERIM permission records expiring "
