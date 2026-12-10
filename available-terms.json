@@ -490,6 +490,15 @@
    "quote": "You may request a price quote for state-held tax delinquent property by submitting an electronic application. Once your price quote is processed it will be emailed to you.",
    "evidence": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/ (live read 2026-12-07; docs/alabama.md)",
    "observed_on": "2026-12-07"
+  },
+  {
+   "state": "SC",
+   "source_id": "sc_greenville_forfeited_land",
+   "basis": "NOT_PUBLISHED",
+   "figure_note": "The county's Forfeited Land Commission list currently states it has no properties; no price has been published with a property yet.",
+   "quote": "Currently there are no Forfeited Land Properties available. Please check back.",
+   "evidence": "https://www.greenvillecounty.org/Treasurer/pdf/FLCProperties.pdf (read 2026-12-10)",
+   "observed_on": "2026-12-10"
   }
  ]
 }

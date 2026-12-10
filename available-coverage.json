@@ -448,13 +448,14 @@
     }
    ],
    "last_reads": {
-    "UNKNOWN": 2
+    "UNKNOWN": 3
    },
    "production_counties": [
     "Georgetown",
+    "Greenville",
     "Horry"
    ],
-   "production_sources": 2,
+   "production_sources": 3,
    "rejected": [
     {
      "availability": "AUCTION_ONLY",

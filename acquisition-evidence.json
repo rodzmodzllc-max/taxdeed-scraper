@@ -3219,6 +3219,17 @@
   },
   {
    "state": "SC",
+   "source_id": "sc_greenville_forfeited_land",
+   "county": "Greenville",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "other_government",
+   "authority": "Greenville County Forfeited Land Commission",
+   "scope": "source"
+  },
+  {
+   "state": "SC",
    "source_id": "sc_horry_forfeited_land",
    "county": "Horry",
    "status": "VERIFIED",

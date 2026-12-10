@@ -510,7 +510,9 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         outcome = sc_flc.outcome(res)
         if outcome == "FAILED":
             return "FAILED", [], "PARSE_FORMAT_CHANGE", res.error or f"rejected={dict(res.rejected)}", None
-        return outcome, res.records, None, None, ("no_qualifying_row" if outcome == "EMPTY" else None)
+        # Greenville SC (2026-12-10): an EMPTY read on the county's own statement carries that signal.
+        empty = "empty_marker" if res.empty_statement else "no_qualifying_row"
+        return outcome, res.records, None, None, (empty if outcome == "EMPTY" else None)
     if src.kind == "xlsx_flc_lists":
         from harvesters.otc.adapters import sc_flc  # noqa: PLC0415
         try:

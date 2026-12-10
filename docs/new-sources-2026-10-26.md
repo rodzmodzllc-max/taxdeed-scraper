@@ -94,3 +94,35 @@ Not added the same day:
 - St. Croix County, WI (sccwi.gov/708/Tax-Deed-Property): two parcels published as free text, not a table or
   layer; needs its own parser. Morgan County, CO county-held certificates were already collected
   (`co_morgan_county_held_certificates`).
+
+## Added 2026-12-10: Hennepin County, MN (Auctions) and Greenville County, SC (Available)
+
+Owner, 2026-12-10: "We need to get these properties on this site... every county." Same owner decision as this
+sprint (INTERIM discover / fetch / parse / store / display / link records expiring 2027-04-12, never redistribute;
+publication APPROVED, legal review pending). Each list was opened live, read-only, that day.
+
+- `mn_hennepin_tax_forfeit`: the county's tax-forfeited land page (hennepincounty.gov/tfl) says "Properties for sale
+  are listed on our tax-forfeited land inventory site" - the ePropertyPlus portal public-hennepin. Live read:
+  147 rows, all Hennepin; currentStatus For Sale-Auction 25, For Sale-Adjacent Owner 14, Sold 62, Purchase in
+  Process 29, Sold-Pending Claims Review 13, Forfeited 4. Only For Sale-Auction is read (AUCTIONS; the county sells
+  by online auction; the portal publishes no sale date). Adjacent-owner offers are not open to the public and are
+  never read. Amount = the portal's own custom field labelled "Opening Bid" (d_custom_0007, 2 of 25 rows;
+  minimumBid is 0 / empty on every offered row and is not read). Points are the portal's own (8 of 25).
+  Read COMPLETE, 25 rows.
+- `sc_greenville_forfeited_land`: the Treasurer's page links "FLC Properties" (pdf/FLCProperties.pdf). Live read: one
+  page, no table, "Currently there are no Forfeited Land Properties available. Please check back." (document
+  metadata 2024-12-17). `sc_flc.GREENVILLE` reads EMPTY (`empty_marker`) on that statement only; any document
+  without it reads FAILED (`FORMAT_NOT_YET_OBSERVED`) until a populated list's columns have been observed - no
+  column map is guessed and no false EMPTY can close a row.
+
+Checked the same day and NOT added (nothing bypassed):
+- Baker, FL - bakerclerk.com/wp-content/uploads/Lands-Available.pdf: Cloudflare "Just a moment..." challenge (403).
+- Escambia, FL - public.escambiaclerk.com/taxsale/landsavailable.asp: Cloudflare challenge (403), as before.
+- Richland, SC - Forfeited-Land-Available page: Akamai "Access Denied" (403), as on 2026-10-02.
+- Travis, TX - the given resale list URL answers 404; the Tax Office's foreclosed-property page now sends resales
+  to travis.texas.realforeclose.com (RealAuction, already read as `tx_realauction` for auctions; RealAuction refused
+  automated collection, owner decision pending - not added as a second reader).
+- Washington, MN - the tax-forfeited land page publishes its one parcel as prose (no table, file or layer); its
+  2nd auction was 2026-12-07.
+- Charleston, SC - the Delinquent Tax page's RP-Tax-Sale-Listing.xlsx (1,174 rows) is the list for the sale held
+  2026-11-09 (past); the Sealed-Bid-list.xlsx is the 2022 tax sale's. Neither is current inventory.

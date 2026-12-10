@@ -54,7 +54,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 1,
    "NOT_VERIFIED": 4,
-   "PASS": 19
+   "PASS": 20
   },
   "MO": {
    "BLOCKED": 0,
@@ -81,7 +81,7 @@
    "BLOCKED": 0,
    "FAIL": 0,
    "NOT_APPLICABLE": 1,
-   "NOT_VERIFIED": 3,
+   "NOT_VERIFIED": 4,
    "PASS": 21
   },
   "TN": {
@@ -1122,21 +1122,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 1 source(s) (mn_wright_tax_forfeit) read 2026-10-26",
+   "detail": "COUNTY_DEPENDENT: 2 source(s) (mn_hennepin_tax_forfeit, mn_wright_tax_forfeit) read 2026-10-26",
    "state": "MN",
    "status": "PASS",
    "subject": "AUCTIONS"
   },
   {
    "check": "county_coverage",
-   "detail": "1 county: Wright",
+   "detail": "2 counties: Hennepin, Wright",
    "state": "MN",
    "status": "PASS",
    "subject": "AUCTIONS"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: mn_wright_tax_forfeit",
+   "detail": "TRACKED: mn_hennepin_tax_forfeit, mn_wright_tax_forfeit",
    "state": "MN",
    "status": "PASS",
    "subject": "AUCTIONS"
@@ -1209,6 +1209,13 @@
    "detail": "every rule is at version 1",
    "state": "MN",
    "status": "PASS"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AUCTIONS",
+   "state": "MN",
+   "status": "PASS",
+   "subject": "mn_hennepin_tax_forfeit"
   },
   {
    "check": "source_classification",
@@ -1741,21 +1748,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 2 source(s) (sc_georgetown_forfeited_land, sc_horry_forfeited_land) read 2026-10-02",
+   "detail": "COUNTY_DEPENDENT: 3 source(s) (sc_georgetown_forfeited_land, sc_greenville_forfeited_land, sc_horry_forfeited_land) read 2026-10-02",
    "state": "SC",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "2 counties: Georgetown, Horry",
+   "detail": "3 counties: Georgetown, Greenville, Horry",
    "state": "SC",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: sc_georgetown_forfeited_land, sc_horry_forfeited_land",
+   "detail": "TRACKED: sc_georgetown_forfeited_land, sc_greenville_forfeited_land, sc_horry_forfeited_land",
    "state": "SC",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1813,6 +1820,13 @@
    "detail": "AVAILABLE",
    "state": "SC",
    "status": "PASS",
+   "subject": "sc_greenville_forfeited_land"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "SC",
+   "status": "PASS",
    "subject": "sc_horry_forfeited_land"
   },
   {
@@ -1838,15 +1852,15 @@
   },
   {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (2)",
+   "detail": "every AVAILABLE source has a terms row (3)",
    "state": "SC",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "2/2 AVAILABLE unit(s) with a verified official process",
+   "detail": "2/3 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "SC",
-   "status": "PASS"
+   "status": "NOT_VERIFIED"
   },
   {
    "check": "state_page",
@@ -2557,7 +2571,7 @@
   "BLOCKED": 0,
   "FAIL": 0,
   "NOT_APPLICABLE": 23,
-  "NOT_VERIFIED": 54,
-  "PASS": 289
+  "NOT_VERIFIED": 55,
+  "PASS": 290
  }
 }

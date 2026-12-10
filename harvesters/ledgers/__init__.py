@@ -174,6 +174,8 @@ SOURCE_LEDGERS: dict[str, frozenset[Ledger]] = {
     "co_saguache_tax_sale": frozenset({Ledger.AUCTIONS}),
     "mn_hubbard_tfl_otc": frozenset({Ledger.AVAILABLE}),
     "wi_sauk_tax_foreclosure_otp": frozenset({Ledger.AVAILABLE}),
+    "mn_hennepin_tax_forfeit": frozenset({Ledger.AUCTIONS}),          # 2026-12-10
+    "sc_greenville_forfeited_land": frozenset({Ledger.AVAILABLE}),    # 2026-12-10
     "mn_wright_tax_forfeit": frozenset({Ledger.AUCTIONS}),
     "mn_stpaul_hra_properties": frozenset({Ledger.AVAILABLE}),
     # (new-sources sprint 2026-10-26 entries end here)

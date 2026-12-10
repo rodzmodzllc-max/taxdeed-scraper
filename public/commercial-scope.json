@@ -549,6 +549,18 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "mn_hennepin_tax_forfeit",
+   "state": "MN",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "mn_hubbard_tfl_otc",
    "state": "MN",
    "publication_status": "APPROVED",
@@ -692,6 +704,18 @@
     "acquisition": "ok"
    },
    "reason": "Customer-published by the owner's 2026-10-26 decision (legal review pending); not in the paid beta."
+  },
+  {
+   "source_id": "sc_greenville_forfeited_land",
+   "state": "SC",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
   },
   {
    "source_id": "sc_horry_forfeited_land",
