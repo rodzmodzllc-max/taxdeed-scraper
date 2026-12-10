@@ -499,6 +499,65 @@
    "quote": "Currently there are no Forfeited Land Properties available. Please check back.",
    "evidence": "https://www.greenvillecounty.org/Treasurer/pdf/FLCProperties.pdf (read 2026-12-10)",
    "observed_on": "2026-12-10"
+  },
+  {
+   "state": "AZ",
+   "source_id": "az_lapaz_tax_deeded_land",
+   "basis": "BID_SUBMISSION",
+   "figure_label": "Total taxes, interest, dues, penalties & costs (county list)",
+   "figure_note": "The back taxes and costs the list states for the parcel - not a minimum bid or a price. Written bids go on the Board of Supervisors' bid form; a $30.00 recording fee per parcel is separate.",
+   "quote": "Written bids must be submitted on a bid form supplied by the Board of Supervisors.",
+   "evidence": "https://www.lapaz.gov/DocumentCenter/View/9667/2026-Compiled-Tax-Deeded-Property-List-40626 (read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_erie_repository",
+   "basis": "BID_SUBMISSION",
+   "figure_note": "No per-parcel figure is published. The list sets one minimum bid of $250.00 (money order); the taxing authorities and Erie County Council approve each bid.",
+   "quote": "There is a minimum bid of $250.00 and this must be in the form of a MONEY ORDER at the time of bid.",
+   "evidence": "https://eriecountypa.gov/wp-content/uploads/2026/12/2026-Repository-List-PUBLIC.xlsx (read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_schuylkill_repository",
+   "basis": "BID_SUBMISSION",
+   "figure_label": "Opening bid",
+   "figure_note": "The repository listing's opening bid on a bid that every taxing district must approve - not the final price.",
+   "quote": "Bids must be approved by all taxing districts in which the property is located (County, City, and School District.)",
+   "evidence": "https://schuylkillcountytaxclaim.com/repository/ (read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "MN",
+   "source_id": "mn_stlouis_settlement_sale",
+   "basis": "OFFICIAL_PRICE",
+   "figure_label": "Total price (county list)",
+   "figure_note": "The county sells these over the counter, first come, first served, for the listed total price; offers for less cannot be accepted. Fees named in the book (e.g. the state assurance fee, recording) are explained there.",
+   "quote": "available for immediate purchase over the counter on a first come, first served basis for the total price listed on each tract",
+   "evidence": "St. Louis County Winter 2026-27 Tax-Forfeited Settlement Sale Available book (read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "MN",
+   "source_id": "mn_itasca_tax_forfeited_otc",
+   "basis": "QUOTED_ON_REQUEST",
+   "figure_label": "Appraised value (county list)",
+   "figure_note": "The over-the-counter list's appraised value column as published; ask the county's land department for the amount due to buy.",
+   "quote": "2026 - ITASCA COUNTY TAX-FORFEITED PROPERTY : AVAILABLE OVER-THE-COUNTER",
+   "evidence": "https://www.itascacountymn.gov/DocumentCenter/View/12921/2026-OTC-General-Listing---Revised-8182026 (read 2026-12-10)",
+   "observed_on": "2026-12-10"
+  },
+  {
+   "state": "MN",
+   "source_id": "mn_crowwing_otc",
+   "basis": "OFFICIAL_PRICE",
+   "figure_label": "Sales price (county list)",
+   "figure_note": "The over-the-counter list's sales price (appraised value plus specials, as printed).",
+   "quote": "2026 Over the Counter List 12/08/2026",
+   "evidence": "https://www.crowwing.gov/DocumentCenter/View/23837 (read 2026-12-10)",
+   "observed_on": "2026-12-10"
   }
  ]
 }

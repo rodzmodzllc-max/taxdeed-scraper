@@ -1472,9 +1472,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Pennsylvania auction records are tracked. Pennsylvania coverage is Fayette County Tax Claim Bureau's repository list (see Available)."
     },
     "MN": {
-      "sub": "Tax-forfeited parcels Wright County's own layer marks 'Open', and Hennepin County's tax-forfeited land listed 'For Sale-Auction', which each county offers at its online auction.",
+      "sub": "Tax-forfeited parcels Wright County's own layer marks 'Open', Hennepin County's tax-forfeited land listed 'For Sale-Auction', and Itasca County's EMV auction listing, which each county offers at its online auction.",
       "how": "Bid at the county's online auction (Wright: its Public Surplus page; Hennepin: the auction its inventory site links). The figure shown is the opening bid the county publishes, not the final price. Parcels a county marks closed or sold are not shown.",
-      "empty": "No Minnesota auction parcels match. Minnesota auction coverage is Wright County's tax-forfeited parcels layer and Hennepin County's tax-forfeited land inventory site."
+      "empty": "No Minnesota auction parcels match. Minnesota auction coverage is Wright County's tax-forfeited parcels layer, Hennepin County's tax-forfeited land inventory site and Itasca County's EMV auction listing."
     },
     "TN": {
       "sub": "No Tennessee auction source is tracked.",
@@ -1529,14 +1529,14 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Oklahoma county-owned property matches. Oklahoma coverage is Oklahoma County's county-owned property list."
     },
     "PA": {
-      "sub": "Properties on the Fayette County Tax Claim Bureau's repository list, shown with the list's own date (rows the list marks 'Bid Received' are not shown), and City of Pittsburgh city-owned property its portal marks 'Available for Sale'.",
-      "how": "Repository properties are sold by sealed bid; the county opens bids on the first Tuesday of each month, and a sale needs the taxing bodies' consent. The figure shown is the list's 'Min. Bid'. Confirm with the Tax Claim Bureau that a property is still on the repository before bidding.",
-      "empty": "No Pennsylvania available properties match. Pennsylvania coverage is Fayette County's repository list and the City of Pittsburgh's city-owned property portal."
+      "sub": "Properties on the Fayette, Erie and Schuylkill County Tax Claim Bureaus' repository lists (rows a list marks 'Bid Received' or 'PENDING' are not shown), and City of Pittsburgh city-owned property its portal marks 'Available for Sale'.",
+      "how": "Repository properties are sold by bid, and a sale needs the taxing bodies' consent. Fayette opens sealed bids on the first Tuesday of each month (figure shown: its 'Min. Bid'); Erie takes bids in person with one $250.00 minimum for the whole list; Schuylkill's figure is its listing's opening bid. Confirm with the Tax Claim Bureau that a property is still on the repository before bidding.",
+      "empty": "No Pennsylvania available properties match. Pennsylvania coverage is the Fayette, Erie and Schuylkill County repository lists and the City of Pittsburgh's city-owned property portal."
     },
     "MN": {
-      "sub": "Tax-forfeited parcels Ramsey County's own layer marks 'Available for purchase' and Hubbard County's marks 'OTC' (over the counter), and land the Saint Paul HRA marks available on the open market. Parcels sold at auction or already purchased are not shown.",
-      "how": "Ramsey and Hubbard: buy over the counter from the county's tax-forfeited land office; the figure shown is the layer's own Minimum Bid. Saint Paul HRA: the HRA sells under its disposition policy and publishes no price. No layer publishes a purchase link.",
-      "empty": "No Minnesota available parcels match. Minnesota Available coverage is Ramsey and Hubbard counties' tax-forfeited land layers and the Saint Paul HRA's land for sale."
+      "sub": "Tax-forfeited parcels Ramsey County's own layer marks 'Available for purchase' and Hubbard County's marks 'OTC' (over the counter), the over-the-counter lists of St. Louis, Itasca and Crow Wing counties, and land the Saint Paul HRA marks available on the open market. Parcels sold at auction or already purchased are not shown.",
+      "how": "Ramsey, Hubbard, St. Louis, Itasca and Crow Wing: buy over the counter from the county's land department; the figure shown is the county's own (Minimum Bid, the listed total or sales price, or Itasca's appraised value). Saint Paul HRA: the HRA sells under its disposition policy and publishes no price. No list publishes a purchase link.",
+      "empty": "No Minnesota available parcels match. Minnesota Available coverage is Ramsey and Hubbard counties' tax-forfeited land layers, the St. Louis, Itasca and Crow Wing county over-the-counter lists and the Saint Paul HRA's land for sale."
     },
     "TN": {
       "sub": "County-owned parcels the Shelby County Land Bank's own portal marks 'FOR SALE' and available. Sold, pending, donation and redemption parcels are not shown.",
@@ -1544,9 +1544,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Tennessee available parcels match. Tennessee coverage is the Shelby County Land Bank's inventory."
     },
     "AZ": {
-      "sub": "Tax-deeded land the State holds after an auction found no buyer, from Maricopa County's own unsold parcel list.",
-      "how": "Make an offer on Maricopa County's Parcel Offer Form; the Board of Supervisors decides. The figure shown is the list's 'Total Due at Conveyance to State' - the back taxes and costs, not a minimum bid or a price.",
-      "empty": "No Arizona available parcels match. Arizona Available coverage is Maricopa County's unsold tax-deeded land list."
+      "sub": "Tax-deeded land the State holds after an auction found no buyer, from Maricopa County's own unsold parcel list and La Paz County's compiled list of tax-deeded properties for sale.",
+      "how": "Maricopa: make an offer on the county's Parcel Offer Form; La Paz: a written bid on the Board of Supervisors' bid form. The Board of Supervisors decides. The figure shown is the back taxes and costs each list states - not a minimum bid or a price.",
+      "empty": "No Arizona available parcels match. Arizona Available coverage is Maricopa County's unsold tax-deeded land list and La Paz County's tax-deeded properties for sale."
     },
     "AL": {
       "sub": "Tax-delinquent property the State of Alabama holds and offers for sale, from the Department of Revenue's weekly list for each county. The list gives no street address and no price.",
@@ -1667,6 +1667,12 @@ var AVAILABLE_PROGRAMS = {
   mn_stpaul_hra_properties: "HRA land held for resale",
   wi_sauk_tax_foreclosure_otp: "Tax-foreclosed land (offer to purchase)",
   sc_greenville_forfeited_land: "Forfeited Land Commission list",
+  az_lapaz_tax_deeded_land: "Tax-deeded land (written bid)",
+  pa_erie_repository: "Repository (unsold from the judicial sale)",
+  pa_schuylkill_repository: "Repository (unsold from the judicial sale)",
+  mn_stlouis_settlement_sale: "Tax-forfeited land (over the counter)",
+  mn_itasca_tax_forfeited_otc: "Tax-forfeited land (over the counter)",
+  mn_crowwing_otc: "Tax-forfeited land (over the counter)",
   la_ebr_adjudicated: "Adjudicated property",
   al_ador_state_land: "State-held tax land", al_ador_transcripts: "State-held tax-delinquent property", ar_cosl_post_auction: "Post-auction state land",
   // Texas: struck-off / resale / trust property, as each list names it.
@@ -3833,6 +3839,13 @@ const HARVESTER_SOURCE_NAMES = {
   sc_horry_forfeited_land: "Horry County Forfeited Land Commission - bid lists",
   sc_georgetown_forfeited_land: "Georgetown County Forfeited Land Commission - property list (PDF)",
   sc_greenville_forfeited_land: "Greenville County Treasurer - Forfeited Land Commission properties (PDF)",
+  az_lapaz_tax_deeded_land: "La Paz County Board of Supervisors - tax-deeded properties for sale (PDF)",
+  pa_erie_repository: "Erie County Tax Claim Bureau - repository list (XLSX)",
+  pa_schuylkill_repository: "Schuylkill County Tax Claim Bureau - repository listing (PDF)",
+  mn_stlouis_settlement_sale: "St. Louis County Land and Minerals - settlement sale available list (PDF)",
+  mn_itasca_tax_forfeited_otc: "Itasca County - tax-forfeited land over the counter (PDF)",
+  mn_itasca_emv_auction: "Itasca County - tax-forfeited EMV auction listing (PDF)",
+  mn_crowwing_otc: "Crow Wing County - over the counter list (PDF)",
   mn_hennepin_tax_forfeit: "Hennepin County - tax-forfeited land inventory site (ePropertyPlus portal)",
   sc_horry_tax_sale: "Horry County Treasurer - Real Estate Delinquent tax sale list",
   co_saguache_tax_sale: "Saguache County - 2026 Tax Sale (San Luis Valley GIS layer)",
@@ -15907,7 +15920,10 @@ const SOURCE_ID_LEDGERS = {
   co_saguache_tax_sale: ["auction"], mn_hubbard_tfl_otc: ["laft"], mn_wright_tax_forfeit: ["auction"],
   mn_stpaul_hra_properties: ["laft"], az_maricopa_state_cp_list: ["certificate"],
   az_maricopa_tax_deeded_land: ["laft"], az_navajo_back_tax_auction: ["auction"],
-  wi_sauk_tax_foreclosure_otp: ["laft"], mn_hennepin_tax_forfeit: ["auction"], sc_greenville_forfeited_land: ["laft"]
+  wi_sauk_tax_foreclosure_otp: ["laft"], mn_hennepin_tax_forfeit: ["auction"], sc_greenville_forfeited_land: ["laft"],
+  az_lapaz_tax_deeded_land: ["laft"], pa_erie_repository: ["laft"], pa_schuylkill_repository: ["laft"],
+  mn_stlouis_settlement_sale: ["laft"], mn_itasca_tax_forfeited_otc: ["laft"], mn_crowwing_otc: ["laft"],
+  mn_itasca_emv_auction: ["auction"]
 };
 function unitLedgerKeys(u) {
   if (u && u.ledgers) {
@@ -20726,6 +20742,7 @@ var AUCTION_SALE_KINDS = {
   mi_tax_sale_info_auction: { kind: "County treasurer's foreclosure auction", how: "Register and bid on the auction service the county treasurer uses (Tax-Sale.info), on the catalog's terms." },
   az_navajo_back_tax_auction: { kind: "County back-tax land auction", how: "Bid at the county's online auction on publicsurplus.com; the county states the minimum bid is the total amount due. All sales are final." },
   mn_wright_tax_forfeit: { kind: "County tax-forfeited land auction", how: "Bid at the county's online auction (its Public Surplus page); the starting price is the opening bid, not the final price." },
+  mn_itasca_emv_auction: { kind: "County tax-forfeited land auction", how: "Bid at Itasca County's EMV auction (December 14, 2026 - January 12, 2027) on the terms in the county's brochure; the figure shown is the listing's EMV, the starting figure, not the final price." },
   mn_hennepin_tax_forfeit: { kind: "County tax-forfeited land auction", how: "The county lists these on its tax-forfeited land inventory site and sells them by online auction; open the listing there for the auction's terms. The opening bid, where shown, is not the final price." },
   tx_realauction: { kind: "Sheriff's / constable's tax sale", how: "Register on the county's designated online sale site, follow its deposit rules and bid on sale day." },
   tx_govease: { kind: "Sheriff's / constable's tax sale (online)", how: "Register on the online sale site the county uses (GovEase), follow its deposit rules and bid on sale day." },
