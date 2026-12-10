@@ -4284,3 +4284,11 @@ terms note wording.
   map / imagery providers, "Last updated 2026-12-09".
 - Tests: `qm*`, `pf*`, `watchPop*`, `helpSearch`, `siteFooter`, `legal_*` keys in `tests/run_test.mjs`;
   `tests/python/test_migration_062_profile_avatars.py`.
+- 2026-12-10 follow-up: the menu's Learn section is Learn (`#qmLearnPage` = `#/learn`), How it works (`#qmLearn` =
+  Help topic `how`, like the footer), Buyer's checklist, Help & contact - 11 items for a customer, the
+  simpler-app cap. No "Terms · Privacy · Help" line on `#/profile` (the footer has them). The signed-out page
+  (`index.html`): under the form only `#introVideoCard`, shown once `FEATURES.introVideoUrl` names a same-origin
+  file (CSP media is 'self'); it opens `#introPlayer` (native `<dialog>`, captions from
+  `FEATURES.introVideoCaptions`, one "Create your free account" button). `#landing` is now only
+  `#landingFooter`: the site footer with public links (guides, contact, list your company), Follow, Legal (the
+  four legal pages; the card's own legal line is gone) and the state pages as small links (Wyoming stays off).

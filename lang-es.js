@@ -1796,5 +1796,12 @@ strings: {
 "Plan details": "Detalles del plan",
 "Choose a topic: account, a listing, a source, a problem": "Elija un tema: cuenta, una propiedad, una fuente, un problema",
 "The e-mail links open an e-mail to us. Say which property, county or page it is about.": "Los enlaces de correo abren un correo para nosotros. Diga de qué propiedad, condado o página se trata.",
-"Billing questions: Help & contact (account menu) and choose \"Billing problem\".": "Preguntas de facturación: Ayuda y contacto (menú de la cuenta) y elija «Problema de facturación»."
+"Billing questions: Help & contact (account menu) and choose \"Billing problem\".": "Preguntas de facturación: Ayuda y contacto (menú de la cuenta) y elija «Problema de facturación».",
+// Signed-out page clean-up and intro video (2026-12-10).
+"Want to know what TAXACQ is about?": "¿Quiere saber de qué se trata TAXACQ?",
+"Click here to learn more": "Haga clic aquí para saber más",
+"What TAXACQ is": "Qué es TAXACQ",
+"Close video": "Cerrar el video",
+"Follow": "Síganos",
+"Site": "Sitio"
 }};

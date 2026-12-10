@@ -7223,7 +7223,8 @@ await big.press('#globalSearchInput', 'Enter');
     contactHref: await lpc.locator('[data-legal="contactEmail"] a').first().getAttribute('href') };
   await lpc.close();
   const authLinks = await cfgPage(baseCfg, BASE_URL + '?authtest=1');
-  results.paidAuthLegalLinks = await authLinks.locator('#authGate .auth-legal-links a').evaluateAll(els => els.map(e => e.getAttribute('href')));
+  // 2026-12-10: the sign-in card's legal line moved into the signed-out page's footer (Legal column).
+  results.paidAuthLegalLinks = await authLinks.locator('#landingFooter .sf-legal a').evaluateAll(els => els.map(e => e.getAttribute('href')));
   await authLinks.close();
 
   // 10. Admin: who can use the product and why.
@@ -8309,7 +8310,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v223"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v224"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -9345,7 +9346,7 @@ const EXPECTED = {
   availCsvP15Path: true,
   govStatePages: Object.fromEntries(['mi', 'wy', 'sc', 'co', 'wi'].map(f => [f, { admView: true, admHash: '#/governance', onWorkspace: false, userView: false, userItem: false, userHashRewritten: true }])),
   govWorkspace: { inlinePanelVisible: false, panelInsideView: true, panelOnWorkspace: false, approvalsVisible: true, approvalRows: true },
-  govMenu: {"itemVisible": false, "inMenu": false, "adminVisible": true, "order": ["qmProfile", "qmWatchlist", "qmSearches", "alertsMenuItem", "qmLearn", "qmGuide", "qmHelp", "themeBtn", "adminAreaLink", "signOutBtn"]},   // account redesign 2026-12-09: governance left the menu (admin.html / #/governance)
+  govMenu: {"itemVisible": false, "inMenu": false, "adminVisible": true, "order": ["qmProfile", "qmWatchlist", "qmSearches", "alertsMenuItem", "qmLearnPage", "qmLearn", "qmGuide", "qmHelp", "themeBtn", "adminAreaLink", "signOutBtn"]},   // account redesign 2026-12-09: governance left the menu (admin.html / #/governance)
   govOpened: { viewVisible: true, hash: '#/governance', menuClosed: true, title: 'Source Publication Governance' },
   govClosedByBack: { hidden: true, hash: '#/auctions' },
   govAdminRoute: { visible: true, rows: 5, hash: '#/governance' },
@@ -9601,7 +9602,7 @@ const EXPECTED = {
   researchEmptyToCounties: "#/counties",
   researchPipeline: ["DISCOVERED=1", "RESEARCHING=0", "DUE_DILIGENCE=1", "ACQUISITION_READY=0", "PASSED=0", "ACQUIRED=0"],
   researchPipelineFilter: ["DUE_DILIGENCE"],
-  accountGotoPhone: {"labels": ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Sign out"], "research": {"hash": "#/research", "menuClosed": true}, "counties": {"hash": "#/counties", "menuClosed": true}},   // account redesign 2026-12-09
+  accountGotoPhone: {"labels": ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Sign out"], "research": {"hash": "#/research", "menuClosed": true}, "counties": {"hash": "#/counties", "menuClosed": true}},   // account redesign 2026-12-09
   countyRecords: {"auction": ["p1"], "certificate": ["p4"]},
   countyRecordOpens: "#/auctions/p1",
   // Current acquisition amounts (2026-10-06).
@@ -9653,8 +9654,8 @@ const EXPECTED = {
   learnToGuide: {"guide": true, "ledger": "AVAILABLE", "focused": true, "backLink": true, "hash": "#/guide?ledger=AVAILABLE"},
   learnNoSpeech: {"listen": 0, "noOverflow": true},
   qmCustomer: {"sections": ["You", "Learn"], "who": true, "plan": "Free plan", "gone": [], "admin": false, "lang": "Español"},
-  qmCustomerItems: ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Español", "Sign out"],
-  qmAdminItems: ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Español", "Admin", "View as a customer", "Sign out"],
+  qmCustomerItems: ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Español", "Sign out"],
+  qmAdminItems: ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Español", "Admin", "View as a customer", "Sign out"],
   pfTabs: {"account": {"selected": "true", "panel": true, "hash": "#/profile"}, "security": {"selected": "true", "panel": true, "hash": "#/profile?tab=security"}, "plan": {"selected": "true", "panel": true, "hash": "#/profile?tab=plan"}, "alerts": {"selected": "true", "panel": true, "hash": "#/profile?tab=alerts"}},
   pfInitials: {"hero": "T", "header": "T", "uploadOffered": false, "later": true, "swatches": 6, "stats": [true, true, true], "danger": true},
   pfColour: {"stored": "clay", "header": "#8C4B30", "pressed": "true"},

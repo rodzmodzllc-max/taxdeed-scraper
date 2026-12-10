@@ -99,7 +99,12 @@ const STATE_INFO = STATE_META[PAGE_STATE];
 //                  sent. The real switches are app_settings saved_search_email /
 //                  push_alerts (migrations 053 / 054); keep this in step with them.
 //   paidClasses  - reserved for the Learn page's paid classes (another change).
-const FEATURES = Object.freeze({ billing: false, mfa: false, alertsSending: false, paidClasses: false });
+//   introVideoUrl - the signed-out page's intro video (index.html #introVideoCard).
+//                  Empty: no card at all. Set it to a file on this site (e.g.
+//                  "/media/taxacq-intro.mp4"): the CSP allows media from 'self' only.
+//   introVideoCaptions - its WebVTT captions file, same rule (optional).
+const FEATURES = Object.freeze({ billing: false, mfa: false, alertsSending: false, paidClasses: false,
+  introVideoUrl: "", introVideoCaptions: "" });
 // Your picture (migration 062, written, NOT applied): a photo or logo in the public
 // `avatars` bucket, or your initials on one of these six brand colours. Until 062
 // exists the colour is kept in this browser only (AVATAR_LOCAL_KEY).
@@ -3972,14 +3977,34 @@ function setAuthMode(mode) {
   showResendConfirmation(false);
   syncAuthModeTabs(signUp);
 }
-// Signed-out product section (index.html #landing, launch 2026-11-02): its
-// buttons only switch the sign-in card's mode and scroll - no request, no
-// state of their own. The card's "What TAXACQ is" link scrolls down to it.
+// Signed-out page (index.html): its buttons only switch the sign-in card's mode
+// and scroll - no request, no state of their own. The intro video card
+// (2026-12-10) shows only once FEATURES.introVideoUrl is set; it opens a pop-up
+// player (native <dialog>: Esc closes, focus returns to the card) whose one
+// button closes it and opens the card in create-account mode.
 {
-  const landing = document.getElementById("landing");
-  const learn = document.getElementById("authLearnMore");
-  if (learn && landing) learn.addEventListener("click", () => landing.scrollIntoView({ behavior: "smooth", block: "start" }));
-  else if (learn) learn.hidden = true;
+  const videoCard = document.getElementById("introVideoCard");
+  const player = document.getElementById("introPlayer");
+  const video = document.getElementById("introVideo");
+  const videoUrl = String(FEATURES.introVideoUrl || "").trim();
+  if (videoCard && player && video && videoUrl && typeof player.showModal === "function") {
+    videoCard.hidden = false;
+    const track = document.getElementById("introVideoCaptions");
+    const captions = String(FEATURES.introVideoCaptions || "").trim();
+    if (track && !captions) track.remove();
+    const close = () => { if (player.open) player.close(); };
+    videoCard.addEventListener("click", () => {
+      if (!video.getAttribute("src")) { video.src = videoUrl; if (track && captions) track.src = captions; }
+      player.classList.remove("is-ended");
+      player.showModal();
+      document.getElementById("introPlayerClose").focus();
+    });
+    document.getElementById("introPlayerClose").addEventListener("click", close);
+    player.addEventListener("click", e => { if (e.target === player) close(); });   // the backdrop
+    player.addEventListener("close", () => { video.pause(); videoCard.focus(); });
+    video.addEventListener("ended", () => { player.classList.add("is-ended"); document.getElementById("introSignupBtn").focus(); });
+    document.getElementById("introSignupBtn").addEventListener("click", close);
+  }
   const toCard = (mode) => {
     setAuthMode(mode);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -22467,7 +22492,8 @@ function qaIcon(name) {
     install: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
     shield: '<path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6z"/>',
     out: '<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
-    pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/>'
+    pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5M8 7h7"/>'
   }[name] || "";
   return `<svg class="qa-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 }
@@ -22690,6 +22716,7 @@ function installQuickMenu() {
     ${qmItem("qmSearches", "search", "Saved searches", "")}
     <span id="qmAlertsSlot"></span>
     <p class="qm-sec" id="qmSecLearn">Learn</p>
+    ${qmItem("qmLearnPage", "book", "Learn", "›")}
     ${qmItem("qmLearn", "play", "How it works", "›")}
     ${qmItem("qmGuide", "check", "Buyer's checklist", "›")}
     ${qmItem("qmHelp", "help", "Help & contact", "›")}
@@ -22722,7 +22749,9 @@ function installQuickMenu() {
       qmProfile: () => openProfilePage("account"),
       qmWatchlist: () => openWatchPop(document.getElementById("accountBtn")),
       qmSearches: () => openSavedSearches(document.getElementById("accountBtn")),
-      qmLearn: () => openLearnPage(null),
+      qmLearnPage: () => openLearnPage(null),
+      // The footer's "How it works" (Help & contact), not a second way into Learn.
+      qmLearn: () => { HELP_PAGE.topic = "how"; showPage("help"); },
       qmGuide: () => openGuidePage(null, null),
       qmHelp: () => { HELP_PAGE.topic = null; showPage("help"); }
     }[b.id];
@@ -22973,7 +23002,6 @@ function renderProfilePage() {
     <section class="pf-danger" aria-labelledby="pfDangerHead"><h2 class="pf-group" id="pfDangerHead">Danger zone</h2>
       <p class="pf-hint">Deleting your account removes your profile, watchlist, favorites, notes, saved searches and alerts. It cannot be undone.</p>
       <div class="pf-actions" id="pfDeleteSlot"></div></section>
-    <p class="pf-foot"><button type="button" class="link-btn" id="pfTermsLink">Terms &amp; disclaimer</button> · <a href="privacy.html">Privacy</a> · <button type="button" class="link-btn" id="pfHelpLink">Help &amp; contact</button></p>
   </div>`;
   const slot = (slotId, btnId, cls, label) => {
     const s = document.getElementById(slotId), b = document.getElementById(btnId);
@@ -23012,8 +23040,6 @@ function onProfileClick(e) {
   if (t.closest("#pfWatchBtn")) { openWatchPicker(t.closest("button")); return; }
   if (t.closest("#pfSearchesBtn")) { openSavedSearches(t.closest("button")); return; }
   if (t.closest("#pfAlertsBtn")) { openAlerts(t.closest("button")); return; }
-  if (t.closest("#pfTermsLink")) { openTermsModal(); return; }
-  if (t.closest("#pfHelpLink")) { HELP_PAGE.topic = "contact"; showPage("help"); return; }
   const mfa = t.closest("[data-mfa]");
   if (mfa) onMfaClick(mfa);
 }
