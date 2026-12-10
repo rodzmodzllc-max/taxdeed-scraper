@@ -4333,4 +4333,4 @@ Details and the lists checked but not added: `docs/new-sources-2026-10-26.md` ("
   `document_sheet`), `pa_schuylkill_repository`, `mn_stlouis_settlement_sale`, `mn_itasca_tax_forfeited_otc` (all
   AVAILABLE), `mn_itasca_emv_auction` (AUCTIONS), `mn_crowwing_otc`. `tabular.text_line_rows()` is
   `pdf_text_line_rows`' rule over already-extracted lines; a money cell printed with stray spaces is joined. Owner
-  columns are never mapped. Live rows 2026-12-10: 22 / 160 / 378 / 275 / 6 / 21 / 153. `sw.js` -> `tdw-shell-v229`.
+  columns are never mapped. Live rows 2026-12-10: 22 / 160 / 378 / 275 / 6 / 21 / 153. `sw.js` -> `tdw-shell-v230`.
