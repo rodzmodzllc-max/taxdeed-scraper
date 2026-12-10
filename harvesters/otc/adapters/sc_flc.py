@@ -41,6 +41,12 @@ ASSIGNMENT" (PDF, 1 page)
     `redemption_assignment`.
   * Identifier: the MAP NUMBER as published (`9-99-99-999.99`).
 
+Greenville County - "FLC Properties" (PDF, linked from the Treasurer's page;
+2026-12-10). The only state ever read is the county's own empty statement
+("Currently there are no Forfeited Land Properties available."), so the read is
+EMPTY on that statement and FAILED (FORMAT_NOT_YET_OBSERVED) on any other
+document until a populated list's columns have been observed - see GREENVILLE.
+
 Nothing here fetches on its own and nothing here writes anywhere. `harvest()`
 refuses before any request unless the source's publication governance is
 APPROVED (both are REVIEW_REQUIRED - data/enrichment_source_catalog.csv,
@@ -94,6 +100,13 @@ class FlcConfig:
     record_source: str = "laft"
     columns_verified: bool = True          # read from the live PDF, runs 37033274319 / 37035908843
     notes: str = ""
+    # Greenville County (2026-12-10): the only state of the document ever read
+    # is the county's own empty statement. `empty_phrase` = that statement
+    # (whitespace collapsed, case ignored); `empty_only` = no populated list has
+    # been observed, so any document WITHOUT the statement reads FAILED
+    # (FORMAT_NOT_YET_OBSERVED) - never a guessed column map, never a false EMPTY.
+    empty_phrase: str | None = None
+    empty_only: bool = False
 
     @property
     def list_url(self) -> str:
@@ -146,7 +159,32 @@ SPARTANBURG = FlcConfig(
     ),
 )
 
-SOURCES: dict[str, FlcConfig] = {c.source_id: c for c in (GEORGETOWN, SPARTANBURG)}
+# Greenville County (2026-12-10, owner: "get these properties on this site").
+# The Treasurer's page (www.greenvillecounty.org/Treasurer/) links "FLC
+# Properties" under "Forfeited Land Commission Property" to pdf/FLCProperties.pdf.
+# Read live 2026-12-10: one page, no table, the text "Currently there are no
+# Forfeited Land Properties available. Please check back." (document dated
+# 2024-12-17 in its own metadata). That statement is the county's own EMPTY
+# signal; no populated list has ever been read, so the read is EMPTY only on
+# that statement and FAILED on anything else until its columns are observed.
+GREENVILLE = FlcConfig(
+    source_id="sc_greenville_forfeited_land", county="Greenville",
+    program_url="https://www.greenvillecounty.org/Treasurer/",
+    document_url="https://www.greenvillecounty.org/Treasurer/pdf/FLCProperties.pdf",
+    document_title="FLC Properties",
+    id_label="TMS", id_pattern=r"[0-9A-Z][0-9A-Z.\-]{5,24}",
+    amount_label=None, amount_kind=AmountKind.NOT_PUBLISHED,
+    qualifying_sections=("document",),
+    empty_phrase="Currently there are no Forfeited Land Properties available",
+    # columns_verified: the only published state (the empty statement) was read live; empty_only keeps any
+    # other document FAILED, so no unverified column is ever mapped.
+    empty_only=True, columns_verified=True,
+    notes="Greenville County Treasurer 'FLC Properties' (Forfeited Land Commission) PDF. Read live 2026-12-10: the county's "
+          "own statement 'Currently there are no Forfeited Land Properties available.' Read EMPTY on that statement only; a "
+          "document without it reads FAILED until its columns have been observed (no column map is guessed).",
+)
+
+SOURCES: dict[str, FlcConfig] = {c.source_id: c for c in (GEORGETOWN, SPARTANBURG, GREENVILLE)}
 
 REJECTION_CATEGORIES = ("missing_identifier", "malformed_identifier", "duplicate_identifier", "personal_property_section",
                         "unknown_section", "in_redemption_period", "sale_date_unreadable", "redemption_assignment")
@@ -211,6 +249,7 @@ class ParseResult:
     malformed_shapes: Counter = field(default_factory=Counter)  # digit -> 9, letter -> A (never a value)
     records: list = field(default_factory=list)
     error: str | None = None
+    empty_statement: bool = False       # the document carries the county's own empty statement (FlcConfig.empty_phrase)
 
 
 def _spans(header: list[str | None]) -> list[tuple[str, list[int]]]:
@@ -378,9 +417,35 @@ def parse_document(source_id: str, data: bytes, *, retrieved_at: datetime, opene
             import pdfplumber  # noqa: PLC0415
             opener = lambda b: pdfplumber.open(io.BytesIO(b))  # noqa: E731
         with opener(data) as pdf:
-            return parse_pages(cfg, pdf.pages, retrieved_at=retrieved_at)
+            res = parse_pages(cfg, pdf.pages, retrieved_at=retrieved_at)
+            if cfg.empty_phrase or cfg.empty_only:
+                text = " ".join((pg.extract_text() or "") for pg in pdf.pages)
+                return apply_empty_rule(cfg, res, text)
+            return res
     except Exception as exc:  # noqa: BLE001 - a parse failure is FAILED, never zero rows
         return ParseResult(source_id=source_id, error=type(exc).__name__)
+
+
+def states_empty(cfg: FlcConfig, text: str | None) -> bool:
+    """The document carries the county's own empty statement (case and
+    whitespace ignored)."""
+    if not cfg.empty_phrase:
+        return False
+    norm = lambda t: re.sub(r"\s+", " ", (t or "")).strip().lower()  # noqa: E731
+    return norm(cfg.empty_phrase) in norm(text)
+
+
+def apply_empty_rule(cfg: FlcConfig, res: ParseResult, text: str | None) -> ParseResult:
+    """EMPTY only on the source's own statement with no row mapped; an
+    `empty_only` source whose document lacks the statement is FAILED (its
+    populated format has never been observed)."""
+    if res.error:
+        return res
+    if states_empty(cfg, text) and res.data_rows == 0:
+        res.empty_statement = True
+    elif cfg.empty_only:
+        res.error = "FORMAT_NOT_YET_OBSERVED"
+    return res
 
 
 def outcome(res: ParseResult) -> str:
@@ -388,6 +453,8 @@ def outcome(res: ParseResult) -> str:
     found a missing / malformed identifier where a row could be AVAILABLE, is
     FAILED (format change), never EMPTY. A malformed identifier in a section
     that can never be AVAILABLE (mobile homes) is counted, not fatal."""
+    if res.empty_statement and not res.error:
+        return "EMPTY"
     if res.error or res.header_mapped_rows == 0 or res.rejected.get("malformed_identifier") \
             or res.rejected.get("missing_identifier"):
         return "FAILED"
@@ -397,6 +464,7 @@ def outcome(res: ParseResult) -> str:
 def summary(res: ParseResult) -> dict:
     """Counts only - safe to print in a public log."""
     return {"source_id": res.source_id, "read_outcome": outcome(res), "error": res.error, "pages": res.pages, "tables": res.tables,
+            "empty_statement": res.empty_statement,
             "data_rows": res.data_rows, "header_mapped_rows": res.header_mapped_rows,
             "valid_identifiers": res.valid_identifiers, "rejected": dict(sorted(res.rejected.items())),
             "identifiers_by_section": dict(sorted(res.identifiers.items())),

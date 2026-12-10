@@ -25,6 +25,7 @@ from .arcgis import ArcGisFieldMap, ArcGisLayerConfig
 from .epropertyplus import EppConfig
 from .property_page import PropertyPage, RecordPage
 from .sc_flc import GEORGETOWN as SC_GEORGETOWN_FLC   # Georgetown SC FLC list (PR #69)
+from .sc_flc import GREENVILLE as SC_GREENVILLE_FLC   # Greenville SC FLC list (2026-12-10; empty statement only so far)
 from .tabular import ColumnMap, TabularConfig
 from . import alabama_transcripts as ALT, tax_sale_info as TSI
 from .paged_table import PagedTableConfig
@@ -546,10 +547,16 @@ TN_SHELBY_LANDBANK = EppConfig(
 # docs/new-sources-2026-10-26.md); evidence run ids in NEW_SOURCES_EVIDENCE_RUNS.
 NEW_SOURCES_EVIDENCE_RUNS: tuple[str, ...] = ("live structure read 2026-10-26",)
 # Sources added to NEW_TABLE_SOURCES after the 2026-10-26 sprint (same owner decision), each read live on its own day.
-SOURCE_READ_DAYS: dict[str, str] = {"wi_sauk_tax_foreclosure_otp": "2026-12-01"}
+SOURCE_READ_DAYS: dict[str, str] = {"wi_sauk_tax_foreclosure_otp": "2026-12-01",
+                                    "mn_hennepin_tax_forfeit": "2026-12-10", "sc_greenville_forfeited_land": "2026-12-10"}
 SOURCE_READ_EVIDENCE: dict[str, tuple[str, ...]] = {
     "wi_sauk_tax_foreclosure_otp": ("live structure read 2026-12-01: layer 0 fields, 2 parcels marked 'OFFER TO PURCHASE'; "
                                     "the Treasurer's Offer to Purchase page",),
+    "mn_hennepin_tax_forfeit": ("live structure read 2026-12-10: getPublishedProperties 147 rows (currentStatus 'For Sale-Auction' "
+                                "25, 'For Sale-Adjacent Owner' 14, sold / pending / forfeited 108); getCustomFieldConfigsV2 "
+                                "labels; the county's tax-forfeited land page names the portal as its inventory site",),
+    "sc_greenville_forfeited_land": ("live read 2026-12-10: FLCProperties.pdf, one page, the county's own statement 'Currently "
+                                     "there are no Forfeited Land Properties available.'; linked from the Treasurer's page",),
 }
 OWNER_INTERIM_2026_10_26 = ("Owner decision 2026-10-26 (collect every property from every source; terms / licensing risk "
                             "accepted, legal review to follow): collected and synced under INTERIM permission records expiring "
@@ -685,8 +692,37 @@ MI_CALHOUN_LANDBANK = EppConfig(
     notes="Calhoun County Land Bank Authority (Michigan) ePropertyPlus public portal (public-cclb): every published row read "
           "on list presence; the program (s_custom_0003, e.g. 'Develop This Lot', 'Side Lot') is not mapped.")
 
+# Hennepin County (MN) - tax-forfeited land (public-hennepin, 2026-12-10, owner:
+# "We need to get these properties on this site"). The county's Tax-forfeited
+# land page (hennepincounty.gov/tfl): "Properties for sale are listed on our
+# tax-forfeited land inventory site" = this portal; methods of sale: traditional
+# real estate, online auction, over the counter. Read live 2026-12-10: 147 rows,
+# all county 'Hennepin'; currentStatus 'For Sale-Auction' 25, 'For Sale-Adjacent
+# Owner' 14 (offered to the adjoining owner only - not the public, not read),
+# 'Sold' 62, 'Purchase in Process' 29, 'Sold-Pending Claims Review' 13,
+# 'Forfeited' 4 (not yet offered). Only 'For Sale-Auction' is read, as AUCTIONS
+# (the county sells these at its online auction; the portal publishes no sale
+# date). The amount is the portal's own custom field d_custom_0007, labelled
+# 'Opening Bid' by its getCustomFieldConfigsV2 (2 of 25 filled; minimumBid is 0
+# or empty on every offered row, so it is never read). d_custom_0001 'Appraised
+# Value', d_custom_0006 'EMV Value', s_custom_0049 'MLS Link' - not mapped.
+# Owner names are not published by the portal.
+MN_HENNEPIN_TFL_PAGE = "https://www.hennepincounty.gov/tfl"
+MN_HENNEPIN_TAX_FORFEIT = EppConfig(
+    source_id="mn_hennepin_tax_forfeit", state="MN", county="Hennepin",
+    portal="https://public-hennepin.epropertyplus.com", list_url="https://public-hennepin.epropertyplus.com" + _EPP_LIST,
+    offered=(("currentStatus", "For Sale-Auction"),), county_field="county", county_values=("Hennepin",),
+    inventory_type=None, record_source="auction",
+    id_pattern=r"\d{2}-\d{3}-\d{2}-\d{2}-\d{4}",
+    amount_field="d_custom_0007", amount_kind=AmountKind.OPENING_BID, amount_label="Opening Bid",
+    columns_verified=True,
+    lot_sqft_field="parcelSquareFootage", year_built_field="yearBuilt", living_area_field="structureSquareFootage",
+    notes="Hennepin County tax-forfeited land inventory site (ePropertyPlus public portal public-hennepin). Only rows whose "
+          "currentStatus reads 'For Sale-Auction' are read (AUCTIONS; no sale date is published); 'For Sale-Adjacent Owner' "
+          "(adjoining owners only), sold, pending and forfeited rows are not. The portal's 'Opening Bid' field kept as the opening bid.")
+
 NEW_EPP_SOURCES = (MO_KC_LANDBANK, PA_PITTSBURGH_CITY_PROPERTY, MI_WAYNE_COUNTY_LANDBANK, MI_SAGINAW_LANDBANK,
-                   MI_CALHOUN_LANDBANK)
+                   MI_CALHOUN_LANDBANK, MN_HENNEPIN_TAX_FORFEIT)
 
 # Tax-Sale.info (Title Check, LLC - the auction service Michigan county
 # treasurers use for their tax-foreclosure auctions; harvesters/otc/adapters/
@@ -887,7 +923,7 @@ WI_SAUK_OFFER_TO_PURCHASE = ArcGisLayerConfig(
           "no price is published per parcel. The land-records note (LRSNOTES) and owner columns are never mapped.")
 
 NEW_TABLE_SOURCES = (SC_HORRY_TAX_SALE, CO_SAGUACHE_TAX_SALE, MN_HUBBARD_TFL_OTC, MN_STPAUL_HRA, MN_WRIGHT_TAX_FORFEIT,
-                     WI_SAUK_OFFER_TO_PURCHASE)
+                     WI_SAUK_OFFER_TO_PURCHASE, SC_GREENVILLE_FLC)
 # Wright County (MN) was configured and read live (38 'Open' rows, 2026-10-26)
 # but held until the Minnesota page's customer copy (app.js
 # EXPANSION_LEDGER_COPY) named it - the state-rules engine fails a tracked
@@ -1098,6 +1134,7 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("html_table", SC_OCONEE, SC_OCONEE.list_url),
            ExpansionSource("xlsx_flc_lists", SC_HORRY_FLC, SC_HORRY_FLC.list_url),
            ExpansionSource("sc_flc_pdf", SC_GEORGETOWN_FLC, SC_GEORGETOWN_FLC.document_url),
+           ExpansionSource("sc_flc_pdf", SC_GREENVILLE_FLC, SC_GREENVILLE_FLC.document_url),
            ExpansionSource("latest_dated_document", SC_HORRY_TAX_SALE, SC_HORRY_DELINQUENT_PAGE)),
     "CO": (ExpansionSource("html_table", CO_MORGAN, CO_MORGAN.list_url),
            ExpansionSource("arcgis", CO_DOUGLAS_COUNTY_HELD_LIENS, CO_DOUGLAS_COUNTY_HELD_LIENS.layer_url),
@@ -1117,7 +1154,8 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
     "MN": (ExpansionSource("arcgis", MN_RAMSEY_TAX_FORFEIT, MN_RAMSEY_TAX_FORFEIT.layer_url),
            ExpansionSource("arcgis", MN_HUBBARD_TFL_OTC, MN_HUBBARD_TFL_OTC.layer_url),
            ExpansionSource("arcgis", MN_STPAUL_HRA, MN_STPAUL_HRA.layer_url),
-           ExpansionSource("arcgis", MN_WRIGHT_TAX_FORFEIT, MN_WRIGHT_TAX_FORFEIT.layer_url)),
+           ExpansionSource("arcgis", MN_WRIGHT_TAX_FORFEIT, MN_WRIGHT_TAX_FORFEIT.layer_url),
+           ExpansionSource("epropertyplus", MN_HENNEPIN_TAX_FORFEIT, MN_HENNEPIN_TAX_FORFEIT.portal)),
     "TN": (ExpansionSource("epropertyplus", TN_SHELBY_LANDBANK, TN_SHELBY_LANDBANK.portal),),
     "AZ": (ExpansionSource("browser_csv", AZ_MARICOPA_STATE_CP, AZ_MARICOPA_STATE_CP.list_url),
            ExpansionSource("pdf_table", AZ_MARICOPA_TAX_DEEDED, AZ_MARICOPA_TAX_DEEDED.document_url),

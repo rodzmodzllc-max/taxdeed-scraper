@@ -287,14 +287,16 @@ def test_ledger_isolation():
     assert EX.SC_YORK.record_source == "auction"
     from harvesters.sources import available_coverage as AC
     assert all("AVAILABLE" in r.ledger_set for r in AC.production_available_sources("SC"))
-    # SC's AVAILABLE sources in production are the two FLC lists, published by the owner on 2026-10-26.
-    assert {r.source_id for r in AC.production_available_sources("SC")} == {"sc_horry_forfeited_land", "sc_georgetown_forfeited_land"}
+    # SC's AVAILABLE sources in production are the FLC lists, published by the owner on 2026-10-26
+    # (+ Greenville's, 2026-12-10, same decision).
+    assert {r.source_id for r in AC.production_available_sources("SC")} == {"sc_horry_forfeited_land", "sc_georgetown_forfeited_land",
+                                                                            "sc_greenville_forfeited_land"}
 
 
-def test_sc_flc_names_only_the_two_county_hosts():
+def test_sc_flc_names_only_the_county_hosts():
     src = (ROOT / "harvesters/otc/adapters/sc_flc.py").read_text(encoding="utf-8")
     hosts = set(re.findall(r"https://([^/\s\"']+)", src))
-    assert hosts == {"www.gtcountysc.gov", "www.spartanburgcounty.org", "www.spartanburgcounty.gov"}
+    assert hosts == {"www.gtcountysc.gov", "www.spartanburgcounty.org", "www.spartanburgcounty.gov", "www.greenvillecounty.org"}
 
 
 def test_publication_reviews_record_the_owner_decision_and_agree_with_the_catalog():
@@ -342,7 +344,7 @@ def test_a_review_cannot_promote_a_source_the_catalog_does_not_and_approved_need
 def test_sc_flc_customer_visibility_follows_the_owner_decision():
     from harvesters.sources import available_coverage as AC
     sc = {c["state"]: c for c in AC.coverage()}["SC"]
-    assert sc["production_sources"] == 2 and sc["status"] == "SOURCE_TRACKED"
+    assert sc["production_sources"] == 3 and sc["status"] == "SOURCE_TRACKED"   # + Greenville (2026-12-10)
     assert not any(x["county"] == "Georgetown" for x in sc["candidates"])     # graduated: a production source
     # Spartanburg has no registry row; Georgetown's (AVAILABLE sprint) is APPROVED by the
     # owner's 2026-10-26 decision (legal review pending): collected, written and publishable.

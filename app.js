@@ -1472,9 +1472,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Pennsylvania auction records are tracked. Pennsylvania coverage is Fayette County Tax Claim Bureau's repository list (see Available)."
     },
     "MN": {
-      "sub": "Tax-forfeited parcels Wright County's own layer marks 'Open', which the county offers at its online auction.",
-      "how": "Bid at the county's online auction (its Public Surplus page). The figure shown is the layer's own Auction Starting Price - an opening bid, not the final price. Parcels the layer marks 'Closed' are not shown.",
-      "empty": "No Minnesota auction parcels match. Minnesota auction coverage is Wright County's tax-forfeited parcels layer."
+      "sub": "Tax-forfeited parcels Wright County's own layer marks 'Open', and Hennepin County's tax-forfeited land listed 'For Sale-Auction', which each county offers at its online auction.",
+      "how": "Bid at the county's online auction (Wright: its Public Surplus page; Hennepin: the auction its inventory site links). The figure shown is the opening bid the county publishes, not the final price. Parcels a county marks closed or sold are not shown.",
+      "empty": "No Minnesota auction parcels match. Minnesota auction coverage is Wright County's tax-forfeited parcels layer and Hennepin County's tax-forfeited land inventory site."
     },
     "TN": {
       "sub": "No Tennessee auction source is tracked.",
@@ -1504,9 +1504,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Wyoming post-sale available records are tracked. Wyoming coverage is Albany County's published tax sale list (see Auctions)."
     },
     "SC": {
-      "sub": "Land the Horry and Georgetown County Forfeited Land Commissions list after their tax sales. Only land whose sale is past the redemption period is shown.",
+      "sub": "Land the Horry, Georgetown and Greenville County Forfeited Land Commissions list after their tax sales. Only land whose sale is past the redemption period is shown.",
       "how": "Horry: bid on the Forfeited Land Commission's bid form. Georgetown: the Commission decides a bidder application and then states the total amount due; the property is offered as is and the deed is a quit claim deed. The figure shown is the amount the list publishes, named as the list names it.",
-      "empty": "No South Carolina forfeited land matches. South Carolina Available coverage is the Horry and Georgetown Forfeited Land Commission lists."
+      "empty": "No South Carolina forfeited land matches. South Carolina Available coverage is the Horry, Georgetown and Greenville Forfeited Land Commission lists (Greenville's currently states it has no properties)."
     },
     "CO": {
       "sub": "No Colorado post-sale available source is tracked.",
@@ -1666,6 +1666,7 @@ var AVAILABLE_PROGRAMS = {
   mn_hubbard_tfl_otc: "Tax-forfeited land (over the counter)",
   mn_stpaul_hra_properties: "HRA land held for resale",
   wi_sauk_tax_foreclosure_otp: "Tax-foreclosed land (offer to purchase)",
+  sc_greenville_forfeited_land: "Forfeited Land Commission list",
   la_ebr_adjudicated: "Adjudicated property",
   al_ador_state_land: "State-held tax land", al_ador_transcripts: "State-held tax-delinquent property", ar_cosl_post_auction: "Post-auction state land",
   // Texas: struck-off / resale / trust property, as each list names it.
@@ -2308,6 +2309,7 @@ var COORD_SOURCE_COORDINATES = {
   mn_hubbard_tfl_otc: ["PARCEL_GIS", "PARCEL_CENTROID"],
   mn_stpaul_hra_properties: ["PARCEL_GIS", "PARCEL_CENTROID"],
   mn_wright_tax_forfeit: ["PARCEL_GIS", "PARCEL_CENTROID"],
+  mn_hennepin_tax_forfeit: ["OTHER_REVIEWED", "POINT"],
   co_saguache_tax_sale: ["PARCEL_GIS", "PARCEL_CENTROID"]
 };
 var COORD_PROVENANCE_COORDINATES = {
@@ -3830,6 +3832,8 @@ const HARVESTER_SOURCE_NAMES = {
   mn_wright_tax_forfeit: "Wright County - Tax Forfeited Parcels (ArcGIS layer)",
   sc_horry_forfeited_land: "Horry County Forfeited Land Commission - bid lists",
   sc_georgetown_forfeited_land: "Georgetown County Forfeited Land Commission - property list (PDF)",
+  sc_greenville_forfeited_land: "Greenville County Treasurer - Forfeited Land Commission properties (PDF)",
+  mn_hennepin_tax_forfeit: "Hennepin County - tax-forfeited land inventory site (ePropertyPlus portal)",
   sc_horry_tax_sale: "Horry County Treasurer - Real Estate Delinquent tax sale list",
   co_saguache_tax_sale: "Saguache County - 2026 Tax Sale (San Luis Valley GIS layer)",
   tn_shelby_landbank: "Shelby County Land Bank (ePropertyPlus portal)",
@@ -15903,7 +15907,7 @@ const SOURCE_ID_LEDGERS = {
   co_saguache_tax_sale: ["auction"], mn_hubbard_tfl_otc: ["laft"], mn_wright_tax_forfeit: ["auction"],
   mn_stpaul_hra_properties: ["laft"], az_maricopa_state_cp_list: ["certificate"],
   az_maricopa_tax_deeded_land: ["laft"], az_navajo_back_tax_auction: ["auction"],
-  wi_sauk_tax_foreclosure_otp: ["laft"]
+  wi_sauk_tax_foreclosure_otp: ["laft"], mn_hennepin_tax_forfeit: ["auction"], sc_greenville_forfeited_land: ["laft"]
 };
 function unitLedgerKeys(u) {
   if (u && u.ledgers) {
@@ -20722,6 +20726,7 @@ var AUCTION_SALE_KINDS = {
   mi_tax_sale_info_auction: { kind: "County treasurer's foreclosure auction", how: "Register and bid on the auction service the county treasurer uses (Tax-Sale.info), on the catalog's terms." },
   az_navajo_back_tax_auction: { kind: "County back-tax land auction", how: "Bid at the county's online auction on publicsurplus.com; the county states the minimum bid is the total amount due. All sales are final." },
   mn_wright_tax_forfeit: { kind: "County tax-forfeited land auction", how: "Bid at the county's online auction (its Public Surplus page); the starting price is the opening bid, not the final price." },
+  mn_hennepin_tax_forfeit: { kind: "County tax-forfeited land auction", how: "The county lists these on its tax-forfeited land inventory site and sells them by online auction; open the listing there for the auction's terms. The opening bid, where shown, is not the final price." },
   tx_realauction: { kind: "Sheriff's / constable's tax sale", how: "Register on the county's designated online sale site, follow its deposit rules and bid on sale day." },
   tx_govease: { kind: "Sheriff's / constable's tax sale (online)", how: "Register on the online sale site the county uses (GovEase), follow its deposit rules and bid on sale day." },
   tx_hctax: { kind: "Constable's tax sale", how: "Bid in person at the county's monthly constable sale; the Tax Office listing states the place, time and terms." },
