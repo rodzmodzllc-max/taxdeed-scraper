@@ -1710,7 +1710,7 @@ const datedListText = p => `Adjudicated · list as of ${p.list_as_of ? fmtDate(p
 const state = {
   bidMin: null, bidMax: null, hasPrice: false, assessedMin: null,
   sortBy: "county", sortSecondary: "", favoritesOnly: false, topPicksOnly: false, soonOnly: false,
-  hideOldListings: false, hideSlivers: false, hideBareLandOnly: false,
+  hideOldListings: false, showRemnants: false, hideBareLandOnly: false,
   // Available-ledger filters (2026-09-30): each reads a field the rows carry.
   availPath: "any", availAmountKind: "any", availStatus: "any", acreageMin: null, availSeenRecently: false,
   // Available commercial release (2026-09-30): land use (FDOR tax-roll
@@ -2729,6 +2729,68 @@ function mrvAcres(p) {
   if (Number(p.lot_sqft) > 0) return Number(p.lot_sqft) / 43560;
   return null;
 }
+// ==================== Small strips and easements (owner, 2026-12-10) ====================
+// "Customers should not be shown little slivers, sidewalks, small docks or boat
+// slips, easements and similar unusable remnants." One rule, mirrored rule for
+// rule by scripts/remnant_rule.py (saved-search alerts and the public listings
+// pages); tests/python/fixtures/remnant_cases.json pins both. A row is a
+// remnant when the record itself names one (land use, a Florida DOR code for
+// common elements / right of way / submerged land, or a legal description that
+// BEGINS with one - "LOT 4 ... SUBJECT TO EASEMENT" stays), or when its known
+// size is under REMNANT_MAX_SQFT with no building on record. Measured on
+// production 2026-12-10: 1,000 sq ft keeps Pittsburgh's 1,000-1,300 sq ft
+// row-house lots and every normal city lot. Display only: customers do not see
+// remnants unless they tick "Show small strips and easements"; admins always
+// see them, labelled. Nothing is closed or changed. var / function
+// declarations: render() can reach these during module start-up (TDZ).
+var REMNANT_MAX_SQFT = 1000;
+var REMNANT_DOR_CODES = { "09": 1, "9": 1, "94": 1, "95": 1 };
+var REMNANT_USE_RX = /\b(sliver|easement|right[- ]of[- ]way|common (area|element)|submerged|cemetery|boat slip)/i;
+var REMNANT_LEAD_RX = /^\s*(?:(?:all|part|pt|that part|a strip|strip) (?:of )?)?(?:the |an? )?/i;
+var REMNANT_LEGAL_RX = [
+  /^(utility |drainage |access |ingress[ /&-]*(and )?egress |private |road(way)? )?easement/i,
+  /^(right[- ]of[- ]way|r\/w|row\b(?!\s*house))/i,
+  /^common (area|element|ground|property)/i,
+  /^(drainage|retention|detention|storm ?water)( pond| area| tract| parcel| ditch| canal|\b)/i,
+  /^((boat|wet) )?(slip|dock)( no\.?| #| [0-9a-z]{1,5}\b)/i,
+  /^cemetery/i,
+  /^(sidewalk|(vac(ated)?\.? )?alley|ingress|buffer|submerged|private road|road ?bed|utility strip|landscape buffer)/i
+];
+var REMNANT_ANYWHERE_RX = /\b(unbuildable|non-?buildable|landlocked strip)\b/i;
+var REMNANT_CACHE = new WeakMap();
+var REMNANT_COUNT = { auction: 0, laft: 0, certificate: 0 };
+function remnantHasBuilding(p) {
+  if (Number(p.year_built) > 0 || Number(p.living_area) > 0 || Number(p.bedrooms) > 0) return true;
+  if (Number(p.improvement_value) > 100) return true;
+  const m = p.market === null || p.market === undefined || p.market === "" ? NaN : Number(p.market);
+  const land = p.land_value === null || p.land_value === undefined || p.land_value === "" ? NaN : Number(p.land_value);
+  return m > 0 && Number.isFinite(land) && m - land > 100;
+}
+// "text", "size" or null.
+function remnantReason(p) {
+  if (!p || !REMNANT_LEGAL_RX) return null;   // module start-up: nothing loaded yet
+  if (typeof p === "object" && REMNANT_CACHE.has(p)) return REMNANT_CACHE.get(p);
+  let r = null;
+  const use = [p.land_use, p.prop_type].map(v => String(v || "")).join(" ");
+  const legal = String(p.legal_desc || "");
+  const lead = legal.replace(REMNANT_LEAD_RX, "");
+  if (REMNANT_USE_RX.test(use) || REMNANT_DOR_CODES[String(p.dor_use_code || "").trim()]) r = "text";
+  else if (REMNANT_LEGAL_RX.some(rx => rx.test(lead)) || REMNANT_ANYWHERE_RX.test(legal)) r = "text";
+  else {
+    const a = Number(p.acreage) > 0 ? Number(p.acreage) * 43560 : Number(p.lot_sqft) > 0 ? Number(p.lot_sqft) : null;
+    if (a !== null && a < REMNANT_MAX_SQFT && !remnantHasBuilding(p)) r = "size";
+  }
+  if (typeof p === "object") REMNANT_CACHE.set(p, r);
+  return r;
+}
+function isRemnant(p) { return remnantReason(p) !== null; }
+var REMNANT_LABEL = "Small strip / easement";
+function remnantTitle(p) {
+  return remnantReason(p) === "size"
+    ? "Under 1,000 sq ft with no building on record. Hidden from the list unless you choose to show small strips and easements."
+    : "The county record describes an easement, right of way, common area, slip or similar strip. Hidden from the list unless you choose to show small strips and easements.";
+}
+window.__tdwRemnant = { reason: remnantReason, count: () => Object.assign({}, REMNANT_COUNT) };
 function mrvUseKey(p) {
   const u = (typeof tierLandUse === "function" ? tierLandUse(p) : "") || p.land_use || "";
   return String(u).trim().toLowerCase();
@@ -5598,6 +5660,12 @@ function applyLedgerRows() {
     if (p.source in WITHHELD) WITHHELD[p.source]++;
     return false;
   });
+  // Small strips and easements (2026-12-10): counted per ledger for the
+  // "Show small strips and easements (N)" toggle; left out for customers
+  // unless they asked to see them. Admins always see them, labelled.
+  REMNANT_COUNT = { auction: 0, laft: 0, certificate: 0 };
+  ALL.forEach(p => { if (p.source in REMNANT_COUNT && isRemnant(p)) REMNANT_COUNT[p.source]++; });
+  if (!IS_ADMIN && !state.showRemnants) ALL = ALL.filter(p => !isRemnant(p));
   extendCountyUniverse(ALL);
 }
 
@@ -6121,8 +6189,9 @@ function passes(p) {
   // NOT implemented here - the app only stores a translated label, not the
   // 2-digit code the county actually uses to mark a parcel unbuildable. See
   // the project handoff for that gap.
+  // Small strips and easements are left out of ALL itself (applyLedgerRows),
+  // so the list, map, counts, Home, search and exports agree.
   if (p.source === "laft") {
-    if (state.hideSlivers && mrvAcres(p) !== null && mrvAcres(p) < 0.10) return false;
     if (state.hideBareLandOnly && isBareLand(p)) return false;
   }
   return true;
@@ -6653,7 +6722,8 @@ function card(p, showCounty, ctx) {
   // face; an administrator still sees it (e.g. "Listing never confirmed by
   // source", which flags a row withheld from customers).
   // Customers see only the "Verified: property link" stamp (owner, 2026-11-30).
-  const stamp = IS_ADMIN ? cardStamp(p) : (st => st && st.key === "verified" ? st : null)(p.source === "laft" ? cardStamp(p) : null);
+  // A small strip / easement shown on request carries its label (2026-12-10).
+  const stamp = IS_ADMIN ? cardStamp(p) : (st => st && (st.key === "verified" || st.key === "remnant") ? st : null)(p.source === "laft" || isRemnant(p) ? cardStamp(p) : null);
   el.innerHTML = `
     ${propertyVisual(p, "prop-card-photo", cx && cx.inGroup ? { omitCounty: true } : null)}
     <div class="prop-body">
@@ -6730,6 +6800,9 @@ function countyLineHtml(p, cx) {
 //             expired), "No longer listed"; nothing for a listed certificate.
 function cardStamp(p) {
   if (!p) return null;
+  // Small strips and easements (2026-12-10): only on screen for an admin or
+  // when the customer asked to see them, and always named as what they are.
+  if (isRemnant(p)) return { key: "remnant", cls: "stamp-muted", label: REMNANT_LABEL, title: remnantTitle(p) };
   if (p.source === "auction") {
     const st = auctionOutcomeState(p);
     if (st && st.verified) {
@@ -13260,6 +13333,7 @@ function render() {
   // other account sees current listings.
   const statusViewRow = document.getElementById("statusViewRow");
   if (statusViewRow) statusViewRow.hidden = !IS_ADMIN;
+  syncRemnantToggle();
   const statusViewSelect = document.getElementById("statusViewSelect");
   if (statusViewSelect) statusViewSelect.value = state.statusView === "archive" ? "live" : state.statusView;
 
@@ -13382,6 +13456,13 @@ const SORT_COMPARATORS = {
   assessedDesc: (a, b) => Number(b.assessed || 0) - Number(a.assessed || 0),
   spreadDesc: (a, b) => valueRatio(b) - valueRatio(a),
   address: (a, b) => (a.address || "").localeCompare(b.address || ""),
+  // Largest first (2026-12-10): published acreage, else the lot area; a size
+  // not on record goes after every known one.
+  sizeDesc: (a, b) => {
+    const x = mrvAcres(a), y = mrvAcres(b);
+    if ((x === null) !== (y === null)) return x === null ? 1 : -1;
+    return x === null ? 0 : y - x;
+  },
   // Yield-desk sorts - meaningful on Certificates, harmless no-ops elsewhere
   // (deed/LAFT rows carry neither field, so they fall back to a stable 0).
   interestDesc: (a, b) => Number(b.interest_rate || 0) - Number(a.interest_rate || 0),
@@ -14067,7 +14148,7 @@ function updateBadge() {
   if (state.bidMin !== null || state.bidMax !== null || state.hasPrice || state.assessedMin) n++;
   if (state.sortBy !== "county") n++;
   if (state.sortSecondary) n++;
-  if (state.favoritesOnly || state.topPicksOnly || state.soonOnly || state.hideOldListings || state.hideSlivers || state.hideBareLandOnly) n++;
+  if (state.favoritesOnly || state.topPicksOnly || state.soonOnly || state.hideOldListings || state.hideBareLandOnly) n++;
   if (state.statusView !== "live") n++;
   if (PROPERTIES_LOADED && state.counties.size < ALL_COUNTIES.length) n++;
   if (state.types.size !== TYPE_ORDER.length) n++;
@@ -15084,7 +15165,11 @@ bindCheckbox("topOnly", "topPicksOnly");
 bindCheckbox("soonOnly", "soonOnly");
 bindCheckbox("hideOldOnly", "hideOldListings");
 bindCheckbox("qtToggle", "includeQT");
-bindCheckbox("hideSliversOnly", "hideSlivers");
+(function bindShowRemnants() {
+  const el = document.getElementById("showRemnantsOnly");
+  if (!el) return;
+  el.addEventListener("change", () => { state.showRemnants = el.checked; applyLedgerRows(); updateBadge(); render(); });
+})();
 bindCheckbox("availSeenRecently", "availSeenRecently");
 function bindSelect(id, key) {
   const el = document.getElementById(id);
@@ -15114,6 +15199,39 @@ if (acreageMinEl) acreageMinEl.addEventListener("input", () => {
   state.acreageMin = isNaN(v) ? null : v;
   updateBadge(); render();
 });
+// Larger land, one tap (owner, 2026-12-10): 1+ / 5+ / 10+ acres inside the
+// size control itself, not a new row. A second tap on the chosen one clears it.
+(function installSizeQuickChoices() {
+  const field = acreageMinEl && acreageMinEl.closest(".field");
+  if (!field || document.getElementById("acreQuick")) return;
+  field.insertAdjacentHTML("beforeend", `<div class="acre-quick" id="acreQuick" role="group" aria-label="Quick size choices">${[1, 5, 10].map(n =>
+    `<button type="button" class="acre-quick-btn" data-acres="${n}" aria-pressed="false">${n}+ acres</button>`).join("")}</div>`);
+  field.querySelector("#acreQuick").addEventListener("click", e => {
+    const b = e.target.closest("[data-acres]");
+    if (!b) return;
+    const n = Number(b.dataset.acres);
+    acreageMinEl.value = state.acreageMin === n ? "" : String(n);
+    acreageMinEl.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+})();
+function syncSizeQuickChoices() {
+  document.querySelectorAll("#acreQuick [data-acres]").forEach(b => {
+    const on = state.acreageMin === Number(b.dataset.acres);
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
+}
+// "Show small strips and easements (N)": N is this ledger's remnants among the
+// rows this viewer may see. Hidden when there are none and it is not ticked.
+function syncRemnantToggle() {
+  syncSizeQuickChoices();
+  const row = document.getElementById("showRemnantsRow"), text = document.getElementById("showRemnantsText"), box = document.getElementById("showRemnantsOnly");
+  if (!row || !text) return;
+  const n = ((typeof REMNANT_COUNT === "object" && REMNANT_COUNT) || {})[state.ledger] || 0;
+  text.textContent = `Show small strips and easements (${n.toLocaleString("en-US")})`;
+  if (box) box.checked = !!state.showRemnants;
+  // Admins always see them, labelled: the choice is a customer's.
+  row.hidden = IS_ADMIN || (!n && !state.showRemnants);
+}
 bindCheckbox("hideBareLandOnly", "hideBareLandOnly");
 
 // Archive is a MODE (statusView), not a boolean flag, so it can't go through
@@ -15140,7 +15258,8 @@ function resetListFilters() {
   state.bidMin = null; state.bidMax = null; state.hasPrice = false; state.assessedMin = null;
   state.sortBy = "county"; state.sortSecondary = ""; state.favoritesOnly = false; state.topPicksOnly = false;
   state.soonOnly = false; state.hideOldListings = false; state.includeQT = false; state.maxBidPct = 40;
-  state.hideSlivers = false; state.hideBareLandOnly = false;
+  state.hideBareLandOnly = false;
+  if (state.showRemnants) { state.showRemnants = false; applyLedgerRows(); }
   state.statusView = "live"; state.search = "";
   state.counties = new Set(ALL_COUNTIES); state.types = new Set(TYPE_ORDER); state.liens = new Set(LIEN_ORDER);
   state.expandedCounties.clear(); state.collapsedCounties.clear();
@@ -15154,7 +15273,7 @@ function resetListFilters() {
   const maxBidEl = document.getElementById("maxBidPct"); if (maxBidEl) maxBidEl.value = "40";
   const sortEl = document.getElementById("sortBy"); if (sortEl) sortEl.value = "county";
   const sortSecEl = document.getElementById("sortSecondary"); if (sortSecEl) sortSecEl.value = "";
-  ["hasPriceOnly", "favOnly", "topOnly", "soonOnly", "hideOldOnly", "qtToggle", "archiveToggle", "hideSliversOnly", "hideBareLandOnly", "availSeenRecently"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+  ["hasPriceOnly", "favOnly", "topOnly", "soonOnly", "hideOldOnly", "qtToggle", "archiveToggle", "showRemnantsOnly", "hideBareLandOnly", "availSeenRecently"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
   const searchEl = document.getElementById("searchInput"); if (searchEl) searchEl.value = "";
   // Available-ledger filters (2026-09-30) reset with everything else.
   state.availPath = "any"; state.availAmountKind = "any"; state.availStatus = "any"; state.acreageMin = null; state.availSeenRecently = false;
@@ -17234,6 +17353,8 @@ function ssBetween(v, lo, hi) {
 // scripts/saved_search_match.py:matches(). Change both together.
 function savedSearchMatches(criteria, p, now) {
   const c = criteria || {};
+  // Small strips and easements only when the search asked for them (scripts/remnant_rule.py).
+  if (!c.include_remnants && isRemnant(p)) return false;
   if (c.ledger && p.source !== c.ledger) return false;
   if (c.counties && c.counties.length && !c.counties.includes(p.county)) return false;
   if (c.source_ids && c.source_ids.length && !c.source_ids.includes(p.source_id || p.harvester_source)) return false;
@@ -17417,6 +17538,7 @@ function currentCriteria() {
   if (state.bidMax !== null) c.bid_max = state.bidMax;
   if (state.assessedMin) c.assessed_min = state.assessedMin;
   if (state.ledger === "laft" && state.acreageMin !== null) c.acreage_min = state.acreageMin;
+  if (state.showRemnants) c.include_remnants = true;
   if (state.taxableMin !== null) c.taxable_min = state.taxableMin;
   if (state.saleFrom) c.sale_from = state.saleFrom;
   if (state.saleTo) c.sale_to = state.saleTo;
@@ -17457,6 +17579,7 @@ function criteriaSummary(c) {
   if (c.fresh_days !== undefined) bits.push(`read from source in the last ${c.fresh_days} day${Number(c.fresh_days) === 1 ? "" : "s"}`);
   if (c.source_ids && c.source_ids.length) bits.push(`source: ${c.source_ids.map(sourceIdLabel).join(", ")}`);
   if (c.available_only) bits.push("active listings only");
+  if (c.include_remnants) bits.push("small strips and easements included");
   return bits.join(" · ");
 }
 function savedSearchRows(criteria) {
@@ -17498,6 +17621,8 @@ function applySavedSearch(s) {
   state.freshDays = c.fresh_days !== undefined ? Number(c.fresh_days) : null;
   state.sourceId = c.source_ids && c.source_ids.length === 1 ? c.source_ids[0] : "any";
   state.statusView = c.available_only || !IS_ADMIN ? "live" : "all";
+  if (c.include_remnants) { state.showRemnants = true; applyLedgerRows(); }
+  const sr = document.getElementById("showRemnantsOnly"); if (sr) sr.checked = state.showRemnants;
   syncMonitorFilterInputs();
   const am = document.getElementById("assessedMin"); if (am) am.value = state.assessedMin ?? "";
   const ac = document.getElementById("acreageMin"); if (ac) ac.value = state.acreageMin ?? "";
@@ -19304,7 +19429,7 @@ function controlLabel(el) {
 // Declared as a function, not a top-level const: render() reaches
 // filterChipList() during module init, before this line would have run.
 function chipControlIds() {
-  return ["hasPriceOnly", "favOnly", "topOnly", "soonOnly", "hideOldOnly", "archiveToggle", "hideSliversOnly", "hideBareLandOnly",
+  return ["hasPriceOnly", "favOnly", "topOnly", "soonOnly", "hideOldOnly", "archiveToggle", "showRemnantsOnly", "hideBareLandOnly",
   "assessedMin", "availPathFilter", "availAmountKindFilter", "availStatusFilter", "acreageMin", "availSeenRecently", "availLandUseFilter",
   "availGeocoded", "availValues", "taxableMin", "imageryFilter", "acqStateFilter", "acqModeFilter", "watchStatusFilter", "freshDaysFilter", "sourceFilter", "saleFromFilter", "saleToFilter"];
 }
@@ -22303,7 +22428,7 @@ function installFillerSweep() {
 // shows as a chip over the list that can be removed. tdw_all_filters=1 in
 // localStorage shows them all (support, and the tests of each one).
 function retiredFilterIds() {
-  return ["assessedMin", "maxBidPct", "topOnly", "hideOldOnly", "qtToggle", "hideSliversOnly", "hideBareLandOnly", "availPathFilter",
+  return ["assessedMin", "maxBidPct", "topOnly", "hideOldOnly", "qtToggle", "hideBareLandOnly", "availPathFilter",
     "availAmountKindFilter", "availStatusFilter", "availSeenRecently", "availLandUseFilter", "availGeocoded", "availValues", "taxableMin",
     "imageryFilter", "acqModeFilter", "watchStatusFilter", "freshDaysFilter", "sourceFilter"];
 }

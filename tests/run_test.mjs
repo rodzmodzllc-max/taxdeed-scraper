@@ -1319,7 +1319,7 @@ if ((await page.locator('#expandAllBtn').isVisible()) && (await page.locator('#e
 // --- "junk land" quick filters: laft-only row, checked against the one
 // LAFT fixture (p3), which land_value===market makes bare land (see the
 // isBareLand branch this reuses) but is NOT a sliver (lot_sqft 43560 = 1
-// full acre) - so hideBareLandOnly should remove it and hideSlivers should
+// full acre) - so hideBareLandOnly should remove it and a small-strip rule should
 // not. No new fixture row needed, and no detail modal opens here either. ---
 results.junkLandRowVisibleOnLaft = await page.locator('#junkLandRow').isVisible();
 // Scoped to #main, not bare .prop-card - #detailModalInner permanently
@@ -1328,11 +1328,10 @@ results.junkLandRowVisibleOnLaft = await page.locator('#junkLandRow').isVisible(
 // the suite one has already happened. #main never contains that shell.
 const mainCards = () => page.locator('#main .prop-card');
 results.laftCountBeforeJunkFilters = await mainCards().count();
-await page.click('#hideSliversOnly');
-await page.waitForTimeout(150);
+// Small strips and easements (2026-12-10): the fixture has none by default,
+// so the "Show small strips and easements" choice is not offered.
 results.laftCountAfterHideSlivers = await mainCards().count();
-await page.click('#hideSliversOnly');
-await page.waitForTimeout(150);
+results.remnantToggleHiddenWithNone = await page.locator('#showRemnantsRow').isHidden();
 await page.click('#hideBareLandOnly');
 await page.waitForTimeout(150);
 results.laftCountAfterHideBareLand = await mainCards().count();
@@ -4614,6 +4613,50 @@ await navMap.close();
     results.offListDefault = await n.evaluate(() => window.__tdwOffList('p9'));
     await n.close();
   }
+  // ---- Small strips and easements (2026-12-10) ----
+  // Customers do not see remnants unless they ask; a normal small lot stays;
+  // admins see every one, labelled. Plus the 1+ / 5+ / 10+ acres choices and
+  // the "Size, largest first" sort.
+  {
+    const pg = await newPage({ viewport: { width: 1440, height: 900 } });
+    pg.on('pageerror', e => errors.push('remnants pageerror: ' + e.message));
+    await pg.goto(BASE_URL + '?remnants=1' + '#/lands', { waitUntil: 'networkidle' });
+    await pg.waitForFunction(() => window.__tdwRemnant && document.querySelector('#main .prop-card[data-pid="pr3"]'), null, { timeout: 15000 });
+    await pg.waitForTimeout(300);
+    const ids = () => pg.evaluate(() => Array.from(document.querySelectorAll('#main .prop-card[data-pid]')).map(e => e.dataset.pid).filter(id => /^(p3|pr\d)$/.test(id)).sort());
+    const r = {};
+    r.before = await ids();
+    r.count = await pg.evaluate(() => String(window.__tdwRemnant.count().laft));
+    r.toggleText = ((await pg.locator('#showRemnantsText').textContent()) || '').trim();
+    await pg.click('#showRemnantsOnly');
+    await pg.waitForTimeout(300);
+    r.after = await ids();
+    r.labels = await pg.evaluate(() => Array.from(document.querySelectorAll('#main .prop-card[data-pid] [data-stamp="remnant"]')).map(e => e.closest('[data-pid]').dataset.pid).sort());
+    r.normalLotUnlabelled = await pg.evaluate(() => !document.querySelector('#main .prop-card[data-pid="pr3"] [data-stamp="remnant"]'));
+    await pg.click('#showRemnantsOnly');
+    await pg.waitForTimeout(300);
+    r.afterOff = await ids();
+    await pg.click('#acreQuick [data-acres="5"]');
+    await pg.waitForTimeout(300);
+    r.acres5 = (await ids()).filter(id => id !== 'p3');
+    r.acres5Pressed = await pg.getAttribute('#acreQuick [data-acres="5"]', 'aria-pressed');
+    await pg.click('#acreQuick [data-acres="5"]');
+    await pg.waitForTimeout(300);
+    r.acresCleared = (await ids()).length;
+    await pg.selectOption('#sortBy', 'sizeDesc');
+    await pg.waitForTimeout(300);
+    r.largestFirst = await pg.evaluate(() => { const c = document.querySelector('#main .prop-card[data-pid]'); return c ? c.dataset.pid : null; });
+    await pg.close();
+    const ad = await newPage({ viewport: { width: 1440, height: 900 } });
+    await ad.goto(BASE_URL + '?remnants=1&profile=admin' + '#/lands', { waitUntil: 'networkidle' });
+    await ad.waitForFunction(() => document.querySelector('#main .prop-card[data-pid="pr3"]'), null, { timeout: 15000 });
+    await ad.waitForTimeout(300);
+    r.adminSees = await ad.evaluate(() => Array.from(document.querySelectorAll('#main .prop-card[data-pid]')).map(e => e.dataset.pid).filter(id => /^(p3|pr\d)$/.test(id)).sort());
+    r.adminLabels = await ad.evaluate(() => Array.from(document.querySelectorAll('#main .prop-card[data-pid] [data-stamp="remnant"]')).map(e => e.closest('[data-pid]').dataset.pid).sort());
+    r.adminToggleHidden = await ad.locator('#showRemnantsRow').isHidden();
+    await ad.close();
+    results.remnantList = r;
+  }
   // ---- Unconfirmed Available records (2026-10-27) ----
   // An Available row its own source has not confirmed (last_seen_at NULL, or
   // older than 7 days) is withheld from customers with the reason named,
@@ -6497,6 +6540,9 @@ await monPage.waitForTimeout(600);
 {
   const cases = JSON.parse(fs.readFileSync(new URL('./python/fixtures/saved_search_cases.json', import.meta.url), 'utf8'));
   results.monParityMismatches = await monPage.evaluate(c => c.cases.map((k, i) => (window.__tdwSavedSearchMatches(k.criteria, c.rows[k.row], c.now) === k.match ? null : i)).filter(x => x !== null), cases);
+  // Small strips and easements: app.js remnantReason() = scripts/remnant_rule.py.
+  const rc = JSON.parse(fs.readFileSync(new URL('./python/fixtures/remnant_cases.json', import.meta.url), 'utf8'));
+  results.remnantParityMismatches = await monPage.evaluate(c => c.map(k => (window.__tdwRemnant.reason(Object.assign({}, k.row)) === k.reason ? null : k.name)).filter(x => x !== null), rc.cases);
 }
 // 3. Server saved search: save, storage wording, apply.
 results.monAlertsBadge = ((await monPage.locator('#alertsUnread').textContent()) || '').trim();
@@ -8382,7 +8428,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v227"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v228"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -8395,6 +8441,7 @@ const EXPECTED = {
   monPagedSameCards: true,
   monPagedMoreCalls: true,
   monParityMismatches: [],
+  remnantParityMismatches: [],
   monAlertsBadge: '1',
   monSsStorage: 'Saved to your account. The s',
   monSsItems: 1,
@@ -9023,6 +9070,7 @@ const EXPECTED = {
   junkLandRowVisibleOnLaft: true,
   laftCountBeforeJunkFilters: 2,
   laftCountAfterHideSlivers: 2,
+  remnantToggleHiddenWithNone: true,
   laftCountAfterHideBareLand: 1,
   laftCountAfterUncheckingFilters: 2,
   laftGroupMeta: "", // 2026-10-27: one fact one place
@@ -9585,6 +9633,9 @@ const EXPECTED = {
   offListCards: {"p9": false, "p8Upcoming": true, "p9Line": false, "p9Flag": true, "p8Flag": null, "neverReadCounty": null, "commandCenter": true},   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   offListDetail: true,
   offListDefault: null,
+  remnantList: { before: ['p3', 'pr3', 'pr4'], count: '2', toggleText: 'Show small strips and easements (2)', after: ['p3', 'pr1', 'pr2', 'pr3', 'pr4'],
+    labels: ['pr1', 'pr2'], normalLotUnlabelled: true, afterOff: ['p3', 'pr3', 'pr4'], acres5: ['pr4'], acres5Pressed: 'true', acresCleared: 3,
+    largestFirst: 'pr4', adminSees: ['p3', 'pr1', 'pr2', 'pr3', 'pr4'], adminLabels: ['pr1', 'pr2'], adminToggleHidden: true },
   // Unconfirmed Available records + broken source links (2026-10-27).
   unconfirmedCustomer: {"p3": false, "p15": false, "p14": false, "total": 2, "byCounty": {"Bay": 1, "Citrus": 1}, "noStamp": true},
   unconfirmedEmpty: {"ledger": "ALL|2 Available records are withheld because their source could not be read to confirm they are still available. This is not a statement that there are no properties.", "noNoneClaim": true, "zeroCase": "SOURCE_FAILURE", "whyNamesIt": true, "county": "1 Available record in Bay withheld: the source could not be read to confirm it is still available. This is not a statement that Bay has no properties.", "otherCounty": ""},

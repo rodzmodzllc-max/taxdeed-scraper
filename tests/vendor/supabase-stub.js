@@ -457,6 +457,21 @@ if (new URLSearchParams(location.search).get("offlist") === "1") {
   if (p8) p8.last_seen_at = new Date(Date.now() - 3600 * 1000).toISOString();
 }
 
+// ?remnants=1 (2026-12-10 small strips and easements): three more Bay
+// Available rows cloned from p3 - a drainage easement (pr1), a 600 sq ft strip
+// with no building (pr2) and a normal 1,150 sq ft city lot (pr3, stays) - plus
+// a 12-acre tract (pr4) for the 1+ / 5+ / 10+ acres choices. Off by default.
+if (new URLSearchParams(location.search).get("remnants") === "1") {
+  const base = FIXTURE_PROPERTIES.find(r => r.id === "p3");
+  const extra = (id, n, o) => Object.assign({}, base, { id, case_no: "C-R" + n, parcel: "R" + n, address: n + " Remnant Way", homestead: false,
+    prop_type: "Vacant", land_use: "Vacant residential", acreage: null, lot_sqft: null, legal_desc: "FIXTURE LOT " + n, market: 4000, land_value: 4000 }, o);
+  FIXTURE_PROPERTIES.push(
+    extra("pr1", 1, { legal_desc: "DRAINAGE EASEMENT BETWEEN FIXTURE LOTS 3 AND 4", acreage: 0.4 }),
+    extra("pr2", 2, { lot_sqft: 600 }),
+    extra("pr3", 3, { lot_sqft: 1150 }),
+    extra("pr4", 4, { acreage: 12 }));
+}
+
 // ?unconfirmed=1 (2026-10-27 unconfirmed Available records): every Florida
 // Available row is read back an hour ago, except Bay's p3 (never confirmed:
 // last_seen_at NULL, like production's Hendry row) and Citrus' p15 (last

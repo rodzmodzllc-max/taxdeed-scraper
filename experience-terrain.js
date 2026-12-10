@@ -583,7 +583,7 @@ function cardStampHtml(p, api, onlyVerified) {
   let st = null;
   try { st = api.cardStamp(p); } catch { st = null; }
   if (!st || !st.label) return "";
-  if (onlyVerified && st.key !== "verified") return "";
+  if (onlyVerified && st.key !== "verified" && st.key !== "remnant") return "";
   return `<span class="xt-stamp k-${STAMP_KIND[st.cls] || "muted"}" data-stamp="${api.esc(st.key || "")}"${st.title ? ` title="${api.esc(st.title)}"` : ""}>${api.esc(st.label)}</span>`;
 }
 

@@ -14,13 +14,18 @@ never "at least 1 acre").
 from __future__ import annotations
 
 import re
+import sys
 from datetime import date, datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import remnant_rule  # noqa: E402
 
 GONE = frozenset({"closed", "expired", "gone", "sold", "redeemed", "cancelled", "canceled"})
 URL_TYPES = frozenset({"direct_property_url", "county_instructions", "application_page", "application_download"})
 CRITERIA_KEYS = ("ledger", "counties", "acreage_min", "acreage_max", "assessed_min", "assessed_max", "taxable_min",
                  "taxable_max", "bid_min", "bid_max", "sale_from", "sale_to", "available_only", "land_use",
-                 "acquisition", "imagery", "fresh_days", "source_ids", "types")
+                 "acquisition", "imagery", "fresh_days", "source_ids", "types", "include_remnants")
 
 
 def _num(v):
@@ -86,6 +91,9 @@ def _between(v, lo, hi) -> bool:
 
 def matches(criteria: dict, row: dict, *, now: datetime | None = None) -> bool:
     c = criteria or {}
+    # Small strips and easements are left out unless the search asked for them (remnant_rule.py).
+    if not c.get("include_remnants") and remnant_rule.is_remnant(row):
+        return False
     if c.get("ledger") and row.get("source") != c["ledger"]:
         return False
     if c.get("counties") and row.get("county") not in set(c["counties"]):

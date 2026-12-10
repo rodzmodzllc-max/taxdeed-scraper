@@ -430,6 +430,10 @@ function placardHtml(p, idx, n, api, pf, countyInBanner) {
   const foot = off
     ? `<span class="xpt-offlist">Not on the county's current sale list${p.sale_date ? " · was scheduled " + api.esc(api.fmtDateLong(saleDay(p))) : ""} · no result published</span>`
     : placardFoot(p, api);
+  // A small strip / easement shown on request says so (2026-12-10, api.cardStamp).
+  let remnant = null;
+  try { const st = typeof api.cardStamp === "function" ? api.cardStamp(p) : null; remnant = st && st.key === "remnant" ? st : null; } catch { remnant = null; }
+  const footAll = remnant ? `<span class="xpt-offlist" data-stamp="remnant" title="${api.esc(remnant.title || "")}">${api.esc(remnant.label)}</span>${foot}` : foot;
   // "Sale process" is the banner's milestone; a flood gap goes to the
   // "Not on file" line, never a second "Not checked" row.
   const facts = (pf.more || []).filter(r => r[0] !== "Legal" && r[0] !== "Sale process").slice(0, 7);
@@ -457,7 +461,7 @@ function placardHtml(p, idx, n, api, pf, countyInBanner) {
           <span class="figure"><span class="xpt-caps">${api.esc(api.plainValueLabel ? api.plainValueLabel(pf.valueLabel || "County value").label : (pf.valueLabel || "County value"))}</span>${value}<span class="ctx">${api.plainValueLabel && api.plainValueLabel(pf.valueLabel || "").note ? "the county's assessed value, not an appraisal or a price" : "county value, not a price"}</span></span>
         </span>
         ${(() => { const m = typeof api.mrvText === "function" ? api.mrvText(p) : ""; return m ? `<span class="xpt-mrv">${api.esc(m)}</span>` : ""; })()}
-        ${foot}
+        ${footAll}
       </button>
       <div class="face back xpt-obj"${flipped ? "" : ' aria-hidden="true"'}>
         <span class="band" aria-hidden="true"></span>

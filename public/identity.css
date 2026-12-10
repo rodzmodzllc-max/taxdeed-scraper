@@ -2480,3 +2480,10 @@ button.help-contact-row:not(#_):hover,button.help-contact-row:not(#_):focus-visi
 .account-menu #themeIcon{display:none}
 .pf-page .detail-btn:not(#_){padding:.55rem 1.1rem!important;max-width:100%;white-space:normal;text-align:center}
 @media (max-width:1023.98px){ .account-badge:not(#_){min-height:44px} }
+/* Size quick choices (2026-12-10): 1+ / 5+ / 10+ acres inside the size control. */
+.acre-quick{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}
+.acre-quick-btn{min-height:36px;padding:.3rem .8rem;border:1px solid var(--mist,#D8DED6);border-radius:999px;background:transparent;color:inherit;font:500 .85rem/1.2 var(--font-sans);cursor:pointer}
+.acre-quick-btn.on{background:var(--forest,#1F3A2E);border-color:var(--forest,#1F3A2E);color:#F8F8F5}
+.acre-quick-btn:focus-visible{outline:2px solid var(--sage-brand,#4C685A);outline-offset:2px}
+@media (pointer:coarse){ .acre-quick-btn{min-height:44px} }
+:root[data-theme="dark"] .acre-quick-btn.on{background:#8CA498;border-color:#8CA498;color:#141C18}

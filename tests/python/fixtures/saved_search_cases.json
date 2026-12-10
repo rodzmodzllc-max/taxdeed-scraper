@@ -24,6 +24,8 @@
     "kind_commercial_improved": {"source": "auction", "county": "Duval", "state": "FL", "status": "active", "prop_type": "COMMERCIAL-IMPROVED"},
     "kind_hotel_motel": {"source": "auction", "county": "Duval", "state": "FL", "status": "active", "prop_type": "Hotel/Motel"},
     "kind_industrial": {"source": "auction", "county": "Duval", "state": "FL", "status": "active", "prop_type": "Industrial"},
+    "remnant_easement": {"source": "laft", "county": "Bay", "state": "FL", "status": "active", "legal_desc": "DRAINAGE EASEMENT BETWEEN LOTS 3 AND 4", "acreage": 0.4},
+    "remnant_tiny_lot": {"source": "laft", "county": "Bay", "state": "FL", "status": "active", "lot_sqft": 600},
     "kind_residential_common_area": {"source": "auction", "county": "Duval", "state": "FL", "status": "active", "prop_type": "Residential Common Area"},
     "kind_miscellaneous": {"source": "auction", "county": "Duval", "state": "FL", "status": "active", "prop_type": "Miscellaneous"},
     "kind_government": {"source": "auction", "county": "Duval", "state": "FL", "status": "active", "prop_type": "Government"},
@@ -92,13 +94,17 @@
     {"criteria": {"types": ["Townhome"]}, "row": "kind_hotel_motel", "match": false},
     {"criteria": {"types": ["Commercial"]}, "row": "kind_industrial", "match": true},
     {"criteria": {"types": ["Townhome"]}, "row": "kind_industrial", "match": false},
-    {"criteria": {"types": ["Unknown"]}, "row": "kind_residential_common_area", "match": true},
+    {"criteria": {"types": ["Unknown"], "include_remnants": true}, "row": "kind_residential_common_area", "match": true},
     {"criteria": {"types": ["Townhome"]}, "row": "kind_residential_common_area", "match": false},
     {"criteria": {"types": ["Unknown"]}, "row": "kind_miscellaneous", "match": true},
     {"criteria": {"types": ["Townhome"]}, "row": "kind_miscellaneous", "match": false},
     {"criteria": {"types": ["Unknown"]}, "row": "kind_government", "match": true},
     {"criteria": {"types": ["Townhome"]}, "row": "kind_government", "match": false},
     {"criteria": {"types": ["Unknown"]}, "row": "kind_none", "match": true},
-    {"criteria": {"types": ["Townhome"]}, "row": "kind_none", "match": false}
+    {"criteria": {"types": ["Townhome"]}, "row": "kind_none", "match": false},
+    {"criteria": {"counties": ["Bay"]}, "row": "remnant_easement", "match": false},
+    {"criteria": {"counties": ["Bay"], "include_remnants": true}, "row": "remnant_easement", "match": true},
+    {"criteria": {}, "row": "remnant_tiny_lot", "match": false},
+    {"criteria": {"include_remnants": true}, "row": "remnant_tiny_lot", "match": true}
   ]
 }
