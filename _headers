@@ -261,6 +261,13 @@
   Cache-Control: no-cache
 /buyers-guide.css
   Cache-Control: no-cache
+# Learn page (2026-12-09), loaded on demand like the Buyer's Guide.
+/learn.js
+  Cache-Control: no-cache
+/learn.css
+  Cache-Control: no-cache
+/learn.json
+  Cache-Control: no-cache
 /bid-sheet.js
   Cache-Control: no-cache
 # Signed-out listings pages (2026-12-07): revalidated like the other shell files.

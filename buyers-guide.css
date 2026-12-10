@@ -22,6 +22,8 @@
 .bg-title{font-family:var(--font-display);font-weight:300;font-size:clamp(1.55rem,4.2vw,2.35rem);line-height:1.15;margin:.3rem 0 .5rem;color:var(--bg-ink)}
 .bg-lede{color:var(--bg-ink);font-size:1rem;line-height:1.5;margin:0 0 .9rem;max-width:68ch}
 .bg-legal{margin:0;font-size:.8rem;color:var(--bg-soft)}
+.bg-learn{margin:.55rem 0 0;font-size:.9rem}
+.bg-learn a{font-weight:600}
 
 /* ---- controls */
 .bg-controls{display:flex;flex-wrap:wrap;gap:.6rem .8rem;align-items:center;margin:0 0 .4rem}

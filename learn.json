@@ -1,0 +1,269 @@
+{
+  "_comment": "Learn page lessons (public/learn.js, docs/learn.md). Hand-written, English; Spanish for every string is in lang-es.js. General educational facts only: no numbers, fees, rates, deadlines or statutes (tests/python/test_learn.py). State and county facts live in the Buyer's Guide; each lesson links to its journey step there.",
+  "version": 1,
+  "greeting": "Hi! I'm your TAXACQ guide. Pick a kind of sale and I'll show you how it's done, one short lesson at a time.",
+  "disclaimer": "Educational only. Not legal, tax or investment advice.",
+  "steps": [
+    {"id": "find", "title": "Find it"},
+    {"id": "check", "title": "Check before you commit"},
+    {"id": "buy", "title": "How to buy"},
+    {"id": "after", "title": "After you buy"},
+    {"id": "risks", "title": "Risks"}
+  ],
+  "courses": [
+    {
+      "ledger": "AVAILABLE",
+      "title": "Available",
+      "summary": "Buying property that a county, the state or a land bank already holds, straight from its list.",
+      "lessons": [
+        {
+          "id": "available-find",
+          "guide_step": "find",
+          "title": "Find it",
+          "body": [
+            "When nobody buys a property at a tax sale, it often stays with the county, the state or a land bank. Many of these offices publish a list of property you can buy directly, without an auction.",
+            "The lists go by many names: lands available for taxes, over the counter, tax-forfeited land, surplus property or land bank property. Each list belongs to the office that publishes it, and it changes as properties sell. TAXACQ reads these lists, but the office's own list is the one that counts."
+          ],
+          "steps": [
+            "Find out which office publishes the list for your county.",
+            "Read what the list says its listed figure means.",
+            "Check when the list was last updated.",
+            "Open the Buyer's Guide for your county to see what is on file there."
+          ]
+        },
+        {
+          "id": "available-check",
+          "guide_step": "check",
+          "title": "Check before you commit",
+          "body": [
+            "Property on these lists often went unsold for a reason. It may be tiny, landlocked, wet, damaged or tangled in title problems.",
+            "The listed figure is often not the total you will pay. In many places fees, recording costs or updated taxes are added. Some offices also limit who can buy, or ask what you plan to do with the property."
+          ],
+          "steps": [
+            "Look at the parcel on public maps and, if you can, in person.",
+            "Ask the office for the current total due and what it includes.",
+            "Search the county's records for other liens and code cases.",
+            "Ask a title company about the title you would receive."
+          ]
+        },
+        {
+          "id": "available-buy",
+          "guide_step": "buy",
+          "title": "How to buy",
+          "body": [
+            "In many places you buy by filling out an application and paying the office directly. Some offices sell first come, first served. Others take offers, hold a small sale of their own, or need a board or committee to approve each sale.",
+            "Payment rules are strict, and many offices accept only certain kinds of payment, such as certified funds."
+          ],
+          "steps": [
+            "Get the application or form from the office itself.",
+            "Ask how and by when payment must be made.",
+            "Send everything the office asks for, exactly as it asks.",
+            "Keep copies of what you sent and when you sent it."
+          ]
+        },
+        {
+          "id": "available-after",
+          "guide_step": "after",
+          "title": "After you buy",
+          "body": [
+            "Once the sale is approved and paid, the office issues a deed, which is usually recorded. The kind of deed varies, and many come with no promise about the title.",
+            "Some programs attach conditions to the sale, such as repairing or building within a set time. Read yours before you sign."
+          ],
+          "steps": [
+            "Make sure your deed is recorded.",
+            "Read any conditions attached to the sale.",
+            "Ask a title company or an attorney about clearing the title.",
+            "Insure the property and keep its taxes paid."
+          ]
+        },
+        {
+          "id": "available-risks",
+          "guide_step": "risks",
+          "title": "Risks",
+          "body": [
+            "Buying from a list can be simple, but you usually buy the property as it is. Refunds may be limited or not offered at all.",
+            "The title may not be insurable right away. Clearing it, fixing the property or paying debts nobody mentioned can cost more than you paid for it."
+          ],
+          "steps": [
+            "Treat the listed figure as a starting point, not the whole cost.",
+            "Ask whether refunds are possible before you pay.",
+            "Talk to an attorney or a title company about your own situation.",
+            "Pay only the official office, or the platform it names."
+          ]
+        }
+      ]
+    },
+    {
+      "ledger": "AUCTIONS",
+      "title": "Auctions",
+      "summary": "How public tax sales work, from finding a sale to what happens after you win.",
+      "lessons": [
+        {
+          "id": "auctions-find",
+          "guide_step": "find",
+          "title": "Find it",
+          "body": [
+            "When property taxes stay unpaid long enough, many counties offer the property at a public sale. Depending on the state, the sale is run by an office such as the county clerk, treasurer, tax collector or sheriff, and more and more counties hold it online.",
+            "Sale lists are usually published before the sale, and they can change right up to the sale day: owners pay, and properties are pulled. TAXACQ shows what the official sources publish, so always open the county's own list too."
+          ],
+          "steps": [
+            "Find the office that runs the sale in your county and save its sale page.",
+            "Note the sale date and how bidding happens: online, in person or both.",
+            "Save the properties you are curious about and watch them for changes.",
+            "Open the Buyer's Guide for your county to see the rules on file there."
+          ]
+        },
+        {
+          "id": "auctions-check",
+          "guide_step": "check",
+          "title": "Check before you commit",
+          "body": [
+            "The opening bid is not the full cost, and it says nothing about what the property is worth. Learn as much as you can about the property and the title that comes with it before you bid.",
+            "In many states some debts can survive a tax sale, such as certain government liens. In some states the former owner can still redeem after the sale. A tax deed may not come with title that a title company will insure right away."
+          ],
+          "steps": [
+            "Look at the property in person or on public maps; some parcels are slivers, landlocked or under water.",
+            "Search the county's records for other liens, code cases and who lives there.",
+            "Ask a title company what it would need to insure the title.",
+            "Read the sale terms: the deposit, the payment deadline, added fees and what happens if a winner does not pay.",
+            "Decide on your own spending limit before the sale and write it down."
+          ]
+        },
+        {
+          "id": "auctions-buy",
+          "guide_step": "buy",
+          "title": "How to buy",
+          "body": [
+            "Most sales ask you to register before the sale. In many counties that means creating an account, giving tax information and paying a deposit before you can bid.",
+            "At the sale, the highest bidder usually wins. Winners often have a short, strict window to pay the balance, and paying late can mean losing the deposit."
+          ],
+          "steps": [
+            "Register early; registration can close before the sale day.",
+            "Find out what deposit is required and how it must be paid.",
+            "Bid only up to the limit you set.",
+            "If you win, pay the full amount in the way and by the time the sale terms say."
+          ]
+        },
+        {
+          "id": "auctions-after",
+          "guide_step": "after",
+          "title": "After you buy",
+          "body": [
+            "After you pay, the office issues a deed or a certificate, depending on the state, and the document is recorded. In some states the former owner keeps a right to redeem for a period after the sale.",
+            "Taking possession is a separate step. If someone lives in the property, many states require a court process; you cannot simply change the locks."
+          ],
+          "steps": [
+            "Keep every receipt and document the office gives you.",
+            "Check that your deed is recorded.",
+            "Ask an attorney or a title company how to clear the title if you need it insured.",
+            "Insure the property and start paying its taxes.",
+            "If the property is occupied, talk to an attorney before you do anything."
+          ]
+        },
+        {
+          "id": "auctions-risks",
+          "guide_step": "risks",
+          "title": "Risks",
+          "body": [
+            "Tax sales carry real risks. You may pay for a property you cannot use or sell, the sale may be cancelled or set aside, or a redemption may return your money in place of the property.",
+            "Hidden costs add up: liens that survive the sale, unpaid utility bills, repairs, demolition orders, legal fees and the time it takes to get clean title."
+          ],
+          "steps": [
+            "Never bid on a property you have not researched.",
+            "Expect your money to be tied up for a long time, and know it can be lost.",
+            "Talk to a licensed attorney, tax adviser or title company about your own situation.",
+            "Read the county's own terms again before every sale; they change."
+          ]
+        }
+      ]
+    },
+    {
+      "ledger": "LIENS_CERTIFICATES",
+      "title": "Liens & Certificates",
+      "summary": "How buying a claim on unpaid taxes works, and how that claim ends.",
+      "lessons": [
+        {
+          "id": "liens-find",
+          "guide_step": "find",
+          "title": "Find it",
+          "body": [
+            "In some states the county sells a claim on the unpaid tax, not the property itself. The buyer pays the tax and receives a certificate. The owner can clear it by paying the tax back, with the interest or penalty that state law sets.",
+            "Certificate sales are often held once a year by the county treasurer or tax collector, and many are online. Some counties also sell certificates left over from the sale over the counter."
+          ],
+          "steps": [
+            "Find the office that runs the certificate sale in your county.",
+            "Note the sale date and whether the sale is online.",
+            "Ask whether leftover certificates can be bought after the sale.",
+            "Open the Buyer's Guide for your county to see the rules on file there."
+          ]
+        },
+        {
+          "id": "liens-check",
+          "guide_step": "check",
+          "title": "Check before you commit",
+          "body": [
+            "A certificate is only as good as the property behind it. If the parcel is worth little, the owner may never redeem, and a deed to it may be worth little too.",
+            "The interest, the way bidding works, how long the owner has to redeem and when a certificate expires are all set by state law, and they differ from state to state."
+          ],
+          "steps": [
+            "Research the property as if you were buying it.",
+            "Read your state's rules on interest, redemption and expiry in the Buyer's Guide.",
+            "Check for other certificates or liens on the same parcel.",
+            "Learn how a bankruptcy can delay or change what a certificate pays."
+          ]
+        },
+        {
+          "id": "liens-buy",
+          "guide_step": "buy",
+          "title": "How to buy",
+          "body": [
+            "Most certificate sales ask you to register first, and some ask for a deposit. Bidding works differently from state to state: in some states buyers bid the interest rate down, in others they bid an amount above the tax.",
+            "Winning bidders pay the tax amount, plus any amount bid above it and any fees, by the deadline the sale terms set."
+          ],
+          "steps": [
+            "Register before the deadline.",
+            "Learn how bidding works in your state before the sale.",
+            "Pay by the method and the deadline in the sale terms.",
+            "Keep your certificate and every receipt."
+          ]
+        },
+        {
+          "id": "liens-after",
+          "guide_step": "after",
+          "title": "After you buy",
+          "body": [
+            "Many certificates end with redemption: the owner pays, and the office pays you back with the interest the law allows. In many states the holder may also pay later years' taxes on the same parcel and add them to the claim.",
+            "If the owner does not redeem in time, many states let the holder apply for a deed or start a foreclosure. That step has its own deadlines, notices and costs, and missing one can cost you the certificate."
+          ],
+          "steps": [
+            "Track every deadline for each certificate you hold.",
+            "Ask the office how redemption payments reach you.",
+            "Talk to an attorney before you apply for a deed or start a foreclosure.",
+            "Watch for the date your certificate expires."
+          ]
+        },
+        {
+          "id": "liens-risks",
+          "guide_step": "risks",
+          "title": "Risks",
+          "body": [
+            "A certificate does not guarantee a return. In some states an amount bid above the tax is not paid back or earns nothing. The parcel may be worthless, a bankruptcy can delay payment, and a certificate can expire or be cancelled if a step is missed.",
+            "Turning a certificate into a deed costs money for notices, title searches and legal help, and the title you end up with may still need work."
+          ],
+          "steps": [
+            "Learn your state's rules before you bid.",
+            "Expect your money to be tied up for a long time, and know it can be lost.",
+            "Keep careful records of every deadline.",
+            "Talk to an attorney or a tax adviser about your own situation."
+          ]
+        }
+      ]
+    }
+  ],
+  "coming_soon": [
+    {"id": "county-walkthroughs", "title": "County walkthroughs", "text": "Step-by-step videos for each county's own process, built from the verified county steps."},
+    {"id": "county-checklists", "title": "Printable county checklists", "text": "One page per county to take with you: what to check, what to bring and who to call."},
+    {"id": "live-qa", "title": "Live monthly Q&A", "text": "Bring your questions about how the process works and get plain answers."},
+    {"id": "case-studies", "title": "Practice case studies", "text": "Walk through a real listing from finding it to the deed, one step at a time."}
+  ]
+}

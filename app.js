@@ -4865,7 +4865,9 @@ async function showApp() {
   // behind the property load (about ten seconds on the deployed data). The
   // routing below opens it again once the rows are in, which fills the
   // county's own process.
-  if (route && route.page === "guide" && !PROPERTIES_LOADED) { try { openGuidePage(route.county, route.guideLedger); } catch { /* opened after the load instead */ } }
+  if (route && route.page === "guide" && !PROPERTIES_LOADED) { try { openGuidePage(route.county, route.guideLedger, route.guideStep); } catch { /* opened after the load instead */ } }
+  // Learn needs no property rows either (learn.json only).
+  if (route && route.page === "learn" && !PROPERTIES_LOADED) { try { openLearnPage(route.lesson); } catch { /* opened after the load instead */ } }
   // Phase 58: same idea, one level deeper - #/auctions/12345 should reopen
   // that property's card, not just land on the Auctions list. Captured here,
   // before setLedger() below replaces the hash with the bare "#/slug" (losing
@@ -4940,7 +4942,8 @@ async function showApp() {
   else if (route && route.page === "county") { if (route.county) openCountyPage(route.county, PAGE_STATE); else openCountyIndex(); }
   else if (route && route.page === "research") openResearchPage();
   else if (route && route.page === "rules") openRulesPage(route.county);
-  else if (route && route.page === "guide") openGuidePage(route.county, route.guideLedger);
+  else if (route && route.page === "guide") openGuidePage(route.county, route.guideLedger, route.guideStep);
+  else if (route && route.page === "learn") openLearnPage(route.lesson);
   // Landing (2026-10-13): a bare URL, or any route not named here, opens the
   // List on its landing ledger - Available first wherever it has rows (see
   // landingLedger). Home stays one click away (#/dashboard) and in the nav.
@@ -8555,7 +8558,7 @@ async function researchAfterOpen(p) {
 var GUIDE_PAGE = GUIDE_PAGE || { county: null, ledger: null };
 // The page a cold start is heading for, named on the loading skeleton (see the list head).
 var BOOT_PAGE_NAME = "";
-var BOOT_PAGE_NAMES = { saved: "Saved", help: "How TAXACQ works", watchlist: "Watchlist", map: "Map", dashboard: "Home", guide: "Buyer's Guide", county: "Counties", research: "My research", rules: "State rules" };
+var BOOT_PAGE_NAMES = { saved: "Saved", help: "How TAXACQ works", watchlist: "Watchlist", map: "Map", dashboard: "Home", guide: "Buyer's Guide", learn: "Learn", county: "Counties", research: "My research", rules: "State rules" };
 var GUIDE_LEDGER_FOR_SOURCE = { auction: "AUCTIONS", laft: "AVAILABLE", certificate: "LIENS_CERTIFICATES" };
 function ensureGuideSection() {
   let sec = document.getElementById("pageGuide");
@@ -8583,9 +8586,12 @@ function guideAccess() {
   if (mode === "guided") return (typeof canSwitchTier === "function" && canSwitchTier()) || pageTier() === "beginner";
   return false;
 }
-function openGuidePage(county, ledger) {
+function openGuidePage(county, ledger, step) {
   GUIDE_PAGE.county = county || null;
   GUIDE_PAGE.ledger = ledger || (state && GUIDE_LEDGER_FOR_SOURCE[state.ledger]) || "AVAILABLE";
+  // Learn (2026-12-09): a lesson links to one journey step; the guide scrolls
+  // to it once drawn. One-shot: not kept in the guide's own hash.
+  GUIDE_PAGE.step = /^[a-z]+$/.test(step || "") ? step : null;
   showPage("guide");
 }
 // The county's own way to acquire an Available property, for the Buyer's Guide
@@ -8670,9 +8676,72 @@ function renderGuidePage() {
     count: (ledger, county) => { const n = guideLedgerCount(ledger, county); if (ledger === GUIDE_PAGE.ledger && (county || null) === (GUIDE_PAGE.county || null)) GUIDE_PAGE.shownCount = n; return n; },
     openList: (ledger, county) => { const k = GUIDE_LEDGER_SOURCE[ledger]; if (!k) return; goToLedger(k); applyCountySelection(county && ALL_COUNTIES.includes(county) ? county : "ALL"); window.scrollTo({ top: 0, behavior: "auto" }); },
   };
-  import("./buyers-guide.js").then(m => m.render(sec, ctx)).then(r => { window.__tdwGuideLast = r || null; }).catch(err => {
+  import("./buyers-guide.js").then(m => m.render(sec, ctx)).then(r => {
+    window.__tdwGuideLast = r || null;
+    const step = GUIDE_PAGE.step;
+    GUIDE_PAGE.step = null;
+    const t = step ? sec.querySelector(`#bgStep-${step}`) : null;
+    if (t) { t.scrollIntoView({ block: "start", behavior: "auto" }); const h = t.querySelector(".bg-step-h"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
+  }).catch(err => {
     (window.__tdwBootErrors = window.__tdwBootErrors || []).push("buyers-guide: " + (err && err.message));
     sec.innerHTML = `<div class="bg-page"><p class="muted">The Buyer's Guide could not be loaded right now.</p></div>`;
+  });
+}
+
+// ==================== Learn page (#/learn, 2026-12-09) ====================
+// Owner (2026-12-09): "teach people how its done". Three free courses (one per
+// ledger, five lessons each, the guide's Find > Check > Buy > After > Risks)
+// in learn.js / learn.css / learn.json, loaded on first open; the paid items to
+// come show as "Coming soon" only. Each lesson links to its Buyer's Guide step
+// for this state, the course's ledger and the county the reader has chosen.
+// var / function declarations: showPage() can run during init (TDZ).
+var LEARN_PAGE = LEARN_PAGE || { lesson: null };
+function ensureLearnSection() {
+  let sec = document.getElementById("pageLearn");
+  if (sec) return sec;
+  const map = document.getElementById("pageMap");
+  sec = document.createElement("section");
+  sec.className = "page learn-page";
+  sec.id = "pageLearn";
+  sec.hidden = true;
+  sec.setAttribute("aria-label", "Learn");
+  if (map && map.parentNode) map.parentNode.insertBefore(sec, map.nextSibling);
+  else (document.getElementById("app") || document.body).appendChild(sec);
+  return sec;
+}
+function learnPageHash() {
+  return "#/learn" + (LEARN_PAGE.lesson ? "?lesson=" + encodeURIComponent(LEARN_PAGE.lesson) : "");
+}
+function openLearnPage(lesson) {
+  LEARN_PAGE.lesson = /^[a-z-]+$/.test(lesson || "") ? lesson : null;
+  showPage("learn");
+}
+// The county the reader is looking at: the guide's, else the List's one county.
+function learnCounty() {
+  if (GUIDE_PAGE.county) return GUIDE_PAGE.county;
+  let one = "ALL";
+  try { one = selectedCountyOrAll(); } catch { one = "ALL"; }
+  return one && one !== "ALL" ? one : null;
+}
+function renderLearnPage() {
+  const sec = ensureLearnSection();
+  const meta = STATE_META[PAGE_STATE] || {};
+  const county = learnCounty();
+  const ctx = {
+    state: PAGE_STATE, stateName: meta.name || PAGE_STATE, unit: UNIT_WORD, county, lesson: LEARN_PAGE.lesson,
+    esc, placeName: c => unitLabelOf(c),
+    guideHref: (ledger, step) => {
+      const q = new URLSearchParams();
+      q.set("ledger", ledger);
+      if (county) q.set("county", county);
+      q.set("step", step);
+      return "#/guide?" + q.toString();
+    },
+    onLesson: id => { LEARN_PAGE.lesson = id || null; syncPageHash(); },
+  };
+  import("./learn.js").then(m => m.render(sec, ctx)).then(r => { window.__tdwLearnLast = r || null; }).catch(err => {
+    (window.__tdwBootErrors = window.__tdwBootErrors || []).push("learn: " + (err && err.message));
+    sec.innerHTML = `<div class="lp-page"><p class="muted">The lessons could not be loaded right now.</p></div>`;
   });
 }
 
@@ -13994,7 +14063,9 @@ function routeFromHash() {
   // State rules (2026-10-10): #/rules (statewide) and #/rules?county=<name>.
   if (seg === "rules") return { page: "rules", county: params.county || null, ledger: null, pid: null, params };
   // Buyer's Guide (2026-10-29): #/guide?ledger=AUCTIONS&county=<name>.
-  if (seg === "guide") return { page: "guide", county: params.county || null, guideLedger: params.ledger || null, ledger: null, pid: null, params };
+  if (seg === "guide") return { page: "guide", county: params.county || null, guideLedger: params.ledger || null, guideStep: params.step || null, ledger: null, pid: null, params };
+  // Learn (2026-12-09): #/learn and #/learn?lesson=<id>.
+  if (seg === "learn") return { page: "learn", lesson: params.lesson || null, ledger: null, pid: null, params };
   if (seg === "county") {
     let county = null;
     try { county = sub ? decodeURIComponent(sub) : null; } catch { county = null; }
@@ -14043,6 +14114,7 @@ function pageHash(name) {
   if (name === "research") return "#/research";
   if (name === "rules") return rulesPageHash();
   if (name === "guide") return guidePageHash();
+  if (name === "learn") return learnPageHash();
   if (name === "watchlist" || name === "saved" || name === "help") return "#/" + name;
   return "#/" + (LEDGERS[state.ledger] || LEDGERS.auction).slug;
 }
@@ -14368,7 +14440,11 @@ window.addEventListener("hashchange", () => {
     if (modal && !modal.hidden) { popping = true; try { closeDetail(); } finally { popping = false; } }
     if (selectedPid != null) clearDetailPanel();   // the hash is #/guide, so it is left alone
     const led = r.guideLedger || null, c = r.county || null;
-    if (shellPage !== "guide" || GUIDE_PAGE.county !== c || (led && GUIDE_PAGE.ledger !== led)) openGuidePage(c, led);
+    if (shellPage !== "guide" || GUIDE_PAGE.county !== c || (led && GUIDE_PAGE.ledger !== led) || r.guideStep) openGuidePage(c, led, r.guideStep);
+  } else if (r.page === "learn") {
+    const modal = document.getElementById("detailModal");
+    if (modal && !modal.hidden) { popping = true; try { closeDetail(); } finally { popping = false; } }
+    if (shellPage !== "learn" || (r.lesson || null) !== LEARN_PAGE.lesson) openLearnPage(r.lesson);
   }
 });
 
@@ -16258,7 +16334,7 @@ let shellPage = "list";
 // Intelligence, My Research and State rules, and since the 2026-10-10 remediation the
 // Watchlist too - a page of its own (#/watchlist), no longer a layer over the
 // List. "auctions" is accepted as the List page's old name.
-const SHELL_PAGES = { dashboard: "pageDashboard", list: "pageList", map: "pageMap", county: "pageCounty", research: "pageResearch", rules: "pageRules", guide: "pageGuide", watchlist: "pageWatchlist", saved: "pageSaved", help: "pageHelp" };
+const SHELL_PAGES = { dashboard: "pageDashboard", list: "pageList", map: "pageMap", county: "pageCounty", research: "pageResearch", rules: "pageRules", guide: "pageGuide", learn: "pageLearn", watchlist: "pageWatchlist", saved: "pageSaved", help: "pageHelp" };
 
 // Browser title per route (remediation): the title follows the page on
 // screen - Home, Map, County, Research, the List's ledger, or an open
@@ -16276,6 +16352,7 @@ function applyPageTitle(propertyLabel) {
   else if (page === "saved") head = "Saved";
   else if (page === "help") head = "How TAXACQ works";
   else if (page === "guide") head = "Buyer's Guide";
+  else if (page === "learn") head = "Learn";
   else if (page === "rules") head = "State rules";   // audit F98
   else if (page === "research") head = "My Research";
   else if (page === "watchlist") head = "Watchlist";
@@ -16289,6 +16366,7 @@ function showPage(name) {
   if (name === "research") ensureResearchSection();
   if (name === "rules") ensureRulesSection();
   if (name === "guide") ensureGuideSection();
+  if (name === "learn") ensureLearnSection();
   if (name === "saved" || name === "help") ensureSimplePage(name);
   // Watchlist (remediation, 2026-10-10): a page of its own, reached from the
   // rail, the phone bar, the List chip and #/watchlist - no longer a modal
@@ -16322,6 +16400,9 @@ function showPage(name) {
   if (name === "research") renderResearchPage();
   if (name === "rules") renderRulesPage();
   if (name === "guide") renderGuidePage();
+  if (name === "learn") renderLearnPage();
+  // Leaving Learn stops any lesson being read aloud.
+  if (name !== "learn" && changed && document.getElementById("pageLearn")) import("./learn.js").then(m => m.leave()).catch(() => {});
   if (name === "watchlist") renderWatchlistPage();
   if (name === "saved") renderSavedPage();
   if (name === "help") renderHelpPage();
@@ -21630,6 +21711,7 @@ function helpTopics() {
     ]],
     ["Learn how buying works", [
       ["guide", "Buyer's Guide", "The questions to settle before you pay, answered for each kind of sale.", [`Choose the kind of sale, then a ${unit}.`, "Read the answer. Its official source is next to it."]],
+      ["learn", "Learn", "Free short courses on how each kind of sale works, from finding it to the risks.", ["Open a course and read one lesson at a time.", "Press Listen to hear a lesson, and Mark as done to keep your place."]],
       ["words", "What the words mean", "How to read the figures, the dates and the labels.", ["Open it whenever a label is unclear."]],
       ["support", "Ask us", "Something is wrong, missing or hard to follow.", ["Write to us. Say which property or page it is about."]]
     ]]

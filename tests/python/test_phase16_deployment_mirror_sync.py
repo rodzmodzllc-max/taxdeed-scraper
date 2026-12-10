@@ -72,6 +72,7 @@ DEPLOYED_BUNDLE_FILES = (
     "buyers-guide.js",
     "bid-sheet.js",   # 2026-12-07 "Check before you bid" sheet and calendar file (lazy-imported)
     "buyers-guide.css",
+    "learn.js", "learn.css", "learn.json",   # 2026-12-09 Learn page (loaded by app.js on #/learn)
     # 2026-11-09 Home, shell chrome and the secondary pages (loaded on every page).
     "home.css",
     # 2026-11-10 property page layout (first screen, research index).
