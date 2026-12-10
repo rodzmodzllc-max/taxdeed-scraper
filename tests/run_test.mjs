@@ -8017,6 +8017,12 @@ await big.press('#globalSearchInput', 'Enter');
   await ls.goto(BASE_URL + '#/learn', { waitUntil: 'networkidle' });
   await ls.waitForSelector('#pageLearn [data-learn-ledger]', { timeout: 10000 });
   results.learnStateDefault = await lsRead();
+  // learn.json ships the real videos; clear them to read the "coming soon" tile.
+  await ls.evaluate(async () => {
+    const m = await import('/learn.js');
+    for (const k of ['AVAILABLE', 'AUCTIONS', 'LIENS_CERTIFICATES', 'notOffered']) m.setVideo(k, { url: '', captions: '' });
+  });
+  await ls.waitForTimeout(100);
   results.learnVideoSoon = await ls.evaluate(() => {
     const tiles = [...document.querySelectorAll('#pageLearn [data-learn-video]')];
     return { tiles: tiles.length, soon: tiles.filter(v => v.hasAttribute('data-video-soon') && v.textContent.includes('Video coming soon')).length,
@@ -8376,7 +8382,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v225"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v226"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },

@@ -268,9 +268,9 @@
   ],
   "videos": {
     "_comment": "Learn by state (2026-12-10): one short video per ledger, the same for every state, and one clip for a kind of sale a state does not offer. Put a file on this site in url (e.g. \"/media/learn-available.mp4\") and, optionally, its WebVTT captions in captions. Same-origin only: the CSP allows media from 'self'. While url is empty the tile shows \"Video coming soon\" (no link).",
-    "AVAILABLE": {"url": "", "captions": ""},
-    "AUCTIONS": {"url": "", "captions": ""},
-    "LIENS_CERTIFICATES": {"url": "", "captions": ""},
-    "notOffered": {"url": "", "captions": ""}
+    "AVAILABLE": {"url": "/media/ledger-available.mp4", "captions": "/media/ledger-available.en.vtt"},
+    "AUCTIONS": {"url": "/media/ledger-auctions.mp4", "captions": "/media/ledger-auctions.en.vtt"},
+    "LIENS_CERTIFICATES": {"url": "/media/ledger-liens.mp4", "captions": "/media/ledger-liens.en.vtt"},
+    "notOffered": {"url": "/media/not-offered.mp4", "captions": "/media/not-offered.en.vtt"}
   }
 }

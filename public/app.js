@@ -104,7 +104,7 @@ const STATE_INFO = STATE_META[PAGE_STATE];
 //                  "/media/taxacq-intro.mp4"): the CSP allows media from 'self' only.
 //   introVideoCaptions - its WebVTT captions file, same rule (optional).
 const FEATURES = Object.freeze({ billing: false, mfa: false, alertsSending: false, paidClasses: false,
-  introVideoUrl: "", introVideoCaptions: "" });
+  introVideoUrl: "/media/intro.mp4", introVideoCaptions: "/media/intro.en.vtt" });
 // Your picture (migration 062, written, NOT applied): a photo or logo in the public
 // `avatars` bucket, or your initials on one of these six brand colours. Until 062
 // exists the colour is kept in this browser only (AVATAR_LOCAL_KEY).
