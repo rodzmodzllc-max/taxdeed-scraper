@@ -1388,20 +1388,21 @@ OWNER_2026_12_09_OUTLINES = ("Owner instruction 2026-12-09 ('Outlines in all sta
 
 
 def _outline_layer(source_id, state, county, agency, dataset, layer_url, id_field, id_rule, id_query, licence, notes,
-                   row_id_column="parcel", row_source_ids=()):
+                   row_id_column="parcel", row_source_ids=(), query_spelling=None):
     return register(ParcelSourceConfig(
         source_id=source_id, state=state, agency=agency, dataset=dataset,
         landing_url=layer_url.rsplit("/", 1)[0], layer_url=layer_url,
         id_field=id_field, id_rule=id_rule, id_query=id_query, row_id_column=row_id_column,
         field_map={}, licence=licence + " " + OWNER_2026_12_09_OUTLINES,
         publication_status="APPROVED", counties=(county,), centroid=False, columns_verified=True, fill_blank_only=True,
-        row_source_ids=row_source_ids, batch_size=50, notes=notes))
+        row_source_ids=row_source_ids, batch_size=50, notes=notes, query_spelling=query_spelling))
 
 
 def _tx_outline_layer(source_id, county, agency, dataset, layer_url, id_field, id_rule, id_query, notes,
-                      licence="No licence text on the layer."):
+                      licence="No licence text on the layer.", query_spelling=None):
     return _outline_layer(source_id, "TX", county, agency, dataset, layer_url, id_field, id_rule, id_query, licence, notes,
-                          row_id_column="case_no", row_source_ids=TX_CAD_ACCOUNT_ROW_SOURCES)
+                          row_id_column="case_no", row_source_ids=TX_CAD_ACCOUNT_ROW_SOURCES,
+                          query_spelling=query_spelling)
 
 
 PA_ALLEGHENY_PARCELS = _outline_layer(
@@ -1533,9 +1534,87 @@ TX_WALLER_CAD = _tx_outline_layer(
     "Read 2026-12-09: prop_id equals the 'R' account's digits; one feature for 8 of 12 sampled. 'N' mineral-interest "
     "accounts are no real-property identifier (r_account) and are never matched.")
 
+# Ten more Texas counties (2026-12-09, same owner instruction). Each layer read
+# live; 12 of our own active case numbers per county asked through exactly the
+# query the boundary reader sends (counts in the notes).
+TX_NAVARRO_CAD = _tx_outline_layer(
+    "tx_navarro_cad_parcels", "Navarro", "Navarro Central Appraisal District (GIS hosted by Pritchard & Abbott)",
+    "NavarroCADPublic MapServer layer 0 (tax parcels joined to accounts)",
+    "https://gisdata.pandai.com/pamaps01/rest/services/Navarro/NavarroCADPublic/MapServer/0",
+    "DBO.TaxParcels.Name", "exact", "string",
+    "Read 2026-12-09: the parcel's Name is the appraisal district parcel id our case number carries, one feature "
+    "each (12 of 12 sampled). The layer refuses resultRecordCount; the reader never sends it.")
+TX_GALVESTON_CAD = _tx_outline_layer(
+    "tx_galveston_cad_parcels", "Galveston", "Galveston Central Appraisal District parcels (published on ArcGIS Online by COG_GIS_Admin)",
+    "Galveston_County_Appraisal_District_Parcels_and_Lot_Lines FeatureServer layer 2",
+    "https://services2.arcgis.com/uGo7PKALPg93ZiO2/arcgis/rest/services/Galveston_County_Appraisal_District_Parcels_and_Lot_Lines/FeatureServer/2",
+    "GEOID", "alnum", "normalized",
+    "Read 2026-12-09: GEOID is the 15-digit geo id written NNNN-NNNN-NNNN-NNN; one feature each for 11 of 12 sampled.",
+    licence="No licence text; the item credits the Galveston Central Appraisal District.", query_spelling="dash_4_4_4_3")
+TX_JEFFERSON_CAD = _tx_outline_layer(
+    "tx_jefferson_cad_parcels", "Jefferson", "Jefferson Central Appraisal District parcels (published by the Port of Beaumont)",
+    "JCADTXFeatures FeatureServer layer 4 (JCAD Parcels)",
+    "https://services.arcgis.com/ZXAF35aJr7XcgDMv/arcgis/rest/services/JCADTXFeatures/FeatureServer/4",
+    "GeographicID", "exact", "string",
+    "Read 2026-12-09: GeographicID equals the case number exactly as written, one feature each (12 of 12 sampled).")
+TX_LIBERTY_CAD = _tx_outline_layer(
+    "tx_liberty_cad_parcels", "Liberty", "Liberty County Central Appraisal District (GIS hosted by BIS Consultants)",
+    "LibertyCADWebService - Parcels",
+    "https://services3.arcgis.com/LbQai106UcFy2LlR/arcgis/rest/services/LibertyCADWebService/FeatureServer/0",
+    "geo_id", "alnum", "normalized",
+    "Read 2026-12-09: geo_id is the 15-digit geo id written NNNNNN-NNNNNN-NNN; one feature for 7 of 12 sampled, "
+    "several for 1 (never attached), none for 4.", query_spelling="dash_6_6_3")
+TX_BEXAR_CAD = _tx_outline_layer(
+    "tx_bexar_cad_parcels", "Bexar", "Bexar Appraisal District (its own map server)",
+    "PAMapSearch MapServer layer 6 (parcels)",
+    "https://maps.bcad.org/arcgis/rest/services/PAMapSearch/MapServer/6",
+    "PAMaps.dbo.web_map_property.geo_id", "alnum", "normalized",
+    "Read 2026-12-09: geo_id is the 12-digit geo id written NNNNN-NNN-NNNN, one feature each (12 of 12 sampled).",
+    query_spelling="dash_5_3_4")
+TX_HIDALGO_PARCELS = _tx_outline_layer(
+    "tx_hidalgo_rgv911_parcels", "Hidalgo", "Hidalgo County appraisal parcels (published by the Rio Grande Valley 911 district)",
+    "RGV911_Web_Apps_MIL1 MapServer layer 7 (parcels)",
+    "https://gis.rgv911.org/server/rest/services/RGV911_Web_Apps_MIL1/MapServer/7",
+    "geo_id", "exact", "string",
+    "Read 2026-12-09: geo_id equals the case number exactly as written, one feature each (12 of 12 sampled).")
+TX_VICTORIA_CAD = _tx_outline_layer(
+    "tx_victoria_cad_parcels", "Victoria", "Victoria Central Appraisal District (GIS hosted by BIS Consultants)",
+    "VictoriaCADWebService - Parcels",
+    "https://services6.arcgis.com/TFRbpkUZXMMkfhmY/arcgis/rest/services/VictoriaCADWebService/FeatureServer/0",
+    "geo_id", "alnum", "normalized",
+    "Read 2026-12-09: geo_id is the 13-character geo id written NNNNN-NNN-NNNNN; one feature each for 10 of 12 "
+    "sampled (the two 12-digit case numbers have no feature).", query_spelling="dash_5_3_5")
+TX_MCLENNAN_PARCELS = _tx_outline_layer(
+    "tx_mclennan_waco_parcels", "McLennan", "McLennan County appraisal parcels (published by the City of Waco GIS)",
+    "Parcels MapServer layer 0",
+    "https://gis.wacotx.gov/server/rest/services/Parcels/MapServer/0",
+    "GEO_ID", "exact", "string",
+    "Read 2026-12-09: GEO_ID equals the case number exactly; one feature for 9 of 12 sampled, several for 3 (never "
+    "attached).")
+TX_CAMERON_PARCELS = _tx_outline_layer(
+    "tx_cameron_brownsville_parcels", "Cameron", "Cameron County Appraisal District parcels (published by the City of Brownsville GIS)",
+    "Hosted/CameronCAD_Parcels_Sep2026 FeatureServer layer 0",
+    "https://cobgis.brownsvilletx.gov/arcgis/rest/services/Hosted/CameronCAD_Parcels_Sep2026/FeatureServer/0",
+    "geo_id", "alnum", "normalized",
+    "Read 2026-12-09: geo_id is the 16-digit geo id written NN-NNNN-NNNN-NNNN-NN, one feature each (12 of 12 sampled). "
+    "A September 2026 snapshot.", query_spelling="dash_2_4_4_4_2")
+TX_ECTOR_CAD = _tx_outline_layer(
+    "tx_ector_cad_parcels", "Ector", "Ector County Appraisal District (GIS hosted by its software vendor cama.io)",
+    "Ector/EctorCounty_Basemap MapServer layer 0 (parcels)",
+    "https://gis11.cama.io/arcgis/rest/services/Ector/EctorCounty_Basemap/MapServer/0",
+    "strap", "alnum", "normalized",
+    "Read 2026-12-09: strap is the 15-digit geo id written NNNNN.NNNNN.NNNNN, one feature each (12 of 12 sampled).",
+    licence="No licence text; an item for the same layer says the appraisal district maintains the data.",
+    query_spelling="dot_5_5_5")
+
 OUTLINE_SOURCE_IDS_2026_12_09 = (
     "pa_allegheny_county_parcels", "mo_kcmo_parcels", "mi_saginaw_county_parcels", "mi_battle_creek_parcels",
     "tx_dallas_dcad_parcels", "tx_trinity_cad_parcels", "tx_orange_cad_parcels", "tx_san_patricio_cad_parcels",
     "tx_matagorda_cad_parcels", "tx_san_jacinto_cad_parcels", "tx_atascosa_cad_parcels", "tx_starr_cad_parcels",
     "tx_dimmit_cad_parcels", "tx_el_paso_cad_parcels", "tx_gregg_cad_parcels", "tx_lamar_cad_parcels",
     "tx_nueces_cad_parcels", "tx_tyler_cad_parcels", "tx_waller_cad_parcels")
+# The ten Texas layers above it (seeded by migration 061).
+OUTLINE_SOURCE_IDS_2026_12_09_TX = (
+    "tx_navarro_cad_parcels", "tx_galveston_cad_parcels", "tx_jefferson_cad_parcels", "tx_liberty_cad_parcels",
+    "tx_bexar_cad_parcels", "tx_hidalgo_rgv911_parcels", "tx_victoria_cad_parcels", "tx_mclennan_waco_parcels",
+    "tx_cameron_brownsville_parcels", "tx_ector_cad_parcels")

@@ -314,3 +314,17 @@ config's `notes` (`harvesters/enrichment/sources.py`).
   code into the number; not configured), the other Alabama counties with a
   handful of listings (not surveyed in this pass), and Georgetown SC (the
   statewide SCDOT parcel service needs a token).
+
+### Ten more Texas counties (2026-12-09, migration 061)
+
+`OUTLINE_SOURCE_IDS_2026_12_09_TX` adds outline-only layers for Navarro,
+Galveston, Jefferson, Liberty, Bexar, Hidalgo, Victoria, McLennan, Cameron
+and Ector, each joined on our `case_no` (the appraisal district's geo id or
+parcel id). Where the layer writes the geo id with separators, the query is
+spelled the layer's way through a `QUERY_SPELLINGS` entry (`dash_5_3_4`,
+`dash_5_3_5`, `dash_4_4_4_3`, `dash_6_6_3`, `dot_5_5_5`, `dash_2_4_4_4_2`)
+and both sides are compared `alnum`. Each was checked against 12 of our own
+case numbers (counts in each config's notes). Not added: Montgomery and Leon
+(no public layer carries our identifier), Jasper (its geo id is
+zero-padded to a fixed width with trailing blanks, so an exact query cannot
+reach it).

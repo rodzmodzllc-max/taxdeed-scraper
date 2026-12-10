@@ -130,6 +130,21 @@ QUERY_SPELLINGS: dict[str, Callable[[str], str]] = {
     "ppin_q2_spaced": lambda k: f"{k[0:2]} {k[2:4]} {k[4:6]} {k[6:8]} {k[8:11]} {k[11:14]}.{k[14:17]}" if len(k) == 17 else k,
     # 12 digits as NNN-NNNN-NNNNN (Sauk County's PARCELID in the Wisconsin V12 layer)
     "dash_3_4_5": lambda k: f"{k[:3]}-{k[3:7]}-{k[7:]}" if len(k) == 12 else k,
+    # Texas appraisal-district geo ids (2026-12-09, each read live from the layer
+    # and sample-matched against our own case numbers, which carry the same
+    # characters without separators). A key of any other length is asked as is.
+    # 12 as NNNNN-NNN-NNNN (Bexar Appraisal District's geo_id)
+    "dash_5_3_4": lambda k: f"{k[:5]}-{k[5:8]}-{k[8:]}" if len(k) == 12 else k,
+    # 13 as NNNNN-NNN-NNNNN (Victoria CAD's geo_id)
+    "dash_5_3_5": lambda k: f"{k[:5]}-{k[5:8]}-{k[8:]}" if len(k) == 13 else k,
+    # 15 as NNNN-NNNN-NNNN-NNN (Galveston CAD's GEOID)
+    "dash_4_4_4_3": lambda k: f"{k[:4]}-{k[4:8]}-{k[8:12]}-{k[12:]}" if len(k) == 15 else k,
+    # 15 as NNNNNN-NNNNNN-NNN (Liberty CAD's geo_id)
+    "dash_6_6_3": lambda k: f"{k[:6]}-{k[6:12]}-{k[12:]}" if len(k) == 15 else k,
+    # 15 as NNNNN.NNNNN.NNNNN (Ector CAD's strap)
+    "dot_5_5_5": lambda k: f"{k[:5]}.{k[5:10]}.{k[10:]}" if len(k) == 15 else k,
+    # 16 as NN-NNNN-NNNN-NNNN-NN (Cameron CAD's geo_id)
+    "dash_2_4_4_4_2": lambda k: f"{k[:2]}-{k[2:6]}-{k[6:10]}-{k[10:14]}-{k[14:]}" if len(k) == 16 else k,
 }
 
 # Columns this pipeline may write, and their type. Anything else in a field

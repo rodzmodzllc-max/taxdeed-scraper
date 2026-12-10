@@ -172,6 +172,7 @@ LAYER_SOURCE_IDS: dict[str, tuple | None] = {
     # registered for their outlines only (harvesters/enrichment/sources.py
     # OUTLINE_SOURCE_IDS_2026_12_09 - no attribute column, no '*' permission).
     **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_09},
+    **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_09_TX},
 }
 
 # Owner display approvals for a layer whose ATTRIBUTE publication stays

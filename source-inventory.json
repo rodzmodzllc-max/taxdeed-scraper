@@ -11279,6 +11279,27 @@
    "url": "https://www.bexar.org/DocumentCenter/View/41851/Bexar-County-Tax-Foreclosure-Struck-Off-Properties-General-Information"
   },
   {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: geo_id is the 12-digit geo id written NNNNN-NNN-NNNN, one feature each (12 of 12 sampled).",
+   "county": "Bexar",
+   "evidence": "Read 2026-12-09: geo_id is the 12-digit geo id written NNNNN-NNN-NNNN, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "PAMapSearch MapServer layer 6 (parcels)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Bexar Appraisal District (its own map server)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_bexar_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://maps.bcad.org/arcgis/rest/services/PAMapSearch/MapServer"
+  },
+  {
    "access": "NOT_CHECKED",
    "access_note": "not captured yet",
    "county": "Bexar",
@@ -11558,6 +11579,27 @@
    "source_type": "AUCTION_VENDOR",
    "state": "TX",
    "url": "https://cameron.texas.sheriffsaleauctions.com/index.cfm?zaction=USER&zmethod=CALENDAR"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: geo_id is the 16-digit geo id written NN-NNNN-NNNN-NNNN-NN, one feature each (12 of 12 sampled). A September 2026 snapshot.",
+   "county": "Cameron",
+   "evidence": "Read 2026-12-09: geo_id is the 16-digit geo id written NN-NNNN-NNNN-NNNN-NN, one feature each (12 of 12 sampled). A September 2026 snapshot.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Hosted/CameronCAD_Parcels_Sep2026 FeatureServer layer 0",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Cameron County Appraisal District parcels (published by the City of Brownsville GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_cameron_brownsville_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://cobgis.brownsvilletx.gov/arcgis/rest/services/Hosted/CameronCAD_Parcels_Sep2026/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -12049,6 +12091,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: strap is the 15-digit geo id written NNNNN.NNNNN.NNNNN, one feature each (12 of 12 sampled).",
+   "county": "Ector",
+   "evidence": "Read 2026-12-09: strap is the 15-digit geo id written NNNNN.NNNNN.NNNNN, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Ector/EctorCounty_Basemap MapServer layer 0 (parcels)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Ector County Appraisal District (GIS hosted by its software vendor cama.io)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_ector_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://gis11.cama.io/arcgis/rest/services/Ector/EctorCounty_Basemap/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness UNKNOWN",
    "county": "El Paso",
    "evidence": "data/tx_realauction_counties.csv; harvesters/governance/registry.py tx_realauction",
@@ -12363,6 +12426,27 @@
    "source_type": "DOCUMENT",
    "state": "TX",
    "url": "https://sheriff.galvestoncountytx.gov/Forms/Sale/Sheriff_Sale_Procedures.pdf"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: GEOID is the 15-digit geo id written NNNN-NNNN-NNNN-NNN; one feature each for 11 of 12 sampled.",
+   "county": "Galveston",
+   "evidence": "Read 2026-12-09: GEOID is the 15-digit geo id written NNNN-NNNN-NNNN-NNN; one feature each for 11 of 12 sampled.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Galveston_County_Appraisal_District_Parcels_and_Lot_Lines FeatureServer layer 2",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Galveston Central Appraisal District parcels (published on ArcGIS Online by COG_GIS_Admin)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_galveston_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services2.arcgis.com/uGo7PKALPg93ZiO2/arcgis/rest/services/Galveston_County_Appraisal_District_Parcels_and_Lot_Lines/FeatureServer"
   },
   {
    "access": "NOT_CHECKED",
@@ -13157,6 +13241,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: geo_id equals the case number exactly as written, one feature each (12 of 12 sampled).",
+   "county": "Hidalgo",
+   "evidence": "Read 2026-12-09: geo_id equals the case number exactly as written, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "RGV911_Web_Apps_MIL1 MapServer layer 7 (parcels)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Hidalgo County appraisal parcels (published by the Rio Grande Valley 911 district)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_hidalgo_rgv911_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://gis.rgv911.org/server/rest/services/RGV911_Web_Apps_MIL1/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
    "county": "Hidalgo",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
@@ -13507,6 +13612,27 @@
    "source_type": "DOCUMENT",
    "state": "TX",
    "url": "https://jeffcotax.com/property-tax/delinquent-tax-sale/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: GeographicID equals the case number exactly as written, one feature each (12 of 12 sampled).",
+   "county": "Jefferson",
+   "evidence": "Read 2026-12-09: GeographicID equals the case number exactly as written, one feature each (12 of 12 sampled).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "JCADTXFeatures FeatureServer layer 4 (JCAD Parcels)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Jefferson Central Appraisal District parcels (published by the Port of Beaumont)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_jefferson_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services.arcgis.com/ZXAF35aJr7XcgDMv/arcgis/rest/services/JCADTXFeatures/FeatureServer"
   },
   {
    "access": "NOT_CHECKED",
@@ -13923,6 +14049,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: geo_id is the 15-digit geo id written NNNNNN-NNNNNN-NNN; one feature for 7 of 12 sampled, several for 1 (never attached), none for 4.",
+   "county": "Liberty",
+   "evidence": "Read 2026-12-09: geo_id is the 15-digit geo id written NNNNNN-NNNNNN-NNN; one feature for 7 of 12 sampled, several for 1 (never attached), none for 4.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "LibertyCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Liberty County Central Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_liberty_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services3.arcgis.com/LbQai106UcFy2LlR/arcgis/rest/services/LibertyCADWebService/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "deep probe run 36922621158: prop_id 0, geo_id 0",
    "county": "Liberty",
    "evidence": "scripts/discover_sources.py --deep (run 36922621158)",
@@ -14291,6 +14438,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: GEO_ID equals the case number exactly; one feature for 9 of 12 sampled, several for 3 (never attached).",
+   "county": "McLennan",
+   "evidence": "Read 2026-12-09: GEO_ID equals the case number exactly; one feature for 9 of 12 sampled, several for 3 (never attached).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Parcels MapServer layer 0",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "McLennan County appraisal parcels (published by the City of Waco GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_mclennan_waco_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://gis.wacotx.gov/server/rest/services/Parcels/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
    "county": "Midland",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_mvba",
@@ -14568,6 +14736,27 @@
    "source_type": "THIRD_PARTY",
    "state": "TX",
    "url": "https://www.pbfcm.com/taxresale.html"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: the parcel's Name is the appraisal district parcel id our case number carries, one feature each (12 of 12 sampled). The layer refuses resultRecordCount; the reader never sends it.",
+   "county": "Navarro",
+   "evidence": "Read 2026-12-09: the parcel's Name is the appraisal district parcel id our case number carries, one feature each (12 of 12 sampled). The layer refuses resultRecordCount; the reader never sends it.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "NavarroCADPublic MapServer layer 0 (tax parcels joined to accounts)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Navarro Central Appraisal District (GIS hosted by Pritchard & Abbott)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_navarro_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://gisdata.pandai.com/pamaps01/rest/services/Navarro/NavarroCADPublic/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -15874,6 +16063,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-09: geo_id is the 13-character geo id written NNNNN-NNN-NNNNN; one feature each for 10 of 12 sampled (the two 12-digit case numbers have no feature).",
+   "county": "Victoria",
+   "evidence": "Read 2026-12-09: geo_id is the 13-character geo id written NNNNN-NNN-NNNNN; one feature each for 10 of 12 sampled (the two 12-digit case numbers have no feature).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "VictoriaCADWebService - Parcels",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Victoria Central Appraisal District (GIS hosted by BIS Consultants)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "tx_victoria_cad_parcels",
+   "source_type": "GIS",
+   "state": "TX",
+   "url": "https://services6.arcgis.com/TFRbpkUZXMMkfhmY/arcgis/rest/services/VictoriaCADWebService/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvesters/texas_harvester.py; last completeness COMPLETE",
    "county": "Walker",
    "evidence": "data/tx_vendor_counties.csv; harvesters/governance/registry.py tx_pbfcm",
@@ -16625,19 +16835,19 @@
    "sources": 3
   },
   "TX": {
-   "APPROVED": 173,
+   "APPROVED": 183,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 54,
    "by_type": {
     "AUCTION_VENDOR": 30,
     "COURT_PUBLIC_RECORD": 1,
     "DOCUMENT": 29,
-    "GIS": 29,
+    "GIS": 39,
     "GOVERNMENT": 36,
     "PUBLIC_NOTICE": 1,
     "THIRD_PARTY": 101
    },
-   "sources": 227
+   "sources": 237
   },
   "UT": {
    "APPROVED": 1,
