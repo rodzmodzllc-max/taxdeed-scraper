@@ -144,3 +144,7 @@ button.lp-vid{cursor:pointer}
 button.lp-vid:hover .lp-vid-play{background:#B07B24}
 .lp-vid:focus-visible{outline:2px solid var(--lp-forest);outline-offset:3px;border-radius:var(--lp-radius)}
 .lp-vid-soon:focus{outline:2px dashed var(--lp-forest);outline-offset:3px;border-radius:var(--lp-radius)}
+
+/* 2026-12-10 polish: the badge and "Called here" line sit in one block of a fixed
+   height on wide screens, so the three video tiles of a state line up. */
+@media (min-width:900px){ .lp-ledger-top{min-height:4.7rem} }

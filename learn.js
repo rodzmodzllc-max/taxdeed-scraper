@@ -143,7 +143,6 @@ function draw(root, ctx, data) {
     <section class="lp-courses" aria-labelledby="lpCoursesH"><h2 class="lp-h2" id="lpCoursesH">Free courses</h2>
       <div class="lp-course-grid">${data.courses.map(c => courseHtml(c, data, ctx, done)).join("")}</div></section>
     ${soonHtml(data, ctx)}
-    <p class="lp-foot lp-page-foot">${e(data.disclaimer)}</p>
   </div>`;
   wire(root, ctx, data);
   wireStates(root, ctx, data);
@@ -328,23 +327,23 @@ function ledgerCardHtml(data, ctx, st, ledger) {
   const title = ledgerName(data, ledger);
   let body;
   if (offered === "YES") {
-    body = `<p class="lp-badge lp-badge-yes">Offered in ${e(name)}</p>
-      ${x.local_name ? `<p class="lp-local"><span>Called here</span>: <b data-no-lang>${e(x.local_name)}</b></p>` : ""}
+    body = `<div class="lp-ledger-top"><p class="lp-badge lp-badge-yes">Offered in ${e(name)}</p>
+      ${x.local_name ? `<p class="lp-local"><span>Called here</span>: <b data-no-lang>${e(x.local_name)}</b></p>` : ""}</div>
       ${videoTileHtml(data, ctx, ledger, ledger)}
       <p class="lp-sum" data-no-lang>${e(x.summary)}</p>
       ${factsHtml(x, ctx)}`;
   } else if (offered === "NO") {
     const others = LEDGER_ORDER.filter(l => l !== ledger);
     const reason = noReason(x.local_name);
-    body = `<p class="lp-badge lp-badge-no">Not sold in ${e(name)}</p>
-      ${reason ? `<p class="lp-reason" data-no-lang data-learn-reason>${e(reason)}</p>` : ""}
+    body = `<div class="lp-ledger-top"><p class="lp-badge lp-badge-no">Not sold in ${e(name)}</p>
+      ${reason ? `<p class="lp-reason" data-no-lang data-learn-reason>${e(reason)}</p>` : ""}</div>
       ${videoTileHtml(data, ctx, "notOffered", ledger)}
       <p class="lp-sum" data-no-lang>${e(x.summary)}</p>
       ${factsHtml(x, ctx)}
       <p class="lp-other-h">See how the other kinds of sale work:</p>
       <p class="lp-other">${others.map(l => `<button type="button" class="lp-other-btn" data-learn-goto="${e(l)}">${e(WATCH_LABELS[l])}</button>`).join("")}</p>`;
   } else {
-    body = `<p class="lp-badge lp-badge-unclear">Not confirmed yet for ${e(name)}</p>
+    body = `<div class="lp-ledger-top"><p class="lp-badge lp-badge-unclear">Not confirmed yet for ${e(name)}</p></div>
       ${videoTileHtml(data, ctx, ledger, ledger)}
       ${x.summary ? `<p class="lp-sum" data-no-lang>${e(x.summary)}</p>` : ""}
       ${factsHtml(x, ctx)}

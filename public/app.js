@@ -4004,6 +4004,9 @@ function setAuthMode(mode) {
     player.addEventListener("close", () => { video.pause(); videoCard.focus(); });
     video.addEventListener("ended", () => { player.classList.add("is-ended"); document.getElementById("introSignupBtn").focus(); });
     document.getElementById("introSignupBtn").addEventListener("click", close);
+    // The footer's "Video tutorials" (index.html, state pages) opens the same player;
+    // without the video it stays a plain link to the YouTube channel.
+    document.querySelectorAll("[data-intro-video]").forEach(l => l.addEventListener("click", e => { e.preventDefault(); videoCard.click(); }));
   }
   const toCard = (mode) => {
     setAuthMode(mode);
@@ -23165,24 +23168,35 @@ function filterHelp(q) {
 }
 
 // ---- the site footer: under every page of the app (not admin.html) ----
+// Redesigned 2026-12-10: the same layout as the signed-out footer (index.html
+// #landingFooter, the state pages) and the public guides - brand block with
+// round social buttons, Learn / Company / Legal, a compact states row and a
+// thin bottom bar. Signed in, Learn and Company open the app's own pages.
 function installSiteFooter() {
   if (document.getElementById("siteFooter")) return;
   const main = document.querySelector("#app .shell-main");
   if (!main) return;
   const a = (href, t, id) => `<li><a href="${href}"${id ? ` id="${id}"` : ""}>${t}</a></li>`;
   main.insertAdjacentHTML("beforeend", `<footer class="site-footer" id="siteFooter" aria-label="Site">
-    <div class="sf-cols">
-      <nav class="sf-col" aria-labelledby="sfHeadTaxacq"><p class="sf-head" id="sfHeadTaxacq">TAXACQ</p><ul>
-        ${a("#/help?topic=about", "About us", "sfAbout")}${a("#/help?topic=how", "How it works", "sfHow")}${a("#/learn", "Learn", "sfLearn")}</ul></nav>
-      <nav class="sf-col" aria-labelledby="sfHeadHelp"><p class="sf-head" id="sfHeadHelp">Help</p><ul>
-        ${a("#/help?topic=contact", "Contact us", "sfContact")}${a("#/help?topic=faq", "FAQ", "sfFaq")}${a("#/help?topic=sources", "Data sources", "sfSources")}</ul></nav>
-      <nav class="sf-col" aria-labelledby="sfHeadLegal"><p class="sf-head" id="sfHeadLegal">Legal</p><ul>
-        ${a("terms.html", "Terms", "sfTerms")}${a("privacy.html", "Privacy", "sfPrivacy")}<li><button type="button" class="sf-link" id="sfDisclaimer">Disclaimer</button></li></ul></nav>
+    <div class="sf-wrap">
+    <div class="sf-top">
+      <div class="sf-brand">
+        <a class="sf-logo" href="#/dashboard" aria-label="TAXACQ home"><img class="sf-mark" src="icons/icon-192.png?v=3" width="40" height="40" alt=""><span class="sf-word">TAXACQ</span></a>
+        <p class="sf-tag">Public tax sale property, in one search.</p>
+        <ul class="sf-social" aria-label="TAXACQ on social media"><li><a class="sf-soc" href="https://www.facebook.com/profile.php?id=61596716684328" rel="noopener" aria-label="TAXACQ on Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></a></li><li><a class="sf-soc" href="https://www.youtube.com/@taxacq" rel="noopener" aria-label="TAXACQ on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></li><li><a class="sf-soc" href="https://x.com/Taxacq" rel="noopener" aria-label="TAXACQ on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li><li><a class="sf-soc" href="https://www.instagram.com/taxacq/" rel="noopener" aria-label="TAXACQ on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.4" r="1.3"/></svg></a></li></ul>
+      </div>
+      <nav class="sf-col" aria-labelledby="sfHeadLearn"><p class="sf-head" id="sfHeadLearn">Learn</p><ul>
+        ${a("#/help?topic=how", "How it works", "sfHow")}${a("/guides/", "Free county guides", "sfGuides")}${a("#/learn", "Video tutorials", "sfLearn")}${a("#/rules", "State-by-state rules", "sfRules")}</ul></nav>
+      <nav class="sf-col" aria-labelledby="sfHeadCompany"><p class="sf-head" id="sfHeadCompany">Company</p><ul>
+        ${a("#/help?topic=contact", "Contact us", "sfContact")}${a("list-your-company.html", "List your company", "sfListCo")}${a("#/help?topic=about", "About", "sfAbout")}</ul></nav>
+      <nav class="sf-col sf-legal" aria-labelledby="sfHeadLegal"><p class="sf-head" id="sfHeadLegal">Legal</p><ul>
+        ${a("terms.html", "Terms", "sfTerms")}${a("privacy.html", "Privacy", "sfPrivacy")}${a("acceptable-use.html", "Acceptable Use", "sfAup")}${a("source-disclaimer.html", "Source &amp; research disclaimer", "sfDisclaimer")}</ul></nav>
     </div>
-    <p class="sf-fine">Educational only. Not legal, tax or investment advice. Each list belongs to the county office that publishes it. © 2026 TAXACQ</p>
+    <nav class="sf-states-row" aria-labelledby="sfHeadStates"><p class="sf-head" id="sfHeadStates">States</p>
+      <ul class="sf-states"><li><a href="index.html">Florida</a></li><li><a href="tx.html">Texas</a></li><li><a href="la.html">Louisiana</a></li><li><a href="mi.html">Michigan</a></li><li><a href="sc.html">South Carolina</a></li><li><a href="co.html">Colorado</a></li><li><a href="wi.html">Wisconsin</a></li><li><a href="mo.html">Missouri</a></li><li><a href="ok.html">Oklahoma</a></li><li><a href="pa.html">Pennsylvania</a></li><li><a href="mn.html">Minnesota</a></li><li><a href="tn.html">Tennessee</a></li><li><a href="az.html">Arizona</a></li><li><a href="al.html">Alabama</a></li></ul></nav>
+    <div class="sf-bottom"><p>© 2026 TAXACQ</p><p>Educational only. Not legal, tax or investment advice.</p></div>
+    </div>
   </footer>`);
-  const btn = document.getElementById("sfDisclaimer");
-  if (btn) btn.addEventListener("click", () => openTermsModal());
 }
 
 installQuickMenu();

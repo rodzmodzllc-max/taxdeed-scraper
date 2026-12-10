@@ -61,9 +61,9 @@ font-size:1rem;line-height:1.6}
 a{color:var(--forest)}
 a:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
 .g-top{background:var(--forest);color:var(--ivory)}
-.g-top-inner,.g-main,.g-foot-inner{max-width:880px;margin:0 auto;padding:0 16px}
+.g-top-inner,.g-main{max-width:880px;margin:0 auto;padding:0 16px}
 @media (min-width:1100px){.g-main.g-has-toc{max-width:1160px}}
-.g-top-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:56px;flex-wrap:wrap}
+.g-top-inner{display:flex;align-items:center;justify-content:space-between;gap:.25rem 1rem;min-height:56px;flex-wrap:wrap;padding-top:.55rem;padding-bottom:.55rem}
 .g-brand{font-family:Montserrat,sans-serif;font-weight:500;letter-spacing:.18em;color:var(--ivory);text-decoration:none}
 .g-brand small{display:block;font-size:.62rem;letter-spacing:.14em;font-weight:400;text-transform:uppercase;opacity:.8}
 .g-top-cta{color:var(--ivory);font-family:Montserrat,sans-serif;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
@@ -161,8 +161,35 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 .g-kinds h3{margin:0}
 .g-kinds h3 a{display:inline-flex;align-items:center;min-height:44px}
 .g-kinds p{margin:.2rem 0}
-.g-foot{border-top:1px solid var(--mist);font-size:.82rem;color:var(--ink-soft)}
-.g-foot-inner{padding-top:1rem;padding-bottom:2rem}
+/* The site footer - the same layout as the app's (public/identity.css .site-footer, 2026-12-10). */
+.g-foot{margin-top:1rem;background:#1F3A2E;color:#DCE5DF;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.g-foot .sf-wrap{max-width:1120px;margin:0 auto;padding:2.75rem 1.25rem 1.5rem}
+.sf-top{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(3,minmax(0,1fr));gap:2rem 2.5rem;align-items:start}
+.sf-brand{max-width:22rem}
+.g-foot .sf-logo{display:inline-flex;align-items:center;gap:.75rem;min-height:44px;color:#F8F8F5;text-decoration:none}
+.sf-mark{display:block;width:40px;height:40px;border-radius:9px;box-shadow:0 0 0 1px rgba(248,248,245,.4)}
+.sf-word{font:500 1.08rem/1 Montserrat,sans-serif;letter-spacing:.24em;color:#F8F8F5}
+.sf-tag{margin:.7rem 0 0;font-size:.95rem;line-height:1.5;color:#C9D6CE}
+.sf-social{list-style:none;margin:1.15rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.65rem}
+.g-foot .sf-soc{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(248,248,245,.5);color:#F8F8F5;text-decoration:none;transition:background-color .15s ease,color .15s ease}
+.sf-soc svg{display:block;width:18px;height:18px;fill:currentColor}
+.sf-head{margin:0 0 .85rem;font:600 .8rem/1.2 Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.sf-col ul,.sf-states{list-style:none;margin:0;padding:0}
+.sf-col ul{display:grid;gap:.1rem}
+.g-foot .sf-col a{display:inline-flex;align-items:center;min-height:34px;color:#DCE5DF;text-decoration:none;font-size:.93rem;line-height:1.35}
+.sf-states-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem 1.5rem;margin-top:2.25rem;padding-top:1.35rem;border-top:1px solid rgba(255,255,255,.14)}
+.sf-states-row .sf-head{margin:0;flex:none}
+.sf-states{display:flex;flex-wrap:wrap;gap:0 1.15rem;flex:1 1 20rem}
+.g-foot .sf-states a{display:inline-flex;align-items:center;min-height:36px;color:#C3D0C7;text-decoration:none;font-size:.84rem}
+.sf-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.35rem 1.5rem;margin-top:1.35rem;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,.14);font-size:.8rem;line-height:1.5;color:#AFC0B5}
+.sf-bottom p{margin:0}
+@media (hover:hover){.g-foot .sf-col a:hover,.g-foot .sf-states a:hover{color:#fff}.g-foot .sf-soc:hover{background:#F8F8F5;color:#1F3A2E}}
+.g-foot a:focus-visible{outline:2px solid #C9A45C;outline-offset:3px}
+@media (pointer:coarse){.g-foot .sf-col a{min-height:40px}}
+@media (max-width:899.98px){.sf-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem}
+.sf-brand{grid-column:1 / -1;max-width:none}.sf-legal{grid-column:1 / -1}
+.sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;column-gap:1.5rem}
+.sf-states-row{display:block}.sf-states-row .sf-head{margin:0 0 .5rem}.sf-bottom{flex-direction:column}}
 @media (prefers-color-scheme:dark){
 :root{--ivory:#141C18;--ink:#E7ECE8;--ink-soft:#AFC0B5;--mist:#2E3B34;--white:#1B2620;--forest:#9FC2AD;
 --sage:#8FB397;--rust:#E09068;--plum:#C7A0CB}
@@ -301,21 +328,50 @@ DISCLAIMER = ("TAXACQ is not affiliated with any county, parish, state office or
               "page linked with each answer governs; this guide is research help, not legal advice.")
 
 
-# TAXACQ's own public accounts, on every guide and listings page (and, by hand, on public/index.html's landing).
-FOLLOW = ('Follow TAXACQ for tax sale rules, state by state: '
-          '<a href="https://www.facebook.com/profile.php?id=61596716684328" rel="noopener">Facebook</a>'
-          ' · <a href="https://www.youtube.com/@taxacq" rel="noopener">YouTube</a>'
-          ' · <a href="https://x.com/Taxacq" rel="noopener">X</a>'
-          ' · <a href="https://www.instagram.com/taxacq/" rel="noopener">Instagram</a>')
+# TAXACQ's own public accounts, as round logo buttons in the footer of every guide and listings page (and, by hand,
+# in public/index.html, tx.html, la.html and app.js: the same footer layout everywhere, 2026-12-10).
+SOCIAL = ('<li><a class="sf-soc" href="https://www.facebook.com/profile.php?id=61596716684328" rel="noopener" aria-label="TAXACQ on Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></a></li><li><a class="sf-soc" href="https://www.youtube.com/@taxacq" rel="noopener" aria-label="TAXACQ on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></li><li><a class="sf-soc" href="https://x.com/Taxacq" rel="noopener" aria-label="TAXACQ on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li><li><a class="sf-soc" href="https://www.instagram.com/taxacq/" rel="noopener" aria-label="TAXACQ on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.4" r="1.3"/></svg></a></li>')
+
+_STATE_LINKS: list[tuple[str, str]] = []
+
+
+def state_links() -> list[tuple[str, str]]:
+    """(name, guide URL) of every state in the guide, by name - the footer's states row."""
+    if not _STATE_LINKS:
+        states = json.loads(GUIDE_JSON.read_text(encoding="utf-8"))["states"]
+        _STATE_LINKS.extend(sorted(((v["name"], f"/guides/{k.lower()}/") for k, v in states.items())))
+    return _STATE_LINKS
+
+
+def site_footer() -> str:
+    """The site footer: brand block, Learn / Company / Legal, the states row, a bottom bar. Script-free."""
+    li = lambda h, t, extra="": f'<li><a href="{h}"{extra}>{t}</a></li>'
+    learn = (li("/guides/start", "How it works") + li("/guides/", "Free county guides")
+             + li("https://www.youtube.com/@taxacq", "Video tutorials", ' rel="noopener"') + li("/guides/start#states", "State-by-state rules"))
+    company = li("mailto:info@taxacq.com", "Contact us") + li("/list-your-company", "List your company") + li("/guides/about", "About")
+    legal = (li("/terms", "Terms") + li("/privacy", "Privacy") + li("/acceptable-use", "Acceptable Use")
+             + li("/source-disclaimer", "Source &amp; research disclaimer"))
+    states = "".join(li(h, esc(n)) for n, h in state_links())
+    return f"""<footer class="g-foot site-footer" aria-label="Site"><div class="sf-wrap">
+<div class="sf-top">
+<div class="sf-brand">
+<a class="sf-logo" href="/" aria-label="{BRAND} home"><img class="sf-mark" src="/icons/icon-192.png?v=3" width="40" height="40" alt=""><span class="sf-word">{BRAND}</span></a>
+<p class="sf-tag">Public tax sale property, in one search.</p>
+<ul class="sf-social" aria-label="{BRAND} on social media">{SOCIAL}</ul>
+</div>
+<nav class="sf-col" aria-label="Learn"><p class="sf-head">Learn</p><ul>{learn}</ul></nav>
+<nav class="sf-col" aria-label="Company"><p class="sf-head">Company</p><ul>{company}</ul></nav>
+<nav class="sf-col sf-legal" aria-label="Legal"><p class="sf-head">Legal</p><ul>{legal}</ul></nav>
+</div>
+<nav class="sf-states-row" aria-label="States"><p class="sf-head">States</p><ul class="sf-states">{states}</ul></nav>
+<div class="sf-bottom"><p>© 2026 {BRAND}</p><p>Educational only. Not legal, tax or investment advice.</p></div>
+</div></footer>"""
 
 
 def foot() -> str:
-    return f"""</main>
-<footer class="g-foot"><div class="g-foot-inner">
-<p class="g-disclaimer">{esc(DISCLAIMER)}</p>
-<p>{FOLLOW}</p>
-<p><a href="/listings/">Current listings</a> · <a href="/guides/start">Start here</a> · <a href="/guides/">All county guides</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/source-disclaimer">Source &amp; research disclaimer</a> · <a href="mailto:info@taxacq.com">info@taxacq.com</a></p>
-</div></footer>
+    return f"""<p class="g-disclaimer">{esc(DISCLAIMER)}</p>
+</main>
+{site_footer()}
 </body>
 </html>
 """
@@ -866,6 +922,35 @@ def redemption_page(doc: dict) -> str:
                       '<div class="g-layout"><div class="g-content">', *content, call, "</div></div>", foot()])
 
 
+def about_page(doc: dict) -> str:
+    """What TAXACQ is, for a visitor who is not signed in (the footer's About; the app's own Help page says the same)."""
+    rel = "/guides/about"
+    title = f"About {BRAND}: public tax sale property, in one search"
+    desc = ("TAXACQ reads the tax sale lists that county and state offices publish, links to each one and shows when it "
+            "was last checked. It is an independent, educational project.")
+    trail = [("Guides", "/guides/"), ("About", rel)]
+    content = [
+        crumbs([("Guides", "/guides/"), ("About", "")]),
+        f"<h1>About {BRAND}</h1>",
+        '<p class="g-lead">Find the property. Understand the record. Know how to acquire it.</p>',
+        top_links("", ""),
+        f"<p>{BRAND} is an independent, educational project. It reads the lists that county and state offices publish "
+        "about tax sales, links to each one and shows when it was last checked. It is free for now.</p>",
+        f"<p>{BRAND} does not sell property, hold auctions or act for buyers, and it does not give legal, tax or "
+        "investment advice. You buy from the office or the auction site that runs the sale.</p>",
+        "<h2>Where the information comes from</h2>",
+        "<p>Every list belongs to the office that publishes it: a county clerk, tax collector or treasurer, a state "
+        "department, or the auction site a county uses. Each property names its source and links to it. If "
+        f"{BRAND} and the office disagree, the office is right.</p>",
+        "<h2>Get in touch</h2>",
+        '<p>Write to <a href="mailto:info@taxacq.com">info@taxacq.com</a>. Say which property, county or page it is '
+        'about. A company that helps buyers finish a purchase can <a href="/list-your-company">list itself</a>.</p>',
+        '<p class="g-note"><a href="/guides/start">How it works</a> · <a href="/guides/">Free county guides</a></p>',
+    ]
+    return "\n".join([head(title, desc, rel, [page_ld("AboutPage", title, desc, rel, doc["generated_at"]), breadcrumb_ld(trail)]),
+                      *content, foot()])
+
+
 ALERT_PAGES = {
     "check-email": ("Check your e-mail", "We sent you one e-mail. Open it and press <b>Confirm my alert</b> - until then nothing more is sent. If it is not there in a few minutes, look in your spam folder."),
     "confirmed": ("Your alert is on", "You will get one e-mail the first time TAXACQ lists property for the place and list you chose. Every e-mail has an unsubscribe link."),
@@ -898,6 +983,7 @@ def alert_page(title: str, body: str) -> str:
 <p class="g-lead">{body}</p>
 <p><a href="/guides/">Back to the county guides</a> · <a href="/">Create a free account</a></p>
 </main>
+{site_footer()}
 </body>
 </html>
 """
@@ -921,7 +1007,8 @@ def build() -> dict[Path, str]:
     plan = plan_counties(doc)
     files: dict[Path, str] = {OUT_DIR / "guides.css": CSS, OUT_DIR / "index.html": index_page(doc, plan),
                               OUT_DIR / "start.html": start_page(doc),
-                              OUT_DIR / "redemption.html": redemption_page(doc)}
+                              OUT_DIR / "redemption.html": redemption_page(doc),
+                              OUT_DIR / "about.html": about_page(doc)}
     for st, counties in plan.items():
         state = doc["states"][st]
         files[OUT_DIR / st.lower() / "index.html"] = state_page(doc, st, state, counties)
@@ -934,7 +1021,7 @@ def build() -> dict[Path, str]:
 
 
 def guide_urls(plan: dict[str, list[str]]) -> list[str]:
-    urls = [url_for("/guides/"), url_for("/guides/start"), url_for("/guides/redemption")]
+    urls = [url_for("/guides/"), url_for("/guides/start"), url_for("/guides/redemption"), url_for("/guides/about")]
     for st in sorted(plan):
         urls.append(url_for(f"/guides/{st.lower()}/"))
         urls += [url_for(f"/guides/{st.lower()}/{slug(c)}") for c in plan[st]]

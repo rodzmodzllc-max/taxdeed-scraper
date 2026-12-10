@@ -8,9 +8,9 @@ font-size:1rem;line-height:1.6}
 a{color:var(--forest)}
 a:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
 .g-top{background:var(--forest);color:var(--ivory)}
-.g-top-inner,.g-main,.g-foot-inner{max-width:880px;margin:0 auto;padding:0 16px}
+.g-top-inner,.g-main{max-width:880px;margin:0 auto;padding:0 16px}
 @media (min-width:1100px){.g-main.g-has-toc{max-width:1160px}}
-.g-top-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:56px;flex-wrap:wrap}
+.g-top-inner{display:flex;align-items:center;justify-content:space-between;gap:.25rem 1rem;min-height:56px;flex-wrap:wrap;padding-top:.55rem;padding-bottom:.55rem}
 .g-brand{font-family:Montserrat,sans-serif;font-weight:500;letter-spacing:.18em;color:var(--ivory);text-decoration:none}
 .g-brand small{display:block;font-size:.62rem;letter-spacing:.14em;font-weight:400;text-transform:uppercase;opacity:.8}
 .g-top-cta{color:var(--ivory);font-family:Montserrat,sans-serif;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
@@ -108,8 +108,35 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 .g-kinds h3{margin:0}
 .g-kinds h3 a{display:inline-flex;align-items:center;min-height:44px}
 .g-kinds p{margin:.2rem 0}
-.g-foot{border-top:1px solid var(--mist);font-size:.82rem;color:var(--ink-soft)}
-.g-foot-inner{padding-top:1rem;padding-bottom:2rem}
+/* The site footer - the same layout as the app's (public/identity.css .site-footer, 2026-12-10). */
+.g-foot{margin-top:1rem;background:#1F3A2E;color:#DCE5DF;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.g-foot .sf-wrap{max-width:1120px;margin:0 auto;padding:2.75rem 1.25rem 1.5rem}
+.sf-top{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(3,minmax(0,1fr));gap:2rem 2.5rem;align-items:start}
+.sf-brand{max-width:22rem}
+.g-foot .sf-logo{display:inline-flex;align-items:center;gap:.75rem;min-height:44px;color:#F8F8F5;text-decoration:none}
+.sf-mark{display:block;width:40px;height:40px;border-radius:9px;box-shadow:0 0 0 1px rgba(248,248,245,.4)}
+.sf-word{font:500 1.08rem/1 Montserrat,sans-serif;letter-spacing:.24em;color:#F8F8F5}
+.sf-tag{margin:.7rem 0 0;font-size:.95rem;line-height:1.5;color:#C9D6CE}
+.sf-social{list-style:none;margin:1.15rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.65rem}
+.g-foot .sf-soc{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(248,248,245,.5);color:#F8F8F5;text-decoration:none;transition:background-color .15s ease,color .15s ease}
+.sf-soc svg{display:block;width:18px;height:18px;fill:currentColor}
+.sf-head{margin:0 0 .85rem;font:600 .8rem/1.2 Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.sf-col ul,.sf-states{list-style:none;margin:0;padding:0}
+.sf-col ul{display:grid;gap:.1rem}
+.g-foot .sf-col a{display:inline-flex;align-items:center;min-height:34px;color:#DCE5DF;text-decoration:none;font-size:.93rem;line-height:1.35}
+.sf-states-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem 1.5rem;margin-top:2.25rem;padding-top:1.35rem;border-top:1px solid rgba(255,255,255,.14)}
+.sf-states-row .sf-head{margin:0;flex:none}
+.sf-states{display:flex;flex-wrap:wrap;gap:0 1.15rem;flex:1 1 20rem}
+.g-foot .sf-states a{display:inline-flex;align-items:center;min-height:36px;color:#C3D0C7;text-decoration:none;font-size:.84rem}
+.sf-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.35rem 1.5rem;margin-top:1.35rem;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,.14);font-size:.8rem;line-height:1.5;color:#AFC0B5}
+.sf-bottom p{margin:0}
+@media (hover:hover){.g-foot .sf-col a:hover,.g-foot .sf-states a:hover{color:#fff}.g-foot .sf-soc:hover{background:#F8F8F5;color:#1F3A2E}}
+.g-foot a:focus-visible{outline:2px solid #C9A45C;outline-offset:3px}
+@media (pointer:coarse){.g-foot .sf-col a{min-height:40px}}
+@media (max-width:899.98px){.sf-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem}
+.sf-brand{grid-column:1 / -1;max-width:none}.sf-legal{grid-column:1 / -1}
+.sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;column-gap:1.5rem}
+.sf-states-row{display:block}.sf-states-row .sf-head{margin:0 0 .5rem}.sf-bottom{flex-direction:column}}
 @media (prefers-color-scheme:dark){
 :root{--ivory:#141C18;--ink:#E7ECE8;--ink-soft:#AFC0B5;--mist:#2E3B34;--white:#1B2620;--forest:#9FC2AD;
 --sage:#8FB397;--rust:#E09068;--plum:#C7A0CB}

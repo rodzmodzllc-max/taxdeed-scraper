@@ -268,7 +268,8 @@ def test_redemption_page_shows_every_states_own_verified_answer():
         a = next(x for x in state["ledgers"]["AUCTIONS"]["answers"] if x["q"] == "redemption_after_sale")
         assert a["status"] == "VERIFIED", st
         assert f"<h4>{state['name']}</h4>" in text and html.escape(a["answer"], quote=True) in text, st
-    for p in (GUIDES / "index.html", GUIDES / "start.html", REPO / "public/index.html"):
+    # 2026-12-10: the signed-out footer no longer lists it (owner: a tidier footer); the guides still link it.
+    for p in (GUIDES / "index.html", GUIDES / "start.html"):
         assert 'href="/guides/redemption"' in p.read_text(encoding="utf-8"), p
 
 
