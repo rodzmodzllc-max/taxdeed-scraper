@@ -42,7 +42,10 @@ M058 = (REPO / "scripts/migrations/058_parcel_boundary_sources_all_states.sql").
 ALL_STATES_IDS = {sid for sid in S.LAYER_SOURCE_IDS if sid.startswith(("al_", "tn_", "mn_", "wi_")) or sid == "sc_york_county_parcels"}
 M059 = (REPO / "scripts/migrations/059_parcel_boundary_outline_sources.sql").read_text(encoding="utf-8")
 # Outline-only layers (owner, 2026-12-09: "Outlines in all states"): no attribute column, no '*' record.
-OUTLINE_ONLY = set(ES.OUTLINE_SOURCE_IDS_2026_12_09)
+OUTLINE_059 = set(ES.OUTLINE_SOURCE_IDS_2026_12_09)
+M061 = (REPO / "scripts/migrations/061_parcel_boundary_outline_sources_tx.sql").read_text(encoding="utf-8")
+OUTLINE_061 = set(ES.OUTLINE_SOURCE_IDS_2026_12_09_TX)    # ten more Texas layers, seeded by 061
+OUTLINE_ONLY = OUTLINE_059 | OUTLINE_061
 WORKFLOW = (REPO / ".github/workflows/parcel-boundaries-layers.yml").read_text(encoding="utf-8")
 PERM_ROWS = list(csv.DictReader((REPO / "data/source_permissions.csv").open(newline="", encoding="utf-8")))
 
@@ -184,11 +187,12 @@ def test_register_rows_say_what_they_are():
     assert not A.validate(list(reg.values()))
 
 
-@pytest.mark.parametrize("name", ["057", "058", "059"])
-def test_migrations_057_058_and_059_seed_every_layer_from_the_register_and_are_additive(name):
+@pytest.mark.parametrize("name", ["057", "058", "059", "061"])
+def test_migrations_057_058_059_and_061_seed_every_layer_from_the_register_and_are_additive(name):
     reg = A.load()
-    sql = {"057": M057, "058": M058, "059": M059}[name]
-    ids = {"057": set(LAYERS) - ALL_STATES_IDS - OUTLINE_ONLY, "058": ALL_STATES_IDS, "059": OUTLINE_ONLY}[name]
+    sql = {"057": M057, "058": M058, "059": M059, "061": M061}[name]
+    ids = {"057": set(LAYERS) - ALL_STATES_IDS - OUTLINE_ONLY, "058": ALL_STATES_IDS, "059": OUTLINE_059,
+           "061": OUTLINE_061}[name]
     assert ids
     for sid in ids:
         a = reg[sid]

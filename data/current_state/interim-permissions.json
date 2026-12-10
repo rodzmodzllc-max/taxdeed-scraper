@@ -9629,6 +9629,67 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_bexar_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_bexar_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_bexar_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_bexar_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_bexar_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_bexar_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -9895,6 +9956,67 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_cameron_brownsville_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_cameron_brownsville_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_cameron_brownsville_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_cameron_brownsville_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_cameron_brownsville_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_cameron_brownsville_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -10063,6 +10185,67 @@
    "dataset": "parcel_boundary_geometry",
    "effective_on": "2026-12-09",
    "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_ector_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_ector_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_ector_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_ector_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_ector_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_ector_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
    "evidence_ref": "data/source_approvals.csv tx_el_paso_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
    "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
    "expires_on": "2027-04-12",
@@ -10111,6 +10294,67 @@
    "operation": "store",
    "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
    "source_id": "tx_el_paso_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_galveston_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_galveston_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_galveston_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_galveston_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_galveston_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_galveston_cad_parcels",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -10865,6 +11109,67 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_hidalgo_rgv911_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_hidalgo_rgv911_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_hidalgo_rgv911_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_hidalgo_rgv911_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_hidalgo_rgv911_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_hidalgo_rgv911_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/texas_closeout.py",
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
@@ -11114,6 +11419,67 @@
    "operation": "store",
    "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\")",
    "source_id": "tx_hunt_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_jefferson_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_jefferson_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_jefferson_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_jefferson_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_jefferson_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_jefferson_cad_parcels",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -11438,6 +11804,67 @@
    "dataset": "parcel_boundary_geometry",
    "effective_on": "2026-12-09",
    "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_liberty_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_liberty_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_liberty_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_liberty_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_liberty_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_liberty_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
    "evidence_ref": "data/source_approvals.csv tx_matagorda_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
    "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
    "expires_on": "2027-04-12",
@@ -11486,6 +11913,67 @@
    "operation": "store",
    "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
    "source_id": "tx_matagorda_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_mclennan_waco_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_mclennan_waco_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_mclennan_waco_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_mclennan_waco_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_mclennan_waco_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_mclennan_waco_parcels",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -11715,6 +12203,67 @@
    "reviewer": "product owner (decision 2026-10-26: unblock vendors; terms risk accepted)",
    "source_id": "tx_mvba",
    "status": "LEGAL_REVIEW_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_navarro_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_navarro_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_navarro_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_navarro_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_navarro_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_navarro_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
    "call_sites": [
@@ -13064,6 +13613,67 @@
    "dataset": "parcel_boundary_geometry",
    "effective_on": "2026-12-09",
    "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_victoria_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_victoria_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_victoria_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_victoria_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv tx_victoria_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "TX",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "tx_victoria_cad_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
    "evidence_ref": "data/source_approvals.csv tx_waller_cad_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
    "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
    "expires_on": "2027-04-12",
@@ -13543,12 +14153,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 677
+   "2027-04-12": 707
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 68
   },
-  "records": 677,
-  "sources": 170
+  "records": 707,
+  "sources": 180
  }
 }
