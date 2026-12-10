@@ -4181,7 +4181,7 @@ review -> its own group in "Who can help you finish". Stable facts:
 ## Property size and wrapped list lines (2026-12-08)
 
 - **Size is `acreage`, else `lot_sqft` / 43560** (`mrvAcres()` in app.js, `acres()` in `saved_search_match.py`; change both). The size filters,
-  saved searches and "Hide slivers" use it. An unknown size never matches a minimum.
+  saved searches and the small-strip rule use it. An unknown size never matches a minimum.
 - **Where a PDF list numbers its properties, a line with an empty case cell is not a property** (`_rows_from_table`). Pasco's legal
   descriptions had become 17 listings with invented prices.
 
@@ -4305,3 +4305,18 @@ terms note wording.
   `FEATURES.introVideoCaptions`, one "Create your free account" button). `#landing` is now only
   `#landingFooter`: the site footer with public links (guides, contact, list your company), Follow, Legal (the
   four legal pages; the card's own legal line is gone) and the state pages as small links (Wyoming stays off).
+
+## Small strips and easements hidden from customers (2026-12-10, sw v228, no migration)
+
+Full description: `docs/small-strips-and-easements.md`.
+- **One rule:** `isRemnant()` / `remnantReason()` in app.js = `scripts/remnant_rule.py` (vectors
+  `tests/python/fixtures/remnant_cases.json`; change both together).
+  - text: the land use names it, FL DOR 09 / 94 / 95, or the legal description BEGINS with an easement / R/W /
+    common area / pond / slip / cemetery / alley ("SUBJECT TO EASEMENT", "LESS R/W" are normal parcels);
+  - size: known size under 1,000 sq ft and no building on record (1,000 keeps Pittsburgh's row-house lots).
+- **Display only.** `applyLedgerRows()` drops remnants from `ALL` for non-admins unless "Show small strips and
+  easements (N)" (`#showRemnantsOnly`, `state.showRemnants`) is ticked; admins always see them. On screen they carry the
+  stamp "Small strip / easement" (`cardStamp()` key `remnant`). Saved searches match them only with `include_remnants`;
+  the public listings pages never read them. The old "Hide slivers < 0.10 acre" box is gone.
+- **Larger land:** 1+ / 5+ / 10+ acres choices in the size control (`#acreQuick`), sort "Size, largest first" (`sizeDesc`).
+  Stub knob `?remnants=1` (pr1 easement, pr2 600 sq ft strip, pr3 normal 1,150 sq ft lot, pr4 12 acres).

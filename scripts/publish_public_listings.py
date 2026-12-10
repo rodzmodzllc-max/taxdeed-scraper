@@ -41,6 +41,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import remnant_rule  # noqa: E402
 import rest_pages  # noqa: E402
 
 BUCKET, OBJECT = "public-listings", "v1.json"
@@ -57,6 +58,9 @@ COLUMNS = ("id", "state", "county", "source", "source_id", "address", "bid", "mi
            "purchase_amount_kind", "prop_type", "land_use", "acreage", "sale_date", "homestead", "url_auction",
            "purchase_url", "list_url", "document_url", "last_seen_at", "list_as_of", "inventory_type",
            "photo_url", "photo_source", "photo_captured_year")
+# Read only to leave out small strips and easements (remnant_rule.py); never put on a card.
+REMNANT_COLUMNS = ("legal_desc", "dor_use_code", "lot_sqft", "year_built", "living_area", "bedrooms",
+                   "improvement_value", "market", "land_value")
 AMOUNT_LABELS = {
     "MINIMUM_PURCHASE_AMOUNT": "Minimum purchase amount", "OPENING_BID": "Opening bid",
     "ORIGINAL_OPENING_BID": "Original opening bid", "FIXED_PURCHASE_PRICE": "Purchase price",
@@ -80,7 +84,7 @@ MIN_SALES = 10                      # a county with fewer sales gets its count o
 def query(today: datetime.date, state: str) -> dict:
     week = (today - datetime.timedelta(days=7)).isoformat()
     return {
-        "select": ",".join(COLUMNS), "state": f"eq.{state}", "status": "in.(active,available)",
+        "select": ",".join(COLUMNS + REMNANT_COLUMNS), "state": f"eq.{state}", "status": "in.(active,available)",
         "delisted_at": "is.null",
         "and": (f"(or(publication_status.is.null,publication_status.in.(APPROVED,APPROVED_GRANDFATHERED)),"
                 f"or(source_id.is.null,source_id.not.in.({','.join(NOT_READ)})),"
@@ -217,7 +221,8 @@ def sample(cards: list[dict], n: int = PER_STATE) -> list[dict]:
 
 
 def read_rows(read, today: datetime.date) -> dict[str, list[dict]]:
-    return {st: read(query(today, st)) for st in STATES}
+    """Small strips and easements are never counted or shown (owner, 2026-12-10; remnant_rule.py)."""
+    return {st: [r for r in read(query(today, st)) if not remnant_rule.is_remnant(r)] for st in STATES}
 
 
 def build_under(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:

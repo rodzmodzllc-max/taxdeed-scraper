@@ -1,0 +1,32 @@
+{
+  "_comment": "Small strips and easements (owner, 2026-12-10). scripts/remnant_rule.py remnant_reason() and public/app.js remnantReason() must give these answers. Invented examples, no real record.",
+  "cases": [
+    {"name": "source calls it a sliver", "row": {"land_use": "Residential Vacant - Sliver", "lot_sqft": 3200}, "reason": "text"},
+    {"name": "legal description is an easement", "row": {"legal_desc": "EASEMENT FOR INGRESS AND EGRESS OVER S 10 FT OF LOT 7 BLK 2 SAMPLE ACRES", "acreage": 0.4}, "reason": "text"},
+    {"name": "drainage easement", "row": {"legal_desc": "DRAINAGE EASEMENT LYING BETWEEN LOTS 3 AND 4 EXAMPLE PARK"}, "reason": "text"},
+    {"name": "strip of right of way", "row": {"legal_desc": "A STRIP OF R/W 15 FT WIDE ALONG W SIDE OF MAIN ST"}, "reason": "text"},
+    {"name": "right of way word for word", "row": {"legal_desc": "Right-of-way of former County Road 12"}, "reason": "text"},
+    {"name": "common area", "row": {"legal_desc": "COMMON AREA TRACT A SAMPLE LAKES PHASE 2", "acreage": 1.8}, "reason": "text"},
+    {"name": "retention pond", "row": {"legal_desc": "RETENTION POND TRACT C EXAMPLE ESTATES"}, "reason": "text"},
+    {"name": "boat slip", "row": {"legal_desc": "BOAT SLIP 14 SAMPLE HARBOR MARINA CONDO"}, "reason": "text"},
+    {"name": "dock number", "row": {"legal_desc": "DOCK NO. 3 EXAMPLE BAY"}, "reason": "text"},
+    {"name": "cemetery lot", "row": {"legal_desc": "CEMETERY LOT 22 SECTION B"}, "reason": "text"},
+    {"name": "vacated alley", "row": {"legal_desc": "VAC ALLEY ADJ LOT 9 BLK 4"}, "reason": "text"},
+    {"name": "stated unbuildable", "row": {"legal_desc": "LOT 2 BLK 1 SAMPLE SUB (UNBUILDABLE)", "acreage": 0.2}, "reason": "text"},
+    {"name": "Florida DOR right of way code", "row": {"dor_use_code": "94", "acreage": 3.5}, "reason": "text"},
+    {"name": "Florida DOR common elements code", "row": {"dor_use_code": "09", "prop_type": "Residential Common Area"}, "reason": "text"},
+    {"name": "Florida DOR submerged land code", "row": {"dor_use_code": "95"}, "reason": "text"},
+    {"name": "tiny lot no building", "row": {"lot_sqft": 640, "land_use": "Vacant"}, "reason": "size"},
+    {"name": "tiny acreage no building", "row": {"acreage": 0.01}, "reason": "size"},
+    {"name": "tiny lot with building value", "row": {"acreage": 0.015, "market": 90000, "land_value": 5000}, "reason": null},
+    {"name": "tiny lot with year built", "row": {"lot_sqft": 900, "year_built": 1920}, "reason": null},
+    {"name": "subject to an easement is a normal lot", "row": {"legal_desc": "LOT 4 BLK 7 SAMPLE HEIGHTS SUBJECT TO EASEMENT OF RECORD", "acreage": 0.25}, "reason": null},
+    {"name": "less right of way is a normal parcel", "row": {"legal_desc": "N 1/2 OF NE 1/4 SEC 12 LESS R/W", "acreage": 38.2}, "reason": null},
+    {"name": "row house is a home", "row": {"land_use": "ROW HOUSE", "legal_desc": "ROW HOUSE LOT 12 EXAMPLE ST", "lot_sqft": 1100}, "reason": null},
+    {"name": "Pittsburgh row lot stays", "row": {"lot_sqft": 1150, "land_use": "Vacant Land"}, "reason": null},
+    {"name": "Detroit lot stays", "row": {"lot_sqft": 3920, "land_use": "Vacant Residential"}, "reason": null},
+    {"name": "swamp acreage stays", "row": {"dor_use_code": "96", "acreage": 12}, "reason": null},
+    {"name": "commonly known as is not a common area", "row": {"legal_desc": "COMMONLY KNOWN AS 12 SAMPLE RD LOT 3", "acreage": 0.3}, "reason": null},
+    {"name": "no size, no text", "row": {"address": "12 Sample Rd"}, "reason": null}
+  ]
+}
