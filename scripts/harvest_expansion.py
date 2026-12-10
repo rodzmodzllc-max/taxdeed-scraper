@@ -545,7 +545,7 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         return run_al_transcript(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
     if src.kind == "latest_dated_document":
         return run_latest_dated_document(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
-    if src.kind in ("csv", "pdf_table", "browser_csv", "pdf_text_lines"):
+    if src.kind in ("csv", "pdf_table", "browser_csv", "pdf_text_lines", "xlsx"):
         # AVAILABLE expansion (2026-10-04): a published CSV file (St. Louis LRA)
         # or a text PDF's tables (Fayette PA repository list). Arizona
         # (2026-11-30): a CSV the page builds in the browser (Maricopa State CP,
@@ -566,6 +566,14 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         try:
             if src.kind in ("csv", "browser_csv"):
                 recs = adapter.parse_csv(text.lstrip("\ufeff"), retrieved_at=retrieved_at, document_name=name)
+            elif src.kind == "xlsx":
+                # 2026-12-10 (Erie PA): one workbook at a fixed URL, its configured
+                # sheet (document_sheet; "*" = the only sheet). Not a workbook -> FAILED.
+                from harvesters.otc.adapters.tabular import workbook_sheet_rows  # noqa: PLC0415
+                if data[:2] != XLSX_MAGIC:
+                    raise ValueError("not an XLSX workbook")
+                recs = adapter.parse_rows(workbook_sheet_rows(data, cfg.document_sheet),
+                                          retrieved_at=retrieved_at, document_name=name)
             elif src.kind == "pdf_text_lines":
                 from harvesters.otc.adapters.tabular import pdf_text_line_rows  # noqa: PLC0415
                 missed: list[int] = []

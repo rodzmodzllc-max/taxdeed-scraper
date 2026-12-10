@@ -515,6 +515,10 @@ def pdf_table_rows(data: bytes) -> list[list[str]]:
     return rows
 
 
+_SPACED_MONEY = re.compile(r"\d[\d ,]*\.\d{2}")
+_MONEY_SPACES = re.compile(r" ")
+
+
 def pdf_text_line_rows(data: bytes, pattern: str, columns: tuple[str, ...], *, id_pattern: str | None = None,
                        unread: list[int] | None = None) -> list[list[str]]:
     """The rows of a text PDF whose list is printed as lines: a header row
@@ -530,7 +534,10 @@ def pdf_text_line_rows(data: bytes, pattern: str, columns: tuple[str, ...], *, i
             for line in (page.extract_text() or "").splitlines():
                 m = rx.fullmatch(line.strip())
                 if m:
-                    rows.append([g or "" for g in m.groups()])
+                    # A money cell the PDF printed with a stray space inside it
+                    # ("$ 2 ,413,800.00", Itasca MN 2026-12-10) is one figure.
+                    rows.append([_MONEY_SPACES.sub("", g) if g and _SPACED_MONEY.fullmatch(g) else (g or "")
+                                 for g in m.groups()])
                 elif unread is not None and id_pattern and re.match(id_pattern, line.strip()):
                     unread.append(1)
     return rows
