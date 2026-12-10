@@ -81,6 +81,13 @@ NEW_SOURCE_HOSTS = {   # new-sources sprint 2026-10-26 (owner decision; docs/new
     "wi_sauk_tax_foreclosure_otp": "https://gis.co.sauk.wi.us/arcgis/rest/services/Sauk/",  # added 2026-12-01
     "mn_hennepin_tax_forfeit": "https://public-hennepin.epropertyplus.com",  # added 2026-12-10
     "sc_greenville_forfeited_land": "https://www.greenvillecounty.org/",      # added 2026-12-10
+    "az_lapaz_tax_deeded_land": "https://www.lapaz.gov/DocumentCenter/",      # second batch 2026-12-10
+    "pa_erie_repository": "https://eriecountypa.gov/wp-content/uploads/",
+    "pa_schuylkill_repository": "https://schuylkillcountytaxclaim.com/wp-content/uploads/",
+    "mn_stlouis_settlement_sale": "https://www.stlouiscountymn.gov/",
+    "mn_itasca_tax_forfeited_otc": "https://www.itascacountymn.gov/DocumentCenter/",
+    "mn_itasca_emv_auction": "https://www.itascacountymn.gov/DocumentCenter/",
+    "mn_crowwing_otc": "https://www.crowwing.gov/DocumentCenter/",
     "mi_tax_sale_info_auction": "https://www.tax-sale.info/",
     "mi_tax_sale_info_surplus": "https://www.tax-sale.info/",
 }
