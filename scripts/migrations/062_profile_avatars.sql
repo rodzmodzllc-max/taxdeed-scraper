@@ -1,4 +1,5 @@
--- 062: your picture on the profile (2026-12-09). WRITTEN, NOT APPLIED.
+-- 062: your picture on the profile (2026-12-09). APPLIED to production 2026-12-10
+-- (migration name 062_profile_avatars, with the owner's yes).
 --
 -- The account redesign (app.js "Account, profile, help and footer") shows a
 -- photo or company logo in the header, the account menu and #/profile, or the

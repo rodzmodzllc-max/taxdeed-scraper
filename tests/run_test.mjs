@@ -7995,6 +7995,78 @@ await big.press('#globalSearchInput', 'Enter');
     disclaimer: document.querySelector('[data-learn-lesson="liens-check"] [data-learn-disclaimer]').textContent.trim(),
     voice: [...new Set(window.__spoken.map(s => s.lang))], spokenSpanish: /^Comprobar/.test((window.__spoken[0] || {}).text || '') }));
   await es.close();
+
+  // Learn by state (2026-12-10): the picker (this page's state by default), three ledger cards from
+  // learn-states.json with their official sources, "Not sold" with links to the other two videos,
+  // "Not confirmed yet" with the Buyer's Guide, and the video tiles ("coming soon" with no url; a
+  // same-origin url plays in the pop-up player, Esc closes it and focus returns to the tile).
+  const ls = await newPage({ viewport: { width: 1280, height: 900 } });
+  ls.on('pageerror', e => errors.push('learn-state pageerror: ' + e.message));
+  await ls.addInitScript(() => {
+    window.__played = [];
+    HTMLMediaElement.prototype.play = function () { window.__played.push(this.getAttribute('src')); return Promise.resolve(); };
+  });
+  const lsRead = () => ls.evaluate(() => {
+    const t = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : null;
+    const cards = [...document.querySelectorAll('#pageLearn [data-learn-ledger]')];
+    return { pick: (document.getElementById('lpState') || {}).value || null, hash: location.hash,
+      cards: cards.map(c => [c.dataset.learnLedger, c.dataset.offered, t(c.querySelector('.lp-badge'))]),
+      sourcesHttps: cards.every(c => c.dataset.offered === 'UNCLEAR' || [...c.querySelectorAll('[data-learn-source]')].some(a => a.href.startsWith('https://'))),
+      courses: document.querySelectorAll('#pageLearn [data-learn-course]').length };
+  });
+  await ls.goto(BASE_URL + '#/learn', { waitUntil: 'networkidle' });
+  await ls.waitForSelector('#pageLearn [data-learn-ledger]', { timeout: 10000 });
+  results.learnStateDefault = await lsRead();
+  // learn.json ships the real videos; clear them to read the "coming soon" tile.
+  await ls.evaluate(async () => {
+    const m = await import('/learn.js');
+    for (const k of ['AVAILABLE', 'AUCTIONS', 'LIENS_CERTIFICATES', 'notOffered']) m.setVideo(k, { url: '', captions: '' });
+  });
+  await ls.waitForTimeout(100);
+  results.learnVideoSoon = await ls.evaluate(() => {
+    const tiles = [...document.querySelectorAll('#pageLearn [data-learn-video]')];
+    return { tiles: tiles.length, soon: tiles.filter(v => v.hasAttribute('data-video-soon') && v.textContent.includes('Video coming soon')).length,
+      controls: tiles.reduce((n, v) => n + v.querySelectorAll('a, button').length + (v.matches('a, button') ? 1 : 0), 0) };
+  });
+  await ls.selectOption('#lpState', 'TX');
+  await ls.waitForTimeout(200);
+  results.learnStateTexas = await lsRead();
+  results.learnStateNotSold = await ls.evaluate(() => {
+    const c = document.querySelector('#pageLearn [data-learn-ledger="LIENS_CERTIFICATES"]');
+    return { reason: c.querySelector('[data-learn-reason]').textContent.trim(), tile: c.querySelector('[data-learn-video]').dataset.learnVideo,
+      buttons: [...c.querySelectorAll('[data-learn-goto]')].map(b => [b.dataset.learnGoto, b.textContent.trim()]) };
+  });
+  await ls.click('[data-learn-ledger="LIENS_CERTIFICATES"] [data-learn-goto="AUCTIONS"]');
+  await ls.waitForTimeout(150);
+  results.learnStateGotoSoon = await ls.evaluate(() => (document.activeElement || {}).id || null);
+  await ls.goto(BASE_URL + '#/learn?state=CO', { waitUntil: 'networkidle' });
+  await ls.waitForSelector('#pageLearn [data-learn-ledger]', { timeout: 10000 });
+  await ls.waitForTimeout(200);
+  results.learnStateUnclear = await ls.evaluate(() => {
+    const c = document.querySelector('#pageLearn [data-learn-ledger="AVAILABLE"]');
+    return { pick: document.getElementById('lpState').value, offered: c.dataset.offered, badge: c.querySelector('.lp-badge').textContent.trim(),
+      claimsOffered: /Offered in/.test(c.textContent), guide: c.querySelector('[data-learn-unclear-guide]').getAttribute('href') };
+  });
+  // A same-origin video plays in the pop-up; one on another site is never used.
+  await ls.evaluate(async () => {
+    const m = await import('/learn.js');
+    m.setVideo('AUCTIONS', { url: '/media/learn-auctions-test.mp4', captions: '/media/learn-auctions-test.vtt' });
+    m.setVideo('LIENS_CERTIFICATES', { url: 'https://example.com/elsewhere.mp4' });
+  });
+  await ls.waitForTimeout(100);
+  await ls.click('#lpVid-AUCTIONS');
+  await ls.waitForTimeout(200);
+  results.learnVideoPlay = await ls.evaluate(() => {
+    const d = document.getElementById('learnPlayer'), v = d && d.querySelector('video');
+    return { open: !!(d && d.open), title: d && d.querySelector('h2').textContent.trim(), src: v && v.getAttribute('src'),
+      captions: v ? [...v.querySelectorAll('track')].map(t => [t.kind, t.getAttribute('src')]) : [], played: window.__played,
+      focus: (document.activeElement || {}).id || null,
+      offSite: !!document.querySelector('#lpVid-LIENS_CERTIFICATES[data-video-soon]') };
+  });
+  await ls.keyboard.press('Escape');
+  await ls.waitForTimeout(200);
+  results.learnVideoClose = await ls.evaluate(() => ({ open: document.getElementById('learnPlayer').open, focus: (document.activeElement || {}).id || null }));
+  await ls.close();
 }
 
 
@@ -8310,7 +8382,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v224"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v227"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -9668,10 +9740,19 @@ const EXPECTED = {
   pfUploadRefusesText: true,
   pfPhoneFits: true,
   helpSearch: {"all": true, "priceFewer": true, "priceCount": true, "nothing": true, "faq": 8, "mail": true, "report": true, "suggest": true},
-  siteFooter: Object.fromEntries(['#/lands', '#/map', '#/learn'].map(h => [h, {"visible": true, "links": ["About us=#/help?topic=about", "How it works=#/help?topic=how", "Learn=#/learn", "Contact us=#/help?topic=contact", "FAQ=#/help?topic=faq", "Data sources=#/help?topic=sources", "Terms=terms.html", "Privacy=privacy.html", "Disclaimer"], "fine": true}])),
+  siteFooter: Object.fromEntries(['#/lands', '#/map', '#/learn'].map(h => [h, {"visible": true, "links": ["TAXACQ=#/dashboard", "=https://www.facebook.com/profile.php?id=61596716684328", "=https://www.youtube.com/@taxacq", "=https://x.com/Taxacq", "=https://www.instagram.com/taxacq/", "How it works=#/help?topic=how", "Free county guides=/guides/", "Video tutorials=#/learn", "State-by-state rules=#/rules", "Contact us=#/help?topic=contact", "List your company=list-your-company.html", "About=#/help?topic=about", "Terms=terms.html", "Privacy=privacy.html", "Acceptable Use=acceptable-use.html", "Source & research disclaimer=source-disclaimer.html", "Florida=index.html", "Texas=tx.html", "Louisiana=la.html", "Michigan=mi.html", "South Carolina=sc.html", "Colorado=co.html", "Wisconsin=wi.html", "Missouri=mo.html", "Oklahoma=ok.html", "Pennsylvania=pa.html", "Minnesota=mn.html", "Tennessee=tn.html", "Arizona=az.html", "Alabama=al.html"], "fine": true}])),
   legal_privacy: {"status": 200, "h1": "Privacy Policy", "updated": true},
   legal_terms: {"status": 200, "h1": "Terms of Service", "updated": true},
-  learnSpanish: {"lang": "es", "title": "Aprenda cómo funcionan las ventas por impuestos", "progress": "0 de 5 completadas", "soon": "Próximamente", "disclaimer": "Solo educativo. No es asesoría legal, fiscal ni de inversión.", "voice": ["es-US"], "spokenSpanish": true}
+  learnSpanish: {"lang": "es", "title": "Aprenda cómo funcionan las ventas por impuestos", "progress": "0 de 5 completadas", "soon": "Próximamente", "disclaimer": "Solo educativo. No es asesoría legal, fiscal ni de inversión.", "voice": ["es-US"], "spokenSpanish": true},
+  // Learn by state (2026-12-10).
+  learnStateDefault: {"pick": "FL", "hash": "#/learn", "cards": [["AVAILABLE", "YES", "Offered in Florida"], ["AUCTIONS", "YES", "Offered in Florida"], ["LIENS_CERTIFICATES", "YES", "Offered in Florida"]], "sourcesHttps": true, "courses": 3},
+  learnVideoSoon: {"tiles": 3, "soon": 3, "controls": 0},
+  learnStateTexas: {"pick": "TX", "hash": "#/learn?state=TX", "cards": [["AVAILABLE", "YES", "Offered in Texas"], ["AUCTIONS", "YES", "Offered in Texas"], ["LIENS_CERTIFICATES", "NO", "Not sold in Texas"]], "sourcesHttps": true, "courses": 3},
+  learnStateNotSold: {"reason": "Texas sells the property, not lien certificates.", "tile": "notOffered", "buttons": [["AVAILABLE", "Watch the Available video"], ["AUCTIONS", "Watch the Auctions video"]]},
+  learnStateGotoSoon: "lpVid-AUCTIONS",
+  learnStateUnclear: {"pick": "CO", "offered": "UNCLEAR", "badge": "Not confirmed yet for Colorado", "claimsOffered": false, "guide": "co.html#/guide?ledger=AVAILABLE"},
+  learnVideoPlay: {"open": true, "title": "How a tax sale auction works", "src": "/media/learn-auctions-test.mp4", "captions": [["captions", "/media/learn-auctions-test.vtt"]], "played": ["/media/learn-auctions-test.mp4"], "focus": "learnPlayerClose", "offSite": true},
+  learnVideoClose: {"open": false, "focus": "lpVid-AUCTIONS"},
 };
 
 const mismatches = [];

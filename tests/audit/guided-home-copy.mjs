@@ -124,12 +124,12 @@ for (const slug of ['auctions', 'lands']) {
   const t = await text(co, '#pageList');
   check('F73_coAuctionsNamesSaguache', /Saguache/.test(t) && /Morgan/.test(t), t.slice(0, 600));
   check('F37_coNoUnreviewedMorgan', !/collected but unreviewed/i.test(await co.evaluate(() => document.body.innerText)), null);
-  check('F57_coFooterNamesDouglas', /Douglas/.test(await text(co, 'footer')), await text(co, 'footer'));
+  check('F57_coFooterNamesDouglas', /Douglas/.test(await text(co, '#pageList footer')), await text(co, '#pageList footer'));
   await co.context().close();
   const wi = await open('wi.html#/auctions');
   const tw = await wi.evaluate(() => document.body.innerText);
   check('F73_wiNamesDane', /Dane County/.test(await text(wi, '#pageList')), (await text(wi, '#pageList')).slice(0, 400));
-  check('F57_wiFooterNamesDane', /Dane County/.test(await text(wi, 'footer')), await text(wi, 'footer'));
+  check('F57_wiFooterNamesDane', /Dane County/.test(await text(wi, '#pageList footer')), await text(wi, '#pageList footer'));
   check('F57_wiNotGreenOnly', !/Wisconsin coverage is Green County's/.test(tw), null);
   await wi.context().close();
   const sc = await open('sc.html#/lands');

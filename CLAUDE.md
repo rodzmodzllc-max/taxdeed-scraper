@@ -4256,8 +4256,20 @@ Owner: teach people how it's done; the paid parts show as "Coming soon". Full de
   scrolls to `#bgStep-<step>`.
 - **Listen** = `window.speechSynthesis` (en-US / es-US by the Spanish switch), no button where it is missing; progress
   = `localStorage.tdw_learn_done_v1`. Tests: the `learn*` keys in `tests/run_test.mjs`.
+- **Learn by state (2026-12-10, sw v225):** owner: "if you click a state, you have the 3 ledgers and a 90-second
+  video". A state picker at the top of `#/learn` (`#/learn?state=TX`, any `STATE_META` state; default this page's
+  state; `?lesson=` still works; a header state switch drops `state`). Three ledger cards from
+  **`public/learn-states.json`** (new, mirrored, precached, no-cache): local name, summary, key facts and "Source:"
+  links, shown exactly as the file holds them (statute numbers allowed there; the no-digit rule is for the course
+  lessons only) and kept in English (`data-no-lang`). `offered` NO = "Not sold in <State>" + the reason in
+  `local_name`'s brackets + buttons to the other two videos; UNCLEAR = "Not confirmed yet for <State>" + the
+  Buyer's Guide (on that state's page), never "Offered". **Videos:** `learn.json` `videos.AVAILABLE / AUCTIONS /
+  LIENS_CERTIFICATES / notOffered` = `{ "url": "/media/....mp4", "captions": "/media/....vtt" }`, same-origin only
+  (CSP media 'self'); empty = a "Video coming soon" poster, no link. The player is the `#introPlayer` pattern
+  (`#learnPlayer`, native `<dialog>`). Paid classes stay "Coming soon" (`FEATURES.paidClasses` off). Tests:
+  `learnState*` / `learnVideo*` in `tests/run_test.mjs`, the state tests in `tests/python/test_learn.py`.
 
-## Account, profile, help and footer (2026-12-09, sw v223, migration 062 NOT applied)
+## Account, profile, help and footer (2026-12-09, sw v223, migration 062 APPLIED 2026-12-10)
 
 The account/learn redesign (screens 1, 2, 3, 5, C of the v3 mockups), forest and brass. All in app.js
 "Account, profile, help and footer" + identity.css section 17; no index/state-page markup change except the
@@ -4273,7 +4285,8 @@ terms note wording.
   three counts, four tabs, danger zone. Edit / password / plan / delete are the existing buttons moved into slots.
   "Sign out other devices" = `signOut({ scope: "others" })`. MFA only with `FEATURES.mfa`.
 - **Your picture**: initials on one of six colours (`AVATAR_COLORS`), or an upload resized in the browser to a
-  256px WebP at `avatars/<uid>/avatar.webp`. Migration `062_profile_avatars.sql` (NOT applied) adds
+  256px WebP at `avatars/<uid>/avatar.webp`. Migration `062_profile_avatars.sql` (APPLIED to production 2026-12-10 with the owner's yes: bucket `avatars` public, four own-folder
+  policies, `set_my_avatar` granted to authenticated only) adds
   `profiles.avatar_url` / `avatar_color`, the only writer `set_my_avatar()` (security definer; profiles keeps no
   owner UPDATE policy) and the public `avatars` bucket with own-folder PERMISSIVE policies. Without 062 the column
   read fails (42703), upload is not offered and the colour stays in `localStorage.tdw_avatar_v1`. Stub: `?avatars=1`.

@@ -93,10 +93,8 @@ def test_k07_every_app_page_links_the_legal_documents_and_offers_plan_and_billin
             continue
         assert 'id="planGate" hidden' in src, p.name
         assert 'id="billingBtnMenu"' in src and 'id="billingModal"' in src, p.name
-        if p.name == "index.html":   # 2026-12-10: the sign-in card's line is the footer's Legal column there
-            assert src.count('class="auth-legal-links"') >= 2 and 'class="sf-col sf-legal"' in src, p.name
-            continue
-        assert src.count('class="auth-legal-links"') >= 3, p.name            # sign-in, pending, plan
+        # 2026-12-10: the sign-in card's line is the signed-out footer's Legal column (every app page)
+        assert src.count('class="auth-legal-links"') >= 2 and 'class="sf-col sf-legal"' in src, p.name   # pending, plan
 
 
 def test_k08_migration_024_is_not_a_billing_dependency():

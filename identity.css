@@ -1740,16 +1740,12 @@ body:has(#bootFailure:not([hidden])) .nav-bottom{display:none!important}
 /* ---- 12. Signed-out footer (launch 2026-11-02, cleaned up 2026-12-10) ----
    #landing follows #authGate in index.html and is shown only while the gate
    is: a signed-in account (gate hidden, app shown) never sees it. It holds the
-   site footer (.site-footer, below) with a fourth column and the state links. */
+   site footer (.site-footer, below), signed-out links and the state row. */
 #landing{display:block;padding:0;margin:0}
 #authGate[hidden] ~ #landing{display:none}
-#landing .site-footer:not(#_){margin:0;padding-bottom:1.3rem;border-top:1px solid rgba(255,255,255,.14)}
-.sf-cols.sf-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.sf-states-col{grid-column:1 / -1}
-.sf-states{margin:0;display:flex;flex-wrap:wrap;gap:0 1.1rem;line-height:1.2}
-.site-footer .sf-states a{min-height:32px;font-size:.82rem}
-@media (pointer:coarse){ .site-footer .sf-states a{min-height:36px} }
-@media (max-width:759.98px){ .sf-cols.sf-cols-4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+#landing .site-footer:not(#_),.site-footer.landing-footer:not(#_){margin:0;border-top:1px solid rgba(255,255,255,.14)}
+/* The state pages carry the same footer straight after the gates (no #landing section there). */
+#authGate[hidden] ~ .landing-footer{display:none}
 .landing-btn{display:inline-block;background:var(--forest);color:var(--paper-white);border:0;border-radius:var(--radius);height:48px;padding:0 1.4rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;font-size:.85rem}
 .landing-btn:hover{background:var(--copper-deep)}
 
@@ -2351,6 +2347,8 @@ html[lang="es"] .nav-bottom .nav-bottom-item:not(#_){letter-spacing:0!important;
 .pf-tab[aria-selected="true"]{background:var(--forest,#1F3A2E);border-color:var(--forest,#1F3A2E);color:#F8F8F5}
 :root[data-theme="dark"] .pf-tab[aria-selected="true"]{color:#141C18}
 .pf-tab:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+/* Phone: the four tabs in two rows, never cut off at the edge (2026-12-10). */
+@media (max-width:519.98px){ .pf-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible} .pf-tab{padding:.4rem .6rem;white-space:normal;text-align:center} }
 .pf-group{margin:1.3rem 0 .45rem;font:500 .7rem/1.2 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
 .pf-rows{background:var(--paper-white);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 .pf-row-line{display:flex;align-items:center;gap:.8rem;min-height:48px;padding:.55rem .9rem;border-top:1px solid var(--rule);font-size:.9rem}
@@ -2417,21 +2415,68 @@ html[lang="es"] .nav-bottom .nav-bottom-item:not(#_){letter-spacing:0!important;
 .help-sec p{line-height:1.55;max-width:66ch}
 .help-links{display:flex;flex-wrap:wrap;gap:.5rem}
 #helpHow h3.simple-group{font-size:.9rem}
+/* Help page polish (2026-12-10): the topic button is a row like its neighbours,
+   section titles read as titles, the two "go to" buttons get real padding. */
+button.help-contact-row:not(#_){width:100%;height:auto;min-height:52px;margin:0;padding:.6rem .9rem;background:none;border:0;border-radius:0;box-shadow:none;
+  color:var(--ink);font:400 .95rem/1.4 var(--font-sans);letter-spacing:0;text-transform:none;text-align:left;cursor:pointer}
+button.help-contact-row:not(#_):hover,button.help-contact-row:not(#_):focus-visible{background:var(--stone-2,#EEF1EC)}
+#pageHelp h2.simple-group:not(#_){margin:2.2rem 0 .75rem;font:500 1.2rem/1.3 var(--font-display);letter-spacing:0;text-transform:none;color:var(--ink)}
+#pageHelp #helpFaq h2.simple-group:not(#_){margin-top:1.6rem}
+#pageHelp #helpHow h3.simple-group:not(#_){margin:1.6rem 0 .5rem;font:600 .76rem/1.2 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+#pageHelp .help-links .detail-btn:not(#_){padding:.65rem 1.1rem!important;height:auto;min-height:44px}
+#pageHelp .help-path{margin:.9rem 0 .4rem}
 
-/* The site footer: under every page of the app */
-.site-footer{margin:2.5rem 0 0;padding:1.6rem 1.2rem 1.3rem;background:var(--forest,#1F3A2E);color:#DCE5DF}
+/* The site footer (redesigned 2026-12-10): one design on the signed-out page,
+   the state pages and under every page of the app (app.js installSiteFooter);
+   the public guides draw the same layout from guides.css. A brand block
+   (monogram, wordmark, one line, round social buttons), three link columns,
+   a compact states row, a thin bottom bar. Desktop: brand + 3 columns in one
+   row. Phone: brand full width, Learn | Company, Legal below in the same two
+   columns. Links never underline (hover/focus brighten instead), so a tapped
+   link on a phone does not stay underlined. */
+.site-footer{margin:2.5rem 0 0;padding:2.75rem 1.25rem 1.5rem;background:var(--forest,#1F3A2E);color:#DCE5DF;text-align:left}
 :root[data-theme="dark"] .site-footer{background:#0F1512;color:#C9D6CE;border-top:1px solid var(--rule)}
-.sf-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 1.4rem;max-width:1100px;margin:0 auto}
-.sf-head{margin:0 0 .45rem;font:500 .72rem/1.2 var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:#fff}
-.sf-col ul{list-style:none;margin:0;padding:0}
+.sf-wrap{max-width:1120px;margin:0 auto}
+.sf-top{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(3,minmax(0,1fr));gap:2rem 2.5rem;align-items:start}
+.sf-brand{max-width:22rem}
+.site-footer .sf-logo{display:inline-flex;align-items:center;gap:.75rem;min-height:44px;color:#F8F8F5;text-decoration:none}
+.sf-mark{display:block;width:40px;height:40px;border-radius:9px;box-shadow:0 0 0 1px rgba(248,248,245,.4)}
+.sf-word{font:500 1.08rem/1 var(--font-display);letter-spacing:.24em;color:#F8F8F5}
+.sf-tag{margin:.7rem 0 0;font:400 .95rem/1.5 var(--font-sans);color:#C9D6CE}
+.sf-social{list-style:none;margin:1.15rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.65rem}
+.sf-social li{margin:0}
+.site-footer .sf-soc{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;border-radius:50%;border:1px solid rgba(248,248,245,.5);color:#F8F8F5;background:transparent;text-decoration:none;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.sf-soc svg{display:block;width:18px;height:18px;fill:currentColor}
+.sf-head{margin:0 0 .85rem;font:600 .8rem/1.2 var(--font-display);letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.sf-col ul{list-style:none;margin:0;padding:0;display:grid;gap:.1rem}
 .sf-col li{margin:0}
-.site-footer a,.site-footer .sf-link{display:inline-flex;align-items:center;min-height:36px;color:#DCE5DF;text-decoration:none;font:400 .88rem/1.3 var(--font-sans);background:none;border:0;padding:0;cursor:pointer}
-.site-footer a:hover,.site-footer .sf-link:hover,.site-footer a:focus-visible,.site-footer .sf-link:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
-.site-footer a:focus-visible,.site-footer .sf-link:focus-visible{outline:2px solid #C9A45C;outline-offset:2px}
-.sf-fine{max-width:1100px;margin:1.1rem auto 0;padding-top:.9rem;border-top:1px solid rgba(255,255,255,.18);font-size:.76rem;line-height:1.5;color:#C3D0C7}
-@media (pointer:coarse){ .site-footer a,.site-footer .sf-link{min-height:44px} }
-@media (max-width:1023.98px){ html.has-bottombar .site-footer{padding-bottom:calc(1.3rem + 76px + env(safe-area-inset-bottom,0px))} }
+.site-footer .sf-col a{display:inline-flex;align-items:center;min-height:34px;color:#DCE5DF;text-decoration:none;font:400 .93rem/1.35 var(--font-sans);text-align:left}
+.sf-states-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem 1.5rem;margin-top:2.25rem;padding-top:1.35rem;border-top:1px solid rgba(255,255,255,.14)}
+.sf-states-row .sf-head{margin:0;flex:none}
+.sf-states{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 1.15rem;flex:1 1 20rem}
+.sf-states li{margin:0}
+.site-footer .sf-states a{display:inline-flex;align-items:center;min-height:30px;color:#C3D0C7;text-decoration:none;font:400 .84rem/1.3 var(--font-sans)}
+.sf-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.35rem 1.5rem;margin-top:1.35rem;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,.14);font:400 .8rem/1.5 var(--font-sans);color:#AFC0B5}
+.sf-bottom p{margin:0}
+.site-footer a{text-decoration:none!important}
+@media (hover:hover){
+  .site-footer .sf-col a:hover,.site-footer .sf-states a:hover,.site-footer .sf-logo:hover .sf-word{color:#fff}
+  .site-footer .sf-soc:hover{background:#F8F8F5;color:#1F3A2E;border-color:#F8F8F5}
+}
+.site-footer a:focus-visible{outline:2px solid #C9A45C;outline-offset:3px;border-radius:3px}
+.site-footer .sf-soc:focus-visible{border-radius:50%}
+@media (pointer:coarse){ .site-footer .sf-col a{min-height:40px} .site-footer .sf-states a{min-height:36px} }
+@media (max-width:899.98px){
+  .sf-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem}
+  .sf-brand{grid-column:1 / -1;max-width:none}
+  .sf-col.sf-legal{grid-column:1 / -1}
+  .sf-col.sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;column-gap:1.5rem}
+  .sf-states-row{display:block}
+  .sf-states-row .sf-head{margin:0 0 .5rem}
+  .sf-states{gap:0 1rem}
+  .sf-bottom{flex-direction:column}
+}
+@media (max-width:1023.98px){ html.has-bottombar #app .site-footer{padding-bottom:calc(1.5rem + 76px + env(safe-area-inset-bottom,0px))} }
 .account-menu #themeIcon{display:none}
 .pf-page .detail-btn:not(#_){padding:.55rem 1.1rem!important;max-width:100%;white-space:normal;text-align:center}
-.site-footer{text-align:left}
 @media (max-width:1023.98px){ .account-badge:not(#_){min-height:44px} }

@@ -9,15 +9,16 @@ teaches the process itself. The free part is built; the parts that may be charge
 
 | file | what |
 |---|---|
-| `public/learn.json` | the lessons, hand-written, English (greeting, disclaimer, steps, three courses, coming-soon cards) |
+| `public/learn.json` | the lessons, hand-written, English (greeting, disclaimer, steps, three courses, coming-soon cards), and the `videos` setting |
+| `public/learn-states.json` | Learn by state: per state and ledger, `offered` YES / NO / UNCLEAR, `local_name`, `summary`, `key_facts`, `sources` (title, url, quote, observed_on) |
 | `public/learn.js` | the page module, loaded on demand by `app.js` (`showPage("learn")` -> `import("./learn.js")`) |
 | `public/learn.css` | its styles (identity.css tokens: forest, brass, card, ink; light and dark) |
 | `public/lang-es.js` | Spanish for every visible string, including every lesson sentence |
 | `tests/python/test_learn.py` | pins the structure and the content rules |
 | `tests/run_test.mjs` | the `learn*` checks (page, lessons, progress, Listen, coming soon, guide link, Spanish) |
 
-All three files are mirrored (`sync-public-to-root.yml` FILES, `DEPLOYED_BUNDLE_FILES`), precached by `sw.js`
-(`tdw-shell-v222`) and revalidated (`_headers` no-cache).
+All four data/module files are mirrored (`sync-public-to-root.yml` FILES, `DEPLOYED_BUNDLE_FILES`), precached by `sw.js`
+(`tdw-shell-v225`; `learn-states.json` since v225) and revalidated (`_headers` no-cache).
 
 ## Page
 
@@ -41,6 +42,50 @@ All three files are mirrored (`sync-public-to-root.yml` FILES, `DEPLOYED_BUNDLE_
   course shows "N of 5 done". Nothing is sent to the server.
 - **Coming soon:** County walkthroughs, Printable county checklists, Live monthly Q&A, Practice case studies. Muted
   cards with the words "Coming soon"; no price, no link, no button.
+
+## Learn by state (2026-12-10)
+
+Owner: "The learn page would be something separate... if you click a state, you have the 3 ledgers and a 90-second
+video [per ledger]. If it's a lien and they don't offer it in that state, make a small video: this product is not
+offered here [pointing to the other videos]."
+
+- **Route:** `#/learn?state=<code>` (any `STATE_META` state; `?lesson=` still works alongside). Without `state` the
+  page's own state is shown. Changing the picker rewrites the hash (replaceState). Switching the app's state in the
+  header drops `state`, so the new state's cards show.
+- **Cards:** one per ledger (Available / Auctions / Liens & Certificates, ledger colours), from
+  `learn-states.json` only - nothing is added or rounded:
+  - `YES`: "Offered in <State>", "Called here: <local_name>", the ledger's video tile, the summary, "Key facts",
+    and "Source: <title>" links (https only) with the date they were checked.
+  - `NO`: "Not sold in <State>", the reason (the bracketed part of `local_name`, e.g. "None (Texas sells the
+    property, not lien certificates)"), the not-offered clip, the summary, and buttons to the other two ledgers'
+    videos (they play the video if it is set, else scroll to and focus that tile).
+  - `UNCLEAR`: "Not confirmed yet for <State>", the summary, a line that it is not confirmed, and a link to the
+    Buyer's Guide for that ledger on that state's page. It never says "Offered".
+  - A state missing from the file shows all three as UNCLEAR.
+- **Language:** the state text (local name, summary, facts, source titles) stays in English (`data-no-lang`), like
+  the Buyer's Guide answers; in Spanish a line says so. All chrome is in `lang-es.js` (badges via `patterns`).
+- **Statute numbers** are allowed in the state facts; the no-digit rule below is for the course lessons only.
+
+### Videos: where the files go
+
+`public/learn.json`:
+
+```json
+"videos": {
+  "AVAILABLE":          {"url": "/media/learn-available.mp4", "captions": "/media/learn-available.vtt"},
+  "AUCTIONS":           {"url": "", "captions": ""},
+  "LIENS_CERTIFICATES": {"url": "", "captions": ""},
+  "notOffered":         {"url": "", "captions": ""}
+}
+```
+
+The three ledger videos are general (the same for every state); `notOffered` is the one "this is not offered here"
+clip. A url must be a file on this site (the CSP allows media from 'self'; any other origin is ignored). While a url
+is empty the tile is a "Video coming soon" poster with no link. Set, the tile is a button that opens `#learnPlayer`:
+the landing page's `#introPlayer` pattern (native `<dialog>`, the WebVTT captions track when `captions` is set, Esc /
+close / backdrop close it, focus returns to the tile). Put the files in the repo (e.g. `public/media/`, and add them
+to the sync FILES list) or another same-origin path, then bump `sw.js`. Tests can set one without editing the file:
+`(await import('/learn.js')).setVideo('AUCTIONS', { url: '/media/x.mp4' })`.
 
 ## Content rules (pinned by `tests/python/test_learn.py`)
 
