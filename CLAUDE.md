@@ -4320,3 +4320,17 @@ Full description: `docs/small-strips-and-easements.md`.
   the public listings pages never read them. The old "Hide slivers < 0.10 acre" box is gone.
 - **Larger land:** 1+ / 5+ / 10+ acres choices in the size control (`#acreQuick`), sort "Size, largest first" (`sizeDesc`).
   Stub knob `?remnants=1` (pr1 easement, pr2 600 sq ft strip, pr3 normal 1,150 sq ft lot, pr4 12 acres).
+
+## New county lists: Hennepin MN, Greenville SC (2026-12-10, PR open, no migration)
+
+Details and the lists checked but not added: `docs/new-sources-2026-10-26.md` ("Added 2026-12-10").
+- `mn_hennepin_tax_forfeit` (AUCTIONS): Hennepin's ePropertyPlus inventory site; only currentStatus 'For Sale-Auction'
+  is read (adjacent-owner offers never); amount = the portal's own "Opening Bid" custom field, never minimumBid.
+- `sc_greenville_forfeited_land` (AVAILABLE): `sc_flc.FlcConfig.empty_phrase` / `empty_only` - EMPTY only on the
+  county's own "no Forfeited Land Properties available" statement, FAILED on any other document until its columns
+  are observed. Same owner decision as 2026-10-26 (INTERIM records, APPROVED). `sw.js` -> `tdw-shell-v229`.
+- **Second batch (same day):** `az_lapaz_tax_deeded_land`, `pa_erie_repository` (runner kind `xlsx`: one workbook,
+  `document_sheet`), `pa_schuylkill_repository`, `mn_stlouis_settlement_sale`, `mn_itasca_tax_forfeited_otc` (all
+  AVAILABLE), `mn_itasca_emv_auction` (AUCTIONS), `mn_crowwing_otc`. `tabular.text_line_rows()` is
+  `pdf_text_line_rows`' rule over already-extracted lines; a money cell printed with stray spaces is joined. Owner
+  columns are never mapped. Live rows 2026-12-10: 22 / 160 / 378 / 275 / 6 / 21 / 153. `sw.js` -> `tdw-shell-v230`.

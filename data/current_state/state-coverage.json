@@ -1512,9 +1512,10 @@
     "AVAILABLE": {
      "acquisition": {
       "by_status": {
+       "NOT_FOUND": 1,
        "VERIFIED": 1
       },
-      "units": 1,
+      "units": 2,
       "verified_units": [
        "Maricopa (az_maricopa_tax_deeded_land)"
       ]
@@ -1545,14 +1546,32 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 1,
+      "approved_for_customers": 2,
       "counties": [
+       "La Paz",
        "Maricopa"
       ],
-      "implemented": 1,
-      "known": 1,
-      "restricted": 1,
+      "implemented": 2,
+      "known": 2,
+      "restricted": 2,
       "rows": [
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.lapaz.gov/DocumentCenter/View/9667/2026-Compiled-Tax-Deeded-Property-List-40626",
+        "county": "La Paz",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state AZ",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "La Paz County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "az_lapaz_tax_deeded_land",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
         "approved_for_customers": true,
@@ -1571,7 +1590,7 @@
         "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 1
+      "with_evidence": 2
      },
      "tracked": "TRACKED",
      "withheld": null
@@ -9466,14 +9485,50 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 1,
+      "approved_for_customers": 3,
       "counties": [
+       "Hennepin",
+       "Itasca",
        "Wright"
       ],
-      "implemented": 1,
-      "known": 1,
-      "restricted": 1,
+      "implemented": 3,
+      "known": 3,
+      "restricted": 3,
       "rows": [
+       {
+        "amount_kind": "OPENING_BID",
+        "approved_for_customers": true,
+        "canonical_url": "https://public-hennepin.epropertyplus.com/landmgmtpub/app/base/landing",
+        "county": "Hennepin",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state MN",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Hennepin County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "mn_hennepin_tax_forfeit",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "OPENING_BID",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.itascacountymn.gov/304/Real-Estate",
+        "county": "Itasca",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state MN",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Itasca County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "mn_itasca_emv_auction",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
        {
         "amount_kind": "OPENING_BID",
         "approved_for_customers": true,
@@ -9492,7 +9547,7 @@
         "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 1
+      "with_evidence": 3
      },
      "tracked": "TRACKED",
      "withheld": null
@@ -9500,10 +9555,10 @@
     "AVAILABLE": {
      "acquisition": {
       "by_status": {
-       "NOT_FOUND": 2,
+       "NOT_FOUND": 5,
        "VERIFIED": 1
       },
-      "units": 3,
+      "units": 6,
       "verified_units": [
        "Ramsey (mn_ramsey_tax_forfeit)"
       ]
@@ -9646,15 +9701,35 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 3,
+      "approved_for_customers": 6,
       "counties": [
+       "Crow Wing",
        "Hubbard",
-       "Ramsey"
+       "Itasca",
+       "Ramsey",
+       "St. Louis"
       ],
-      "implemented": 3,
-      "known": 3,
-      "restricted": 3,
+      "implemented": 6,
+      "known": 6,
+      "restricted": 6,
       "rows": [
+       {
+        "amount_kind": "FIXED_PURCHASE_PRICE",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.crowwing.gov/DocumentCenter/View/23837",
+        "county": "Crow Wing",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state MN",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Crow Wing County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "mn_crowwing_otc",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
        {
         "amount_kind": "OPENING_BID",
         "approved_for_customers": true,
@@ -9669,6 +9744,23 @@
         "publishing_unit_name": "Hubbard County",
         "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
         "source_id": "mn_hubbard_tfl_otc",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.itascacountymn.gov/304/Real-Estate",
+        "county": "Itasca",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state MN",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Itasca County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "mn_itasca_tax_forfeited_otc",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
@@ -9705,9 +9797,26 @@
         "source_id": "mn_stpaul_hra_properties",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "FIXED_PURCHASE_PRICE",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.stlouiscountymn.gov/departments-a-z/land-minerals/sales-and-contracts/tax-forfeited-land-sales",
+        "county": "St. Louis",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state MN",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "St. Louis County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "mn_stlouis_settlement_sale",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 3
+      "with_evidence": 6
      },
      "tracked": "TRACKED",
      "withheld": {
@@ -10333,9 +10442,10 @@
      "acquisition": {
       "by_status": {
        "NEEDS_REVIEW": 1,
+       "NOT_FOUND": 2,
        "VERIFIED": 1
       },
-      "units": 2,
+      "units": 4,
       "verified_units": [
        "Fayette (pa_fayette_repository)"
       ]
@@ -10478,14 +10588,16 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 2,
+      "approved_for_customers": 4,
       "counties": [
        "Allegheny",
-       "Fayette"
+       "Erie",
+       "Fayette",
+       "Schuylkill"
       ],
-      "implemented": 2,
-      "known": 2,
-      "restricted": 2,
+      "implemented": 4,
+      "known": 4,
+      "restricted": 4,
       "rows": [
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
@@ -10505,6 +10617,23 @@
         "verification_status": "PRODUCTION_VERIFIED"
        },
        {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://eriecountypa.gov/departments/tax-claim-and-revenue/tax-sales/",
+        "county": "Erie",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state PA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Erie County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "pa_erie_repository",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
         "amount_kind": "OPENING_BID",
         "approved_for_customers": true,
         "canonical_url": "https://www.fayettecountypa.org/930/Repository-Sale",
@@ -10520,9 +10649,26 @@
         "source_id": "pa_fayette_repository",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "OPENING_BID",
+        "approved_for_customers": true,
+        "canonical_url": "https://schuylkillcountytaxclaim.com/repository/",
+        "county": "Schuylkill",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state PA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Schuylkill County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "pa_schuylkill_repository",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 2
+      "with_evidence": 4
      },
      "tracked": "TRACKED",
      "withheld": {
@@ -10787,9 +10933,10 @@
     "AVAILABLE": {
      "acquisition": {
       "by_status": {
+       "NOT_FOUND": 1,
        "VERIFIED": 2
       },
-      "units": 2,
+      "units": 3,
       "verified_units": [
        "Georgetown (sc_georgetown_forfeited_land)",
        "Horry (sc_horry_forfeited_land)"
@@ -10954,14 +11101,15 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 2,
+      "approved_for_customers": 3,
       "counties": [
        "Georgetown",
+       "Greenville",
        "Horry"
       ],
-      "implemented": 2,
-      "known": 2,
-      "restricted": 2,
+      "implemented": 3,
+      "known": 3,
+      "restricted": 3,
       "rows": [
        {
         "amount_kind": "OPENING_BID",
@@ -10977,6 +11125,23 @@
         "publishing_unit_name": "Georgetown County",
         "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
         "source_id": "sc_georgetown_forfeited_land",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.greenvillecounty.org/Treasurer/",
+        "county": "Greenville",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state SC",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-10",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Greenville County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "sc_greenville_forfeited_land",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
@@ -10998,7 +11163,7 @@
         "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 2
+      "with_evidence": 3
      },
      "tracked": "TRACKED",
      "withheld": {

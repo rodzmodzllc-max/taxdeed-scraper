@@ -427,7 +427,7 @@ def test_x01_fl_tx_al_ar_la_az_regressions():
                               ("AZ", "az_maricopa_state_cp", "LIENS_CERTIFICATES")):
         # AZ (2026-11-30): the old search-index candidate stays as it was; the three live sources are tested in
         # tests/python/test_arizona_sources.py.
-        rows = [r for r in ROWS if r.state == code and r.source_id not in EX.AZ_SOURCE_IDS | EX.AL_SOURCE_IDS]   # AL: test_alabama_transcripts.py
+        rows = [r for r in ROWS if r.state == code and r.source_id not in EX.AZ_SOURCE_IDS | EX.AL_SOURCE_IDS | {"az_lapaz_tax_deeded_land"}]   # AL: test_alabama_transcripts.py
         assert len(rows) == 1 and rows[0].source_id == sid and rows[0].ledger_set == {ledger} and not rows[0].runnable
         assert rows[0].publication_status == "UNREVIEWED" and rows[0].purchase_path_mode in ("", "online_instructions", "application")
     # LA (activated 2026-09-30): one production row, reviewed APPROVED, runnable, no purchase path.

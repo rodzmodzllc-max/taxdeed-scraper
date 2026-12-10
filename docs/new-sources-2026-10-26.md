@@ -94,3 +94,62 @@ Not added the same day:
 - St. Croix County, WI (sccwi.gov/708/Tax-Deed-Property): two parcels published as free text, not a table or
   layer; needs its own parser. Morgan County, CO county-held certificates were already collected
   (`co_morgan_county_held_certificates`).
+
+## Added 2026-12-10: Hennepin County, MN (Auctions) and Greenville County, SC (Available)
+
+Owner, 2026-12-10: "We need to get these properties on this site... every county." Same owner decision as this
+sprint (INTERIM discover / fetch / parse / store / display / link records expiring 2027-04-12, never redistribute;
+publication APPROVED, legal review pending). Each list was opened live, read-only, that day.
+
+- `mn_hennepin_tax_forfeit`: the county's tax-forfeited land page (hennepincounty.gov/tfl) says "Properties for sale
+  are listed on our tax-forfeited land inventory site" - the ePropertyPlus portal public-hennepin. Live read:
+  147 rows, all Hennepin; currentStatus For Sale-Auction 25, For Sale-Adjacent Owner 14, Sold 62, Purchase in
+  Process 29, Sold-Pending Claims Review 13, Forfeited 4. Only For Sale-Auction is read (AUCTIONS; the county sells
+  by online auction; the portal publishes no sale date). Adjacent-owner offers are not open to the public and are
+  never read. Amount = the portal's own custom field labelled "Opening Bid" (d_custom_0007, 2 of 25 rows;
+  minimumBid is 0 / empty on every offered row and is not read). Points are the portal's own (8 of 25).
+  Read COMPLETE, 25 rows.
+- `sc_greenville_forfeited_land`: the Treasurer's page links "FLC Properties" (pdf/FLCProperties.pdf). Live read: one
+  page, no table, "Currently there are no Forfeited Land Properties available. Please check back." (document
+  metadata 2024-12-17). `sc_flc.GREENVILLE` reads EMPTY (`empty_marker`) on that statement only; any document
+  without it reads FAILED (`FORMAT_NOT_YET_OBSERVED`) until a populated list's columns have been observed - no
+  column map is guessed and no false EMPTY can close a row.
+
+Checked the same day and NOT added (nothing bypassed):
+- Baker, FL - bakerclerk.com/wp-content/uploads/Lands-Available.pdf: Cloudflare "Just a moment..." challenge (403).
+- Escambia, FL - public.escambiaclerk.com/taxsale/landsavailable.asp: Cloudflare challenge (403), as before.
+- Richland, SC - Forfeited-Land-Available page: Akamai "Access Denied" (403), as on 2026-10-02.
+- Travis, TX - the given resale list URL answers 404; the Tax Office's foreclosed-property page now sends resales
+  to travis.texas.realforeclose.com (RealAuction, already read as `tx_realauction` for auctions; RealAuction refused
+  automated collection, owner decision pending - not added as a second reader).
+- Washington, MN - the tax-forfeited land page publishes its one parcel as prose (no table, file or layer); its
+  2nd auction was 2026-12-07.
+- Charleston, SC - the Delinquent Tax page's RP-Tax-Sale-Listing.xlsx (1,174 rows) is the list for the sale held
+  2026-11-09 (past); the Sealed-Bid-list.xlsx is the 2022 tax sale's. Neither is current inventory.
+
+## Added 2026-12-10 (second batch): La Paz AZ, Erie and Schuylkill PA, St. Louis / Itasca / Crow Wing MN
+
+Same owner decision and records as the batch above (INTERIM discover / fetch / parse / store / display / link,
+`INTERNAL_RISK_ACCEPTANCE`, expiring 2027-04-12; APPROVED). Each list was read live, read-only, on 2026-12-10
+(counts only):
+
+| Source | Ledger | Kind | Rows | What is read |
+|---|---|---|---|---|
+| `az_lapaz_tax_deeded_land` | Available | `pdf_text_lines` | 22 | "2026 Compiled Tax Deeded Properties for Sale" (dated 4-06-2026): `Parcel # <id> $<total taxes, interest, dues, penalties & costs>`; the former-owner lines are never read. Written bid on the Board's form. |
+| `pa_erie_repository` | Available | `xlsx` (new runner kind) | 160 | The Tax Sales page's "Repository List" workbook; 7 rows marked `PENDING` are not offered. No per-parcel figure (one $250.00 minimum). |
+| `pa_schuylkill_repository` | Available | `pdf_table` | 378 | "Repository Listing as of 7-13-26": PARCEL / PROPERTY LOCATION / OPENING BID; the OWNER column is never mapped. |
+| `mn_stlouis_settlement_sale` | Available | `pdf_text_lines` | 275 | Winter 2026-27 settlement sale "Available" book: one line per tract, PIN and the listed total price (sold over the counter, first come first served). |
+| `mn_itasca_tax_forfeited_otc` | Available | `pdf_text_lines` | 6 | 2026 OTC General Listing (revised 8/18/2026): PID and appraised value. |
+| `mn_itasca_emv_auction` | Auctions | `pdf_text_lines` | 21 | EMV Auction Listing 12-14-2026: PID and EMV (the starting figure). A figure printed with a stray space ("$ 2 ,413,800.00") is joined inside its money cell only. |
+| `mn_crowwing_otc` | Available | `pdf_table` | 153 | 2026 Over the Counter List 12/08/2026: RE Code(s), Description, Sales Price. |
+
+Checked, not added: Mohave AZ (over-the-counter window ended 2026-11-30, no list linked); Macomb MI (both 2026
+auctions held); Kalamazoo MI land bank (0 offered rows); Butler and Mercer PA (owner and description printed as one
+line, figures historical); Pine MN (3 tracts inside a resolution PDF); Aitkin MN (flyer, no table); Forest WI and El
+Paso CO (April 2026 lists, stale); Langlade WI (no list link); Tuscaloosa AL (rows lead with names; the State already
+holds that inventory, `al_ador_transcripts`).
+
+Refused to an automated client (403 / challenge) - never worked around: Baker County Clerk of Court FL, Escambia
+County Clerk of the Circuit Court & Comptroller FL, Richland County SC Forfeited Land Commission, Pinal County
+Treasurer AZ, Yavapai County AZ, Racine County Treasurer WI, Rock County Treasurer WI, and oktaxrolls.com (the host of
+several Oklahoma county treasurers' lists).
