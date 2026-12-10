@@ -4812,6 +4812,16 @@
     "AUCTIONS": {
      "coverage": [
       {
+       "county": "Hennepin",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "mn_hennepin_tax_forfeit"
+        }
+       ]
+      },
+      {
        "county": "Wright",
        "sources": [
         {
@@ -4827,7 +4837,7 @@
      "eligibility_source_url": "https://services2.arcgis.com/CiQCvRGImIxsaFnM/arcgis/rest/services/Tax_Forfeited_Parcels/FeatureServer/0",
      "eligibility_verified_on": "2026-10-26",
      "meaning": "An online auction of tax-forfeited land the county holds (Wright County).",
-     "note": "Wright County's tax-forfeited parcels offered at the county's online auction (collected since 2026-10-27).",
+     "note": "Wright County's tax-forfeited parcels offered at the county's online auction (collected since 2026-10-27) and Hennepin County's tax-forfeited land listed for auction on its inventory site (since 2026-12-10).",
      "office": "Wright County (tax-forfeited land)",
      "status": "TRACKED"
     },
@@ -5413,6 +5423,16 @@
        ]
       },
       {
+       "county": "Greenville",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "sc_greenville_forfeited_land"
+        }
+       ]
+      },
+      {
        "county": "Horry",
        "sources": [
         {
@@ -5428,7 +5448,7 @@
      "eligibility_source_url": "https://www.gtcountysc.gov/415/Forfeited-Land-Commission",
      "eligibility_verified_on": "2026-10-02",
      "meaning": "Forfeited Land Commission property: parcels bid in by the county at the tax sale, offered after the redemption period.",
-     "note": "Horry and Georgetown Forfeited Land Commission lists (approved for customer publication by the owner's 2026-10-26 decision; legal review pending).",
+     "note": "Horry, Georgetown and Greenville Forfeited Land Commission lists (Greenville added 2026-12-10, its list currently states it has no properties) (approved for customer publication by the owner's 2026-10-26 decision; legal review pending).",
      "office": "Forfeited Land Commission (per county)",
      "status": "TRACKED"
     },
@@ -9731,7 +9751,7 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 1,
     "NOT_VERIFIED": 4,
-    "PASS": 19
+    "PASS": 20
    },
    "findings": [
     {
@@ -9748,21 +9768,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 1 source(s) (mn_wright_tax_forfeit) read 2026-10-26",
+     "detail": "COUNTY_DEPENDENT: 2 source(s) (mn_hennepin_tax_forfeit, mn_wright_tax_forfeit) read 2026-10-26",
      "state": "MN",
      "status": "PASS",
      "subject": "AUCTIONS"
     },
     {
      "check": "county_coverage",
-     "detail": "1 county: Wright",
+     "detail": "2 counties: Hennepin, Wright",
      "state": "MN",
      "status": "PASS",
      "subject": "AUCTIONS"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: mn_wright_tax_forfeit",
+     "detail": "TRACKED: mn_hennepin_tax_forfeit, mn_wright_tax_forfeit",
      "state": "MN",
      "status": "PASS",
      "subject": "AUCTIONS"
@@ -9835,6 +9855,13 @@
      "detail": "every rule is at version 1",
      "state": "MN",
      "status": "PASS"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AUCTIONS",
+     "state": "MN",
+     "status": "PASS",
+     "subject": "mn_hennepin_tax_forfeit"
     },
     {
      "check": "source_classification",
@@ -10365,7 +10392,7 @@
     "BLOCKED": 0,
     "FAIL": 0,
     "NOT_APPLICABLE": 1,
-    "NOT_VERIFIED": 3,
+    "NOT_VERIFIED": 4,
     "PASS": 21
    },
    "findings": [
@@ -10411,21 +10438,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 2 source(s) (sc_georgetown_forfeited_land, sc_horry_forfeited_land) read 2026-10-02",
+     "detail": "COUNTY_DEPENDENT: 3 source(s) (sc_georgetown_forfeited_land, sc_greenville_forfeited_land, sc_horry_forfeited_land) read 2026-10-02",
      "state": "SC",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "2 counties: Georgetown, Horry",
+     "detail": "3 counties: Georgetown, Greenville, Horry",
      "state": "SC",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: sc_georgetown_forfeited_land, sc_horry_forfeited_land",
+     "detail": "TRACKED: sc_georgetown_forfeited_land, sc_greenville_forfeited_land, sc_horry_forfeited_land",
      "state": "SC",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -10483,6 +10510,13 @@
      "detail": "AVAILABLE",
      "state": "SC",
      "status": "PASS",
+     "subject": "sc_greenville_forfeited_land"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "SC",
+     "status": "PASS",
      "subject": "sc_horry_forfeited_land"
     },
     {
@@ -10508,15 +10542,15 @@
     },
     {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (2)",
+     "detail": "every AVAILABLE source has a terms row (3)",
      "state": "SC",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "2/2 AVAILABLE unit(s) with a verified official process",
+     "detail": "2/3 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "SC",
-     "status": "PASS"
+     "status": "NOT_VERIFIED"
     },
     {
      "check": "state_page",

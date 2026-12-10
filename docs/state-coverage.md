@@ -96,7 +96,7 @@ MI - LIENS_CERTIFICATES: eligibility NOT_VERIFIED; no production source
 
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
-| AUCTIONS | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 1 / 1 / 1 | - | - | - | 0 of 0 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
+| AUCTIONS | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 2 / 2 / 2 | - | - | - | 0 of 0 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
 | AVAILABLE | COUNTY_DEPENDENT | CURRENT | 3 / 3 / 3 | 2 | 0 | 0 | 1 of 3 | Keep reading; raise field population where a verified official layer exists (see fields). |
 | LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
 MN - AUCTIONS: no row and no read recorded in the snapshot
@@ -149,7 +149,7 @@ PA - LIENS_CERTIFICATES: eligibility NOT_VERIFIED; no production source
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
 | AUCTIONS | COUNTY_DEPENDENT | CURRENT | 3 / 3 / 3 | 853 | 0 | 0 | 0 of 0 | Keep reading; raise field population where a verified official layer exists (see fields). |
-| AVAILABLE | COUNTY_DEPENDENT | CURRENT | 2 / 2 / 2 | 52 | 0 | 0 | 2 of 2 | Keep reading; raise field population where a verified official layer exists (see fields). |
+| AVAILABLE | COUNTY_DEPENDENT | CURRENT | 3 / 3 / 3 | 52 | 0 | 0 | 2 of 3 | Keep reading; raise field population where a verified official layer exists (see fields). |
 | LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
 
 SC - AUCTIONS field population (active rows, snapshot): amount 0/853; bid_amount_mismatch 0/853; coords 853/853; dup_parcel 0/853; flood_checked 853/853; laft_bid_without_amount 0/853; link_not_https 0/853; list_as_of 0/853; list_as_of_future 0/853; never_seen 0/853; parcel 853/853; parcel_no_digit 0/853; past_sale 0/853; path_typed 853/853; provenance 853/853; seen_gt36h 0/853; seen_order_bad 0/853; source_link 853/853

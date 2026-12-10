@@ -9673,6 +9673,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state MN; last completeness UNKNOWN",
+   "county": "Hennepin",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live structure read 2026-12-10: getPublishedProperties 147 rows (currentStatus 'For Sale-Auction' 25, 'For Sale-Adjacent Owner' 14, sold / pending / forfeited 108); getCustomFieldConfigsV2 labels; the county's tax-forfeited land page names the portal as its inventory site): Hennepin County - mn_hennepin_tax_forfeit; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "parcels on the county's published tax / tax-deed sale list (AUCTIONS)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Hennepin County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "MN:Hennepin:mn_hennepin_tax_forfeit",
+   "source_type": "GOVERNMENT",
+   "state": "MN",
+   "url": "https://public-hennepin.epropertyplus.com/landmgmtpub/app/base/landing"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "columns verified live; Fields read live 2026-12-09 (DOTPIN = the parcel number written NN.NN.NNNNN, polygon; 29,248 features). All 7 Hubbard listings read: 7 matched exactly one feature.",
    "county": "Hubbard",
    "evidence": "Fields read live 2026-12-09 (DOTPIN = the parcel number written NN.NN.NNNNN, polygon; 29,248 features). All 7 Hubbard listings read: 7 matched exactly one feature.",
@@ -10453,6 +10475,30 @@
    "source_type": "DOCUMENT",
    "state": "SC",
    "url": "https://www.gtcountysc.gov/415/Forfeited-Land-Commission"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state SC; last completeness UNKNOWN",
+   "county": "Greenville",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: FLCProperties.pdf, one page, the county's own statement 'Currently there are no Forfeited Land Properties available.'; linked from the Treasurer's page): Greenville County - sc_greenville_forfeited_land; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Greenville County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "SC:Greenville:sc_greenville_forfeited_land",
+   "source_type": "DOCUMENT",
+   "state": "SC",
+   "url": "https://www.greenvillecounty.org/Treasurer/"
   },
   {
    "access": "ACCESSIBLE",
@@ -16737,14 +16783,14 @@
    "sources": 102
   },
   "MN": {
-   "APPROVED": 9,
+   "APPROVED": 10,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "GIS": 2,
-    "GOVERNMENT": 7
+    "GOVERNMENT": 8
    },
-   "sources": 9
+   "sources": 10
   },
   "MO": {
    "APPROVED": 7,
@@ -16789,15 +16835,15 @@
    "sources": 9
   },
   "SC": {
-   "APPROVED": 11,
+   "APPROVED": 12,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 8,
    "by_type": {
-    "DOCUMENT": 4,
+    "DOCUMENT": 5,
     "GIS": 5,
     "GOVERNMENT": 10
    },
-   "sources": 19
+   "sources": 20
   },
   "TN": {
    "APPROVED": 3,
