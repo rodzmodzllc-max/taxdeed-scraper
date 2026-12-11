@@ -423,6 +423,8 @@ function openPlayer(data, key, opener) {
     const t = document.createElement("track");
     t.kind = "captions"; t.srclang = "en"; t.label = "English"; t.src = v.captions; t.default = true;
     video.appendChild(t);
+    // The videos carry no voice for now (2026-12-11): captions always show.
+    try { t.track.mode = "showing"; } catch { /* older browsers use default */ }
   }
   if (video.getAttribute("src") !== v.url) video.src = v.url;
   OPENER = opener || null;

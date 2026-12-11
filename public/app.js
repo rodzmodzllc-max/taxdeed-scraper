@@ -104,7 +104,7 @@ const STATE_INFO = STATE_META[PAGE_STATE];
 //                  "/media/taxacq-intro.mp4"): the CSP allows media from 'self' only.
 //   introVideoCaptions - its WebVTT captions file, same rule (optional).
 const FEATURES = Object.freeze({ billing: false, mfa: false, alertsSending: false, paidClasses: false,
-  introVideoUrl: "/media/intro.mp4", introVideoCaptions: "/media/intro.en.vtt" });
+  introVideoUrl: "/media/intro.mp4?v=2", introVideoCaptions: "/media/intro.en.vtt" });
 // Your picture (migration 062, written, NOT applied): a photo or logo in the public
 // `avatars` bucket, or your initials on one of these six brand colours. Until 062
 // exists the colour is kept in this browser only (AVATAR_LOCAL_KEY).
@@ -4056,7 +4056,11 @@ function setAuthMode(mode) {
     if (track && !captions) track.remove();
     const close = () => { if (player.open) player.close(); };
     videoCard.addEventListener("click", () => {
-      if (!video.getAttribute("src")) { video.src = videoUrl; if (track && captions) track.src = captions; }
+      if (!video.getAttribute("src")) {
+        video.src = videoUrl;
+        // No voice on the video for now (2026-12-11): captions always show.
+        if (track && captions) { track.src = captions; track.default = true; try { track.track.mode = "showing"; } catch { /* default covers it */ } }
+      }
       player.classList.remove("is-ended");
       player.showModal();
       document.getElementById("introPlayerClose").focus();
