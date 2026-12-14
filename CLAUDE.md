@@ -4274,6 +4274,11 @@ Owner: teach people how it's done; the paid parts show as "Coming soon". Full de
   (CSP media 'self'); empty = a "Video coming soon" poster, no link. The player is the `#introPlayer` pattern
   (`#learnPlayer`, native `<dialog>`). Paid classes stay "Coming soon" (`FEATURES.paidClasses` off). Tests:
   `learnState*` / `learnVideo*` in `tests/run_test.mjs`, the state tests in `tests/python/test_learn.py`.
+- **More free courses (2026-12-14, sw v239):** eleven courses, 62 lessons, in four `groups` (Start here / Each kind of
+  sale / Go deeper / Using TAXACQ). Lessons may carry `read` (public guide pages; `/guides/{st}/over-the-counter` only
+  where the reader's state sells Available), `see` (a ledger: "See ... now" opens the List) and `try` ("Try it": an
+  app route from `routeFromHash()` or a built public page; every Using TAXACQ lesson has one). Coming soon = the paid
+  modules P1-P9. Same content rules; `test_learn.py` pins groups, order, sizes and every link. Details: `docs/learn.md`.
 
 ## Facts and search fixes (2026-12-14, sw v231, no migration)
 

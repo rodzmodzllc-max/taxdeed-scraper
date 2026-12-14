@@ -4,13 +4,297 @@
   "greeting": "Hi! I'm your TAXACQ guide. Pick a kind of sale and I'll show you how it's done, one short lesson at a time.",
   "disclaimer": "Educational only. Not legal, tax or investment advice.",
   "steps": [
-    {"id": "find", "title": "Find it"},
-    {"id": "check", "title": "Check before you commit"},
-    {"id": "buy", "title": "How to buy"},
-    {"id": "after", "title": "After you buy"},
-    {"id": "risks", "title": "Risks"}
+    {
+      "id": "find",
+      "title": "Find it"
+    },
+    {
+      "id": "check",
+      "title": "Check before you commit"
+    },
+    {
+      "id": "buy",
+      "title": "How to buy"
+    },
+    {
+      "id": "after",
+      "title": "After you buy"
+    },
+    {
+      "id": "risks",
+      "title": "Risks"
+    }
+  ],
+  "groups": [
+    {
+      "id": "start",
+      "title": "Start here",
+      "summary": "New to tax sales? Begin with these two courses: the three ways to buy, and how to read a property record."
+    },
+    {
+      "id": "ledgers",
+      "title": "Each kind of sale",
+      "summary": "One course for each list, from finding a property to the risks, and what to know before you buy."
+    },
+    {
+      "id": "deeper",
+      "title": "Go deeper",
+      "summary": "Checking a property from home, what it really costs, what happens after you win, and bidding and certificates in depth."
+    },
+    {
+      "id": "tutorials",
+      "title": "Using TAXACQ",
+      "summary": "Short how-to lessons for the site itself. Each one ends with a link that opens the real feature."
+    }
   ],
   "courses": [
+    {
+      "id": "start-here",
+      "group": "start",
+      "title": "Start here",
+      "summary": "The three ways to buy, what the site's labels mean, the words you will meet, and your first ten minutes on TAXACQ.",
+      "lessons": [
+        {
+          "id": "start-three-ways",
+          "ledger": "AUCTIONS",
+          "guide_step": "find",
+          "title": "Three ways to buy",
+          "body": [
+            "When property taxes go unpaid long enough, the law lets the local government collect by selling something. What it sells depends on the state, and TAXACQ sorts it into three lists. Auctions are public sales on a set date. Available is property an office already holds and sells from a list, without an auction. Liens & Certificates are claims on the unpaid taxes, not the property itself.",
+            "Each list ends differently. At an auction you may receive a deed, or in some states a deed the owner can still undo for a time. From an Available list you buy from the office that holds the property, often by application or offer. With a certificate you are usually paid back what the law allows if the owner pays the taxes, and only sometimes, after more steps, does it lead to the property.",
+            "Which one suits you is your own decision. Many states use only one or two of the three, so start by learning which ones your state uses."
+          ],
+          "steps": [
+            "Pick your state at the top of the page.",
+            "Open the Start here guide to see which kinds of sale your state uses.",
+            "Open the free course for the list you want to learn first.",
+            "Read the Buyer's Guide for your county before you act."
+          ],
+          "read": [
+            {
+              "title": "How to start: which kind of sale your state uses",
+              "href": "/guides/start"
+            }
+          ]
+        },
+        {
+          "id": "start-lien-deed",
+          "ledger": "LIENS_CERTIFICATES",
+          "guide_step": "find",
+          "title": "Lien states, deed states and redeemable deeds",
+          "body": [
+            "People often call a state a lien state or a deed state. In a lien state, the sale offers a certificate: a claim on the unpaid taxes that earns what the law allows while the owner has time to pay. In a deed state, the sale offers the property itself, and the buyer receives a deed.",
+            "Some states mix the two. A state may sell certificates at what it calls an auction, or sell the property while letting the owner buy it back for a period after the sale, often called a redeemable deed. Some states use different kinds of sale in different counties.",
+            "Local names differ too: tax lien sale, tax certificate sale, tax deed sale, sheriff's sale, commissioner's sale, struck-off or adjudicated property. The name on the notice matters less than what the sale actually transfers, so read what is sold before you register."
+          ],
+          "steps": [
+            "Open the tax lien states page to see where certificates are confirmed.",
+            "Open the redemption guide to see where an owner can still buy the property back after a sale.",
+            "Read your state's Buyer's Guide to learn what its own sale transfers.",
+            "Write down your state's local name for each kind of sale."
+          ],
+          "read": [
+            {
+              "title": "Which states sell tax lien certificates",
+              "href": "/guides/lien-states"
+            },
+            {
+              "title": "Redemption after a sale, state by state",
+              "href": "/guides/redemption"
+            }
+          ]
+        },
+        {
+          "id": "start-labels",
+          "ledger": "AVAILABLE",
+          "guide_step": "find",
+          "title": "What “Offered”, “County by county” and “Not verified yet” mean",
+          "body": [
+            "On Learn by state and on each list, TAXACQ says whether a kind of sale is sold in a state. Offered means an official source confirms the state sells it. County by county, or parish by parish in Louisiana, means only some counties sell it, or each county decides, so check the county's own page.",
+            "Not verified yet means we have not confirmed it from an official source. It does not mean the state does not sell it, and it does not mean it does. Not sold appears only when an official source says the state does not offer it.",
+            "The same honesty runs through the property records. Not published means the source does not say, not that there is no problem. When a figure or a fact is missing, ask the office before you rely on it."
+          ],
+          "steps": [
+            "Open Learn by state and pick your state.",
+            "Read each list's label before you look for property there.",
+            "Treat Not verified yet as a question to ask the county, not an answer.",
+            "Check the county's own page when a list is sold county by county."
+          ]
+        },
+        {
+          "id": "start-first-minutes",
+          "ledger": "AVAILABLE",
+          "guide_step": "find",
+          "title": "Your first ten minutes on TAXACQ",
+          "body": [
+            "Start with the state selector at the top of the page, then pick a list: Available, Auctions or Liens & Certificates. Narrow it to one county with the county picker. A short list is easier to learn from than a whole state.",
+            "Open one property. Its page starts with How to acquire, which names the office and the steps it publishes. Below are the money, the property facts, where each fact came from, and the questions the record does not answer.",
+            "If it is worth a closer look, press Watch to keep it on your watchlist, or watch the county so new listings reach you. Saving a property does not contact the county or reserve the property for you."
+          ],
+          "steps": [
+            "Pick your state and one list.",
+            "Choose one county.",
+            "Open a property and read How to acquire first.",
+            "Press Watch on anything you want to follow.",
+            "Open the Buyer's Guide for that county before you go further."
+          ],
+          "try": {
+            "label": "Open the list",
+            "href": "#/list"
+          }
+        },
+        {
+          "id": "start-words",
+          "ledger": "AUCTIONS",
+          "guide_step": "buy",
+          "title": "Words you will see",
+          "body": [
+            "Opening bid or minimum bid: where bidding starts at an auction, not the final price. Redemption: the owner paying what is owed to end a certificate or take back a sold property. Certificate: the paper a lien buyer receives for paying the taxes.",
+            "Struck off, adjudicated, forfeited and repository: names for property no one bought, now held by a county, a parish, the state or a trustee. Recording: filing your deed with the county so the public record shows you as the owner.",
+            "Quiet title: a court case that settles who owns a property and clears old claims. Surplus or excess proceeds: money left from a sale after the taxes and costs are paid, which the law may set aside for the former owner or others."
+          ],
+          "steps": [
+            "Keep this list open while you read your first records.",
+            "Look up any word on a property page in What the words mean.",
+            "Ask the county office when its own notice uses a word you do not know."
+          ],
+          "try": {
+            "label": "Open How TAXACQ works",
+            "href": "#/help?topic=how"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reading-a-record",
+      "group": "start",
+      "title": "Reading a property record",
+      "summary": "How to read a TAXACQ property page: the card, the figure, how to acquire, where each fact came from, what a gap means, and the pictures.",
+      "lessons": [
+        {
+          "id": "record-card",
+          "ledger": "AVAILABLE",
+          "guide_step": "find",
+          "title": "The card at a glance",
+          "body": [
+            "Each property on a list is a card. The top line names the county, the state and the kind of sale. The stamp tells you the one thing to know first, such as the sale date, that the listing is current, or that the county has not confirmed it lately.",
+            "The figure on the card comes with its own label: opening bid, minimum bid, purchase price, amount due or another kind. Read the label, not just the number. How to buy: confirmed means TAXACQ has read the office's own steps; not yet confirmed means we have not, so ask the office.",
+            "Listing never confirmed, or not re-confirmed by the source, means the office's list has not shown the property recently. Treat it as a question for the office, not as a property you can buy."
+          ],
+          "steps": [
+            "Read the stamp before the figure.",
+            "Read the label next to the figure.",
+            "Check whether How to buy is confirmed.",
+            "Open the card to see the full record."
+          ],
+          "try": {
+            "label": "Open the Available list",
+            "href": "#/lands"
+          }
+        },
+        {
+          "id": "record-number",
+          "ledger": "AVAILABLE",
+          "guide_step": "buy",
+          "title": "What the number means",
+          "body": [
+            "A figure on a tax-sale record is rarely the whole price. An opening or minimum bid is where an auction starts. A purchase price or base price is what an office asks on its list, sometimes before additions such as interest, later taxes and recording. An amount due is what a current statement says, until the date it is valid through.",
+            "Some records carry no figure on purpose: quoted on request, application required or bid required mean the office sets the amount when you apply. An amount of unstated kind means the source printed a figure without saying what it is. Expired means the statement's own date has passed.",
+            "Deposits and application costs are never part of the price on TAXACQ. They are shown apart, because each office has its own rules for them."
+          ],
+          "steps": [
+            "Read the amount type and its status under the figure.",
+            "Look for additions the office lists after the figure.",
+            "Ask the office for a current total before you pay.",
+            "Keep deposits and application costs out of your price comparison."
+          ],
+          "try": {
+            "label": "Open the Available list",
+            "href": "#/lands"
+          }
+        },
+        {
+          "id": "record-acquire",
+          "ledger": "AVAILABLE",
+          "guide_step": "buy",
+          "title": "How to acquire",
+          "body": [
+            "On every Available property, How to acquire comes first. It names the way the office sells: an online application, a bid application, written instructions, a phone call, a letter, a visit in person, contact for the amount, or several steps in order. Buying by phone, mail or in person is normal for these lists, not a sign that something is missing.",
+            "When the record says verified, TAXACQ has read the office's own page or document and quotes it, with the date it was checked. Not yet verified means we have not read it yet: the property may still be for sale, but you need to ask the office how.",
+            "The links are kept apart. An official purchase link starts the office's own process. A list page or a document is where the office publishes, and it is not a purchase."
+          ],
+          "steps": [
+            "Read the mode first: online, application, phone, mail or in person.",
+            "Check the date the steps were verified.",
+            "Use the office's own contact details on the record.",
+            "Confirm everything with the office before you send money."
+          ],
+          "try": {
+            "label": "Open the Available list",
+            "href": "#/lands"
+          }
+        },
+        {
+          "id": "record-origins",
+          "ledger": "AUCTIONS",
+          "guide_step": "check",
+          "title": "Where each fact came from",
+          "body": [
+            "Every fact on a record has an origin. What this record is based on says, for each part, whether it was published by the source, added from another official record, worked out from published facts, or not published at all. Source truth names the office's list, when TAXACQ last read it, and whether that read worked.",
+            "Last read is the date of the most recent read of the source, not the date the property was listed. Source health says whether the list is current, recent, stale or could not be reached. Open questions collects what the record does not answer, with where to look.",
+            "The full record hides empty rows to stay short; Show every field brings them all back. Nothing on the page replaces the office's own record, so use the source link to confirm."
+          ],
+          "steps": [
+            "Open Source truth on a property.",
+            "Check the last read date and the source health.",
+            "Read Open questions and note what you must ask.",
+            "Open the official source link and confirm the facts there."
+          ],
+          "try": {
+            "label": "Open the Auctions list",
+            "href": "#/auctions"
+          }
+        },
+        {
+          "id": "record-not-verified",
+          "ledger": "AVAILABLE",
+          "guide_step": "check",
+          "title": "When the record says “not verified”",
+          "body": [
+            "TAXACQ prints a gap instead of a guess. When a fact cannot be read from an official source, the record says not published, not verified or not on file. That is the honest answer, not a broken page.",
+            "A list may show records withheld pending verification: TAXACQ holds back rows until their source or their purchase path is confirmed. Source unavailable means the office's site could not be read on the last try, so the count may come from an earlier read and is labelled that way.",
+            "Not on the county's current sale list means the property left the list before the sale, and the county did not publish why. A zero on a list is explained the same way: no current inventory, not verified, or the source could not be read."
+          ],
+          "steps": [
+            "Read the reason next to any gap or zero.",
+            "Use the last known count when a source is unavailable, and check again later.",
+            "Ask the office about any property that left its list.",
+            "Never treat a missing fact as a clean answer."
+          ]
+        },
+        {
+          "id": "record-pictures",
+          "ledger": "AVAILABLE",
+          "guide_step": "check",
+          "title": "Pictures, outlines and locations",
+          "body": [
+            "The picture on a record is aerial imagery for context. It shows the area, not the parcel's boundaries, its owner, its current condition or its title. The caption says where the point came from: the parcel's own centre from a tax roll or parcel map, a point the list published, or an approximate point.",
+            "When a parcel outline is drawn, it comes from an official parcel map and carries its credit and date. Outlines can be out of date or slightly off, and some records have none. Tilt view shows the same aerial at an angle.",
+            "Always open the county appraiser's or assessor's own map before you rely on a location, and look in person or ask someone local when you can."
+          ],
+          "steps": [
+            "Read the caption under the picture.",
+            "Check whether the point is the parcel centre or approximate.",
+            "Compare the outline with the appraiser's own map.",
+            "Look at the location on the map page for roads and neighbours."
+          ],
+          "try": {
+            "label": "Open the map",
+            "href": "#/map"
+          }
+        }
+      ]
+    },
     {
       "ledger": "AVAILABLE",
       "title": "Available",
@@ -29,6 +313,17 @@
             "Read what the list says its listed figure means.",
             "Check when the list was last updated.",
             "Open the Buyer's Guide for your county to see what is on file there."
+          ],
+          "see": "AVAILABLE",
+          "read": [
+            {
+              "title": "Buying without an auction in your state",
+              "href": "/guides/{st}/over-the-counter"
+            },
+            {
+              "title": "How to start: which kind of sale your state uses",
+              "href": "/guides/start"
+            }
           ]
         },
         {
@@ -52,7 +347,8 @@
           "title": "How to buy",
           "body": [
             "In many places you buy by filling out an application and paying the office directly. Some offices sell first come, first served. Others take offers, hold a small sale of their own, or need a board or committee to approve each sale.",
-            "Payment rules are strict, and many offices accept only certain kinds of payment, such as certified funds."
+            "Payment rules are strict, and many offices accept only certain kinds of payment, such as certified funds.",
+            "The way you apply depends on the office: online, by a bid or offer form, by mail, by phone, in person, or in several steps. On TAXACQ, How to acquire on each property names the way its office uses. Buying by phone, mail or in person is normal for these lists, not a sign that something is missing."
           ],
           "steps": [
             "Get the application or form from the office itself.",
@@ -74,6 +370,16 @@
             "Read any conditions attached to the sale.",
             "Ask a title company or an attorney about clearing the title.",
             "Insure the property and keep its taxes paid."
+          ],
+          "read": [
+            {
+              "title": "Redemption after a sale, state by state",
+              "href": "/guides/redemption"
+            },
+            {
+              "title": "Free county guides, with an After you win section for each state",
+              "href": "/guides/"
+            }
           ]
         },
         {
@@ -91,7 +397,8 @@
             "Pay only the official office, or the platform it names."
           ]
         }
-      ]
+      ],
+      "group": "ledgers"
     },
     {
       "ledger": "AUCTIONS",
@@ -111,6 +418,13 @@
             "Note the sale date and how bidding happens: online, in person or both.",
             "Save the properties you are curious about and watch them for changes.",
             "Open the Buyer's Guide for your county to see the rules on file there."
+          ],
+          "see": "AUCTIONS",
+          "read": [
+            {
+              "title": "How to start: which kind of sale your state uses",
+              "href": "/guides/start"
+            }
           ]
         },
         {
@@ -158,6 +472,16 @@
             "Ask an attorney or a title company how to clear the title if you need it insured.",
             "Insure the property and start paying its taxes.",
             "If the property is occupied, talk to an attorney before you do anything."
+          ],
+          "read": [
+            {
+              "title": "Redemption after a sale, state by state",
+              "href": "/guides/redemption"
+            },
+            {
+              "title": "Free county guides, with an After you win section for each state",
+              "href": "/guides/"
+            }
           ]
         },
         {
@@ -175,7 +499,8 @@
             "Read the county's own terms again before every sale; they change."
           ]
         }
-      ]
+      ],
+      "group": "ledgers"
     },
     {
       "ledger": "LIENS_CERTIFICATES",
@@ -195,6 +520,17 @@
             "Note the sale date and whether the sale is online.",
             "Ask whether leftover certificates can be bought after the sale.",
             "Open the Buyer's Guide for your county to see the rules on file there."
+          ],
+          "see": "LIENS_CERTIFICATES",
+          "read": [
+            {
+              "title": "Which states sell tax lien certificates",
+              "href": "/guides/lien-states"
+            },
+            {
+              "title": "How to start: which kind of sale your state uses",
+              "href": "/guides/start"
+            }
           ]
         },
         {
@@ -240,6 +576,16 @@
             "Ask the office how redemption payments reach you.",
             "Talk to an attorney before you apply for a deed or start a foreclosure.",
             "Watch for the date your certificate expires."
+          ],
+          "read": [
+            {
+              "title": "Redemption after a sale, state by state",
+              "href": "/guides/redemption"
+            },
+            {
+              "title": "Free county guides, with an After you win section for each state",
+              "href": "/guides/"
+            }
           ]
         },
         {
@@ -257,7 +603,8 @@
             "Talk to an attorney or a tax adviser about your own situation."
           ]
         }
-      ]
+      ],
+      "group": "ledgers"
     },
     {
       "id": "before-you-buy",
@@ -352,29 +699,802 @@
             "Do not pay for a list the county publishes for free."
           ]
         }
+      ],
+      "group": "ledgers"
+    },
+    {
+      "id": "check-from-home",
+      "group": "deeper",
+      "title": "Check from home",
+      "summary": "Due diligence you can do before you commit: access, size, flood, zoning, liens, people living there, and the bid sheet.",
+      "lessons": [
+        {
+          "id": "check-checklist",
+          "ledger": "AUCTIONS",
+          "guide_step": "check",
+          "title": "Your due-diligence checklist",
+          "body": [
+            "Due diligence means checking a property before you commit money. Work in the same order every time so nothing is skipped: identity, location, access, size and shape, use and zoning, flood, other liens and code cases, who lives there, and title.",
+            "Identity comes first: make sure the parcel number, the legal description and the address all point to the same piece of land. Many problems start with a record that mixes two parcels or names a street address that belongs to a neighbour.",
+            "Write down what you checked, where, and when. A note such as appraiser map checked, no road frontage, is worth more later than a memory."
+          ],
+          "steps": [
+            "Match the parcel number on the list with the appraiser's record.",
+            "Read the legal description, not only the address.",
+            "Work through the checklist in order.",
+            "Write down each answer and its source.",
+            "Stop when a check fails, and decide whether to go on."
+          ]
+        },
+        {
+          "id": "check-slivers",
+          "ledger": "AVAILABLE",
+          "guide_step": "check",
+          "title": "Slivers, landlocked lots, condos and common areas",
+          "body": [
+            "Cheap lists are full of land that is hard to use. A sliver is a thin strip left over from road work or old surveys. A landlocked lot has no legal road access, so you may not be able to reach or build on it without a neighbour's permission. A common area belongs to a subdivision or owners' association and is often meant to stay open space.",
+            "Condominium units and shared parcels need care too: the outline on a map may show a whole building or complex, not the unit, and association dues and rules come with it.",
+            "To spot them, look at the shape on the parcel map, check for frontage on a public road, and read the legal description for words such as common area, easement, strip or retention. On the list, small strips and easements stay hidden unless you choose to show them."
+          ],
+          "steps": [
+            "Look at the parcel's shape and size on the appraiser's map.",
+            "Check that it touches a public road.",
+            "Search the legal description for common area, easement or strip.",
+            "Ask the association about dues before you buy a unit."
+          ],
+          "read": [
+            {
+              "title": "Properties listed at a low amount",
+              "href": "/listings/1000-or-less"
+            }
+          ]
+        },
+        {
+          "id": "check-flood",
+          "ledger": "AUCTIONS",
+          "guide_step": "check",
+          "title": "Flood, wetlands and environmental flags",
+          "body": [
+            "A flood zone on a federal flood map affects what insurance costs, whether a lender will lend, and what you may build. Some records on TAXACQ show the flood zone from the federal map; others say not checked. Either way, open the official flood map yourself.",
+            "Wetlands, protected habitat and drainage easements can limit building even on dry-looking land. Old gas stations, dumps and industrial sites can carry environmental orders, and in some cases a buyer can inherit cleanup duties.",
+            "A demolition order or an unsafe-structure notice may already be on file with the city or county. These rarely appear on a tax-sale list, so look for them separately."
+          ],
+          "steps": [
+            "Look up the parcel on the official flood map.",
+            "Ask the building or planning office about wetlands and environmental orders.",
+            "Search the code enforcement records for demolition or unsafe-structure notices.",
+            "Ask an insurance agent what coverage would cost before you bid."
+          ]
+        },
+        {
+          "id": "check-zoning",
+          "ledger": "AVAILABLE",
+          "guide_step": "check",
+          "title": "Zoning and land use",
+          "body": [
+            "Two different records describe how land is used. The land-use code on the tax roll is how the appraiser classifies the property for taxes, such as vacant residential or single family. Zoning is the local government's rule on what may be built or done there.",
+            "They do not always agree, and the zoning rule is the one that decides what you may do. A lot taxed as vacant residential may be too small to build on under current zoning, or may sit in a district that limits its use.",
+            "The planning or zoning office can tell you the district, the minimum lot size and whether a variance would be needed. Ask before you buy, not after."
+          ],
+          "steps": [
+            "Read the land-use code on the record.",
+            "Find the zoning district on the city or county zoning map.",
+            "Ask the planning office what can be built there.",
+            "Check whether the lot meets the minimum size and frontage."
+          ]
+        },
+        {
+          "id": "check-liens-occupancy",
+          "ledger": "AUCTIONS",
+          "guide_step": "check",
+          "title": "Liens, code cases and people living there",
+          "body": [
+            "A tax sale does not always clear every claim. Search the clerk's records for liens and judgments and the city's code enforcement records for open cases and fines, and ask the utility and any owners' association about unpaid balances. The Before you buy course covers which claims may survive.",
+            "Look for signs that someone lives there or uses the property: a car in the drive, utilities on, a mailbox in use, a mowed yard. Never enter a property you do not own; look from the street or ask a neighbour.",
+            "If people live there, removing them takes a court process after you own it. Plan for the time and the cost, and ask an attorney how it works in your state."
+          ],
+          "steps": [
+            "Search the clerk's records for liens and judgments.",
+            "Search code enforcement for open cases.",
+            "Ask about utility and association balances.",
+            "Look for signs of occupancy from the street.",
+            "Ask an attorney how possession works in your state."
+          ]
+        },
+        {
+          "id": "check-bid-sheet",
+          "ledger": "AUCTIONS",
+          "guide_step": "check",
+          "title": "The bid sheet",
+          "body": [
+            "On every property page there is a button called Check before you bid, or Check before you buy on Available. It opens one checklist for that property: title, liens, access, flood and dates, with the answers TAXACQ already has filled in.",
+            "Tick what you have checked; your ticks are kept. Decide your top amount, the most you will pay, and write it on the printed sheet. Print the sheet or save it as a document to send to a title company or an attorney.",
+            "Add to my calendar saves the sale date as a calendar file for your phone or computer. It appears only when the sale date is still ahead."
+          ],
+          "steps": [
+            "Open a property and press Check before you bid.",
+            "Tick each item as you check it.",
+            "Write your top amount on the printed sheet.",
+            "Print the sheet or save it for a title company.",
+            "Add the sale date to your calendar."
+          ],
+          "try": {
+            "label": "Open the Auctions list",
+            "href": "#/auctions"
+          }
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "group": "deeper",
+      "title": "Money",
+      "summary": "What a purchase really costs, how to set a limit before you bid, how buyers pay, and the taxes that follow.",
+      "lessons": [
+        {
+          "id": "money-full-cost",
+          "ledger": "AUCTIONS",
+          "guide_step": "buy",
+          "title": "The full cost",
+          "body": [
+            "The figure on a list is only the start. After an auction or a purchase come costs such as interest the office adds, omitted or later years' taxes, deed and recording fees, and documentary taxes where a state charges them.",
+            "Then come the costs of making the property usable: a title search, a quiet title action or title insurance, a survey, back utility or association balances, insurance, repairs, cleanup and, if someone lives there, a court process.",
+            "The Buyer's Guide lists the additions each state and county publishes. For the rest, ask a title company and a contractor before you bid, not after."
+          ],
+          "steps": [
+            "List every addition the office publishes.",
+            "Ask a title company what clearing the title would cost.",
+            "Estimate repairs, cleanup and insurance.",
+            "Add the costs together before you set a bid."
+          ]
+        },
+        {
+          "id": "money-budget",
+          "ledger": "AUCTIONS",
+          "guide_step": "buy",
+          "title": "Budget to bid",
+          "body": [
+            "Set your limit before the sale, in writing, and work backwards. Start from what the property is worth to you, using recent sales of similar property nearby, then subtract the full cost from the previous lesson and a cushion for surprises.",
+            "The county's market or assessed value is a tax value, not an appraisal, and it can be far from what a buyer would pay. Value divided by bid is a way to screen a long list, not a return.",
+            "At a live auction the bidding moves fast. A written limit, decided at home, is what keeps you from paying more than you planned."
+          ],
+          "steps": [
+            "Look up recent sales of similar property nearby.",
+            "Subtract the full cost of buying and fixing it.",
+            "Write your top amount down before the sale.",
+            "Stop bidding when you reach it."
+          ]
+        },
+        {
+          "id": "money-paying",
+          "ledger": "AUCTIONS",
+          "guide_step": "buy",
+          "title": "Cash, loans and lenders",
+          "body": [
+            "Most tax sales expect payment soon after the sale, often by wire or with certified funds, and some ask for a deposit before you can bid. Personal checks and credit cards are often refused. The Buyer's Guide shows what each county accepts.",
+            "Ordinary mortgages rarely work for tax-sale property. Lenders usually want clear, insurable title and an inspection, and a tax deed may give neither until the title is cleared. Many buyers pay with their own funds and borrow later, once the title is clear.",
+            "If you use someone else's money, a partner's or a private lender's, put the terms in writing and ask an attorney first."
+          ],
+          "steps": [
+            "Read which forms of payment the county accepts.",
+            "Check whether a deposit is due before the sale.",
+            "Have the funds ready before you bid.",
+            "Ask a lender what it needs before it would lend on the property."
+          ]
+        },
+        {
+          "id": "money-taxes-after",
+          "ledger": "LIENS_CERTIFICATES",
+          "guide_step": "after",
+          "title": "Taxes after you buy",
+          "body": [
+            "Once you own a property, its property taxes are yours. Pay them on time, or the property can go to a tax sale again. Ask the tax collector to send the bills to you, since the county may still have the old owner's address.",
+            "If you hold a certificate, later years' taxes on the same property may come due while you wait. In many states the holder can pay them and add them to what the owner must repay; in others another buyer may buy them. The Buyer's Guide explains the rule where you buy.",
+            "Selling a property or being paid on a certificate can raise income tax questions. Ask a tax professional about your own situation."
+          ],
+          "steps": [
+            "Ask the tax collector to update the mailing address.",
+            "Put the next tax due dates in your calendar.",
+            "Read how later years' taxes work for certificates in your state.",
+            "Ask a tax professional about your own taxes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after-you-win",
+      "group": "deeper",
+      "title": "After you win",
+      "summary": "What happens after the sale: recording, deed types, clearing the title, possession and insurance, selling, and surplus money.",
+      "lessons": [
+        {
+          "id": "after-recording",
+          "ledger": "AUCTIONS",
+          "guide_step": "after",
+          "title": "Recording and your documents",
+          "body": [
+            "Recording means filing your deed with the county recorder or clerk so the public record shows the change of owner. In many places the office that ran the sale records the deed for you; in others you must record it yourself. Until it is recorded, others may not know you own it.",
+            "Keep every paper: the receipt, the certificate or deed, any notices the office sent, and your own notes on dates and payments. A title company or an attorney will ask for them later, and some originals cannot be replaced.",
+            "Check the recorded deed when it comes back. Make sure the name, the parcel number and the legal description are right."
+          ],
+          "steps": [
+            "Ask the office who records the deed and when.",
+            "Keep the original documents somewhere safe.",
+            "Check the recorded deed for errors.",
+            "Ask the office how to fix any mistake."
+          ],
+          "read": [
+            {
+              "title": "Free county guides, with an After you win section for each state",
+              "href": "/guides/"
+            }
+          ]
+        },
+        {
+          "id": "after-deed-types",
+          "ledger": "AUCTIONS",
+          "guide_step": "after",
+          "title": "Deed types",
+          "body": [
+            "The deed from a tax sale is usually not the kind you get when you buy a house from its owner. It may be called a tax deed, a treasurer's deed, a sheriff's deed or a commissioner's deed. These usually come with no promise about the title: the government sells what it has the right to sell.",
+            "A warranty deed, used in ordinary sales, carries the seller's promise that the title is good. A quitclaim deed passes whatever interest the seller has, with no promise at all. Knowing which one you hold matters when you want to sell or insure the property.",
+            "The Buyer's Guide shows what a buyer receives in each state and county, quoted from the official source."
+          ],
+          "steps": [
+            "Read what kind of deed the sale gives.",
+            "Ask a title company whether it would insure that deed.",
+            "Read what the Buyer's Guide says a buyer receives."
+          ]
+        },
+        {
+          "id": "after-quiet-title",
+          "ledger": "AUCTIONS",
+          "guide_step": "after",
+          "title": "Quiet title and title insurance",
+          "body": [
+            "A tax deed can leave doubt about who owns the property, because notices may have been missed or old claims may remain. A quiet title action is a court case that settles ownership and clears those doubts. An attorney files it, and it takes time.",
+            "Some title insurers offer another route for tax deeds: a review of the sale's notices and records that lets them insure the title without a court case. Whether that is open to you depends on the state, the insurer and the property.",
+            "Before you bid, ask a title company what it would need to insure the property, and ask an attorney what a quiet title case involves where you buy. If the owner can still redeem, ask who pays these costs if the property goes back."
+          ],
+          "steps": [
+            "Ask a title company what it needs to insure a tax deed.",
+            "Ask an attorney how quiet title works in your state.",
+            "Ask how long it usually takes.",
+            "Plan for the cost before you bid."
+          ],
+          "read": [
+            {
+              "title": "Redemption after a sale, state by state",
+              "href": "/guides/redemption"
+            }
+          ]
+        },
+        {
+          "id": "after-possession",
+          "ledger": "AUCTIONS",
+          "guide_step": "after",
+          "title": "Possession, occupants and insurance",
+          "body": [
+            "Winning does not hand you the keys. If anyone lives in the property, a former owner or a tenant, removing them takes a court process. Changing the locks, cutting the utilities or removing belongings yourself can break the law.",
+            "Insure the property as soon as you have an interest in it. An empty property can be damaged, and some insurers will not cover one bought at a tax sale until the title is clear, so ask before the sale.",
+            "Where the owner can still redeem, the rules on entering, renting or repairing during that time vary by state. Ask an attorney before you do anything to the property."
+          ],
+          "steps": [
+            "Find out whether anyone lives there.",
+            "Ask an attorney about the court process for possession.",
+            "Arrange insurance before or right after the sale.",
+            "Do nothing to the property until you know your rights."
+          ]
+        },
+        {
+          "id": "after-selling",
+          "ledger": "AUCTIONS",
+          "guide_step": "after",
+          "title": "Selling what you bought",
+          "body": [
+            "A property bought at a tax sale can be harder to sell than one bought the usual way. Many buyers want a warranty deed and title insurance, and a title company may not insure until the title is cleared.",
+            "Some sellers clear the title first and then sell with a warranty deed through a title company or escrow. Others sell as is, often by quitclaim deed, to a neighbour or another investor who accepts the risk, usually for less.",
+            "Be wary of anyone pressing you to sell fast or to sign papers you have not read. Use a title company or an attorney for the closing."
+          ],
+          "steps": [
+            "Decide whether to clear the title before you sell.",
+            "Ask a title company what a buyer will need.",
+            "Close through a title company or an attorney.",
+            "Read every document before you sign it."
+          ]
+        },
+        {
+          "id": "after-surplus",
+          "ledger": "AUCTIONS",
+          "guide_step": "after",
+          "title": "Surplus money after a sale",
+          "body": [
+            "When a property sells at a tax sale for more than the taxes and costs, the extra is often called surplus or excess proceeds. The law in many states sets this money aside for the former owner, and sometimes for others with a claim on the property, such as lenders.",
+            "There is a process and a deadline to claim it, set by the state. Because former owners may not know the money exists, some people offer to find it for a fee, and many states limit or regulate that.",
+            "As a buyer, the surplus is not yours. It matters to you because it explains notices and letters about the sale, and why some sales are watched closely."
+          ],
+          "steps": [
+            "Read how your state handles surplus from a sale.",
+            "Expect the office to publish its own claim process.",
+            "Ask an attorney before you take part in any surplus claim."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bidding-in-depth",
+      "group": "deeper",
+      "title": "Bidding and certificates in depth",
+      "summary": "For buyers who want more: how bidding works, premiums and payouts, buying certificates after the sale, servicing them, and tracking many properties.",
+      "lessons": [
+        {
+          "id": "bid-how",
+          "ledger": "LIENS_CERTIFICATES",
+          "guide_step": "buy",
+          "title": "How bidding works",
+          "body": [
+            "Not every sale is won by the highest price. In some certificate sales buyers bid down the interest rate, and the lowest rate wins. In others they bid a premium, an amount above the taxes, and the highest premium wins. A few sales bid down the share of the property instead.",
+            "Deed sales usually go to the highest price, but the format varies: live oral bidding, online bidding with a closing time, sealed or blind bids opened together, or rounds. When bidders tie, some sales pick the winner at random or in rotation.",
+            "Many online sales let you enter a maximum bid ahead of time, and the system bids for you up to it. Read the sale's own rules before you register; they decide everything."
+          ],
+          "steps": [
+            "Read how your sale is won: rate, premium or price.",
+            "Read the bidding format and how ties are settled.",
+            "Learn how maximum or proxy bids work on the platform.",
+            "Practise on the platform's demo if it has one."
+          ]
+        },
+        {
+          "id": "bid-premiums",
+          "ledger": "LIENS_CERTIFICATES",
+          "guide_step": "after",
+          "title": "Premiums, interest and payouts",
+          "body": [
+            "When an owner redeems a certificate, the office collects the money and pays the holder what the law allows. That is usually the amount paid for the taxes plus interest or a penalty set by law, though bidding can lower the rate.",
+            "A premium is often treated differently. In some states it is refunded without interest, in some it earns a lower rate, and in some it is not refunded at all. That changes what you get back.",
+            "Payouts reach you as the office arranges, by check or deposit, after it processes the redemption. Keep your contact and payment details current with the office or the sale platform."
+          ],
+          "steps": [
+            "Read how your state treats a premium.",
+            "Read how the interest or penalty is figured.",
+            "Keep your address and payment details current.",
+            "Check each payout against your records."
+          ]
+        },
+        {
+          "id": "bid-assignments",
+          "ledger": "LIENS_CERTIFICATES",
+          "guide_step": "buy",
+          "title": "County-held certificates and assignments",
+          "body": [
+            "Certificates no one buys at the sale often stay with the county or the state. In many places you can buy them afterwards, over the counter or online, by asking the office to assign one to you. TAXACQ lists county-held certificates where the office publishes them.",
+            "You can also buy a certificate from another holder. The transfer must be recorded with the office that issued it, or the office will keep paying the old holder.",
+            "A certificate bought after the sale may carry a different rate, or be close to its time limit. Read its dates and the office's own rules before you buy."
+          ],
+          "steps": [
+            "Ask the office whether it sells county-held certificates.",
+            "Read the certificate's dates before you buy.",
+            "Record any transfer with the issuing office.",
+            "Keep the assignment papers with the certificate."
+          ]
+        },
+        {
+          "id": "bid-servicing",
+          "ledger": "LIENS_CERTIFICATES",
+          "guide_step": "after",
+          "title": "Servicing a certificate",
+          "body": [
+            "Holding a certificate is not only waiting. Later years' taxes may come due, and in many states the holder pays them to protect the position. Notices may need to be sent to the owner and others before a deed can be asked for.",
+            "If the owner files for bankruptcy, the court's stay can stop collection and pause the clock. Certificates also expire: if the holder does not apply for a deed or start a foreclosure in time, the certificate can become worthless.",
+            "Applying for a deed or foreclosing on a certificate is its own process, with costs and notices, and usually needs an attorney. Mark every deadline as soon as you buy."
+          ],
+          "steps": [
+            "Write down each certificate's expiry date.",
+            "Read how later years' taxes work in your state.",
+            "Watch for bankruptcy notices on the owner.",
+            "Ask an attorney how to apply for a deed or foreclose."
+          ]
+        },
+        {
+          "id": "bid-tracking",
+          "ledger": "LIENS_CERTIFICATES",
+          "guide_step": "after",
+          "title": "Tracking many properties",
+          "body": [
+            "When you follow more than a few properties, keep one place for each. On TAXACQ, My Research holds your own lists with notes and how far you are; the watchlist follows the few you are serious about; saved searches and Watch a county tell you when something new matches.",
+            "For certificates, keep a record of your own as well: certificate number, county, date bought, amount, rate, expiry and each payment received. Export the list as a file when you want your own copy.",
+            "Put each sale date and deadline in your calendar, and check the office's own records now and then, since TAXACQ reads public lists and can be a step behind."
+          ],
+          "steps": [
+            "Save the properties you are researching to a list in My Research.",
+            "Keep your own record of every certificate.",
+            "Export the list when you want your own copy.",
+            "Add every sale date and deadline to your calendar."
+          ],
+          "try": {
+            "label": "Open My Research",
+            "href": "#/research"
+          }
+        }
+      ]
+    },
+    {
+      "id": "using-taxacq",
+      "group": "tutorials",
+      "title": "Using TAXACQ",
+      "summary": "How to use the site: search and filters, the map, County Intelligence and the Buyer's Guide, the watchlist, saved searches and alerts, comparing properties, My Research, the public pages, who can help, and Spanish.",
+      "lessons": [
+        {
+          "id": "using-search",
+          "ledger": "AVAILABLE",
+          "guide_step": "find",
+          "title": "Search, filters and sorts",
+          "body": [
+            "Type an address, a parcel number, a county or a plain question in the search box at the top. Plain words, such as land under a price in a county, are understood and set the list's own filters; the line under the box shows how your words were read.",
+            "On the list, Filters sets price, size, kind of property and more, and the county picker narrows it to one county. Sort orders the list by date, price, size or how recently the source was read. The table view shows many rows at once, and Export downloads the rows you see.",
+            "Filters stay as you move between the list and the map. Clear them when a list looks emptier than you expect."
+          ],
+          "steps": [
+            "Search for a county or an address.",
+            "Open Filters and set a price or a size.",
+            "Try a different sort.",
+            "Switch to the table view and export the rows."
+          ],
+          "try": {
+            "label": "Open the list",
+            "href": "#/list"
+          }
+        },
+        {
+          "id": "using-map",
+          "ledger": "AVAILABLE",
+          "guide_step": "find",
+          "title": "The map",
+          "body": [
+            "The map shows the same listings by place. Statewide, each county is one bubble sized by how many properties it has. Tap a county to zoom in and see one pin for each property that has a location.",
+            "Tap a pin to open a short preview, then Open property for the full record. The buttons above the map show one list at a time or only your watchlist, and the basemap switch changes between our map and satellite views where they are set up.",
+            "Some properties have no location yet. They appear in the cards beside the map, not as pins."
+          ],
+          "steps": [
+            "Open the map and tap a county.",
+            "Tap a pin to see the preview.",
+            "Show one list at a time with the buttons above the map.",
+            "Open the full property from the preview."
+          ],
+          "try": {
+            "label": "Open the map",
+            "href": "#/map"
+          }
+        },
+        {
+          "id": "using-counties",
+          "ledger": "AUCTIONS",
+          "guide_step": "check",
+          "title": "County Intelligence and the Buyer's Guide",
+          "body": [
+            "County Intelligence has one page per county: what is listed there, how each kind of sale works, the next sale, the office to contact, and how complete our research is. Read it before you trust an empty list; a county with no verified source may simply not be read yet.",
+            "The Buyer's Guide answers the questions to settle before you pay, for each kind of sale. Each answer is marked. Answered means we quote the official source, with its link and the date we checked it; Partly answered covers only part of the question; Not yet confirmed means we have not confirmed it; Official page blocked means the office's page could not be read.",
+            "A county answer replaces the statewide answer for that county only. When no county answer exists, the statewide one applies, and the office's own notice is still the final word."
+          ],
+          "steps": [
+            "Open County Intelligence and pick a county.",
+            "Read how complete the county's research is.",
+            "Open the Buyer's Guide for the kind of sale you want.",
+            "Follow each answered question's source link."
+          ],
+          "try": {
+            "label": "Open County Intelligence",
+            "href": "#/counties"
+          }
+        },
+        {
+          "id": "using-watchlist",
+          "ledger": "AUCTIONS",
+          "guide_step": "find",
+          "title": "The watchlist",
+          "body": [
+            "The watchlist holds the few properties you are serious about. Press Watch, or Add to Watchlist, on a property. It has a limit, so keep it to properties you are actively checking.",
+            "TAXACQ tells you when a watched property's date, price or status changes, and the watchlist marks what changed since your last visit. The same parcel in more than one list, such as a certificate and a later auction, is shown together.",
+            "Favorites, the heart on a property, are a quick bookmark with no limit. Both are under Saved."
+          ],
+          "steps": [
+            "Press Watch on a property you are checking.",
+            "Open your watchlist to see what changed.",
+            "Remove properties you no longer follow.",
+            "Use the heart for anything you only want to bookmark."
+          ],
+          "try": {
+            "label": "Open your watchlist",
+            "href": "#/watchlist"
+          }
+        },
+        {
+          "id": "using-compare",
+          "ledger": "AVAILABLE",
+          "guide_step": "check",
+          "title": "Compare properties side by side",
+          "body": [
+            "Next to every Watch button there is a Compare button. Pick a few properties, then press Compare in the bar at the bottom of the screen to see them side by side: the list, the county, the parcel, the address, the figure with its own label, the sale date, the county value, the size, how to buy, the source and when it was last read.",
+            "Every label in the table is the same one the property page uses, so an opening bid stays an opening bid and a county value stays a tax value. Your picks last while the browser tab is open.",
+            "Comparing helps you narrow a list. It does not rank the properties for you; open each record before you decide."
+          ],
+          "steps": [
+            "Press Compare on two or more properties.",
+            "Press Compare in the bar at the bottom of the screen and read the table.",
+            "Remove the ones that do not fit.",
+            "Open each record you keep."
+          ],
+          "try": {
+            "label": "Open the Available list",
+            "href": "#/lands"
+          }
+        },
+        {
+          "id": "using-alerts",
+          "ledger": "AVAILABLE",
+          "guide_step": "find",
+          "title": "Saved searches, Watch a county and alerts",
+          "body": [
+            "A saved search keeps a set of filters: set them on the list and press Save this search. Watch a county is the quick way to follow whole counties and kinds of sale without setting filters. Both tell you when new listings match.",
+            "Alerts collects the changes: new matches, and changes to what you watch. In Profile and settings you choose what you are told about and how: in the app, and by e-mail or on your phone once those are switched on.",
+            "Use a saved search for a narrow need, such as land under a price in two counties. Use Watch a county when you want everything new in a place."
+          ],
+          "steps": [
+            "Set filters on the list and save the search.",
+            "Use Watch a county for whole counties.",
+            "Open Alerts to see what is new.",
+            "Choose your notifications in Profile and settings."
+          ],
+          "try": {
+            "label": "Open Saved",
+            "href": "#/saved"
+          }
+        },
+        {
+          "id": "using-research",
+          "ledger": "AVAILABLE",
+          "guide_step": "check",
+          "title": "My Research and the guided path",
+          "body": [
+            "My Research holds your own lists. Open a property, find My research, name a list and save the property to it. Mark how far you are, from researching through due diligence to passed or acquired. This is your own progress; it never changes the property's official status.",
+            "Some property pages offer a guided path to buy, with steps you can tick. Your first tick saves the property to your research, so you can find it again.",
+            "Add notes as you go: who you called, what they said and when. The notes are yours and are not sent to any office."
+          ],
+          "steps": [
+            "Open a property and save it to a research list.",
+            "Set how far you are.",
+            "Add a note after each call or check.",
+            "Open My Research to see every list."
+          ],
+          "try": {
+            "label": "Open My Research",
+            "href": "#/research"
+          }
+        },
+        {
+          "id": "using-public-pages",
+          "ledger": "AUCTIONS",
+          "guide_step": "find",
+          "title": "Sale calendar, low-amount lists and sold prices",
+          "body": [
+            "Some TAXACQ pages are open to anyone, without an account. The sale calendar shows upcoming sales by date. The low-amount pages show properties whose published figure is under a set amount. The county guides and the over-the-counter pages explain each state's process with official sources.",
+            "Read them with the same care as the app. A low published figure is not a price: it may be an opening bid, an amount of unstated kind or a figure before additions, and cheap property often has a reason.",
+            "The Florida sold prices page shows what sold at past county sales, as medians by county. It describes the past, not what a property will sell for."
+          ],
+          "steps": [
+            "Open the sale calendar to see what is coming.",
+            "Read the label on every figure on the low-amount pages.",
+            "Use sold prices as background, not as a value.",
+            "Sign in to see the full record for any property."
+          ],
+          "read": [
+            {
+              "title": "Properties listed at a low amount",
+              "href": "/listings/1000-or-less"
+            },
+            {
+              "title": "Florida sold prices by county",
+              "href": "/listings/florida-sold-prices"
+            }
+          ],
+          "try": {
+            "label": "Open the sale calendar",
+            "href": "/listings/sale-calendar"
+          }
+        },
+        {
+          "id": "using-helpers",
+          "ledger": "AUCTIONS",
+          "guide_step": "after",
+          "title": "Who can help you finish",
+          "body": [
+            "Most purchases need help to finish: a title company, a real estate attorney, a surveyor, sometimes an insurance agent. On a property page, Who can help you finish lists the kinds of help for that county, what to ask each one and where to find them.",
+            "Companies can also list themselves in the directory after a review. Those appear in their own group and are labelled. A listing is not a recommendation.",
+            "Check the licence of anyone you hire with the state board that licenses them, and get the price in writing."
+          ],
+          "steps": [
+            "Open a property and find Who can help you finish.",
+            "Read what to ask each kind of professional.",
+            "Check the licence before you hire.",
+            "Get the price and the scope of the work in writing."
+          ],
+          "read": [
+            {
+              "title": "List your company",
+              "href": "/list-your-company"
+            }
+          ],
+          "try": {
+            "label": "Open the Auctions list",
+            "href": "#/auctions"
+          }
+        },
+        {
+          "id": "using-language",
+          "ledger": "AVAILABLE",
+          "guide_step": "find",
+          "title": "Spanish, Listen and the app on your phone",
+          "body": [
+            "TAXACQ can be read in Spanish: use the language switch in the account menu. Official wording, such as a county's own text and the Buyer's Guide answers, stays in English so that it matches its source.",
+            "Every lesson here has a Listen button where your browser can read aloud; it reads the lesson in the language on screen. Mark as done keeps your place on this device.",
+            "On a phone you can add TAXACQ to your home screen and open it like an app. Look for Install app in the account menu, or use your browser's own add to home screen."
+          ],
+          "steps": [
+            "Switch the language in the account menu.",
+            "Press Listen on a lesson.",
+            "Install the app from the account menu."
+          ],
+          "try": {
+            "label": "Open Help & contact",
+            "href": "#/help"
+          }
+        }
       ]
     }
   ],
   "myths": [
-    {"id": "myth-free-houses", "ledger": "AUCTIONS", "guide_step": "buy", "myth": "You can get houses for free, just for the back taxes.", "fact": "The list figure is often a starting point, not the price. At an auction others can bid it up, and after the sale come recording fees, title work, repairs and sometimes a court case. Property that sells for very little often has a reason, such as no road access or a tiny lot."},
-    {"id": "myth-pay-taxes", "ledger": "AUCTIONS", "guide_step": "find", "myth": "Pay someone's overdue taxes and the house becomes yours.", "fact": "Paying another person's taxes does not make you the owner. Property changes hands only through the sale or list process the law sets out."},
-    {"id": "myth-always-pays", "ledger": "LIENS_CERTIFICATES", "guide_step": "risks", "myth": "Tax liens always pay, whatever happens.", "fact": "A certificate does not guarantee a return. The owner may never redeem, the certificate can expire if you do not act in time, and the property behind it may be worth little."},
-    {"id": "myth-own-day-you-win", "ledger": "AUCTIONS", "guide_step": "after", "myth": "You own the property the day you win.", "fact": "In many states the owner can still redeem for a period after the sale, and the deed may come later. At a lien sale you win a certificate, not the property. Even with a deed, the title may need clearing before you can sell or insure it."},
-    {"id": "myth-wipes-everything", "ledger": "AUCTIONS", "guide_step": "risks", "myth": "A tax deed wipes out every other claim.", "fact": "Some claims can survive, such as certain government liens, easements and recorded restrictions. What survives depends on the state, so check the title."},
-    {"id": "myth-lien-becomes-deed", "ledger": "LIENS_CERTIFICATES", "guide_step": "after", "myth": "A lien turns into a deed on its own.", "fact": "The holder usually has to act, for example apply for the deed or go to court, before a deadline. If nothing is done in time, the certificate can expire."},
-    {"id": "myth-every-auction", "ledger": "AUCTIONS", "guide_step": "find", "myth": "Every courthouse auction is a tax sale.", "fact": "Mortgage and association foreclosures are auctioned too, often in the same place. A mortgage can survive those sales, so read who is selling and why."}
+    {
+      "id": "myth-free-houses",
+      "ledger": "AUCTIONS",
+      "guide_step": "buy",
+      "myth": "You can get houses for free, just for the back taxes.",
+      "fact": "The list figure is often a starting point, not the price. At an auction others can bid it up, and after the sale come recording fees, title work, repairs and sometimes a court case. Property that sells for very little often has a reason, such as no road access or a tiny lot."
+    },
+    {
+      "id": "myth-pay-taxes",
+      "ledger": "AUCTIONS",
+      "guide_step": "find",
+      "myth": "Pay someone's overdue taxes and the house becomes yours.",
+      "fact": "Paying another person's taxes does not make you the owner. Property changes hands only through the sale or list process the law sets out."
+    },
+    {
+      "id": "myth-always-pays",
+      "ledger": "LIENS_CERTIFICATES",
+      "guide_step": "risks",
+      "myth": "Tax liens always pay, whatever happens.",
+      "fact": "A certificate does not guarantee a return. The owner may never redeem, the certificate can expire if you do not act in time, and the property behind it may be worth little."
+    },
+    {
+      "id": "myth-own-day-you-win",
+      "ledger": "AUCTIONS",
+      "guide_step": "after",
+      "myth": "You own the property the day you win.",
+      "fact": "In many states the owner can still redeem for a period after the sale, and the deed may come later. At a lien sale you win a certificate, not the property. Even with a deed, the title may need clearing before you can sell or insure it."
+    },
+    {
+      "id": "myth-wipes-everything",
+      "ledger": "AUCTIONS",
+      "guide_step": "risks",
+      "myth": "A tax deed wipes out every other claim.",
+      "fact": "Some claims can survive, such as certain government liens, easements and recorded restrictions. What survives depends on the state, so check the title."
+    },
+    {
+      "id": "myth-lien-becomes-deed",
+      "ledger": "LIENS_CERTIFICATES",
+      "guide_step": "after",
+      "myth": "A lien turns into a deed on its own.",
+      "fact": "The holder usually has to act, for example apply for the deed or go to court, before a deadline. If nothing is done in time, the certificate can expire."
+    },
+    {
+      "id": "myth-every-auction",
+      "ledger": "AUCTIONS",
+      "guide_step": "find",
+      "myth": "Every courthouse auction is a tax sale.",
+      "fact": "Mortgage and association foreclosures are auctioned too, often in the same place. A mortgage can survive those sales, so read who is selling and why."
+    },
+    {
+      "id": "myth-tiny-lien",
+      "ledger": "LIENS_CERTIFICATES",
+      "guide_step": "after",
+      "myth": "A tiny lien on an expensive house gets you the house.",
+      "fact": "Most owners, and their lenders, pay to keep a valuable property. A certificate usually ends with the money paid back, not with the property, and getting a deed takes more steps, time and cost."
+    },
+    {
+      "id": "myth-fixed-rate",
+      "ledger": "LIENS_CERTIFICATES",
+      "guide_step": "buy",
+      "myth": "The interest rate on a certificate is fixed.",
+      "fact": "Many states set only the highest rate. Bidding can push it down, some states pay a penalty instead of interest, and a premium may earn less or nothing. What you receive depends on the sale and on when the owner redeems."
+    },
+    {
+      "id": "myth-cheapest-best",
+      "ledger": "AVAILABLE",
+      "guide_step": "check",
+      "myth": "The cheapest property on the list is the best one to buy.",
+      "fact": "A low figure often has a reason: a sliver of land, no road access, a common area, a flood zone or a title problem. Check the property itself before you look at the price."
+    },
+    {
+      "id": "myth-list-is-total",
+      "ledger": "AVAILABLE",
+      "guide_step": "buy",
+      "myth": "The figure on the list is the total you will pay.",
+      "fact": "The figure may be an opening bid, a base price or an amount of unstated kind. Interest, later taxes, recording fees and title work are often added, and deposits and application costs are separate."
+    }
   ],
   "coming_soon": [
-    {"id": "county-walkthroughs", "title": "County walkthroughs", "text": "Step-by-step videos for each county's own process, built from the verified county steps."},
-    {"id": "county-checklists", "title": "Printable county checklists", "text": "One page per county to take with you: what to check, what to bring and who to call."},
-    {"id": "live-qa", "title": "Live monthly Q&A", "text": "Bring your questions about how the process works and get plain answers."},
-    {"id": "case-studies", "title": "Practice case studies", "text": "Walk through a real listing from finding it to the deed, one step at a time."}
+    {
+      "id": "state-deep-dives",
+      "title": "State deep dives",
+      "text": "Every kind of sale in one state, lesson by lesson, built only from answers we have confirmed with official sources, each quoted and dated."
+    },
+    {
+      "id": "case-studies",
+      "title": "Practice case studies",
+      "text": "Walk through real public records from the list to the deed, one step at a time, with owner details left out."
+    },
+    {
+      "id": "due-diligence-toolkit",
+      "title": "Due-diligence toolkit",
+      "text": "A fillable checklist, the title questions to bring to a title company, and the red flags to stop at."
+    },
+    {
+      "id": "budget-to-bid",
+      "title": "Budget to bid",
+      "text": "A worksheet that adds every cost the office publishes, so you can set your limit before the sale."
+    },
+    {
+      "id": "after-the-sale",
+      "title": "After the sale",
+      "text": "Recording, deed types, quiet title and title insurance, possession and selling, with a post-sale checklist."
+    },
+    {
+      "id": "certificates-in-depth",
+      "title": "Certificates in depth",
+      "text": "Bidding types, premiums, servicing, later years' taxes and expiry, with a certificate tracking sheet."
+    },
+    {
+      "id": "otc-land-bank",
+      "title": "Over-the-counter and land-bank buying",
+      "text": "Lists by state, applications, offers and committee approvals, with an application packet checklist."
+    },
+    {
+      "id": "quizzes-certificate",
+      "title": "Quizzes and a certificate of completion",
+      "text": "A short quiz after each lesson, a final check for each course and a dated certificate that you completed it. It is not a licence."
+    },
+    {
+      "id": "rule-change-updates",
+      "title": "Rule-change updates",
+      "text": "A note on each lesson when an official rule it depends on changes, with what changed and when."
+    }
   ],
   "videos": {
     "_comment": "Learn by state (2026-12-10): one short video per ledger, the same for every state, and one clip for a kind of sale a state does not offer. Put a file on this site in url (e.g. \"/media/learn-available.mp4\") and, optionally, its WebVTT captions in captions. Same-origin only: the CSP allows media from 'self'. While url is empty the tile shows \"Video coming soon\" (no link).",
-    "AVAILABLE": {"url": "/media/ledger-available.mp4?v=4", "captions": "/media/ledger-available.en.vtt"},
-    "AUCTIONS": {"url": "/media/ledger-auctions.mp4?v=4", "captions": "/media/ledger-auctions.en.vtt"},
-    "LIENS_CERTIFICATES": {"url": "/media/ledger-liens.mp4?v=4", "captions": "/media/ledger-liens.en.vtt"},
-    "notOffered": {"url": "/media/not-offered.mp4?v=4", "captions": "/media/not-offered.en.vtt?v=2"}
+    "AVAILABLE": {
+      "url": "/media/ledger-available.mp4?v=4",
+      "captions": "/media/ledger-available.en.vtt"
+    },
+    "AUCTIONS": {
+      "url": "/media/ledger-auctions.mp4?v=4",
+      "captions": "/media/ledger-auctions.en.vtt"
+    },
+    "LIENS_CERTIFICATES": {
+      "url": "/media/ledger-liens.mp4?v=4",
+      "captions": "/media/ledger-liens.en.vtt"
+    },
+    "notOffered": {
+      "url": "/media/not-offered.mp4?v=4",
+      "captions": "/media/not-offered.en.vtt?v=2"
+    }
   }
 }

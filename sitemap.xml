@@ -368,6 +368,17 @@
   <url><loc>https://taxacq.com/guides/wy/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/wy/albany</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/learn/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/start-three-ways</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/start-lien-deed</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/start-labels</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/start-first-minutes</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/start-words</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/record-card</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/record-number</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/record-acquire</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/record-origins</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/record-not-verified</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/record-pictures</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/learn/available-find</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/learn/available-check</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/learn/available-buy</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -388,5 +399,36 @@
   <url><loc>https://taxacq.com/learn/before-liens-survive</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/learn/before-redeemable-deed</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/learn/before-paid-course</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/check-checklist</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/check-slivers</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/check-flood</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/check-zoning</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/check-liens-occupancy</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/check-bid-sheet</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/money-full-cost</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/money-budget</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/money-paying</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/money-taxes-after</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/after-recording</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/after-deed-types</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/after-quiet-title</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/after-possession</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/after-selling</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/after-surplus</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/bid-how</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/bid-premiums</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/bid-assignments</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/bid-servicing</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/bid-tracking</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/using-search</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/using-map</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/using-counties</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/using-watchlist</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/using-compare</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/using-alerts</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/using-research</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/using-public-pages</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/using-helpers</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/using-language</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <!-- guides:end -->
 </urlset>

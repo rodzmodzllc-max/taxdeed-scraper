@@ -71,6 +71,22 @@ def test_learn_pages_follow_learn_json():
         assert f'href="/#/learn?lesson={lesson["id"]}"' in page, lesson["id"]
         ledger = lesson.get("ledger") or course["ledger"]
         assert re.search(rf'href="/[a-z]{{0,2}}#/guide\?ledger={ledger}&amp;step={lesson["guide_step"]}"', page), lesson["id"]
+        # 2026-12-14: Try it (the app's own page, or a public page), See ... now (the List) and Read more (guides).
+        if lesson.get("try"):
+            href = lesson["try"]["href"]
+            want = "/" + href if href.startswith("#/") else href
+            assert f'href="{html.escape(want)}">Try it: {html.escape(lesson["try"]["label"])}</a>' in page, lesson["id"]
+        if lesson.get("see"):
+            slug = {"AVAILABLE": "lands", "AUCTIONS": "auctions", "LIENS_CERTIFICATES": "certificates"}[lesson["see"]]
+            assert f'href="/#/{slug}"' in page, lesson["id"]
+        for r in lesson.get("read", []):
+            if "{st}" in r["href"]:
+                for st in OTC:
+                    assert f'href="{r["href"].replace("{st}", st.lower())}"' in page, (lesson["id"], st)
+            else:
+                assert f'href="{r["href"]}"' in page, (lesson["id"], r["href"])
+    for g in LEARN_DOC.get("groups", []):
+        assert f'<h2 class="l-group">{html.escape(g["title"])}</h2>' in index, g["id"]
     for item in LEARN_DOC.get("coming_soon", []):                # shown as "Coming soon", never with a price or a button
         assert html.escape(item["title"]) in index
     assert "Coming soon" in index and "$" not in text_of(LEARN / "index.html")

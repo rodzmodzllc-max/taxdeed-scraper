@@ -10,6 +10,13 @@
 // ledger its guide link opens, and guide_state for another state's guide), and
 // Myth vs fact cards after the courses.
 //
+// 2026-12-14 (second pass, out/ads/learn-research/learn-coverage.md section 3): seven more free courses in four
+// groups (learn.json "groups"): Start here and Reading a property record; the four ledger / Before you buy courses;
+// Check from home, Money, After you win, Bidding and certificates in depth; and Using TAXACQ (how-to lessons).
+// A lesson may also carry "try" (a link that opens the real feature: an app route "#/..." or a public page "/..."),
+// "see" (a ledger: "See ... now" opens that list) and "read" (public guide pages; "{st}" is the reader's state,
+// drawn only where that state sells the ledger - /guides/<st>/over-the-counter exists only there).
+//
 // Data: public/learn.json (hand-written; pinned by tests/python/test_learn.py).
 // Spanish: lang.js translates the page as it draws (every string is in
 // lang-es.js), so "Listen" reads the text on screen in the reader's language.
@@ -38,6 +45,8 @@
 // stays in English (data-no-lang), like the Buyer's Guide answers.
 
 const LEARN_KEY = "tdw_learn_done_v1";
+const SEE_LABELS = { AVAILABLE: "See Available properties now", AUCTIONS: "See auctions now", LIENS_CERTIFICATES: "See liens and certificates now" };
+const LEDGER_SLUGS = { AVAILABLE: "lands", AUCTIONS: "auctions", LIENS_CERTIFICATES: "certificates" };
 const GUIDE_STEP_TITLES = { find: "Find the sale or list", check: "Check before you commit", buy: "How to buy", after: "After you buy", risks: "Risks to weigh" };
 
 let DATA_PROMISE = null, DATA = null;
@@ -87,10 +96,23 @@ function courseHtml(c, data, ctx, done) {
   // A ledger course is keyed by its ledger; "Before you buy" (2026-12-14) has no ledger, only an id.
   const key = c.ledger || c.id;
   return `<article class="lp-course" data-learn-course="${e(key)}"${c.ledger ? ` data-ledger="${e(c.ledger)}"` : ""} aria-labelledby="lpCourseH-${e(key)}">
-    <header class="lp-course-head"><h3 class="lp-course-h" id="lpCourseH-${e(key)}">${e(c.title)}</h3>
+    <header class="lp-course-head"><h4 class="lp-course-h" id="lpCourseH-${e(key)}">${e(c.title)}</h4>
       <p class="lp-course-sum">${e(c.summary)}</p>
       <p class="lp-progress" data-learn-progress>${n} of ${c.lessons.length} done</p></header>
     <ol class="lp-lessons">${lessons}</ol></article>`;
+}
+
+// Courses in their groups (learn.json "groups"); a course whose group is not listed goes last, on its own.
+function groupsHtml(data, ctx, done) {
+  const e = ctx.esc;
+  const groups = Array.isArray(data.groups) ? data.groups : [];
+  const known = new Set(groups.map(g => g.id));
+  const sets = groups.map(g => [g, data.courses.filter(c => c.group === g.id)]);
+  const rest = data.courses.filter(c => !known.has(c.group));
+  if (rest.length) sets.push([null, rest]);
+  return sets.filter(([, cs]) => cs.length).map(([g, cs]) => `<div class="lp-group" data-learn-group="${e(g ? g.id : "other")}"${g ? ` aria-labelledby="lpGroupH-${e(g.id)}"` : ""} role="group">
+      ${g ? `<h3 class="lp-group-h" id="lpGroupH-${e(g.id)}">${e(g.title)}</h3><p class="lp-group-sum">${e(g.summary)}</p>` : ""}
+      <div class="lp-course-grid">${cs.map(c => courseHtml(c, data, ctx, done)).join("")}</div></div>`).join("");
 }
 
 function lessonHtml(c, l, i, data, ctx, isDone) {
@@ -106,17 +128,42 @@ function lessonHtml(c, l, i, data, ctx, isDone) {
     <div class="lp-panel" id="${e(pid)}" hidden>
       <div class="lp-tools">${listen}</div>
       <div class="lp-read" data-learn-read>
-        <h4 class="lp-lesson-h" tabindex="-1">${e(l.title)}</h4>
+        <h5 class="lp-lesson-h" tabindex="-1">${e(l.title)}</h5>
         ${l.body.map(p => `<p class="lp-p">${e(p)}</p>`).join("")}
-        <h5 class="lp-steps-h">What to do</h5>
+        <h6 class="lp-steps-h">What to do</h6>
         <ol class="lp-steps">${l.steps.map(s => `<li>${e(s)}</li>`).join("")}</ol>
       </div>
+      ${linksHtml(l, ctx)}
       <p class="lp-guide-link"><a href="${e(href)}" data-learn-guide="${e(l.guide_step)}">Read the sourced answers in the Buyer's Guide <span aria-hidden="true">→</span></a>
         <span class="lp-guide-where"><span>${e(where)}</span> · <span>${e(GUIDE_STEP_TITLES[l.guide_step] || "")}</span></span></p>
       <p class="lp-ask">Rules differ by state and county. Ask the county office, a title company or an attorney before you act.</p>
       <button type="button" class="lp-mark" data-learn-done aria-pressed="${isDone}">${isDone ? "Done - mark as not done" : "Mark as done"}</button>
       <p class="lp-foot" data-learn-disclaimer>${e(data.disclaimer)}</p>
     </div></li>`;
+}
+
+// "Read more" (public guide pages), "See ... now" (the List for that ledger) and, last, "Try it" (the real feature).
+function stateSells(st, ledger) {
+  const x = ((((STATES || {}).states || {})[st] || {}).ledgers || {})[ledger];
+  return cardStatus(eligibilityOf(st, ledger, x)) === "YES";
+}
+export function readLinks(l, ctx) {
+  const st = String(ctx.state || "").toLowerCase();
+  return (Array.isArray(l.read) ? l.read : []).filter(r => {
+    if (!/^\/[a-z0-9{}/-]*$/.test(r.href || "")) return false;
+    // /guides/<st>/over-the-counter exists only where the state sells Available.
+    return !r.href.includes("{st}") || (st && stateSells(ctx.state, "AVAILABLE"));
+  }).map(r => ({ title: r.title, href: r.href.replace("{st}", st) }));
+}
+function linksHtml(l, ctx) {
+  const e = ctx.esc;
+  const read = readLinks(l, ctx);
+  const more = read.length ? `<div class="lp-more" data-learn-read-more><h6 class="lp-steps-h">Read more</h6>
+        <ul class="lp-more-list">${read.map(r => `<li><a href="${e(r.href)}" data-learn-more-link>${e(r.title)}</a></li>`).join("")}</ul></div>` : "";
+  const see = l.see && LEDGER_SLUGS[l.see] ? `<p class="lp-see"><a href="#/${LEDGER_SLUGS[l.see]}" data-learn-see="${e(l.see)}">${e(SEE_LABELS[l.see])} <span aria-hidden="true">→</span></a></p>` : "";
+  const t = l.try && /^(#\/|\/)[^\s"<>]*$/.test(l.try.href || "") && !/^\/\//.test(l.try.href) ? l.try : null;
+  const tryIt = t ? `<p class="lp-try"><a class="lp-try-a" href="${e(t.href)}" data-learn-try="${e(t.href)}"><span class="lp-try-k">Try it</span> <span class="lp-try-l">${e(t.label)}</span> <span aria-hidden="true">→</span></a></p>` : "";
+  return more + see + tryIt;
 }
 
 function guideWhere(ctx, st) {
@@ -171,20 +218,20 @@ function draw(root, ctx, data) {
         <p class="lp-eyebrow">Learn · free</p>
         <h1 class="lp-title">Learn how tax sales work</h1>
         <p class="lp-greet">${e(data.greeting)}</p>
-        <p class="lp-lede">Short courses, one for each kind of sale and one on what to know before you buy. For the rules in your state and county, each lesson links to the Buyer's Guide, where every answer names its official source.</p>
+        <p class="lp-lede">Free short courses: where to start, one for each kind of sale, deeper courses on checking a property, money and what happens after you win, and how to use TAXACQ itself. For the rules in your state and county, each lesson links to the Buyer's Guide, where every answer names its official source.</p>
         <p class="lp-hero-link"><a href="#/guide" data-learn-guide-home>Open the Buyer's Guide <span aria-hidden="true">→</span></a></p>
       </div>
     </header>
     ${statesHtml(data, ctx)}
     <section class="lp-courses" aria-labelledby="lpCoursesH"><h2 class="lp-h2" id="lpCoursesH">Free courses</h2>
-      <div class="lp-course-grid">${data.courses.map(c => courseHtml(c, data, ctx, done)).join("")}</div></section>
+      ${groupsHtml(data, ctx, done)}</section>
     ${mythsHtml(data, ctx)}
     ${soonHtml(data, ctx)}
   </div>`;
   wire(root, ctx, data);
   wireStates(root, ctx, data);
   if (ctx.lesson) openLesson(root, ctx.lesson, true);
-  return { courses: data.courses.length, lessons: data.courses.reduce((n, c) => n + c.lessons.length, 0), myths: (data.myths || []).length, done: done.size, state: shownState(ctx) };
+  return { groups: (data.groups || []).length, courses: data.courses.length, lessons: data.courses.reduce((n, c) => n + c.lessons.length, 0), myths: (data.myths || []).length, done: done.size, state: shownState(ctx) };
 }
 
 function openLesson(root, id, focus) {

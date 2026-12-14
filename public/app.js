@@ -18910,7 +18910,7 @@ function gsAnswers(q) {
   });
   if (!topics.length) {
     if (!gsQuestion(s)) return [];
-    rows.push({ kind: "Lesson", title: "Learn how tax sales work", sub: "Three free courses", href: "#/learn" });
+    rows.push({ kind: "Lesson", title: "Learn how tax sales work", sub: "Free courses", href: "#/learn" });
     rows.push({ kind: "Guide", title: "Buyer's Guide", sub: "Sourced answers for this state", href: "#/guide" });
   }
   if (gsQuestion(s)) rows.push({ kind: "Help", title: "Common questions", sub: "Help & contact", href: "#/help?topic=faq" });
