@@ -3,8 +3,9 @@
 
 Fetches every state page of a deployed copy of the app (production, or a
 Cloudflare Pages branch preview) and checks what a signed-out visitor is
-served: the sign-in / sign-up / reset block (#authGate) and the page title
-must name the product, never one state. Since 2026-10-06 the product is
+served: the sign-in / sign-up / reset block (#authGate) must name the product,
+never one state; the page title names the product and, since 2026-12-14, the
+page's OWN state (never another one; index.html's title names none). Since 2026-10-06 the product is
 TAXACQ ("Tax Acquisition Intelligence"): the title and the sign-in block must
 carry it, and no visible text or meta content may present the repository's
 technical name as the product. It also prints the deployed
@@ -30,7 +31,13 @@ import urllib.request
 
 PRODUCTION = "https://rodz-taxdeeds.pages.dev"
 PAGES = ["index.html", "tx.html", "la.html", "mi.html", "wy.html", "sc.html", "co.html", "wi.html", "mo.html", "ok.html", "pa.html", "mn.html", "tn.html", "az.html", "al.html"]
-STATE_WORDS = re.compile(r"Florida|Texas|Louisiana|Michigan|Wyoming|South Carolina|Colorado|Wisconsin")
+STATE_WORDS = re.compile(r"Florida|Texas|Louisiana|Michigan|Wyoming|South Carolina|Colorado|Wisconsin|Missouri|"
+                         r"Oklahoma|Pennsylvania|Minnesota|Tennessee|Arizona|Alabama")
+# The state a page's title may name (2026-12-14: "Texas Tax Sale Properties — TAXACQ").
+PAGE_STATE = {"tx.html": "Texas", "la.html": "Louisiana", "mi.html": "Michigan", "wy.html": "Wyoming",
+              "sc.html": "South Carolina", "co.html": "Colorado", "wi.html": "Wisconsin", "mo.html": "Missouri",
+              "ok.html": "Oklahoma", "pa.html": "Pennsylvania", "mn.html": "Minnesota", "tn.html": "Tennessee",
+              "az.html": "Arizona", "al.html": "Alabama"}
 BRAND = "TAXACQ"                         # customer-facing product name, 2026-10-06
 TAGLINE = "Tax Acquisition Intelligence"   # its subtitle
 # The repository's own technical name, never a customer-facing brand.
@@ -60,10 +67,11 @@ def visible(html: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).replace("&amp;", "&")
 
 
-def check_page(html: str) -> list[str]:
+def check_page(html: str, page: str | None = None) -> list[str]:
     problems = []
     title = re.search(r"<title>(.*?)</title>", html, re.S)
-    if title and STATE_WORDS.search(title.group(1)):
+    own = PAGE_STATE.get(page or "")
+    if title and any(m.group(0) != own for m in STATE_WORDS.finditer(title.group(1))):
         problems.append(f"title names a state: {title.group(1).strip()!r}")
     if title and BRAND not in title.group(1):
         problems.append(f"title lacks {BRAND!r}: {title.group(1).strip()!r}")
@@ -95,7 +103,7 @@ def check(base: str) -> tuple[bool, dict]:
             report[page] = ["unreachable"]
             continue
         reachable = True
-        report[page] = check_page(html)
+        report[page] = check_page(html, page)
     sw = fetch(f"{base}/sw.js") or ""
     m = re.search(r'const CACHE = "([^"]+)"', sw)
     report["sw.js"] = [f"cache {m.group(1)}"] if m else ["no cache name found"]

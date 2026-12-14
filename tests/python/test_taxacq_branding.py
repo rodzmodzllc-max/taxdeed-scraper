@@ -45,9 +45,14 @@ def js_strings_outside_comments(src: str) -> str:
 def test_state_pages_name_the_product_taxacq():
     for page in STATE_PAGES:
         html = (PUBLIC / page).read_text(encoding="utf-8")
-        title = "Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ" if page == "index.html" else "TAXACQ — Tax Acquisition Intelligence"   # 2026-12-08: the front page says what it is
+        names = {"tx.html": "Texas", "la.html": "Louisiana", "mi.html": "Michigan", "wy.html": "Wyoming",
+                 "sc.html": "South Carolina", "co.html": "Colorado", "wi.html": "Wisconsin", "mo.html": "Missouri",
+                 "ok.html": "Oklahoma", "pa.html": "Pennsylvania", "mn.html": "Minnesota"}
+        # 2026-12-08: the front page says what it is; 2026-12-14: a state page names its state.
+        title = "Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ" if page == "index.html" else f"{names[page]} Tax Sale Properties — TAXACQ"
         assert f"<title>{title}</title>" in html, page
-        assert html.count("<h1>TAXACQ</h1>") == 3, page            # sign-in, pending approval, plan screens
+        # Sign-in, pending approval, plan screens; one h1 per page (2026-12-14), the other two look the same.
+        assert html.count("<h1>TAXACQ</h1>") == 1 and html.count('<h2 class="as-h1">TAXACQ</h2>') == 2, page
         assert '<span class="brand-title">TAXACQ</span><span class="brand-sub">Tax Acquisition Intelligence</span>' in html, page
         assert '<span class="brand-name">TAXACQ</span>' in html, page
         assert '<meta name="apple-mobile-web-app-title" content="TAXACQ">' in html, page

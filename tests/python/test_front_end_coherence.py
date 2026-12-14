@@ -132,15 +132,14 @@ def test_acquisition_card_and_dashboard_share_one_verified_rule():
     assert "return !!p && !!p.source_id && acquisitionOf(p).verified;" in APP
 
 
-def test_signin_preview_is_labelled_illustrative_and_carries_no_live_data():
-    # The drawn sample in the HTML stays labelled; app.js swaps in real public
-    # examples and their own caption (owner, 2026-12-08, "a scrolling preview of properties").
+def test_signin_preview_is_drawn_only_from_data():
+    # 2026-12-14: the static page carries no sample cards (no placeholder price or
+    # street); app.js draws real public examples and their own caption, or nothing.
     for page in ["index.html", "la.html", "tx.html"]:
         text = _page(page)
-        assert "Illustrative example — not a live listing." in text, page
-        # The preview block holds sample prices/addresses only - no record ids.
-        block = text[text.index('<div class="auth-preview"'):text.index('<p class="auth-preview-note">')]
-        assert "PARCEL" not in block and "CERT" not in block and "SALE " not in block, page
+        assert '<div class="auth-preview" aria-hidden="true"></div>' in text, page
+        assert '<p class="auth-preview-note" hidden></p>' in text, page
+        assert "Illustrative example" not in text and "auth-preview-card" not in text, page
 
 
 def test_no_decorative_symbols_in_filter_labels():
