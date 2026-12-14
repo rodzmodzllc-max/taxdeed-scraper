@@ -18,7 +18,7 @@
    "BLOCKED": 0,
    "FAIL": 0,
    "NOT_APPLICABLE": 0,
-   "NOT_VERIFIED": 2,
+   "NOT_VERIFIED": 3,
    "PASS": 21
   },
   "CO": {
@@ -54,7 +54,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 1,
    "NOT_VERIFIED": 4,
-   "PASS": 19
+   "PASS": 24
   },
   "MO": {
    "BLOCKED": 0,
@@ -75,13 +75,13 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 2,
    "NOT_VERIFIED": 5,
-   "PASS": 15
+   "PASS": 17
   },
   "SC": {
    "BLOCKED": 0,
    "FAIL": 0,
    "NOT_APPLICABLE": 1,
-   "NOT_VERIFIED": 3,
+   "NOT_VERIFIED": 4,
    "PASS": 21
   },
   "TN": {
@@ -295,21 +295,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 1 source(s) (az_maricopa_tax_deeded_land) read 2026-11-30",
+   "detail": "COUNTY_DEPENDENT: 2 source(s) (az_lapaz_tax_deeded_land, az_maricopa_tax_deeded_land) read 2026-11-30",
    "state": "AZ",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "1 county: Maricopa",
+   "detail": "2 counties: La Paz, Maricopa",
    "state": "AZ",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: az_maricopa_tax_deeded_land",
+   "detail": "TRACKED: az_lapaz_tax_deeded_land, az_maricopa_tax_deeded_land",
    "state": "AZ",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -357,6 +357,13 @@
   },
   {
    "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "az_lapaz_tax_deeded_land"
+  },
+  {
+   "check": "source_classification",
    "detail": "LIENS_CERTIFICATES",
    "state": "AZ",
    "status": "PASS",
@@ -378,15 +385,15 @@
   },
   {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (1)",
+   "detail": "every AVAILABLE source has a terms row (2)",
    "state": "AZ",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "1/1 AVAILABLE unit(s) with a verified official process",
+   "detail": "1/2 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "AZ",
-   "status": "PASS"
+   "status": "NOT_VERIFIED"
   },
   {
    "check": "state_page",
@@ -1122,21 +1129,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 1 source(s) (mn_wright_tax_forfeit) read 2026-10-26",
+   "detail": "COUNTY_DEPENDENT: 3 source(s) (mn_hennepin_tax_forfeit, mn_itasca_emv_auction, mn_wright_tax_forfeit) read 2026-10-26",
    "state": "MN",
    "status": "PASS",
    "subject": "AUCTIONS"
   },
   {
    "check": "county_coverage",
-   "detail": "1 county: Wright",
+   "detail": "3 counties: Hennepin, Itasca, Wright",
    "state": "MN",
    "status": "PASS",
    "subject": "AUCTIONS"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: mn_wright_tax_forfeit",
+   "detail": "TRACKED: mn_hennepin_tax_forfeit, mn_itasca_emv_auction, mn_wright_tax_forfeit",
    "state": "MN",
    "status": "PASS",
    "subject": "AUCTIONS"
@@ -1150,21 +1157,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 3 source(s) (mn_hubbard_tfl_otc, mn_ramsey_tax_forfeit, mn_stpaul_hra_properties) read 2026-10-04",
+   "detail": "COUNTY_DEPENDENT: 6 source(s) (mn_crowwing_otc, mn_hubbard_tfl_otc, mn_itasca_tax_forfeited_otc, mn_ramsey_tax_forfeit, mn_stlouis_settlement_sale, mn_stpaul_hra_properties) read 2026-10-04",
    "state": "MN",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "2 counties: Hubbard, Ramsey",
+   "detail": "5 counties: Crow Wing, Hubbard, Itasca, Ramsey, St. Louis",
    "state": "MN",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: mn_hubbard_tfl_otc, mn_ramsey_tax_forfeit, mn_stpaul_hra_properties",
+   "detail": "TRACKED: mn_crowwing_otc, mn_hubbard_tfl_otc, mn_itasca_tax_forfeited_otc, mn_ramsey_tax_forfeit, mn_stlouis_settlement_sale, mn_stpaul_hra_properties",
    "state": "MN",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1215,7 +1222,35 @@
    "detail": "AVAILABLE",
    "state": "MN",
    "status": "PASS",
+   "subject": "mn_crowwing_otc"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AUCTIONS",
+   "state": "MN",
+   "status": "PASS",
+   "subject": "mn_hennepin_tax_forfeit"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "MN",
+   "status": "PASS",
    "subject": "mn_hubbard_tfl_otc"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AUCTIONS",
+   "state": "MN",
+   "status": "PASS",
+   "subject": "mn_itasca_emv_auction"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "MN",
+   "status": "PASS",
+   "subject": "mn_itasca_tax_forfeited_otc"
   },
   {
    "check": "source_classification",
@@ -1223,6 +1258,13 @@
    "state": "MN",
    "status": "PASS",
    "subject": "mn_ramsey_tax_forfeit"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "MN",
+   "status": "PASS",
+   "subject": "mn_stlouis_settlement_sale"
   },
   {
    "check": "source_classification",
@@ -1240,13 +1282,13 @@
   },
   {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (3)",
+   "detail": "every AVAILABLE source has a terms row (6)",
    "state": "MN",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "1/3 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+   "detail": "1/6 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "MN",
    "status": "NOT_VERIFIED"
   },
@@ -1595,21 +1637,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 2 source(s) (pa_fayette_repository, pa_pittsburgh_city_property) read 2026-10-04",
+   "detail": "COUNTY_DEPENDENT: 4 source(s) (pa_erie_repository, pa_fayette_repository, pa_pittsburgh_city_property, pa_schuylkill_repository) read 2026-10-04",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "2 counties: Allegheny, Fayette",
+   "detail": "4 counties: Allegheny, Erie, Fayette, Schuylkill",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: pa_fayette_repository, pa_pittsburgh_city_property",
+   "detail": "TRACKED: pa_erie_repository, pa_fayette_repository, pa_pittsburgh_city_property, pa_schuylkill_repository",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1660,6 +1702,13 @@
    "detail": "AVAILABLE",
    "state": "PA",
    "status": "PASS",
+   "subject": "pa_erie_repository"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "PA",
+   "status": "PASS",
    "subject": "pa_fayette_repository"
   },
   {
@@ -1670,14 +1719,21 @@
    "subject": "pa_pittsburgh_city_property"
   },
   {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "PA",
+   "status": "PASS",
+   "subject": "pa_schuylkill_repository"
+  },
+  {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (2)",
+   "detail": "every AVAILABLE source has a terms row (4)",
    "state": "PA",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "1/2 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+   "detail": "1/4 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "PA",
    "status": "NOT_VERIFIED"
   },
@@ -1741,21 +1797,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 2 source(s) (sc_georgetown_forfeited_land, sc_horry_forfeited_land) read 2026-10-02",
+   "detail": "COUNTY_DEPENDENT: 3 source(s) (sc_georgetown_forfeited_land, sc_greenville_forfeited_land, sc_horry_forfeited_land) read 2026-10-02",
    "state": "SC",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "2 counties: Georgetown, Horry",
+   "detail": "3 counties: Georgetown, Greenville, Horry",
    "state": "SC",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: sc_georgetown_forfeited_land, sc_horry_forfeited_land",
+   "detail": "TRACKED: sc_georgetown_forfeited_land, sc_greenville_forfeited_land, sc_horry_forfeited_land",
    "state": "SC",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1813,6 +1869,13 @@
    "detail": "AVAILABLE",
    "state": "SC",
    "status": "PASS",
+   "subject": "sc_greenville_forfeited_land"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "SC",
+   "status": "PASS",
    "subject": "sc_horry_forfeited_land"
   },
   {
@@ -1838,15 +1901,15 @@
   },
   {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (2)",
+   "detail": "every AVAILABLE source has a terms row (3)",
    "state": "SC",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "2/2 AVAILABLE unit(s) with a verified official process",
+   "detail": "2/3 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "SC",
-   "status": "PASS"
+   "status": "NOT_VERIFIED"
   },
   {
    "check": "state_page",
@@ -2557,7 +2620,7 @@
   "BLOCKED": 0,
   "FAIL": 0,
   "NOT_APPLICABLE": 23,
-  "NOT_VERIFIED": 54,
-  "PASS": 289
+  "NOT_VERIFIED": 56,
+  "PASS": 296
  }
 }

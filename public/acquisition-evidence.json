@@ -2097,6 +2097,17 @@
   },
   {
    "state": "AZ",
+   "source_id": "az_lapaz_tax_deeded_land",
+   "county": "La Paz",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "other_government",
+   "authority": "La Paz County Board of Supervisors",
+   "scope": "source"
+  },
+  {
+   "state": "AZ",
    "source_id": "az_maricopa_tax_deeded_land",
    "county": "Maricopa",
    "status": "VERIFIED",
@@ -3104,6 +3115,17 @@
   },
   {
    "state": "MN",
+   "source_id": "mn_crowwing_otc",
+   "county": "Crow Wing",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "other_government",
+   "authority": "Crow Wing County Land Services",
+   "scope": "source"
+  },
+  {
+   "state": "MN",
    "source_id": "mn_hubbard_tfl_otc",
    "county": "Hubbard",
    "status": "NOT_FOUND",
@@ -3111,6 +3133,17 @@
    "reason": "No official acquisition page identified yet",
    "authority_type": "other_government",
    "authority": "Hubbard County Tax-Forfeited Land",
+   "scope": "source"
+  },
+  {
+   "state": "MN",
+   "source_id": "mn_itasca_tax_forfeited_otc",
+   "county": "Itasca",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "other_government",
+   "authority": "Itasca County Land Department (Real Estate)",
    "scope": "source"
   },
   {
@@ -3124,6 +3157,17 @@
    "authority_type": "other_government",
    "authority": "Ramsey County Tax-Forfeited Land",
    "path_type": "county_instructions",
+   "scope": "source"
+  },
+  {
+   "state": "MN",
+   "source_id": "mn_stlouis_settlement_sale",
+   "county": "St. Louis",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "other_government",
+   "authority": "St. Louis County Land and Minerals Department",
    "scope": "source"
   },
   {
@@ -3176,6 +3220,17 @@
   },
   {
    "state": "PA",
+   "source_id": "pa_erie_repository",
+   "county": "Erie",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "other_government",
+   "authority": "Erie County Tax Claim Bureau",
+   "scope": "source"
+  },
+  {
+   "state": "PA",
    "source_id": "pa_fayette_repository",
    "county": "Fayette",
    "status": "VERIFIED",
@@ -3205,6 +3260,17 @@
    ]
   },
   {
+   "state": "PA",
+   "source_id": "pa_schuylkill_repository",
+   "county": "Schuylkill",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "other_government",
+   "authority": "Schuylkill County Tax Claim Bureau",
+   "scope": "source"
+  },
+  {
    "state": "SC",
    "source_id": "sc_georgetown_forfeited_land",
    "county": "Georgetown",
@@ -3215,6 +3281,17 @@
    "authority_type": "other_government",
    "authority": "Georgetown County Forfeited Land Commission",
    "path_type": "application_download",
+   "scope": "source"
+  },
+  {
+   "state": "SC",
+   "source_id": "sc_greenville_forfeited_land",
+   "county": "Greenville",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "other_government",
+   "authority": "Greenville County Forfeited Land Commission",
    "scope": "source"
   },
   {

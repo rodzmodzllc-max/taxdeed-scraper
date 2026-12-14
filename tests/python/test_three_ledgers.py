@@ -366,7 +366,8 @@ def test_a01_arizona_is_registered_not_production_and_the_registry_row_mirrors_t
     assert row.harvester == "" and not row.is_production and not row.runnable and row.publishing_unit == "COUNTY"
     assert "not activated" in row.notes and "Nothing fetched" in row.notes
     assert not AZ.can_run(AZ.MARICOPA_SOURCE).allowed
-    assert {r.source_id for r in csr.production_rows(ROWS, "AZ")} == {"az_maricopa_state_cp_list", "az_maricopa_tax_deeded_land", "az_navajo_back_tax_auction"}
+    assert {r.source_id for r in csr.production_rows(ROWS, "AZ")} == {"az_maricopa_state_cp_list", "az_maricopa_tax_deeded_land", "az_navajo_back_tax_auction",
+                                                                     "az_lapaz_tax_deeded_land"}   # + La Paz (2026-12-10)
 
 
 def test_a02_arizona_parser_yields_certificate_records_from_the_synthetic_fixture_and_never_completes():

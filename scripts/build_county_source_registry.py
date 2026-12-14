@@ -711,6 +711,7 @@ def expansion_rows() -> list[dict]:
             doc = {"arcgis": getattr(cfg, "layer_url", ""), "sc_flc_pdf": getattr(cfg, "document_url", ""),
                    "csv": getattr(cfg, "document_url", ""), "pdf_table": getattr(cfg, "document_url", ""),
                    "pdf_text_lines": getattr(cfg, "document_url", ""), "browser_csv": "",
+                   "xlsx": getattr(cfg, "document_url", ""),
                    # The page's newest dated file as of the last live read (the harvester follows the newest on every run).
                    # Horry SC: none - its workbook is replaced as taxes are paid, so a pinned file goes stale.
                    "latest_dated_document": (EX.PA_FAYETTE_LATEST_READ[1] if cfg is EX.PA_FAYETTE_REPOSITORY
@@ -727,7 +728,7 @@ def expansion_rows() -> list[dict]:
                            "al_transcript": ("HTTP_GET_PDF", "PDF"),
                            "pdf_text_lines": ("HTTP_GET_PDF", "PDF"), "browser_csv": ("HEADLESS_BROWSER", "CSV"),
                            "latest_dated_document": ("HTTP_GET_HTML", "XLSX"),
-                           "xlsx_flc_lists": ("HTTP_GET_HTML", "XLSX")}.get(src.kind, ("HTTP_GET_HTML", "HTML_TABLE"))
+                           "xlsx_flc_lists": ("HTTP_GET_HTML", "XLSX"), "xlsx": ("HTTP_GET_HTML", "XLSX")}.get(src.kind, ("HTTP_GET_HTML", "HTML_TABLE"))
             unit_kind, unit_name = EXPANSION_PUBLISHERS.get(
                 cfg.source_id, ("COUNTY", cfg.county if cfg.county.endswith(" City") else f"{cfg.county} County"))
             purchase = getattr(cfg, "purchase_url", None) or getattr(cfg, "application_url", None) or ""
