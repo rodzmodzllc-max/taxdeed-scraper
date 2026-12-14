@@ -1,5 +1,5 @@
 {
-  "_comment": "Learn page lessons (public/learn.js, docs/learn.md). Hand-written, English; Spanish for every string is in lang-es.js. General educational facts only: no numbers, fees, rates, deadlines or statutes (tests/python/test_learn.py). State and county facts live in the Buyer's Guide; each lesson links to its journey step there.",
+  "_comment": "Learn page lessons (public/learn.js, docs/learn.md). Hand-written, English; Spanish for every string is in lang-es.js. General educational facts only: no numbers, fees, rates, deadlines or statutes (tests/python/test_learn.py). State and county facts live in the Buyer's Guide; each lesson links to its journey step there. A lesson in a course without a ledger (\"Before you buy\") names its own ledger, and guide_state when another state's guide is the example. myths: Myth vs fact cards, same rules.",
   "version": 1,
   "greeting": "Hi! I'm your TAXACQ guide. Pick a kind of sale and I'll show you how it's done, one short lesson at a time.",
   "disclaimer": "Educational only. Not legal, tax or investment advice.",
@@ -258,7 +258,111 @@
           ]
         }
       ]
+    },
+    {
+      "id": "before-you-buy",
+      "title": "Before you buy",
+      "summary": "What beginners ask most before a first purchase: who can buy, what kind of sale it is, and what can survive it.",
+      "lessons": [
+        {
+          "id": "before-who-can-buy",
+          "ledger": "AUCTIONS",
+          "guide_step": "buy",
+          "title": "Who can buy",
+          "body": [
+            "In most places tax sales are open to individuals and to companies, such as a corporation or an LLC. Many offices also accept buyers who live in another state or outside the United States. Some offices limit who may take part, for example people who owe taxes in that county.",
+            "Before you can bid or apply, the office or its sale website usually asks you to register. Expect to give your legal name, an address and a tax form. A United States buyer is often asked for the IRS form that requests a taxpayer identification number; a buyer from another country may be asked for the IRS form for foreign persons, or for a taxpayer number instead. A company may also be asked to show it is in good standing and who can sign for it.",
+            "The name you register with is usually the name on the certificate or the deed, and changing it later can cost time and money. Decide before you register whether you are buying in your own name or a company's."
+          ],
+          "steps": [
+            "Read the office's own rules on who may bid or apply.",
+            "Ask which tax forms and ID the office needs, and have them ready before the deadline.",
+            "Decide whose name the purchase goes in before you register.",
+            "If you live outside the United States, ask how the office takes payment and which tax form it needs from you.",
+            "Ask a tax professional how a purchase affects your own taxes."
+          ]
+        },
+        {
+          "id": "before-not-foreclosure",
+          "ledger": "AUCTIONS",
+          "guide_step": "find",
+          "title": "Tax sale or mortgage foreclosure?",
+          "body": [
+            "A tax sale is held by a government office because property taxes were not paid. A mortgage foreclosure sale is held because a loan was not paid; the seller is the lender, often through a court, a sheriff or a trustee. An association can also foreclose for unpaid dues. These sales can happen in the same building or on the same website, and their lists can look alike.",
+            "What is owed and what survives are different. At a tax sale the debt is the unpaid tax, and in many states a tax deed ends most private claims, such as a mortgage, though some government claims and easements stay. At a foreclosure sale, claims that came before the one being foreclosed usually stay with the property, and so do unpaid property taxes. A buyer at an association foreclosure can take the property with the mortgage still on it."
+          ],
+          "steps": [
+            "Read who is holding the sale: a tax office, a court, a sheriff, a trustee or an association.",
+            "Find the case or list the property comes from, and what debt it is for.",
+            "Ask a title company what stays with the property after that kind of sale.",
+            "Use the Buyer's Guide to see how tax sales work in your state."
+          ]
+        },
+        {
+          "id": "before-liens-survive",
+          "ledger": "AUCTIONS",
+          "guide_step": "risks",
+          "title": "Claims that may survive a tax sale",
+          "body": [
+            "A tax sale clears many claims, but not always all of them. What survives depends on the state's law and on the claim, so read the title, not just the list.",
+            "Federal tax liens are a common example. When the IRS has a recorded lien, federal law can let it survive the sale unless the IRS was properly notified, and even then the federal government may have its own period to redeem the property after the sale. Other government claims can stay too, such as some city or county liens for code violations, demolition, unpaid utilities or special assessments.",
+            "Some rights run with the land and usually stay after any sale: easements for roads, utilities or drainage, and recorded restrictions on how the land can be used. They can limit what you can build, or let others cross the land."
+          ],
+          "steps": [
+            "Order a title search, or ask a title company, before you commit money.",
+            "Ask whether a federal tax lien is recorded, and whether the IRS was given notice of the sale.",
+            "Ask the city and the county about code, utility and assessment liens on the parcel.",
+            "Look for easements and restrictions in the recorded plat and deeds.",
+            "Read what the Buyer's Guide says survives in your state."
+          ]
+        },
+        {
+          "id": "before-redeemable-deed",
+          "ledger": "AUCTIONS",
+          "guide_step": "after",
+          "guide_state": "TX",
+          "title": "Redeemable deeds",
+          "body": [
+            "Some states, such as Texas and Georgia, sell the property itself at the tax sale but let the former owner buy it back for a period after the sale. This is often called a redeemable deed. The buyer gets a deed, yet the sale is not final until the redemption period ends.",
+            "If the owner redeems, the buyer is paid back what the law allows, usually the amount paid plus a premium the law sets, and the property goes back to the owner. If the owner does not redeem in time, the buyer keeps the property, though the title may still need clearing before it can be sold or insured. During the period, the rules on who may live in, rent or change the property vary, so do not assume you can take possession.",
+            "The Texas guide shows how this works there, with its own official sources."
+          ],
+          "steps": [
+            "Find out whether your state's sale is final at once or open to redemption.",
+            "Read how long the owner has, and whether that differs for homes or farm land.",
+            "Plan for your money being tied up until the period ends.",
+            "Ask an attorney before you take possession, rent or repair.",
+            "Open the Texas guide for an example with its sources."
+          ]
+        },
+        {
+          "id": "before-paid-course",
+          "ledger": "AUCTIONS",
+          "guide_step": "risks",
+          "title": "Before you pay for a course",
+          "body": [
+            "Many groups and websites sell tax sale courses, coaching and lists. Some are useful; some mostly sell the next course. Much of what a course teaches is published for free by the offices that run the sales: the county's rules, the sale dates, the lists and the law itself.",
+            "A useful course teaches how to check a property and its title, how redemption works, what can survive the sale, what it really costs after you win, and how to find each office's own rules. Be careful with any pitch that promises a return, says the risk is low for everyone, says you must decide today, or will not tell you the full price, the refund terms or who is teaching."
+          ],
+          "steps": [
+            "Read the county's own sale rules and the Buyer's Guide first; they are free.",
+            "Ask what the course covers, who teaches it and what it costs in total, including later upgrades.",
+            "Ask for the refund terms in writing before you pay.",
+            "Check whether the teacher's claims can be confirmed from an official source.",
+            "Do not pay for a list the county publishes for free."
+          ]
+        }
+      ]
     }
+  ],
+  "myths": [
+    {"id": "myth-free-houses", "ledger": "AUCTIONS", "guide_step": "buy", "myth": "You can get houses for free, just for the back taxes.", "fact": "The list figure is often a starting point, not the price. At an auction others can bid it up, and after the sale come recording fees, title work, repairs and sometimes a court case. Property that sells for very little often has a reason, such as no road access or a tiny lot."},
+    {"id": "myth-pay-taxes", "ledger": "AUCTIONS", "guide_step": "find", "myth": "Pay someone's overdue taxes and the house becomes yours.", "fact": "Paying another person's taxes does not make you the owner. Property changes hands only through the sale or list process the law sets out."},
+    {"id": "myth-always-pays", "ledger": "LIENS_CERTIFICATES", "guide_step": "risks", "myth": "Tax liens always pay, whatever happens.", "fact": "A certificate does not guarantee a return. The owner may never redeem, the certificate can expire if you do not act in time, and the property behind it may be worth little."},
+    {"id": "myth-own-day-you-win", "ledger": "AUCTIONS", "guide_step": "after", "myth": "You own the property the day you win.", "fact": "In many states the owner can still redeem for a period after the sale, and the deed may come later. At a lien sale you win a certificate, not the property. Even with a deed, the title may need clearing before you can sell or insure it."},
+    {"id": "myth-wipes-everything", "ledger": "AUCTIONS", "guide_step": "risks", "myth": "A tax deed wipes out every other claim.", "fact": "Some claims can survive, such as certain government liens, easements and recorded restrictions. What survives depends on the state, so check the title."},
+    {"id": "myth-lien-becomes-deed", "ledger": "LIENS_CERTIFICATES", "guide_step": "after", "myth": "A lien turns into a deed on its own.", "fact": "The holder usually has to act, for example apply for the deed or go to court, before a deadline. If nothing is done in time, the certificate can expire."},
+    {"id": "myth-every-auction", "ledger": "AUCTIONS", "guide_step": "find", "myth": "Every courthouse auction is a tax sale.", "fact": "Mortgage and association foreclosures are auctioned too, often in the same place. A mortgage can survive those sales, so read who is selling and why."}
   ],
   "coming_soon": [
     {"id": "county-walkthroughs", "title": "County walkthroughs", "text": "Step-by-step videos for each county's own process, built from the verified county steps."},

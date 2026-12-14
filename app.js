@@ -8931,12 +8931,15 @@ function renderLearnPage() {
     },
     onState: st => { LEARN_PAGE.state = learnStateParam(st); syncPageHash(); },
     esc, placeName: c => unitLabelOf(c),
-    guideHref: (ledger, step) => {
+    // st (optional): a lesson whose example is another state's guide (the Redeemable deeds lesson names Texas)
+    // opens that state's page; the reader's county belongs to this state only.
+    guideHref: (ledger, step, st) => {
+      const other = st && st !== PAGE_STATE && STATE_META[st];
       const q = new URLSearchParams();
       q.set("ledger", ledger);
-      if (county) q.set("county", county);
+      if (county && !other) q.set("county", county);
       q.set("step", step);
-      return "#/guide?" + q.toString();
+      return (other ? STATE_META[st].page + (location.search || "") : "") + "#/guide?" + q.toString();
     },
     onLesson: id => { LEARN_PAGE.lesson = id || null; syncPageHash(); },
   };

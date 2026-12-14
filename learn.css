@@ -1,5 +1,5 @@
 /* Learn page (2026-12-09) - loaded by learn.js. Uses identity.css tokens (forest, brass, card, ink), so the
-   light and dark themes follow the app. One column on phones (360px), a three-course grid from 900px.
+   light and dark themes follow the app. One column on phones (360px), a two-by-two course grid from 900px.
    Motion only under prefers-reduced-motion:no-preference. */
 .lp-page{--lp-card:var(--card,#FDFDFB);--lp-line:var(--card-line,#D8DED6);--lp-ink:var(--ink,#202925);--lp-soft:var(--ink-soft,#56695E);
   --lp-forest:var(--forest,#1F3A2E);--lp-brass:var(--brass,#9A6A1E);--lp-radius:6px;
@@ -36,10 +36,12 @@
 
 /* courses */
 .lp-course-grid{display:grid;gap:1rem;grid-template-columns:1fr}
-@media (min-width:900px){.lp-course-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+@media (min-width:900px){.lp-course-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .lp-course{--lc:var(--sage,#4E6B54);background:var(--lp-card);border:1px solid var(--lp-line);border-top:4px solid var(--lc);border-radius:var(--lp-radius);padding:.9rem .9rem .6rem}
 .lp-course[data-ledger="AUCTIONS"]{--lc:var(--rust,#A4512A)}
 .lp-course[data-ledger="LIENS_CERTIFICATES"]{--lc:var(--plum,#6B4A6E)}
+/* "Before you buy" (2026-12-14) belongs to no ledger: the brand's brass, not a ledger colour. */
+.lp-course[data-learn-course="before-you-buy"]{--lc:var(--lp-brass)}
 :root[data-theme="dark"] .lp-course{--lc:#86A68B}
 :root[data-theme="dark"] .lp-course[data-ledger="AUCTIONS"]{--lc:#D08A63}
 :root[data-theme="dark"] .lp-course[data-ledger="LIENS_CERTIFICATES"]{--lc:#B392B6}
@@ -75,6 +77,17 @@
 .lp-ask{margin:0 0 .7rem;font-size:.88rem;color:var(--lp-soft);line-height:1.45}
 .lp-foot{margin:.7rem 0 0;font-size:.8rem;color:var(--lp-soft)}
 .lp-page-foot{margin-top:1.5rem;text-align:center}
+
+/* myth vs fact (2026-12-14) */
+.lp-myth-list{list-style:none;margin:0;padding:0;display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.lp-myth{background:var(--lp-card);border:1px solid var(--lp-line);border-radius:var(--lp-radius);padding:.85rem .9rem}
+.lp-myth-tag{display:inline-block;margin:0 0 .25rem;padding:.1rem .55rem;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.lp-myth-no{color:var(--lp-soft);border:1px solid var(--lp-line)}
+.lp-myth-yes{color:var(--lp-card);background:var(--lp-forest)}
+.lp-myth-q{margin:0 0 .6rem;font-style:italic;color:var(--lp-soft);line-height:1.45}
+.lp-myth-a{margin:0 0 .5rem;line-height:1.5}
+.lp-myth .lp-guide-link{margin:0;font-size:.88rem}
+:root[data-theme="dark"] .lp-myth-yes{color:#141C18;background:#A9C3AE}
 
 /* coming soon: muted, no price, no buttons */
 .lp-soon-p{margin:-.3rem 0 .7rem;color:var(--lp-soft)}

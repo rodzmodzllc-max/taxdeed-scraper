@@ -6,6 +6,10 @@
 // paid items to come are shown as "Coming soon" cards: no price, no form, no
 // button.
 //
+// 2026-12-14: a fourth course, "Before you buy" (no ledger; each lesson names the
+// ledger its guide link opens, and guide_state for another state's guide), and
+// Myth vs fact cards after the courses.
+//
 // Data: public/learn.json (hand-written; pinned by tests/python/test_learn.py).
 // Spanish: lang.js translates the page as it draws (every string is in
 // lang-es.js), so "Listen" reads the text on screen in the reader's language.
@@ -80,8 +84,10 @@ function courseHtml(c, data, ctx, done) {
   const e = ctx.esc;
   const n = c.lessons.filter(l => done.has(l.id)).length;
   const lessons = c.lessons.map((l, i) => lessonHtml(c, l, i, data, ctx, done.has(l.id))).join("");
-  return `<article class="lp-course" data-learn-course="${e(c.ledger)}" data-ledger="${e(c.ledger)}" aria-labelledby="lpCourseH-${e(c.ledger)}">
-    <header class="lp-course-head"><h3 class="lp-course-h" id="lpCourseH-${e(c.ledger)}">${e(c.title)}</h3>
+  // A ledger course is keyed by its ledger; "Before you buy" (2026-12-14) has no ledger, only an id.
+  const key = c.ledger || c.id;
+  return `<article class="lp-course" data-learn-course="${e(key)}"${c.ledger ? ` data-ledger="${e(c.ledger)}"` : ""} aria-labelledby="lpCourseH-${e(key)}">
+    <header class="lp-course-head"><h3 class="lp-course-h" id="lpCourseH-${e(key)}">${e(c.title)}</h3>
       <p class="lp-course-sum">${e(c.summary)}</p>
       <p class="lp-progress" data-learn-progress>${n} of ${c.lessons.length} done</p></header>
     <ol class="lp-lessons">${lessons}</ol></article>`;
@@ -90,8 +96,9 @@ function courseHtml(c, data, ctx, done) {
 function lessonHtml(c, l, i, data, ctx, isDone) {
   const e = ctx.esc;
   const pid = `lpL-${l.id}`;
-  const href = ctx.guideHref(c.ledger, l.guide_step);
-  const where = ctx.county ? `${ctx.placeName(ctx.county)}, ${ctx.stateName}` : ctx.stateName;
+  // A lesson may name its own ledger (the "Before you buy" course) and a state whose guide is the example (TX).
+  const href = ctx.guideHref(l.ledger || c.ledger, l.guide_step, l.guide_state);
+  const where = guideWhere(ctx, l.guide_state);
   const listen = speechSupported() ? `<button type="button" class="lp-listen" data-learn-listen aria-pressed="false">Listen</button>` : "";
   return `<li class="lp-lesson${isDone ? " lp-done" : ""}" data-learn-lesson="${e(l.id)}"${isDone ? ' data-done="1"' : ""}>
     <button type="button" class="lp-lesson-btn" data-learn-open="${e(l.id)}" aria-expanded="false" aria-controls="${e(pid)}">
@@ -110,6 +117,29 @@ function lessonHtml(c, l, i, data, ctx, isDone) {
       <button type="button" class="lp-mark" data-learn-done aria-pressed="${isDone}">${isDone ? "Done - mark as not done" : "Mark as done"}</button>
       <p class="lp-foot" data-learn-disclaimer>${e(data.disclaimer)}</p>
     </div></li>`;
+}
+
+function guideWhere(ctx, st) {
+  if (st && st !== ctx.state) {
+    const s = (ctx.states || []).find(x => x.code === st);
+    return s ? s.name : st;
+  }
+  return ctx.county ? `${ctx.placeName(ctx.county)}, ${ctx.stateName}` : ctx.stateName;
+}
+
+// Myth vs fact (2026-12-14): things beginners hear in the groups, each with the general fact and a link to the
+// Buyer's Guide step that holds the sourced rule for the reader's state.
+function mythsHtml(data, ctx) {
+  const e = ctx.esc;
+  const myths = Array.isArray(data.myths) ? data.myths : [];
+  if (!myths.length) return "";
+  return `<section class="lp-myths" aria-labelledby="lpMythsH" data-learn-myths><h2 class="lp-h2" id="lpMythsH">Myth vs fact</h2>
+    <p class="lp-soon-p">Things beginners often hear, and what is actually true. For the rules in your state, each card links to the Buyer's Guide.</p>
+    <ul class="lp-myth-list">${myths.map(m => `<li class="lp-myth" data-learn-myth="${e(m.id)}">
+      <p class="lp-myth-tag lp-myth-no">Myth</p><p class="lp-myth-q">${e(m.myth)}</p>
+      <p class="lp-myth-tag lp-myth-yes">Fact</p><p class="lp-myth-a">${e(m.fact)}</p>
+      <p class="lp-guide-link"><a href="${e(ctx.guideHref(m.ledger, m.guide_step, m.guide_state))}" data-learn-myth-guide="${e(m.guide_step)}">Read the sourced answers in the Buyer's Guide <span aria-hidden="true">→</span></a></p></li>`).join("")}</ul>
+    <p class="lp-foot" data-learn-disclaimer>${e(data.disclaimer)}</p></section>`;
 }
 
 function soonHtml(data, ctx) {
@@ -141,19 +171,20 @@ function draw(root, ctx, data) {
         <p class="lp-eyebrow">Learn · free</p>
         <h1 class="lp-title">Learn how tax sales work</h1>
         <p class="lp-greet">${e(data.greeting)}</p>
-        <p class="lp-lede">Three short courses, one for each kind of sale. For the rules in your state and county, each lesson links to the Buyer's Guide, where every answer names its official source.</p>
+        <p class="lp-lede">Short courses, one for each kind of sale and one on what to know before you buy. For the rules in your state and county, each lesson links to the Buyer's Guide, where every answer names its official source.</p>
         <p class="lp-hero-link"><a href="#/guide" data-learn-guide-home>Open the Buyer's Guide <span aria-hidden="true">→</span></a></p>
       </div>
     </header>
     ${statesHtml(data, ctx)}
     <section class="lp-courses" aria-labelledby="lpCoursesH"><h2 class="lp-h2" id="lpCoursesH">Free courses</h2>
       <div class="lp-course-grid">${data.courses.map(c => courseHtml(c, data, ctx, done)).join("")}</div></section>
+    ${mythsHtml(data, ctx)}
     ${soonHtml(data, ctx)}
   </div>`;
   wire(root, ctx, data);
   wireStates(root, ctx, data);
   if (ctx.lesson) openLesson(root, ctx.lesson, true);
-  return { courses: data.courses.length, lessons: data.courses.reduce((n, c) => n + c.lessons.length, 0), done: done.size, state: shownState(ctx) };
+  return { courses: data.courses.length, lessons: data.courses.reduce((n, c) => n + c.lessons.length, 0), myths: (data.myths || []).length, done: done.size, state: shownState(ctx) };
 }
 
 function openLesson(root, id, focus) {
