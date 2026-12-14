@@ -8461,7 +8461,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v237"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v238"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -8572,7 +8572,7 @@ const EXPECTED = {
   desktopLaftListIsMultiColumn: true,   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   desktopCertListSingleColumn: false,   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   desktopCertCardIsRow: true,
-  watchlistChipLabel: 'Watchlist 0/10',
+  watchlistChipLabel: 'Watchlist 0/50',
   ledgerHashes: ['#/auctions', '#/lands', '#/certificates'],
   ledgerDocAttr: ['auction', 'laft', 'certificate'],
   ledgerHeadings: ['Auctions', 'Available', 'Liens & Certificates'],
@@ -8808,7 +8808,7 @@ const EXPECTED = {
   mapPageVisibleOnMapNav: true,
   navMapBtnOnAfterMapNav: true,
   mapPageTitle: 'Map',
-  navRailItems: ["dashboard:Home", "list:Search", "research:My Research 0", "watchlist:Watchlist 0/10"],   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
+  navRailItems: ["dashboard:Home", "list:Search", "research:My Research 0", "watchlist:Watchlist 0/50"],   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   // Phone ledger bar (2026-10-29): Home is the header logo and the account
   // sheet's "Go to"; Watchlist is there too. The bar keeps Map as a page
   // entry and carries the three ledgers (navBottomLedgerEntries).
@@ -8976,7 +8976,7 @@ const EXPECTED = {
   gsStateSelectCount: 1,
   gsAccountMenuOpens: true,
   gsFlorida: {"dash": {"file": "index.html", "hash": "#/dashboard", "state": "FL"}, "dashAuctionTile": "9", "dashCountiesSub": "upcoming sales across 6 counties", "list": {"file": "index.html", "hash": "#/lands", "state": "FL"}, "listOnlyFlorida": true, "map": {"file": "index.html", "hash": "#/map", "state": "FL"}, "mapPaths": 67, "watch": {"file": "index.html", "hash": "#/watchlist", "state": "FL"}, "watchPids": ["p1"], "watchElsewhere": "1 saved item is not in Florida's current listings (saved under another state, or no longer listed). Switch state in the header to see another state's items."},
-  gsTexas: {"list": {"file": "tx.html", "hash": "#/lands", "state": "TX"}, "listLedgerOn": "laft", "listOnlyTexas": true, "listAuctionOnlyTexas": true, "dash": {"file": "tx.html", "hash": "#/dashboard", "state": "TX"}, "dashAuctionTile": "3", "dashCountiesSub": "upcoming sales across 3 counties", "map": {"file": "tx.html", "hash": "#/map", "state": "TX"}, "mapPaths": 254, "watch": {"file": "tx.html", "hash": "#/watchlist", "state": "TX"}, "watchPids": ["ptx1"], "watchElsewhere": "1 saved item is not in Texas's current listings (saved under another state, or no longer listed). Switch state in the header to see another state's items.", "watchCount": "2/10", "watchDeletes": 0},
+  gsTexas: {"list": {"file": "tx.html", "hash": "#/lands", "state": "TX"}, "listLedgerOn": "laft", "listOnlyTexas": true, "listAuctionOnlyTexas": true, "dash": {"file": "tx.html", "hash": "#/dashboard", "state": "TX"}, "dashAuctionTile": "3", "dashCountiesSub": "upcoming sales across 3 counties", "map": {"file": "tx.html", "hash": "#/map", "state": "TX"}, "mapPaths": 254, "watch": {"file": "tx.html", "hash": "#/watchlist", "state": "TX"}, "watchPids": ["ptx1"], "watchElsewhere": "1 saved item is not in Texas's current listings (saved under another state, or no longer listed). Switch state in the header to see another state's items.", "watchCount": "2/50", "watchDeletes": 0},
   gsTexasMapCounty: "Harris",
   gsReloadKeepsTexas: true,
   gsReloadMapVisible: true,
@@ -9034,7 +9034,7 @@ const EXPECTED = {
   navPhoneBottomLabels: ['Available', 'Auctions', 'Liens', 'Map', 'Saved'],   // phone ledger bar (2026-10-29)
   navWlCards: ['p4'],
   navWlRelated: ['Currently listed in Auctions · also on your watchlist'],
-  navWlCount: '2/10',
+  navWlCount: '2/50',
   mapContextRemoved: true,
   mapHashOnMapNav: '#/map',
   mapPathCount: 67,
@@ -9221,15 +9221,15 @@ const EXPECTED = {
   exportBtnLabelLaft: '⬇ Export list (CSV)',   // one label for every ledger (2026-11-10)
   laftPurchasePriceLabel: 'Opening bid',   // 2026-10-05: an opening bid is never called the purchase price
   laftCtaText: "How to acquire →",   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
-  bidListChipTextInitial: '0/10',
+  bidListChipTextInitial: '0/50',
   bidBtnIconBefore: "⚐ Watchlist",   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   bidBtnIconAfterAdd: "⚑ Watching",   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
-  bidListChipTextAfterAdd: '1/10',
+  bidListChipTextAfterAdd: '1/50',
   bidListModalVisible: true,
   bidListPageHash: '#/watchlist',
   bidListModalCardCount: 1,
   bidListModalCardCountAfterRemove: 0,
-  bidListChipTextAfterRemove: '0/10',
+  bidListChipTextAfterRemove: '0/50',
   bidListModalHiddenAfterClose: true,
   bidListBackShowsList: false,   // opened from Saved, so Back returns there (2026-12-08)
   // Phase 34: regression coverage for the state-aware fallback link fix -

@@ -308,7 +308,7 @@ const SOON_DAYS = 14;
 // data-action="bidlist" hooks) deliberately keep the old name and match the
 // table rather than the label. Renaming them would put the front end and the
 // schema out of step for no user-visible gain.
-const BID_LIST_MAX = 10;
+const BID_LIST_MAX = 50; // 2026-12-14: matches enforce_bid_list_limit() (migration 063)
 
 const GONE_HOURS_DEFAULT = 24;
 const GONE_HOURS_FLAGGED = 48;
@@ -21693,7 +21693,7 @@ function pvFacts(p) {
 }
 var PV_LOCK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
 var PV_LOCKED = [
-  ["watchlist", "Watchlist", "Save up to 10 properties and see what changed since you last looked."],
+  ["watchlist", "Watchlist", "Save up to 50 properties and see what changed since you last looked."],
   ["notes", "Notes & checklist", "Keep your own notes and due-diligence ticks on each property."],
   ["export", "Export", "Download a list as a spreadsheet (CSV)."]
 ];
