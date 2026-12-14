@@ -11,6 +11,14 @@ name: Source link check (daily)
 # the certificates / laft / expansion slot). Read-only against county sites:
 # HEAD first, GET of the first 64 KB only when needed, one request at a time
 # per host. Without migration 036 the run checks and prints counts only.
+#
+# Finishing inside the job limit (2026-12-14: 12-11, 12-12 and 12-14 were
+# cancelled at 90 minutes and stored nothing): the script stops starting new
+# requests after --time-budget seconds (65 min, below the 90-min job limit
+# with room for reading the URL lists and the last write), writes finished
+# checks every two minutes, stops a host after 20 BLOCKED (or 5 unreachable)
+# answers in a row, and checks at most 600 URLs per host per run. URLs not
+# reached keep their stored row and are first in line next run.
 # Logs carry counts per status and per host only, never a URL.
 
 on:
@@ -53,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out/public
-          args=(--json-out out/public/source-link-checks.json)
+          args=(--json-out out/public/source-link-checks.json --time-budget 3900)
           if [ "${DRY_RUN:-false}" = "true" ]; then args+=(--dry-run); fi
           python3 scripts/check_source_links.py "${args[@]}"
           # The counts-only summary is printed to this log; no artifact upload.
