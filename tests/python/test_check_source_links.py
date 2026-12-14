@@ -191,6 +191,88 @@ def test_property_read_uses_keyset_pages_only():
     assert "status=in.(active,available)" in seen[0]
 
 
+class Clock:
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+def test_time_budget_stops_cleanly_and_leaves_the_rest_for_the_next_run():
+    clock = Clock()
+    urls = {"a.gov": [f"https://a.gov/{i}" for i in range(10)]}
+
+    def f(method, url):
+        clock.t += 10  # every request takes 10 s
+        return Response(200, {"content-type": "application/pdf"})
+    stats = {}
+    out = csl.run_checks(urls, f, pause=0, workers=1, sleep=lambda s: None, budget=35, clock=clock, stats=stats)
+    assert len(out) == 4  # 0, 10, 20, 30 s started; at 40 s the budget is spent
+    assert stats["left_by_budget"] == 6
+
+
+def test_progress_is_handed_over_incrementally_and_completely():
+    urls = {"a.gov": [f"https://a.gov/{i}" for i in range(3)], "b.gov": ["https://b.gov/1"]}
+    f = fake({("*", u): Response(200, {"content-type": "application/pdf"}) for us in urls.values() for u in us})
+    seen = []
+    out = csl.run_checks(urls, f, pause=0, workers=2, sleep=lambda s: None, on_progress=seen.append, flush_every=0.01)
+    handed = [u for batch in seen for u in batch]
+    assert sorted(handed) == sorted(out) and len(handed) == len(set(handed)) == 4
+
+
+def test_a_blocked_host_stops_after_a_streak_and_is_never_broken():
+    urls = {"blk.gov": [f"https://blk.gov/{i}" for i in range(100)], "ok.gov": ["https://ok.gov/1"]}
+    answers = {("*", u): Response(403, {}) for u in urls["blk.gov"]}
+    answers[("*", "https://ok.gov/1")] = Response(200, {"content-type": "application/pdf"})
+    stats = {}
+    out = csl.run_checks(urls, fake(answers), pause=0, workers=2, sleep=lambda s: None, stats=stats)
+    blk = [r for u, r in out.items() if u.startswith("https://blk.gov/")]
+    assert len(blk) == csl.BLOCKED_STREAK_STOP
+    assert all(r.status == "BLOCKED" for r in blk)
+    assert stats["hosts_stopped_blocked"] == 1 and stats["left_by_breaker"] == 100 - csl.BLOCKED_STREAK_STOP
+    assert out["https://ok.gov/1"].status == "OK"
+
+
+def test_an_unreachable_host_stops_after_a_streak_of_timeouts():
+    urls = {"slow.gov": [f"https://slow.gov/{i}" for i in range(30)]}
+    stats = {}
+    out = csl.run_checks(urls, fake({("*", u): FetchError("TIMEOUT") for u in urls["slow.gov"]}),
+                         pause=0, workers=1, sleep=lambda s: None, stats=stats)
+    assert len(out) == csl.UNREACHABLE_STREAK_STOP
+    assert all(r.status == "ERROR" for r in out.values())
+    assert stats["hosts_stopped_unreachable"] == 1
+
+
+def test_main_writes_in_batches_as_checks_finish(monkeypatch, tmp_path):
+    monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "k")
+    monkeypatch.setattr(csl, "REGISTRY", tmp_path / "none.csv")
+    monkeypatch.setattr(csl, "EVIDENCE", tmp_path / "none.json")
+    monkeypatch.setattr(csl, "read_property_urls", lambda base, h, refs: 0)
+    written = []
+    monkeypatch.setattr(csl.Db, "table_exists", lambda self: True)
+    monkeypatch.setattr(csl.Db, "prior", lambda self: {})
+    monkeypatch.setattr(csl.Db, "upsert", lambda self, rows: written.append(len(rows)) or len(rows))
+    monkeypatch.setattr(csl, "http_fetch", lambda m, u, **k: Response(200, {"content-type": "application/pdf"}))
+    urls = tmp_path / "u.txt"
+    urls.write_text("https://a.gov/1\nhttps://b.gov/2\n", encoding="utf-8")
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        assert csl.main(["--urls-file", str(urls), "--pause", "0"]) == 0
+    assert sum(written) == 2
+    assert "stored 2 check result(s)" in buf.getvalue()
+    assert "left for the next run by the time budget" in buf.getvalue()
+
+
+def test_workflow_passes_a_time_budget_below_the_job_limit():
+    text = (ROOT / ".github" / "workflows" / "source-link-check.yml").read_text(encoding="utf-8")
+    import re as _re
+    limit = int(_re.search(r"timeout-minutes:\s*(\d+)", text).group(1))
+    budget = int(_re.search(r"--time-budget (\d+)", text).group(1))
+    assert budget <= (limit - 20) * 60
+
+
 def test_mask_and_summary_never_print_a_full_url():
     assert csl.mask_url("https://stl.gov/parcel?parcel=12345678&x=1") == "https://stl.gov/parcel?parcel&x"
     results = {HENDRY: Result("BROKEN", 404, "HTTP_404", None), "https://stl.gov/p/123456": Result("OK", 200, "OK", None)}

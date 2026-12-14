@@ -42,6 +42,22 @@ run (URLs that failed last time first, then never checked, then the oldest).
 A challenge, a login or a block is recorded as BLOCKED and never worked
 around.
 
+Finishing inside the job limit (2026-12-14: the runs of 12-11, 12-12 and 12-14
+were cancelled at 90 minutes and, since results were only written at the end,
+stored nothing):
+
+* a per-run time budget (--time-budget, default 65 min): once it is spent no
+  new request starts, every finished check is written, and the URLs not reached
+  keep their stored row - the next run starts with them (oldest checked first);
+* finished checks are written every FLUSH_EVERY seconds, so even a cancelled
+  run keeps what it checked;
+* a host stops for the run after BLOCKED_STREAK_STOP BLOCKED answers in a row
+  (the ePropertyPlus portals answer 403 to ~1,500 URLs each) or
+  UNREACHABLE_STREAK_STOP timeouts / connection failures in a row. Its other
+  URLs are not checked and not recorded - a BLOCKED or unreachable host is
+  never counted as broken;
+* at most PER_HOST_LIMIT (600) URLs per host per run.
+
 Logs carry counts per status and per host only - never a full URL (a URL can
 carry a parcel number); a sample path is masked to its shape.
 
@@ -67,7 +83,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -85,8 +101,13 @@ BROKEN_AFTER = 2                      # BROKEN on this many separate days = brok
 TIMEOUT = 20.0
 READ_BYTES = 64 * 1024
 PER_HOST_PAUSE = 0.5
-PER_HOST_LIMIT = 1500
-HOST_WORKERS = 8
+PER_HOST_LIMIT = 600                  # was 1500 until 2026-12-14 (runs hit the 90-min job limit)
+HOST_WORKERS = 12
+TIME_BUDGET = 65 * 60                 # seconds of checking per run; the rest waits for the next run
+FLUSH_EVERY = 120                     # seconds between incremental writes of finished checks
+BLOCKED_STREAK_STOP = 20              # this many BLOCKED in a row: stop the host for this run
+UNREACHABLE_STREAK_STOP = 5           # this many TIMEOUT / CONNECTION / TLS in a row: same
+UNREACHABLE_DETAILS = frozenset({"TIMEOUT", "CONNECTION", "TLS", "PROXY"})
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/126.0 Safari/537.36 taxdeed-scraper-linkcheck/1.0")
 
@@ -363,20 +384,72 @@ def next_row(url: str, res: Result, prior: dict | None, now: datetime, refs: set
 
 
 def run_checks(plan: dict[str, list[str]], fetch, *, pause: float = PER_HOST_PAUSE,
-               workers: int = HOST_WORKERS, sleep=time.sleep) -> dict[str, Result]:
+               workers: int = HOST_WORKERS, sleep=time.sleep, budget: float | None = None,
+               clock=time.monotonic, on_progress: Callable[[dict], None] | None = None,
+               flush_every: float = FLUSH_EVERY, stats: dict | None = None) -> dict[str, Result]:
+    """Check each host's URLs one at a time (hosts in parallel). Stops starting
+    new requests once `budget` seconds have passed; stops a host after a streak
+    of BLOCKED or unreachable answers. `on_progress(new_results)` is called from
+    this thread every `flush_every` seconds and once at the end with the results
+    not yet handed over. `stats` (if given) receives counts of what was left."""
     out: dict[str, Result] = {}
     lock = threading.Lock()
+    start = clock()
+    deadline = None if not budget or budget <= 0 else start + budget
+    st = {"hosts_stopped_blocked": 0, "hosts_stopped_unreachable": 0,
+          "left_by_breaker": 0, "left_by_budget": 0}
+
+    def out_of_time() -> bool:
+        return deadline is not None and clock() >= deadline
 
     def one_host(urls: list[str]):
+        blocked = unreachable = 0
         for i, u in enumerate(urls):
+            if out_of_time():
+                with lock:
+                    st["left_by_budget"] += len(urls) - i
+                return
             if i:
                 sleep(pause)
             r = check(u, fetch)
             with lock:
                 out[u] = r
+            blocked = blocked + 1 if r.status == "BLOCKED" else 0
+            unreachable = unreachable + 1 if (r.status == "ERROR" and r.detail in UNREACHABLE_DETAILS) else 0
+            left = len(urls) - i - 1
+            if left and blocked >= BLOCKED_STREAK_STOP:
+                with lock:
+                    st["hosts_stopped_blocked"] += 1
+                    st["left_by_breaker"] += left
+                return
+            if left and unreachable >= UNREACHABLE_STREAK_STOP:
+                with lock:
+                    st["hosts_stopped_unreachable"] += 1
+                    st["left_by_breaker"] += left
+                return
+
+    handed: set = set()
+
+    def hand_over():
+        if on_progress is None:
+            return
+        with lock:
+            new = {u: r for u, r in out.items() if u not in handed}
+            handed.update(new)
+        if new:
+            on_progress(new)
 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
-        list(ex.map(one_host, plan.values()))
+        pending = {ex.submit(one_host, us) for us in plan.values()}
+        while pending:
+            done, pending = wait(pending, timeout=flush_every if on_progress else None)
+            for f in done:
+                f.result()
+            if pending:
+                hand_over()
+    hand_over()
+    if stats is not None:
+        stats.update(st)
     return out
 
 
@@ -456,6 +529,8 @@ def main(argv=None) -> int:
     ap.add_argument("--per-host-limit", type=int, default=PER_HOST_LIMIT)
     ap.add_argument("--pause", type=float, default=PER_HOST_PAUSE)
     ap.add_argument("--workers", type=int, default=HOST_WORKERS)
+    ap.add_argument("--time-budget", type=float, default=TIME_BUDGET,
+                    help="seconds of checking; then stop cleanly and write what finished (0 = no limit)")
     ap.add_argument("--json-out", help="write the counts-only summary as JSON here")
     a = ap.parse_args(argv)
 
@@ -488,20 +563,36 @@ def main(argv=None) -> int:
     planned = sum(len(v) for v in plan.values())
     print(f"{len(refs)} distinct URL(s) across {len(plan)} host(s); {planned} checked this run "
           f"(at most {a.per_host_limit} per host)")
-    results = run_checks(plan, http_fetch, pause=a.pause, workers=a.workers)
     now = datetime.now(timezone.utc).replace(microsecond=0)
-    rows = [next_row(u, r, prior.get(u), now, refs[u]) for u, r in results.items()]
+    write = db is not None and not a.dry_run
+    rows: list[dict] = []
+    written = 0
+
+    def progress(new: dict) -> None:
+        nonlocal written
+        batch = [next_row(u, r, prior.get(u), now, refs[u]) for u, r in new.items()]
+        rows.extend(batch)
+        if write:
+            written += db.upsert(batch)
+
+    run_stats: dict = {}
+    results = run_checks(plan, http_fetch, pause=a.pause, workers=a.workers, budget=a.time_budget,
+                         on_progress=progress, stats=run_stats)
     print(summary(results, rows))
+    print(f"stopped early: {run_stats['hosts_stopped_blocked']} host(s) after {BLOCKED_STREAK_STOP} BLOCKED in a row, "
+          f"{run_stats['hosts_stopped_unreachable']} after {UNREACHABLE_STREAK_STOP} unreachable in a row "
+          f"({run_stats['left_by_breaker']} URL(s) not checked); "
+          f"{run_stats['left_by_budget']} URL(s) left for the next run by the time budget")
     if a.json_out:
         out = {"checked": len(results), "distinct": len(refs), "hosts": len(plan),
                "by_status": dict(Counter(r.status for r in results.values())),
                "by_host": {h: dict(Counter(results[u].status for u in us if u in results)) for h, us in plan.items()},
-               "by_detail": dict(Counter(f"{r.status}:{r.detail}" for r in results.values()))}
+               "by_detail": dict(Counter(f"{r.status}:{r.detail}" for r in results.values())),
+               "stopped_early": run_stats}
         Path(a.json_out).write_text(json.dumps(out, indent=2, sort_keys=True), encoding="utf-8")
-    if a.dry_run or db is None:
+    if not write:
         print("dry run - nothing written" if a.dry_run else "nothing written")
         return 0
-    written = db.upsert(rows)
     print(f"stored {written} check result(s) in public.{TABLE}")
     return 0
 
