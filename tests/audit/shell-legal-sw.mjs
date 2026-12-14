@@ -43,9 +43,17 @@ for (const f of ['terms', 'privacy', 'acceptable-use', 'source-disclaimer']) {
   const missing = await pg.evaluate(() => document.documentElement.getAttribute('data-legal-missing'));
   check('legalMissingStillRecorded_' + f, !!missing && missing.includes('operatorName'), missing);
   if (f === 'privacy') check('privacyNeutralOperatorWording', text.includes('what information the operator of the TAXACQ service collects'), null);
+  if (f === 'privacy') {
+    check('privacySignupFieldsCurrent', text.includes('the first and last name you enter at sign-up') && !/at sign-up \(name, company, address, phone\)/.test(text), null);
+    check('privacyNamesAnalyticsFontsNotify', ['Cloudflare Web Analytics', 'Google Fonts', '"Notify me" alerts on the public guides', 'confirm'].every(s => text.includes(s)), null);
+    check('privacyBillingOffNoStripe', !/Stripe/.test(text) && text.includes('we collect no payment or billing information'), null);
+  }
   if (f === 'terms') {
     // "we" / "us" stay defined, and no sentence points at a date that is not on the page.
     check('termsSentenceIntact', text.includes('These terms govern your use of the TAXACQ service (the "Service"), operated by the operator of the TAXACQ service ("we", "us"). By creating an account'), null);
+    // Billing is off in production: the terms describe the free Service, never a live subscription.
+    check('termsBillingOffFree', text.includes('The Service is free to use. No paid plan is on sale') && !/Stripe|renews each month|billing portal/.test(text), null);
+    check('termsLastUpdated', /Last updated \d{4}-\d{2}-\d{2}/.test(text), null);
     check('termsNoDanglingEffectiveDate', !/effective date above/i.test(text) && text.includes('We may update these terms; material changes are announced in the Service.'), null);
   }
   await pg.context().close();
@@ -53,13 +61,14 @@ for (const f of ['terms', 'privacy', 'acceptable-use', 'source-disclaimer']) {
 
 // 2. Legal pages with every value configured show them all.
 {
-  const cfg = baseCfgText + '\nwindow.TDW_CONFIG.legal = { operatorName: "Fixture Operator LLC", governingLaw: "Fixture law", effectiveDate: "2026-10-05", contactEmail: "fixture@example.com" };\nwindow.TDW_CONFIG.billing = { priceDisplay: "TEST PRICE / month" };\n';
+  const cfg = baseCfgText + '\nwindow.TDW_CONFIG.legal = { operatorName: "Fixture Operator LLC", governingLaw: "Fixture law", effectiveDate: "2026-10-05", contactEmail: "fixture@example.com" };\nwindow.TDW_CONFIG.billing = { enabled: true, priceDisplay: "TEST PRICE / month" };\n';
   const pg = await open(root + 'terms.html', { cfg });
   const text = await pg.evaluate(() => document.body.innerText);
   check('legalConfiguredMeta', text.includes('Operator: Fixture Operator LLC · Effective: 2026-10-05'), text.slice(0, 200));
   check('legalConfiguredClauses', ['operated by Fixture Operator LLC', 'governed by Fixture law', '(TEST PRICE / month)', 'Tell us promptly at fixture@example.com'].every(s => text.includes(s)), null);
   check('legalConfiguredContactLink', (await pg.locator('[data-legal="contactEmail"] a').first().getAttribute('href')) === 'mailto:fixture@example.com', null);
   check('legalConfiguredWording', text.includes('the effective date above changes when we do, and material changes') && !text.includes('operated by the operator of the TAXACQ service'), null);
+  check('termsBillingOnShowsSubscription', text.includes('Paid access is a monthly subscription') && !text.includes('No paid plan is on sale'), null);
   check('legalConfiguredNothingMissing', (await pg.evaluate(() => document.documentElement.getAttribute('data-legal-missing'))) === '', null);
   await pg.context().close();
 }

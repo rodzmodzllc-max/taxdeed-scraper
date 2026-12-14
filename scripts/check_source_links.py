@@ -17,7 +17,9 @@ What is collected (each URL checked once, however many rows carry it):
   acquisition.application_url, purchase_statement.document_url / url). Read
   with keyset pages (scripts/rest_pages.py), never offset;
 * data/county_source_registry.csv: canonical_url, document_url, purchase_url;
-* public/acquisition-evidence.json: every http(s) string in it.
+* public/acquisition-evidence.json: every http(s) string in it;
+* public/buyers-guide.json: every http(s) string in it (the Buyer's Guide and
+  the public county guides built from it cite these as official sources).
 
 Classification (one per URL):
 
@@ -76,6 +78,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 REGISTRY = ROOT / "data" / "county_source_registry.csv"
 EVIDENCE = ROOT / "public" / "acquisition-evidence.json"
+GUIDE = ROOT / "public" / "buyers-guide.json"
 TABLE = "source_link_checks"
 STATUSES = ("OK", "BROKEN", "BLOCKED", "ERROR")
 BROKEN_AFTER = 2                      # BROKEN on this many separate days = broken
@@ -460,6 +463,8 @@ def main(argv=None) -> int:
     urls_from_registry(REGISTRY, refs)
     if EVIDENCE.exists():
         urls_from_json(json.loads(EVIDENCE.read_text(encoding="utf-8")), refs, "acquisition-evidence")
+    if GUIDE.exists():
+        urls_from_json(json.loads(GUIDE.read_text(encoding="utf-8")), refs, "buyers-guide")
     if a.urls_file:
         for line in Path(a.urls_file).read_text(encoding="utf-8").splitlines():
             add(refs, line, "urls-file")

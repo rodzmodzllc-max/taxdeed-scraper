@@ -52,6 +52,16 @@
     for (var uk = 0; uk < ukeys.length; uk++) if (ukeys[uk] && !values[ukeys[uk]]) allSet = false;
     unless[u].hidden = allSet;
   }
+  // Paid-plan wording: blocks marked data-legal-billing="on" describe a live
+  // subscription and show only when config.js billing.enabled is true; blocks
+  // marked "off" describe the free Service and show otherwise. The "on"
+  // blocks ship hidden, so a page read without script never shows a paid
+  // plan that does not exist.
+  var billingOn = billing.enabled === true;
+  var bblocks = document.querySelectorAll("[data-legal-billing]");
+  for (var b = 0; b < bblocks.length; b++) {
+    bblocks[b].hidden = (bblocks[b].getAttribute("data-legal-billing") === "on") !== billingOn;
+  }
   // The "Operator · Effective" line: a separator only between two shown
   // parts, and no line at all when neither is configured.
   var metas = document.querySelectorAll(".legal-meta");
