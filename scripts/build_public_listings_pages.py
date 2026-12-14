@@ -37,8 +37,8 @@ def doc_head(title: str, desc: str, rel: str, trail: list[tuple[str, str]]) -> s
         '<link rel="stylesheet" href="/guides/guides.css">',
         '<link rel="stylesheet" href="/guides/guides.css">\n<link rel="stylesheet" href="/listings/listings.css">\n'
         '<script src="/lang.js"></script>\n<script defer src="/listings/listings.js"></script>').replace(
-        '<a class="g-top-cta" href="/guides/">County guides</a></nav>',
-        '<a class="g-top-cta" href="/guides/">County guides</a> '
+        '<a class="g-top-cta" href="/learn/">Learn</a></nav>',
+        '<a class="g-top-cta" href="/learn/">Learn</a> '
         '<button type="button" class="g-top-cta l-lang" data-lang-switch data-no-lang hidden></button></nav>')
 
 

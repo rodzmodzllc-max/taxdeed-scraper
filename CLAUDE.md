@@ -4082,6 +4082,12 @@ Stable facts:
   record, parcel, owner, address, listing count or price. Script-free (JSON-LD data blocks only); URLs are extensionless
   (Cloudflare Pages serves `x.html` at `/x`, `index.html` at the folder).
 - The signed-out landing (`public/index.html` #landing) links `/guides/`. `sw.js` -> `tdw-shell-v168`.
+- **More pages from the same builder (2026-12-14, SEO audit):** `/learn/` + `/learn/<lesson-id>` (from `public/learn.json`;
+  each links the app's `#/learn?lesson=` and the matching Buyer's Guide step; the in-app `#/learn` stays),
+  `/guides/lien-states` (LIENS_CERTIFICATES eligibility from `data/state_ledgers.csv` + VERIFIED answers; NOT_VERIFIED reads
+  "not verified yet", never "not sold"), `/guides/<st>/over-the-counter` (AVAILABLE eligibility OFFERED / COUNTY_DEPENDENT;
+  a new such state needs a name in `OTC_NAMES`) and `/list-your-company` (root-only now: removed from `public/` and the
+  mirror FILES; the form is the old one, unchanged). Header gains "Learn". Pinned by `tests/python/test_public_seo_pages.py`.
 
 ## Guide "notify me" alerts (2026-12-01, PR open, migration 048 NOT applied, function NOT deployed)
 

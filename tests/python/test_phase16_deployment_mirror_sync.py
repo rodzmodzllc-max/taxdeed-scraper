@@ -45,7 +45,7 @@ DEPLOYED_BUNDLE_FILES = (
     # 2026-10-05 paid beta: the paid-beta source scope and the legal pages.
     "commercial-scope.json",
     "legal.css",
-    "list-your-company.html", "list-your-company.css", "list-your-company.js",   # 2026-12-08 free company directory
+    "list-your-company.css", "list-your-company.js",   # 2026-12-08 free company directory (the page itself is root-only since 2026-12-14, built by scripts/build_public_guides.py)
     "legal.js",
     "terms.html",
     "privacy.html",
