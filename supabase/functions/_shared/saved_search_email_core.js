@@ -77,6 +77,10 @@ export const SOURCE_LABELS = Object.freeze({
   tx_orange_trust_property: ["MINIMUM_BID", "Minimum bid (the original tax-sale minimum)"],
   tx_randall_trustee_property: ["BID_SUBMISSION", "Minimum bid at the original sale"],
   ok_oklahoma_county_owned: ["BID_SUBMISSION", "Suggested initial bid (county's column)"],
+  ok_garvin_county_owned: ["BID_SUBMISSION", "Amount (county's column)"],
+  ok_leflore_county_owned: ["BID_SUBMISSION", "Total (taxes plus liens, county's column)"],
+  ok_caddo_county_owned: ["BID_SUBMISSION", "Beginning bid (county's column)"],
+  ok_mayes_county_owned: ["BID_SUBMISSION", "Amount due at sale (county's column)"],
   pa_fayette_repository: ["BID_SUBMISSION", "Minimum bid"],
   mn_ramsey_tax_forfeit: ["MINIMUM_BID", "Minimum bid"],
   sc_horry_forfeited_land: ["BID_SUBMISSION", "Minimum bid"],
@@ -90,6 +94,11 @@ export const SOURCE_LABELS = Object.freeze({
   mi_tax_sale_info_surplus: ["MINIMUM_BID", "Minimum bid (surplus catalog)"],
   mn_hubbard_tfl_otc: ["MINIMUM_BID", "Minimum bid (tax-forfeited land)"],
   az_maricopa_tax_deeded_land: ["OFFER_NEGOTIATED", "Total due at conveyance to State (county list)"],
+  az_lapaz_tax_deeded_land: ["BID_SUBMISSION", "Total taxes, interest, dues, penalties & costs (county list)"],
+  pa_schuylkill_repository: ["BID_SUBMISSION", "Opening bid"],
+  mn_stlouis_settlement_sale: ["OFFICIAL_PRICE", "Total price (county list)"],
+  mn_itasca_tax_forfeited_otc: ["QUOTED_ON_REQUEST", "Appraised value (county list)"],
+  mn_crowwing_otc: ["OFFICIAL_PRICE", "Sales price (county list)"],
 });
 export function amountOf(p) {
   const kind = p.purchase_amount_kind;

@@ -174,6 +174,15 @@ SOURCE_LEDGERS: dict[str, frozenset[Ledger]] = {
     "co_saguache_tax_sale": frozenset({Ledger.AUCTIONS}),
     "mn_hubbard_tfl_otc": frozenset({Ledger.AVAILABLE}),
     "wi_sauk_tax_foreclosure_otp": frozenset({Ledger.AVAILABLE}),
+    "mn_hennepin_tax_forfeit": frozenset({Ledger.AUCTIONS}),          # 2026-12-10
+    "sc_greenville_forfeited_land": frozenset({Ledger.AVAILABLE}),    # 2026-12-10
+    "az_lapaz_tax_deeded_land": frozenset({Ledger.AVAILABLE}),   # 2026-12-10
+    "pa_erie_repository": frozenset({Ledger.AVAILABLE}),   # 2026-12-10
+    "pa_schuylkill_repository": frozenset({Ledger.AVAILABLE}),   # 2026-12-10
+    "mn_stlouis_settlement_sale": frozenset({Ledger.AVAILABLE}),   # 2026-12-10
+    "mn_itasca_tax_forfeited_otc": frozenset({Ledger.AVAILABLE}),   # 2026-12-10
+    "mn_crowwing_otc": frozenset({Ledger.AVAILABLE}),   # 2026-12-10
+    "mn_itasca_emv_auction": frozenset({Ledger.AUCTIONS}),    # 2026-12-10
     "mn_wright_tax_forfeit": frozenset({Ledger.AUCTIONS}),
     "mn_stpaul_hra_properties": frozenset({Ledger.AVAILABLE}),
     # (new-sources sprint 2026-10-26 entries end here)
@@ -183,6 +192,14 @@ SOURCE_LEDGERS: dict[str, frozenset[Ledger]] = {
     "az_navajo_back_tax_auction": frozenset({Ledger.AUCTIONS}),
     # Alabama (2026-12-07): the Department of Revenue's county transcripts - docs/alabama.md.
     "al_ador_transcripts": frozenset({Ledger.AVAILABLE}),
+    # Oklahoma county-owned lists on oktaxrolls.com (2026-12-10) - docs/review/ok-oktaxrolls-county-owned-2026-12-10.md.
+    "ok_pittsburg_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_garvin_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_leflore_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_ottawa_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_caddo_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_mayes_county_owned": frozenset({Ledger.AVAILABLE}),
+    "ok_rogers_county_owned": frozenset({Ledger.AVAILABLE}),
 }
 # tx_pbfcm / tx_mvba / tx_govease were unblocked by the owner's decision of 2026-10-26
 # ("Do not block vendors ..."; terms risk accepted, legal review pending). tx_ctsa stays blocked (paywall).

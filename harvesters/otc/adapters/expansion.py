@@ -18,6 +18,7 @@ county-held certificates ARE certificates (LIENS & CERTIFICATES).
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from ..model import AmountKind, InventoryType, PurchaseUrlKind, SourceAuthority
@@ -25,6 +26,7 @@ from .arcgis import ArcGisFieldMap, ArcGisLayerConfig
 from .epropertyplus import EppConfig
 from .property_page import PropertyPage, RecordPage
 from .sc_flc import GEORGETOWN as SC_GEORGETOWN_FLC   # Georgetown SC FLC list (PR #69)
+from .sc_flc import GREENVILLE as SC_GREENVILLE_FLC   # Greenville SC FLC list (2026-12-10; empty statement only so far)
 from .tabular import ColumnMap, TabularConfig
 from . import alabama_transcripts as ALT, tax_sale_info as TSI
 from .paged_table import PagedTableConfig
@@ -546,10 +548,30 @@ TN_SHELBY_LANDBANK = EppConfig(
 # docs/new-sources-2026-10-26.md); evidence run ids in NEW_SOURCES_EVIDENCE_RUNS.
 NEW_SOURCES_EVIDENCE_RUNS: tuple[str, ...] = ("live structure read 2026-10-26",)
 # Sources added to NEW_TABLE_SOURCES after the 2026-10-26 sprint (same owner decision), each read live on its own day.
-SOURCE_READ_DAYS: dict[str, str] = {"wi_sauk_tax_foreclosure_otp": "2026-12-01"}
+SOURCE_READ_DAYS: dict[str, str] = {"wi_sauk_tax_foreclosure_otp": "2026-12-01",
+                                    "mn_hennepin_tax_forfeit": "2026-12-10", "sc_greenville_forfeited_land": "2026-12-10",
+                                    "az_lapaz_tax_deeded_land": "2026-12-10",
+                                    "pa_erie_repository": "2026-12-10",
+                                    "pa_schuylkill_repository": "2026-12-10",
+                                    "mn_stlouis_settlement_sale": "2026-12-10",
+                                    "mn_itasca_tax_forfeited_otc": "2026-12-10",
+                                    "mn_itasca_emv_auction": "2026-12-10",
+                                    "mn_crowwing_otc": "2026-12-10"}
 SOURCE_READ_EVIDENCE: dict[str, tuple[str, ...]] = {
     "wi_sauk_tax_foreclosure_otp": ("live structure read 2026-12-01: layer 0 fields, 2 parcels marked 'OFFER TO PURCHASE'; "
                                     "the Treasurer's Offer to Purchase page",),
+    "mn_hennepin_tax_forfeit": ("live structure read 2026-12-10: getPublishedProperties 147 rows (currentStatus 'For Sale-Auction' "
+                                "25, 'For Sale-Adjacent Owner' 14, sold / pending / forfeited 108); getCustomFieldConfigsV2 "
+                                "labels; the county's tax-forfeited land page names the portal as its inventory site",),
+    "sc_greenville_forfeited_land": ("live read 2026-12-10: FLCProperties.pdf, one page, the county's own statement 'Currently "
+                                     "there are no Forfeited Land Properties available.'; linked from the Treasurer's page",),
+    "az_lapaz_tax_deeded_land": ("live read 2026-12-10: 2026 Compiled Tax Deeded Property List (dated 4-06-2026), 22 'Parcel #' lines",),
+    "pa_erie_repository": ("live read 2026-12-10: 2026-Repository-List-PUBLIC.xlsx linked as 'Repository List' on the Tax Sales page; 167 parcels, 7 'PENDING'",),
+    "pa_schuylkill_repository": ("live read 2026-12-10: 'Repository Listing as of 7-13-26' linked on the Repository page; 378 parcels",),
+    "mn_stlouis_settlement_sale": ("live read 2026-12-10: Winter 2026-27 Tax-Forfeited Settlement Sale Available book linked on the Tax-Forfeited Land Sales page; 275 tracts",),
+    "mn_itasca_tax_forfeited_otc": ("live read 2026-12-10: 2026 OTC General Listing (revised 8/18/2026) linked on the Real Estate page; 6 parcels",),
+    "mn_itasca_emv_auction": ("live read 2026-12-10: EMV Auction Listing 12-14-2026 linked on the Real Estate page; 21 parcels",),
+    "mn_crowwing_otc": ("live read 2026-12-10: 2026 Over the Counter List 12/08/2026; 153 tracts",),
 }
 OWNER_INTERIM_2026_10_26 = ("Owner decision 2026-10-26 (collect every property from every source; terms / licensing risk "
                             "accepted, legal review to follow): collected and synced under INTERIM permission records expiring "
@@ -685,8 +707,37 @@ MI_CALHOUN_LANDBANK = EppConfig(
     notes="Calhoun County Land Bank Authority (Michigan) ePropertyPlus public portal (public-cclb): every published row read "
           "on list presence; the program (s_custom_0003, e.g. 'Develop This Lot', 'Side Lot') is not mapped.")
 
+# Hennepin County (MN) - tax-forfeited land (public-hennepin, 2026-12-10, owner:
+# "We need to get these properties on this site"). The county's Tax-forfeited
+# land page (hennepincounty.gov/tfl): "Properties for sale are listed on our
+# tax-forfeited land inventory site" = this portal; methods of sale: traditional
+# real estate, online auction, over the counter. Read live 2026-12-10: 147 rows,
+# all county 'Hennepin'; currentStatus 'For Sale-Auction' 25, 'For Sale-Adjacent
+# Owner' 14 (offered to the adjoining owner only - not the public, not read),
+# 'Sold' 62, 'Purchase in Process' 29, 'Sold-Pending Claims Review' 13,
+# 'Forfeited' 4 (not yet offered). Only 'For Sale-Auction' is read, as AUCTIONS
+# (the county sells these at its online auction; the portal publishes no sale
+# date). The amount is the portal's own custom field d_custom_0007, labelled
+# 'Opening Bid' by its getCustomFieldConfigsV2 (2 of 25 filled; minimumBid is 0
+# or empty on every offered row, so it is never read). d_custom_0001 'Appraised
+# Value', d_custom_0006 'EMV Value', s_custom_0049 'MLS Link' - not mapped.
+# Owner names are not published by the portal.
+MN_HENNEPIN_TFL_PAGE = "https://www.hennepincounty.gov/tfl"
+MN_HENNEPIN_TAX_FORFEIT = EppConfig(
+    source_id="mn_hennepin_tax_forfeit", state="MN", county="Hennepin",
+    portal="https://public-hennepin.epropertyplus.com", list_url="https://public-hennepin.epropertyplus.com" + _EPP_LIST,
+    offered=(("currentStatus", "For Sale-Auction"),), county_field="county", county_values=("Hennepin",),
+    inventory_type=None, record_source="auction",
+    id_pattern=r"\d{2}-\d{3}-\d{2}-\d{2}-\d{4}",
+    amount_field="d_custom_0007", amount_kind=AmountKind.OPENING_BID, amount_label="Opening Bid",
+    columns_verified=True,
+    lot_sqft_field="parcelSquareFootage", year_built_field="yearBuilt", living_area_field="structureSquareFootage",
+    notes="Hennepin County tax-forfeited land inventory site (ePropertyPlus public portal public-hennepin). Only rows whose "
+          "currentStatus reads 'For Sale-Auction' are read (AUCTIONS; no sale date is published); 'For Sale-Adjacent Owner' "
+          "(adjoining owners only), sold, pending and forfeited rows are not. The portal's 'Opening Bid' field kept as the opening bid.")
+
 NEW_EPP_SOURCES = (MO_KC_LANDBANK, PA_PITTSBURGH_CITY_PROPERTY, MI_WAYNE_COUNTY_LANDBANK, MI_SAGINAW_LANDBANK,
-                   MI_CALHOUN_LANDBANK)
+                   MI_CALHOUN_LANDBANK, MN_HENNEPIN_TAX_FORFEIT)
 
 # Tax-Sale.info (Title Check, LLC - the auction service Michigan county
 # treasurers use for their tax-foreclosure auctions; harvesters/otc/adapters/
@@ -886,8 +937,169 @@ WI_SAUK_OFFER_TO_PURCHASE = ArcGisLayerConfig(
           "mark). An offer must meet or exceed the appraised value set by the Public Works & Infrastructure Committee; "
           "no price is published per parcel. The land-records note (LRSNOTES) and owner columns are never mapped.")
 
+# ---------------------------------------------------------------------------
+# County lists added 2026-12-10, second batch (owner: "We need to get these
+# properties on this site... every county"; same decision as 2026-10-26:
+# INTERIM records, APPROVED, legal review pending). Each list was opened live,
+# read-only, that day; the comments quote the county's own wording. Owner /
+# former-owner columns are never mapped (on the line-printed lists they sit
+# inside the part of the line the pattern skips).
+# ---------------------------------------------------------------------------
+
+# La Paz County (AZ) - "2026 COMPILED TAX DEEDED PROPERTIES FOR SALE" (Board of
+# Supervisors, a text PDF dated 4-06-2026; the 2025 list was dated 3/17/25):
+# "Former Owner; Property Description; Total Taxes, Interest, Dues, Penalties &
+# Costs". "Written bids must be submitted on a bid form supplied by the Board of
+# Supervisors." Each entry's own line "Parcel # 307-02-013 $9,721.90" is read
+# (a few such lines lead with the former owner's name, which is skipped).
+AZ_LAPAZ_TAX_DEEDED = TabularConfig(
+    source_id="az_lapaz_tax_deeded_land", state="AZ", county="La Paz",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("Parcel #",), parcel=("Parcel #",),
+                      amount=("Total Taxes, Interest, Dues, Penalties & Costs",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED,
+    id_pattern=r"\d{3}-\d{2}-\d{3}[A-Z]?\d?",
+    line_pattern=r"(?:.* )?Parcel #\s?(\d{3}-\d{2}-\d{3}[A-Z]?\d?) \$([\d,]+\.\d{2})",
+    line_columns=("Parcel #", "Total Taxes, Interest, Dues, Penalties & Costs"),
+    list_url="https://www.lapaz.gov/DocumentCenter/View/9667/2026-Compiled-Tax-Deeded-Property-List-40626",
+    document_url="https://www.lapaz.gov/DocumentCenter/View/9667/2026-Compiled-Tax-Deeded-Property-List-40626",
+    columns_verified=True,
+    notes="La Paz County Board of Supervisors' 2026 compiled list of tax-deeded properties for sale (dated 4-06-2026). "
+          "Written bids on the Board's bid form; cashier's check or cash; $30.00 recording fee per parcel; sold without "
+          "warranty. The figure is the list's 'Total Taxes, Interest, Dues, Penalties & Costs' as published - not a "
+          "minimum bid or a price.")
+
+# Erie County (PA) Tax Claim Bureau - "2026 REPOSITORY LIST - Includes unsold
+# from the January, 2026 Judicial Sale" (XLSX linked as "Repository List" on the
+# Tax Sales page; the workbook's own date cell 2026-11-30). Columns PARCEL
+# NUMBER, PROPERTY LOCATION/DESCRIPTION, Judical Sale Docket #, Current Status.
+# "There is a minimum bid of $250.00" (one minimum for the whole list, not a
+# per-parcel figure - not mapped). Current Status 'PENDING' = a bid is pending
+# (7 of 167 on 2026-12-10) - not offered.
+PA_ERIE_TAX_SALES_PAGE = "https://eriecountypa.gov/departments/tax-claim-and-revenue/tax-sales/"
+PA_ERIE_REPOSITORY = TabularConfig(
+    source_id="pa_erie_repository", state="PA", county="Erie",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("PARCEL NUMBER",), parcel=("PARCEL NUMBER",),
+                      legal_desc=("PROPERTY LOCATION/DESCRIPTION",), status=("Current Status",)),
+    amount_kind=AmountKind.NOT_PUBLISHED, status_exclude=("PENDING",),
+    header_required=("PARCEL NUMBER", "Current Status"),
+    id_pattern=r"\d{2}-\d{3}-\d{3}\.\d-\d{3}\.\d{2}",
+    document_sheet="*",
+    list_url=PA_ERIE_TAX_SALES_PAGE,
+    document_url="https://eriecountypa.gov/wp-content/uploads/2026/12/2026-Repository-List-PUBLIC.xlsx",
+    columns_verified=True,
+    notes="Erie County Tax Claim Bureau repository list (unsold from the January 2026 judicial sale), linked from the "
+          "Tax Sales page. 'There is a minimum bid of $250.00 and this must be in the form of a MONEY ORDER at the time "
+          "of bid.' Bids are accepted in person; the two outside taxing authorities and Erie County Council approve. "
+          "Rows whose Current Status reads 'PENDING' (a bid pending) are not offered.")
+
+# Schuylkill County (PA) Tax Claim Bureau - "Repository Listing as of 7-13-26"
+# (the Repository page's current list; "Properties unsold at the Judicial Sale
+# are placed in the Repository. Properties in the Repository may be sold without
+# notice. Bids must be approved by all taxing districts"). A text PDF table:
+# PARCEL, PROPERTY LOCATION, OWNER, OPENING BID - OWNER is never mapped.
+PA_SCHUYLKILL_REPOSITORY_PAGE = "https://schuylkillcountytaxclaim.com/repository/"
+PA_SCHUYLKILL_REPOSITORY = TabularConfig(
+    source_id="pa_schuylkill_repository", state="PA", county="Schuylkill",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("PARCEL",), parcel=("PARCEL",), address=("PROPERTY LOCATION",), amount=("OPENING BID",)),
+    amount_kind=AmountKind.OPENING_BID,
+    header_required=("PARCEL", "OPENING BID"),
+    id_pattern=r"\d{2}-\d{2}-\d{4}\.\d{3}",
+    list_url=PA_SCHUYLKILL_REPOSITORY_PAGE,
+    document_url="https://schuylkillcountytaxclaim.com/wp-content/uploads/2026/07/Schuylkill-Repository-as-of-7-13-26.pdf",
+    columns_verified=True,
+    notes="Schuylkill County Tax Claim Bureau repository listing as of 7-13-26 (properties unsold at the judicial sale). "
+          "Bids must be approved by all taxing districts; registration and affidavit forms on the Repository page. "
+          "'OPENING BID' kept as published.")
+
+# St. Louis County (MN) Land and Minerals - "Winter 2026-27 Tax-Forfeited
+# Settlement Sale Available List" (a 104-page book, created 2026-11-20): "All of
+# the properties listed in this booklet are now available for immediate
+# purchase over the counter on a first come, first served basis for the total
+# price listed on each tract. Offers to purchase for less than what is listed
+# cannot be accepted." Each tract opens with one line "Tract N <TOWN> <PIN>
+# $<price> <acres> acres <id>"; that line is read (the first PIN of a
+# several-parcel tract).
+MN_STLOUIS_TFL_PAGE = ("https://www.stlouiscountymn.gov/departments-a-z/land-minerals/sales-and-contracts/"
+                       "tax-forfeited-land-sales")
+MN_STLOUIS_SETTLEMENT_SALE = TabularConfig(
+    source_id="mn_stlouis_settlement_sale", state="MN", county="St. Louis",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("PIN",), parcel=("PIN",), amount=("Sale Price",)),
+    amount_kind=AmountKind.FIXED_PURCHASE_PRICE,
+    id_pattern=r"\d{3}-\d{4}-\d{5}",
+    line_pattern=r"Tract \d+ .*? (\d{3}-\d{4}-\d{5})(?:, [0-9, ]+)? \$([\d,]+\.\d{2}) .*",
+    line_columns=("PIN", "Sale Price"),
+    list_url=MN_STLOUIS_TFL_PAGE,
+    document_url="https://www.stlouiscountymn.gov/LinkClick.aspx?fileticket=J-9E_tSzb_U%3d&portalid=0",
+    columns_verified=True,
+    notes="St. Louis County Land and Minerals Department Winter 2026-27 tax-forfeited settlement sale available list: "
+          "available over the counter, first come, first served, 'for the total price listed on each tract'; offers "
+          "for less cannot be accepted. Buyers with delinquent St. Louis County taxes may not buy.")
+
+# Itasca County (MN) Real Estate - "2026 - ITASCA COUNTY TAX-FORFEITED PROPERTY :
+# AVAILABLE OVER-THE-COUNTER" (the "OTC General Listing", revised 8/18/2026):
+# TRACT, ACRES, PID, PROPERTY ADDRESS - DESCRIPTION, LOCATION, SEC-TWP-RGE,
+# APPRAISED VALUE. And the "2026 TAX-FORFEITED EMV AUCTION, December 14, 2026 -
+# January 12, 2027" listing (TRACT, ACRES, PID #, ADDRESS / LOCATION,
+# DESCRIPTION, SEC-TWP-RGE, EMV, SPECIALS). Each parcel's own line is read
+# (PID and its dollar figure); description lines carry no PID.
+MN_ITASCA_REAL_ESTATE_PAGE = "https://www.itascacountymn.gov/304/Real-Estate"
+MN_ITASCA_OTC = TabularConfig(
+    source_id="mn_itasca_tax_forfeited_otc", state="MN", county="Itasca",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("PID",), parcel=("PID",), amount=("APPRAISED VALUE",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED,
+    id_pattern=r"\d{2}-\d{3}-\d{4}",
+    line_pattern=r"(?:\S+ )?\d*\.\d+ (\d{2}-\d{3}-\d{4}) .* \$ ?([\d,]+\.\d{2})",
+    line_columns=("PID", "APPRAISED VALUE"),
+    list_url=MN_ITASCA_REAL_ESTATE_PAGE,
+    document_url="https://www.itascacountymn.gov/DocumentCenter/View/12921/2026-OTC-General-Listing---Revised-8182026",
+    columns_verified=True,
+    notes="Itasca County tax-forfeited property available over the counter (2026 OTC General Listing, revised "
+          "8/18/2026). The figure is the list's 'APPRAISED VALUE' column as published.")
+MN_ITASCA_EMV_AUCTION = TabularConfig(
+    source_id="mn_itasca_emv_auction", state="MN", county="Itasca",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="auction",
+    columns=ColumnMap(case_no=("PID #",), parcel=("PID #",), amount=("EMV",)),
+    amount_kind=AmountKind.OPENING_BID,
+    id_pattern=r"\d{2}-\d{3}-\d{4}",
+    line_pattern=r"(?:\S+ )?\d*\.\d+ (\d{2}-\d{3}-\d{4})(?: \*)? .* \$ ?(\d[\d ,]*\.\d{2}) \$ ?(?:\d[\d ,]*\.\d{2}|-)",
+    line_columns=("PID #", "EMV"),
+    published_sale_date=("2026-12-14", "ITASCA COUNTY 2026 TAX-FORFEITED EMV AUCTION December 14, 2026 - January 12, 2027"),
+    list_url=MN_ITASCA_REAL_ESTATE_PAGE,
+    document_url="https://www.itascacountymn.gov/DocumentCenter/View/13162/EMV-Auction-Listing-12-14-2026",
+    columns_verified=True,
+    notes="Itasca County 2026 tax-forfeited EMV auction, December 14, 2026 - January 12, 2027. The EMV column is the "
+          "auction's starting figure as published.")
+
+# Crow Wing County (MN) - "2026 Over the Counter List 12/08/2026"
+# (DocumentCenter 23837, 8 pages): a text PDF table - Tract, Description,
+# Approx. Lot Size (acres), RE Code(s), Appraised Value, Specials, Sales Price,
+# Remarks, Timber Value. 'Sales Price' (appraised value plus specials, as
+# printed) is kept. A tract of several parcels carries all its RE codes in one
+# cell; a cell that is not RE codes ("TRACT: ...", "PART OF ...") is not read.
+MN_CROWWING_OTC = TabularConfig(
+    source_id="mn_crowwing_otc", state="MN", county="Crow Wing",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("RE Code(s)",), parcel=("RE Code(s)",), legal_desc=("Description",),
+                      amount=("Sales Price",)),
+    amount_kind=AmountKind.FIXED_PURCHASE_PRICE,
+    header_required=("RE Code(s)", "Sales Price"),
+    id_pattern=r"\d{4}[0-9A-Z]\d{3}(?:(?: &|,) \d{4}[0-9A-Z]\d{3})*,?",
+    list_url="https://www.crowwing.gov/DocumentCenter/View/23837",
+    document_url="https://www.crowwing.gov/DocumentCenter/View/23837",
+    columns_verified=True,
+    notes="Crow Wing County 2026 over-the-counter list of tax-forfeited land (12/08/2026). 'Sales Price' kept as "
+          "published (appraised value plus specials).")
+
+NEW_TABLE_SOURCES_2026_12_10 = (AZ_LAPAZ_TAX_DEEDED, PA_ERIE_REPOSITORY, PA_SCHUYLKILL_REPOSITORY,
+                                MN_STLOUIS_SETTLEMENT_SALE, MN_ITASCA_OTC, MN_ITASCA_EMV_AUCTION, MN_CROWWING_OTC)
+
 NEW_TABLE_SOURCES = (SC_HORRY_TAX_SALE, CO_SAGUACHE_TAX_SALE, MN_HUBBARD_TFL_OTC, MN_STPAUL_HRA, MN_WRIGHT_TAX_FORFEIT,
-                     WI_SAUK_OFFER_TO_PURCHASE)
+                     WI_SAUK_OFFER_TO_PURCHASE, SC_GREENVILLE_FLC) + NEW_TABLE_SOURCES_2026_12_10
 # Wright County (MN) was configured and read live (38 'Open' rows, 2026-10-26)
 # but held until the Minnesota page's customer copy (app.js
 # EXPANSION_LEDGER_COPY) named it - the state-rules engine fails a tracked
@@ -931,8 +1143,106 @@ MI_TSI_SURPLUS = tuple(TSI.TaxSaleInfoConfig(
     notes="Tax-Sale.info surplus property catalogs: lots that failed to sell at the county's tax-foreclosure auction, "
           "re-offered first come first served through the site's surplus lot request form. The catalog's 'Minimum Bid' is "
           "kept as a published amount of unspecified kind.") for c in TSI.SURPLUS_COUNTIES)
+# ---------------------------------------------------------------------------
+# Oklahoma county treasurers on oktaxrolls.com (2026-12-10). The site hosts the
+# official Treasurer pages of 73 Oklahoma counties (https://oktaxrolls.com/
+# links county/<Name>); a county's "County Owned" list - property the county
+# bought in at its June resale and now offers by bid - is a file linked from the
+# page's Menu. Pittsburg County's Treasurer pointed to its list there by e-mail
+# on 2026-12-10. Survey of every county page (counts only):
+# docs/review/ok-oktaxrolls-county-owned-2026-12-10.md. The file name changes
+# with each upload, so the harvester reads the county page on every run and
+# follows its one County Owned link (tabular.find_document_link); the PDF URL
+# is never pinned. The site refuses curl's default User-Agent (403) and serves
+# the browser headers harvest_expansion.py already sends; requests are spaced
+# (OKTR_PAUSE_SECONDS). Only text PDFs are read: scanned lists (Grady, Hughes,
+# Jefferson, Osage, Pushmataha, Sequoyah), Word files (Beckham, Comanche,
+# Washington) and lists revised years ago (Logan 2021, Wagoner 2019) are not.
+# A "Previous Owner" column (Caddo, Mayes) and Pittsburg's parenthesised name
+# after the parcel number are never mapped. Same owner decision as the
+# 2026-10-26 sprint: INTERIM permission records, publication APPROVED, legal
+# review pending.
+# ---------------------------------------------------------------------------
+OKTR_HOME = "https://oktaxrolls.com/"
+OKTR_LINK = r"county[\s_-]*owned|countyowned|co\.?\s*owned"
+OKTR_LINK_EXCLUDE = r"instruction|\bbid\b|guideline|procedure|message|\bform\b|packet"
+# An Oklahoma parcel number as the county prints it (0000-15-09N-17E-0-107-02).
+# Kept exactly as printed, including the lists' own slips seen on 2026-12-10: a
+# letter in a segment, a fifth segment of up to three characters, a last
+# segment of one digit, a missing fifth segment.
+OK_PARCEL_ID = r"[0-9A-Z]\d{3}-\d{2}-\d{2,3}[A-Z]?-\d{2,3}[A-Z]?(?:-[0-9A-Z]{1,3})?-\d{3}-\d{1,2}"
+OKTR_READ = "2026-12-10"
+
+
+def _oktr(county: str, page: str, *, columns: ColumnMap, notes: str, amount_kind: AmountKind = AmountKind.NOT_PUBLISHED,
+          id_pattern: str = OK_PARCEL_ID, **kw) -> TabularConfig:
+    slug = re.sub(r"[^a-z]", "", county.lower())
+    return TabularConfig(
+        source_id=f"ok_{slug}_county_owned", state="OK", county=county,
+        source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+        columns=columns, amount_kind=amount_kind, id_pattern=id_pattern,
+        # Every parcel number printed anywhere in the file must be a row read
+        # (a table cell the PDF split never disappears silently).
+        text_id_pattern=OK_PARCEL_ID if id_pattern == OK_PARCEL_ID else None,
+        list_url=f"{OKTR_HOME}county/{page}", document_link_pattern=OKTR_LINK, document_link_exclude=OKTR_LINK_EXCLUDE,
+        columns_verified=True, notes=notes, **kw)
+
+
+OKTR_COUNTY_OWNED = (
+    # "COUNTY OWNED PROPERTY LIST UPDATED: <date>", printed as text blocks:
+    # resale month, account number, parcel number (sometimes followed by a
+    # parenthesised name - never read), then the legal description lines.
+    _oktr("Pittsburg", "Pittsburg", document_format="pdf_text_blocks",
+          columns=ColumnMap(case_no=("PARCEL",), parcel=("PARCEL",), legal_desc=("LEGAL DESCRIPTION",)),
+          block_start=r"\d{1,2}/\d{4}",
+          line_pattern=r"\d{1,2}/\d{4}\n\d{3,7}\n(" + OK_PARCEL_ID + r")(?:[ ]*\([^()\n]*\))?(?:\n(.+))?",
+          line_columns=("PARCEL", "LEGAL DESCRIPTION"),
+          text_as_of_pattern=r"UPDATED:\s*(\d{1,2}/\d{1,2}/\d{4})",
+          notes="Pittsburg County Treasurer 'County Owned Property List' (oktaxrolls.com Menu -> County Owned List; the "
+                "Treasurer's e-mail of 2026-12-10 points to it). Property the county holds after its resale, offered by "
+                "bid through the Treasurer. No price is printed per parcel."),
+    _oktr("Garvin", "Garvin", columns=ColumnMap(case_no=("Parcel",), parcel=("Parcel",), legal_desc=("Legal Description",),
+                                                amount=("Amount",)),
+          amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, header_required=("Parcel", "Amount"),
+          text_as_of_pattern=r"as of\s+(\d{1,2}/\d{1,2}/\d{2,4})",
+          notes="Garvin County Treasurer 'COUNTY OWNED PROPERTY as of <date>' (table: Parcel, Legal Description, Town, Amount, "
+                "Resale Date). The Amount column is kept as published - never called a price or a minimum bid."),
+    _oktr("Le Flore", "LeFlore", columns=ColumnMap(case_no=("PARCEL NUMBER",), parcel=("PARCEL NUMBER",), amount=("TOTAL",)),
+          amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, header_required=("PARCEL NUMBER", "TOTAL"),
+          text_as_of_pattern=r"LAST UPDATED\s+(\d{1,2}/\d{1,2}/\d{4})",
+          notes="Le Flore County Treasurer 'County Owned Property Information' (table: school district, parcel number, book / "
+                "page, taxes, liens, total, map). The TOTAL column (taxes plus liens) is kept as published - not a price. "
+                "Bids on the county's 'Proposed Bid on County Owned Property' form."),
+    _oktr("Ottawa", "Ottawa", columns=ColumnMap(case_no=("Parcel",), parcel=("Parcel",), legal_desc=("Legal Description",)),
+          header_required=("Parcel", "Legal Description"),
+          list_as_of_pattern=r"(\d{1,2}-\d{1,2}-\d{4})", list_as_of_formats=("%m-%d-%Y",),
+          notes="Ottawa County 'County-Owned Properties' list (table: Tax ID, Parcel, Address/Lot, size, Legal Description, "
+                "Location, area, undivided-interest note), dated in its file name. Bids under the county's published "
+                "County-Owned Properties Bid Process. No price is printed per parcel."),
+    _oktr("Caddo", "Caddo", columns=ColumnMap(case_no=("ACCT #",), legal_desc=("Legal Description",), amount=("Beginning Bid",)),
+          amount_kind=AmountKind.OPENING_BID, id_pattern=r"\d{1,6}", header_required=("ACCT #", "Beginning Bid"),
+          notes="Caddo County Treasurer 'County Owned Property' (Commissioner's Sale procedures, O.S. 68 3135, then a table: "
+                "account, previous owner - never read -, legal description, year acquired, beginning bid). Identified by the "
+                "account number as printed; the beginning bid is the published opening bid."),
+    _oktr("Mayes", "Mayes", columns=ColumnMap(case_no=("PARCEL ID",), parcel=("PARCEL ID",), legal_desc=("ACRES / LOTS",),
+                                              amount=("AMT DUE AT SALE",)),
+          amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, header_required=("PARCEL ID", "AMT DUE AT SALE"),
+          notes="Mayes County Treasurer 'County Owned Property' (table: sale year, tax id, parcel id, school district, town, "
+                "acres / lots, amount due at sale, expenses, liens, previous owner - never read). The amount due at sale is "
+                "kept as published - not a price."),
+    # "COUNTY OWNED PROPERTY - Currently, we do not have any county owned property."
+    _oktr("Rogers", "Rogers", columns=ColumnMap(case_no=("PARCEL",), parcel=("PARCEL",)),
+          document_empty_patterns=(r"do not have any county\s+owned property",),
+          notes="Rogers County Treasurer 'County Owned Property' file. Read 2026-12-10 it states the county holds no county "
+                "owned property (EMPTY); a list posted there later is read the same way as the other counties' tables."),
+)
+OKTR_SOURCE_IDS = frozenset(c.source_id for c in OKTR_COUNTY_OWNED)
+SOURCE_READ_DAYS.update({sid: OKTR_READ for sid in OKTR_SOURCE_IDS})
+SOURCE_READ_EVIDENCE.update({sid: (f"live read {OKTR_READ} of the county's oktaxrolls.com page and its County Owned file "
+                                   "(docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)",) for sid in OKTR_SOURCE_IDS})
+
 # Owner decision 2026-10-26: every new source of the new-sources sprint (collected and customer-published).
-NEW_SOURCE_IDS = frozenset(c.source_id for c in NEW_EPP_SOURCES + NEW_TABLE_SOURCES + MI_TSI_AUCTIONS + MI_TSI_SURPLUS)
+NEW_SOURCE_IDS = frozenset(c.source_id for c in NEW_EPP_SOURCES + NEW_TABLE_SOURCES + MI_TSI_AUCTIONS + MI_TSI_SURPLUS + OKTR_COUNTY_OWNED)
 
 
 
@@ -1080,6 +1390,7 @@ class ExpansionSource:
                                   # | "latest_dated_document"
                                   # | "browser_csv" | "pdf_text_lines" (Arizona 2026-11-30)
                                   # | "al_transcript" (Alabama 2026-12-07)
+                                  # | "linked_document" (Oklahoma oktaxrolls.com 2026-12-10)
     config: object
     url: str                      # what is fetched
 
@@ -1098,6 +1409,7 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("html_table", SC_OCONEE, SC_OCONEE.list_url),
            ExpansionSource("xlsx_flc_lists", SC_HORRY_FLC, SC_HORRY_FLC.list_url),
            ExpansionSource("sc_flc_pdf", SC_GEORGETOWN_FLC, SC_GEORGETOWN_FLC.document_url),
+           ExpansionSource("sc_flc_pdf", SC_GREENVILLE_FLC, SC_GREENVILLE_FLC.document_url),
            ExpansionSource("latest_dated_document", SC_HORRY_TAX_SALE, SC_HORRY_DELINQUENT_PAGE)),
     "CO": (ExpansionSource("html_table", CO_MORGAN, CO_MORGAN.list_url),
            ExpansionSource("arcgis", CO_DOUGLAS_COUNTY_HELD_LIENS, CO_DOUGLAS_COUNTY_HELD_LIENS.layer_url),
@@ -1111,17 +1423,27 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("arcgis", WI_SAUK_OFFER_TO_PURCHASE, WI_SAUK_OFFER_TO_PURCHASE.layer_url)),
     "MO": (ExpansionSource("csv", MO_STL_LRA, MO_STL_LRA.document_url),
            ExpansionSource("epropertyplus", MO_KC_LANDBANK, MO_KC_LANDBANK.portal)),
-    "OK": (ExpansionSource("html_table", OK_OKLAHOMA_COUNTY_OWNED, OK_OKLAHOMA_COUNTY_OWNED.list_url),),
+    "OK": (ExpansionSource("html_table", OK_OKLAHOMA_COUNTY_OWNED, OK_OKLAHOMA_COUNTY_OWNED.list_url),
+           # url = the county page every run reads; the County Owned file link comes from that page.
+           *(ExpansionSource("linked_document", c, c.list_url) for c in OKTR_COUNTY_OWNED)),
     "PA": (ExpansionSource("latest_dated_document", PA_FAYETTE_REPOSITORY, PA_FAYETTE_PAGE),
-           ExpansionSource("epropertyplus", PA_PITTSBURGH_CITY_PROPERTY, PA_PITTSBURGH_CITY_PROPERTY.portal)),
+           ExpansionSource("epropertyplus", PA_PITTSBURGH_CITY_PROPERTY, PA_PITTSBURGH_CITY_PROPERTY.portal),
+           ExpansionSource("xlsx", PA_ERIE_REPOSITORY, PA_ERIE_REPOSITORY.document_url),
+           ExpansionSource("pdf_table", PA_SCHUYLKILL_REPOSITORY, PA_SCHUYLKILL_REPOSITORY.document_url)),
     "MN": (ExpansionSource("arcgis", MN_RAMSEY_TAX_FORFEIT, MN_RAMSEY_TAX_FORFEIT.layer_url),
            ExpansionSource("arcgis", MN_HUBBARD_TFL_OTC, MN_HUBBARD_TFL_OTC.layer_url),
            ExpansionSource("arcgis", MN_STPAUL_HRA, MN_STPAUL_HRA.layer_url),
-           ExpansionSource("arcgis", MN_WRIGHT_TAX_FORFEIT, MN_WRIGHT_TAX_FORFEIT.layer_url)),
+           ExpansionSource("arcgis", MN_WRIGHT_TAX_FORFEIT, MN_WRIGHT_TAX_FORFEIT.layer_url),
+           ExpansionSource("epropertyplus", MN_HENNEPIN_TAX_FORFEIT, MN_HENNEPIN_TAX_FORFEIT.portal),
+           ExpansionSource("pdf_text_lines", MN_STLOUIS_SETTLEMENT_SALE, MN_STLOUIS_SETTLEMENT_SALE.document_url),
+           ExpansionSource("pdf_text_lines", MN_ITASCA_OTC, MN_ITASCA_OTC.document_url),
+           ExpansionSource("pdf_text_lines", MN_ITASCA_EMV_AUCTION, MN_ITASCA_EMV_AUCTION.document_url),
+           ExpansionSource("pdf_table", MN_CROWWING_OTC, MN_CROWWING_OTC.document_url)),
     "TN": (ExpansionSource("epropertyplus", TN_SHELBY_LANDBANK, TN_SHELBY_LANDBANK.portal),),
     "AZ": (ExpansionSource("browser_csv", AZ_MARICOPA_STATE_CP, AZ_MARICOPA_STATE_CP.list_url),
            ExpansionSource("pdf_table", AZ_MARICOPA_TAX_DEEDED, AZ_MARICOPA_TAX_DEEDED.document_url),
-           ExpansionSource("pdf_text_lines", AZ_NAVAJO_BACK_TAX, AZ_NAVAJO_BACK_TAX.document_url)),
+           ExpansionSource("pdf_text_lines", AZ_NAVAJO_BACK_TAX, AZ_NAVAJO_BACK_TAX.document_url),
+           ExpansionSource("pdf_text_lines", AZ_LAPAZ_TAX_DEEDED, AZ_LAPAZ_TAX_DEEDED.document_url)),
     # url = the page every run reads once; each county's file link comes from that page.
     "AL": tuple(ExpansionSource("al_transcript", c, c.list_url) for c in ALT.TRANSCRIPTS),
 }

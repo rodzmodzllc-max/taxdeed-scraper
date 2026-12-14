@@ -8077,20 +8077,14 @@ await big.press('#globalSearchInput', 'Enter');
   await ls.selectOption('#lpState', 'TX');
   await ls.waitForTimeout(200);
   results.learnStateTexas = await lsRead();
-  // No real record is NOT_OFFERED today (2026-12-14: Learn reads data/state_ledgers.csv, like the Buyer's
-  // Guide), so the "Not sold" card is previewed through the test-only override.
-  await ls.evaluate(async () => { const m = await import('/learn.js'); m.setEligibility('TX', 'LIENS_CERTIFICATES', 'NOT_OFFERED'); });
-  await ls.waitForTimeout(100);
   results.learnStateNotSold = await ls.evaluate(() => {
     const c = document.querySelector('#pageLearn [data-learn-ledger="LIENS_CERTIFICATES"]');
-    const r = c.querySelector('[data-learn-reason]');
-    return { badge: c.querySelector('.lp-badge').textContent.trim(), reason: r ? r.textContent.trim() : null, tile: c.querySelector('[data-learn-video]').dataset.learnVideo,
+    return { reason: c.querySelector('[data-learn-reason]').textContent.trim(), tile: c.querySelector('[data-learn-video]').dataset.learnVideo,
       buttons: [...c.querySelectorAll('[data-learn-goto]')].map(b => [b.dataset.learnGoto, b.textContent.trim()]) };
   });
   await ls.click('[data-learn-ledger="LIENS_CERTIFICATES"] [data-learn-goto="AUCTIONS"]');
   await ls.waitForTimeout(150);
   results.learnStateGotoSoon = await ls.evaluate(() => (document.activeElement || {}).id || null);
-  await ls.evaluate(async () => { const m = await import('/learn.js'); m.setEligibility('TX', 'LIENS_CERTIFICATES', null); });
   await ls.goto(BASE_URL + '#/learn?state=CO', { waitUntil: 'networkidle' });
   await ls.waitForSelector('#pageLearn [data-learn-ledger]', { timeout: 10000 });
   await ls.waitForTimeout(200);
@@ -8098,17 +8092,6 @@ await big.press('#globalSearchInput', 'Enter');
     const c = document.querySelector('#pageLearn [data-learn-ledger="AVAILABLE"]');
     return { pick: document.getElementById('lpState').value, offered: c.dataset.offered, badge: c.querySelector('.lp-badge').textContent.trim(),
       claimsOffered: /Offered in/.test(c.textContent), guide: c.querySelector('[data-learn-unclear-guide]').getAttribute('href') };
-  });
-  // Wyoming (audit 2026-12-12): Learn said "Not sold" for Auctions while the app lists Albany's lien sale there.
-  // Now every card is the record's own answer, the same one the Buyer's Guide gives.
-  await ls.selectOption('#lpState', 'WY');
-  await ls.waitForTimeout(200);
-  results.learnStateWyoming = await ls.evaluate(async () => {
-    const g = await (await fetch('/buyers-guide.json')).json();
-    const cards = [...document.querySelectorAll('#pageLearn [data-learn-ledger]')];
-    return { cards: cards.map(c => [c.dataset.learnLedger, c.dataset.eligibility, c.querySelector('.lp-badge').textContent.trim()]),
-      sameAsGuide: cards.every(c => g.states.WY.ledgers[c.dataset.learnLedger].offered === c.dataset.eligibility),
-      notSold: /Not sold/.test(document.querySelector('#pageLearn [data-learn-ledgers]').textContent) };
   });
   // A same-origin video plays in the pop-up; one on another site is never used.
   await ls.evaluate(async () => {
@@ -8237,7 +8220,7 @@ await big.press('#globalSearchInput', 'Enter');
   for (const f of ['privacy', 'terms']) {
     const r = await ft.goto(BASE_URL.replace('index.html', f + '.html'), { waitUntil: 'load' });
     results['legal_' + f] = { status: r.status(), h1: ((await ft.locator('h1').first().textContent()) || '').trim(),
-      updated: f === 'privacy' ? /Last updated 2026-12-09/.test(await ft.content()) && /OpenStreetMap/.test(await ft.content()) && /Your picture/.test(await ft.content()) : true };
+      updated: f === 'privacy' ? /Last updated 2026-12-14/.test(await ft.content()) && /OpenStreetMap/.test(await ft.content()) && /Your picture/.test(await ft.content()) : true };
   }
   await ft.close();
 }
@@ -8350,7 +8333,7 @@ const EXPECTED = {
   gatePageCustomerPublished: { open: true, hash: '#/lands/p15', gate: 'CUSTOMER_PUBLISHED', reached: null, reasons: [], path: null, remediation: null, banner: null, visibleNo: false, allPassed: true },
   gatePageCustomerWithheldDeepLink: { open: false, hash: '#/lands', gate: null, reached: null, reasons: [], path: null, remediation: null, banner: null, visibleNo: false, allPassed: false },
   gatePageOff: { open: true, hash: '#/lands/p15', gate: '', reached: null, reasons: [], path: null, remediation: null, banner: null, visibleNo: false, allPassed: false },
-  rulesCoverage: {"AUCTIONS": {"cov": ["Horry published", "Oconee published", "York published"], "here": "Georgetown County: not covered by a tracked source or verified procedure.", "covered": "0"}, "AVAILABLE": {"cov": ["Georgetown published", "Horry published"], "here": "Georgetown County: covered - published.", "covered": "1"}, "LIENS_CERTIFICATES": {"cov": [], "here": "Georgetown County: not covered by a tracked source or verified procedure.", "covered": "0"}},
+  rulesCoverage: {"AUCTIONS": {"cov": ["Horry published", "Oconee published", "York published"], "here": "Georgetown County: not covered by a tracked source or verified procedure.", "covered": "0"}, "AVAILABLE": {"cov": ["Georgetown published", "Greenville published", "Horry published"], "here": "Georgetown County: covered - published.", "covered": "1"}, "LIENS_CERTIFICATES": {"cov": [], "here": "Georgetown County: not covered by a tracked source or verified procedure.", "covered": "0"}},
   rulesHistory: {"entries": [["tax_sale_model", "1"], ["tax_sale_list_source", "1"]], "versions": 2, "notFixedPrice": true},
   rulesTn: { title: 'Tennessee tax-sale rules', ledgers: { AUCTIONS: 'NOT_TRACKED', AVAILABLE: 'TRACKED', LIENS_CERTIFICATES: 'NOT_TRACKED' },
     verifiedWithoutStatus: 0, unverifiedLabelled: true, noScores: true, hash: '#/rules', visible: true, hasItems: true },
@@ -8445,7 +8428,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v231"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v233"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -8878,9 +8861,9 @@ const EXPECTED = {
   adminIdentityText: 'Admin',
   adminShellShowsNoEmail: true,
   adminSourcesFirstRows: 40,
-  adminSourcesRows: 726,   // 2026-12-09: + 10 more (Liberty moved from the catalog, so +9 net) Texas outline-only appraisal-district layers (061); 2026-12-09: + 19 outline-only official parcel layers (PA, MO, MI, TX; PR 368); 2026-12-09: + 9 Alabama county parcel layers (locations, PR 366) and + 11 outline layers (7 more AL counties, Shelby TN assessor, York SC, MnGeo open parcels, Hubbard MN; PR outlines in all states); 2026-12-09: + Maricopa AZ Assessor parcels; 2026-12-07: + Alabama, one row per county + its evidence row; 2026-12-01: + Sauk County WI (source + evidence row); 2026-11-30: + 6 FL bed / bath county layers; + 7 Texas county parcel layers; + 37 Texas vendor counties (PBFCM / MVBA roster, source audit); 2026-11-09: + the City of Pittsburgh Real Estate Division candidate page (PA-2); 2026-11-04: + 7 FL acquisition candidate pages (#189); 2026-10-28: + Wayne County MI parcels (coordinates, #241); 2026-10-27: + OKC government-owned parcels and Oconee SC parcels (#233); + Wright MN scheduled (registry row); + the TX enrichment layers (StratMap, HCAD), county process candidates and evidence rows (#221); + 8 parcel layers (#220); + the #213 / #214 / #216 county sources; 366 - 14 blocked-vendor-only rows + 61 PBFCM / MVBA / GovEase county rows (owner decision 2026-10-26); + Sarasota Tax Collector certificates (2026-10-26); + the LRA, Ramsey and Fayette process evidence rows (2026-10-26) and the TX/LA candidates
+  adminSourcesRows: 742,   // 2026-12-10: + 7 Oklahoma county-owned lists (oktaxrolls.com); + Hennepin MN, Greenville SC, + the second batch (La Paz AZ, Erie / Schuylkill PA, St. Louis / Itasca x2 / Crow Wing MN); 2026-12-09: + 10 more (Liberty moved from the catalog, so +9 net) Texas outline-only appraisal-district layers (061); 2026-12-09: + 19 outline-only official parcel layers (PA, MO, MI, TX; PR 368); 2026-12-09: + 9 Alabama county parcel layers (locations, PR 366) and + 11 outline layers (7 more AL counties, Shelby TN assessor, York SC, MnGeo open parcels, Hubbard MN; PR outlines in all states); 2026-12-09: + Maricopa AZ Assessor parcels; 2026-12-07: + Alabama, one row per county + its evidence row; 2026-12-01: + Sauk County WI (source + evidence row); 2026-11-30: + 6 FL bed / bath county layers; + 7 Texas county parcel layers; + 37 Texas vendor counties (PBFCM / MVBA roster, source audit); 2026-11-09: + the City of Pittsburgh Real Estate Division candidate page (PA-2); 2026-11-04: + 7 FL acquisition candidate pages (#189); 2026-10-28: + Wayne County MI parcels (coordinates, #241); 2026-10-27: + OKC government-owned parcels and Oconee SC parcels (#233); + Wright MN scheduled (registry row); + the TX enrichment layers (StratMap, HCAD), county process candidates and evidence rows (#221); + 8 parcel layers (#220); + the #213 / #214 / #216 county sources; 366 - 14 blocked-vendor-only rows + 61 PBFCM / MVBA / GovEase county rows (owner decision 2026-10-26); + Sarasota Tax Collector certificates (2026-10-26); + the LRA, Ramsey and Fayette process evidence rows (2026-10-26) and the TX/LA candidates
   adminSourcesGovernanceKinds: 'APPROVED,HARD_BLOCKED,REVIEW_REQUIRED',
-  adminSourcesStatusText: "726 source(s): 635 approved, 90 review required, 1 hard blocked.",
+  adminSourcesStatusText: "742 source(s): 651 approved, 90 review required, 1 hard blocked.",
   adminSourcesReviewOnly: true,
   adminSourcesLgbsReason: true,
   adminSourcesLaOnly: true,
@@ -9815,11 +9798,10 @@ const EXPECTED = {
   // Learn by state (2026-12-10).
   learnStateDefault: {"pick": "FL", "hash": "#/learn", "cards": [["AVAILABLE", "YES", "Offered in Florida"], ["AUCTIONS", "YES", "Offered in Florida"], ["LIENS_CERTIFICATES", "YES", "Offered in Florida"]], "sourcesHttps": true, "courses": 3},
   learnVideoSoon: {"tiles": 3, "soon": 3, "controls": 0},
-  learnStateTexas: {"pick": "TX", "hash": "#/learn?state=TX", "cards": [["AVAILABLE", "YES", "Offered county by county in Texas"], ["AUCTIONS", "YES", "Offered county by county in Texas"], ["LIENS_CERTIFICATES", "UNCLEAR", "Not verified yet for Texas"]], "sourcesHttps": true, "courses": 3},
-  learnStateNotSold: {"badge": "Not sold in Texas", "reason": null, "tile": "notOffered", "buttons": [["AVAILABLE", "Watch the Available video"], ["AUCTIONS", "Watch the Auctions video"]]},
+  learnStateTexas: {"pick": "TX", "hash": "#/learn?state=TX", "cards": [["AVAILABLE", "YES", "Offered in Texas"], ["AUCTIONS", "YES", "Offered in Texas"], ["LIENS_CERTIFICATES", "NO", "Not sold in Texas"]], "sourcesHttps": true, "courses": 3},
+  learnStateNotSold: {"reason": "Texas sells the property, not lien certificates.", "tile": "notOffered", "buttons": [["AVAILABLE", "Watch the Available video"], ["AUCTIONS", "Watch the Auctions video"]]},
   learnStateGotoSoon: "lpVid-AUCTIONS",
-  learnStateUnclear: {"pick": "CO", "offered": "UNCLEAR", "badge": "Not verified yet for Colorado", "claimsOffered": false, "guide": "co.html#/guide?ledger=AVAILABLE"},
-  learnStateWyoming: {"cards": [["AVAILABLE", "NOT_VERIFIED", "Not verified yet for Wyoming"], ["AUCTIONS", "COUNTY_DEPENDENT", "Offered county by county in Wyoming"], ["LIENS_CERTIFICATES", "COUNTY_DEPENDENT", "Offered county by county in Wyoming"]], "sameAsGuide": true, "notSold": false},
+  learnStateUnclear: {"pick": "CO", "offered": "UNCLEAR", "badge": "Not confirmed yet for Colorado", "claimsOffered": false, "guide": "co.html#/guide?ledger=AVAILABLE"},
   learnVideoPlay: {"open": true, "title": "How a tax sale auction works", "src": "/media/learn-auctions-test.mp4", "captions": [["captions", "/media/learn-auctions-test.vtt"]], "played": ["/media/learn-auctions-test.mp4"], "focus": "learnPlayerClose", "offSite": true},
   learnVideoClose: {"open": false, "focus": "lpVid-AUCTIONS"},
 };

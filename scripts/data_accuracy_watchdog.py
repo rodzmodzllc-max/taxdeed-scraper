@@ -17,8 +17,14 @@ notfound):
 
 Whole-population checks:
 
-  dup_case_same_source    two active rows of ONE source on (state, county,
-                          case_no) - the sync's identity; HARD
+  dup_case_same_source    two active rows of ONE source and ONE ledger column
+                          (properties.source: auction / laft / certificate) on
+                          (state, county, case_no) - the sync's identity, the
+                          table's UNIQUE (state, source, county, case_no); HARD
+  dup_case_cross_ledger   one source listing the same (state, county, case_no)
+                          in two ledgers (2026-12-14: PBFCM printed one account
+                          on a county's tax-sale list AND its resale list, both
+                          read the same day); two rows by design, reported only
   dup_case_cross_source   the same (state, county, case_no) from two sources
                           (e.g. a Texas vendor listing and an auction list);
                           reported, not hard - two sources may list one case
@@ -178,7 +184,8 @@ def listed_as_separate_cases(group) -> bool:
 def duplicates(rows) -> dict:
     """Duplicate groups (counts only), per state x source."""
     case_groups: dict = defaultdict(set)      # (state, county, case) -> sources
-    case_same: dict = defaultdict(int)        # (state, source, county, case) -> rows
+    case_same: dict = defaultdict(int)        # (state, source, ledger column, county, case) -> rows
+    case_ledgers: dict = defaultdict(set)     # (state, source, county, case) -> ledger columns
     parcel_groups: dict = defaultdict(list)   # (ledger, source, key) -> [(case, last_seen_at)]
     for r in rows:
         if not is_active(r):
@@ -189,15 +196,21 @@ def duplicates(rows) -> dict:
         case = norm_case(r.get("case_no"))
         if case:
             case_groups[(state, county, case)].add(src)
-            case_same[(state, src, county, case)] += 1
+            ledger_col = str(r.get("source") or "").strip().lower()
+            case_same[(state, src, ledger_col, county, case)] += 1
+            case_ledgers[(state, src, county, case)].add(ledger_col)
         key = property_key(r)
         if key is not None:
             parcel_groups[(ledger_of(r), src, key)].append((case, parse_ts(r.get("last_seen_at"))))
 
     same = defaultdict(int)
-    for (state, src, _c, _k), n in case_same.items():
+    for (state, src, _l, _c, _k), n in case_same.items():
         if n > 1:
             same[f"{state}|{src}"] += 1
+    cross_ledger = defaultdict(int)
+    for (state, src, _c, _k), ledgers in case_ledgers.items():
+        if len(ledgers) > 1:
+            cross_ledger[f"{state}|{src}|{'+'.join(sorted(ledgers))}"] += 1
     cross = defaultdict(int)
     for (state, _c, _k), srcs in case_groups.items():
         if len(srcs) > 1:
@@ -217,7 +230,8 @@ def duplicates(rows) -> dict:
                 parcel_state_certs[name] += 1
             else:
                 parcel_hard[name] += 1
-    return {"dup_case_same_source": dict(same), "dup_case_cross_source": dict(cross),
+    return {"dup_case_same_source": dict(same), "dup_case_cross_ledger": dict(cross_ledger),
+            "dup_case_cross_source": dict(cross),
             "dup_parcel_hard": dict(parcel_hard), "dup_parcel_certificates": dict(parcel_info),
             "auction_parcel_several_cases": dict(parcel_cases),
             "available_parcel_several_certificates": dict(parcel_state_certs)}
@@ -359,6 +373,7 @@ def render(report: dict) -> str:
     t = report["totals"]
     lines.append(f"TOTAL active={t['active']} not_seen_7d={t['not_seen_7d']} missing_county={t['missing_county']} past_sale={t['past_sale']}")
     for title, table in (("duplicate case within one source", report["duplicates"]["dup_case_same_source"]),
+                         ("same case in two ledgers of one source (info)", report["duplicates"]["dup_case_cross_ledger"]),
                          ("same case from several sources (info)", report["duplicates"]["dup_case_cross_source"]),
                          ("duplicate property key, Auctions / Available", report["duplicates"]["dup_parcel_hard"]),
                          ("several certificates per parcel (info)", report["duplicates"]["dup_parcel_certificates"]),
@@ -367,7 +382,7 @@ def render(report: dict) -> str:
                           report["duplicates"]["available_parcel_several_certificates"]),
                          ("auctions past their sale date", report["past_dated_auctions"]),
                          ("past the bid deadline, still offered by the county (info)", report["listed_after_bid_due"]),
-                         ("registry units FAILED / INCOMPLETE >= 48 h", report["failing_units"]),
+                         ("registry units FAILED / INCOMPLETE >= 48 h (info)", report["failing_units"]),
                          ("registry rows no reader attempts any more (info)", report["retired_units"])):
         lines.append(f"-- {title}: {sum(table.values())}")
         for k, n in sorted(table.items()):

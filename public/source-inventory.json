@@ -2118,6 +2118,30 @@
    "url": "https://cosl.org/Home/PostAuctionView"
   },
   {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state AZ; last completeness UNKNOWN",
+   "county": "La Paz",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: 2026 Compiled Tax Deeded Property List (dated 4-06-2026), 22 'Parcel #' lines): La Paz County - az_lapaz_tax_deeded_land; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "La Paz County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "AZ:La Paz:az_lapaz_tax_deeded_land",
+   "source_type": "DOCUMENT",
+   "state": "AZ",
+   "url": "https://www.lapaz.gov/DocumentCenter/View/9667/2026-Compiled-Tax-Deeded-Property-List-40626"
+  },
+  {
    "access": "NOT_CHECKED",
    "access_note": "verification SEARCH_EVIDENCE_ONLY",
    "county": "Maricopa",
@@ -9673,6 +9697,52 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state MN; last completeness UNKNOWN",
+   "county": "Crow Wing",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: 2026 Over the Counter List 12/08/2026; 153 tracts): Crow Wing County - mn_crowwing_otc; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Crow Wing County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "MN:Crow Wing:mn_crowwing_otc",
+   "source_type": "DOCUMENT",
+   "state": "MN",
+   "url": "https://www.crowwing.gov/DocumentCenter/View/23837"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state MN; last completeness UNKNOWN",
+   "county": "Hennepin",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live structure read 2026-12-10: getPublishedProperties 147 rows (currentStatus 'For Sale-Auction' 25, 'For Sale-Adjacent Owner' 14, sold / pending / forfeited 108); getCustomFieldConfigsV2 labels; the county's tax-forfeited land page names the portal as its inventory site): Hennepin County - mn_hennepin_tax_forfeit; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "parcels on the county's published tax / tax-deed sale list (AUCTIONS)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Hennepin County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "MN:Hennepin:mn_hennepin_tax_forfeit",
+   "source_type": "GOVERNMENT",
+   "state": "MN",
+   "url": "https://public-hennepin.epropertyplus.com/landmgmtpub/app/base/landing"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "columns verified live; Fields read live 2026-12-09 (DOTPIN = the parcel number written NN.NN.NNNNN, polygon; 29,248 features). All 7 Hubbard listings read: 7 matched exactly one feature.",
    "county": "Hubbard",
    "evidence": "Fields read live 2026-12-09 (DOTPIN = the parcel number written NN.NN.NNNNN, polygon; 29,248 features). All 7 Hubbard listings read: 7 matched exactly one feature.",
@@ -9715,6 +9785,52 @@
    "source_type": "GOVERNMENT",
    "state": "MN",
    "url": "https://www.hubbardcounty.gov/tfl"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state MN; last completeness UNKNOWN",
+   "county": "Itasca",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: EMV Auction Listing 12-14-2026 linked on the Real Estate page; 21 parcels): Itasca County - mn_itasca_emv_auction; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "parcels on the county's published tax / tax-deed sale list (AUCTIONS)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Itasca County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "MN:Itasca:mn_itasca_emv_auction",
+   "source_type": "DOCUMENT",
+   "state": "MN",
+   "url": "https://www.itascacountymn.gov/304/Real-Estate"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state MN; last completeness UNKNOWN",
+   "county": "Itasca",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: 2026 OTC General Listing (revised 8/18/2026) linked on the Real Estate page; 6 parcels): Itasca County - mn_itasca_tax_forfeited_otc; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Itasca County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "MN:Itasca:mn_itasca_tax_forfeited_otc",
+   "source_type": "DOCUMENT",
+   "state": "MN",
+   "url": "https://www.itascacountymn.gov/304/Real-Estate"
   },
   {
    "access": "ACCESSIBLE",
@@ -9850,6 +9966,30 @@
    "source_type": "GIS",
    "state": "MN",
    "url": "https://gisdata.mn.gov/dataset/plan-parcels-open"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state MN; last completeness UNKNOWN",
+   "county": "St. Louis",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: Winter 2026-27 Tax-Forfeited Settlement Sale Available book linked on the Tax-Forfeited Land Sales page; 275 tracts): St. Louis County - mn_stlouis_settlement_sale; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "St. Louis County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "MN:St. Louis:mn_stlouis_settlement_sale",
+   "source_type": "DOCUMENT",
+   "state": "MN",
+   "url": "https://www.stlouiscountymn.gov/departments-a-z/land-minerals/sales-and-contracts/tax-forfeited-land-sales"
   },
   {
    "access": "ACCESSIBLE",
@@ -10117,6 +10257,102 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Caddo",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Caddo County - ok_caddo_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Caddo County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Caddo:ok_caddo_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Caddo"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Garvin",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Garvin County - ok_garvin_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Garvin County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Garvin:ok_garvin_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Garvin"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Le Flore",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Le Flore County - ok_leflore_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Le Flore County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Le Flore:ok_leflore_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/LeFlore"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Mayes",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Mayes County - ok_mayes_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Mayes County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Mayes:ok_mayes_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Mayes"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "columns verified live; Fields read live 2026-10-27 (maxRecordCount 2,000; editingInfo dataLastEditDate 2023-12-01). Match of the 195 county-owned list parcels: 155 exactly one feature, 3 ambiguous, 37 absent.",
    "county": "Oklahoma",
    "evidence": "Fields read live 2026-10-27 (maxRecordCount 2,000; editingInfo dataLastEditDate 2023-12-01). Match of the 195 county-owned list parcels: 155 exactly one feature, 3 ambiguous, 37 absent.",
@@ -10188,6 +10424,78 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Ottawa",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Ottawa County - ok_ottawa_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Ottawa County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Ottawa:ok_ottawa_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Ottawa"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Pittsburg",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Pittsburg County - ok_pittsburg_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Pittsburg County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Pittsburg:ok_pittsburg_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Pittsburg"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state OK; last completeness UNKNOWN",
+   "county": "Rogers",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10 of the county's oktaxrolls.com page and its County Owned file (docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)): Rogers County - ok_rogers_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Rogers County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "OK:Rogers:ok_rogers_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "OK",
+   "url": "https://oktaxrolls.com/county/Rogers"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "columns verified live; Read 2026-12-09: polygon layer (GeoJSON query); PIN (16 characters, the county's parcel id) equals the listing parcel exactly, one feature each (15 of 15 sampled).",
    "county": "Allegheny",
    "evidence": "Read 2026-12-09: polygon layer (GeoJSON query); PIN (16 characters, the county's parcel id) equals the listing parcel exactly, one feature each (15 of 15 sampled).",
@@ -10252,6 +10560,30 @@
    "source_type": "GOVERNMENT",
    "state": "PA",
    "url": "https://www.pittsburghpa.gov/City-Government/Finance-Budget/Real-Estate"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Erie",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: 2026-Repository-List-PUBLIC.xlsx linked as 'Repository List' on the Tax Sales page; 167 parcels, 7 'PENDING'): Erie County - pa_erie_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Erie County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "PA:Erie:pa_erie_repository",
+   "source_type": "DOCUMENT",
+   "state": "PA",
+   "url": "https://eriecountypa.gov/departments/tax-claim-and-revenue/tax-sales/"
   },
   {
    "access": "ACCESSIBLE",
@@ -10389,6 +10721,30 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Schuylkill",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: 'Repository Listing as of 7-13-26' linked on the Repository page; 378 parcels): Schuylkill County - pa_schuylkill_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Schuylkill County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "PA:Schuylkill:pa_schuylkill_repository",
+   "source_type": "DOCUMENT",
+   "state": "PA",
+   "url": "https://schuylkillcountytaxclaim.com/repository/"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "read by the value-free capture, run 37010171899; finding in data/available_discovery_evidence.csv",
    "county": "Aiken",
    "evidence": "data/available_discovery_pages.csv (web search 2026-10-02): Forfeited Land Commission service page",
@@ -10453,6 +10809,30 @@
    "source_type": "DOCUMENT",
    "state": "SC",
    "url": "https://www.gtcountysc.gov/415/Forfeited-Land-Commission"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state SC; last completeness UNKNOWN",
+   "county": "Greenville",
+   "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: FLCProperties.pdf, one page, the county's own statement 'Currently there are no Forfeited Land Properties available.'; linked from the Treasurer's page): Greenville County - sc_greenville_forfeited_land; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-10",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Greenville County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "SC:Greenville:sc_greenville_forfeited_land",
+   "source_type": "DOCUMENT",
+   "state": "SC",
+   "url": "https://www.greenvillecounty.org/Treasurer/"
   },
   {
    "access": "ACCESSIBLE",
@@ -16678,14 +17058,14 @@
    "sources": 1
   },
   "AZ": {
-   "APPROVED": 4,
+   "APPROVED": 5,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 1,
    "by_type": {
-    "DOCUMENT": 4,
+    "DOCUMENT": 5,
     "GIS": 1
    },
-   "sources": 5
+   "sources": 6
   },
   "CO": {
    "APPROVED": 11,
@@ -16737,14 +17117,15 @@
    "sources": 102
   },
   "MN": {
-   "APPROVED": 9,
+   "APPROVED": 14,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
+    "DOCUMENT": 4,
     "GIS": 2,
-    "GOVERNMENT": 7
+    "GOVERNMENT": 8
    },
-   "sources": 9
+   "sources": 14
   },
   "MO": {
    "APPROVED": 7,
@@ -16768,36 +17149,37 @@
    "sources": 4
   },
   "OK": {
-   "APPROVED": 3,
+   "APPROVED": 10,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
+    "DOCUMENT": 7,
     "GIS": 2,
     "GOVERNMENT": 1
    },
-   "sources": 3
+   "sources": 10
   },
   "PA": {
-   "APPROVED": 9,
+   "APPROVED": 11,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
-    "DOCUMENT": 1,
+    "DOCUMENT": 3,
     "GIS": 2,
     "GOVERNMENT": 6
    },
-   "sources": 9
+   "sources": 11
   },
   "SC": {
-   "APPROVED": 11,
+   "APPROVED": 12,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 8,
    "by_type": {
-    "DOCUMENT": 4,
+    "DOCUMENT": 5,
     "GIS": 5,
     "GOVERNMENT": 10
    },
-   "sources": 19
+   "sources": 20
   },
   "TN": {
    "APPROVED": 3,

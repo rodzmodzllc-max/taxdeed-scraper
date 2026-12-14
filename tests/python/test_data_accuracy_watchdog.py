@@ -54,6 +54,37 @@ def test_same_source_case_duplicate_is_hard():
     assert any("case_no" in h for h in rep["hard_breaks"])
 
 
+def test_one_source_listing_a_case_in_two_ledgers_is_reported_not_hard():
+    # 2026-12-14: PBFCM printed one CAD account on a county's tax-sale list
+    # (AUCTIONS) and on its resale list (AVAILABLE). The table's identity is
+    # UNIQUE (state, source, county, case_no), so these are two rows by design,
+    # not a duplicate of the sync's key - the watchdog had been red 10 days on it.
+    rows = [row(1, state="TX", county="Harris", case_no="0001", source="auction", source_id="tx_pbfcm",
+                sale_date="2027-01-05"),
+            row(2, state="TX", county="Harris", case_no="0001", source="laft", source_id="tx_pbfcm")]
+    rep = W.evaluate(rows, [], None, NOW)
+    assert rep["duplicates"]["dup_case_same_source"] == {}
+    assert rep["duplicates"]["dup_case_cross_ledger"] == {"TX|tx_pbfcm|auction+laft": 1}
+    assert rep["hard_breaks"] == []
+    assert "same case in two ledgers of one source (info): 1" in W.render(rep)
+
+
+def test_same_ledger_same_case_of_one_source_is_still_hard():
+    rows = [row(1, state="TX", county="Harris", case_no="0001", source="laft", source_id="tx_pbfcm"),
+            row(2, state="TX", county="harris", case_no="0001 ", source="laft", source_id="tx_pbfcm")]
+    rep = W.evaluate(rows, [], None, NOW)
+    assert rep["duplicates"]["dup_case_same_source"] == {"TX|tx_pbfcm": 1}
+    assert rep["hard_breaks"]
+
+
+def test_failing_units_are_labelled_informational_in_the_log():
+    reg = [{"state": "FL", "source_id": "a", "last_attempt_status": "FAILED", "last_attempt_at": SEEN,
+            "last_success_at": None}]
+    rep = W.evaluate([row(1)], reg, None, NOW)
+    assert rep["hard_breaks"] == []
+    assert "registry units FAILED / INCOMPLETE >= 48 h (info): 1" in W.render(rep)
+
+
 def test_cross_source_case_duplicate_is_reported_only():
     rows = [row(1, state="TX", case_no="A1", source="laft", source_id="tx_lgbs"),
             row(2, state="TX", case_no="A1", source="auction", source_id="tx_pbfcm", sale_date="2026-12-01")]
