@@ -8220,7 +8220,7 @@ await big.press('#globalSearchInput', 'Enter');
   for (const f of ['privacy', 'terms']) {
     const r = await ft.goto(BASE_URL.replace('index.html', f + '.html'), { waitUntil: 'load' });
     results['legal_' + f] = { status: r.status(), h1: ((await ft.locator('h1').first().textContent()) || '').trim(),
-      updated: f === 'privacy' ? /Last updated 2026-12-09/.test(await ft.content()) && /OpenStreetMap/.test(await ft.content()) && /Your picture/.test(await ft.content()) : true };
+      updated: f === 'privacy' ? /Last updated 2026-12-14/.test(await ft.content()) && /OpenStreetMap/.test(await ft.content()) && /Your picture/.test(await ft.content()) : true };
   }
   await ft.close();
 }
