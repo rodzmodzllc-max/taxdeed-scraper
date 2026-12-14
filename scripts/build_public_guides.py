@@ -1081,6 +1081,46 @@ def myth_cards(myths: list[dict]) -> str:
                    f'<p class="l-myth-f"><span>Fact</span> {esc(m["fact"])}</p></div>' for m in myths)
 
 
+LEARN_SEE = {"AVAILABLE": "See Available properties now", "AUCTIONS": "See auctions now",
+             "LIENS_CERTIFICATES": "See liens and certificates now"}
+
+
+def app_href(href: str) -> str:
+    """A lesson's in-app link ("#/lands") from a public page opens the app's own page ("/#/lands"); a site path stays."""
+    return "/" + href if href.startswith("#/") else href
+
+
+def lesson_links(doc: dict, lesson: dict) -> list[str]:
+    """Read more (public guides; "{st}" = one link per state whose own page exists), See ... now, then Try it."""
+    out = []
+    items = []
+    for r in lesson.get("read", []):
+        href = r["href"]
+        if not re.fullmatch(r"/[a-z0-9{}/-]*", href):
+            raise SystemExit(f"learn.json {lesson['id']}: read link {href!r} is not a site path")
+        if "{st}" in href:
+            if href != "/guides/{st}/over-the-counter":
+                raise SystemExit(f"learn.json {lesson['id']}: only the over-the-counter page is per state ({href!r})")
+            elig = eligibility()
+            have = sorted((st for st in doc["states"] if elig.get((st, "AVAILABLE"), {}).get("eligibility") in SELLS),
+                          key=lambda x: doc["states"][x]["name"])
+            if have:
+                links = ", ".join(f'<a href="{esc(href.replace("{st}", st.lower()))}">{esc(doc["states"][st]["name"])}</a>' for st in have)
+                items.append(f"<li>{esc(r['title'])}: {links}</li>")
+        else:
+            items.append(f'<li><a href="{esc(href)}">{esc(r["title"])}</a></li>')
+    if items:
+        out.append(f'<h2>Read more</h2>\n<ul class="l-more">{"".join(items)}</ul>')
+    if lesson.get("see") in LEDGER_SLUGS:
+        out.append(f'<p><a href="/#/{LEDGER_SLUGS[lesson["see"]]}">{esc(LEARN_SEE[lesson["see"]])}</a></p>')
+    t = lesson.get("try")
+    if t:
+        if not re.fullmatch(r"(#/|/)[^\s\"<>]*", t["href"]) or t["href"].startswith("//"):
+            raise SystemExit(f"learn.json {lesson['id']}: try link {t['href']!r} is not on this site")
+        out.append(f'<p class="l-try"><a class="g-start" href="{esc(app_href(t["href"]))}">Try it: {esc(t["label"])}</a></p>')
+    return out
+
+
 def lesson_page(doc: dict, learn: dict, course: dict, lesson: dict, prev: tuple | None, nxt: tuple | None) -> str:
     rel = f"/learn/{lesson['id']}"
     ledger = lesson_ledger(course, lesson)
@@ -1107,6 +1147,7 @@ def lesson_page(doc: dict, learn: dict, course: dict, lesson: dict, prev: tuple 
             *[f'<p class="g-lead">{esc(t)}</p>' if i == 0 else f"<p>{esc(t)}</p>" for i, t in enumerate(lesson["body"])],
             top_links("", ""),
             f'<h2>What to do</h2>\n<ol class="l-steps">{steps}</ol>' if steps else "",
+            *lesson_links(doc, lesson),
             (f'<h2>Myth vs fact</h2>\n{myth_cards(myths)}' if myths else ""),
             '<h2>Rules where you buy</h2>',
             f'<p>This lesson is general. What the office in your state and county actually publishes is in the Buyer\'s Guide: '
@@ -1126,10 +1167,18 @@ def learn_index(learn: dict) -> str:
             "tax liens. Find it, check it, buy it, and the risks.")
     trail = [("Learn", rel)]
     courses = []
-    for c in learn["courses"]:
-        lis = "".join(f'<li><a href="/learn/{l["id"]}">{esc(l["title"])}</a></li>' for l in c["lessons"])
-        courses.append(f'<section class="l-course"><h2>{esc(c["title"])}</h2>\n<p>{esc(c["summary"])}</p>\n'
-                       f'<ol class="l-lessons">{lis}</ol></section>')
+    groups = learn.get("groups") or [{"id": None, "title": "", "summary": ""}]
+    known = {g["id"] for g in groups}
+    for g in groups:
+        cs = [c for c in learn["courses"] if c.get("group") == g["id"] or (g["id"] is None and c.get("group") not in known)]
+        if not cs:
+            continue
+        if g["id"]:
+            courses.append(f'<h2 class="l-group">{esc(g["title"])}</h2>\n<p>{esc(g["summary"])}</p>')
+        for c in cs:
+            lis = "".join(f'<li><a href="/learn/{l["id"]}">{esc(l["title"])}</a></li>' for l in c["lessons"])
+            courses.append(f'<section class="l-course"><h3>{esc(c["title"])}</h3>\n<p>{esc(c["summary"])}</p>\n'
+                           f'<ol class="l-lessons">{lis}</ol></section>')
     soon = "".join(f'<li><span class="l-soon-tag">Coming soon</span><h3>{esc(x["title"])}</h3><p>{esc(x["text"])}</p></li>'
                    for x in learn.get("coming_soon", []))
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc,
@@ -1137,8 +1186,9 @@ def learn_index(learn: dict) -> str:
     body = [head(title, desc, rel, [ld, breadcrumb_ld(trail)]),
             crumbs([("Learn", "")]),
             "<h1>Learn how tax sales work</h1>",
-            '<p class="g-lead">Short lessons in plain words: how each kind of tax sale works, what to check before you '
-            "commit, how buying works, what happens after, and the risks. For what your own state and county publish, "
+            '<p class="g-lead">Short lessons in plain words: where to start, how each kind of tax sale works, how to read a '
+            "property record, what to check from home, what it really costs, what happens after you win, bidding and "
+            "certificates in depth, and how to use TAXACQ. For what your own state and county publish, "
             'each lesson links to the <a href="/guides/">county guides</a>.</p>',
             top_links("", ""), *courses,
             f'<h2>Myth vs fact</h2>\n{myth_cards(learn.get("myths", []))}' if learn.get("myths") else "",

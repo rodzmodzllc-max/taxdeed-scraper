@@ -52,8 +52,39 @@ All four data/module files are mirrored (`sync-public-to-root.yml` FILES, `DEPLO
 - **Myth vs fact** (`learn.json` `myths`, `mythsHtml()`): seven cards after the courses, each a myth, the general fact
   and a link to the Buyer's Guide step with the sourced rule for the reader's state, then the disclaimer. Same rules
   as the lessons (no digits, no advice, "guarantee" only as "does not guarantee", Spanish for every string).
-- **Coming soon:** County walkthroughs, Printable county checklists, Live monthly Q&A, Practice case studies. Muted
-  cards with the words "Coming soon"; no price, no link, no button.
+- **Coming soon:** the paid modules P1-P9 of `out/ads/learn-research/learn-coverage.md` section 4d - State deep dives,
+  Practice case studies, Due-diligence toolkit, Budget to bid, After the sale, Certificates in depth, Over-the-counter
+  and land-bank buying, Quizzes and a certificate of completion, Rule-change updates. Muted cards with the words
+  "Coming soon"; no price, no link, no button.
+
+## More free courses (2026-12-14, second pass)
+
+From `out/ads/learn-research/learn-coverage.md` section 3 (everything it marks free). Eleven courses, 62 lessons, in
+four groups (`learn.json` `groups`; each course has `group`; `groupsHtml()` draws a heading per group):
+
+| group | courses (lessons) |
+|---|---|
+| `start` Start here | Start here (5: three ways to buy, lien / deed / redeemable, the eligibility labels, your first ten minutes, words you will see); Reading a property record (6: the card, what the number means, How to acquire, where each fact came from, "not verified", pictures and outlines) |
+| `ledgers` Each kind of sale | Available, Auctions, Liens & Certificates, Before you buy (unchanged, 5 each) |
+| `deeper` Go deeper | Check from home (6, incl. the bid sheet); Money (4); After you win (6: recording, deed types, quiet title and title insurance, possession, selling, surplus); Bidding and certificates in depth (5) |
+| `tutorials` Using TAXACQ | 10 how-to lessons: search and filters, the map, County Intelligence and the Buyer's Guide, the watchlist, saved searches / Watch a county / alerts, Compare, My Research and the guided path, the public pages (sale calendar, low-amount lists, sold prices), who can help you finish, Spanish / Listen / install. Compare properties side by side (the Compare feature, PR #389) is the fifth Using TAXACQ lesson, so the course has ten. |
+
+A lesson may carry three kinds of link, drawn after "What to do":
+
+- `read`: `[{title, href}]`, public pages on this site (`/guides/start`, `/guides/lien-states`, `/guides/redemption`,
+  `/guides/`, `/listings/...`, `/list-your-company`). `/guides/{st}/over-the-counter` is the reader's state and is
+  drawn only where that state sells Available (`stateSells()`, the same eligibility the state cards read); the public
+  lesson page lists every such state instead.
+- `see`: a ledger; "See ... now" opens that list (`#/lands`, `#/auctions`, `#/certificates`). On the three Find it lessons.
+- `try`: `{label, href}`, "Try it": an app route (`#/list`, `#/map`, `#/watchlist`, ...) or a public page. Every Using
+  TAXACQ lesson has one, and so do the record tutorials (Reading a property record, the bid sheet, first ten minutes,
+  tracking many properties). `test_learn.py` checks every route against `routeFromHash()`'s segments and every path
+  against a built page.
+
+The Available How to buy lesson now names the acquisition modes (online, form, mail, phone, in person, several
+steps). Four more myth cards: a tiny lien gets you the house, the rate is fixed, the cheapest is the best one to buy,
+the list figure is the total. The public `/learn` pages (`scripts/build_public_guides.py`) carry the same groups and
+links (`lesson_links()`; a hash link becomes `/#/...`).
 
 ## Learn by state (2026-12-10)
 

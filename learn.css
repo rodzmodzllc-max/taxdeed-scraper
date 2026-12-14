@@ -161,3 +161,22 @@ button.lp-vid:hover .lp-vid-play{background:#B07B24}
 /* 2026-12-10 polish: the badge and "Called here" line sit in one block of a fixed
    height on wide screens, so the three video tiles of a state line up. */
 @media (min-width:900px){ .lp-ledger-top{min-height:4.7rem} }
+
+/* Course groups and lesson links (2026-12-14, second pass): Start here / Each kind of sale / Go deeper /
+   Using TAXACQ; "Read more" public guides, "See ... now" and "Try it" (opens the real feature). */
+.lp-group{margin:0 0 1.6rem}
+.lp-group-h{font-family:var(--font-display);font-weight:500;font-size:1rem;letter-spacing:.08em;text-transform:uppercase;color:var(--lp-brass);margin:1.2rem 0 .2rem}
+.lp-group-sum{margin:0 0 .8rem;color:var(--lp-soft);line-height:1.45;max-width:72ch}
+.lp-course[data-learn-course="start-here"],.lp-course[data-learn-course="reading-a-record"]{--lc:var(--lp-forest)}
+.lp-course[data-learn-course="using-taxacq"]{--lc:var(--lp-brass)}
+:root[data-theme="dark"] .lp-course[data-learn-course="start-here"],:root[data-theme="dark"] .lp-course[data-learn-course="reading-a-record"]{--lc:#86A68B}
+.lp-more{margin:0 0 .6rem}
+.lp-more-list{margin:0;padding-left:1.1rem;line-height:1.5}
+.lp-more-list li{margin:0 0 .3rem}
+.lp-see{margin:0 0 .6rem}
+.lp-try{margin:.2rem 0 .8rem}
+.lp-try-a{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.5rem;min-height:44px;padding:.35rem .9rem;border-radius:999px;border:1px solid var(--lp-brass);
+  background:color-mix(in srgb,var(--lp-brass) 10%,var(--lp-card));text-decoration:none}
+.lp-try-a:hover{background:color-mix(in srgb,var(--lp-brass) 18%,var(--lp-card))}
+.lp-try-k{font-family:var(--font-display);font-weight:600;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--lp-brass)}
+.lp-try-l{color:var(--lp-forest);font-weight:600}

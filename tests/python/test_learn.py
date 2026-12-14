@@ -8,6 +8,11 @@ the guide. Content
 rules: general education only - no number, percentage or dollar amount anywhere (state and county facts
 live in the sourced Buyer's Guide), no advice wording, the disclaimer on every lesson, and a Spanish
 entry in lang-es.js for every string a reader sees. The "coming soon" cards carry no price.
+
+2026-12-14, second pass (out/ads/learn-research/learn-coverage.md section 3): seven more free courses in four groups -
+Start here, Reading a property record, Check from home, Money, After you win, Bidding and certificates in depth and
+Using TAXACQ (how-to lessons, each ending with a "Try it" link that opens the real feature) - plus "Read more" links
+to the public guides, "See ... now" links into the List, four more myth cards and the paid modules as Coming soon.
 """
 from __future__ import annotations
 
@@ -24,6 +29,12 @@ LEARN = json.loads((REPO / "public" / "learn.json").read_text(encoding="utf-8"))
 GUIDE = json.loads((REPO / "public" / "buyers-guide.json").read_text(encoding="utf-8"))
 LEDGERS = {"AUCTIONS", "AVAILABLE", "LIENS_CERTIFICATES"}
 STEPS = ["find", "check", "buy", "after", "risks"]
+GROUPS = ["start", "ledgers", "deeper", "tutorials"]
+COURSE_ORDER = ["start-here", "reading-a-record", "AVAILABLE", "AUCTIONS", "LIENS_CERTIFICATES", "before-you-buy",
+                "check-from-home", "money", "after-you-win", "bidding-in-depth", "using-taxacq"]
+# The app's own routes (public/app.js routeFromHash): a "Try it" or "See" link must open one of them.
+APP_ROUTES = {"lands", "auctions", "certificates", "list", "dashboard", "map", "watchlist", "saved", "help", "profile",
+              "counties", "research", "rules", "guide", "learn", "county"}
 BEFORE = ["before-who-can-buy", "before-not-foreclosure", "before-liens-survive", "before-redeemable-deed", "before-paid-course"]
 
 
@@ -35,10 +46,15 @@ def lessons():
 
 def visible_strings():
     out = [LEARN["greeting"], LEARN["disclaimer"]] + [s["title"] for s in LEARN["steps"]]
+    for g in LEARN["groups"]:
+        out += [g["title"], g["summary"]]
     for c in LEARN["courses"]:
         out += [c["title"], c["summary"]]
     for _, lesson in lessons():
         out += [lesson["title"], *lesson["body"], *lesson["steps"]]
+        out += [r["title"] for r in lesson.get("read", [])]
+        if lesson.get("try"):
+            out.append(lesson["try"]["label"])
     for s in LEARN["coming_soon"]:
         out += [s["title"], s["text"]]
     for m in LEARN["myths"]:
@@ -55,11 +71,79 @@ def test_three_ledgers_five_lessons_each():
         assert [lesson["guide_step"] for lesson in c["lessons"]] == STEPS
 
 
+def test_courses_in_their_groups_and_order():
+    assert [g["id"] for g in LEARN["groups"]] == GROUPS
+    assert [c.get("id") or c["ledger"] for c in LEARN["courses"]] == COURSE_ORDER
+    by_group = {g: [c.get("id") or c["ledger"] for c in LEARN["courses"] if c["group"] == g] for g in GROUPS}
+    assert by_group == {"start": ["start-here", "reading-a-record"],
+                        "ledgers": ["AVAILABLE", "AUCTIONS", "LIENS_CERTIFICATES", "before-you-buy"],
+                        "deeper": ["check-from-home", "money", "after-you-win", "bidding-in-depth"],
+                        "tutorials": ["using-taxacq"]}
+    sizes = {c.get("id") or c["ledger"]: len(c["lessons"]) for c in LEARN["courses"]}
+    assert sizes["start-here"] == 5 and sizes["reading-a-record"] == 6 and sizes["check-from-home"] == 6
+    assert sizes["money"] == 4 and sizes["after-you-win"] == 6 and sizes["bidding-in-depth"] == 5
+    assert sizes["using-taxacq"] == (10 if compare_on_main() else 9)
+    for c in LEARN["courses"]:
+        if not c.get("ledger"):
+            assert re.fullmatch(r"[a-z-]+", c["id"]) and c["title"].strip() and c["summary"].strip()
+    js = (REPO / "public" / "learn.js").read_text(encoding="utf-8")
+    assert "data-learn-group" in js and "lp-group-h" in js
+
+
+def compare_on_main():
+    # The Compare tutorial ships only once the Compare feature itself is in the app (PR #389).
+    return "data-action=\"compare\"" in (REPO / "public" / "app.js").read_text(encoding="utf-8")
+
+
+def test_try_see_and_read_links():
+    tutorials = next(c for c in LEARN["courses"] if c.get("id") == "using-taxacq")
+    for lesson in tutorials["lessons"]:
+        assert lesson.get("try"), f"{lesson['id']}: every Using TAXACQ lesson ends with Try it"
+    with_try = [lesson for _, lesson in lessons() if lesson.get("try")]
+    assert len(with_try) >= 18
+    for lesson in with_try:
+        t = lesson["try"]
+        assert set(t) == {"label", "href"} and t["label"].strip()
+        m = re.fullmatch(r"#/([a-z]+)(?:\?[a-z]+=[a-z]+)?", t["href"])
+        if m:
+            assert m.group(1) in APP_ROUTES, (lesson["id"], t["href"])
+        else:
+            assert re.fullmatch(r"/[a-z0-9/-]+", t["href"]) and (REPO / (t["href"].lstrip("/") + ".html")).exists(), (lesson["id"], t["href"])
+    seen = {lesson["id"]: lesson.get("see") for _, lesson in lessons() if lesson.get("see")}
+    assert seen == {"available-find": "AVAILABLE", "auctions-find": "AUCTIONS", "liens-find": "LIENS_CERTIFICATES"}
+    for _, lesson in lessons():
+        for r in lesson.get("read", []):
+            assert set(r) == {"title", "href"} and r["title"].strip()
+            href = r["href"]
+            if "{st}" in href:
+                assert href == "/guides/{st}/over-the-counter", lesson["id"]
+                assert (REPO / "guides" / "fl" / "over-the-counter.html").exists()
+            elif href.endswith("/"):
+                assert (REPO / href.strip("/") / "index.html").exists(), href
+            else:
+                assert (REPO / (href.lstrip("/") + ".html")).exists(), href
+    reads = {lesson["id"]: [r["href"] for r in lesson.get("read", [])] for _, lesson in lessons()}
+    assert "/guides/start" in reads["available-find"] and "/guides/{st}/over-the-counter" in reads["available-find"]
+    assert "/guides/lien-states" in reads["liens-find"]
+    for lid in ("available-after", "auctions-after", "liens-after"):
+        assert "/guides/redemption" in reads[lid], lid
+    js = (REPO / "public" / "learn.js").read_text(encoding="utf-8")
+    for hook in ("data-learn-try", "data-learn-see", "data-learn-read-more", "stateSells(ctx.state, \"AVAILABLE\")"):
+        assert hook in js, hook
+
+
+def test_available_buy_names_the_acquisition_modes():
+    buy = next(lesson for _, lesson in lessons() if lesson["id"] == "available-buy")
+    text = " ".join(buy["body"])
+    for word in ("online", "mail", "phone", "in person", "How to acquire"):
+        assert word in text, word
+
+
 def test_before_you_buy_course():
-    others = [c for c in LEARN["courses"] if not c.get("ledger")]
-    assert [c["id"] for c in others] == ["before-you-buy"], "one course outside the ledgers, kept short"
+    others = [c for c in LEARN["courses"] if c.get("id") == "before-you-buy"]
     c = others[0]
-    assert c["title"] == "Before you buy" and LEARN["courses"][-1] is c, "it follows the three ledger courses"
+    ledger_idx = max(i for i, x in enumerate(LEARN["courses"]) if x.get("ledger"))
+    assert c["title"] == "Before you buy" and LEARN["courses"][ledger_idx + 1] is c, "it follows the three ledger courses"
     assert [lesson["id"] for lesson in c["lessons"]] == BEFORE
     for lesson in c["lessons"]:
         assert lesson["ledger"] in LEDGERS, "a lesson outside a ledger course names the ledger its guide link opens"
@@ -82,10 +166,11 @@ def test_before_you_buy_course():
 
 def test_myth_vs_fact_cards():
     myths = LEARN["myths"]
-    assert 5 <= len(myths) <= 8
+    assert 5 <= len(myths) <= 12
     ids = [m["id"] for m in myths]
     assert len(ids) == len(set(ids)) and all(re.fullmatch(r"myth-[a-z-]+", i) for i in ids)
-    for want in ["myth-free-houses", "myth-always-pays", "myth-own-day-you-win"]:
+    for want in ["myth-free-houses", "myth-always-pays", "myth-own-day-you-win", "myth-tiny-lien", "myth-fixed-rate",
+                 "myth-cheapest-best", "myth-list-is-total"]:
         assert want in ids, want
     for m in myths:
         assert set(m) <= {"id", "ledger", "guide_step", "guide_state", "myth", "fact"}
@@ -109,7 +194,7 @@ def test_every_lesson_has_title_body_steps_and_a_guide_step():
         assert isinstance(lesson["body"], list) and 1 <= len(lesson["body"]) <= 3 and all(p.strip() for p in lesson["body"])
         assert isinstance(lesson["steps"], list) and 3 <= len(lesson["steps"]) <= 5 and all(s.strip() for s in lesson["steps"])
         assert lesson["guide_step"] in guide_steps, f"{lesson['id']}: not a Buyer's Guide journey step"
-    assert len(ids) == 20
+    assert len(ids) == (62 if compare_on_main() else 61)
 
 
 def test_no_percentages_or_dollar_amounts_anywhere():
@@ -136,7 +221,10 @@ def test_disclaimer_and_coming_soon_cards():
     js = (REPO / "public" / "learn.js").read_text(encoding="utf-8")
     assert "data-learn-disclaimer" in js and "data.disclaimer" in js
     soon = LEARN["coming_soon"]
-    assert [s["id"] for s in soon] == ["county-walkthroughs", "county-checklists", "live-qa", "case-studies"]
+    # The paid modules P1-P9 (learn-coverage.md section 4d), shown only as "Coming soon".
+    assert [s["id"] for s in soon] == ["state-deep-dives", "case-studies", "due-diligence-toolkit", "budget-to-bid",
+                                       "after-the-sale", "certificates-in-depth", "otc-land-bank", "quizzes-certificate",
+                                       "rule-change-updates"]
     for s in soon:
         assert set(s) == {"id", "title", "text"}, "no price, link or action on a coming-soon card"
         assert not re.search(r"\$|price|\bpay\b|subscribe|sign up", s["text"], re.I), s
@@ -298,7 +386,8 @@ def test_learn_by_state_spanish():
               "The state summaries could not be loaded right now.",
               "How buying from an Available list works", "How a tax sale auction works", "How liens and certificates work",
               "When a kind of sale is not offered in a state",
-              "Watch the Available video", "Watch the Auctions video", "Watch the Liens & Certificates video"]
+              "Watch the Available video", "Watch the Auctions video", "Watch the Liens & Certificates video",
+              "Try it", "Read more", "See Available properties now", "See auctions now", "See liens and certificates now"]
     for t in needed:
         assert t.split("@")[0].strip() in js, f"not drawn by learn.js any more: {t}"
         assert t in strings, t
