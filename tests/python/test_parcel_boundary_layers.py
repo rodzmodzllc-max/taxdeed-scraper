@@ -14,6 +14,7 @@ import csv
 import json
 import re
 import sys
+import urllib.error
 import urllib.parse
 from dataclasses import replace
 from datetime import date
@@ -374,7 +375,8 @@ def test_a_transport_error_is_retried_and_only_a_lasting_one_fails_the_read():
 def test_a_layer_that_is_not_a_polygon_layer_is_never_read(meta, reason):
     asked = []
     _, (status, feats, counts) = read(AZ, az_rows("101-01-001"), layer_opener(lambda w: asked.append(w) or [], meta=meta))
-    assert status == "INCOMPLETE" and feats == [] and counts == {reason: 1} and asked == []
+    extra = {"LAYER_METADATA_ERROR_ANSWER": 1} if reason == "LAYER_METADATA_UNREADABLE" else {}
+    assert status == "INCOMPLETE" and feats == [] and counts == {reason: 1, **extra} and asked == []
 
 
 def test_a_feature_naming_several_parcels_is_never_attached():
@@ -552,7 +554,8 @@ def test_the_shelby_tn_host_gets_the_legacy_renegotiation_opener_and_nothing_els
     monkeypatch.setattr(R, "legacy_tls_opener", lambda: (calls.append(1), lambda req, timeout: _Resp({"error": {}}))[1])
     src = LAYERS["tn_shelby_assessor_parcels"]
     status, _, counts = R.layer_read(src, [], sleep=lambda s: None)
-    assert calls == [1] and status == "INCOMPLETE" and counts == {"LAYER_METADATA_UNREADABLE": 1}
+    assert calls == [1] and status == "INCOMPLETE" and counts == {"LAYER_METADATA_UNREADABLE": 1,
+                                                                    "LAYER_METADATA_ERROR_ANSWER": 1}
     # The real opener keeps certificate verification on.
     ctx = real().keywords["context"]
     assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
@@ -595,3 +598,35 @@ def test_a_statewide_minnesota_read_never_matches_across_counties():
                         "geometry": sq(-93.1, 44.9)}]))
     assert [r["_bkey"] for r in recs] == ["RAMSEY#012345678901"]     # Hennepin is not in the layer's scope
     assert status == "COMPLETE" and feats == []                     # a Wright feature never meets a Ramsey row
+
+
+def test_a_metadata_request_that_fails_once_is_retried_and_the_read_completes():
+    """2026-12-09/10: four manual runs each lost layers (Fayette, Allegheny,
+    Hubbard, Shelby TN) to one failed metadata request; the hosts answered on
+    other runs. The metadata read is retried like a query batch."""
+    tries = []
+    inner = layer_opener(lambda where: [feat("10101001", 1)])
+
+    def flaky(req, timeout):
+        if req.full_url.endswith("?f=json") and not tries:
+            tries.append(1)
+            raise urllib.error.URLError(TimeoutError("timed out"))
+        return inner(req, timeout)
+    _, (status, feats, counts) = read(AZ, az_rows("101-01-001"), flaky)
+    assert tries == [1] and status == "COMPLETE" and len(feats) == 1 and counts == {}
+
+
+@pytest.mark.parametrize("exc,cause", [
+    (urllib.error.HTTPError("u", 403, "Forbidden", {}, None), "LAYER_METADATA_HTTP_403"),
+    (urllib.error.URLError(TimeoutError("timed out")), "LAYER_METADATA_TIMEOUT"),
+    (urllib.error.URLError(ConnectionResetError("reset")), "LAYER_METADATA_CONNECTION"),
+])
+def test_a_metadata_request_that_never_answers_names_its_cause(exc, cause):
+    calls = []
+
+    def down(req, timeout):
+        calls.append(1)
+        raise exc
+    _, (status, feats, counts) = read(AZ, az_rows("101-01-001"), down)
+    assert status == "INCOMPLETE" and feats == [] and len(calls) == 1 + R.LAYER_RETRIES
+    assert counts == {"LAYER_METADATA_UNREADABLE": 1, cause: 1}
