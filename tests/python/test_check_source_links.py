@@ -249,6 +249,7 @@ def test_main_writes_in_batches_as_checks_finish(monkeypatch, tmp_path):
     monkeypatch.setenv("SUPABASE_SERVICE_KEY", "k")
     monkeypatch.setattr(csl, "REGISTRY", tmp_path / "none.csv")
     monkeypatch.setattr(csl, "EVIDENCE", tmp_path / "none.json")
+    monkeypatch.setattr(csl, "GUIDE", tmp_path / "none-guide.json")
     monkeypatch.setattr(csl, "read_property_urls", lambda base, h, refs: 0)
     written = []
     monkeypatch.setattr(csl.Db, "table_exists", lambda self: True)
@@ -287,6 +288,7 @@ def test_main_without_credentials_writes_nothing(monkeypatch, tmp_path):
     monkeypatch.delenv("SUPABASE_SERVICE_KEY", raising=False)
     monkeypatch.setattr(csl, "REGISTRY", tmp_path / "none.csv")
     monkeypatch.setattr(csl, "EVIDENCE", tmp_path / "none.json")
+    monkeypatch.setattr(csl, "GUIDE", tmp_path / "none-guide.json")
     urls = tmp_path / "u.txt"
     urls.write_text(HENDRY + "\n", encoding="utf-8")
     monkeypatch.setattr(csl, "http_fetch", lambda m, u, **k: Response(404, {}))
@@ -296,3 +298,25 @@ def test_main_without_credentials_writes_nothing(monkeypatch, tmp_path):
         assert csl.main(["--urls-file", str(urls), "--json-out", str(out_json)]) == 0
     assert "nothing written" in buf.getvalue()
     assert json.loads(out_json.read_text())["by_status"] == {"BROKEN": 1}
+
+
+def test_buyers_guide_sources_are_checked(monkeypatch, tmp_path):
+    """Audit 2026-12-12: a guide's "official source" link must be in the checked set."""
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_SERVICE_KEY", raising=False)
+    monkeypatch.setattr(csl, "REGISTRY", tmp_path / "none.csv")
+    monkeypatch.setattr(csl, "EVIDENCE", tmp_path / "none.json")
+    guide = tmp_path / "bg.json"
+    guide.write_text(json.dumps({"states": {"FL": {"answers": [{"source_url": "https://clerk.example.gov/TaxSmartWeb"}]}}}), encoding="utf-8")
+    monkeypatch.setattr(csl, "GUIDE", guide)
+    seen = []
+    monkeypatch.setattr(csl, "http_fetch", lambda m, u, **k: (seen.append(u), Response(200, {}))[1])
+    out_json = tmp_path / "o.json"
+    with redirect_stdout(io.StringIO()):
+        assert csl.main(["--json-out", str(out_json)]) == 0
+    assert "https://clerk.example.gov/TaxSmartWeb" in seen
+    assert json.loads(out_json.read_text())["by_status"] == {"OK": 1}
+
+
+def test_guide_path_is_the_published_buyers_guide():
+    assert csl.GUIDE == csl.ROOT / "public" / "buyers-guide.json"
