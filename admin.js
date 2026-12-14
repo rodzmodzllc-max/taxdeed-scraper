@@ -80,7 +80,11 @@ const TAB_LOADERS = {
   attention: { status: "adminAttentionStatus", what: "build the Needs attention list", run: () => Promise.all([refreshCompanies(), refreshAttention()]) },
   people: { status: "adminCustomersStatus", what: "load the accounts", run: async () => {
     initAccountActions();
+    initLearnRequests();
     await Promise.all([refreshPending(), refreshOpenAccess(), ...ALERT_SWITCHES.map(refreshAlertSwitch)]);   // open access first: the account list names who the free period admits
+    // Tester marks, class grants and course requests (migration 064) before the table draws.
+    if (PEOPLE.profiles === null) await refreshPeopleState();
+    else { await refreshLearnAdmin(); renderLearnRequests(); }
     await refreshCustomers();
   } },
   usage: { status: "adminAnalysisStatus", what: "load usage", run: () => Promise.all([refreshUsageAnalysis(), refreshUsage()]) },
@@ -550,9 +554,21 @@ async function refreshPending() {
 // is admin-only on the server (it raises for anyone else) and returns the
 // SAME entitlement decision the app enforces. Before 027 is applied, access
 // is approval only - the card says so and lists accounts from profiles.
-const ROLE_LABELS = { admin: "Administrator", tester: "Tester (beta)", customer: "Customer", inactive: "No access" };
+// 2026-12-14 (migration 064): an approved account is a Member; "Tester" only when an
+// administrator marked it (profiles.is_tester). The server's own role name for an
+// approved account stays "tester" (027's entitlement); displayRole() names it.
+const ROLE_LABELS = { admin: "Admin", member: "Member", tester: "Tester", customer: "Customer", inactive: "No access" };
+function displayRole(r) {
+  if (r.is_admin || r.role === "admin") return "admin";
+  if (r.role === "tester" || r.role === "member") return isTester(r.user_id || r.id) ? "tester" : "member";
+  return r.role || "inactive";
+}
+function roleCounts(rows, keys) {
+  const c = rows.reduce((m, r) => { const k = displayRole(r); m[k] = (m[k] || 0) + 1; return m; }, {});
+  return keys.map(k => `${c[k] || 0} ${ROLE_LABELS[k].toLowerCase()}`).join(" · ");
+}
 const STATE_LABELS = {
-  admin_override: "Administrator", tester_beta: "Approved tester", manual_customer: "Granted by an administrator",
+  admin_override: "Administrator", tester_beta: "Approved by an administrator", manual_customer: "Granted by an administrator",
   active: "Paid - active", trial: "Paid - trial", cancelling: "Paid - cancellation scheduled",
   payment_failed_grace: "Payment failed - in grace period", payment_failed: "Payment failed - access paused",
   cancelled: "Cancelled", inactive: "Pending / no subscription"
@@ -568,7 +584,10 @@ async function refreshCustomers() {
   if (error) {
     const missing = error.code === "PGRST202" || error.code === "42883" || /could not find the function/i.test(error.message || "");
     if (!missing) { status.textContent = "Could not load accounts: " + error.message; list.innerHTML = ""; return; }
-    let { data: profs, error: pErr } = await sb.from("profiles").select("id,email,approved,is_admin,requested_at,trial_ends_at,access_revoked_at").order("requested_at");
+    let { data: profs, error: pErr } = await sb.from("profiles").select("id,email,approved,is_admin,is_tester,requested_at,trial_ends_at,access_revoked_at").order("requested_at");
+    if (pErr && (pErr.code === "42703" || /is_tester/.test(String(pErr.message || "")))) {
+      ({ data: profs, error: pErr } = await sb.from("profiles").select("id,email,approved,is_admin,requested_at,trial_ends_at,access_revoked_at").order("requested_at"));
+    }
     if (pErr && (pErr.code === "42703" || /access_revoked_at|trial_ends_at/.test(String(pErr.message || "")))) {
       ({ data: profs, error: pErr } = await sb.from("profiles").select("id,email,approved,is_admin,requested_at").order("requested_at"));
     }
@@ -579,25 +598,24 @@ async function refreshCustomers() {
       const onTrial = !p.approved && !p.is_admin && trialEnd > now;
       const cancelled = !!p.access_revoked_at;
       return { user_id: p.id, email: p.email, is_admin: !!p.is_admin, approved: !!p.approved, trial_ends_at: p.trial_ends_at || null,
-        cancelled, joined: p.requested_at,
-        role: p.is_admin ? "admin" : p.approved && !cancelled ? "tester" : "inactive",
+        cancelled, joined: p.requested_at, is_tester: !!p.is_tester,
+        role: p.is_admin ? "admin" : p.approved && !cancelled ? "member" : "inactive",
         state: p.is_admin ? "admin_override" : cancelled ? "cancelled" : p.approved ? "tester_beta" : onTrial ? "trial" : "inactive",
         access: !!(p.is_admin || (!cancelled && (p.approved || onTrial || OPEN_ACCESS_ON))),
         reason: p.is_admin ? "Administrator" : cancelled ? "Cancelled by an administrator " + dateOnly(p.access_revoked_at)
           : p.approved ? "Approved by an administrator" : onTrial ? "Trial until " + dateOnly(p.trial_ends_at)
           : OPEN_ACCESS_ON ? "Free period (open access)" : "Waiting for approval" };
     });
-    const c = rows.reduce((m, r) => { m[r.role] = (m[r.role] || 0) + 1; return m; }, {});
+    rows.forEach(r => noteTesterMark(r.user_id, r.is_tester));
     status.textContent = "Billing is not installed yet (migration 027 is not applied): access comes from approval only. " +
-      ["admin", "tester", "inactive"].map(k => `${c[k] || 0} ${ROLE_LABELS[k].toLowerCase()}`).join(" · ") + ".";
+      roleCounts(rows, ["member", "tester", "admin", "inactive"]) + ".";
     CUSTOMER_ROWS = rows;
     revealable(list, () => customersTable(rows, false));
     return;
   }
   const rows = data || [];
-  const counts = rows.reduce((m, r) => { m[r.role] = (m[r.role] || 0) + 1; return m; }, {});
   status.textContent = `${rows.length} account${rows.length === 1 ? "" : "s"}: ` +
-    ["admin", "tester", "customer", "inactive"].map(k => `${counts[k] || 0} ${ROLE_LABELS[k].toLowerCase()}`).join(" · ") + ".";
+    roleCounts(rows, ["member", "tester", "customer", "admin", "inactive"]) + ".";
   revealable(list, () => customersTable(rows, true));
 }
 // Account e-mail addresses are not on screen until asked for: this page shows
@@ -619,10 +637,11 @@ function customersTable(rows, billing) {
     const problem = r.state === "payment_failed" || r.state === "payment_failed_grace" ? "Payment failed" + (r.payment_failed_at ? " " + dateOnly(r.payment_failed_at) : "")
       : r.cancel_at_period_end ? "Cancels at period end" : r.last_payment_status === "failed" ? "Last payment failed" : "";
     const id = r.user_id || r.id;
-    const tester = !r.is_admin && r.role !== "admin" && isTester(id);
-    return `<tr data-role="${esc(r.role)}" data-state="${esc(r.state)}" data-user="${esc(id || "")}"${tester ? ' class="acct-tester"' : ""}>
+    const role = displayRole(r);
+    const tester = !r.is_admin && r.role !== "admin" && isTester(id);   // the chip shows on any marked account; the label only on one with access
+    return `<tr data-role="${esc(role)}" data-state="${esc(r.state)}" data-user="${esc(id || "")}"${tester ? ' class="acct-tester"' : ""}>
       <td>${esc(r.email || r.user_id || "")}${tester ? ` <span class="ua-chip acct-tester-chip">tester</span>` : ""}<br><span class="admin-sub acct-activity">${esc(activityLine(id))}</span></td>
-      <td><b>${esc(ROLE_LABELS[r.role] || r.role)}</b>${r.access ? "" : " (no access)"}<br><span class="admin-sub">${esc(STATE_LABELS[r.state] || r.state || "")}</span></td>
+      <td><b>${esc(ROLE_LABELS[role] || role)}</b>${r.access ? "" : " (no access)"}<br><span class="admin-sub">${esc(STATE_LABELS[r.state] || r.state || "")}</span></td>
       <td>${esc(r.reason || "")}</td>
       ${billing ? `<td>${esc(r.subscription_status || "None")}${r.stripe_subscription_id ? `<br><span class="admin-sub">${esc(r.stripe_subscription_id)}</span>` : ""}</td>
       <td>${esc(dateOnly(r.current_period_end))}</td><td>${esc(problem)}</td>` : ""}
@@ -650,6 +669,7 @@ function accountActionsHtml(r) {
     r.cancelled || r.state === "cancelled" ? b("restore", "Restore") : b("cancel", "Cancel access"),
     b("delete", "Delete"),
     `<button class="mini-btn admin-tester-btn" type="button" data-id="${esc(id)}" aria-pressed="${isTester(id) ? "true" : "false"}">${isTester(id) ? "Unmark tester" : "Mark as tester"}</button>`,
+    learnClassesHtml(id),
   ].join(" ");
 }
 function rpcMissing(error) {
@@ -660,12 +680,18 @@ function initAccountActions() {
   const list = document.getElementById("adminCustomersList");
   if (!list || ACCOUNT_ACTIONS_WIRED) return;
   ACCOUNT_ACTIONS_WIRED = true;
+  list.addEventListener("change", e => { const cb = e.target.closest(".acct-learn-cb"); if (cb) toggleLearnGrant(cb); });
   list.addEventListener("click", async (e) => {
     const tb = e.target.closest(".admin-tester-btn");
     if (tb) {
-      setTester(tb.dataset.id, !isTester(tb.dataset.id));
+      const status = document.getElementById("adminAccountActionStatus");
+      tb.disabled = true;
+      const msg = await setTester(tb.dataset.id, !isTester(tb.dataset.id));
+      tb.disabled = false;
+      if (status) status.textContent = msg;
       if (LAST_CUSTOMERS) list.innerHTML = customersTable(LAST_CUSTOMERS.rows, LAST_CUSTOMERS.billing);
       renderOverview();
+      renderAttentionPeople();
       return;
     }
     const btn = e.target.closest(".admin-acct-btn");
@@ -1425,23 +1451,140 @@ async function loadInventory(st) {
     `<tr data-source-id="${esc(e.source)}"><td>${esc(e.source)}</td><td>${esc(LEDGER_NAMES[e.ledger] || e.ledger)}</td><td>${esc(e.status ? (REVIEW_LABELS[e.status] || e.status) : "Not classified")}</td><td>${e.rows}</td><td>${e.active}</td><td>${e.counties.size}</td><td>${e.customer}</td><td>${e.detroit ? `${e.subset} of ${e.structure} with a verified structure` : ""}</td><td>${e.lastSeen ? esc(dateOnly(e.lastSeen)) : "not recorded"}</td></tr>`).join("")}</tbody></table>` : "";
 }
 
-// ---- Tester marks (2026-12-01) ----------------------------------------------
-// Owner: the accounts on file are friends and family who tested the app. There
-// is no column for that, so the mark lives in THIS BROWSER only (one list of
-// account ids) and does one thing: leave those accounts out of the Overview
-// counts and grey them in the account list. It grants, removes or decides
-// nothing - access is still the server's answer above.
-var TESTER_KEY = "tdw_admin_testers_v1";
-function testerIds() {
-  try { const v = JSON.parse(window.localStorage.getItem(TESTER_KEY) || "[]"); return new Set(Array.isArray(v) ? v.map(String) : []); }
-  catch { return new Set(); }
-}
-function isTester(id) { return !!id && testerIds().has(String(id)); }
-function setTester(id, on) {
-  const ids = [...testerIds()].filter(x => x !== String(id)).concat(on ? [String(id)] : []);
-  try { window.localStorage.setItem(TESTER_KEY, JSON.stringify(ids)); } catch { /* private mode: the mark lasts this page view only */ }
+// ---- Tester marks (2026-12-14, migration 064) ---------------------------------
+// The mark is the server's profiles.is_tester (default false: new sign-ups are not
+// testers). Only admin_set_tester() changes it, and it refuses anyone but an
+// administrator. It is a label: it leaves accounts out of the Overview counts and
+// shows "Tester" instead of "Member"; it grants or removes no access.
+// (Before 2026-12-14 the mark lived in one browser's localStorage; that list is
+// no longer read.)
+var TESTER_MARKS = new Map();      // user id -> true / false, from the last read
+var TESTER_COLUMN = null;          // null = not read yet; false = the column is not there (064 not applied)
+function noteTesterMark(id, on) { if (id) TESTER_MARKS.set(String(id), !!on); }
+function isTester(id) { return !!id && TESTER_MARKS.get(String(id)) === true; }
+async function setTester(id, on) {
+  const { error } = await sb.rpc("admin_set_tester", { p_user: id, p_on: !!on });
+  if (error) return rpcMissing(error) ? LEARN_ACCESS_MISSING : "Could not change the tester mark: " + error.message;
+  noteTesterMark(id, on);
+  (PEOPLE.profiles || []).forEach(p => { if (p.id === id) p.is_tester = !!on; });
+  return on ? "Marked as a tester." : "Tester mark removed.";
 }
 // ---- end tester marks
+
+// ---- Learn classes (2026-12-14, owner; migration 064) -------------------------
+// Every Learn class beyond the four free tutorials is locked. An administrator
+// opens one for an account (learn_grants) or answers its request
+// (learn_access_requests). The class list is learn.json's public catalog; the
+// writes are admin_learn_grant / admin_learn_revoke / admin_learn_decide, which
+// refuse anyone but an administrator. Admins read every grant and request (RLS).
+var LEARN_ACCESS_MISSING = "Course access needs migration 064 (scripts/migrations/064_learn_course_access.sql) applied on the server.";
+var LEARN_ADMIN = { classes: [], grants: new Map(), requests: [], missing: false, error: null };
+async function refreshLearnAdmin() {
+  try {
+    if (!LEARN_ADMIN.classes.length) {
+      const r = await fetch("/learn.json", { cache: "no-cache" });
+      const d = r.ok ? await r.json() : null;
+      LEARN_ADMIN.classes = (d && Array.isArray(d.paid) ? d.paid : []).map(c => ({ id: String(c.id), title: String(c.title || c.id) }));
+    }
+  } catch { /* the class list stays empty; the requests below still show */ }
+  const [g, q] = await Promise.all([
+    sb.from("learn_grants").select("user_id,course_id"),
+    sb.from("learn_access_requests").select("id,user_id,course_id,note,status,created_at").eq("status", "pending").order("created_at"),
+  ]);
+  const err = g.error || q.error;
+  LEARN_ADMIN.missing = !!err && (["PGRST205", "42P01"].includes(err.code) || /schema cache|does not exist/i.test(err.message || ""));
+  LEARN_ADMIN.error = err && !LEARN_ADMIN.missing ? err.message : null;
+  LEARN_ADMIN.grants = new Map();
+  (g.data || []).forEach(x => {
+    const k = String(x.user_id);
+    if (!LEARN_ADMIN.grants.has(k)) LEARN_ADMIN.grants.set(k, new Set());
+    LEARN_ADMIN.grants.get(k).add(String(x.course_id));
+  });
+  LEARN_ADMIN.requests = err ? [] : (q.data || []);
+}
+function learnClassTitle(id) {
+  if (id === "ALL") return "All courses";
+  const c = LEARN_ADMIN.classes.find(x => x.id === id);
+  return c ? c.title : id;
+}
+// One closed <details> per account row: a checkbox per locked class, plus All courses.
+function learnClassesHtml(id) {
+  if (!id || LEARN_ADMIN.missing || !LEARN_ADMIN.classes.length) return "";
+  const has = LEARN_ADMIN.grants.get(String(id)) || new Set();
+  const all = has.has("ALL");
+  const n = all ? LEARN_ADMIN.classes.length : LEARN_ADMIN.classes.filter(c => has.has(c.id)).length;
+  const box = (cid, label, checked, disabled) => `<label class="acct-learn-opt"><input type="checkbox" class="acct-learn-cb" data-id="${esc(id)}" data-course="${esc(cid)}"${checked ? " checked" : ""}${disabled ? " disabled" : ""}> ${esc(label)}</label>`;
+  return `<details class="acct-learn" data-user="${esc(id)}"><summary class="mini-btn">Classes (${n} of ${LEARN_ADMIN.classes.length} open)</summary>
+    <div class="acct-learn-list">${box("ALL", "All courses", all, false)}${LEARN_ADMIN.classes.map(c => box(c.id, c.title, all || has.has(c.id), all)).join("")}</div></details>`;
+}
+async function toggleLearnGrant(cb) {
+  const status = document.getElementById("adminAccountActionStatus");
+  const { id, course } = cb.dataset;
+  const on = cb.checked;
+  cb.disabled = true;
+  const { error } = on ? await sb.rpc("admin_learn_grant", { p_user: id, p_course: course, p_note: null })
+    : await sb.rpc("admin_learn_revoke", { p_user: id, p_course: course });
+  cb.disabled = false;
+  if (error) {
+    cb.checked = !on;
+    if (status) status.textContent = rpcMissing(error) ? LEARN_ACCESS_MISSING : "Could not change the class: " + error.message;
+    return;
+  }
+  if (status) status.textContent = `${learnClassTitle(course)} ${on ? "opened" : "locked again"} for this account.`;
+  await refreshLearnAdmin();
+  renderLearnRequests();
+  if (LAST_CUSTOMERS) {
+    const list = document.getElementById("adminCustomersList");
+    const open = list && list.querySelector(`details.acct-learn[data-user="${CSS.escape(id)}"]`);
+    const wasOpen = !!(open && open.open);
+    if (list) list.innerHTML = customersTable(LAST_CUSTOMERS.rows, LAST_CUSTOMERS.billing);
+    const again = list && list.querySelector(`details.acct-learn[data-user="${CSS.escape(id)}"]`);
+    if (again && wasOpen) again.open = true;
+  }
+}
+function renderLearnRequests() {
+  const status = document.getElementById("adminLearnRequestsStatus");
+  const list = document.getElementById("adminLearnRequestsList");
+  if (!status || !list) return;
+  if (LEARN_ADMIN.missing) { status.textContent = LEARN_ACCESS_MISSING; list.innerHTML = ""; return; }
+  if (LEARN_ADMIN.error) { status.textContent = "Could not load course requests: " + LEARN_ADMIN.error; list.innerHTML = ""; return; }
+  const reqs = LEARN_ADMIN.requests;
+  status.textContent = reqs.length ? `${reqs.length} request${reqs.length === 1 ? "" : "s"} waiting.` : "No course requests waiting.";
+  const who = uid => { const p = (PEOPLE.profiles || []).find(x => x.id === uid); return p ? accountName(p) : "An account"; };
+  list.innerHTML = reqs.length ? `<ul class="attn-list learn-req-list">${reqs.map(r => `<li class="learn-req" data-request="${esc(r.id)}">
+      <p class="attn-where">${esc(who(r.user_id))} · <b>${esc(learnClassTitle(r.course_id))}</b></p>
+      <p class="attn-problem">Asked ${esc(dateOnly(r.created_at))}${r.note ? " · " + esc(r.note) : ""}</p>
+      <p class="attn-fix"><button class="mini-btn learn-req-btn" type="button" data-decide="approve" data-id="${esc(r.id)}">Approve</button>
+        <button class="mini-btn learn-req-btn" type="button" data-decide="decline" data-id="${esc(r.id)}">Decline</button>
+        <span class="attn-fix-status" role="status" aria-live="polite"></span></p></li>`).join("")}</ul>` : "";
+}
+var LEARN_REQUESTS_WIRED = false;
+function initLearnRequests() {
+  const list = document.getElementById("adminLearnRequestsList");
+  if (!list || LEARN_REQUESTS_WIRED) return;
+  LEARN_REQUESTS_WIRED = true;
+  list.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".learn-req-btn");
+    if (!btn) return;
+    const out = btn.parentElement.querySelector(".attn-fix-status");
+    btn.parentElement.querySelectorAll("button").forEach(b => { b.disabled = true; });
+    const approve = btn.dataset.decide === "approve";
+    const { error } = await sb.rpc("admin_learn_decide", { p_request: Number(btn.dataset.id), p_approve: approve });
+    if (error) {
+      btn.parentElement.querySelectorAll("button").forEach(b => { b.disabled = false; });
+      out.textContent = rpcMissing(error) ? LEARN_ACCESS_MISSING : "Could not decide: " + error.message;
+      return;
+    }
+    out.textContent = approve ? "Approved." : "Declined.";
+    await refreshLearnAdmin();
+    renderLearnRequests();
+    if (LAST_CUSTOMERS) {
+      const cl = document.getElementById("adminCustomersList");
+      if (cl && CUSTOMERS_SHOWN) cl.innerHTML = customersTable(LAST_CUSTOMERS.rows, LAST_CUSTOMERS.billing);
+    }
+  });
+}
+// ---- end Learn classes
 
 // ---- Accounts and their activity (2026-12-01) --------------------------------
 // One read of every profile and of the last 30 days of in-app events, shared by
@@ -1451,7 +1594,11 @@ function setTester(id, on) {
 var PEOPLE = { profiles: null, events: null, eventsError: null };
 async function refreshPeopleState() {
   const readProfiles = async () => {
-    let { data, error } = await sb.from("profiles").select("id,email,is_admin,approved,requested_at,trial_ends_at,access_revoked_at,first_name,last_name");
+    let { data, error } = await sb.from("profiles").select("id,email,is_admin,is_tester,approved,requested_at,trial_ends_at,access_revoked_at,first_name,last_name");
+    TESTER_COLUMN = !error;
+    if (error && (error.code === "42703" || /column/i.test(String(error.message || "")))) {
+      ({ data, error } = await sb.from("profiles").select("id,email,is_admin,approved,requested_at,trial_ends_at,access_revoked_at,first_name,last_name"));
+    }
     if (error && (error.code === "42703" || /column/i.test(String(error.message || "")))) {
       ({ data, error } = await sb.from("profiles").select("id,email,is_admin,approved,requested_at"));
     }
@@ -1462,8 +1609,10 @@ async function refreshPeopleState() {
     try { PEOPLE.events = await usageEvents(30); }
     catch (e) { PEOPLE.events = []; PEOPLE.eventsError = e && (e.code === "PGRST205" || /schema cache/i.test(e.message || "")) ? "not enabled" : (e && e.message ? e.message : String(e)); }
   };
-  const [profiles] = await Promise.all([readProfiles(), readEvents()]);
+  const [profiles] = await Promise.all([readProfiles(), readEvents(), refreshLearnAdmin()]);
   PEOPLE.profiles = profiles;
+  profiles.forEach(p => noteTesterMark(p.id, p.is_tester));
+  renderLearnRequests();
   renderAttentionPeople();
   if (CUSTOMERS_SHOWN && LAST_CUSTOMERS) {
     const list = document.getElementById("adminCustomersList");

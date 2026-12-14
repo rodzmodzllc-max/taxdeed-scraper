@@ -97,7 +97,7 @@ row-level security) whether the signed-in account is an admin. Anyone else
   </section>
   <section class="admin-card" data-tab="people" aria-labelledby="adminCustomersLabel">
     <p class="admin-label" id="adminCustomersLabel">Customers &amp; access</p>
-    <p class="admin-note">Who can use the product and why: administrator, approved tester, paying customer or no access - from the server's single access decision. Card details never reach this page; Stripe holds them.</p>
+    <p class="admin-note">Who can use the product and why: administrator, member (an approved account), tester (marked by an administrator), paying customer or no access - from the server's single access decision. Card details never reach this page; Stripe holds them.</p>
     <p class="admin-note" id="adminCustomersStatus" role="status">Loading accounts</p>
     <!-- 2026-11-30 (owner): account actions (extend a trial, cancel / restore,
          approve, remove an account) and the free-period switch, migration 046.
@@ -126,6 +126,15 @@ row-level security) whether the signed-in account is an admin. Anyone else
     </p>
     <div class="admin-customers" id="adminCustomersList"></div>
     <p class="admin-note" id="adminAccountActionStatus" role="status" aria-live="polite"></p>
+  </section>
+  <!-- 2026-12-14 (owner, migration 064): Learn classes are locked; an account asks
+       for access from the Learn page and an administrator decides here. The
+       server's admin_learn_decide() refuses anyone but an administrator. -->
+  <section class="admin-card" data-tab="people" aria-labelledby="adminLearnRequestsLabel">
+    <p class="admin-label" id="adminLearnRequestsLabel">Course requests</p>
+    <p class="admin-note">Accounts asking to open a locked Learn class. Approve opens that class for the account; Decline leaves it locked. To open or lock a class yourself, use Classes beside the account above.</p>
+    <p class="admin-note" id="adminLearnRequestsStatus" role="status" aria-live="polite">Loading course requests</p>
+    <div class="admin-learn-requests" id="adminLearnRequestsList"></div>
   </section>
   <section class="admin-card" data-tab="usage" aria-labelledby="adminUsageLabel">
     <p class="admin-label" id="adminUsageLabel">Every in-app action, last 30 days</p>

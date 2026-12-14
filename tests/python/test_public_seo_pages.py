@@ -85,11 +85,11 @@ def test_learn_pages_follow_learn_json():
                     assert f'href="{r["href"].replace("{st}", st.lower())}"' in page, (lesson["id"], st)
             else:
                 assert f'href="{r["href"]}"' in page, (lesson["id"], r["href"])
-    for g in LEARN_DOC.get("groups", []):
-        assert f'<h2 class="l-group">{html.escape(g["title"])}</h2>' in index, g["id"]
-    for item in LEARN_DOC.get("coming_soon", []):                # shown as "Coming soon", never with a price or a button
-        assert html.escape(item["title"]) in index
-    assert "Coming soon" in index and "$" not in text_of(LEARN / "index.html")
+    # 2026-12-14: the paid classes are a catalog only - title and one line, "Locked", no lesson link, no price.
+    for item in LEARN_DOC["paid"]:
+        assert html.escape(item["title"]) in index, item["id"]
+        assert f'href="/learn/{item["id"]}"' not in index
+    assert "Locked" in index and "$" not in text_of(LEARN / "index.html")
 
 
 def test_lien_states_page_uses_eligibility_and_verified_answers_only():

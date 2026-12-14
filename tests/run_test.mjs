@@ -7984,13 +7984,17 @@ await big.press('#globalSearchInput', 'Enter');
   await pg.waitForTimeout(200);
   results.learnDoneNow = await pg.evaluate(() => ({ progress: document.querySelector('[data-learn-course="AVAILABLE"] [data-learn-progress]').textContent.trim(),
     stored: localStorage.getItem('tdw_learn_done_v1') }));
-  // Coming soon: four muted cards, no price, nothing to press.
-  results.learnSoon = await pg.evaluate(() => {
-    const sec = document.querySelector('#pageLearn .lp-soon');
-    const cards = sec ? [...sec.querySelectorAll('[data-learn-soon]')] : [];
-    return { heading: sec ? sec.querySelector('h2').textContent.trim() : null, cards: cards.map(c => c.dataset.learnSoon),
-      allComingSoon: cards.every(c => c.querySelector('.lp-soon-tag').textContent.trim() === 'Coming soon'),
-      noPrice: !/\$|price|per month|\/mo\b/i.test(sec ? sec.textContent : '$'), controls: sec ? sec.querySelectorAll('button, a, input, form').length : -1 };
+  // 2026-12-14 (course access): every class beyond the four tutorials is a locked catalog card - title, one
+  // line, "Locked", "Request access" - and no lesson of a class is on the page. No price anywhere.
+  results.learnLocked = await pg.evaluate(() => {
+    const sec = document.querySelector('#pageLearn [data-learn-paid]');
+    const cards = sec ? [...sec.querySelectorAll('[data-learn-class]')] : [];
+    return { heading: sec ? sec.querySelector('h2').textContent.trim() : null, cards: cards.length,
+      first: cards.slice(0, 3).map(c => c.dataset.learnClass), allLocked: cards.every(c => c.dataset.access === 'locked' && c.querySelector('[data-learn-class-tag]').textContent.trim() === 'Locked'),
+      buttons: cards.every(c => c.querySelector('[data-learn-request]').textContent.trim() === 'Request access'),
+      noLessonsInside: sec ? sec.querySelectorAll('[data-learn-lesson], [data-learn-myth]').length : -1,
+      all: sec ? sec.querySelector('.lp-paid-all [data-learn-request]').textContent.trim() : null,
+      noPrice: !/\$|price|per month|\/mo\b/i.test(sec ? sec.textContent : '$'), afterCourses: !!document.querySelector('#pageLearn .lp-courses + [data-learn-paid]') };
   });
   // Progress survives a reload; the lesson in the hash opens again.
   await pg.reload({ waitUntil: 'networkidle' });
@@ -8000,30 +8004,6 @@ await big.press('#globalSearchInput', 'Enter');
     return { progress: [...document.querySelectorAll('#pageLearn [data-learn-progress]')].map(p => p.textContent.trim()), done: li.dataset.done || null,
       mark: !li.querySelector('.lp-done-mark').hidden, pressed: li.querySelector('[data-learn-done]').getAttribute('aria-pressed'),
       reopened: li.querySelector('[data-learn-open]').getAttribute('aria-expanded') };
-  });
-  // "Before you buy" (2026-12-14): a fourth course outside the ledgers; the Redeemable deeds lesson links to
-  // the Texas guide's "After you buy" step on the Texas page.
-  await pg.click('[data-learn-open="before-redeemable-deed"]');
-  await pg.waitForTimeout(150);
-  results.learnBeforeBuy = await pg.evaluate(() => {
-    const c = document.querySelector('[data-learn-course="before-you-buy"]');
-    const li = c && c.querySelector('[data-learn-lesson="before-redeemable-deed"]');
-    const panel = li && li.querySelector('.lp-panel');
-    return { title: c ? c.querySelector('.lp-course-h').textContent.trim() : null, ledgerAttr: c ? c.getAttribute('data-ledger') : 'none',
-      lessons: c ? [...c.querySelectorAll('[data-learn-lesson]')].map(l => l.dataset.learnLesson) : [],
-      open: !!panel && !panel.hidden, guideHref: panel ? panel.querySelector('[data-learn-guide]').getAttribute('href') : null,
-      where: panel ? panel.querySelector('.lp-guide-where').textContent.replace(/\s+/g, ' ').trim() : null,
-      disclaimer: panel ? panel.querySelector('[data-learn-disclaimer]').textContent.trim() : null,
-      whoHref: c ? c.querySelector('[data-learn-lesson="before-who-can-buy"] [data-learn-guide]').getAttribute('href') : null };
-  });
-  // Myth vs fact: cards with a myth, a fact and a Buyer's Guide link each, then the disclaimer.
-  results.learnMyths = await pg.evaluate(() => {
-    const sec = document.querySelector('#pageLearn [data-learn-myths]');
-    const cards = sec ? [...sec.querySelectorAll('[data-learn-myth]')] : [];
-    return { heading: sec ? sec.querySelector('h2').textContent.trim() : null, cards: cards.length,
-      complete: cards.every(c => c.querySelector('.lp-myth-q').textContent.trim() && c.querySelector('.lp-myth-a').textContent.trim() && /^#\/guide\?ledger=[A-Z_]+&step=[a-z]+$/.test(c.querySelector('[data-learn-myth-guide]').getAttribute('href'))),
-      firstHref: cards[0] ? cards[0].querySelector('[data-learn-myth-guide]').getAttribute('href') : null,
-      disclaimer: !!(sec && sec.querySelector('[data-learn-disclaimer]')), afterCourses: !!document.querySelector('#pageLearn .lp-courses + [data-learn-myths]') };
   });
   // The lesson's link opens the Buyer's Guide at that journey step, and the guide links back.
   await pg.click('[data-learn-lesson="available-find"] [data-learn-guide]');
@@ -8046,7 +8026,7 @@ await big.press('#globalSearchInput', 'Enter');
     const li = id => document.querySelector(`[data-learn-lesson="${id}"]`);
     const af = li('available-find'), uw = li('using-watchlist');
     return {
-      groups: [...document.querySelectorAll('#pageLearn [data-learn-group]')].map(g => [g.dataset.learnGroup, g.querySelector('.lp-group-h').textContent.trim(), g.querySelectorAll('[data-learn-course]').length]),
+      videos: [...document.querySelectorAll('#pageLearn .lp-courses [data-learn-video]')].map(v => v.dataset.learnVideo),
       lessons: document.querySelectorAll('#pageLearn [data-learn-lesson]').length,
       see: af.querySelector('[data-learn-see]').getAttribute('href'),
       read: [...af.querySelectorAll('[data-learn-more-link]')].map(a => a.getAttribute('href')),
@@ -8087,21 +8067,20 @@ await big.press('#globalSearchInput', 'Enter');
   await es.goto(BASE_URL + '#/learn', { waitUntil: 'networkidle' });
   await es.waitForSelector('#pageLearn .lp-course', { timeout: 10000 });
   await es.waitForTimeout(600);
-  await es.click('[data-learn-open="liens-check"]');
+  await es.click('[data-learn-open="liens-buy"]');
   await es.waitForTimeout(200);
-  await es.click('[data-learn-lesson="liens-check"] [data-learn-listen]');
+  await es.click('[data-learn-lesson="liens-buy"] [data-learn-listen]');
   await es.waitForTimeout(200);
   results.learnSpanish = await es.evaluate(() => ({ lang: document.documentElement.lang, title: document.querySelector('#pageLearn .lp-title').textContent.trim(),
     progress: document.querySelector('[data-learn-course="AUCTIONS"] [data-learn-progress]').textContent.trim(),
-    soon: document.querySelector('#pageLearn .lp-soon-tag').textContent.trim(),
-    before: document.querySelector('[data-learn-course="before-you-buy"] .lp-course-h').textContent.trim(),
-    myths: document.querySelector('#pageLearn [data-learn-myths] h2').textContent.trim(),
-    myth: document.querySelector('[data-learn-myth="myth-own-day-you-win"] .lp-myth-q').textContent.trim(),
-    groupStart: document.querySelector('[data-learn-group="start"] .lp-group-h').textContent.trim(),
+    locked: document.querySelector('#pageLearn [data-learn-class] [data-learn-class-tag]').textContent.trim(),
+    request: document.querySelector('#pageLearn [data-learn-class] [data-learn-request]').textContent.trim(),
+    classes: document.querySelector('#pageLearn [data-learn-paid] h2').textContent.trim(),
+    using: document.querySelector('[data-learn-course="using-taxacq"] .lp-course-h').textContent.trim(),
     tryKey: document.querySelector('[data-learn-lesson="using-map"] .lp-try-k').textContent.trim(),
     tryLabel: document.querySelector('[data-learn-lesson="using-map"] .lp-try-l').textContent.trim(),
-    disclaimer: document.querySelector('[data-learn-lesson="liens-check"] [data-learn-disclaimer]').textContent.trim(),
-    voice: [...new Set(window.__spoken.map(s => s.lang))], spokenSpanish: /^Comprobar/.test((window.__spoken[0] || {}).text || '') }));
+    disclaimer: document.querySelector('[data-learn-lesson="liens-buy"] [data-learn-disclaimer]').textContent.trim(),
+    voice: [...new Set(window.__spoken.map(s => s.lang))], spokenSpanish: /^Cómo comprar/.test((window.__spoken[0] || {}).text || '') }));
   await es.close();
 
   // Learn by state (2026-12-10): the picker (this page's state by default), three ledger cards from
@@ -8128,7 +8107,7 @@ await big.press('#globalSearchInput', 'Enter');
   // learn.json ships the real videos; clear them to read the "coming soon" tile.
   await ls.evaluate(async () => {
     const m = await import('/learn.js');
-    for (const k of ['AVAILABLE', 'AUCTIONS', 'LIENS_CERTIFICATES', 'notOffered']) m.setVideo(k, { url: '', captions: '' });
+    for (const k of ['AVAILABLE', 'AUCTIONS', 'LIENS_CERTIFICATES', 'notOffered', 'intro']) m.setVideo(k, { url: '', captions: '' });
   });
   await ls.waitForTimeout(100);
   results.learnVideoSoon = await ls.evaluate(() => {
@@ -8180,6 +8159,80 @@ await big.press('#globalSearchInput', 'Enter');
   await ls.waitForTimeout(200);
   results.learnVideoClose = await ls.evaluate(() => ({ open: document.getElementById('learnPlayer').open, focus: (document.activeElement || {}).id || null }));
   await ls.close();
+
+  // Locked classes (2026-12-14, migration 064; ?learn=1 "applies" it in the stub). Request access calls
+  // request_learn_access and the card says Requested; a pending request reads Requested on load; a granted class
+  // opens and draws its lessons from learn_content (Spanish from body_es); an administrator sees every class
+  // unlocked. Before 064, a request says requests are not open yet and nothing changes.
+  const lr = await newPage({ viewport: { width: 1280, height: 900 } });
+  lr.on('pageerror', e => errors.push('learn-request pageerror: ' + e.message));
+  await lr.goto(BASE_URL + '?learn=1&learnpending=myths#/learn', { waitUntil: 'networkidle' });
+  await lr.waitForSelector('#pageLearn [data-learn-class="money"]', { timeout: 10000 });
+  await lr.waitForTimeout(300);
+  const classRead = pgx => pgx.evaluate(() => Object.fromEntries([...document.querySelectorAll('#pageLearn [data-learn-class]')].slice(0, 20)
+    .filter(c => ['money', 'myths', 'start-here'].includes(c.dataset.learnClass))
+    .map(c => [c.dataset.learnClass, [c.dataset.access, c.querySelector('[data-learn-class-tag]').textContent.trim(), (c.querySelector('.lp-class-btn') || {}).textContent.trim()]])));
+  results.learnRequestBefore = await classRead(lr);
+  await lr.click('[data-learn-class="money"] [data-learn-request]');
+  await lr.waitForTimeout(300);
+  results.learnRequestAfter = await lr.evaluate(() => {
+    const c = document.querySelector('[data-learn-class="money"]');
+    return { access: c.dataset.access, tag: c.querySelector('[data-learn-class-tag]').textContent.trim(), button: c.querySelector('.lp-class-btn').textContent.trim(),
+      disabled: c.querySelector('.lp-class-btn').disabled, msg: c.querySelector('[data-learn-class-msg]').textContent.trim(),
+      rpc: (window.__stubLearnRpc || []).map(x => [x.fn, x.args.p_course]), pending: window.__stubLearnDb().learn_access_requests.filter(r => r.status === 'pending').map(r => r.course_id).sort() };
+  });
+  await lr.close();
+
+  const lg = await newPage({ viewport: { width: 1280, height: 900 } });
+  lg.on('pageerror', e => errors.push('learn-granted pageerror: ' + e.message));
+  await lg.goto(BASE_URL + '?learn=1&learngrant=money,myths#/learn', { waitUntil: 'networkidle' });
+  await lg.waitForSelector('#pageLearn [data-learn-class="money"][data-access="unlocked"]', { timeout: 10000 });
+  await lg.click('[data-learn-class="money"] [data-learn-class-open]');
+  await lg.waitForSelector('[data-learn-class="money"] [data-learn-lesson]', { timeout: 10000 });
+  await lg.click('[data-learn-class="myths"] [data-learn-class-open]');
+  await lg.waitForSelector('[data-learn-class="myths"] [data-learn-myth]', { timeout: 10000 });
+  await lg.click('[data-learn-open="fixture-money-one"]');
+  await lg.waitForTimeout(200);
+  results.learnGranted = await lg.evaluate(() => {
+    const c = document.querySelector('[data-learn-class="money"]');
+    const li = c.querySelector('[data-learn-lesson="fixture-money-one"]');
+    return { access: c.dataset.access, tag: c.querySelector('[data-learn-class-tag]').textContent.trim(),
+      lessons: [...c.querySelectorAll('[data-learn-lesson]')].map(l => l.dataset.learnLesson), open: !li.querySelector('.lp-panel').hidden,
+      para: li.querySelector('.lp-p').textContent.trim(), disclaimer: li.querySelector('[data-learn-disclaimer]').textContent.trim(),
+      myth: document.querySelector('[data-learn-class="myths"] .lp-myth-q').textContent.trim(),
+      others: document.querySelector('[data-learn-class="start-here"]').dataset.access,
+      contentReads: (window.__stubLearnCalls || []).filter(x => x.table === 'learn_content').length };
+  });
+  await lg.close();
+
+  const ge = await newPage({ viewport: { width: 1280, height: 900 } });
+  ge.on('pageerror', e => errors.push('learn-granted-es pageerror: ' + e.message));
+  await ge.addInitScript(() => { try { localStorage.setItem('tdw_lang', 'es'); } catch { /* ignore */ } });
+  await ge.goto(BASE_URL + '?learn=1&learngrant=ALL#/learn', { waitUntil: 'networkidle' });
+  await ge.waitForSelector('#pageLearn [data-learn-class="money"][data-access="unlocked"]', { timeout: 10000 });
+  await ge.click('[data-learn-class="money"] [data-learn-class-open]');
+  await ge.waitForSelector('[data-learn-class="money"] [data-learn-lesson]', { timeout: 10000 });
+  await ge.waitForTimeout(300);
+  results.learnGrantedSpanish = await ge.evaluate(() => ({ title: document.querySelector('[data-learn-lesson="fixture-money-one"] .lp-lesson-t').textContent.trim(),
+    all: (document.querySelector('.lp-paid-all') || {}).textContent.replace(/\s+/g, ' ').trim(), unlocked: document.querySelectorAll('#pageLearn [data-learn-class][data-access="unlocked"]').length }));
+  await ge.close();
+
+  const la = await newPage({ viewport: { width: 1280, height: 900 } });
+  la.on('pageerror', e => errors.push('learn-admin pageerror: ' + e.message));
+  await la.goto(BASE_URL + '?profile=admin&learn=1#/learn', { waitUntil: 'networkidle' });
+  await la.waitForSelector('#pageLearn [data-learn-class="money"][data-access="unlocked"]', { timeout: 10000 });
+  results.learnAdminAll = await la.evaluate(() => [...document.querySelectorAll('#pageLearn [data-learn-class]')].every(c => c.dataset.access === 'unlocked'));
+  await la.close();
+
+  const lm = await newPage({ viewport: { width: 1280, height: 900 } });
+  lm.on('pageerror', e => errors.push('learn-missing pageerror: ' + e.message));
+  await lm.goto(BASE_URL + '#/learn', { waitUntil: 'networkidle' });
+  await lm.waitForSelector('#pageLearn [data-learn-class="money"]', { timeout: 10000 });
+  await lm.click('[data-learn-class="money"] [data-learn-request]');
+  await lm.waitForTimeout(300);
+  results.learnRequestMissing = await lm.evaluate(() => { const c = document.querySelector('[data-learn-class="money"]');
+    return { access: c.dataset.access, msg: c.querySelector('[data-learn-class-msg]').textContent.trim(), enabled: !c.querySelector('[data-learn-request]').disabled }; });
+  await lm.close();
 }
 
 
@@ -8427,7 +8480,7 @@ const EXPECTED = {
   // Paid beta (2026-10-05): access / entitlement / plan / billing / legal / support.
   paidLegacyAccess: ["tester", "tester_beta", "legacy", "preview"],
   paidLegacyVisibility: {"approvedPaidBeta": true, "approvedNotPaidBeta": true, "grandfathered": true, "undecided": true, "unreviewed": true, "blocked": false},
-  paidLegacyBilling: ["Access: Tester (beta)", "Why: Approved by an administrator.", "Billing: Not set up for this deployment yet - access comes from an administrator's approval.", "Inventory: Tester preview: approved sources plus sources still under review, each labelled."],
+  paidLegacyBilling: ["Access: Member", "Why: Approved by an administrator.", "Billing: Not set up for this deployment yet - access comes from an administrator's approval.", "Inventory: Tester preview: approved sources plus sources still under review, each labelled."],
   paidTesterAccess: ["tester", "tester_beta", "entitlement", "preview"],
   paidTesterScLands: ["psc_horry1"],
   paidTesterReviewChips: ["Source review: Unreviewed · not customer-published"],
@@ -8463,8 +8516,8 @@ const EXPECTED = {
   paidLegalConfigured: {"unconfigured": false, "operator": "Fixture Operator LLC", "contactHref": "mailto:fixture@example.com"},
   paidAuthLegalLinks: ["terms.html", "privacy.html", "acceptable-use.html", "source-disclaimer.html"],
   paidAdminNoEmailBeforeReveal: true,
-  paidAdminCustomers: {"status": "5 accounts: 1 administrator · 1 tester (beta) · 2 customer · 1 no access.", "rows": ["admin|admin_override|", "tester|tester_beta|", "customer|active|", "customer|payment_failed_grace|Payment failed Oct 3, 2026", "inactive|inactive|"]},
-  paidAdminCustomersLegacy: "Billing is not installed yet (migration 027 is not applied): access comes from approval only. 1 administrator · 1 tester (beta) · 0 no access.",
+  paidAdminCustomers: {"status": "5 accounts: 1 member · 0 tester · 2 customer · 1 admin · 1 no access.", "rows": ["admin|admin_override|", "member|tester_beta|", "customer|active|", "customer|payment_failed_grace|Payment failed Oct 3, 2026", "inactive|inactive|"]},
+  paidAdminCustomersLegacy: "Billing is not installed yet (migration 027 is not applied): access comes from approval only. 1 member · 0 tester · 1 admin · 0 no access.",
   // Boot resilience (2026-10-03).
   bootFallback: { authGate: true, source: "local", noted: true, panel: false },
   bootStalled: { panel: true, buttons: ["Reload", "Reset app cache and reload"], mentionsAppJs: true },
@@ -8495,7 +8548,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v239"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v240"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -9832,19 +9885,17 @@ const EXPECTED = {
   // Available price honesty (2026-10-05).
   priceWording: {"openingBid": {"label": "Opening bid", "partial": true, "note": "Not the full price: the source publishes this as a starting amount. Ask the county for the current total.", "total": null, "expired": null, "gap": "Current purchase total not on file - the listed figure is the opening bid only"}, "fixed": {"label": "Purchase price", "partial": false, "note": "As the source publishes it - confirm the amount due before paying.", "total": null, "expired": null, "gap": null}, "expiredStatement": {"label": "Total due", "partial": true, "note": "Last clerk statement $27,689.42, valid through Aug 31, 2026 - that date has passed. Request an updated statement from the clerk.", "total": 27689.42, "expired": true, "gap": "County purchase statement has expired - request an updated total"}, "currentStatement": {"label": "Total due from purchaser", "partial": true, "note": "Clerk statement, valid if received by Dec 31, 2099.", "total": 27689.42, "expired": false, "gap": null}},
   // Learn page (2026-12-09).
-  learnOpen: {"visible": true, "title": "Learn how tax sales work", "hash": "#/learn", "docTitle": "Learn", "greeting": true, "avatar": true, "courses": [["start-here", 5], ["reading-a-record", 6], ["AVAILABLE", 5], ["AUCTIONS", 5], ["LIENS_CERTIFICATES", 5], ["before-you-buy", 5], ["check-from-home", 6], ["money", 4], ["after-you-win", 6], ["bidding-in-depth", 5], ["using-taxacq", 10]], "progress": ["0 of 5 done", "0 of 6 done", "0 of 5 done", "0 of 5 done", "0 of 5 done", "0 of 5 done", "0 of 6 done", "0 of 4 done", "0 of 6 done", "0 of 5 done", "0 of 10 done"]},
+  learnOpen: {"visible": true, "title": "Learn how tax sales work", "hash": "#/learn", "docTitle": "Learn", "greeting": true, "avatar": true, "courses": [["AVAILABLE", 3], ["AUCTIONS", 3], ["LIENS_CERTIFICATES", 3], ["using-taxacq", 3]], "progress": ["0 of 3 done", "0 of 3 done", "0 of 3 done", "0 of 3 done"]},
   learnFromHelp: "#/learn",
   learnLesson: {"expanded": "true", "panelVisible": true, "hash": "#/learn?lesson=available-find", "paragraphs": 2, "steps": 4, "disclaimer": "Educational only. Not legal, tax or investment advice.", "guideHref": "#/guide?ledger=AVAILABLE&step=find"},
-  learnDisclaimers: 62,
-  learnListen: {"buttons": 62, "label": "Stop", "pressed": "true", "spoken": true, "firstText": "Find it", "langs": ["en-US"]},
+  learnDisclaimers: 12,
+  learnListen: {"buttons": 12, "label": "Stop", "pressed": "true", "spoken": true, "firstText": "Find it", "langs": ["en-US"]},
   learnListenStop: {"label": "Listen", "cancelled": true},
-  learnDoneNow: {"progress": "1 of 5 done", "stored": "[\"available-find\"]"},
-  learnSoon: {"heading": "More ways to learn (coming soon)", "cards": ["state-deep-dives", "case-studies", "due-diligence-toolkit", "budget-to-bid", "after-the-sale", "certificates-in-depth", "otc-land-bank", "quizzes-certificate", "rule-change-updates"], "allComingSoon": true, "noPrice": true, "controls": 0},
-  learnAfterReload: {"progress": ["0 of 5 done", "0 of 6 done", "1 of 5 done", "0 of 5 done", "0 of 5 done", "0 of 5 done", "0 of 6 done", "0 of 4 done", "0 of 6 done", "0 of 5 done", "0 of 10 done"], "done": "1", "mark": true, "pressed": "true", "reopened": "true"},
-  learnBeforeBuy: {"title": "Before you buy", "ledgerAttr": null, "lessons": ["before-who-can-buy", "before-not-foreclosure", "before-liens-survive", "before-redeemable-deed", "before-paid-course"], "open": true, "guideHref": "tx.html#/guide?ledger=AUCTIONS&step=after", "where": "Texas · After you buy", "disclaimer": "Educational only. Not legal, tax or investment advice.", "whoHref": "#/guide?ledger=AUCTIONS&step=buy"},
-  learnMyths: {"heading": "Myth vs fact", "cards": 11, "complete": true, "firstHref": "#/guide?ledger=AUCTIONS&step=buy", "disclaimer": true, "afterCourses": true},
+  learnDoneNow: {"progress": "1 of 3 done", "stored": "[\"available-find\"]"},
+  learnLocked: {"heading": "Classes", "cards": 19, "first": ["start-here", "reading-a-record", "kinds-in-depth"], "allLocked": true, "buttons": true, "noLessonsInside": 0, "all": "Request access to all classes", "noPrice": true, "afterCourses": true},
+  learnAfterReload: {"progress": ["1 of 3 done", "0 of 3 done", "0 of 3 done", "0 of 3 done"], "done": "1", "mark": true, "pressed": "true", "reopened": "true"},
   learnToGuide: {"guide": true, "ledger": "AVAILABLE", "focused": true, "backLink": true, "hash": "#/guide?ledger=AVAILABLE"},
-  learnLinks: {"groups": [["start", "Start here", 2], ["ledgers", "Each kind of sale", 4], ["deeper", "Go deeper", 4], ["tutorials", "Using TAXACQ", 1]], "lessons": 62, "see": "#/lands", "read": ["/guides/fl/over-the-counter", "/guides/start"], "tryHref": "#/watchlist", "tryText": "Try it Open your watchlist →", "tryLast": true, "tries": 19, "usingAllTry": true, "disclaimers": 62},
+  learnLinks: {"videos": ["AVAILABLE", "AUCTIONS", "LIENS_CERTIFICATES", "intro"], "lessons": 12, "see": "#/lands", "read": ["/guides/fl/over-the-counter", "/guides/start"], "tryHref": "#/watchlist", "tryText": "Try it Open your watchlist →", "tryLast": true, "tries": 3, "usingAllTry": true, "disclaimers": 12},
   learnTryOpens: {"hash": "#/watchlist", "learnHidden": true, "watchlist": true},
   learnNoSpeech: {"listen": 0, "noOverflow": true},
   qmCustomer: {"sections": ["You", "Learn"], "who": true, "plan": "Free plan", "gone": [], "admin": false, "lang": "Español"},
@@ -9865,16 +9916,22 @@ const EXPECTED = {
   siteFooter: Object.fromEntries(['#/lands', '#/map', '#/learn'].map(h => [h, {"visible": true, "links": ["TAXACQ=#/dashboard", "=https://www.facebook.com/profile.php?id=61596716684328", "=https://www.youtube.com/@taxacq", "=https://x.com/Taxacq", "=https://www.instagram.com/taxacq/", "How it works=#/help?topic=how", "Free county guides=/guides/", "Video tutorials=#/learn", "State-by-state rules=#/rules", "Contact us=#/help?topic=contact", "List your company=list-your-company.html", "About=#/help?topic=about", "Terms=terms.html", "Privacy=privacy.html", "Acceptable Use=acceptable-use.html", "Source & research disclaimer=source-disclaimer.html", "Florida=index.html", "Texas=tx.html", "Louisiana=la.html", "Michigan=mi.html", "South Carolina=sc.html", "Colorado=co.html", "Wisconsin=wi.html", "Missouri=mo.html", "Oklahoma=ok.html", "Pennsylvania=pa.html", "Minnesota=mn.html", "Tennessee=tn.html", "Arizona=az.html", "Alabama=al.html"], "fine": true}])),
   legal_privacy: {"status": 200, "h1": "Privacy Policy", "updated": true},
   legal_terms: {"status": 200, "h1": "Terms of Service", "updated": true},
-  learnSpanish: {"lang": "es", "title": "Aprenda cómo funcionan las ventas por impuestos", "progress": "0 de 5 completadas", "soon": "Próximamente", "before": "Antes de comprar", "myths": "Mito y realidad", "myth": "La propiedad es suya el día en que gana.", "groupStart": "Empiece aquí", "tryKey": "Pruébelo", "tryLabel": "Abrir el mapa", "disclaimer": "Solo educativo. No es asesoría legal, fiscal ni de inversión.", "voice": ["es-US"], "spokenSpanish": true},
+  learnSpanish: {"lang": "es", "title": "Aprenda cómo funcionan las ventas por impuestos", "progress": "0 de 3 completadas", "locked": "Bloqueada", "request": "Pedir acceso", "classes": "Clases", "using": "Cómo usar TAXACQ", "tryKey": "Pruébelo", "tryLabel": "Abrir el mapa", "disclaimer": "Solo educativo. No es asesoría legal, fiscal ni de inversión.", "voice": ["es-US"], "spokenSpanish": true},
   // Learn by state (2026-12-10).
-  learnStateDefault: {"pick": "FL", "hash": "#/learn", "cards": [["AVAILABLE", "YES", "Offered in Florida"], ["AUCTIONS", "YES", "Offered in Florida"], ["LIENS_CERTIFICATES", "YES", "Offered in Florida"]], "sourcesHttps": true, "courses": 11},
-  learnVideoSoon: {"tiles": 3, "soon": 3, "controls": 0},
-  learnStateTexas: {"pick": "TX", "hash": "#/learn?state=TX", "cards": [["AVAILABLE", "YES", "Offered county by county in Texas"], ["AUCTIONS", "YES", "Offered county by county in Texas"], ["LIENS_CERTIFICATES", "UNCLEAR", "Not verified yet for Texas"]], "sourcesHttps": true, "courses": 11},
+  learnStateDefault: {"pick": "FL", "hash": "#/learn", "cards": [["AVAILABLE", "YES", "Offered in Florida"], ["AUCTIONS", "YES", "Offered in Florida"], ["LIENS_CERTIFICATES", "YES", "Offered in Florida"]], "sourcesHttps": true, "courses": 4},
+  learnVideoSoon: {"tiles": 7, "soon": 7, "controls": 0},
+  learnStateTexas: {"pick": "TX", "hash": "#/learn?state=TX", "cards": [["AVAILABLE", "YES", "Offered county by county in Texas"], ["AUCTIONS", "YES", "Offered county by county in Texas"], ["LIENS_CERTIFICATES", "UNCLEAR", "Not verified yet for Texas"]], "sourcesHttps": true, "courses": 4},
   learnStateNotSold: {"reason": "", "tile": "notOffered", "buttons": [["AVAILABLE", "Watch the Available video"], ["AUCTIONS", "Watch the Auctions video"]]},
   learnStateGotoSoon: "lpVid-AUCTIONS",
   learnStateUnclear: {"pick": "CO", "offered": "UNCLEAR", "badge": "Not verified yet for Colorado", "claimsOffered": false, "guide": "co.html#/guide?ledger=AVAILABLE"},
   learnVideoPlay: {"open": true, "title": "How a tax sale auction works", "src": "/media/learn-auctions-test.mp4", "captions": [["captions", "/media/learn-auctions-test.vtt"]], "played": ["/media/learn-auctions-test.mp4"], "focus": "learnPlayerClose", "offSite": true},
   learnVideoClose: {"open": false, "focus": "lpVid-AUCTIONS"},
+  learnRequestBefore: {"start-here": ["locked", "Locked", "Request access"], "money": ["locked", "Locked", "Request access"], "myths": ["requested", "Requested", "Requested"]},
+  learnRequestAfter: {"access": "requested", "tag": "Requested", "button": "Requested", "disabled": true, "msg": "Request sent. An administrator will review it.", "rpc": [["request_learn_access", "money"]], "pending": ["money", "myths"]},
+  learnGranted: {"access": "unlocked", "tag": "Unlocked", "lessons": ["fixture-money-one", "fixture-money-two"], "open": true, "para": "FIXTURE locked paragraph about money.", "disclaimer": "Educational only. Not legal, tax or investment advice.", "myth": "FIXTURE myth.", "others": "locked", "contentReads": 2},
+  learnGrantedSpanish: {"title": "FIXTURE Lección de dinero uno", "all": "Desbloqueada Todas las clases están abiertas para usted.", "unlocked": 19},
+  learnAdminAll: true,
+  learnRequestMissing: {"access": "locked", "msg": "Requests are not open yet. Please try again later.", "enabled": true},
 };
 
 const mismatches = [];

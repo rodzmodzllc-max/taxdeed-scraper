@@ -4,8 +4,8 @@
 // the clients, I want to be able to do something").
 // Overview is the first, default tab; Needs attention rows carry inline fixes
 // (Run refresh for a source, Approve / Extend 30 days for an account); an
-// account can be marked as a tester on this device, which leaves it out of the
-// Overview counts. Stub knobs: ?profile=admin (one other account, pending),
+// account can be marked as a tester (server-side since 2026-12-14, migration 064), which leaves it out of the
+// Overview counts; Learn classes are opened per account and course requests decided (064). Stub knobs: ?profile=admin (one other account, pending),
 // ?usage=demo (synthetic product events), ?runjob=ok (admin-run-job deployed).
 import { chromium } from 'playwright';
 import fs from 'fs';
@@ -88,27 +88,75 @@ async function open(q, hash = '') {
   await pg.close();
 }
 
-// 4. Tester marks: kept on this device, leave the account out of the Overview.
+// 4. Tester marks (2026-12-14, migration 064): the server's profiles.is_tester, set through admin_set_tester
+// (?learn=1 "applies" 064 in the stub). A marked account is left out of the Overview and shows "Tester";
+// nothing is kept in this browser any more.
 {
-  const pg = await open('&usage=demo', '#people');
+  const pg = await open('&usage=demo&learn=1', '#people');
   const realBefore = await pg.evaluate(() => Number(document.querySelector('#adminOverviewTiles .ov-tile[data-goto-tab="people"] b').textContent));
   await pg.click('#adminCustomersShow');
   await pg.waitForTimeout(300);
-  const row = await pg.evaluate(() => { const tr = [...document.querySelectorAll('#adminCustomersList tbody tr')].find(t => t.querySelector('.admin-tester-btn')); return tr ? { activity: tr.querySelector('.acct-activity').textContent, btn: tr.querySelector('.admin-tester-btn').textContent } : null; });
+  const row = await pg.evaluate(() => { const tr = [...document.querySelectorAll('#adminCustomersList tbody tr')].find(t => t.querySelector('.admin-tester-btn')); return tr ? { activity: tr.querySelector('.acct-activity').textContent, btn: tr.querySelector('.admin-tester-btn').textContent, role: tr.dataset.role } : null; });
   check('accountRowShowsActivity', row && /(Last seen|No activity|Activity not recorded)/.test(row.activity) && row.btn === 'Mark as tester', row);
   await pg.click('#adminCustomersList .admin-tester-btn');
-  await pg.waitForTimeout(300);
+  await pg.waitForTimeout(400);
   const marked = await pg.evaluate(() => ({
     chip: !!document.querySelector('#adminCustomersList tr.acct-tester .acct-tester-chip'),
+    role: (document.querySelector('#adminCustomersList tr.acct-tester') || {}).dataset?.role || null,
     btn: document.querySelector('#adminCustomersList .admin-tester-btn').textContent,
-    stored: JSON.parse(localStorage.getItem('tdw_admin_testers_v1') || '[]').length,
+    rpc: (window.__stubLearnRpc || []).filter(x => x.fn === 'admin_set_tester').map(x => x.args.p_on),
+    stored: localStorage.getItem('tdw_admin_testers_v1'),
     real: Number(document.querySelector('#adminOverviewTiles .ov-tile[data-goto-tab="people"] b').textContent),
   }));
-  check('markedAccountIsGreyedAndStored', marked.chip && marked.btn === 'Unmark tester' && marked.stored === 1, marked);
+  check('markedAccountIsServerSide', marked.chip && marked.role === 'inactive' && marked.btn === 'Unmark tester' && JSON.stringify(marked.rpc) === '[true]' && marked.stored === null, marked);
   check('testerLeftOutOfOverview', marked.real === realBefore - 1, { realBefore, marked });
   await pg.click('#adminCustomersList .admin-tester-btn');
+  await pg.waitForTimeout(400);
+  check('unmarkRestores', await pg.evaluate(() => !document.querySelector('#adminCustomersList tr.acct-tester') && JSON.stringify((window.__stubLearnRpc || []).filter(x => x.fn === 'admin_set_tester').map(x => x.args.p_on)) === '[true,false]'));
+  await pg.close();
+}
+
+// 4b. Before 064 the tester button says what is missing and changes nothing.
+{
+  const pg = await open('&usage=demo', '#people');
+  await pg.click('#adminCustomersShow');
   await pg.waitForTimeout(300);
-  check('unmarkRestores', await pg.evaluate(() => JSON.parse(localStorage.getItem('tdw_admin_testers_v1') || '[]').length === 0 && !document.querySelector('#adminCustomersList tr.acct-tester')));
+  await pg.click('#adminCustomersList .admin-tester-btn');
+  await pg.waitForTimeout(300);
+  const r = await pg.evaluate(() => ({ msg: document.getElementById('adminAccountActionStatus').textContent, tester: !!document.querySelector('#adminCustomersList tr.acct-tester'),
+    requests: document.getElementById('adminLearnRequestsStatus').textContent, classes: document.querySelectorAll('#adminCustomersList details.acct-learn').length }));
+  check('testerNeeds064', /migration 064/.test(r.msg) && !r.tester && /migration 064/.test(r.requests) && r.classes === 0, r);
+  await pg.close();
+}
+
+// 5. Learn classes (064): the Course requests card lists pending requests with Approve / Decline, and each
+// account's Classes box opens or locks a class (or All courses) through admin_learn_grant / admin_learn_revoke.
+{
+  const pg = await open('&learn=1&learnreq=1', '#people');
+  await pg.waitForSelector('#adminLearnRequestsList .learn-req', { timeout: 10000 });
+  const req = await pg.evaluate(() => ({ status: document.getElementById('adminLearnRequestsStatus').textContent,
+    rows: [...document.querySelectorAll('#adminLearnRequestsList .learn-req')].map(li => li.querySelector('.attn-where').textContent.replace(/\s+/g, ' ').trim()),
+    noEmail: !/@/.test(document.getElementById('adminLearnRequestsList').textContent) }));
+  check('courseRequestListed', req.status === '1 request waiting.' && req.rows.length === 1 && /· Money$/.test(req.rows[0]), req);
+  await pg.click('#adminLearnRequestsList [data-decide="approve"]');
+  await pg.waitForTimeout(400);
+  const after = await pg.evaluate(() => ({ status: document.getElementById('adminLearnRequestsStatus').textContent,
+    grants: window.__stubLearnDb().learn_grants.map(g => g.user_id + ':' + g.course_id), reqs: window.__stubLearnDb().learn_access_requests.map(r => r.status) }));
+  check('courseRequestApproved', after.status === 'No course requests waiting.' && JSON.stringify(after.grants) === '["u2:money"]' && JSON.stringify(after.reqs) === '["approved"]', after);
+  await pg.click('#adminCustomersShow');
+  await pg.waitForTimeout(300);
+  const box = await pg.evaluate(() => { const d = document.querySelector('#adminCustomersList tr[data-user="u2"] details.acct-learn');
+    return d ? { summary: d.querySelector('summary').textContent.trim(), money: d.querySelector('[data-course="money"]').checked, options: d.querySelectorAll('.acct-learn-cb').length } : null; });
+  check('classesBoxShowsGrant', box && box.money === true && box.options === 20 && /^Classes \(1 of 19 open\)$/.test(box.summary), box);
+  await pg.evaluate(() => { document.querySelector('#adminCustomersList tr[data-user="u2"] details.acct-learn').open = true; });
+  await pg.click('#adminCustomersList tr[data-user="u2"] [data-course="money"]');
+  await pg.waitForTimeout(400);
+  await pg.evaluate(() => { document.querySelector('#adminCustomersList tr[data-user="u2"] details.acct-learn').open = true; });
+  await pg.click('#adminCustomersList tr[data-user="u2"] [data-course="ALL"]');
+  await pg.waitForTimeout(400);
+  const g = await pg.evaluate(() => ({ grants: window.__stubLearnDb().learn_grants.map(x => x.course_id).sort(), calls: (window.__stubLearnRpc || []).map(x => x.fn + ':' + x.args.p_course),
+    summary: document.querySelector('#adminCustomersList tr[data-user="u2"] details.acct-learn summary').textContent.trim() }));
+  check('classesGrantAndRevoke', JSON.stringify(g.grants) === '["ALL"]' && g.calls.includes('admin_learn_grant:ALL') && g.calls.includes('admin_learn_revoke:money') && g.summary === 'Classes (19 of 19 open)', g);
   await pg.close();
 }
 

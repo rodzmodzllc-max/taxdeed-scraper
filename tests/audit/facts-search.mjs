@@ -43,7 +43,7 @@ const text = (pg, sel) => pg.evaluate(s => { const e = document.querySelector(s)
   check('questionDetected', by['what is a tax deed'].question && by['how do I redeem?'].question && !by['citrus'].question && !by['123 main st'].question && !by['land under 5000 in citrus'].question, r);
   check('taxDeedAnswers', JSON.stringify(by['what is a tax deed'].answers) === JSON.stringify(['#/learn?lesson=auctions-find', '#/guide?ledger=AUCTIONS&step=find', '#/help?topic=faq']), by['what is a tax deed']);
   check('lienAnswers', by['what is a tax lien certificate'].answers[0] === '#/learn?lesson=liens-find', by['what is a tax lien certificate']);
-  check('redeemAnswers', by['how do I redeem?'].answers[0] === '#/learn?lesson=auctions-after', by['how do I redeem?']);
+  check('redeemAnswers', by['how do I redeem?'].answers[0] === '#/learn?lesson=auctions-risks', by['how do I redeem?']);
   await pg.fill('#globalSearchInput', 'what is a tax deed');
   await pg.waitForTimeout(500);
   const dd = await text(pg, '#globalSearchResults');
