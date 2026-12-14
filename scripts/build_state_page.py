@@ -3,9 +3,9 @@
 non-Florida page template - plus the state's own copy (six-state expansion,
 2026-09-30). A state page differs from tx.html in exactly three places:
 <body data-state>, the footer's coverage notice and the terms-modal comment.
-The <title> and the sign-in tagline are the product's, the same on every page
-(2026-10-02: the sign-in screen never claims a single state; app.js names the
-selected state in the tab title once signed in). Everything else (markup, ids, scripts)
+The sign-in tagline is the product's, the same on every page (2026-10-02: the
+sign-in screen never claims a single state). The <title> names the page's state
+(2026-12-14, page_title()); app.js names it again in the tab title once signed in. Everything else (markup, ids, scripts)
 is shared, so a fix to tx.html reaches every state page by re-running this.
 
     python3 scripts/build_state_page.py            # every state in PAGES
@@ -45,10 +45,20 @@ def meta_description(state: str) -> str:
             "source and the county's published acquisition process. No scores, no estimates.")
 
 
+def page_title(state: str) -> str:
+    """The page's own title (2026-12-14): a search result names the state the page is for.
+    The sign-in card stays the product's; app.js names the state again once signed in."""
+    return f"{state} Tax Sale Properties — TAXACQ"
+
+
 def page_meta(state: str, page: str) -> list[tuple[str, str]]:
-    """(tx.html anchor, this state's replacement) for the four state-specific head tags."""
+    """(tx.html anchor, this state's replacement) for the state-specific head tags."""
     tx, me = meta_description("Texas"), meta_description(state)
+    tt, mt = page_title("Texas"), page_title(state)
     return [
+        (f"<title>{tt}</title>", f"<title>{mt}</title>"),
+        (f'<meta property="og:title" content="{tt}">', f'<meta property="og:title" content="{mt}">'),
+        (f'<meta name="twitter:title" content="{tt}">', f'<meta name="twitter:title" content="{mt}">'),
         (f'<meta name="description" content="{tx}">', f'<meta name="description" content="{me}">'),
         (f'<meta property="og:description" content="{tx}">', f'<meta property="og:description" content="{me}">'),
         (f'<meta name="twitter:description" content="{tx}">', f'<meta name="twitter:description" content="{me}">'),

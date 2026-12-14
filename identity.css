@@ -447,7 +447,7 @@ a{color:var(--copper-deep)}
 #pendingGate,#planGate{align-items:center!important;justify-content:center!important;padding:1.2rem!important}
 .auth-brand{justify-content:flex-start!important;gap:.6rem!important;margin-bottom:2rem!important}
 .auth-brand img{width:36px!important;height:36px!important;filter:grayscale(1) contrast(1.1)}
-#authGate h1,#pendingGate h1,#planGate h1{font-family:var(--font-display)!important;font-weight:500!important;font-size:1.35rem!important;color:var(--ink)!important;letter-spacing:-.01em}
+#authGate h1,#pendingGate h1,#planGate h1,#pendingGate h2.as-h1,#planGate h2.as-h1{font-family:var(--font-display)!important;font-weight:500!important;font-size:1.35rem!important;color:var(--ink)!important;letter-spacing:-.01em}
 .auth-tagline{font-family:var(--font-display)!important;font-size:1.9rem!important;line-height:1.1;font-weight:500!important;color:var(--ink)!important;margin:0 0 .7rem!important;letter-spacing:-.015em}
 .auth-subtagline{font-size:.9rem!important;color:var(--ink-soft)!important;margin:0 0 1.8rem!important;line-height:1.5}
 .auth-lead{font-size:.68rem!important;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--copper)!important;margin:0 0 .9rem!important}
@@ -1790,7 +1790,7 @@ body:has(#bootFailure:not([hidden])) .nav-bottom{display:none!important}
 body{font-family:var(--font-sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 /* Display type: light for page statements, medium below them. The :not(#_)
    lifts specificity over the per-page heading rules above (all !important). */
-:is(h1):not(#_){font-family:var(--font-display)!important;font-weight:300!important;letter-spacing:-.005em}
+:is(h1):not(#_),.as-h1:not(#_){font-family:var(--font-display)!important;font-weight:300!important;letter-spacing:-.005em}
 :is(h2):not(#_){font-family:var(--font-display)!important;font-weight:400!important;letter-spacing:0}
 :is(h3):not(#_){font-family:var(--font-display)!important;font-weight:500!important}
 /* Wordmark: TAXACQ in light, widely tracked capitals; the sub-line in medium
@@ -1816,7 +1816,7 @@ a:focus-visible,button:focus-visible{outline-color:var(--forest)}
 
 /* Sign-in: the wordmark in tracked light capitals, the tagline as the deck's
    quiet sub-line, the left panel's statement in light display type. */
-.auth-brand h1:not(#_){font-weight:300!important;letter-spacing:.24em!important;text-transform:uppercase;color:var(--forest)!important;font-size:1.7rem!important}
+.auth-brand h1:not(#_),.auth-brand h2.as-h1:not(#_){font-weight:300!important;letter-spacing:.24em!important;text-transform:uppercase;color:var(--forest)!important;font-size:1.7rem!important}
 .auth-tagline:not(#_){font-size:.82rem!important;line-height:1.4!important;letter-spacing:.2em!important;margin:0 0 .9rem!important}
 .auth-visual-quote:not(#_){font-weight:300}
 /* Montserrat is wider than the old sans: the header's tracked capitals keep

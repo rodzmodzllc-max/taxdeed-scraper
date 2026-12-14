@@ -394,6 +394,9 @@ const LIEN_ORDER = ["clean", "flag", "serious", "unscreened"];
 // "unscreened", see sync-harvest-to-supabase.ps1) with no review date. It is
 // not a title search, so no label may read as a title conclusion.
 const LIEN_LABEL = { clean: "No flags noted", flag: "Flagged", serious: "Serious flag", unscreened: "Not reviewed" };
+// lien_level is hand research by the TAXACQ team (scripts/export_backup.py), not a county
+// record: the label says so in plain words (2026-12-14; the old label read Manual lien notes).
+const LIEN_NOTES_LABEL = "Lien notes from our own research";
 const LIEN_NOTES_CAVEAT = "Manual research notes on some listings - not a title search or title opinion, and no review date is recorded. \"No flags noted\" does not mean the title is clear.";
 const STAGES = ["", "researched", "drove by", "called clerk", "bidding", "won", "passed"];
 
@@ -4683,6 +4686,7 @@ async function checkApprovalAndEnter(session) {
   // the server again and refuses anyone the server does not call an admin).
   const adminLink = document.getElementById("adminAreaLink");
   if (adminLink) adminLink.hidden = !IS_ADMIN;
+  adminHref(adminLink);
   if (typeof installCustomerPreviewItem === "function") installCustomerPreviewItem();   // admin only
   // Who is viewing, for modules that do not import app.js (satellite-map.js:
   // the Google basemap is admin-only until the Google key's permits change,
@@ -6622,7 +6626,7 @@ function previewFacts(p) {
   }
   if (sourceUnderReview(p)) more.push(["Source", "Under review - not an approved source"]);
   if (sale) more.push(["Last sale", sale]);
-  if (p.lien_level && regionOf(p) === "FL") more.push(["Manual lien notes", LIEN_LABEL[p.lien_level] || String(p.lien_level)]);
+  if (p.lien_level && regionOf(p) === "FL") more.push([LIEN_NOTES_LABEL, LIEN_LABEL[p.lien_level] || String(p.lien_level)]);
   if (isGone(p)) more.push(["Listing status", outcomeText(p)]);
   if (p.legal_desc) more.push(["Legal", String(p.legal_desc).length > 140 ? String(p.legal_desc).slice(0, 137) + "…" : String(p.legal_desc)]);
   return {
@@ -12067,7 +12071,7 @@ function detailHtml(p) {
     ${statGroupHtml("Property Details", stats.filter(s => s[2] === "property"), "property")}
     ${statGroupHtml("History", stats.filter(s => s[2] === "history"), "history")}
     ${!isCert && regionOf(p) === "FL" ? `<div class="lien-banner ${esc(p.lien_level)}">
-      <div class="lien-toprow"><span class="lien-label">Manual lien notes: ${LIEN_LABEL[p.lien_level] || p.lien_level}</span><span class="type-badge">${esc(p.prop_type || "Type: Unknown")}</span></div>
+      <div class="lien-toprow"><span class="lien-label">${LIEN_NOTES_LABEL}: ${LIEN_LABEL[p.lien_level] || p.lien_level}</span><span class="type-badge">${esc(p.prop_type || "Type: Unknown")}</span></div>
       <span class="lien-text">${esc(p.lien_note || "")}</span>
       <span class="lien-caveat">${esc(LIEN_NOTES_CAVEAT)}</span>
       <span class="muni-lien-note">${infoTip(MUNI_LIEN_TIP)} Verify municipal/utility/IRS liens - these survive a tax deed sale</span>
@@ -19872,6 +19876,14 @@ function openStatePicker(returnEl) {
 function syncAdminNav() {
   const a = document.getElementById("navAdminLink");
   if (a) a.hidden = !IS_ADMIN;
+  adminHref(a);
+}
+// The public markup carries no link to the admin area (2026-12-14): a crawler or a
+// signed-out visitor never sees one. The href is added only for an account the
+// server calls an admin; admin.html still asks the server itself.
+function adminHref(el) {
+  if (!el) return;
+  if (IS_ADMIN) el.setAttribute("href", "admin.html"); else el.removeAttribute("href");
 }
 
 // ---- the List's county panel (desktop, nothing selected) ----
@@ -22289,8 +22301,9 @@ installAuthModeTabs();
 // ---- Moving preview of real properties on the sign-in page (owner, 2026-12-08) ----
 // Reads the public example file: one property per state, with no address, parcel
 // number or official link in it. Only priced examples are drawn, each amount under
-// the name its source gives it. Without a fresh file the drawn sample stays on a
-// wide screen and the strip goes away on a phone. Fetched only while signed out.
+// the name its source gives it. Without a fresh file nothing is drawn: the page
+// carries no sample cards (2026-12-14: no placeholder text in the static HTML), the
+// wide panel keeps only its quote and the phone strip goes away. Fetched only while signed out.
 function installSignupPreview() {
   const strip = document.getElementById("authStrip"), wide = document.querySelector("#authGate .auth-preview");
   if (!gate || !strip) return;
@@ -22342,6 +22355,7 @@ function installSignupPreview() {
     if (note) {
       const b = mk("button", "auth-motion", "Pause"); b.type = "button";
       note.replaceChildren("Real properties on public lists ", b);
+      note.hidden = false;
       note.closest("aside").removeAttribute("aria-hidden");
     }
   };
@@ -23156,6 +23170,7 @@ function renderQuickMenu() {
   put("qmAlertsAside", unread ? "" : qaAlertsState());
   const admin = document.getElementById("adminAreaLink");
   if (admin) admin.hidden = !IS_ADMIN;
+  adminHref(admin);
   paintAvatars();
 }
 

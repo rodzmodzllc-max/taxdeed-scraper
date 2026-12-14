@@ -9,6 +9,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 STATES = re.compile(r"Florida|Texas|Louisiana|Michigan|Wyoming|South Carolina|Colorado|Wisconsin")
+STATE_NAMES = {"tx.html": "Texas", "la.html": "Louisiana", "mi.html": "Michigan", "wy.html": "Wyoming",
+               "sc.html": "South Carolina", "co.html": "Colorado", "wi.html": "Wisconsin", "mo.html": "Missouri",
+               "ok.html": "Oklahoma", "pa.html": "Pennsylvania", "mn.html": "Minnesota"}
 PAGES = ["index.html", "tx.html", "la.html", "mi.html", "wy.html", "sc.html", "co.html", "wi.html", "mo.html", "ok.html", "pa.html", "mn.html"]
 
 
@@ -26,8 +29,11 @@ def test_auth_gate_and_static_title_name_no_state():
         assert "<h1>TAXACQ</h1>" in gate, page
         assert "Tax sale property from public offices, in one search." in gate, page
         title = re.search(r"<title>(.*?)</title>", html).group(1)
-        assert title == ("Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ" if page == "index.html" else "TAXACQ — Tax Acquisition Intelligence"), page
-        assert not STATES.search(title), page
+        # 2026-12-14: a state page's title names its own state (search results); the
+        # sign-in card above still names none. The front page's title names no state.
+        own = STATE_NAMES.get(page)
+        assert title == ("Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ" if page == "index.html" else f"{own} Tax Sale Properties — TAXACQ"), page
+        assert all(m.group(0) == own for m in STATES.finditer(title)), page
         assert '<div class="dash-panel-head">Data sources (all states)</div>' in html, page
         for stale in ("Florida Tax Deed Intelligence", "Texas Tax Sale Intelligence", "Adjudicated Property Tracking", "County Tax Sale Tracking"):
             assert stale not in html, (page, stale)

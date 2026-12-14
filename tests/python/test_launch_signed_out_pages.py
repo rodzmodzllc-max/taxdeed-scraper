@@ -62,7 +62,7 @@ def test_every_state_page_describes_itself_and_the_product():
         else:
             assert desc.startswith("TAXACQ — tax sale property research for " + state + ":"), page
             assert "No scores, no estimates" in desc, page
-        title = "Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ" if home else "TAXACQ — Tax Acquisition Intelligence"
+        title = "Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ" if home else f"{state} Tax Sale Properties — TAXACQ"
         assert _attr(head, r'<link rel="canonical" href="([^"]+)">') == _final(page), page
         assert _attr(head, r'<meta property="og:url" content="([^"]+)">') == _final(page), page
         assert _attr(head, r'<meta property="og:title" content="([^"]+)">') == title, page
@@ -70,7 +70,7 @@ def test_every_state_page_describes_itself_and_the_product():
         assert _attr(head, r'<meta name="twitter:description" content="([^"]+)">') == desc, page
         assert _attr(head, r'<meta property="og:image" content="([^"]+)">') == "https://taxacq.com/icons/share-1200x628.png", page
         assert head.count("<title>") == 1 and head.count('name="description"') == 1, page
-        # The title stays the product's; the state is named only in the description.
+        # 2026-12-14: a state page's title names its own state (the front page's names none).
         assert f"<title>{title}</title>" in head, page
         # No other state's name leaks into a generated page's head.
         others = [s for s in STATE_PAGES.values() if s != state]

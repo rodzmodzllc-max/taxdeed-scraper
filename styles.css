@@ -95,7 +95,7 @@ a{color:var(--accent)} button{font-family:inherit}
   border-radius:4px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 16px 40px rgba(15,23,42,.14);
   padding:2rem 1.6rem 1.7rem;text-align:center}
 .auth-brand{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-bottom:1rem}
-#authGate h1, #pendingGate h1, #planGate h1{font-family:var(--font-sans);font-weight:800;font-size:1.35rem;margin:0;
+#authGate h1, #pendingGate h1, #planGate h1, #pendingGate h2.as-h1, #planGate h2.as-h1{font-family:var(--font-sans);font-weight:800;font-size:1.35rem;margin:0;
   letter-spacing:-.01em;color:var(--ink)}
 .auth-tagline{font-size:.78rem;color:var(--ink-soft);line-height:1.4;margin:0 0 1.5rem}
 .auth-tagline:has(+ .auth-subtagline){margin-bottom:.2rem;font-weight:600}
@@ -144,7 +144,9 @@ a{color:var(--accent)} button{font-family:inherit}
    to the right end of it - that bar is the entire header. */
 .topbar .header-btns{margin-left:auto}
 .header-btns{display:flex;align-items:center;gap:.4rem;flex-shrink:0}
-h1{font-family:var(--font-sans);font-weight:800;font-size:1.45rem;line-height:1.15;
+/* .as-h1: a heading that looks like the page title but is an h2, so the static
+   page carries one h1 (the sign-in wordmark; 2026-12-14). :where() keeps h1's weight. */
+h1,:where(.as-h1){font-family:var(--font-sans);font-weight:800;font-size:1.45rem;line-height:1.15;
   margin:0;letter-spacing:-.01em;color:var(--header-ink)}
 h1 .brand-accent{color:#60A5FA}
 .tagline{font-size:.875rem;line-height:1.5;color:var(--header-ink-soft);margin:0 0 .75rem;max-width:52ch;font-weight:400}
@@ -1125,7 +1127,7 @@ footer{padding:1.2rem 1.1rem 0;font-size:.72rem;color:var(--ink-soft);text-align
 @media (min-width:1024px){
   body{max-width:1500px}
   .masthead{padding:1.1rem 1.6rem .8rem}
-  h1{font-size:1.9rem}
+  h1,:where(.as-h1){font-size:1.9rem}
   main{padding:1.1rem 1.6rem 0}
   /* Room for the filters, so no collapse button is needed */
   .filters-panel{display:block;max-height:none;overflow-y:visible}

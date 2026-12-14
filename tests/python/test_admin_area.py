@@ -87,7 +87,10 @@ def test_a03_the_app_shows_the_admin_link_only_from_the_server_read_profile():
     assert 'if (adminLink) adminLink.hidden = !IS_ADMIN;' in app
     for page in ("public/index.html", "public/tx.html"):
         html = (REPO / page).read_text(encoding="utf-8")
-        assert '<a class="account-item" id="adminAreaLink" href="admin.html" role="menuitem" hidden>Admin area</a>' in html, page
+        # 2026-12-14: no admin link in public markup; app.js adds the href for an admin only.
+        assert '<a class="account-item" id="adminAreaLink" role="menuitem" hidden>Admin area</a>' in html, page
+        assert 'href="admin.html"' not in html and 'href="/admin' not in html, page
+    assert 'if (IS_ADMIN) el.setAttribute("href", "admin.html"); else el.removeAttribute("href");' in app
     # The normal sign-in is untouched: still Supabase Auth's own password grant.
     assert "await sb.auth.signInWithPassword({ email, password });" in app
 
