@@ -90,6 +90,11 @@ export const SOURCE_LABELS = Object.freeze({
   mi_tax_sale_info_surplus: ["MINIMUM_BID", "Minimum bid (surplus catalog)"],
   mn_hubbard_tfl_otc: ["MINIMUM_BID", "Minimum bid (tax-forfeited land)"],
   az_maricopa_tax_deeded_land: ["OFFER_NEGOTIATED", "Total due at conveyance to State (county list)"],
+  az_lapaz_tax_deeded_land: ["BID_SUBMISSION", "Total taxes, interest, dues, penalties & costs (county list)"],
+  pa_schuylkill_repository: ["BID_SUBMISSION", "Opening bid"],
+  mn_stlouis_settlement_sale: ["OFFICIAL_PRICE", "Total price (county list)"],
+  mn_itasca_tax_forfeited_otc: ["QUOTED_ON_REQUEST", "Appraised value (county list)"],
+  mn_crowwing_otc: ["OFFICIAL_PRICE", "Sales price (county list)"],
 });
 export function amountOf(p) {
   const kind = p.purchase_amount_kind;
