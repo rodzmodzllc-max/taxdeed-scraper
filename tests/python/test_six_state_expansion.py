@@ -68,6 +68,13 @@ AVAILABLE_FIVE_HOSTS = {   # AVAILABLE expansion 2026-10-04 (docs/available-expa
     "tn_shelby_landbank": "https://public-sctn.epropertyplus.com",     # Tennessee 2026-10-08 (docs/tennessee-survey.md)
 }
 NEW_SOURCE_HOSTS = {   # new-sources sprint 2026-10-26 (owner decision; docs/new-sources-2026-10-26.md)
+    "ok_pittsburg_county_owned": "https://oktaxrolls.com/county/",   # oktaxrolls.com county-owned lists (2026-12-10)
+    "ok_garvin_county_owned": "https://oktaxrolls.com/county/",   # oktaxrolls.com county-owned lists (2026-12-10)
+    "ok_leflore_county_owned": "https://oktaxrolls.com/county/",   # oktaxrolls.com county-owned lists (2026-12-10)
+    "ok_ottawa_county_owned": "https://oktaxrolls.com/county/",   # oktaxrolls.com county-owned lists (2026-12-10)
+    "ok_caddo_county_owned": "https://oktaxrolls.com/county/",   # oktaxrolls.com county-owned lists (2026-12-10)
+    "ok_mayes_county_owned": "https://oktaxrolls.com/county/",   # oktaxrolls.com county-owned lists (2026-12-10)
+    "ok_rogers_county_owned": "https://oktaxrolls.com/county/",   # oktaxrolls.com county-owned lists (2026-12-10)
     "mo_kc_landbank": "https://public-kclb.epropertyplus.com",
     "pa_pittsburgh_city_property": "https://public-pgh.epropertyplus.com",
     "mi_wayne_county_landbank": "https://public-wclb.epropertyplus.com",
