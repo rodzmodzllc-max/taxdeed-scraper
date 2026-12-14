@@ -477,7 +477,7 @@ function placardHtml(p, idx, n, api, pf, countyInBanner) {
           ${linkHtml(pf.link, api, "xpt-link")}
           <div class="acts-row">
             <button type="button" class="xpt-cta rust" data-xa="open" data-pid="${api.esc(id)}" data-k="open-${api.esc(id)}">Open full record</button>
-            ${watchBtn(p, api, "xpt-watch")}
+            ${watchBtn(p, api, "xpt-watch")}${api.compareBtn ? api.compareBtn(p, "xpt-watch") : ""}
           </div>
         </div>`, flipped)}
       </div>
@@ -703,7 +703,7 @@ function acquireSheetHtml(p, a, pf, api) {
       <div class="fact"><span class="xpt-caps">Flood</span><span class="v">${api.esc(pf.flood ? pf.flood.text : "Not checked")}</span></div></div>
     <div class="sheet-acts">
       <button type="button" class="xpt-cta sage" data-xa="open" data-pid="${api.esc(id)}" data-k="open-${api.esc(id)}">Open full record</button>
-      ${watchBtn(p, api, "xpt-watch")}
+      ${watchBtn(p, api, "xpt-watch")}${api.compareBtn ? api.compareBtn(p, "xpt-watch") : ""}
     </div>
   </section>`;
 }
