@@ -40,7 +40,7 @@ def test_n01_shell_navigation_pages_ledger_entries_and_actions_on_both_pages():
         assert not re.search(r'class="nav-(bottom-)?item[^"]*" data-page="[a-z]+" data-ledger=', html)
         assert "Liens &amp; Certs<" not in html                      # the full ledger name only
         # The admin entry is hidden until the server profile says admin.
-        assert '<a class="nav-item" id="navAdminLink" hidden>' in html   # 2026-12-14: href added by app.js for an admin only
+        assert '<a class="nav-item" id="navAdminLink" href="admin.html" hidden>' in html
     # Both pages ship the same navigation markup (a state's own ledger name is
     # written by app.js from ledgerCopy(key).nav).
     rail = lambda h: re.search(r'<div class="nav-list nav-primary">.*?</div>\n<div class="nav-list nav-secondary">.*?</div>\n', h, re.S).group(0)  # noqa: E731

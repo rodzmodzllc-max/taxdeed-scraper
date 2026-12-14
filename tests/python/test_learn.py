@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -113,7 +114,8 @@ def test_learn_files_are_mirrored_and_precached():
 
 
 # ---- Learn by state (2026-12-10) ---------------------------------------------------------------------------
-# public/learn-states.json: per state and ledger, offered YES / NO / UNCLEAR, the state's own name, a summary,
+# public/learn-states.json: per state and ledger, the record's eligibility (copied from data/state_ledgers.csv by
+# scripts/build_learn_eligibility.py - the same record as the Buyer's Guide), the state's own name, a summary,
 # key facts and the official sources. State facts may hold statute numbers (the no-digit rule above is for the
 # course lessons only). learn.json "videos" maps each ledger, and the not-offered clip, to a same-origin file.
 STATES_FILE = REPO / "public" / "learn-states.json"
@@ -132,7 +134,8 @@ def test_learn_states_file_is_valid():
         assert re.fullmatch(r"[A-Z]{2}", code) and st["name"].strip()
         for ledger, x in st["ledgers"].items():
             assert ledger in LEDGERS
-            assert x["offered"] in {"YES", "NO", "UNCLEAR"}, (code, ledger)
+            assert "offered" not in x, (code, ledger, "Learn keeps no second, hand-written offered answer")
+            assert x["eligibility"] in ELIGIBILITIES, (code, ledger)
             assert isinstance(x["summary"], str) and x["summary"].strip(), (code, ledger)
             assert isinstance(x["key_facts"], list) and all(isinstance(f, str) and f.strip() for f in x["key_facts"])
             assert isinstance(x["sources"], list)
@@ -152,8 +155,61 @@ def test_every_app_state_in_the_file_has_three_ledgers():
 def test_yes_and_no_cite_an_https_source():
     for code, st in LEARN_STATES["states"].items():
         for ledger, x in st["ledgers"].items():
-            if x["offered"] in {"YES", "NO"}:
+            if x["eligibility"] in {"OFFERED", "COUNTY_DEPENDENT", "NOT_OFFERED"}:
                 assert any(s["url"].startswith("https://") for s in x["sources"]), (code, ledger)
+
+
+# ---- One truth for "is this sold in this state" (2026-12-14) ------------------------------------------------
+# Audit: Learn said "Not sold in Wyoming" for Auctions while the app listed Albany's lien sale there, and "Not
+# sold in Texas" for Liens while the Buyer's Guide said "Not established". Learn now reads the same record:
+# data/state_ledgers.csv eligibility == learn-states.json eligibility == buyers-guide.json offered.
+ELIGIBILITIES = {"OFFERED", "NOT_OFFERED", "COUNTY_DEPENDENT", "NOT_VERIFIED", "SOURCE_RESTRICTED"}
+
+
+def ledger_records():
+    import csv
+    with (REPO / "data" / "state_ledgers.csv").open(encoding="utf-8", newline="") as f:
+        return {(r["state"], r["ledger"]): (r["eligibility"] or "NOT_VERIFIED") for r in csv.DictReader(f)}
+
+
+def test_learn_eligibility_is_the_ledger_record():
+    rec = ledger_records()
+    for code, st in LEARN_STATES["states"].items():
+        for ledger, x in st["ledgers"].items():
+            assert x["eligibility"] == rec.get((code, ledger), "NOT_VERIFIED"), (code, ledger)
+
+
+def test_learn_and_buyers_guide_agree_on_offered():
+    for code, st in GUIDE["states"].items():
+        for ledger, g in st["ledgers"].items():
+            assert LEARN_STATES["states"][code]["ledgers"][ledger]["eligibility"] == g["offered"], (code, ledger)
+
+
+def test_learn_eligibility_copy_is_current():
+    out = subprocess.run([sys.executable, "scripts/build_learn_eligibility.py", "--check"], cwd=REPO, capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+
+
+def test_not_sold_only_from_a_not_offered_record():
+    js = (REPO / "public" / "learn.js").read_text(encoding="utf-8")
+    # The card's look comes from the record's eligibility, never from a hand-written field.
+    assert "x.offered" not in js
+    assert 'v === "NOT_OFFERED" ? "NO"' in js
+    assert "Not verified yet for" in js and "Not confirmed yet for" not in js
+    for code, st in LEARN_STATES["states"].items():
+        for ledger, x in st["ledgers"].items():
+            if x["eligibility"] == "NOT_OFFERED":
+                continue
+            # A card that is not NOT_OFFERED never says, in its own name or first words, that the state does not sell it.
+            assert not re.match(r"None\b", x["local_name"]), (code, ledger, x["local_name"])
+            assert not re.match(r"^[A-Z][\w .]+ (does not|no longer) (sell|offer)", x["summary"]), (code, ledger)
+
+
+def test_not_offered_caption_names_no_single_ledger():
+    vtt = (REPO / "media" / "not-offered.en.vtt").read_text(encoding="utf-8")
+    assert "Pick Available or Auctions" not in vtt
+    assert re.search(r"Open one of the other two lists\s+to see what this state does sell\.", vtt)
+    assert LEARN["videos"]["notOffered"]["captions"].startswith("/media/not-offered.en.vtt?v=")
 
 
 @pytest.mark.parametrize("phrase", ["good deal", "great deal", "you will earn", "profit", "should buy", "should invest", "safe investment", "risk-free"])
@@ -196,7 +252,7 @@ def test_learn_by_state_spanish():
     for t in needed:
         assert t.split("@")[0].strip() in js, f"not drawn by learn.js any more: {t}"
         assert t in strings, t
-    for p in ["Offered in (.+)", "Not sold in (.+)", "Not confirmed yet for (.+)"]:
+    for p in ["Offered in (.+)", "Offered county by county in (.+)", "Offered parish by parish in (.+)", "Not sold in (.+)", "Not verified yet for (.+)"]:
         assert p in patterns, p
     # The state text itself stays in English, like the Buyer's Guide answers.
     assert js.count("data-no-lang") >= 5
