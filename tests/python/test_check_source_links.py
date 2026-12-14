@@ -249,6 +249,7 @@ def test_main_writes_in_batches_as_checks_finish(monkeypatch, tmp_path):
     monkeypatch.setenv("SUPABASE_SERVICE_KEY", "k")
     monkeypatch.setattr(csl, "REGISTRY", tmp_path / "none.csv")
     monkeypatch.setattr(csl, "EVIDENCE", tmp_path / "none.json")
+    monkeypatch.setattr(csl, "GUIDE", tmp_path / "none-guide.json")
     monkeypatch.setattr(csl, "read_property_urls", lambda base, h, refs: 0)
     written = []
     monkeypatch.setattr(csl.Db, "table_exists", lambda self: True)
