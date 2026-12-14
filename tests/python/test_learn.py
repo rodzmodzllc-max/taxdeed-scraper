@@ -1,7 +1,10 @@
 """Learn page lessons (public/learn.json, public/learn.js, docs/learn.md).
 
-Three free courses, one per ledger, five lessons each in the Buyer's Guide journey order; every lesson
-has a title, body paragraphs, 3-5 "what to do" steps and a journey step to link to in the guide. Content
+Three free courses, one per ledger, five lessons each in the Buyer's Guide journey order, plus a fourth
+course, "Before you buy" (2026-12-14: the questions beginners in the groups ask most - who can buy, tax sale
+vs foreclosure, claims that may survive, redeemable deeds, before you pay for a course), and Myth vs fact
+cards. Every lesson has a title, body paragraphs, 3-5 "what to do" steps and a journey step to link to in
+the guide. Content
 rules: general education only - no number, percentage or dollar amount anywhere (state and county facts
 live in the sourced Buyer's Guide), no advice wording, the disclaimer on every lesson, and a Spanish
 entry in lang-es.js for every string a reader sees. The "coming soon" cards carry no price.
@@ -21,6 +24,7 @@ LEARN = json.loads((REPO / "public" / "learn.json").read_text(encoding="utf-8"))
 GUIDE = json.loads((REPO / "public" / "buyers-guide.json").read_text(encoding="utf-8"))
 LEDGERS = {"AUCTIONS", "AVAILABLE", "LIENS_CERTIFICATES"}
 STEPS = ["find", "check", "buy", "after", "risks"]
+BEFORE = ["before-who-can-buy", "before-not-foreclosure", "before-liens-survive", "before-redeemable-deed", "before-paid-course"]
 
 
 def lessons():
@@ -37,11 +41,13 @@ def visible_strings():
         out += [lesson["title"], *lesson["body"], *lesson["steps"]]
     for s in LEARN["coming_soon"]:
         out += [s["title"], s["text"]]
+    for m in LEARN["myths"]:
+        out += [m["myth"], m["fact"]]
     return out
 
 
 def test_three_ledgers_five_lessons_each():
-    courses = LEARN["courses"]
+    courses = [c for c in LEARN["courses"] if c.get("ledger")]
     assert len(courses) == 3
     assert {c["ledger"] for c in courses} == LEDGERS
     for c in courses:
@@ -49,17 +55,61 @@ def test_three_ledgers_five_lessons_each():
         assert [lesson["guide_step"] for lesson in c["lessons"]] == STEPS
 
 
+def test_before_you_buy_course():
+    others = [c for c in LEARN["courses"] if not c.get("ledger")]
+    assert [c["id"] for c in others] == ["before-you-buy"], "one course outside the ledgers, kept short"
+    c = others[0]
+    assert c["title"] == "Before you buy" and LEARN["courses"][-1] is c, "it follows the three ledger courses"
+    assert [lesson["id"] for lesson in c["lessons"]] == BEFORE
+    for lesson in c["lessons"]:
+        assert lesson["ledger"] in LEDGERS, "a lesson outside a ledger course names the ledger its guide link opens"
+    by_id = {lesson["id"]: lesson for lesson in c["lessons"]}
+    # Redeemable deeds: the Texas guide is the sourced example.
+    red = by_id["before-redeemable-deed"]
+    assert red["guide_state"] == "TX" and "TX" in GUIDE["states"] and red["guide_step"] == "after"
+    text = lambda i: " ".join([by_id[i]["title"], *by_id[i]["body"], *by_id[i]["steps"]])
+    assert "LLC" in text("before-who-can-buy") and "outside the United States" in text("before-who-can-buy")
+    assert "taxpayer identification number" in text("before-who-can-buy"), "the IRS taxpayer form, named without its number"
+    assert "IRS" in text("before-liens-survive") and "easements" in text("before-liens-survive") and "code" in text("before-liens-survive")
+    assert "redeemable deed" in text("before-redeemable-deed") and "Texas" in text("before-redeemable-deed")
+    assert "mortgage" in text("before-not-foreclosure")
+    # Before you pay for a course: neutral, names no one.
+    course = text("before-paid-course")
+    for name in ["Tax Lien Code", "Ted Thomas", "RealPropPro", "FastLien", "NTLA"]:
+        assert name.lower() not in course.lower(), name
+    assert "refund" in course
+
+
+def test_myth_vs_fact_cards():
+    myths = LEARN["myths"]
+    assert 5 <= len(myths) <= 8
+    ids = [m["id"] for m in myths]
+    assert len(ids) == len(set(ids)) and all(re.fullmatch(r"myth-[a-z-]+", i) for i in ids)
+    for want in ["myth-free-houses", "myth-always-pays", "myth-own-day-you-win"]:
+        assert want in ids, want
+    for m in myths:
+        assert set(m) <= {"id", "ledger", "guide_step", "guide_state", "myth", "fact"}
+        assert m["myth"].strip() and m["fact"].strip()
+        assert m["ledger"] in LEDGERS and m["guide_step"] in STEPS, "every card links to its Buyer's Guide step"
+    js = (REPO / "public" / "learn.js").read_text(encoding="utf-8")
+    assert "data-learn-myths" in js and "data-learn-myth-guide" in js
+    myths_js = js[js.index("function mythsHtml"):js.index("function soonHtml")]
+    assert "data-learn-disclaimer" in myths_js, "the disclaimer closes the myth cards too"
+
+
 def test_every_lesson_has_title_body_steps_and_a_guide_step():
     guide_steps = {s["id"] for s in GUIDE["journey"]["steps"]}
     ids = set()
     for c, lesson in lessons():
+        assert (lesson.get("ledger") or c.get("ledger")) in LEDGERS, lesson["id"]
+        assert lesson.get("guide_state", "TX") in GUIDE["states"], lesson["id"]
         assert lesson["id"] not in ids and re.fullmatch(r"[a-z-]+", lesson["id"])
         ids.add(lesson["id"])
         assert lesson["title"].strip()
         assert isinstance(lesson["body"], list) and 1 <= len(lesson["body"]) <= 3 and all(p.strip() for p in lesson["body"])
         assert isinstance(lesson["steps"], list) and 3 <= len(lesson["steps"]) <= 5 and all(s.strip() for s in lesson["steps"])
         assert lesson["guide_step"] in guide_steps, f"{lesson['id']}: not a Buyer's Guide journey step"
-    assert len(ids) == 15
+    assert len(ids) == 20
 
 
 def test_no_percentages_or_dollar_amounts_anywhere():

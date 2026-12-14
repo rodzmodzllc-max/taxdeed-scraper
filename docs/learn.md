@@ -28,7 +28,7 @@ All four data/module files are mirrored (`sync-public-to-root.yml` FILES, `DEPLO
   is in the header. Not a separate account-menu entry: the menu is capped short (`tests/audit/simpler-app.mjs`).
 - **Guide character:** an inline SVG avatar in the app's forest / brass (no image file, no outside service) and a
   one-line greeting from `learn.json`.
-- **Courses:** one per ledger in the app's names (Available, Auctions, Liens & Certificates), five lessons each in the
+- **Courses:** one per ledger, plus "Before you buy" (below), in the app's names (Available, Auctions, Liens & Certificates), five lessons each in the
   Buyer's Guide journey order: Find it, Check before you commit, How to buy, After you buy, Risks. Each lesson: short
   paragraphs, 3-5 "What to do" steps, a link to the Buyer's Guide step, a line to ask the county office, a title
   company or an attorney, and the footer "Educational only. Not legal, tax or investment advice."
@@ -41,6 +41,17 @@ All four data/module files are mirrored (`sync-public-to-root.yml` FILES, `DEPLO
   it. No button is drawn where the browser has no speech engine. No network, no key.
 - **Progress:** "Mark as done" per lesson, stored in `localStorage` `tdw_learn_done_v1` (a list of lesson ids); each
   course shows "N of 5 done". Nothing is sent to the server.
+- **Before you buy** (2026-12-14, from the questions beginners ask most in the tax-sale groups,
+  `out/ads/learn-research/group-questions.md`): a fourth course after the three ledger courses, no ledger of its own
+  (`data-learn-course="before-you-buy"`, brass top rule), five lessons: Who can buy (individuals, companies / LLCs,
+  buyers outside the United States, the IRS taxpayer forms named without their numbers), Tax sale or mortgage
+  foreclosure?, Claims that may survive a tax sale (federal tax liens and the IRS's own redemption right in general
+  terms, code / utility / assessment liens, easements and restrictions), Redeemable deeds (links to the **Texas**
+  guide: a lesson may carry `ledger` and `guide_state`; `ctx.guideHref(ledger, step, state)` opens that state's page)
+  and Before you pay for a course (a neutral checklist, names no one; `test_learn.py` checks for known names).
+- **Myth vs fact** (`learn.json` `myths`, `mythsHtml()`): seven cards after the courses, each a myth, the general fact
+  and a link to the Buyer's Guide step with the sourced rule for the reader's state, then the disclaimer. Same rules
+  as the lessons (no digits, no advice, "guarantee" only as "does not guarantee", Spanish for every string).
 - **Coming soon:** County walkthroughs, Printable county checklists, Live monthly Q&A, Practice case studies. Muted
   cards with the words "Coming soon"; no price, no link, no button.
 
