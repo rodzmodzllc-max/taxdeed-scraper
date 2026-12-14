@@ -41,6 +41,7 @@ import os
 import ssl
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -144,15 +145,46 @@ def _with_retry(fn, *, retries: int, sleep):
     return None
 
 
-def layer_metadata(src, *, opener=urllib.request.urlopen) -> tuple[str, str]:
+def _transport_cause(exc: Exception) -> str:
+    """A short, value-free name for why a request failed (HTTP status, timeout,
+    TLS, connection), so a failed read says why in the job log."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return f"HTTP_{exc.code}"
+    reason = getattr(exc, "reason", exc)
+    if isinstance(reason, TimeoutError) or isinstance(exc, TimeoutError) or "timed out" in str(reason).lower():
+        return "TIMEOUT"
+    if isinstance(reason, ssl.SSLError):
+        return "TLS"
+    if isinstance(exc, (urllib.error.URLError, OSError)):
+        return "CONNECTION"
+    return type(exc).__name__.upper()
+
+
+def layer_metadata(src, *, opener=urllib.request.urlopen, sleep=time.sleep,
+                   retries: int = LAYER_RETRIES, causes: dict | None = None) -> tuple[str, str]:
     """(object-id field, '') for an ArcGIS layer that publishes polygons and
     answers GeoJSON, else ('', reason). Read live on every run, so a layer
-    that changed its geometry type is refused, never guessed."""
-    try:
-        meta = _get_json(f"{src.layer_url}?f=json", opener=opener)
-    except Exception:  # noqa: BLE001
-        return "", "LAYER_METADATA_UNREADABLE"
-    if not isinstance(meta, dict) or "error" in meta:
+    that changed its geometry type is refused, never guessed. A transport
+    error or an error answer is retried like a query batch (2026-12-10: four
+    manual runs each lost one to four layers to a single failed metadata
+    request while the same hosts answered the next run); the last failure's
+    cause is counted in `causes` as LAYER_METADATA_<cause>."""
+    last: list[str] = []
+
+    def ask():
+        try:
+            meta = _get_json(f"{src.layer_url}?f=json", opener=opener)
+        except Exception as exc:  # noqa: BLE001 - a transport error is a failed attempt
+            last[:] = [_transport_cause(exc)]
+            return None
+        if not isinstance(meta, dict) or "error" in meta:
+            last[:] = ["ERROR_ANSWER"]
+            return None
+        return meta
+    meta = _with_retry(ask, retries=retries, sleep=sleep)
+    if meta is None:
+        if causes is not None and last:
+            causes[f"LAYER_METADATA_{last[0]}"] = 1
         return "", "LAYER_METADATA_UNREADABLE"
     if meta.get("geometryType") != "esriGeometryPolygon":
         return "", "LAYER_NOT_POLYGON"
@@ -198,7 +230,7 @@ def layer_read(src, records: list[dict], *, opener=urllib.request.urlopen, sleep
     if getattr(cfg, "legacy_tls_renegotiation", False) and opener is urllib.request.urlopen:
         opener = legacy_tls_opener()
     if cfg.transport == "arcgis":
-        oid, why = layer_metadata(src, opener=opener)
+        oid, why = layer_metadata(src, opener=opener, sleep=sleep, retries=retries, causes=counts)
         if why:
             counts[why] = 1
             return "INCOMPLETE", [], counts
