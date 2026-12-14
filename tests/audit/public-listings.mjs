@@ -143,7 +143,9 @@ check('soldFailureSaysSo', (await (await open('listings/florida-sold-prices.html
   check('previewOnDesktop', await wide.locator('.auth-preview .ap-col').count() === 3 && /Real properties/i.test(await wide.locator('.auth-preview-note').innerText()) && !(await wide.locator('#authStrip').isVisible()));
   for (const how of ['down', 'old']) {
     const ph = await signIn(390, how), dk = await signIn(1280, how);
-    check('previewGone ' + how, !(await ph.locator('#authStrip').isVisible()) && /Illustrative/i.test(await dk.locator('.auth-preview-note').innerText()));
+    // 2026-12-14: no drawn sample in the static page - without fresh data nothing is drawn.
+    check('previewGone ' + how, !(await ph.locator('#authStrip').isVisible()) && await dk.locator('.auth-preview .ap-card, .auth-preview-card').count() === 0
+      && !(await dk.locator('.auth-preview-note').isVisible()) && !/Sample|Example|Illustrative/.test(await dk.locator('#authGate').innerText()));
   }
 }
 check('noPageErrors', errors.length === 0, errors);

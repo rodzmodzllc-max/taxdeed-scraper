@@ -11,7 +11,15 @@ import check_deployed_branding as C  # noqa: E402
 
 def test_repository_pages_pass_the_deployed_check():
     for page in C.PAGES:
-        assert C.check_page((REPO / "public" / page).read_text(encoding="utf-8")) == [], page
+        assert C.check_page((REPO / "public" / page).read_text(encoding="utf-8"), page) == [], page
+
+
+def test_a_title_may_name_its_own_state_only():
+    html = ('<title>{} Tax Sale Properties — TAXACQ</title><div id="authGate"><h1>TAXACQ</h1>'
+            '<p class="auth-tagline">Tax Acquisition Intelligence</p></div><div id="pendingGate">')
+    assert C.check_page(html.format("Texas"), "tx.html") == []
+    assert any("title names a state" in p for p in C.check_page(html.format("Texas"), "la.html"))
+    assert any("title names a state" in p for p in C.check_page(html.format("Texas"), "index.html"))
 
 
 def test_the_old_florida_shell_is_reported():

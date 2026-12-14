@@ -4334,3 +4334,16 @@ Details and the lists checked but not added: `docs/new-sources-2026-10-26.md` ("
   AVAILABLE), `mn_itasca_emv_auction` (AUCTIONS), `mn_crowwing_otc`. `tabular.text_line_rows()` is
   `pdf_text_line_rows`' rule over already-extracted lines; a money cell printed with stray spaces is joined. Owner
   columns are never mapped. Live rows 2026-12-10: 22 / 160 / 378 / 275 / 6 / 21 / 153. `sw.js` -> `tdw-shell-v231`.
+## Public-page gaps (2026-12-14, PR open, no migration)
+
+- **Static pages carry one h1**, the sign-in wordmark in `#authGate`. The pending / plan wordmarks and the Home, List and
+  Map titles are `h2.as-h1`, styled like h1 (styles.css / identity.css selectors name `.as-h1`).
+- **No placeholder listing in static HTML.** `.auth-preview` ships empty and `.auth-preview-note` hidden; app.js
+  `installSignupPreview()` draws real public examples or nothing.
+- **No admin link in public markup.** `#navAdminLink` / `#adminAreaLink` have no href; app.js `adminHref()` adds
+  `admin.html` for a server-read admin only. robots.txt disallows `/admin.html` and `/admin$`.
+- **State pages are titled by their state** ("Texas Tax Sale Properties — TAXACQ"; `build_state_page.page_title()`);
+  the sign-in card still names no state, and `check_deployed_branding.py` allows a title to name only its own state.
+- index.html carries Organization + WebSite JSON-LD with the public name only (no legal name: the company is not formed).
+- The Florida lien label reads "Lien notes from our own research" (`LIEN_NOTES_LABEL`; `lien_level` is hand research).
+- `sw.js` -> `tdw-shell-v234`.

@@ -40,7 +40,7 @@ def test_n01_shell_navigation_pages_ledger_entries_and_actions_on_both_pages():
         assert not re.search(r'class="nav-(bottom-)?item[^"]*" data-page="[a-z]+" data-ledger=', html)
         assert "Liens &amp; Certs<" not in html                      # the full ledger name only
         # The admin entry is hidden until the server profile says admin.
-        assert '<a class="nav-item" id="navAdminLink" href="admin.html" hidden>' in html
+        assert '<a class="nav-item" id="navAdminLink" hidden>' in html   # 2026-12-14: href added by app.js for an admin only
     # Both pages ship the same navigation markup (a state's own ledger name is
     # written by app.js from ledgerCopy(key).nav).
     rail = lambda h: re.search(r'<div class="nav-list nav-primary">.*?</div>\n<div class="nav-list nav-secondary">.*?</div>\n', h, re.S).group(0)  # noqa: E731
@@ -167,6 +167,6 @@ def test_n09_watchlist_folds_the_same_parcel_across_ledgers_and_is_a_destination
 
 
 def test_n10_service_worker_bumped_and_root_mirror_matches_public():
-    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v232"') == 1
+    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v234"') == 1
     for f in ("app.js", "styles.css", "sw.js", "index.html", "tx.html", "explore.css"):
         assert (REPO / f).read_bytes() == (REPO / "public" / f).read_bytes(), f
