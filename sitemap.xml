@@ -50,11 +50,15 @@
   <url><loc>https://taxacq.com/guides/start</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/redemption</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/lien-states</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/al/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/al/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/az/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/az/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/co/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/co/douglas</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/fl/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/fl/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/fl/alachua</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/fl/bay</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/fl/bradford</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -114,8 +118,10 @@
   <url><loc>https://taxacq.com/guides/fl/walton</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/fl/washington</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/la/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/la/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/la/east-baton-rouge</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/mi/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mi/alcona</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mi/alger</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mi/allegan</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -195,25 +201,32 @@
   <url><loc>https://taxacq.com/guides/mi/wayne</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mi/wexford</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mn/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/mn/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mn/hubbard</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mn/ramsey</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mn/wright</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/mo/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mo/jackson</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/mo/st-louis-city</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/ok/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/ok/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/ok/oklahoma</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/pa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/pa/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/pa/allegheny</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/pa/fayette</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/sc/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/sc/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/sc/georgetown</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/sc/horry</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/sc/oconee</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/sc/york</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/tn/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/tn/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/tn/shelby</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/tx/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/tx/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/tx/anderson</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/tx/angelina</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/tx/aransas</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -349,9 +362,31 @@
   <url><loc>https://taxacq.com/guides/tx/zapata</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/tx/zavala</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/wi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/guides/wi/over-the-counter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/wi/dane</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/wi/green</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/wy/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://taxacq.com/guides/wy/albany</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/available-find</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/available-check</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/available-buy</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/available-after</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/available-risks</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/auctions-find</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/auctions-check</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/auctions-buy</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/auctions-after</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/auctions-risks</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/liens-find</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/liens-check</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/liens-buy</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/liens-after</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/liens-risks</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/before-who-can-buy</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/before-not-foreclosure</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/before-liens-survive</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/before-redeemable-deed</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://taxacq.com/learn/before-paid-course</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <!-- guides:end -->
 </urlset>

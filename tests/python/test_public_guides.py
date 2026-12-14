@@ -75,7 +75,9 @@ def test_page_counts_follow_the_guide_data():
         assert (GUIDES / st.lower() / "index.html").exists(), st
         with_verified = [c for c, cd in state.get("counties", {}).items()
                          if any(a.get("status") == "VERIFIED" for L in cd.values() for a in L.get("answers", []))]
-        assert len(list((GUIDES / st.lower()).glob("*.html"))) == len(with_verified) + 1, st
+        otc = state["ledgers"]["AVAILABLE"].get("offered") in ("OFFERED", "COUNTY_DEPENDENT")   # over-the-counter.html
+        assert (GUIDES / st.lower() / "over-the-counter.html").exists() == otc, st
+        assert len(list((GUIDES / st.lower()).glob("*.html"))) == len(with_verified) + 1 + otc, st
 
 
 def test_pages_are_well_formed_script_free_and_links_resolve():
@@ -93,7 +95,7 @@ def test_pages_are_well_formed_script_free_and_links_resolve():
             if href.startswith("/guides/"):
                 assert target(href).exists(), (p, href)
             elif href.startswith("/") and not href.startswith("//"):
-                path = href.lstrip("/").split("?")[0] or "index.html"
+                path = re.split(r"[?#]", href.lstrip("/"))[0] or "index.html"
                 # Clean addresses (2026-11-21): /tx is served from tx.html.
                 assert (REPO / path).exists() or (REPO / (path + ".html")).exists(), (p, href)
         for a in c.ext_links:

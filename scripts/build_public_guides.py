@@ -10,7 +10,11 @@ Outputs (repository ROOT, like sitemap.xml / robots.txt - never mirrored from pu
   guides/redemption.html            can the old owner take it back: every state's verified answer on one page
   guides/<st>/index.html            one page per state: statewide verified answers, "After you win" + counties
   guides/<st>/<county-slug>.html    one page per county with at least one county-level VERIFIED answer
+  guides/lien-states.html           which states sell tax lien certificates (state_ledgers.csv eligibility + VERIFIED answers)
+  guides/<st>/over-the-counter.html one per state whose AVAILABLE eligibility is OFFERED or COUNTY_DEPENDENT
   guides/guides.css                 the shared stylesheet (TAXACQ palette)
+  learn/index.html, learn/<id>.html the Learn lessons from public/learn.json (the app's #/learn stays)
+  list-your-company.html            the company directory page; the form is unchanged (root-only since 2026-12-14)
   sitemap.xml                       the guide URLs between the "guides:start" / "guides:end" markers
 
 What a page carries (and never carries):
@@ -190,7 +194,36 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 .sf-brand{grid-column:1 / -1;max-width:none}.sf-legal{grid-column:1 / -1}
 .sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;column-gap:1.5rem}
 .sf-states-row{display:block}.sf-states-row .sf-head{margin:0 0 .5rem}.sf-bottom{flex-direction:column}}
+/* Learn lessons, the tax lien states page and the company page (2026-12-14). */
+.l-kicker{margin:0 0 .3rem;font-family:Montserrat,sans-serif;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.l-steps li,.l-lessons li{margin:.35rem 0}
+.l-lessons a{display:inline-flex;align-items:center;min-height:40px}
+.l-course{margin:1.6rem 0}
+.l-myth{background:var(--white);border:1px solid var(--mist);border-radius:6px;padding:.7rem 1rem;margin:.6rem 0}
+.l-myth p{margin:.25rem 0}
+.l-myth span{display:inline-block;min-width:3.2rem;font-family:Montserrat,sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.l-myth-m span{color:var(--rust)}
+.l-myth-f span{color:var(--sage)}
+.l-soon{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
+.l-soon li{border:1px dashed var(--mist);border-radius:6px;padding:.7rem 1rem;background:var(--white)}
+.l-soon h3{margin:.3rem 0 .2rem}
+.l-soon p{margin:0;color:var(--ink-soft);font-size:.92rem}
+.l-soon-tag,.lc-example-tag{display:inline-block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ink-soft);border-radius:3px;padding:.05rem .45rem;color:var(--ink-soft)}
+.l-disclaimer{border-left:4px solid var(--forest);background:var(--white);padding:.6rem .9rem;margin:1.6rem 0}
+.l-pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;margin:1.4rem 0}
+.l-pager a{display:inline-flex;align-items:center;min-height:44px}
+.l-state{background:var(--white);border:1px solid var(--mist);border-radius:6px;padding:.4rem 1rem .6rem;margin:.8rem 0;scroll-margin-top:1rem}
+.l-state h3{margin:.6rem 0 .3rem}
+.g-lc{--line:var(--mist);--brand:var(--forest);--card:var(--white);--link:var(--forest);--paper:var(--ivory);--warn-bg:#FEF3C7;--warn-ink:#78350F}
+.lc-example{margin:1rem 0 1.6rem;border:2px dashed var(--ink-soft);border-radius:8px;padding:.8rem 1rem;background:var(--white)}
+.lc-example figcaption{font-size:.88rem;color:var(--ink-soft);margin:0 0 .5rem}
+.lc-example .ch-listed-head{font-family:Montserrat,sans-serif;font-weight:500;margin:.4rem 0}
+.lc-example .ch-list{list-style:none;padding:0;margin:0}
+.lc-example .ch-list li{display:grid;gap:.15rem;border-top:1px solid var(--mist);padding:.5rem 0}
+.lc-example .ch-list span{font-size:.92rem;color:var(--ink-soft)}
+.lc-example .ch-note{font-size:.85rem;color:var(--ink-soft);margin:.4rem 0 0}
 @media (prefers-color-scheme:dark){
+.g-lc{--warn-bg:#3A2A08;--warn-ink:#FDE68A}
 :root{--ivory:#141C18;--ink:#E7ECE8;--ink-soft:#AFC0B5;--mist:#2E3B34;--white:#1B2620;--forest:#9FC2AD;
 --sage:#8FB397;--rust:#E09068;--plum:#C7A0CB}
 .g-top{background:#1F3A2E}
@@ -267,7 +300,8 @@ def merged(state: dict, ledger: str, county: str | None) -> dict[str, tuple[dict
 
 # ------------------------------------------------------------------ page parts
 
-def head(title: str, description: str, rel: str, jsonld: list[dict], toc_layout: bool = False) -> str:
+def head(title: str, description: str, rel: str, jsonld: list[dict], toc_layout: bool = False,
+         extra_head: str = "") -> str:
     main_cls = "g-main g-has-toc" if toc_layout else "g-main"
     ld = "\n".join(
         '<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
@@ -297,11 +331,11 @@ def head(title: str, description: str, rel: str, jsonld: list[dict], toc_layout:
 {ld}
 <script defer src="/boot.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "db5605bc34624f0ea18e3dc4a2734c73"}}'></script>
-</head>
+{extra_head}</head>
 <body>
 <header class="g-top"><div class="g-top-inner">
 <a class="g-brand" href="/">{BRAND}<small>Tax Acquisition Intelligence</small></a>
-<nav class="g-top-nav" aria-label="TAXACQ"><a class="g-top-cta" href="/listings/">Listings</a> <a class="g-top-cta" href="/guides/">County guides</a></nav>
+<nav class="g-top-nav" aria-label="TAXACQ"><a class="g-top-cta" href="/listings/">Listings</a> <a class="g-top-cta" href="/guides/">County guides</a> <a class="g-top-cta" href="/learn/">Learn</a></nav>
 </div></header>
 <main class="{main_cls}" id="main">
 """
@@ -404,7 +438,8 @@ def open_line(q: dict, a: dict | None, unit_word: str) -> str:
     return f'<li>{esc(q["question"])}<span>{esc(why)}</span></li>'
 
 
-def ledger_section(doc: dict, state: dict, ledger: str, county: str | None) -> tuple[str, list[str], tuple[int, int]]:
+def ledger_section(doc: dict, state: dict, ledger: str, county: str | None,
+                   after_href: str = "#after-you-win") -> tuple[str, list[str], tuple[int, int]]:
     """The ledger's block, or '' when it has no verified answer; also the verified dates shown and
     (answered, total) for the table of contents. Questions follow the journey steps."""
     ans = merged(state, ledger, county)
@@ -437,7 +472,7 @@ def ledger_section(doc: dict, state: dict, ledger: str, county: str | None) -> t
         out += [answer_html(q, ans[q["id"]][0], ans[q["id"]][1], unit_word, county is not None)
                 for q in in_step if is_v(q) and q not in moved]
         if moved:
-            out.append('<p class="g-moved">Answered in <a href="#after-you-win">After you win</a>: '
+            out.append(f'<p class="g-moved">Answered in <a href="{after_href}">After you win</a>: '
                        + " · ".join(esc(q["question"]) for q in moved) + "</p>")
         rest = [open_line(q, ans.get(q["id"], (None, ""))[0], unit_word) for q in in_step if not is_v(q)]
         if rest:
@@ -989,6 +1024,337 @@ def alert_page(title: str, body: str) -> str:
 """
 
 
+# ------------------------------------------------------------------ more public pages (2026-12-14, SEO audit C2-C3, A1)
+
+LEARN_JSON = REPO / "public" / "learn.json"
+LEDGERS_CSV = REPO / "data" / "state_ledgers.csv"
+LEARN_DIR = REPO / "learn"            # /learn/ and /learn/<lesson-id>; root-only like guides/
+COMPANY_PAGE = REPO / "list-your-company.html"   # root-only since 2026-12-14 (was mirrored from public/)
+LEDGER_SLUGS = {"AVAILABLE": "lands", "AUCTIONS": "auctions", "LIENS_CERTIFICATES": "certificates"}  # the app's routes
+SELLS = ("OFFERED", "COUNTY_DEPENDENT")
+ELIGIBILITY_WORDS = {"OFFERED": "Sold statewide", "COUNTY_DEPENDENT": "Depends on the county",
+                     "NOT_VERIFIED": "Not verified yet", "NOT_OFFERED": "Not offered",
+                     "SOURCE_RESTRICTED": "Source restricted"}
+# What each state's available-without-an-auction list is called (AVAILABLE_TERMS plus the states it leaves out). A state
+# whose AVAILABLE eligibility is OFFERED or COUNTY_DEPENDENT and has no name here fails the build.
+OTC_NAMES = {**AVAILABLE_TERMS, "FL": "Lands Available for Taxes", "AZ": "Tax-Deeded Land",
+             "AL": "State-Held Tax-Delinquent Property", "WI": "Tax-Foreclosed County Land"}
+
+
+def eligibility() -> dict[tuple[str, str], dict]:
+    import csv
+    with LEDGERS_CSV.open(encoding="utf-8", newline="") as f:
+        return {(r["state"], r["ledger"]): r for r in csv.DictReader(f)}
+
+
+def lesson_ld(title: str, description: str, rel: str) -> dict:
+    return {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": description,
+            "url": url_for(rel), "inLanguage": "en-US", "isAccessibleForFree": True,
+            "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
+
+
+def first_sentence(text: str, limit: int = 155) -> str:
+    m = re.match(r"(.+?[.!?])(\s|$)", text)
+    out = m.group(1) if m else text
+    return out if len(out) <= limit else out[:limit - 1].rsplit(" ", 1)[0] + "…"
+
+
+def learn_lessons(learn: dict) -> list[tuple[dict, dict]]:
+    """(course, lesson) in course order; lesson ids are the page names."""
+    out = [(c, l) for c in learn["courses"] for l in c["lessons"]]
+    ids = [l["id"] for _, l in out]
+    if len(ids) != len(set(ids)) or "index" in ids or any(not re.fullmatch(r"[a-z0-9-]+", i) for i in ids):
+        raise SystemExit("learn.json: lesson ids must be unique, lower-case words with hyphens, never 'index'")
+    return out
+
+
+def lesson_ledger(course: dict, lesson: dict) -> str:
+    return lesson.get("ledger") or course.get("ledger") or "AUCTIONS"
+
+
+def learn_disclaimer(learn: dict) -> str:
+    return f'<p class="l-disclaimer"><strong>{esc(learn["disclaimer"])}</strong> Rules differ by state and county; the office that runs the sale decides.</p>'
+
+
+def myth_cards(myths: list[dict]) -> str:
+    return "".join(f'<div class="l-myth"><p class="l-myth-m"><span>Myth</span> {esc(m["myth"])}</p>'
+                   f'<p class="l-myth-f"><span>Fact</span> {esc(m["fact"])}</p></div>' for m in myths)
+
+
+def lesson_page(doc: dict, learn: dict, course: dict, lesson: dict, prev: tuple | None, nxt: tuple | None) -> str:
+    rel = f"/learn/{lesson['id']}"
+    ledger = lesson_ledger(course, lesson)
+    step = next((s for s in learn["steps"] if s["id"] == lesson["guide_step"]), {"title": lesson["guide_step"]})
+    title = f"{course['title']}: {lesson['title']} — {BRAND} Learn"
+    desc = first_sentence(lesson["body"][0])
+    trail = [("Learn", "/learn/"), (f"{course['title']}: {lesson['title']}", rel)]
+    gst = lesson.get("guide_state")
+    app = app_page(gst or "FL")
+    guide_href = f"{app}#/guide?ledger={ledger}&step={lesson['guide_step']}"
+    state_guide = (f' Or read the <a href="/guides/{gst.lower()}/">{esc(doc["states"][gst]["name"])} guide</a>, the example this '
+                   "lesson uses.") if gst and gst in doc["states"] else ""
+    steps = "".join(f"<li>{esc(x)}</li>" for x in lesson.get("steps", []))
+    myths = [m for m in learn.get("myths", []) if m.get("ledger") == ledger and m.get("guide_step") == lesson["guide_step"]]
+    pager = []
+    if prev:
+        pager.append(f'<a rel="prev" href="/learn/{prev[1]["id"]}">Previous: {esc(prev[1]["title"])}</a>')
+    if nxt:
+        pager.append(f'<a rel="next" href="/learn/{nxt[1]["id"]}">Next: {esc(nxt[1]["title"])}</a>')
+    body = [head(title, desc, rel, [lesson_ld(title, desc, rel), breadcrumb_ld(trail)]),
+            crumbs([("Learn", "/learn/"), (lesson["title"], "")]),
+            f'<p class="l-kicker">{esc(course["title"])} · {esc(step["title"])}</p>',
+            f"<h1>{esc(lesson['title'])}</h1>",
+            *[f'<p class="g-lead">{esc(t)}</p>' if i == 0 else f"<p>{esc(t)}</p>" for i, t in enumerate(lesson["body"])],
+            top_links("", ""),
+            f'<h2>What to do</h2>\n<ol class="l-steps">{steps}</ol>' if steps else "",
+            (f'<h2>Myth vs fact</h2>\n{myth_cards(myths)}' if myths else ""),
+            '<h2>Rules where you buy</h2>',
+            f'<p>This lesson is general. What the office in your state and county actually publishes is in the Buyer\'s Guide: '
+            f'<a href="{esc(guide_href)}">open the “{esc(step["title"])}” step of the Buyer\'s Guide</a>, or browse the '
+            f'<a href="/guides/">free county guides</a>.{state_guide}</p>',
+            f'<p><a class="g-start" href="/#/learn?lesson={esc(lesson["id"])}">Open this lesson in the app</a></p>',
+            learn_disclaimer(learn),
+            f'<nav class="l-pager" aria-label="Lessons">{" ".join(pager)}</nav>' if pager else "",
+            foot()]
+    return "\n".join(b for b in body if b)
+
+
+def learn_index(learn: dict) -> str:
+    rel = "/learn/"
+    title = f"Learn how tax sales work: free lessons — {BRAND}"
+    desc = ("Free, plain-language lessons on buying tax-sale property: auctions, land you can buy without an auction, and "
+            "tax liens. Find it, check it, buy it, and the risks.")
+    trail = [("Learn", rel)]
+    courses = []
+    for c in learn["courses"]:
+        lis = "".join(f'<li><a href="/learn/{l["id"]}">{esc(l["title"])}</a></li>' for l in c["lessons"])
+        courses.append(f'<section class="l-course"><h2>{esc(c["title"])}</h2>\n<p>{esc(c["summary"])}</p>\n'
+                       f'<ol class="l-lessons">{lis}</ol></section>')
+    soon = "".join(f'<li><span class="l-soon-tag">Coming soon</span><h3>{esc(x["title"])}</h3><p>{esc(x["text"])}</p></li>'
+                   for x in learn.get("coming_soon", []))
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc,
+          "url": url_for(rel), "inLanguage": "en-US", "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
+    body = [head(title, desc, rel, [ld, breadcrumb_ld(trail)]),
+            crumbs([("Learn", "")]),
+            "<h1>Learn how tax sales work</h1>",
+            '<p class="g-lead">Short lessons in plain words: how each kind of tax sale works, what to check before you '
+            "commit, how buying works, what happens after, and the risks. For what your own state and county publish, "
+            'each lesson links to the <a href="/guides/">county guides</a>.</p>',
+            top_links("", ""), *courses,
+            f'<h2>Myth vs fact</h2>\n{myth_cards(learn.get("myths", []))}' if learn.get("myths") else "",
+            f'<h2>Coming soon</h2>\n<ul class="l-soon">{soon}</ul>' if soon else "",
+            '<p><a class="g-start" href="/#/learn">Open Learn in the app</a></p>',
+            learn_disclaimer(learn), foot()]
+    return "\n".join(b for b in body if b)
+
+
+def lien_states_page(doc: dict, elig: dict) -> str:
+    rel = "/guides/lien-states"
+    title = f"Which states sell tax lien certificates? — {BRAND}"
+    desc = ("Tax lien states vs tax deed states: where TAXACQ has confirmed that tax lien certificates are sold, by state, "
+            "with each state's official answers linked and dated.")
+    trail = [("Guides", "/guides/"), ("Tax lien states", rel)]
+    states = doc["states"]
+    groups: dict[str, list[str]] = {}
+    for st in sorted(states, key=lambda s: states[s]["name"]):
+        e = elig.get((st, "LIENS_CERTIFICATES"), {}).get("eligibility") or "NOT_VERIFIED"
+        groups.setdefault(e, []).append(st)
+    dates: list[str] = []
+    qs = {q["id"]: q for q in doc["questions"]["LIENS_CERTIFICATES"]}
+
+    def card(st: str, show: tuple[str, ...]) -> str:
+        state, row = states[st], elig.get((st, "LIENS_CERTIFICATES"), {})
+        e = row.get("eligibility") or "NOT_VERIFIED"
+        ans = ledger_answers(state["ledgers"].get("LIENS_CERTIFICATES"))
+        out = [f'<section class="l-state" id="st-{st.lower()}"><h3>{esc(state["name"])} '
+               f'<span class="g-scope">{esc(ELIGIBILITY_WORDS.get(e, e))}</span></h3>']
+        if e in SELLS:
+            if row.get("meaning"):
+                out.append(f"<p>{esc(row['meaning'])}</p>")
+            if row.get("office"):
+                out.append(f'<p class="g-meta">Office: {esc(row["office"])}</p>')
+        else:
+            out.append(f"<p>Whether lien certificates are sold in {esc(state['name'])} is not verified yet in TAXACQ's state "
+                       "record.</p>")
+            if any(verified(ans[q]) for q in show if q in ans):
+                out.append(f'<p class="g-moved">What the {esc(state["name"])} guide has verified so far, from the official '
+                           "page:</p>")
+        for qid in show:
+            a = ans.get(qid)
+            if a and verified(a) and qid in qs:
+                dates.append(a["verified_on"])
+                out.append(answer_html(qs[qid], a, "state", state["unit"].lower(), False))
+        out.append(f'<p class="g-moved"><a href="/guides/{st.lower()}/">{esc(state["name"])} guide</a></p></section>')
+        return "\n".join(out)
+
+    sells = ("what_is_it", "how_to_buy", "interest_return", "redemption_period")
+    sections = []
+    for e, heading, lead, show in (
+            ("OFFERED", "Sold statewide", "The state's law provides for tax lien certificates across the state.", sells),
+            ("COUNTY_DEPENDENT", "Sold in some counties",
+             "Certificates are sold, but how and where depends on the county or the office.", sells),
+            ("NOT_OFFERED", "Not offered", "Official evidence on file says the state does not sell them.", ("what_is_it",)),
+            ("SOURCE_RESTRICTED", "Source restricted", "The official source could not be read.", ("what_is_it",)),
+            ("NOT_VERIFIED", "Not verified yet",
+             "TAXACQ's state record does not yet classify these states. That is not a statement either way. Where the "
+             "state guide has a verified answer about liens, it is shown with its official source.",
+             ("what_is_it",))):
+        if not groups.get(e):
+            continue
+        hid = "g-" + e.lower().replace("_", "-")
+        sections.append(f'<section aria-labelledby="{hid}"><h2 id="{hid}">{esc(heading)}</h2>\n<p>{esc(lead)}</p>\n'
+                        + "\n".join(card(st, show) for st in groups[e]) + "</section>")
+    known = set(groups) - set(ELIGIBILITY_WORDS)
+    if known:
+        raise SystemExit(f"lien states page: unknown eligibility {sorted(known)}")
+    modified = max(dates) if dates else doc["generated_at"]
+    content = [crumbs([("Guides", "/guides/"), ("Tax lien states", "")]),
+               "<h1>Which states sell tax lien certificates?</h1>",
+               '<p class="g-lead">A tax lien certificate is a claim on a property for unpaid taxes. It is not the property. '
+               "In a tax deed state the property itself is sold. Here is what TAXACQ has confirmed for each state it covers, "
+               "with the official answers linked.</p>",
+               top_links("", ""),
+               '<p>Can the owner pay it off? See <a href="/guides/redemption">redemption by state</a>.</p>',
+               *sections,
+               "<p>These are general rules. Ask the office that runs the sale about the certificate or property you want.</p>"]
+    call = cta("your county", None, "FL").replace("real your county listings", "real listings")
+    return "\n".join([head(title, desc, rel, [page_ld("Article", title, desc, rel, modified), breadcrumb_ld(trail)]),
+                      *content, call, foot()])
+
+
+def otc_states(doc: dict, elig: dict) -> list[str]:
+    out = [st for st in doc["states"] if elig.get((st, "AVAILABLE"), {}).get("eligibility") in SELLS]
+    missing = [st for st in out if st not in OTC_NAMES]
+    if missing:
+        raise SystemExit(f"over-the-counter pages: name the list for {missing} in OTC_NAMES")
+    return sorted(out)
+
+
+def otc_page(doc: dict, st: str, state: dict, elig: dict, counties: list[str]) -> str:
+    rel = f"/guides/{st.lower()}/over-the-counter"
+    name, unit = state["name"], state["unit"]
+    term = OTC_NAMES[st]
+    row = elig[(st, "AVAILABLE")]
+    title = f"{name} Over-the-Counter Tax Land — {BRAND}"
+    desc = (f"Buying tax-sale property in {name} without an auction ({term}): what the list is and how buying works, "
+            f"from official pages that are linked and dated.")
+    trail = [("Guides", "/guides/"), (name, f"/guides/{st.lower()}/"), ("Over the counter", rel)]
+    block, dates, counts = ledger_section(doc, state, "AVAILABLE", None, f"/guides/{st.lower()}/#after-you-win")
+    items = [("AVAILABLE", counts)] if block else []
+    here = [c for c in counties if any(verified(a) for a in (state["counties"][c].get("AVAILABLE") or {}).get("answers", []))]
+    links = "".join(f'<li><a href="/guides/{st.lower()}/{slug(c)}#l-available">{esc(place_name(c, unit))}</a></li>' for c in here)
+    county_block = (f'<h2>{esc(unit)} guides with answers about this list</h2>\n<ul class="g-list">{links}</ul>' if here else "")
+    scope = ("It is offered across the state." if row["eligibility"] == "OFFERED" else
+             f"Whether and how it is offered depends on the {unit.lower()}.")
+    see = (f'<p>See what is listed now: <a href="/listings/{st.lower()}">{esc(name)} listings</a>, or open the list in the '
+           f'<a href="{app_page(st)}#/{LEDGER_SLUGS["AVAILABLE"]}">app</a>.</p>')
+    the_cta = cta(name, None, st)
+    modified = max(dates) if dates else doc["generated_at"]
+    layout = [head(title, desc, rel, [page_ld("Article", title, desc, rel, modified), breadcrumb_ld(trail)], bool(items))]
+    if items:
+        layout.append('<div class="g-layout"><div class="g-content">')
+    body = layout + [crumbs([("Guides", "/guides/"), (name, f"/guides/{st.lower()}/"), ("Over the counter", "")]),
+                     f"<h1>Over-the-counter tax property in {esc(name)}: {esc(term)}</h1>",
+                     f'<p class="g-lead">Some tax-sale property can be bought straight from an office\'s list, without an '
+                     f"auction. People call this over the counter. In {esc(name)} the list is known as {esc(term.lower() if st != 'FL' else term)}. "
+                     f"{esc(scope)}</p>",
+                     top_links(st, name),
+                     toc(doc, items) if items else "",
+                     see, *(with_cta([block], the_cta) if block else [the_cta]), county_block,
+                     f'<p class="g-moved">The full <a href="/guides/{st.lower()}/">{esc(name)} guide</a> covers auctions and '
+                     'liens too. New to this? <a href="/learn/available-find">Learn how buying from a list works</a>.</p>']
+    body += (["</div></div>"] if items else []) + [foot()]
+    return "\n".join(b for b in body if b)
+
+
+COMPANY_RESULTS = """<!-- The form works without script: the server sends the visitor back to one of these. -->
+<p class="lc-result lc-ok" id="sent" role="status" tabindex="-1"><b>Thank you. We have your request.</b> A person reads each one. If it is approved, your company is shown to buyers in the area you chose.</p>
+<p class="lc-result lc-bad" id="problem" role="status" tabindex="-1"><b>We could not save it.</b> Please check the form and send it again. It needs a company name, a state, at least one county or the whole state, an e-mail address, a phone number or a website that starts with https, and both boxes ticked.</p>
+<p class="lc-result lc-bad" id="busy" role="status" tabindex="-1"><b>We could not save it right now.</b> The form is busy. Please send it again in an hour.</p>
+"""
+COMPANY_TERMS = """<h2 id="terms">Listing terms</h2>
+<ul>
+<li>A listing is free now. That may change later.</li>
+<li>There is no fee for a customer who finds you here.</li>
+<li>A person reviews each request. We may decline or remove a listing.</li>
+<li>A listing is not an endorsement. We do not check the quality of your work, and the page says so to buyers.</li>
+<li>Give only true facts about your own business, and tell us when they change.</li>
+<li>If your work needs a licence, give the number and the office that issued it.</li>
+</ul>
+"""
+# The form exactly as it was in public/list-your-company.html (2026-12-08); it POSTs to the company-listing function.
+COMPANY_FORM = """<form class="lc-form" id="listForm" method="post" action="https://cqnnnvpbocafuvpzfbzu.supabase.co/functions/v1/company-listing">
+<h2>Your company</h2>
+<label>Company name<input name="company_name" required minlength="2" maxlength="120" autocomplete="organization"></label>
+<label>What you do<select name="service" required><option value="">Choose one</option><option value="title">Title company</option><option value="survey">Land surveyor</option><option value="attorney">Quiet title or real-estate attorney</option><option value="insurance">Insurance</option><option value="property_check">Property check or photos</option><option value="cleanup_repairs">Clean-up or repairs</option><option value="other">Other</option></select></label>
+<label>What you do for buyers, in one or two plain sentences (optional)<textarea name="description" maxlength="400" rows="3"></textarea></label>
+
+<h2>Where you work</h2>
+<label>State<select name="state" id="lcState" required><option value="">Choose one</option><option value="AL">Alabama</option><option value="AZ">Arizona</option><option value="CO">Colorado</option><option value="FL">Florida</option><option value="LA">Louisiana</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MO">Missouri</option><option value="OK">Oklahoma</option><option value="PA">Pennsylvania</option><option value="SC">South Carolina</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option></select></label>
+<label class="lc-check"><input type="checkbox" name="whole_state" id="lcWhole" value="yes"> We serve the whole state</label>
+<label id="lcCountiesText">Counties you serve, with a comma between them<textarea name="counties" id="lcCounties" maxlength="3000" rows="2"></textarea></label>
+<fieldset class="lc-counties" id="lcPick" hidden><legend>Counties you serve</legend><div id="lcPickList"></div></fieldset>
+<p class="lc-hint">Do you work in more than one state? Send the form once for each.</p>
+
+<h2>How buyers reach you</h2>
+<p class="lc-hint">Give a phone number, a website, or both. Buyers see them.</p>
+<label>Business phone<input name="phone" id="lcPhone" type="tel" maxlength="40" autocomplete="tel"></label>
+<label>Website<input name="website" id="lcWebsite" inputmode="url" maxlength="300" autocomplete="url" placeholder="https://"></label>
+
+<h2>Licence</h2>
+<label>Licence number (if your work needs one)<input name="licence_number" maxlength="60"></label>
+<label>Office that issued it<input name="licence_office" maxlength="120"></label>
+
+<h2>Only we see this</h2>
+<label>Business e-mail<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<p class="lc-hint">We use it only to write to you about this listing. It is never shown on the site. See the <a href="privacy.html">Privacy Policy</a>.</p>
+<div class="lc-hp" aria-hidden="true"><label>Leave this empty<input name="company_fax" tabindex="-1" autocomplete="off"></label></div>
+
+<label class="lc-check"><input type="checkbox" name="represents" value="yes" required> I represent this business.</label>
+<label class="lc-check"><input type="checkbox" name="terms" value="yes" required> <span>I accept the <a href="#terms">listing terms</a>.</span></label>
+<button type="submit">Send for review</button>
+</form>"""
+
+
+def company_page() -> str:
+    rel = "/list-your-company"
+    title = f"List your company free — {BRAND}"
+    desc = ("Title companies, surveyors, attorneys and others who help buyers of tax sale property can ask to be listed on "
+            "TAXACQ. Free now. A person reviews each one.")
+    trail = [("List your company", rel)]
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": url_for(rel),
+          "inLanguage": "en-US", "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
+    extra = ('<link rel="stylesheet" href="/list-your-company.css">\n'
+             '<script src="/list-your-company.js" defer></script>\n')
+    example = ('<figure class="lc-example" aria-label="Example listing">'
+               '<figcaption><span class="lc-example-tag">Example</span> How a listing looks to a buyer. This company is not real.</figcaption>'
+               '<p class="ch-listed-head">Companies that listed themselves</p>'
+               '<ul class="ch-list"><li><b>Example Title Company</b><span>Title company</span>'
+               '<span>We search title and insure tax deed purchases in this county.</span>'
+               '<span>Phone · Website</span><span>Licence number and the office that issued it (given by the company)</span></li></ul>'
+               '<p class="ch-note">These companies asked to be here. TAXACQ does not recommend them and has not checked their work.</p>'
+               "</figure>")
+    content = [crumbs([("Home", "/"), ("List your company", "")]),
+               "<h1>List your company</h1>",
+               COMPANY_RESULTS,
+               '<p class="g-lead">People who buy tax sale property need a title company, a surveyor, an attorney and others to '
+               "finish. If that is your work, ask to be listed. A listing is free now.</p>",
+               "<h2>Who sees it</h2>",
+               "<p>Buyers who use TAXACQ. When a buyer opens a property in a county you serve, your company is shown in the "
+               "property's “Who can help you finish” section, in its own group, apart from the official offices.</p>",
+               "<h2>What a listing shows</h2>",
+               "<ul><li>Your company name and what you do.</li><li>One or two sentences about what you do for buyers, if you "
+               "give them.</li><li>Your business phone, your website, or both.</li><li>Your licence number and the office "
+               "that issued it, if you give them.</li></ul>",
+               "<p>Your e-mail address is never shown.</p>",
+               example,
+               COMPANY_TERMS, COMPANY_FORM,
+               '<p>To change or remove a listing, write to <a href="mailto:info@taxacq.com">info@taxacq.com</a>.</p>']
+    body = [head(title, desc, rel, [ld, breadcrumb_ld(trail)], extra_head=extra).replace(
+                '<main class="g-main" id="main">', '<main class="g-main g-lc" id="main">'), *content, foot()]
+    return "\n".join(body)
+
+
 # ------------------------------------------------------------------ build
 
 def plan_counties(doc: dict) -> dict[str, list[str]]:
@@ -996,7 +1362,7 @@ def plan_counties(doc: dict) -> dict[str, list[str]]:
     for st, state in doc["states"].items():
         cs = sorted((c for c, cd in state.get("counties", {}).items() if county_has_verified(cd)), key=str.lower)
         slugs = [slug(c) for c in cs]
-        if len(slugs) != len(set(slugs)) or "index" in slugs:
+        if len(slugs) != len(set(slugs)) or {"index", "over-the-counter"} & set(slugs):
             raise SystemExit(f"county slug collision in {st}")
         plan[st] = cs
     return plan
@@ -1014,17 +1380,36 @@ def build() -> dict[Path, str]:
         files[OUT_DIR / st.lower() / "index.html"] = state_page(doc, st, state, counties)
         for c in counties:
             files[OUT_DIR / st.lower() / f"{slug(c)}.html"] = county_page(doc, st, state, c)
+    elig = eligibility()
+    files[OUT_DIR / "lien-states.html"] = lien_states_page(doc, elig)
+    for st in otc_states(doc, elig):
+        files[OUT_DIR / st.lower() / "over-the-counter.html"] = otc_page(doc, st, doc["states"][st], elig, plan[st])
+    learn = json.loads(LEARN_JSON.read_text(encoding="utf-8"))
+    lessons = learn_lessons(learn)
+    files[LEARN_DIR / "index.html"] = learn_index(learn)
+    for c in learn["courses"]:
+        ls = c["lessons"]
+        for i, l in enumerate(ls):
+            files[LEARN_DIR / f"{l['id']}.html"] = lesson_page(
+                doc, learn, c, l, (c, ls[i - 1]) if i else None, (c, ls[i + 1]) if i + 1 < len(ls) else None)
+    files[COMPANY_PAGE] = company_page()
     for name, (t, b) in ALERT_PAGES.items():
         files[ALERT_DIR / f"{name}.html"] = alert_page(t, b)
-    files[SITEMAP] = sitemap(SITEMAP.read_text(encoding="utf-8"), guide_urls(plan))
+    files[SITEMAP] = sitemap(SITEMAP.read_text(encoding="utf-8"),
+                             guide_urls(plan, otc_states(doc, elig), [l["id"] for _, l in lessons]))
     return files
 
 
-def guide_urls(plan: dict[str, list[str]]) -> list[str]:
-    urls = [url_for("/guides/"), url_for("/guides/start"), url_for("/guides/redemption"), url_for("/guides/about")]
+def guide_urls(plan: dict[str, list[str]], otc: list[str] = (), lessons: list[str] = ()) -> list[str]:
+    urls = [url_for("/guides/"), url_for("/guides/start"), url_for("/guides/redemption"), url_for("/guides/about"),
+            url_for("/guides/lien-states")]
     for st in sorted(plan):
         urls.append(url_for(f"/guides/{st.lower()}/"))
+        if st in otc:
+            urls.append(url_for(f"/guides/{st.lower()}/over-the-counter"))
         urls += [url_for(f"/guides/{st.lower()}/{slug(c)}") for c in plan[st]]
+    urls.append(url_for("/learn/"))
+    urls += [url_for(f"/learn/{i}") for i in lessons]
     return urls
 
 
@@ -1042,8 +1427,9 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="fail if any output is out of date")
     args = ap.parse_args()
     files = build()
-    expected = {p for p in files if p.parent == OUT_DIR or OUT_DIR in p.parents}
-    stale_extra = [p for p in OUT_DIR.rglob("*") if p.is_file() and p not in expected] if OUT_DIR.exists() else []
+    dirs = (OUT_DIR, LEARN_DIR)
+    expected = {p for p in files if any(d in p.parents for d in dirs)}
+    stale_extra = [p for d in dirs if d.exists() for p in d.rglob("*") if p.is_file() and p not in expected]
     if args.check:
         bad = [str(p.relative_to(REPO)) for p, t in files.items()
                if not p.exists() or p.read_text(encoding="utf-8") != t]
@@ -1059,7 +1445,7 @@ def main() -> int:
         p.parent.mkdir(parents=True, exist_ok=True)
         if not p.exists() or p.read_text(encoding="utf-8") != t:
             p.write_text(t, encoding="utf-8")
-    print(f"wrote {len(expected)} guide files and the sitemap section")
+    print(f"wrote {len(expected)} guide and learn files, {COMPANY_PAGE.name} and the sitemap section")
     return 0
 
 

@@ -21,7 +21,7 @@ sys.path.insert(0, str(REPO))
 from harvesters.governance import states  # noqa: E402
 
 SQL = (REPO / "scripts" / "migrations" / "055_company_listings.sql").read_text(encoding="utf-8")
-PAGE = (REPO / "public" / "list-your-company.html").read_text(encoding="utf-8")
+PAGE = (REPO / "list-your-company.html").read_text(encoding="utf-8")   # root-only, built by scripts/build_public_guides.py
 FUNCTIONS = REPO / "supabase" / "functions"
 CORE = (FUNCTIONS / "_shared" / "company_listing_core.js").read_text(encoding="utf-8")
 

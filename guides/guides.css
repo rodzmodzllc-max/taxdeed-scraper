@@ -137,7 +137,36 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 .sf-brand{grid-column:1 / -1;max-width:none}.sf-legal{grid-column:1 / -1}
 .sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;column-gap:1.5rem}
 .sf-states-row{display:block}.sf-states-row .sf-head{margin:0 0 .5rem}.sf-bottom{flex-direction:column}}
+/* Learn lessons, the tax lien states page and the company page (2026-12-14). */
+.l-kicker{margin:0 0 .3rem;font-family:Montserrat,sans-serif;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.l-steps li,.l-lessons li{margin:.35rem 0}
+.l-lessons a{display:inline-flex;align-items:center;min-height:40px}
+.l-course{margin:1.6rem 0}
+.l-myth{background:var(--white);border:1px solid var(--mist);border-radius:6px;padding:.7rem 1rem;margin:.6rem 0}
+.l-myth p{margin:.25rem 0}
+.l-myth span{display:inline-block;min-width:3.2rem;font-family:Montserrat,sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.l-myth-m span{color:var(--rust)}
+.l-myth-f span{color:var(--sage)}
+.l-soon{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
+.l-soon li{border:1px dashed var(--mist);border-radius:6px;padding:.7rem 1rem;background:var(--white)}
+.l-soon h3{margin:.3rem 0 .2rem}
+.l-soon p{margin:0;color:var(--ink-soft);font-size:.92rem}
+.l-soon-tag,.lc-example-tag{display:inline-block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ink-soft);border-radius:3px;padding:.05rem .45rem;color:var(--ink-soft)}
+.l-disclaimer{border-left:4px solid var(--forest);background:var(--white);padding:.6rem .9rem;margin:1.6rem 0}
+.l-pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;margin:1.4rem 0}
+.l-pager a{display:inline-flex;align-items:center;min-height:44px}
+.l-state{background:var(--white);border:1px solid var(--mist);border-radius:6px;padding:.4rem 1rem .6rem;margin:.8rem 0;scroll-margin-top:1rem}
+.l-state h3{margin:.6rem 0 .3rem}
+.g-lc{--line:var(--mist);--brand:var(--forest);--card:var(--white);--link:var(--forest);--paper:var(--ivory);--warn-bg:#FEF3C7;--warn-ink:#78350F}
+.lc-example{margin:1rem 0 1.6rem;border:2px dashed var(--ink-soft);border-radius:8px;padding:.8rem 1rem;background:var(--white)}
+.lc-example figcaption{font-size:.88rem;color:var(--ink-soft);margin:0 0 .5rem}
+.lc-example .ch-listed-head{font-family:Montserrat,sans-serif;font-weight:500;margin:.4rem 0}
+.lc-example .ch-list{list-style:none;padding:0;margin:0}
+.lc-example .ch-list li{display:grid;gap:.15rem;border-top:1px solid var(--mist);padding:.5rem 0}
+.lc-example .ch-list span{font-size:.92rem;color:var(--ink-soft)}
+.lc-example .ch-note{font-size:.85rem;color:var(--ink-soft);margin:.4rem 0 0}
 @media (prefers-color-scheme:dark){
+.g-lc{--warn-bg:#3A2A08;--warn-ink:#FDE68A}
 :root{--ivory:#141C18;--ink:#E7ECE8;--ink-soft:#AFC0B5;--mist:#2E3B34;--white:#1B2620;--forest:#9FC2AD;
 --sage:#8FB397;--rust:#E09068;--plum:#C7A0CB}
 .g-top{background:#1F3A2E}
