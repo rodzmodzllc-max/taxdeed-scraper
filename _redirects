@@ -3,3 +3,19 @@
 # rewrites the path Android actually requests. Status 200 = internal rewrite,
 # not a redirect — Android's asset-link verifier will not follow a 301/302.
 /.well-known/assetlinks.json  /assetlinks.json  200
+
+# Repository files that are not part of the website (2026-12-12). Cloudflare
+# Pages deploys the whole repository root, so without these rules notes, data
+# files, scripts and tests were served on taxacq.com. Every one is sent to the
+# site's own 404 page; nothing the site loads lives under these paths.
+/CLAUDE.md        /404.html  302
+/.env.example     /404.html  302
+/.gitignore       /404.html  302
+/.github/*        /404.html  302
+/docs/*           /404.html  302
+/data/*           /404.html  302
+/scripts/*        /404.html  302
+/harvesters/*     /404.html  302
+/tests/*          /404.html  302
+/supabase/*       /404.html  302
+/schema-*         /404.html  302
