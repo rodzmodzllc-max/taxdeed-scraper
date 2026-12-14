@@ -524,17 +524,7 @@ function eligibilityOf(st, ledger, x) {
 // Tests only: show one card as if its record said otherwise (no real record is NOT_OFFERED today).
 export function setEligibility(st, ledger, eligibility) {
   if (eligibility) ELIGIBILITY_OVERRIDES[st + "|" + ledger] = eligibility; else delete ELIGIBILITY_OVERRIDES[st + "|" + ledger];
-  if (DATA && LAST) {
-    drawStateCards(LAST.root, LAST.ctx, DATA);
-    // The free tutorials' own tiles follow the same setting.
-    LAST.root.querySelectorAll(`.lp-courses [data-learn-video="${key}"]`).forEach(t => {
-      const box = document.createElement("div");
-      box.innerHTML = videoTileHtml(DATA, LAST.ctx, key, t.id.replace(/^lpVid-/, ""));
-      const tile = box.firstElementChild;
-      t.replaceWith(tile);
-      if (tile.hasAttribute("data-video-ready")) tile.addEventListener("click", () => openPlayer(DATA, key, tile));
-    });
-  }
+  if (DATA && LAST) drawStateCards(LAST.root, LAST.ctx, DATA);
 }
 function stateUnit(ctx, code) {
   const s = (ctx.states || []).find(x => x.code === code);
