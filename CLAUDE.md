@@ -4381,7 +4381,7 @@ Details and the lists checked but not added: `docs/new-sources-2026-10-26.md` ("
 - **Watchlist stays at 10:** `BID_LIST_MAX` mirrors the `bid_list` trigger `enforce_bid_list_limit()` (10,
   schema-v7-bidlist.sql; no later migration changes it). Raising it needs that trigger changed first.
 - **Compare** (end of app.js, `COMPARE_MAX = 4`, sessionStorage `tdw_compare_v1`): `compareBtnHtml()` beside every Watch
-  button (Classic card, certificate card, property page, Merged looks via `api.compareBtn`), a fixed tray
+  button (Classic card, certificate card, Merged looks via `api.compareBtn`), a fixed tray
   (`#compareTray`), and `#compareModal` with one row per fact, each from the app's own label functions.
 - **Table / export:** the table gets a "Sale date" column at run time (`ensureTableSaleDateHeader`, Auctions only) and
   sub-labels (`auctionBidLabel`, `valueLabel`); the Auctions CSV adds "Opening Bid Label" and "County Value Label".

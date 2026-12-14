@@ -12045,7 +12045,6 @@ function detailHtml(p) {
           ${String(p.status || "").trim() ? statusPillHtml(p) : ""}
           <button class="icon-btn heart-btn${fav ? " on" : ""}" data-action="fav" data-pid="${p.id}" type="button">${fav ? "♥ Favorited" : "♡ Favorite"}</button>
           ${bidListBtnHtml(p, false)}
-          ${compareBtnHtml(p, "icon-btn")}
           ${bidSheetActionsHtml(p)}
         </div>
       </div>
