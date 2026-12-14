@@ -497,6 +497,18 @@ if (new URLSearchParams(location.search).get("unconfirmedliens") === "1") {
   const p4 = FIXTURE_PROPERTIES.find(r => r.id === "p4");
   if (p4) { p4.last_seen_at = null; p4.first_seen_at = null; }
 }
+// ?unconfirmedauctions=1 (2026-12-14 unconfirmed auctions): every auction row
+// read back an hour ago, except Marion's p10 (sale in 15 days, never confirmed)
+// and p11 (sale in 17 days, last confirmed ten days ago). p13 (sale six days
+// ago) is also never confirmed: a passed sale is not this rule's, so it stays.
+// tests/config.js turns the auction gate on for this knob only.
+if (new URLSearchParams(location.search).get("unconfirmedauctions") === "1") {
+  const fresh = new Date(Date.now() - 3600 * 1000).toISOString();
+  FIXTURE_PROPERTIES.forEach(r => { if (r.source === "auction") r.last_seen_at = fresh; });
+  const set = (id, v) => { const r = FIXTURE_PROPERTIES.find(x => x.id === id); if (r) r.last_seen_at = v; };
+  set("p10", null); set("p13", null);
+  set("p11", new Date(Date.now() - 10 * 86400 * 1000).toISOString());
+}
 // ?brokenlinks=1 (2026-10-27 source link checks, migration 036): the table
 // holds p15's list page BROKEN on two daily checks (hidden as a link), its
 // purchase page BROKEN once (still a link) and p3's list BLOCKED (still a

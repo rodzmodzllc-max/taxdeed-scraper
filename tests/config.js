@@ -22,6 +22,11 @@ try {
 try {
   window.TDW_CONFIG.unconfirmedLienGate = ["unconfirmedliens", "unconfirmed"].some(k => new URLSearchParams(location.search).get(k) === "1");
 } catch (e) { window.TDW_CONFIG.unconfirmedLienGate = false; }
+// And the auction half (2026-12-14): on under ?unconfirmedauctions=1 only - the
+// fixture's auction rows carry no last_seen_at, so ?unconfirmed=1 leaves it off.
+try {
+  window.TDW_CONFIG.unconfirmedAuctionGate = new URLSearchParams(location.search).get("unconfirmedauctions") === "1";
+} catch (e) { window.TDW_CONFIG.unconfirmedAuctionGate = false; }
 // ?oauth=google,apple,azure turns the "Continue with ..." buttons on for the
 // sign-in tests (fixture only; the stub's signInWithOAuth never navigates).
 try {

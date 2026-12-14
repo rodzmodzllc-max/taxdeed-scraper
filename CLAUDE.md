@@ -4369,3 +4369,20 @@ Details and the lists checked but not added: `docs/new-sources-2026-10-26.md` ("
 - index.html carries Organization + WebSite JSON-LD with the public name only (no legal name: the company is not formed).
 - The Florida lien label reads "Lien notes from our own research" (`LIEN_NOTES_LABEL`; `lien_level` is hand research).
 - `sw.js` -> `tdw-shell-v234`.
+
+## Expert tools: unconfirmed auctions, Compare, table/export labels (2026-12-14, no migration)
+
+- **Unconfirmed auctions:** `unconfirmedRecord()` covers `auction` rows too: active, sale today or later, own
+  `last_seen_at` missing or older than 7 days -> withheld from customers (list, map, counts, exports), counted in
+  `UNCONFIRMED_WITHHELD.bySource.auction`, admins see the "Listing never / not re-confirmed by source" stamp (it wins over
+  "Not on current list"; a withheld row never reaches a customer's ALL, so `offCurrentSaleList()` never counts it again).
+  A passed or missing sale date is not this rule's. `config.js unconfirmedAuctionGate === false` switches it off;
+  tests/config.js turns it on only under `?unconfirmedauctions=1` (stub: p10 never, p11 ten days ago).
+- **Watchlist stays at 10:** `BID_LIST_MAX` mirrors the `bid_list` trigger `enforce_bid_list_limit()` (10,
+  schema-v7-bidlist.sql; no later migration changes it). Raising it needs that trigger changed first.
+- **Compare** (end of app.js, `COMPARE_MAX = 4`, sessionStorage `tdw_compare_v1`): `compareBtnHtml()` beside every Watch
+  button (Classic card, certificate card, Merged looks via `api.compareBtn`), a fixed tray
+  (`#compareTray`), and `#compareModal` with one row per fact, each from the app's own label functions.
+- **Table / export:** the table gets a "Sale date" column at run time (`ensureTableSaleDateHeader`, Auctions only) and
+  sub-labels (`auctionBidLabel`, `valueLabel`); the Auctions CSV adds "Opening Bid Label" and "County Value Label".
+- Test: `tests/audit/expert-tools.mjs`. `sw.js` -> `tdw-shell-v237`.

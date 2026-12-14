@@ -1145,18 +1145,33 @@ var UNCONFIRMED_DAYS = 7;
 // rows were never read back) is not presented to customers as one on offer.
 // TDW_CONFIG.unconfirmedLienGate === false switches that half off.
 var UNCONFIRMED_WITHHELD = { total: 0, byCounty: {}, bySource: {} };
+// Auctions (2026-12-14, owner: expert toolkit): an active auction row whose
+// sale is still ahead and whose own last_seen_at is missing or older than
+// UNCONFIRMED_DAYS is withheld the same way - its county list was not read
+// back, so "still in the sale" is not current. A passed or missing sale date
+// is not this rule's (offCurrentSaleList / the passed-date wording say those).
+// A withheld row never reaches a customer's ALL, so offCurrentSaleList() never
+// counts it a second time; an admin sees one stamp (this one wins).
+// TDW_CONFIG.unconfirmedAuctionGate === false switches that half off.
 var UNCONFIRMED_NOUNS = { laft: ["Available record", "Available records", "still available", "properties"],
-  certificate: ["lien certificate", "lien certificates", "still offered", "certificates"] };
+  certificate: ["lien certificate", "lien certificates", "still offered", "certificates"],
+  auction: ["auction listing", "auction listings", "still in the sale", "auctions"] };
 function unconfirmedGateOn(source) {
   const c = window.TDW_CONFIG || {};
   if (source === "laft") return c.unconfirmedAvailableGate !== false;
   if (source === "certificate") return c.unconfirmedLienGate !== false;
+  if (source === "auction") return c.unconfirmedAuctionGate !== false;
   return false;
 }
 function unconfirmedRecord(p) {
   if (!p || !unconfirmedGateOn(p.source)) return null;
   const st = String(p.status || "active");
   if (st !== "active" && st !== "available") return null;
+  if (p.source === "auction") {
+    if (isGone(p)) return null;
+    const d = daysUntil(p);
+    if (d === null || d < 0) return null;   // only a sale still ahead
+  }
   const seen = p.last_seen_at ? Date.parse(p.last_seen_at) : NaN;
   if (!isNaN(seen) && Date.now() - seen <= UNCONFIRMED_DAYS * 86400000) return null;
   return { never: isNaN(seen), since: isNaN(seen) ? null : String(p.last_seen_at) };
@@ -1208,7 +1223,7 @@ function sourceReviewBannerHtml(p) {
     ? `<div class="source-review-banner pub-gate-banner" id="publicationGateBanner" data-pub-state="${esc(ps)}"><b>Not customer-published: ${esc(PUBLICATION_STATE_LABELS[ps] || ps)}.</b> ${esc(publicationReasonsText(p))} ${esc(reviewViewerReason().replace(/^shown/, "Shown"))}; customers do not see this record.${p.publication_remediation ? ` <span class="pub-remediation">To publish: ${esc(p.publication_remediation)}</span>` : ""}</div>`
     : "";
   const unc = unconfirmedRecord(p);
-  const uncHtml = unc ? `<div class="source-review-banner unconfirmed-banner" id="unconfirmedBanner" data-unconfirmed="${unc.never ? "never" : "stale"}"><b>${esc(unconfirmedText(unc))}.</b> This record's source has not confirmed it in the last ${UNCONFIRMED_DAYS} days, so it is not presented as ${p.source === "certificate" ? "on offer" : "available"}. ${esc(reviewViewerReason().replace(/^shown/, "Shown"))}; customers do not see this record. Nothing was closed.</div>` : "";
+  const uncHtml = unc ? `<div class="source-review-banner unconfirmed-banner" id="unconfirmedBanner" data-unconfirmed="${unc.never ? "never" : "stale"}"><b>${esc(unconfirmedText(unc))}.</b> This record's source has not confirmed it in the last ${UNCONFIRMED_DAYS} days, so it is not presented as ${p.source === "certificate" ? "on offer" : p.source === "auction" ? "still in the sale" : "available"}. ${esc(reviewViewerReason().replace(/^shown/, "Shown"))}; customers do not see this record. Nothing was closed.</div>` : "";
   if (isCustomerPublishable(p)) return uncHtml + gate;
   return uncHtml + gate + `<div class="source-review-banner" id="sourceReviewBanner"><b>Source review: ${esc(sourceReviewLabel(p))}.</b> This record comes from a source awaiting customer-publication review - ${esc(reviewViewerReason())}. It is not customer-published. Its availability below is the source's own statement and is a separate fact.</div>`;
 }
@@ -6785,7 +6800,7 @@ function card(p, showCounty, ctx) {
       <div class="card-price">${ledger === "laft" ? availableHeadlineHtml(p) : `<div class="card-stat-label">${auctionBidLabel(p, true)}</div><div class="card-stat-val bid${bidPublished ? "" : " unpublished"}"${bidPublished ? ` title="${esc(`Exact amount ${fmtMoney(p.bid)}. Cards round to whole dollars.`)}"` : ""}>${bidPublished ? bidDisplayCard(p) : "Not published"}</div>`}</div>
       ${mrvHtml(p)}
       ${cardLotLineHtml(p)}
-      <div class="pc-actions">${primary}${bidListBtnHtml(p, "card")}${secondary}</div>
+      <div class="pc-actions">${primary}${bidListBtnHtml(p, "card")}${compareBtnHtml(p, "icon-btn")}${secondary}</div>
       <details class="card-details"${cardDetailsOpenAttr(p)}>
         <summary>Record details</summary>
         <div class="card-details-body">
@@ -6859,6 +6874,10 @@ function cardStamp(p) {
       return { key: "result-" + st.key, cls: st.key === "sold" ? "stamp-sold" : st.key === "redeemed" ? "stamp-redeemed" : "stamp-closed", label: short, title: `${st.label}: the source's own wording “${st.raw || ""}”` };
     }
     if (isGone(p)) return { key: "gone", cls: "stamp-closed", label: "No longer listed", title: GONE_STATUS_CAVEAT };
+    // Only an admin ever sees an unconfirmed auction (customers are not shown
+    // it); one stamp - the unconfirmed one - never also "Not on current list".
+    const uncA = IS_ADMIN && unconfirmedRecord(p);
+    if (uncA) return { key: "unconfirmed", cls: "stamp-closed", label: uncA.never ? "Listing never confirmed by source" : "Listing not re-confirmed by source", title: `${unconfirmedText(uncA)} · withheld from customers` };
     const off = offCurrentSaleList(p);
     if (off) return { key: "offlist", cls: "stamp-closed", label: "Not on current list", title: `Not on the county list read ${dateOnly(off.countyRead)} - no result published` };
     const d = daysUntil(p);
@@ -7274,7 +7293,7 @@ function certCard(p, showCounty, ctx) {
     <div class="prop-address">Certificate #${esc(p.certificate_no || "Unknown")}</div>
     ${countyLineHtml(p, cx)}
     <div class="card-price" title="The amount for the certificate (a lien on the property) - not a price for the property"><div class="card-stat-label">Certificate amount</div><div class="card-stat-val bid${hasPublishedBid(p) ? "" : " unpublished"}">${bidDisplay(p)}</div></div>
-    <div class="pc-actions">${auctionLinkHtml(p, "cta-btn")}${bidListBtnHtml(p, "card")}<button class="detail-btn" data-action="viewdetails" data-pid="${p.id}" type="button">Details →</button></div>
+    <div class="pc-actions">${auctionLinkHtml(p, "cta-btn")}${bidListBtnHtml(p, "card")}${compareBtnHtml(p, "icon-btn")}<button class="detail-btn" data-action="viewdetails" data-pid="${p.id}" type="button">Details →</button></div>
     <details class="card-details"${cardDetailsOpenAttr(p)}>
       <summary>Record details</summary>
       <div class="card-details-body">
@@ -14871,6 +14890,10 @@ if (exportCsvBtn) exportCsvBtn.addEventListener("click", () => {
     // certCard, detailHtml); the CSV export was the one place still reading
     // the raw column value.
     ["Opening Bid", p => hasPublishedBid(p) ? p.bid : ""],
+    // Expert toolkit (2026-12-14): the per-row name of that figure, exactly as
+    // the card says it (auctionBidLabel: "Opening bid", "Minimum bid", or the
+    // amount of unstated kind) - the fixed header above cannot vary by row.
+    ["Opening Bid Label", p => hasPublishedBid(p) ? auctionBidLabel(p, true) : ""],
     ["County Assessed Value", p => p.assessed ?? ""],
     // Phase 14A: the "County Assessed Value" header above can't itself vary
     // per row, so this additive column carries the per-row honest answer to
@@ -14885,6 +14908,7 @@ if (exportCsvBtn) exportCsvBtn.addEventListener("click", () => {
     // mixing rows from different roll years is still readable.
     ["County Just Value", p => (hasValueNum(p.market) ? p.market : "")],
     ["Just Value Year", p => p.value_year ?? ""],
+    ["County Value Label", p => (marketOf(p) > 0 ? valueLabel(p) : "")],
     // Phase 36 fix: the `p.bid != null` guard here was always true (bid is a
     // NOT NULL column - "not published" is represented by the value 0, not
     // null), so an unpublished-bid row exported a "Gross Equity Spread"
@@ -17201,8 +17225,9 @@ function tableRow(p) {
   tr.innerHTML = `
     <td><div class="dt-address">${titleLine}</div>${parcelLine ? `<div class="dt-parcel">${parcelLine}</div>` : ""}</td>
     <td>${esc(p.county)}</td>
-    <td class="dt-num">${p.source === "laft" ? (() => { const a = amountShort(p); return `${esc(a.text)}<small class="dt-sub">${esc(a.label)}</small>`; })() : bidDisplay(p)}</td>
-    <td class="dt-num">${marketVal ? fmtShort(marketVal) : "—"}</td>
+    <td class="dt-num">${p.source === "laft" ? (() => { const a = amountShort(p); return `${esc(a.text)}<small class="dt-sub">${esc(a.label)}</small>`; })() : p.source === "auction" ? `${bidDisplay(p)}${hasPublishedBid(p) ? `<small class="dt-sub">${esc(auctionBidLabel(p))}</small>` : ""}` : bidDisplay(p)}</td>
+    <td class="dt-num">${marketVal ? `${fmtShort(marketVal)}<small class="dt-sub">${esc(valueLabel(p))}</small>` : "—"}</td>
+    <td class="dt-saledate" data-col="saledate">${p.source === "auction" ? (p.sale_date ? esc(fmtDate(p.sale_date)) : "Not scheduled") : "—"}</td>
     <td>${statusPillHtml(p)}</td>
     <td><div class="dt-actions">
       <button class="${fav ? "on" : ""}" data-action="fav" data-pid="${p.id}" type="button" title="Favorite">${fav ? "♥" : "♡"}</button>
@@ -17221,7 +17246,7 @@ function appendTableRows(tbody, from, to) {
   if (to < total) {
     const tr = document.createElement("tr");
     tr.className = "table-more-row";
-    tr.innerHTML = `<td colspan="6"><button type="button" class="group-more" id="tableMoreBtn">Show next ${Math.min(TABLE_PAGE, total - to).toLocaleString("en-US")} · showing ${to.toLocaleString("en-US")} of ${total.toLocaleString("en-US")}</button></td>`;
+    tr.innerHTML = `<td colspan="7"><button type="button" class="group-more" id="tableMoreBtn">Show next ${Math.min(TABLE_PAGE, total - to).toLocaleString("en-US")} · showing ${to.toLocaleString("en-US")} of ${total.toLocaleString("en-US")}</button></td>`;
     tr.querySelector("button").addEventListener("click", () => {
       const next = Math.min(total, TABLE_STATE.listed + TABLE_PAGE);
       appendTableRows(tbody, TABLE_STATE.listed, next);
@@ -17334,6 +17359,7 @@ function refreshDetailPanel(pid, keepView = true) {
 // of leaving it displaying a now-orphaned property.
 function renderShellExtras(shown, activeLedger) {
   const tbody = document.getElementById("dataTableBody");
+  ensureTableSaleDateHeader(activeLedger);
   if (tbody) {
     tbody.innerHTML = "";
     // Scale (2026-10-02): TABLE_PAGE rows, then a "Show next" row with the
@@ -19993,6 +20019,8 @@ function experienceApi() {
     mrvHtml, mrvText: p => { const m = mrvOf(p); return m ? `MRV ${mrvMoney(m.value)} · median of ${m.n}` : ""; },
     listCardCtx: () => LIST_CARD_CTX,
     isWatched: id => BIDLIST.has(id),
+    // Expert toolkit (2026-12-14): the Compare tick beside every Watch button.
+    compareBtn: (p, cls) => compareBtnHtml(p, cls),
     isFavorite: id => FAVS.has(id),
     stateCode: () => PAGE_STATE,
     unitWord: () => UNIT_WORD,
@@ -23550,3 +23578,165 @@ installSiteFooter();
 
 window.__tdwSweepFiller = sweepFiller;
 if (document.body) installFillerSweep(); else document.addEventListener("DOMContentLoaded", installFillerSweep);
+
+// Compare (2026-12-14, owner: expert toolkit). Tick up to COMPARE_MAX
+// properties from any card (Classic, Merged looks, the watchlist page or the
+// property page), then open one side-by-side table. Every cell is the app's
+// own wording for that fact (auctionBidLabel / amountInfo / valueLabel /
+// acquisitionOf ...) - nothing is invented here, and a fact the record lacks
+// says so. The ticks live in this browser tab (sessionStorage).
+// var / function declarations: render() runs during module init (TDZ).
+var COMPARE_MAX = 4;
+var COMPARE_KEY = "tdw_compare_v1";
+var COMPARE = { ids: null, ui: null };
+function compareIds() {
+  if (!COMPARE.ids) {
+    try { const v = JSON.parse(sessionStorage.getItem(COMPARE_KEY) || "[]"); COMPARE.ids = Array.isArray(v) ? v.map(String).slice(0, COMPARE_MAX) : []; }
+    catch { COMPARE.ids = []; }
+  }
+  return COMPARE.ids;
+}
+function saveCompare() { try { sessionStorage.setItem(COMPARE_KEY, JSON.stringify(compareIds())); } catch { /* private mode */ } }
+function isCompared(id) { return compareIds().includes(String(id)); }
+function compareBtnHtml(p, cls) {
+  const on = isCompared(p.id);
+  return `<button type="button" class="cmp-btn${cls ? " " + cls : ""}${on ? " on" : ""}" data-action="compare" data-pid="${esc(p.id)}" aria-pressed="${on}" title="${on ? "Remove from the comparison" : `Add to the comparison (up to ${COMPARE_MAX})`}">${on ? "Comparing" : "Compare"}</button>`;
+}
+window.__tdwCompare = () => compareIds().slice();
+function toggleCompare(pid) {
+  const ids = compareIds(), id = String(pid);
+  if (ids.includes(id)) COMPARE.ids = ids.filter(x => x !== id);
+  else if (ids.length >= COMPARE_MAX) { showToast(`You can compare up to ${COMPARE_MAX} properties. Remove one first.`, { tone: "warn" }); return; }
+  else ids.push(id);
+  saveCompare();
+  refreshCompareUi();
+}
+function compareRows() {
+  return compareIds().map(id => (ALL || []).find(p => String(p.id) === id)).filter(Boolean);
+}
+function refreshCompareUi() {
+  document.querySelectorAll('[data-action="compare"][data-pid]').forEach(b => {
+    const on = isCompared(b.dataset.pid);
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = on ? "Comparing" : "Compare";
+    b.title = on ? "Remove from the comparison" : `Add to the comparison (up to ${COMPARE_MAX})`;
+  });
+  let tray = document.getElementById("compareTray");
+  const n = compareIds().length;
+  if (!n) { if (tray) tray.hidden = true; return; }
+  if (!tray) {
+    tray = document.createElement("div");
+    tray.id = "compareTray";
+    tray.className = "compare-tray";
+    tray.setAttribute("role", "region");
+    tray.setAttribute("aria-label", "Comparison");
+    document.body.appendChild(tray);
+  }
+  tray.hidden = false;
+  tray.innerHTML = `<span class="ct-count" aria-live="polite">${n} of ${COMPARE_MAX} picked</span>` +
+    `<button type="button" class="ct-open" data-action="compareopen"${n < 2 ? " disabled" : ""}>Compare (${n})</button>` +
+    `<button type="button" class="ct-clear" data-action="compareclear">Clear</button>`;
+  if (COMPARE.ui && COMPARE.ui.modal && !COMPARE.ui.modal.hidden) renderCompareTable();
+}
+function compareAmountText(p) {
+  if (p.source === "laft") {
+    const i = amountInfo(p);
+    const has = i.value !== null && i.value !== undefined;
+    return { label: i.label, value: has ? fmtMoney(i.value) : (i.display || "Not published") };
+  }
+  if (p.source === "certificate") return { label: "Certificate amount", value: bidDisplay(p) };
+  return { label: auctionBidLabel(p, true), value: bidDisplay(p) };
+}
+function compareSizeText(p) {
+  const a = mrvAcres(p);
+  if (a === null) return "Not published";
+  return `${a < 10 ? a.toFixed(2) : a.toLocaleString("en-US", { maximumFractionDigits: 1 })} acres`;
+}
+function compareHowText(p) {
+  const a = acquisitionOf(p);
+  if (!a.verified) return "Not yet verified";
+  return p.source === "auction" ? (AUCTION_PROCESS_MODE_LABELS[a.mode] || "County sale process") : a.label;
+}
+// One row per fact; [label, cell(p) -> html].
+function compareFields() {
+  const txt = v => esc(v);
+  return [
+    ["Ledger", p => txt(ledgerNavName(p.source))],
+    ["County, state", p => `<span data-no-lang>${esc(unitLabelOf(p.county))}, ${esc(regionOf(p))}</span>`],
+    ["Parcel", p => parcelOf(p) ? `<span data-no-lang>${esc(parcelOf(p))}</span>` : "Not published"],
+    ["Address", p => realAddress(p) ? `<span data-no-lang>${esc(realAddress(p))}</span>` : "Not published"],
+    ["Amount", p => { const a = compareAmountText(p); return `<b>${esc(a.value)}</b><small class="cmp-sub">${esc(a.label)}</small>`; }],
+    ["Sale date", p => p.source === "auction" ? (p.sale_date ? esc(fmtDate(p.sale_date)) : "Not scheduled") : "Not a sale"],
+    ["County value", p => marketOf(p) > 0 ? `<b>${esc(fmtMoney(marketOf(p)))}</b><small class="cmp-sub">${esc(valueLabel(p))}</small>` : "Not published"],
+    ["Size", p => txt(compareSizeText(p))],
+    ["Kind", p => { const k = propType(p); return k === "Unknown" ? "Not published" : txt(k); }],
+    ["How to buy", p => txt(compareHowText(p))],
+    ["Source", p => txt(sourceNameFor(p) || "Not recorded")],
+    ["Last read", p => p.last_seen_at ? txt(dateOnly(p.last_seen_at)) : "Not recorded"],
+    ["Record", p => `<button type="button" class="link-btn cmp-open" data-action="compareopenrecord" data-pid="${esc(p.id)}">Open record</button> <button type="button" class="link-btn cmp-remove" data-action="compareremove" data-pid="${esc(p.id)}">Remove</button>`]
+  ];
+}
+function ensureCompareModal() {
+  if (COMPARE.ui) return COMPARE.ui;
+  document.body.insertAdjacentHTML("beforeend", `<div class="detail-modal compare-modal" id="compareModal" hidden>
+    <div class="detail-modal-inner compare-inner" role="dialog" aria-modal="true" aria-labelledby="compareHead">
+      <button class="detail-close" id="compareClose" type="button" aria-label="Close">&times;</button>
+      <h2 class="compare-title" id="compareHead">Compare properties</h2>
+      <p class="compare-lede">Each figure carries the name its source gives it. Check every fact with the county before you act.</p>
+      <div id="compareBody"></div>
+    </div></div>`);
+  COMPARE.ui = simpleModal("compare", { modal: "compareModal", close: "compareClose" });
+  return COMPARE.ui;
+}
+function renderCompareTable() {
+  const body = document.getElementById("compareBody");
+  if (!body) return;
+  const rows = compareRows();
+  const away = compareIds().length - rows.length;
+  if (!rows.length) { body.innerHTML = `<p class="compare-empty">Pick at least two properties to compare.</p>`; return; }
+  const head = `<tr><th scope="col" class="cmp-corner"><span class="sr-only">Fact</span></th>${rows.map((p, i) => `<th scope="col" data-pid="${esc(p.id)}">${esc(`Property ${i + 1}`)}</th>`).join("")}</tr>`;
+  const bodyRows = compareFields().map(([label, cell]) => `<tr><th scope="row">${esc(label)}</th>${rows.map(p => `<td data-pid="${esc(p.id)}">${cell(p)}</td>`).join("")}</tr>`).join("");
+  body.innerHTML = `<div class="compare-scroll" tabindex="0" role="region" aria-labelledby="compareHead"><table class="compare-table" id="compareTable"><thead>${head}</thead><tbody>${bodyRows}</tbody></table></div>` +
+    (away ? `<p class="compare-note">${away} picked for comparison ${away === 1 ? "is" : "are"} not in this state's current listings.</p>` : "");
+}
+function openCompare(returnEl) {
+  const ui = ensureCompareModal();
+  renderCompareTable();
+  ui.open(returnEl);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest('[data-action^="compare"]');
+  if (!b) return;
+  const action = b.dataset.action;
+  if (action === "compare") { e.preventDefault(); e.stopPropagation(); toggleCompare(b.dataset.pid); }
+  else if (action === "compareopen") { if (compareIds().length >= 2) openCompare(b); }
+  else if (action === "compareclear") { COMPARE.ids = []; saveCompare(); refreshCompareUi(); if (COMPARE.ui) COMPARE.ui.close(); }
+  else if (action === "compareremove") { toggleCompare(b.dataset.pid); if (!compareIds().length && COMPARE.ui) COMPARE.ui.close(); }
+  else if (action === "compareopenrecord") {
+    const p = (ALL || []).find(x => String(x.id) === String(b.dataset.pid));
+    if (COMPARE.ui) COMPARE.ui.close();
+    if (p) afterSelfBack(() => openDetail(p));
+  }
+});
+// Buttons drawn after a render pick up the current state; the tray appears
+// once the page has loaded (a tick kept from earlier in this tab).
+window.addEventListener("tdw:rendered", () => refreshCompareUi());
+document.addEventListener("tdw:propertyselected", () => refreshCompareUi());
+setTimeout(refreshCompareUi, 0);
+// Table view (expert toolkit, 2026-12-14): a "Sale date" column, added to the
+// static header at run time (every state page shares that header), shown on
+// the Auctions ledger only (identity.css hides it elsewhere).
+function ensureTableSaleDateHeader(ledger) {
+  const table = document.getElementById("dataTable");
+  if (!table) return;
+  const row = table.querySelector("thead tr");
+  if (row && !row.querySelector('[data-col="saledate"]')) {
+    const th = document.createElement("th");
+    th.dataset.col = "saledate";
+    th.textContent = "Sale date";
+    th.title = "The sale date as the source lists it";
+    row.insertBefore(th, row.children[4] || null);
+  }
+  table.dataset.ledger = ledger || "";
+}
