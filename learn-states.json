@@ -5,7 +5,6 @@
    "name": "Florida",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "Lands available for taxes",
      "summary": "When a tax deed sale draws no bidder, the clerk of the circuit court puts the land on the list of lands available for taxes. After a first 90 days reserved for the county, anyone may buy a listed parcel from the clerk for the opening bid, without another auction.",
      "key_facts": [
@@ -19,10 +18,10 @@
        "quote": "Thereafter, any person, the county, or any other governmental unit may purchase the property from the clerk, without further notice",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "OFFERED"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Tax deed sale",
      "summary": "After a tax certificate holder applies for a tax deed, the clerk of the circuit court sells the property itself at a public auction, in person or online. The winning bidder receives a tax deed issued in the name of the county.",
      "key_facts": [
@@ -36,10 +35,10 @@
        "quote": "shall be sold at public auction by the clerk of the circuit court ... of the county where the property is located",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "OFFERED"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "YES",
      "local_name": "Tax certificate",
      "summary": "Each year the county tax collector sells tax certificates on parcels with unpaid taxes; bidders compete on the lowest interest rate. Certificates nobody buys are held by the county and can be bought later from the tax collector. A certificate is a lien, not ownership.",
      "key_facts": [
@@ -53,7 +52,8 @@
        "quote": "Each certificate shall be awarded to the person who will pay the taxes, interest, costs, and charges and will demand the lowest rate of interest",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "OFFERED"
     }
    }
   },
@@ -61,7 +61,6 @@
    "name": "Texas",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "Struck-off property (tax resale / trust property)",
      "summary": "When a tax foreclosure sale gets no sufficient bid, the property is bid off to the taxing unit that requested the sale. That unit may later resell it by public sale through the sheriff or a constable, or by private sale, subject to any remaining right of redemption.",
      "key_facts": [
@@ -75,10 +74,10 @@
        "quote": "the taxing unit may sell the property at any time by public or private sale.",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Tax foreclosure sale (sheriff's or constable's sale)",
      "summary": "After a court judgment foreclosing the tax lien, the sheriff or a constable sells the property at a public auction, normally on the first Tuesday of the month; commissioners courts may allow online auctions. The buyer receives a deed subject to the former owner's right of redemption.",
      "key_facts": [
@@ -92,12 +91,12 @@
        "quote": "ordered sold pursuant to foreclosure of a tax lien shall be sold by the officer charged with selling the property",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "NO",
-     "local_name": "None (Texas sells the property, not lien certificates)",
-     "summary": "Texas does not sell tax lien certificates. The tax sale conveys a deed to the property, subject to the former owner's right of redemption.",
+     "local_name": "",
+     "summary": "No Texas program that sells tax lien certificates has been confirmed. What we have read: the Texas tax sale sells the property under a court judgment and conveys a deed, subject to the former owner's right of redemption, and the Travis County Tax Office says it does not sell tax liens.",
      "key_facts": [],
      "sources": [
       {
@@ -112,7 +111,8 @@
        "quote": "The tax office does not sell tax liens. Texas law allows the public to purchase properties from the county",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -120,7 +120,6 @@
    "name": "Arizona",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "State tax-deeded land (over-the-counter / unsold parcels)",
      "summary": "Land deeded to the State for unpaid taxes that was offered at the county's tax-deeded land auction and not sold may be sold over the counter. The county Board of Supervisors sets procedures for accepting monetary offers and executes the deed.",
      "key_facts": [
@@ -133,10 +132,10 @@
        "quote": "held by the state by tax deed over the counter if the real property ... was offered for sale and not sold at the auction",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Tax-deeded land sale (Board of Supervisors auction)",
      "summary": "Land that ends up held by the State by tax deed (after a State-held lien is foreclosed) can be sold by the county Board of Supervisors at a public auction to the highest bidder for cash, live or online.",
      "key_facts": [
@@ -149,10 +148,10 @@
        "quote": "the board of supervisors may sell the real property in the county held by the state by tax deed to the highest bidder for cash",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "YES",
      "local_name": "Tax lien certificate (certificate of purchase)",
      "summary": "Each year county treasurers sell tax liens on parcels with unpaid taxes; the buyer receives a certificate of purchase. Liens nobody buys are struck to the State and can later be bought from the treasurer by assignment. Turning a certificate into a deed requires a court foreclosure after the redemption period.",
      "key_facts": [
@@ -171,7 +170,8 @@
        "quote": "A real property tax lien may be fully redeemed at any time: 1. Within three years after the date of tax lien sale.",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     }
    }
   },
@@ -179,14 +179,13 @@
    "name": "Colorado",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "UNCLEAR",
      "local_name": "",
      "summary": "No official source was found that describes a statewide way to buy property directly from a county after a Colorado tax sale. County-held tax lien certificates can be bought by assignment, but those are liens and belong under Liens & Certificates.",
      "key_facts": [],
-     "sources": []
+     "sources": [],
+     "eligibility": "NOT_VERIFIED"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Treasurer's deed public auction (certificate of option for a treasurer's deed)",
      "summary": "Colorado's yearly tax sale sells liens, but when a lien holder applies for a treasurer's deed the county treasurer must hold a public auction of the property. The winning bidder receives a certificate of option and then a treasurer's deed. SB26-144 re-enacted this auction process (first created in 2024) for deeds issued on or after June 1, 2026.",
      "key_facts": [
@@ -207,10 +206,10 @@
        "quote": "repeals and reenacts, with changes, the public auction process established in 2024",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "YES",
      "local_name": "Tax lien sale certificate (certificate of purchase)",
      "summary": "County treasurers hold an annual tax lien sale: the buyer pays the taxes, interest and fees plus any premium bid and receives a certificate of purchase. Liens not sold are held by the county and can be bought later by assignment.",
      "key_facts": [
@@ -224,7 +223,8 @@
        "quote": "deliver to the purchaser of a tax lien on any real property sold for the payment of delinquent taxes a certificate of purchase",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     }
    }
   },
@@ -232,7 +232,6 @@
    "name": "Michigan",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "Tax-reverted / land bank property",
      "summary": "Tax-foreclosed parcels not sold at the county's auctions are listed to the city, village or township, and otherwise stay with the foreclosing governmental unit. Many end up with county or city land bank authorities, which sell them under their own policies.",
      "key_facts": [
@@ -252,10 +251,10 @@
        "quote": "the authority may convey, sell, transfer, exchange, lease as lessor, or otherwise dispose of property",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Tax foreclosure auction",
      "summary": "After the circuit court's foreclosure judgment and the March 31 redemption deadline, the foreclosing governmental unit (county treasurer or the State) sells the parcels at auction, often online. The minimum bid covers taxes, interest, penalties and fees, and the buyer receives a deed.",
      "key_facts": [
@@ -270,12 +269,12 @@
        "quote": "property foreclosed by a judgment entered under section 78k will be sold by auction sale",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "NO",
-     "local_name": "None (Michigan forecloses and sells the property)",
-     "summary": "Michigan does not sell tax lien certificates. Unpaid taxes lead to forfeiture and court foreclosure, and the foreclosed property itself is auctioned with a deed vesting fee simple title.",
+     "local_name": "",
+     "summary": "No Michigan program that sells tax lien certificates has been confirmed. What we have read: unpaid taxes lead to forfeiture and court foreclosure, and the foreclosed property itself is auctioned with a deed vesting fee simple title.",
      "key_facts": [],
      "sources": [
       {
@@ -284,7 +283,8 @@
        "quote": "The deed must vest fee simple title to the property in the person bidding the highest amount above the minimum bid",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -292,7 +292,6 @@
    "name": "Minnesota",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "Tax-forfeited land (over-the-counter sale)",
      "summary": "Land forfeited to the State for unpaid taxes is managed by the county. Parcels offered at a county land sale and left unsold can then be bought from the county auditor by anyone offering the appraised value.",
      "key_facts": [
@@ -305,10 +304,10 @@
        "quote": "Then the county auditor shall sell any remaining parcels to anyone offering to pay the appraised value",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Tax-forfeited land sale (public auction)",
      "summary": "Under the rewritten chapter 282, the county must first offer tax-forfeited parcels at a public auction, which may be online, within six months of forfeiture or vacancy. The minimum bid is the delinquent taxes, assessments, penalties, interest and costs, and surplus is distributed to interested parties.",
      "key_facts": [
@@ -322,12 +321,12 @@
        "quote": "The county auditor must sell the property at a public auction to the highest bidder",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "NO",
-     "local_name": "None (parcels are bid in for the State)",
-     "summary": "Minnesota does not sell tax lien certificates. At the annual tax judgment sale the county auditor bids every parcel in for the State, and unredeemed land later forfeits to the State.",
+     "local_name": "",
+     "summary": "No Minnesota program that sells tax lien certificates has been confirmed. What we have read: at the annual tax judgment sale the county auditor bids every parcel in for the State, and unredeemed land later forfeits to the State.",
      "key_facts": [],
      "sources": [
       {
@@ -336,7 +335,8 @@
        "quote": "The auditor shall bid in for the state for all such parcels of land",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -344,7 +344,6 @@
    "name": "Wisconsin",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "County tax-deeded land (offer to purchase)",
      "summary": "Once a county takes title through tax foreclosure, it may sell its tax-deeded land in the way its county board sets by ordinance or resolution. Parcels unsold at a county's advertised sale are often offered afterward by offer to purchase.",
      "key_facts": [
@@ -357,10 +356,10 @@
        "quote": "any county shall have the power to sell and convey its tax-deeded lands in such manner ... as the county board may ... determine",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Tax deed sale (sale of tax-deeded land)",
      "summary": "Counties sell land they acquired through tax foreclosure after advertising the sale and the appraised value; many use sealed bids or online auctions. At the first attempt, bids below appraised value face restrictions.",
      "key_facts": [
@@ -373,12 +372,12 @@
        "quote": "no tax delinquent real estate acquired by a county may be sold unless the sale and appraised value ... has first been advertised",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "NO",
-     "local_name": "None (tax certificates are issued to the county)",
-     "summary": "Wisconsin tax certificates are issued to the county, and the county may not sell or assign them. A county may sell only its right to receive tax certificate revenues (Wis. Stat. 74.635), not the certificates themselves.",
+     "local_name": "",
+     "summary": "No Wisconsin program that sells tax certificates to buyers has been confirmed. What we have read: tax certificates are issued to the county, and the county may not sell or assign them; a county may sell only its right to receive tax certificate revenues (Wis. Stat. 74.635).",
      "key_facts": [],
      "sources": [
       {
@@ -387,7 +386,8 @@
        "quote": "the county may not sell, assign, or otherwise transfer a tax certificate",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -395,7 +395,6 @@
    "name": "South Carolina",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "Forfeited land commission property",
      "summary": "When a delinquent tax sale draws no sufficient bid, the property is bid in for the county's forfeited land commission. The commission may assign its bids, including by sealed bid, and sells land deeded to it; it keeps a list of available properties.",
      "key_facts": [
@@ -408,10 +407,10 @@
        "quote": "All lands deeded to the forfeited land commission ... shall be held by it as assets of the county and sold",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Delinquent tax sale",
      "summary": "The county's delinquent tax collector sells the property at a public auction after advertising it for three consecutive weeks. The buyer pays in full on the sale date and receives a tax title if the owner does not redeem within twelve months.",
      "key_facts": [
@@ -425,12 +424,12 @@
        "quote": "The property duly advertised must be sold, by the person officially charged with the collection of delinquent taxes, at public auction",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "NO",
-     "local_name": "None (South Carolina sells the property)",
-     "summary": "South Carolina's delinquent tax sale sells the property subject to a redemption period, followed by a tax title; no tax lien certificate is sold.",
+     "local_name": "",
+     "summary": "No South Carolina program that sells tax lien certificates has been confirmed. What we have read: the delinquent tax sale sells the property subject to a redemption period, followed by a tax title.",
      "key_facts": [],
      "sources": [
       {
@@ -439,7 +438,8 @@
        "quote": "within thirty days or as soon after that as possible, shall make a tax title to the purchaser or the purchaser's assignee",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -447,7 +447,6 @@
    "name": "Alabama",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "State-held tax delinquent property",
      "summary": "Property bought in for the State at a county tax sale stays in State inventory until sold. Anyone may request a price quote from the Alabama Department of Revenue by electronic application and then pay within 10 calendar days.",
      "key_facts": [
@@ -461,10 +460,10 @@
        "quote": "You may request a price quote for state-held tax delinquent property by submitting an electronic application.",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Tax sale (county public tax auction)",
      "summary": "Each county holds a yearly public auction of tax delinquent property, usually in May, run by the county tax collecting official. The owner may redeem within three years of the sale.",
      "key_facts": [
@@ -478,10 +477,10 @@
        "quote": "Everything that hasn't been paid prior will be auctioned off to the highest bidder.",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "YES",
      "local_name": "Tax lien auction (tax lien certificate)",
      "summary": "Alabama law (Code 40-10-180 and following) lets a county's tax collecting official choose to sell tax liens instead of the property. Where a county uses it, tax lien certificates go to the bidder offering the lowest interest rate; it is a county-by-county option.",
      "key_facts": [
@@ -494,7 +493,8 @@
        "quote": "the public sale of tax liens advertised under Alabama Code § 40-10-182",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -502,7 +502,6 @@
    "name": "Louisiana",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "Adjudicated property",
      "summary": "Property whose tax sale title went to a parish or city before January 1, 2026 because no one bid is adjudicated property. Any person may ask the political subdivision to start a public sale of it, or of property under a tax lien certificate the subdivision holds, by written request and a deposit.",
      "key_facts": [
@@ -522,12 +521,12 @@
        "quote": "\"Adjudicated property\" means property of which tax sale title is acquired by a political subdivision pursuant to R.S. 47:2196 prior to January 1, 2026.",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "NO",
-     "local_name": "None (the reformed tax sale sells a tax lien)",
-     "summary": "Under Louisiana's reformed law the tax collector's annual sale is a tax lien auction: the winner receives a tax lien certificate, not the property. Ownership changes only later, through a court action brought by the certificate holder.",
+     "local_name": "",
+     "summary": "No Louisiana auction that sells the property itself has been confirmed. What we have read: under the reformed law the tax collector's annual sale is a tax lien auction - the winner receives a tax lien certificate, not the property, and ownership changes only later, through a court action brought by the certificate holder.",
      "key_facts": [],
      "sources": [
       {
@@ -542,10 +541,10 @@
        "quote": "Until judgment of court is executed, the above-described tax lien auction shall not serve to terminate any ownership interest",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "YES",
      "local_name": "Tax lien certificate (tax lien auction)",
      "summary": "The parish tax collector auctions the tax lien each year; bidders compete on the monthly interest rate, and the winner receives a tax lien certificate recorded in the mortgage records. If nobody bids, the certificate is issued to the political subdivision.",
      "key_facts": [
@@ -560,7 +559,8 @@
        "quote": "the tax collector shall issue and file in the mortgage records ... a tax lien certificate in favor of the winning bidder",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -568,7 +568,6 @@
    "name": "Missouri",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "Land bank / land trust property",
      "summary": "Parcels that pass through the tax sale without a buyer can end up with a land bank agency or land trust, which sells them on its own terms. In jurisdictions under the Land Tax Collection Law (such as St. Louis City and the Kansas City area), land bank agencies take written purchase offers.",
      "key_facts": [
@@ -581,10 +580,10 @@
        "quote": "A land bank agency shall accept written offers equal to or greater than fair market value to purchase real property",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Delinquent land tax sale (first, second and third offering)",
      "summary": "County collectors sell land with delinquent taxes at public auction on the fourth Monday in August, in person and optionally online. The buyer receives a certificate of purchase and, after the redemption period and notice steps, a collector's deed.",
      "key_facts": [
@@ -598,10 +597,10 @@
        "quote": "are subject to sale to discharge the lien for the delinquent and unpaid taxes ... on the fourth Monday in August of each year",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "UNCLEAR",
      "local_name": "Certificate of purchase (for the land)",
      "summary": "Missouri's tax sale buyer receives a certificate of purchase, but the statute describes it as evidence that the land itself was purchased, subject to redemption, rather than a sale of the tax debt. Whether this belongs in a lien-certificate ledger is a classification choice.",
      "key_facts": [
@@ -614,7 +613,8 @@
        "quote": "describe the land so purchased, each tract or lot separately stated",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -622,7 +622,6 @@
    "name": "Oklahoma",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "County-owned property (commissioners' sale)",
      "summary": "Property bid off to the county at the June resale can later be sold by the county treasurer after a bid is received and notice is published. The board of county commissioners approves the sale and its chair signs the deed.",
      "key_facts": [
@@ -636,10 +635,10 @@
        "quote": "Any property acquired by the county under the provisions of the resale tax laws may be sold by the county treasurer, after notice by publication",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Tax resale (June resale)",
      "summary": "When taxes have been unpaid for three years, the county treasurer sells the property at the tax resale on the second Monday of June, in person or online. The buyer receives a resale tax deed; redemption is allowed only until the resale auction starts.",
      "key_facts": [
@@ -653,12 +652,12 @@
        "quote": "advertise and sell such real estate for such taxes and all other delinquent taxes, special assessments and costs at the tax resale",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "NO",
-     "local_name": "None (certificate sale repealed in 2008)",
-     "summary": "Oklahoma no longer sells tax lien certificates. The former tax sale certificate sections were repealed in 2008, and delinquent property now goes to the June resale, where the property itself is sold.",
+     "local_name": "",
+     "summary": "No current Oklahoma program that sells tax lien certificates has been confirmed. What we have read: the former tax sale certificate sections were repealed in 2008, and delinquent property now goes to the June resale, where the property itself is sold.",
      "key_facts": [
       "68 O.S. 3107 through 3112 were repealed by Laws 2008, c. 82, emergency effective April 24, 2008.",
       "Liens held before that act may continue under the law in effect when they were obtained (68 O.S. 3105.1)."
@@ -670,7 +669,8 @@
        "quote": "Any person holding a tax lien ... prior to the effective date of this act shall be authorized to continue",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -678,7 +678,6 @@
    "name": "Pennsylvania",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "Repository for unsold properties",
      "summary": "In counties under the Real Estate Tax Sale Law, property that stays unsold after the judicial sale goes into the tax claim bureau's repository. Anyone may offer to buy it; the bureau sells with the taxing districts' consent, often through sealed bids.",
      "key_facts": [
@@ -692,10 +691,10 @@
        "quote": "it shall be placed in a category to be termed \"repository for unsold properties.\"",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Upset sale / judicial sale",
      "summary": "County tax claim bureaus first hold an upset sale of properties with unpaid taxes; there is no redemption after the sale. Property not sold at the upset price can then be sold at a court-ordered judicial sale, free of most liens.",
      "key_facts": [
@@ -708,14 +707,15 @@
        "quote": "There shall be no redemption of any property after the actual sale thereof.",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "UNCLEAR",
      "local_name": "",
      "summary": "Pennsylvania's county tax sale law sells the property, not certificates. The separate Municipal Claims and Tax Liens Act lets municipalities assign tax claims, which some cities have used for bulk sales, but no official public lien certificate sale program was confirmed.",
      "key_facts": [],
-     "sources": []
+     "sources": [],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -723,7 +723,6 @@
    "name": "Tennessee",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "YES",
      "local_name": "County-owned (back tax) property",
      "summary": "Parcels the county bought in at its own delinquent tax sale are handled by the county mayor. Anyone may make a written offer; the offer is published and others have ten days to raise it by ten percent or more.",
      "key_facts": [
@@ -737,10 +736,10 @@
        "quote": "the county mayor ... to take charge of all parcels purchased by the county at a delinquent tax sale",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "AUCTIONS": {
-     "offered": "YES",
      "local_name": "Delinquent tax sale (court-ordered tax sale)",
      "summary": "After the delinquent tax lawsuit, the court orders the property sold at a public sale for cash, subject to the owner's right of redemption. The court confirms the sale and a tax deed is issued.",
      "key_facts": [
@@ -753,12 +752,12 @@
        "quote": "The court shall order the sale of the property for cash, subject to the equity of redemption",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "NO",
-     "local_name": "None (Tennessee sells the property)",
-     "summary": "Tennessee's tax sale sells the property itself under a court order, subject to redemption; no tax lien certificates are sold.",
+     "local_name": "",
+     "summary": "No Tennessee program that sells tax lien certificates has been confirmed. What we have read: the tax sale sells the property itself under a court order, subject to redemption.",
      "key_facts": [],
      "sources": [
       {
@@ -767,7 +766,8 @@
        "quote": "A tax deed of conveyance or an order confirming the sale is an assurance of perfect title to the purchaser of such land",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "NOT_VERIFIED"
     }
    }
   },
@@ -775,16 +775,15 @@
    "name": "Wyoming",
    "ledgers": {
     "AVAILABLE": {
-     "offered": "UNCLEAR",
      "local_name": "",
      "summary": "No official source was found describing a statewide way to buy property directly from a county after a Wyoming tax sale. Certificates bid in for the county may be assigned by the county commissioners, but those are liens, not property.",
      "key_facts": [],
-     "sources": []
+     "sources": [],
+     "eligibility": "NOT_VERIFIED"
     },
     "AUCTIONS": {
-     "offered": "NO",
-     "local_name": "None (the tax sale sells a lien certificate)",
-     "summary": "Wyoming's annual county tax sale sells the county's tax lien and issues a certificate of purchase, not the property. A tax deed can follow only on application four to six years after the sale.",
+     "local_name": "Tax sale (sells a lien certificate)",
+     "summary": "Wyoming's annual county tax sale is an auction, but what it sells is the county's tax lien: the buyer receives a certificate of purchase, not the property. A tax deed can follow only on application four to six years after the sale. TAXACQ lists these sales under Auctions, where each one is labelled a tax lien sale.",
      "key_facts": [],
      "sources": [
       {
@@ -793,10 +792,10 @@
        "quote": "The treasurer does not sell property at the tax sale, but sells the county's tax lien on the property.",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "LIENS_CERTIFICATES": {
-     "offered": "YES",
      "local_name": "Tax lien certificate (certificate of purchase)",
      "summary": "Each county treasurer holds an annual tax sale where the buyer pays the taxes, interest, penalties and costs and receives a certificate of purchase. Liens nobody buys are bid in for the county, and the county commissioners may sell and assign those certificates.",
      "key_facts": [
@@ -816,7 +815,8 @@
        "quote": "A certificate of purchase is issued to the purchaser of a tax lien the day of the tax sale.",
        "observed_on": "2026-12-09"
       }
-     ]
+     ],
+     "eligibility": "COUNTY_DEPENDENT"
     }
    }
   }

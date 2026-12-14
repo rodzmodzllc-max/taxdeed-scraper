@@ -18,9 +18,15 @@
 // ledgers and a 90-second video"): a state picker (#/learn?state=<code>) above
 // the courses, then one card per ledger from public/learn-states.json - the
 // state's own name for it, a short summary, the key facts and the official
-// source(s), each read from that file and nothing added. A ledger the state
-// does not sell says so and points to the other two videos; an unconfirmed one
-// says "Not confirmed yet" and links to the Buyer's Guide. The videos are set
+// source(s), each read from that file and nothing added.
+// Whether the state sells a ledger is NOT decided here (2026-12-14, audit:
+// Learn said "Not sold in Wyoming" while the app listed Albany's sale): each
+// card reads the ledger's "eligibility", which scripts/build_learn_eligibility.py
+// copies from data/state_ledgers.csv - the same record the Buyer's Guide's
+// "offered" comes from (tests/python/test_learn.py pins all three equal).
+// OFFERED / COUNTY_DEPENDENT say offered; only NOT_OFFERED (which the record
+// allows only with evidence) says "Not sold" and points to the other two
+// videos; anything else says "Not verified yet" and links to the Buyer's Guide. The videos are set
 // in learn.json "videos" (same-origin files only, the CSP allows media from
 // 'self'); an empty url shows "Video coming soon" and no link. The player is
 // the landing page's #introPlayer pattern: a native <dialog>, captions track,
@@ -264,6 +270,7 @@ function readableDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
   return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : "";
 }
+// A NOT_OFFERED card's local name may carry the reason:
 // "None (Texas sells the property, not lien certificates)" -> "Texas sells the property, not lien certificates."
 function noReason(local) {
   const m = /\(([^)]+)\)\s*$/.exec(String(local || ""));
@@ -318,16 +325,40 @@ function factsHtml(x, ctx) {
   return `<h4 class="lp-facts-h">Key facts</h4><ul class="lp-facts" data-no-lang>${facts.map(f => `<li>${e(f)}</li>`).join("")}</ul>`;
 }
 
+// The record's eligibility (data/state_ledgers.csv) -> the card's three looks.
+const ELIGIBLE_YES = ["OFFERED", "COUNTY_DEPENDENT"];
+let ELIGIBILITY_OVERRIDES = {};
+export function cardStatus(eligibility) {
+  const v = String(eligibility || "");
+  return ELIGIBLE_YES.includes(v) ? "YES" : v === "NOT_OFFERED" ? "NO" : "UNCLEAR";
+}
+function eligibilityOf(st, ledger, x) {
+  const o = ELIGIBILITY_OVERRIDES[st + "|" + ledger];
+  return o || (x && x.eligibility) || "NOT_VERIFIED";
+}
+// Tests only: show one card as if its record said otherwise (no real record is NOT_OFFERED today).
+export function setEligibility(st, ledger, eligibility) {
+  if (eligibility) ELIGIBILITY_OVERRIDES[st + "|" + ledger] = eligibility; else delete ELIGIBILITY_OVERRIDES[st + "|" + ledger];
+  if (DATA && LAST) drawStateCards(LAST.root, LAST.ctx, DATA);
+}
+function stateUnit(ctx, code) {
+  const s = (ctx.states || []).find(x => x.code === code);
+  return (s && s.unit ? String(s.unit) : "County").toLowerCase();
+}
+
 function ledgerCardHtml(data, ctx, st, ledger) {
   const e = ctx.esc;
   const name = stateName(ctx, st);
   const rec = (((STATES || {}).states || {})[st] || {}).ledgers || {};
-  const x = rec[ledger] || { offered: "UNCLEAR", local_name: "", summary: "", key_facts: [], sources: [] };
-  const offered = ["YES", "NO", "UNCLEAR"].includes(x.offered) ? x.offered : "UNCLEAR";
+  const x = rec[ledger] || { local_name: "", summary: "", key_facts: [], sources: [] };
+  const eligibility = eligibilityOf(st, ledger, rec[ledger]);
+  const offered = cardStatus(eligibility);
   const title = ledgerName(data, ledger);
+  const unit = stateUnit(ctx, st);
   let body;
   if (offered === "YES") {
-    body = `<div class="lp-ledger-top"><p class="lp-badge lp-badge-yes">Offered in ${e(name)}</p>
+    const badge = eligibility === "COUNTY_DEPENDENT" ? `Offered ${unit} by ${unit} in ${name}` : `Offered in ${name}`;
+    body = `<div class="lp-ledger-top"><p class="lp-badge lp-badge-yes">${e(badge)}</p>
       ${x.local_name ? `<p class="lp-local"><span>Called here</span>: <b data-no-lang>${e(x.local_name)}</b></p>` : ""}</div>
       ${videoTileHtml(data, ctx, ledger, ledger)}
       <p class="lp-sum" data-no-lang>${e(x.summary)}</p>
@@ -343,14 +374,14 @@ function ledgerCardHtml(data, ctx, st, ledger) {
       <p class="lp-other-h">See how the other kinds of sale work:</p>
       <p class="lp-other">${others.map(l => `<button type="button" class="lp-other-btn" data-learn-goto="${e(l)}">${e(WATCH_LABELS[l])}</button>`).join("")}</p>`;
   } else {
-    body = `<div class="lp-ledger-top"><p class="lp-badge lp-badge-unclear">Not confirmed yet for ${e(name)}</p></div>
+    body = `<div class="lp-ledger-top"><p class="lp-badge lp-badge-unclear">Not verified yet for ${e(name)}</p></div>
       ${videoTileHtml(data, ctx, ledger, ledger)}
       ${x.summary ? `<p class="lp-sum" data-no-lang>${e(x.summary)}</p>` : ""}
       ${factsHtml(x, ctx)}
       <p class="lp-unclear-note">We have not confirmed from an official source that this kind of sale is offered in this state. Check the Buyer's Guide and ask the county before you act.</p>
       <p class="lp-guide-link"><a href="${e(ctx.stateGuideHref ? ctx.stateGuideHref(st, ledger) : "#/guide?ledger=" + ledger)}" data-learn-unclear-guide>Open the Buyer's Guide <span aria-hidden="true">→</span></a></p>`;
   }
-  return `<article class="lp-ledger" data-ledger="${e(ledger)}" data-learn-ledger="${e(ledger)}" data-offered="${e(offered)}" aria-labelledby="lpLedH-${e(ledger)}">
+  return `<article class="lp-ledger" data-ledger="${e(ledger)}" data-learn-ledger="${e(ledger)}" data-offered="${e(offered)}" data-eligibility="${e(eligibility)}" aria-labelledby="lpLedH-${e(ledger)}">
     <h3 class="lp-ledger-h" id="lpLedH-${e(ledger)}">${e(title)}</h3>
     ${body}
     ${sourcesHtml(x, ctx)}
