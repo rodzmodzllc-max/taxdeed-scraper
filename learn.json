@@ -271,6 +271,6 @@
     "AVAILABLE": {"url": "/media/ledger-available.mp4?v=3", "captions": "/media/ledger-available.en.vtt"},
     "AUCTIONS": {"url": "/media/ledger-auctions.mp4?v=3", "captions": "/media/ledger-auctions.en.vtt"},
     "LIENS_CERTIFICATES": {"url": "/media/ledger-liens.mp4?v=3", "captions": "/media/ledger-liens.en.vtt"},
-    "notOffered": {"url": "/media/not-offered.mp4?v=3", "captions": "/media/not-offered.en.vtt"}
+    "notOffered": {"url": "/media/not-offered.mp4?v=3", "captions": "/media/not-offered.en.vtt?v=2"}
   }
 }

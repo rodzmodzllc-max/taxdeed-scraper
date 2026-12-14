@@ -8077,14 +8077,19 @@ await big.press('#globalSearchInput', 'Enter');
   await ls.selectOption('#lpState', 'TX');
   await ls.waitForTimeout(200);
   results.learnStateTexas = await lsRead();
+  // No state's lien ledger is recorded NOT_OFFERED today (Texas reads "Not verified yet"); force one to
+  // exercise the "Not sold" card, then put the record back.
+  await ls.evaluate(async () => { const m = await import('/learn.js'); m.setEligibility('TX', 'LIENS_CERTIFICATES', 'NOT_OFFERED'); });
+  await ls.waitForTimeout(150);
   results.learnStateNotSold = await ls.evaluate(() => {
     const c = document.querySelector('#pageLearn [data-learn-ledger="LIENS_CERTIFICATES"]');
-    return { reason: c.querySelector('[data-learn-reason]').textContent.trim(), tile: c.querySelector('[data-learn-video]').dataset.learnVideo,
+    return { reason: ((c.querySelector('[data-learn-reason]') || {}).textContent || '').trim(), tile: c.querySelector('[data-learn-video]').dataset.learnVideo,
       buttons: [...c.querySelectorAll('[data-learn-goto]')].map(b => [b.dataset.learnGoto, b.textContent.trim()]) };
   });
   await ls.click('[data-learn-ledger="LIENS_CERTIFICATES"] [data-learn-goto="AUCTIONS"]');
   await ls.waitForTimeout(150);
   results.learnStateGotoSoon = await ls.evaluate(() => (document.activeElement || {}).id || null);
+  await ls.evaluate(async () => { const m = await import('/learn.js'); m.setEligibility('TX', 'LIENS_CERTIFICATES', null); });
   await ls.goto(BASE_URL + '#/learn?state=CO', { waitUntil: 'networkidle' });
   await ls.waitForSelector('#pageLearn [data-learn-ledger]', { timeout: 10000 });
   await ls.waitForTimeout(200);
@@ -8428,7 +8433,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleNoState": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v232"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v233"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -9798,10 +9803,10 @@ const EXPECTED = {
   // Learn by state (2026-12-10).
   learnStateDefault: {"pick": "FL", "hash": "#/learn", "cards": [["AVAILABLE", "YES", "Offered in Florida"], ["AUCTIONS", "YES", "Offered in Florida"], ["LIENS_CERTIFICATES", "YES", "Offered in Florida"]], "sourcesHttps": true, "courses": 3},
   learnVideoSoon: {"tiles": 3, "soon": 3, "controls": 0},
-  learnStateTexas: {"pick": "TX", "hash": "#/learn?state=TX", "cards": [["AVAILABLE", "YES", "Offered in Texas"], ["AUCTIONS", "YES", "Offered in Texas"], ["LIENS_CERTIFICATES", "NO", "Not sold in Texas"]], "sourcesHttps": true, "courses": 3},
-  learnStateNotSold: {"reason": "Texas sells the property, not lien certificates.", "tile": "notOffered", "buttons": [["AVAILABLE", "Watch the Available video"], ["AUCTIONS", "Watch the Auctions video"]]},
+  learnStateTexas: {"pick": "TX", "hash": "#/learn?state=TX", "cards": [["AVAILABLE", "YES", "Offered county by county in Texas"], ["AUCTIONS", "YES", "Offered county by county in Texas"], ["LIENS_CERTIFICATES", "UNCLEAR", "Not verified yet for Texas"]], "sourcesHttps": true, "courses": 3},
+  learnStateNotSold: {"reason": "", "tile": "notOffered", "buttons": [["AVAILABLE", "Watch the Available video"], ["AUCTIONS", "Watch the Auctions video"]]},
   learnStateGotoSoon: "lpVid-AUCTIONS",
-  learnStateUnclear: {"pick": "CO", "offered": "UNCLEAR", "badge": "Not confirmed yet for Colorado", "claimsOffered": false, "guide": "co.html#/guide?ledger=AVAILABLE"},
+  learnStateUnclear: {"pick": "CO", "offered": "UNCLEAR", "badge": "Not verified yet for Colorado", "claimsOffered": false, "guide": "co.html#/guide?ledger=AVAILABLE"},
   learnVideoPlay: {"open": true, "title": "How a tax sale auction works", "src": "/media/learn-auctions-test.mp4", "captions": [["captions", "/media/learn-auctions-test.vtt"]], "played": ["/media/learn-auctions-test.mp4"], "focus": "learnPlayerClose", "offSite": true},
   learnVideoClose: {"open": false, "focus": "lpVid-AUCTIONS"},
 };

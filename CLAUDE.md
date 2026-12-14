@@ -4269,6 +4269,22 @@ Owner: teach people how it's done; the paid parts show as "Coming soon". Full de
   (`#learnPlayer`, native `<dialog>`). Paid classes stay "Coming soon" (`FEATURES.paidClasses` off). Tests:
   `learnState*` / `learnVideo*` in `tests/run_test.mjs`, the state tests in `tests/python/test_learn.py`.
 
+## Facts and search fixes (2026-12-14, sw v231, no migration)
+
+- **Learn reads the ledger record.** `learn-states.json` carries each ledger's `eligibility`, copied from
+  `data/state_ledgers.csv` by `scripts/build_learn_eligibility.py` (`--check` pinned). That is the same record as the
+  Buyer's Guide's `offered`, pinned equal by `test_learn.py`. "Not sold in <State>" only for NOT_OFFERED (no state has
+  it today); OFFERED / COUNTY_DEPENDENT = "Offered (county by county) in"; anything else = "Not verified yet for".
+  Rerun the script after editing the CSV.
+- **No bid path on an auction that is not open** (`auctionNotOpen(p)`: gone, off the current list, or a passed sale
+  date): the Guided page shows one statement and the county link, never Register / Bid; a gone row with a future date
+  reads "Removed from the county's sale list · it was set for <date>", never "has passed".
+- **Questions in the search box** (`gsQuestion`, `gsAnswers`, `GS_ANSWER_TOPICS`) go to a Learn lesson, a Buyer's
+  Guide step and Help, never to a property filter; Enter opens the first answer. Bare "land" is the Vacant Lot type on
+  the FL page. An understood query with no match offers "Search again without ..." with counts (`gsRelaxHtml`).
+  `refreshCountyQuick()` always follows `state.counties`, so the County chip and dropdown agree.
+  Tests: `tests/audit/facts-search.mjs`.
+
 ## Account, profile, help and footer (2026-12-09, sw v223, migration 062 APPLIED 2026-12-10)
 
 The account/learn redesign (screens 1, 2, 3, 5, C of the v3 mockups), forest and brass. All in app.js

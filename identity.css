@@ -1608,6 +1608,9 @@ html[data-shell="v3"] .hdr-nav .nav-item.on .nav-count[data-dup="1"]{display:non
 .tier-unlock-btn{align-self:flex-start;min-height:44px}
 .g-eyebrow{display:block;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--copper-deep,#7E3B1C)}
 .g-three{display:flex;flex-direction:column;gap:.5rem;margin:.6rem 0 1rem}
+/* A removed, off-list or past auction: one statement instead of a path to buy (2026-12-14). */
+.g-closed{border-left:3px solid var(--warn,#b5651d);padding:.55rem .8rem;background:var(--card-2,rgba(0,0,0,.03));border-radius:6px}
+.g-closed-text{margin:0;line-height:1.5}
 .g-know{display:flex;gap:.75rem;padding:.7rem .8rem;border:1px solid var(--rule,#D8DED6);background:var(--paper-white,#FDFDFB)}
 .g-know .g-num{font-family:var(--font-display);font-size:1.6rem;line-height:1;color:var(--copper,#A4512A)}
 .g-know div{display:flex;flex-direction:column;gap:.15rem;min-width:0}

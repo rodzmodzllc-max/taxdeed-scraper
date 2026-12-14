@@ -3938,8 +3938,14 @@ function auctionLinkInfo(p) {
   }
   if (kind === "sale") {
     const d = p.sale_date ? daysUntil(p) : null;
-    if (isGone(p) || (d !== null && d < 0)) {
+    // A passed sale date says so; a row the county dropped BEFORE its sale
+    // date never says "has passed" (audit 2026-12-12: "Jan 11, 2027 has
+    // passed" for a future date) - it left the list, and why is not published.
+    if (d !== null && d < 0) {
       return { href: null, kind, label: "Sale listing no longer current" + (p.sale_date ? " · sale date " + fmtDate(p.sale_date) + " has passed" : ""), note: null };
+    }
+    if (isGone(p)) {
+      return { href: null, kind, label: p.sale_date ? "Removed from the county's sale list · it was set for " + fmtDate(p.sale_date) : "Sale listing no longer current", note: null };
     }
     return {
       href, kind,
@@ -5993,10 +5999,14 @@ function refreshCountyQuick() {
   const el = document.getElementById("countyQuick");
   if (!el) return;
   const html = countyQuickOptionsHtml(countyCounts());
-  if (el.__tdwBuilt === html) return;
-  el.innerHTML = html;
-  el.__tdwBuilt = html;
-  el.value = selectedCountyOrAll();
+  if (el.__tdwBuilt !== html) {
+    el.innerHTML = html;
+    el.__tdwBuilt = html;
+  }
+  // Same options, new selection (a search's County chip): the dropdown still
+  // follows state.counties - it never reads "All" beside a one-county chip.
+  const one = selectedCountyOrAll();
+  if (el.value !== one) el.value = one;
 }
 function selectedCountyOrAll() {
   return state.counties.size === 1 && state.counties.size < ALL_COUNTIES.length ? Array.from(state.counties)[0] : "ALL";
@@ -8909,7 +8919,7 @@ function renderLearnPage() {
   const ctx = {
     state: PAGE_STATE, stateName: meta.name || PAGE_STATE, unit: UNIT_WORD, county, lesson: LEARN_PAGE.lesson,
     // Learn by state: every state this app has, the one shown, and the Buyer's Guide on that state's own page.
-    states: STATE_CODES.map(c => ({ code: c, name: STATE_META[c].name })),
+    states: STATE_CODES.map(c => ({ code: c, name: STATE_META[c].name, unit: STATE_META[c].unit || "County" })),
     learnState: LEARN_PAGE.state || PAGE_STATE,
     stateGuideHref: (st, ledger) => {
       const h = "#/guide?ledger=" + encodeURIComponent(ledger);
@@ -18765,7 +18775,9 @@ const NQ_LEDGER_WORDS = [
 // followed by a street suffix ("Commercial Blvd") or a number ("Lots 4-6").
 var NQ_NOT_STREET = "(?!\\s*\\d)(?!\\s+(?:st|street|ave|avenue|blvd|boulevard|rd|road|dr|drive|ln|lane|ct|court|way|pl|place|pkwy|parkway|hwy|highway|cir|circle|ter|terrace|trl|trail|loop|park|center|centre|plaza|bank)\\b)";
 var NQ_TYPE_WORDS = [
-  ["vacant(?: (?:lots?|land|parcels?))?|empty lots?|lots", "Vacant Lot"],
+  // "land" alone (2026-12-14, audit: "land under 5000 in citrus" found nothing
+  // because "land" stayed literal text) - but never "Land O' Lakes".
+  ["vacant(?: (?:lots?|land|parcels?))?|empty lots?|lots|land(?!\\s+o\\b|\\s*o['\u2019])", "Vacant Lot"],
   ["mobile homes?|manufactured homes?|mobile\\/manuf", "Mobile/Manuf."],
   ["townho(?:me|use)s?", "Townhome"],
   ["condos?|condominiums?", "Condo"],
@@ -18824,10 +18836,66 @@ function parseNaturalQuery(raw, counties) {
     const re = new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}(?:\\s+(?:county|parish))?\\b`, "i");
     if ((m = q.match(re))) { out.county = c; q = q.replace(m[0], " "); break; }
   }
-  q = q.replace(/\b(in|properties|property|for sale|with|the|and|of)\b/gi, " ");
+  q = q.replace(/\b(in|properties|property|parcels?|for sale|cheap|with|the|and|of)\b/gi, " ");
+  // Outside Florida there is no kind-of-property filter: a bare "land" beside
+  // a price, a county or a ledger is a filler word, not an address to match.
+  if (PAGE_STATE !== "FL" && (out.ledger || out.county || out.min !== null || out.max !== null)) q = q.replace(/\b(land|lots?)\b/gi, " ");
   out.text = q.replace(/\s+/g, " ").trim();
   return out;
 }
+// ---- Questions in the search box (2026-12-14, audit buyer journey #4) ----
+// "what is a tax deed" used to be read as Auctions + the text "what is a" and
+// end in "No property matches". A question goes to the answers instead: the
+// free Learn lesson, the Buyer's Guide step for this state, and Help. Fixed
+// rules only. The lesson ids and guide steps are learn.json's own
+// (tests/run_test.mjs gsAnswer* pins a few). var/functions only (TDZ).
+var GS_QUESTION_RX = /\?|^\s*(what|what's|whats|how|why|when|where|who|which|can|could|do|does|did|is|are|should|will|would|explain|define|meaning)\b/i;
+var GS_ANSWER_TOPICS = [
+  [/\bredeemable deeds?\b|\bredeem\w*|\bredemption\b/i, "Redemption: can the owner take it back?", "auctions-after", "AUCTIONS", "after"],
+  [/\bquiet title\b|\btitle insurance\b|\bclear title\b|\btitles?\b/i, "Title after a tax sale", "auctions-after", "AUCTIONS", "after"],
+  [/\b(over[- ]the[- ]counter|otc|struck[- ]off|lands? available|land banks?|adjudicated|available)\b/i, "How buying from an Available list works", "available-find", "AVAILABLE", "find"],
+  [/\b(tax )?liens?\b|\bcertificates?\b|\binterest\b/i, "How liens and certificates work", "liens-find", "LIENS_CERTIFICATES", "find"],
+  [/\bdeposits?\b|\bregist(er|ration)\b/i, "How to register and pay", "auctions-buy", "AUCTIONS", "buy"],
+  [/\b(tax )?deeds?\b|\bauctions?\b|\btax sales?\b|\bsheriff sales?\b|\bbid(s|ding)?\b/i, "How a tax sale auction works", "auctions-find", "AUCTIONS", "find"],
+  [/\brisks?\b|\bsafe\b|\bscams?\b|\bguarantee/i, "Risks to weigh", "auctions-risks", "AUCTIONS", "risks"],
+  [/\bdue diligence\b|\bcheck\b|\binspect\w*/i, "Check before you commit", "auctions-check", "AUCTIONS", "check"]
+];
+var GS_STEP_TITLES = { find: "Find the sale or list", check: "Check before you commit", buy: "How to buy", after: "After you buy", risks: "Risks to weigh" };
+function gsQuestion(q) {
+  const s = String(q || "").trim();
+  return s.length >= 3 && !/^\d/.test(s) && GS_QUESTION_RX.test(s);
+}
+// The answer rows for a query: [{ kind, title, sub, href }]. A question with
+// no known topic still gets Learn, the Buyer's Guide and Help.
+function gsAnswers(q) {
+  const s = String(q || "");
+  const topics = GS_ANSWER_TOPICS.filter(t => t[0].test(s)).slice(0, 2);
+  const rows = [];
+  topics.forEach(([, title, lesson, ledger, step]) => {
+    rows.push({ kind: "Lesson", title, sub: "Free lesson", href: "#/learn?lesson=" + lesson });
+    rows.push({ kind: "Guide", title: GS_STEP_TITLES[step], sub: ledgerNavName(ledgerKeyOf(ledger)), href: "#/guide?ledger=" + ledger + "&step=" + step });
+  });
+  if (!topics.length) {
+    if (!gsQuestion(s)) return [];
+    rows.push({ kind: "Lesson", title: "Learn how tax sales work", sub: "Three free courses", href: "#/learn" });
+    rows.push({ kind: "Guide", title: "Buyer's Guide", sub: "Sourced answers for this state", href: "#/guide" });
+  }
+  if (gsQuestion(s)) rows.push({ kind: "Help", title: "Common questions", sub: "Help & contact", href: "#/help?topic=faq" });
+  // One row per destination.
+  const seen = new Set();
+  return rows.filter(r => !seen.has(r.href) && seen.add(r.href));
+}
+function ledgerKeyOf(guideLedger) { return guideLedger === "AVAILABLE" ? "laft" : guideLedger === "AUCTIONS" ? "auction" : "certificate"; }
+var GS_ANSWER_KINDS = { Lesson: "Learn", Guide: "Buyer's Guide", Help: "Help" };
+function gsAnswersHtml(rows, startIdx) {
+  let i = startIdx;
+  if (!rows.length) return { html: "", next: i };
+  const html = `<div class="gs-group" role="presentation">Answers</div>` + rows.map(r =>
+    `<button type="button" class="gs-row gs-row-aux gs-row-answer" role="option" id="gsOpt${i++}" data-gs-href="${esc(r.href)}" aria-selected="false">
+      <span class="gs-kind">${esc(GS_ANSWER_KINDS[r.kind] || r.kind)}</span><span class="gs-main"><span class="gs-title">${esc(r.title)}</span><span class="gs-sub">${esc(r.sub)}</span></span></button>`).join("");
+  return { html, next: i };
+}
+window.__tdwSearchAnswers = q => ({ question: gsQuestion(q), answers: gsAnswers(q).map(r => r.href) });
 function nqStructured(nq) { return !!(nq && !nq.plain && (nq.ledger || nq.county || nq.min !== null || nq.max !== null || nq.verified || nq.type)); }
 // The same predicates the List applies once these become its filters
 // (passes(): ledger, county, the bid range on p.bid, the verified path, the
@@ -18855,6 +18923,31 @@ function nqChipsHtml(nq) {
   return chips.map(c => `<span class="gs-nq-chip">${esc(c)}</span>`).join("");
 }
 window.__tdwParseNaturalQuery = (q, counties) => parseNaturalQuery(q, counties);
+// A search that understood every word but matched nothing offers to drop one
+// part, with the count it would give: the price limit (which also leaves out
+// every row with no published price), the words, or the kind of property.
+function gsRelaxed(nq, part) {
+  if (!nq) return null;
+  const r = Object.assign({}, nq);
+  if (part === "price") { r.min = null; r.max = null; }
+  else if (part === "text") r.text = "";
+  else if (part === "type") r.type = null;
+  else return null;
+  return r;
+}
+function gsRelaxHtml(nq) {
+  const live = ALL.filter(p => !HIDDEN.has(p.id) && !goneExpired(p));
+  const opts = [];
+  if (nq.min !== null || nq.max !== null) opts.push(["price", "Search again without the price limit"]);
+  if (nq.text) opts.push(["text", `Search again without “${nq.text}”`]);
+  if (nq.type) opts.push(["type", "Search again without the kind of property"]);
+  const btns = opts.map(([k, label]) => {
+    const r = gsRelaxed(nq, k);
+    const n = nqStructured(r) || r.text ? live.filter(p => nqMatches(p, r)).length : 0;
+    return n ? `<button type="button" class="gs-nq-apply gs-relax" data-gs-relax="${esc(k)}">${esc(label)} (${n.toLocaleString("en-US")}) &rarr;</button>` : "";
+  }).join("");
+  return btns ? `<div class="gs-nq gs-relax-row" id="gsRelax">${btns}</div>` : "";
+}
 // ---- Grouped search (2026-10-06): states, counties, saved research ----
 // Beside the property rows, the search box routes a query to the product
 // experience it names: a state name opens that state, a county name opens
@@ -18949,6 +19042,7 @@ function gsGroupsHtml(g, startIdx) {
 }
 function gsMatches(q) {
   const out = [];
+  if (gsQuestion(q)) return out;   // a question goes to the answers, never to a filter
   const nq = parseNaturalQuery(q, ALL_COUNTIES);
   const structured = nqStructured(nq);
   for (const p of ALL) {
@@ -19006,17 +19100,38 @@ function renderGlobalSearch() {
   const partial = !allLedgersSettled()
     ? `<div class="gs-status gs-partial" id="gsPartial" role="status">Still loading some ${esc(STATE_INFO.name)} records - results may grow.</div>`
     : LOAD_ISSUES.length ? `<div class="gs-status gs-partial" id="gsPartial" role="status">Some ${esc(STATE_INFO.name)} records could not be loaded - results may be incomplete.</div>` : "";
+  const question = gsQuestion(q);
+  if (question) {
+    const ans = gsAnswersHtml(gsAnswers(q), 0);
+    box.innerHTML = ans.html + `<div class="gs-status" id="gsQuestion" role="status">Questions are answered in Learn, the Buyer's Guide and Help. To find property, search a ${esc(UNIT_WORD.toLowerCase())}, an address or a parcel number.</div>`;
+    return;
+  }
   const groups = gsGroups(q);
   const aux = gsGroupsHtml(groups, 0);
   if (!all.length) {
     const nq0 = parseNaturalQuery(q, ALL_COUNTIES);
+    const ans0 = gsAnswersHtml(gsAnswers(q), aux.next);
+    // A query that names more than a place ("land under 5000 in citrus")
+    // shows what was understood and how to widen it, then the place links.
+    const more = nqStructured(nq0) && (nq0.type || nq0.min !== null || nq0.max !== null || nq0.ledger);
+    if (more) {
+      box.innerHTML = `<div class="gs-nq" id="gsNq"><span class="gs-nq-lead">Understood as</span>${nqChipsHtml(nq0)}</div>` + (partial || "") +
+        `<div class="gs-status" id="gsEmpty" role="status">No ${esc(STATE_INFO.name)} property in the ${allLedgersSettled() ? "" : "loaded "}records matches all of these.</div>` +
+        gsRelaxHtml(nq0) + aux.html + ans0.html;
+      return;
+    }
     if (aux.html) {
-      box.innerHTML = aux.html + (partial || "") + `<div class="gs-status" id="gsEmpty" role="status">No ${esc(STATE_INFO.name)} property ${allLedgersSettled() ? "" : "in the loaded records "}matches “${esc(q)}” itself.</div>`;
+      box.innerHTML = aux.html + ans0.html + (partial || "") + `<div class="gs-status" id="gsEmpty" role="status">No ${esc(STATE_INFO.name)} property ${allLedgersSettled() ? "" : "in the loaded records "}matches “${esc(q)}” itself.</div>`;
       return;
     }
     if (nqStructured(nq0)) {
       box.innerHTML = `<div class="gs-nq" id="gsNq"><span class="gs-nq-lead">Understood as</span>${nqChipsHtml(nq0)}</div>` + (partial || "") +
-        `<div class="gs-status" id="gsEmpty" role="status">No ${esc(STATE_INFO.name)} property in the ${allLedgersSettled() ? "" : "loaded "}records matches all of these.</div>`;
+        `<div class="gs-status" id="gsEmpty" role="status">No ${esc(STATE_INFO.name)} property in the ${allLedgersSettled() ? "" : "loaded "}records matches all of these.</div>` +
+        gsRelaxHtml(nq0) + ans0.html;
+      return;
+    }
+    if (ans0.html) {
+      box.innerHTML = ans0.html + (partial || "") + `<div class="gs-status" id="gsEmpty" role="status">No ${esc(STATE_INFO.name)} property matches “${esc(q)}”.</div>`;
       return;
     }
     box.innerHTML = (partial ? partial.replace('id="gsPartial"', 'id="gsEmpty"').replace("results may grow.", "no match in the records loaded so far.").replace("results may be incomplete.", "no match in the records that loaded.")
@@ -19040,6 +19155,7 @@ function closeGlobalSearch() {
 // Open the List filtered by the query, on the ledger that has matches
 // (the current one when it has any).
 function goToListSearch(q) {
+  if (gsQuestion(q)) { const a = gsAnswers(q)[0]; if (a) { closeGlobalSearch(); location.hash = a.href; } return; }
   const nq = parseNaturalQuery(q, ALL_COUNTIES);
   if (nqStructured(nq) && !gsMatches(q).__plainFallback) { applyNaturalQuery(nq); return; }
   const query = String(q || "").trim();
@@ -19063,6 +19179,9 @@ function applyNaturalQuery(nq) {
   showPage("list");
   if (ledger !== state.ledger) setLedger(ledger);
   state.counties = new Set(nq.county ? [nq.county] : ALL_COUNTIES);
+  // The County chip and the County dropdown are views of one selection
+  // (audit 2026-12-12: the chip said Citrus, the dropdown "All Counties").
+  buildAllChips();
   if (bindBidRangeSliders.apply) bindBidRangeSliders.apply(nq.min, nq.max);
   // "verified" is the List's own Acquisition path filter.
   state.acqState = nq.verified ? "verified" : "any";
@@ -19122,6 +19241,10 @@ function applyNaturalQuery(nq) {
       else openResearchPage(aux.dataset.gsResearch);
       return;
     }
+    const ans = e.target.closest("[data-gs-href]");
+    if (ans) { closeGlobalSearch(); location.hash = ans.dataset.gsHref; return; }
+    const relax = e.target.closest("[data-gs-relax]");
+    if (relax) { const nq = gsRelaxed(parseNaturalQuery(input.value, ALL_COUNTIES), relax.dataset.gsRelax); if (nq) applyNaturalQuery(nq); return; }
     if (e.target.closest("[data-gs-all], [data-gs-nq]")) goToListSearch(input.value);
   });
   if (clear) clear.addEventListener("click", () => { input.value = ""; renderGlobalSearch(); input.focus(); });
@@ -21164,8 +21287,34 @@ function guidedBodyHtml(p) {
     <ol class="g-stages">${stageHtml}</ol>
     <p class="g-note"><span class="g-key-fact">✓</span> from the county's records <span class="g-key-sep">·</span> <span class="g-key-box"></span> your own checklist <span class="g-key-sep">·</span> <span class="g-term g-key-term">dotted words</span> tap to explain <span class="g-key-sep">·</span> ${esc(storage)}</p>`;
 }
+// An auction that cannot be bid on (audit 2026-12-12, buyer journey #16): the
+// county dropped it, it is off the county's current sale list, or its sale
+// date has passed. Such a row gets one plain statement instead of a "path to
+// buy" - never Register / Bid steps. No cause is inferred and no result is
+// claimed. var + function declarations only (render() can reach this in init).
+function auctionNotOpen(p) {
+  if (!p || p.source !== "auction") return null;
+  const d = p.sale_date ? daysUntil(p) : null;
+  const when = p.sale_date ? fmtDate(String(p.sale_date).slice(0, 10)) : "";
+  if (d !== null && d < 0) {
+    return { key: "passed", title: "This sale has already happened",
+      text: `The sale date, ${when}, has passed. A result is shown only when the county publishes one - ask the county what happened.` };
+  }
+  if (isGone(p)) {
+    return { key: "removed", title: "Removed from the county's sale list",
+      text: "This property left the county's sale list before the sale. The county did not publish why - it may have been paid, cancelled or moved. It is not open for bidding; check the county's current list." };
+  }
+  const off = offCurrentSaleList(p);
+  if (off) {
+    return { key: "offlist", title: "Not on the county's current sale list",
+      text: `The county's sale list read ${fmtDate(String(off.countyRead).slice(0, 10))} does not include this property. The county did not publish why. Do not plan to bid until the county confirms it is still in the sale.` };
+  }
+  return null;
+}
 function guidedDetailHtml(p) {
   const facts = [tierLandUse(p), p.source === "certificate" ? "" : tierSize(p)].filter(Boolean);
+  const closed = auctionNotOpen(p);
+  if (closed) return guidedClosedAuctionHtml(p, facts, closed);
   const three = guidedThree(p).map(([k, v], n) => `<div class="g-know"><span class="g-num">${n + 1}</span><div><b>${esc(k)}</b><span>${termify(v)}</span></div></div>`).join("");
   const a = p.source === "laft" ? acquisitionOf(p) : null;
   const cta = a ? (acquisitionCta(a) || (availabilityLink(p) ? { label: "Open the official listing", href: availabilityLink(p).href } : null)) : null;
@@ -21182,6 +21331,20 @@ function guidedDetailHtml(p) {
     <div class="guided" data-guided-pid="${esc(p.id)}">${guidedBodyHtml(p)}</div>
     ${ctaHtml}
     ${closingHelpHtml(p)}
+    ${guidedFullRecordHtml()}
+  </div>`;
+}
+// A removed, off-list or past auction: what it is, the one statement, the
+// county's own page - and no steps to register, bid or pay.
+function guidedClosedAuctionHtml(p, facts, closed) {
+  return `<div class="tier-guided" data-tier-view="beginner">
+    ${propertyVisual(p, "detail-hero-photo")}
+    <div class="tier-kicker">${esc(tierKind(p))} · ${esc(unitLabelOf(p.county))}, ${esc(regionOf(p))}</div>
+    <h2 class="detail-address">${tierTitle(p)}</h2>
+    ${facts.length ? `<div class="tier-facts">${facts.map(f => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
+    <div class="prop-top-actions" style="margin:.2rem 0 .5rem">${bidListBtnHtml(p, false)}</div>
+    <section class="g-three g-closed" data-auction-closed="${esc(closed.key)}" aria-label="${esc(closed.title)}"><span class="g-eyebrow">${esc(closed.title)}</span><p class="g-closed-text">${esc(closed.text)}</p></section>
+    ${auctionLinkHtml(p, "detail-cta")}
     ${guidedFullRecordHtml()}
   </div>`;
 }

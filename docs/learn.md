@@ -10,7 +10,8 @@ teaches the process itself. The free part is built; the parts that may be charge
 | file | what |
 |---|---|
 | `public/learn.json` | the lessons, hand-written, English (greeting, disclaimer, steps, three courses, coming-soon cards), and the `videos` setting |
-| `public/learn-states.json` | Learn by state: per state and ledger, `offered` YES / NO / UNCLEAR, `local_name`, `summary`, `key_facts`, `sources` (title, url, quote, observed_on) |
+| `public/learn-states.json` | Learn by state: per state and ledger, `eligibility` (generated, see below), `local_name`, `summary`, `key_facts`, `sources` (title, url, quote, observed_on) |
+| `scripts/build_learn_eligibility.py` | copies `data/state_ledgers.csv` `eligibility` into `learn-states.json` (`--check` pinned by `test_learn.py`) |
 | `public/learn.js` | the page module, loaded on demand by `app.js` (`showPage("learn")` -> `import("./learn.js")`) |
 | `public/learn.css` | its styles (identity.css tokens: forest, brass, card, ink; light and dark) |
 | `public/lang-es.js` | Spanish for every visible string, including every lesson sentence |
@@ -52,16 +53,26 @@ offered here [pointing to the other videos]."
 - **Route:** `#/learn?state=<code>` (any `STATE_META` state; `?lesson=` still works alongside). Without `state` the
   page's own state is shown. Changing the picker rewrites the hash (replaceState). Switching the app's state in the
   header drops `state`, so the new state's cards show.
+- **One truth for "is this sold here" (2026-12-14):** a card's look comes from the ledger's `eligibility`, which
+  `scripts/build_learn_eligibility.py` copies from `data/state_ledgers.csv` - the record the Buyer's Guide's
+  `offered` and the app's ledger strip read. `test_learn.py` pins the CSV, `learn-states.json` and
+  `buyers-guide.json` equal. Rerun the script after editing `state_ledgers.csv`. (Before this, Learn kept its own
+  hand-written YES / NO and said "Not sold in Wyoming" for Auctions while the app listed Albany's lien sale there.)
 - **Cards:** one per ledger (Available / Auctions / Liens & Certificates, ledger colours), from
   `learn-states.json` only - nothing is added or rounded:
-  - `YES`: "Offered in <State>", "Called here: <local_name>", the ledger's video tile, the summary, "Key facts",
-    and "Source: <title>" links (https only) with the date they were checked.
-  - `NO`: "Not sold in <State>", the reason (the bracketed part of `local_name`, e.g. "None (Texas sells the
-    property, not lien certificates)"), the not-offered clip, the summary, and buttons to the other two ledgers'
-    videos (they play the video if it is set, else scroll to and focus that tile).
-  - `UNCLEAR`: "Not confirmed yet for <State>", the summary, a line that it is not confirmed, and a link to the
-    Buyer's Guide for that ledger on that state's page. It never says "Offered".
-  - A state missing from the file shows all three as UNCLEAR.
+  - `OFFERED` / `COUNTY_DEPENDENT`: "Offered in <State>" / "Offered county by county in <State>" ("parish by
+    parish" in Louisiana), "Called here: <local_name>", the ledger's video tile, the summary, "Key facts", and
+    "Source: <title>" links (https only) with the date they were checked.
+  - `NOT_OFFERED` (the record allows it only with evidence; no state has one today): "Not sold in <State>", the
+    reason (the bracketed part of `local_name`), the not-offered clip, the summary, and buttons to the other two
+    ledgers' videos (they play the video if it is set, else scroll to and focus that tile).
+  - anything else (`NOT_VERIFIED`, `SOURCE_RESTRICTED`, missing): "Not verified yet for <State>", the summary (what
+    we have read so far, never "does not sell"), a line that it is not confirmed, and a link to the Buyer's Guide for
+    that ledger on that state's page. It never says "Offered" or "Not sold".
+  - A state missing from the file shows all three as not verified.
+- **The not-offered clip** (`media/not-offered.mp4`, no voice) carries its words in `media/not-offered.en.vtt`;
+  its last caption is generic ("Open one of the other two lists ...") because the missing ledger can be any of
+  the three.
 - **Language:** the state text (local name, summary, facts, source titles) stays in English (`data-no-lang`), like
   the Buyer's Guide answers; in Spanish a line says so. All chrome is in `lang-es.js` (badges via `patterns`).
 - **Statute numbers** are allowed in the state facts; the no-digit rule below is for the course lessons only.
