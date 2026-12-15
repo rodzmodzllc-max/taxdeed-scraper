@@ -79,6 +79,8 @@ await set(pg, 'soonOnly', true); await pg.waitForTimeout(700);
 if (await pg.isVisible('#filtersDone')) await pg.click('#filtersDone');
 // 2026-12-09: Saved is in the header / bottom bar, not the avatar menu.
 await pg.evaluate(() => [...document.querySelectorAll('[data-page="saved"]')].find(e => e.offsetParent).click()); await pg.waitForTimeout(500);
+// 2026-12-14: Saved opens its Properties tab; saved searches sit on the Searches tab.
+await pg.click('#savedTabs [data-saved-tab="saved"]'); await pg.waitForTimeout(500);
 await pg.click('#pageSaved [data-goto="searches"]'); await pg.waitForTimeout(600);
 const says = await pg.evaluate(() => ['saveSearchCriteria', 'saveSearchLeftOut'].map(i => (document.getElementById(i) || {}).textContent || ''));
 check('saved-search-keeps-the-kind', /House/.test(says[0]) && /soon/.test(says[1]), says);

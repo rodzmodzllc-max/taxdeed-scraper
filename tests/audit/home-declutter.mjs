@@ -184,7 +184,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   const ids = await pg.evaluate(() => [...document.querySelectorAll('#main [data-action="bidlist"][data-pid]')].slice(0, 2).map(b => b.dataset.pid));
   for (const id of ids) { await pg.evaluate(i => document.querySelector(`#main [data-action="bidlist"][data-pid="${i}"]`).click(), id); await pg.waitForTimeout(400); }
   const toast = await pg.evaluate(() => [...document.querySelectorAll('.tdw-toast')].map(t => t.dataset.tone + ':' + t.innerText));
-  check('watchAddOkToast', toast.some(t => /^ok:Added to your watchlist/.test(t)), toast);
+  check('watchAddOkToast', toast.some(t => /^ok:Saved \(\d+\/50\)\. Find it under Saved/.test(t)), toast);
   await pg.evaluate(() => { location.hash = '#/watchlist'; });
   await pg.waitForTimeout(800);
   const r = await pg.evaluate(() => {

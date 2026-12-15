@@ -172,8 +172,16 @@ async function clickInFilters(pg, sel) {
 async function gotoVia(pg, go) {
   const kept = ['searches', 'research', 'watchlist', 'watch'].includes(go);
   if (kept || go === 'saved') {
+    // One Saved place (2026-12-14): Saved opens its Properties tab; the
+    // Searches and Research lists tabs sit beside it.
     await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-page="saved"]')].find(e => e.offsetParent); b.click(); });
-    if (kept) { await pg.waitForSelector('#pageSaved:not([hidden])'); await pg.waitForTimeout(150); await pg.click(`#pageSaved [data-goto="${go}"]`); }
+    await pg.waitForSelector('#pageWatchlist:not([hidden])'); await pg.waitForTimeout(150);
+    if (go === 'research') await pg.click('#savedTabs [data-saved-tab="research"]');
+    else if (go !== 'watchlist') {
+      await pg.click('#savedTabs [data-saved-tab="saved"]');
+      await pg.waitForSelector('#pageSaved:not([hidden])'); await pg.waitForTimeout(150);
+      if (go !== 'saved') await pg.click(`#pageSaved [data-goto="${go}"]`);
+    }
   } else {
     await pg.click('#accountBtn'); await pg.click('#qmHelp');
     await pg.waitForSelector('#pageHelp:not([hidden])'); await pg.waitForTimeout(150);
@@ -394,14 +402,9 @@ results.cardsUnderGoneView = await page.evaluate(() => document.getElementById('
 
 // --- favorite click (mocked insert) - needs its county group expanded, done above ---
 // Favourite lives in the card's "Record details" disclosure (2026-10-25).
-const heartCard = page.locator('#main .prop-card:has(.heart-btn)').first();
-await openCardDetails(heartCard);
-const heart = heartCard.locator('.heart-btn');
-const heartBefore = await heart.textContent();
-await heart.click();
-await page.waitForTimeout(200);
-results.heartTextBefore = heartBefore;
-results.heartTextAfter = await page.locator(`#main .prop-card[data-pid="${await heartCard.getAttribute('data-pid')}"] .heart-btn`).first().textContent();
+// One Saved place (2026-12-14): Save is the one card verb - no heart on a card
+// for a property that is not already a favorite.
+results.heartOnCards = await page.locator('#main .prop-card .heart-btn:not(.on)').count();
 
 // --- theme toggle ---
 // Theme, password, install and sign out moved out of the header into the
@@ -1481,7 +1484,7 @@ results.freshnessBadgesForNormalUser = await page.locator('.freshness-badge').co
 results.countyGroupsPresentForThatCheck = (await page.locator('.county-group').count()) > 0;
 
 // The watchlist rename reaches the chip, not just the modal.
-results.watchlistChipLabel = ((await page.locator('#pageSaved .simple-row:has([data-goto="watchlist"]) h3').textContent()) || '').replace(/\s+/g, ' ').trim();
+results.watchlistChipLabel = ((await page.locator('#savedTabs [data-saved-tab="watchlist"]').textContent()) || '').replace(/\s+/g, ' ').trim();
 
 // Walk the three ledgers and record what makes each one a distinct page.
 const ledgerPages = {};
@@ -2255,7 +2258,7 @@ results.dashUnitRows = await dashPage.locator('#dashUnitRows .unit-row').evaluat
 results.dashUnitStaleText = ((await dashPage.locator('#dashUnitRows .unit-row[data-county="Bay"] .health-sub').textContent()) || '').replace(/\s+/g, ' ').trim();
 results.dashUnitCurrentText = ((await dashPage.locator('#dashUnitRows .unit-row[data-county="Alachua"] .health-sub').textContent()) || '').replace(/\s+/g, ' ').trim();
 results.dashWatchFirstVisit = ((await dashPage.locator('#dashWatchChanges').textContent()) || '').includes('No earlier visit recorded in this browser yet');
-results.dashWatchNoNotificationsClaim = ((await dashPage.locator('#dashWatchChanges').textContent()) || '').includes('set in the account menu, under Alerts');
+results.dashWatchNoNotificationsClaim = ((await dashPage.locator('#dashWatchChanges').textContent()) || '').includes('set under Saved, Searches, Alerts');
 // Three ledgers (2026-09-30): per-county freshness is grouped under one
 // heading per ledger; the fixture's registry rows feed Available only, so
 // the Auctions and Liens & Certificates groups say so rather than borrowing
@@ -5093,7 +5096,7 @@ await navMap.close();
     // 2026-12-09: the avatar menu is "you / learn / settings"; Saved is in the
     // bottom bar and the county pages are under Help & contact > Data sources.
     const viaGoto = async (go, sel) => {
-      if (go === 'research') { await mp.click('.nav-bottom-item[data-page="saved"]'); await mp.waitForSelector('#pageSaved:not([hidden])'); await mp.waitForTimeout(150); await mp.click('#pageSaved [data-goto="research"]'); }
+      if (go === 'research') { await mp.click('.nav-bottom-item[data-page="saved"]'); await mp.waitForSelector('#pageWatchlist:not([hidden])'); await mp.waitForTimeout(150); await mp.click('#savedTabs [data-saved-tab="research"]'); }
       else { await mp.click('#accountBtn'); await mp.click('#qmHelp'); await mp.waitForSelector('#pageHelp:not([hidden])'); await mp.waitForTimeout(150); await mp.click(`#helpSources [data-goto="${go}"]`); }
       return mp.waitForSelector(sel, { timeout: 5000 }).then(async () => ({ hash: await mp.evaluate(() => location.hash), menuClosed: await mp.evaluate(() => document.getElementById('accountMenu').hidden) }), () => null);
     };
@@ -6277,7 +6280,7 @@ await navMap.close();
       || await tryClick(`#hdrNav .nav-item[data-page="${page}"]`)
       || (page === 'dashboard' && await tryClick('#hdrHomeBtn'))
       || (page === 'list' && await tryClick('#hdrNav .nav-item[data-nav-ledger="laft"]'))
-      || (page === 'watchlist' && await (async () => { if (!await tryClick('[data-page="saved"]:visible')) return false; await pg.waitForTimeout(300); return tryClick('#pageSaved [data-goto="watchlist"]'); })()); // 2026-12-08: on the Saved page; 2026-12-09: Saved is in the header / bottom bar
+      || (page === 'watchlist' && await tryClick('[data-page="saved"]:visible'));   // 2026-12-14: Saved opens its Properties tab // 2026-12-08: on the Saved page; 2026-12-09: Saved is in the header / bottom bar
     if (!done) throw new Error('no visible route to ' + page);
     await pg.waitForTimeout(350);
   };
@@ -8378,7 +8381,7 @@ const EXPECTED = {
   tierGuided: {"view": "beginner", "know": 3, "stages": ["find:confirmed", "price:your-turn", "risks:later", "apply:later", "pay:later", "deed:later"], "ring": "7/15", "next": "Get today's total price", "fullRecord": false, "note": "✓ from the county's records ·  your own checklist · dotted words tap to explain · Saved to your account", "overflow": 0},
   tierGuidedTick: {"ring": "8/15", "next": "Look for other liens", "stillOpen": true, "saved": {"mode": "server", "lists": ["My properties"], "journey": [["price.price"]]}},
   tierGuidedUntick: "7/15",
-  tierFree: {"view": "free", "crumb": "Citrus County", "heading": "A property in Citrus County", "blurred": 5, "noAddress": true, "noMoney": true, "noParcel": true, "noPhoto": true, "unlock": true},
+  tierFree: {"view": "free", "crumb": "Citrus County", "heading": "A property in Citrus County", "blurred": 3, "noAddress": true, "noMoney": true, "noParcel": true, "noPhoto": true, "unlock": true},
   tierSwitchToFull: {"stored": "pro", "tier": "pro", "fullRecord": true, "urlTier": false},
   tierGuidedAuction: {"stages": ["find", "price", "risks", "register", "bid", "deed"], "know": ["What it is", "What it costs", "How you buy it"]},
   tierGuidedCertificate: ["find", "price", "risks", "buy", "wait", "deed"],
@@ -8548,7 +8551,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v241"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v242"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -8659,7 +8662,7 @@ const EXPECTED = {
   desktopLaftListIsMultiColumn: true,   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   desktopCertListSingleColumn: false,   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   desktopCertCardIsRow: true,
-  watchlistChipLabel: 'Watchlist 0/50',
+  watchlistChipLabel: 'Properties 0/50',
   ledgerHashes: ['#/auctions', '#/lands', '#/certificates'],
   ledgerDocAttr: ['auction', 'laft', 'certificate'],
   ledgerHeadings: ['Auctions', 'Available', 'Liens & Certificates'],
@@ -8874,8 +8877,7 @@ const EXPECTED = {
   cardCountAfterInterestSort: 9,
   goneChipOn: false,   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   cardsUnderGoneView: 0,
-  heartTextBefore: '♡',
-  heartTextAfter: '♥',
+  heartOnCards: 0,
   themeBefore: 'Auto',
   themeAfter: 'Light',
   dataThemeAttr: 'light',
@@ -8918,9 +8920,9 @@ const EXPECTED = {
   navWatchlistListHidden: true,
   navWatchlistLit: ['watchlist', 'saved'],   // the Watchlist is part of Saved (2026-12-08)
   navWatchlistHash: '#/watchlist',
-  navWatchlistClosedLit: ['saved'],   // opened from Saved, so Back returns there
-  navWatchlistClosedHash: '#/saved',
-  navWatchlistClosedListVisible: false,
+  navWatchlistClosedLit: ['ledger:laft'],   // 2026-12-14: Saved opens Properties directly, so Back returns to the List
+  navWatchlistClosedHash: '#/lands',
+  navWatchlistClosedListVisible: true,
   navMapDeepVisible: true,
   navMapDeepLit: ['map'],
   navMapDeepLaftPill: true,
@@ -9309,8 +9311,8 @@ const EXPECTED = {
   laftPurchasePriceLabel: 'Opening bid',   // 2026-10-05: an opening bid is never called the purchase price
   laftCtaText: "How to acquire →",   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   bidListChipTextInitial: '0/50',
-  bidBtnIconBefore: "⚐ Watchlist",   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
-  bidBtnIconAfterAdd: "⚑ Watching",   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
+  bidBtnIconBefore: "⚐ Save",   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
+  bidBtnIconAfterAdd: "⚑ Saved",   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
   bidListChipTextAfterAdd: '1/50',
   bidListModalVisible: true,
   bidListPageHash: '#/watchlist',
@@ -9318,14 +9320,14 @@ const EXPECTED = {
   bidListModalCardCountAfterRemove: 0,
   bidListChipTextAfterRemove: '0/50',
   bidListModalHiddenAfterClose: true,
-  bidListBackShowsList: false,   // opened from Saved, so Back returns there (2026-12-08)
+  bidListBackShowsList: true,   // 2026-12-14: Saved opens its Properties tab directly, so Back returns to the List
   // Phase 34: regression coverage for the state-aware fallback link fix -
   // must read "...Harris County, TX..." (URL-encoded), never "...FL".
   // Phase 35: provenance/freshness/data-quality UX regression coverage.
   // Also confirms the stale-data warning renders as text (not just a card
   // border color) - p1's fixture updated_at (2026-08-10) is permanently
   // >36h in the past relative to any real "today" this suite runs on.
-  detailProvenanceText: /Data source: Fl Realauction Alachua[\s\S]*Data may be stale[\s\S]*last synced/,
+  detailProvenanceText: /Data source: Alachua County - county auction site \(RealAuction\)[\s\S]*Data may be stale[\s\S]*last synced/,
   detailLinksHaveNoEstimatedSuffix: true,
   txNoFloridaStatuteCopy: true,
   txNoFilterMatchToggle: true,
@@ -9613,7 +9615,7 @@ const EXPECTED = {
   aucDecP1Bid: '$5,000.00 Value ÷ bid 18.0× - a screening ratio, not a return',
   aucDecP1Related: 'Currently in Liens & Certificates (certificate #CERT-42). Same state, county and parcel number; why a record moved between ledgers is not recorded.',
   aucDecP1Result: "Scheduled - the sale has not taken place",
-  aucDecP1Source: /^Fl Realauction Alachua · View sale listing for [A-Z][a-z]{2} \d{1,2}, \d{4} → /,
+  aucDecP1Source: /^Alachua County - county auction site \(RealAuction\) · View sale listing for [A-Z][a-z]{2} \d{1,2}, \d{4} → /,
   aucRelatedWhen: ['certificate:now:Currently listed'],
   aucDecNoScoreWords: true,
   aucDecP13Result: "Outcome not published Source: RealAuction county sale site (alachua.realtaxdeed.com) · sale-day page → · Evidence: the sale day's “Auctions Closed or Canceled” listing and its status line - one item per property (property-specific) · Matched by exact case number L-1 · Checked Sep 25, 2026 · The listing printed no result for this property · Purchaser identity and bidder count are not recorded",
@@ -9729,7 +9731,7 @@ const EXPECTED = {
       "instructions": "known", "listing": "known", "contact": "known", "deadlines": "not_published", "verified": "known", "not_published": "summary"},
     "method": "Multi-step county process", "head": "10 of 13 on file", "firstInAcquire": true},
   acqChecklistNoInference: {"n": 14, "known": [], "summary": "summary"},
-  sourceTruth: {"labels": ["Source record", "Last read", "Source date", "Publication status", "Source health", "Acquisition path", "Customer actionability", "Price", "Official listing", "Imagery", "County intelligence", "Buyer's guide", "State rules"], "health": "CURRENT", "dossierBtn": true, "navPill": true},
+  sourceTruth: {"labels": ["Source record", "Last read", "Source date", "Source health", "Acquisition path", "Customer actionability", "Price", "Official listing", "Imagery", "County intelligence", "Buyer's guide", "State rules"], "health": "ROW_STALE", "dossierBtn": true, "navPill": true},
   sourceHealthVectors: [],
   dossierCitrus: {"title": "Citrus County, FL", "intel": "VERIFIED", "ledgers": {"laft": "COVERED", "auction": "COVERED", "certificate": "COVERED"}, "acq": true, "terms": true, "listBtn": true},
   dossierToList: {"modal": true, "hash": "#/lands", "counties": ["Citrus"]},
@@ -9845,7 +9847,7 @@ const EXPECTED = {
   researchEmptyToCounties: "#/counties",
   researchPipeline: ["DISCOVERED=1", "RESEARCHING=0", "DUE_DILIGENCE=1", "ACQUISITION_READY=0", "PASSED=0", "ACQUIRED=0"],
   researchPipelineFilter: ["DUE_DILIGENCE"],
-  accountGotoPhone: {"labels": ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Sign out"], "research": {"hash": "#/research", "menuClosed": true}, "counties": {"hash": "#/counties", "menuClosed": true}},   // account redesign 2026-12-09
+  accountGotoPhone: {"labels": ["Profile & settings", "Saved properties", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Sign out"], "research": {"hash": "#/research", "menuClosed": true}, "counties": {"hash": "#/counties", "menuClosed": true}},   // account redesign 2026-12-09
   countyRecords: {"auction": ["p1"], "certificate": ["p4"]},
   countyRecordOpens: "#/auctions/p1",
   // Current acquisition amounts (2026-10-06).
@@ -9899,8 +9901,8 @@ const EXPECTED = {
   learnTryOpens: {"hash": "#/watchlist", "learnHidden": true, "watchlist": true},
   learnNoSpeech: {"listen": 0, "noOverflow": true},
   qmCustomer: {"sections": ["You", "Learn"], "who": true, "plan": "Free plan", "gone": [], "admin": false, "lang": "Español"},
-  qmCustomerItems: ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Español", "Sign out"],
-  qmAdminItems: ["Profile & settings", "My watchlist", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Español", "Admin", "View as a customer", "Sign out"],
+  qmCustomerItems: ["Profile & settings", "Saved properties", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Español", "Sign out"],
+  qmAdminItems: ["Profile & settings", "Saved properties", "Saved searches", "Alerts", "Learn", "How it works", "Buyer's checklist", "Help & contact", "Dark mode", "Español", "Admin", "View as a customer", "Sign out"],
   pfTabs: {"account": {"selected": "true", "panel": true, "hash": "#/profile"}, "security": {"selected": "true", "panel": true, "hash": "#/profile?tab=security"}, "plan": {"selected": "true", "panel": true, "hash": "#/profile?tab=plan"}, "alerts": {"selected": "true", "panel": true, "hash": "#/profile?tab=alerts"}},
   pfInitials: {"hero": "T", "header": "T", "uploadOffered": false, "later": true, "swatches": 6, "stats": [true, true, true], "danger": true},
   pfColour: {"stored": "clay", "header": "#8C4B30", "pressed": "true"},

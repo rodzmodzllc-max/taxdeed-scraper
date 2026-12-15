@@ -49,6 +49,8 @@ const save = async pg => { await pg.click('#watchSave'); await pg.waitForSelecto
   check('notAskedTwice', !(await shown(again)));
   // 2026-12-09: Saved is in the header / bottom bar, not the avatar menu.
   await again.evaluate(() => [...document.querySelectorAll('[data-page="saved"]')].find(e => e.offsetParent).click()); await again.waitForTimeout(500);
+  // 2026-12-14: Saved opens its Properties tab; watched places are on the Searches tab.
+  await again.click('#savedTabs [data-saved-tab="saved"]'); await again.waitForTimeout(500);
   await again.click('#watchMenuItem');
   check('stillInTheMenu', await waitShown(again));
   await ctx.close();

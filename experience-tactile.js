@@ -261,9 +261,9 @@ function watched(p, api) { return !S.neutral && api.isWatched(p.id); }
 
 function watchBtn(p, api, cls) {
   const on = watched(p, api);
-  return `<button type="button" class="${cls}${on ? " on" : ""}" data-action="bidlist" data-pid="${api.esc(p.id)}" data-k="w-${api.esc(p.id)}" aria-pressed="${on}" aria-label="${on ? "On your watchlist - tap to remove" : "Add to watchlist"}">` +
+  return `<button type="button" class="${cls}${on ? " on" : ""}" data-action="bidlist" data-pid="${api.esc(p.id)}" data-k="w-${api.esc(p.id)}" aria-pressed="${on}" aria-label="${on ? "Saved - tap to remove" : "Save this property"}">` +
     `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>` +
-    `<span>${on ? "On Watchlist" : "Add to Watchlist"}</span></button>`;
+    `<span>${on ? "Saved" : "Save"}</span></button>`;
 }
 
 function missing(text, api) { return `<span class="xpt-missing">${api.esc(text)}</span>`; }
