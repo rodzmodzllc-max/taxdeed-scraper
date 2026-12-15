@@ -55,7 +55,7 @@ const w0 = await watch();
 await pg.evaluate(s => [...document.querySelectorAll(s)].pop().click(), W);
 await pg.waitForTimeout(700);
 const w1 = await watch();
-check('watch-button-changes-in-spanish', w0.length > 0 && w1.length === w0.length && /Añadir/.test(w0.at(-1)) && /En su lista/.test(w1.at(-1)), [w0, w1]);
+check('watch-button-changes-in-spanish', w0.length > 0 && w1.length === w0.length && /^⚐ Guardar$/.test(w0.at(-1)) && /^⚑ Guardad/.test(w1.at(-1)), [w0, w1]);
 check('delete-word-kept', /DELETE/.test(await pg.evaluate(() => window.tdwLang.translate('Type DELETE to confirm'))));
 check('dates-and-numbers-kept', await pg.evaluate(() => window.tdwLang.translate('Next sale Dec 14, 2026')) === 'Próxima venta: 14 dic 2026');
 // Text that only looks like a label, and markup, is never turned into HTML.

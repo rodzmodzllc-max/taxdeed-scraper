@@ -3585,8 +3585,8 @@ function cardTitleOf(p) {
 function plainValueLabel(label) {
   const s = String(label || "");
   let m = /^(\d{4}) County Just Value$/i.exec(s);
-  if (m) return { label: `County market value (${m[1]})`, note: `The county property appraiser's “just value” for the ${m[1]} tax roll: its assessed market value, not an appraisal and not a sale price.` };
-  if (/^County Just Value$/i.test(s)) return { label: "County market value", note: "The county property appraiser's “just value”: its assessed market value, not an appraisal and not a sale price." };
+  if (m) return { label: `County value (${m[1]})`, note: `The county property appraiser's “just value” for the ${m[1]} tax roll: its assessed market value, not an appraisal and not a sale price.` };
+  if (/^County Just Value$/i.test(s)) return { label: "County value", note: "The county property appraiser's “just value”: its assessed market value, not an appraisal and not a sale price." };
   // "County assessed value - no just value on file": the card keeps the short
   // name; the missing market value moves to the note (2026-11-30, card clean-up).
   m = /^(.+?) - no (just|market) value on file$/i.exec(s);
@@ -3895,15 +3895,28 @@ function sourceNameFor(p) {
   if (named) return named;
   if (!p || !p.source_id) return null;
   if (HARVESTER_SOURCE_NAMES[p.source_id]) return HARVESTER_SOURCE_NAMES[p.source_id];
-  return String(p.source_id).split("_").map((w, i) =>
-    (i === 0 && w.length === 2) || w === "laft" ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  return customerSourceName(p.source_id, p);
 }
 function harvesterSourceLabel(p) {
   if (!p || !p.harvester_source) return null;
   const raw = String(p.harvester_source);
   if (HARVESTER_SOURCE_NAMES[raw]) return HARVESTER_SOURCE_NAMES[raw];
   if (p.source_id && HARVESTER_SOURCE_NAMES[p.source_id]) return HARVESTER_SOURCE_NAMES[p.source_id];
-  return raw.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  return customerSourceName(raw, p);
+}
+// A harvester id ("fl_realauction_alachua") is an internal name. Customers see
+// the publisher and the platform in words; admins keep the id to find the job.
+function customerSourceName(raw, p) {
+  const id = String(raw || "");
+  let admin = false; try { admin = IS_ADMIN && !CUSTOMER_PREVIEW; } catch { admin = false; }
+  if (admin) return id.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  const where = p && p.county ? unitLabelOf(p.county) + " - " : "";
+  const say = t => where + (where ? t : t.charAt(0).toUpperCase() + t.slice(1));
+  if (/realauction|realtaxdeed|realforeclose/i.test(id)) return say("county auction site (RealAuction)");
+  if (/lienhub/i.test(id)) return say("tax certificate site (LienHub)");
+  if (/(^|_)laft(_|$)/i.test(id)) return say("Lands Available for Taxes list");
+  if (/bid4assets/i.test(id)) return say("county auction site (Bid4Assets)");
+  return say("the office's published list");
 }
 
 // Phase 72: what the auction link IS, read from the database's own
@@ -6304,18 +6317,18 @@ function bidListBtnHtml(p, compact) {
   const on = BIDLIST.has(p.id);
   const pending = !on && BID_LIST_PENDING.includes(p.id);
   const icon = on ? "⚑" : pending ? "⏳" : "⚐";
-  const label = on ? "On your watchlist — tap to remove"
-    : pending ? "Watchlist is full - queued, will be added automatically once a slot frees up (tap to cancel)"
-    : `Add to watchlist (max ${BID_LIST_MAX})`;
+  const label = on ? "Saved - tap to remove"
+    : pending ? "Saved is full - queued, will be added automatically once a slot frees up (tap to cancel)"
+    : `Save this property (up to ${BID_LIST_MAX})`;
   const cls = on ? " on" : pending ? " pending" : "";
   // data-variant: refreshWatchState() regenerates the button in place after a
   // Watch tap (audit F47) and needs to know which of the three shapes it is.
   // Cards (2026-10-25): a short label beside the card's one action.
-  if (compact === "card") return `<button class="icon-btn bid-btn${cls}" data-action="bidlist" data-pid="${p.id}" data-variant="card" type="button" title="${esc(label)}" aria-label="${esc(label)}">${on ? "⚑ Watching" : pending ? "⏳ Queued" : "⚐ Watchlist"}</button>`;
+  if (compact === "card") return `<button class="icon-btn bid-btn${cls}" data-action="bidlist" data-pid="${p.id}" data-variant="card" type="button" title="${esc(label)}" aria-label="${esc(label)}">${on ? "⚑ Saved" : pending ? "⏳ Queued" : "⚐ Save"}</button>`;
   if (compact) {
     return `<button class="icon-btn bid-btn${cls}" data-action="bidlist" data-pid="${p.id}" data-variant="icon" type="button" title="${esc(label)}">${icon}</button>`;
   }
-  const fullLabel = on ? "⚑ On Watchlist" : pending ? "⏳ Queued — adds automatically" : "⚐ Add to Watchlist";
+  const fullLabel = on ? "⚑ Saved" : pending ? "⏳ Queued — adds automatically" : "⚐ Save";
   return `<button class="icon-btn bid-btn${cls}" data-action="bidlist" data-pid="${p.id}" data-variant="full" type="button" title="${esc(label)}">${fullLabel}</button>`;
 }
 // Watch tap (audit F47, 2026-11-02): every button for that one property
@@ -6353,9 +6366,9 @@ function refreshWatchState() {
     btn.classList.toggle("on", on);
     btn.classList.toggle("pending", pending);
     if (btn.hasAttribute("aria-pressed")) btn.setAttribute("aria-pressed", String(on));
-    if (btn.hasAttribute("aria-label")) btn.setAttribute("aria-label", on ? "On your watchlist - tap to remove" : "Add to watchlist");
+    if (btn.hasAttribute("aria-label")) btn.setAttribute("aria-label", on ? "Saved - tap to remove" : "Save this property");
     btn.querySelectorAll("svg[fill], svg path[fill]").forEach(el => el.setAttribute("fill", on ? "currentColor" : "none"));
-    const pair = btn.classList.contains("xt-btn") ? ["On watchlist", "Watch"] : enText(btn).includes("Watchlist") ? ["On Watchlist", "Add to Watchlist"] : ["Watching", "Watch"];
+    const pair = ["Saved", "Save"];
     const swap = node => { const t = enText(node).trim(); if (t === pair[0] || t === pair[1]) node.textContent = on ? pair[0] : pair[1]; };
     const span = btn.querySelector("span");
     if (span) swap(span);
@@ -6820,7 +6833,7 @@ function card(p, showCounty, ctx) {
           ${cardStatsHtml(p)}
           ${offListNote}
           <div class="prop-top-actions">
-            <button class="icon-btn heart-btn${fav ? " on" : ""}" data-action="fav" data-pid="${p.id}" type="button" title="Favorite" aria-label="Favorite">${fav ? "♥" : "♡"}</button>
+            ${fav ? `<button class="icon-btn heart-btn on" data-action="fav" data-pid="${p.id}" type="button" title="Remove from Favorites" aria-label="Remove from Favorites">♥</button>` : ""}
             <button class="icon-btn remove-btn" data-action="hide" data-pid="${p.id}" type="button" title="Hide" aria-label="Hide">✕</button>
             ${cd}
           </div>
@@ -7321,7 +7334,7 @@ function certCard(p, showCounty, ctx) {
           ${regionOf(p) === "FL" ? `<div class="card-stat"><div class="card-stat-label">TDA Eligibility</div><div class="card-stat-val">${tdaEligibleText(p)}</div></div>` : ""}
         </div>
         <div class="prop-top-actions">
-          <button class="icon-btn heart-btn${fav ? " on" : ""}" data-action="fav" data-pid="${p.id}" type="button" title="Favorite">${fav ? "♥" : "♡"}</button>
+          ${fav ? `<button class="icon-btn heart-btn on" data-action="fav" data-pid="${p.id}" type="button" title="Remove from Favorites">♥</button>` : ""}
           <button class="icon-btn remove-btn" data-action="hide" data-pid="${p.id}" type="button" title="Hide">✕</button>
           ${cd}
           <span class="pill ${esc(p.status)}" title="Whether the certificate is on the county-held list - redemption status is not tracked">${isGone(p) ? esc(outcomeText(p)) : "Listed"}</span>
@@ -8770,7 +8783,7 @@ async function researchAfterOpen(p) {
 var GUIDE_PAGE = GUIDE_PAGE || { county: null, ledger: null };
 // The page a cold start is heading for, named on the loading skeleton (see the list head).
 var BOOT_PAGE_NAME = "";
-var BOOT_PAGE_NAMES = { saved: "Saved", help: "Help & contact", profile: "Profile & settings", watchlist: "Watchlist", map: "Map", dashboard: "Home", guide: "Buyer's Guide", learn: "Learn", county: "Counties", research: "My research", rules: "State rules" };
+var BOOT_PAGE_NAMES = { saved: "Saved", help: "Help & contact", profile: "Profile & settings", watchlist: "Saved", map: "Map", dashboard: "Home", guide: "Buyer's Guide", learn: "Learn", county: "Counties", research: "My research", rules: "State rules" };
 var GUIDE_LEDGER_FOR_SOURCE = { auction: "AUCTIONS", laft: "AVAILABLE", certificate: "LIENS_CERTIFICATES" };
 function ensureGuideSection() {
   let sec = document.getElementById("pageGuide");
@@ -9223,7 +9236,7 @@ function researchEmptyHtml() {
 async function renderResearchPage() {
   researchStateObj();
   const sec = ensureResearchSection();
-  if (!RESEARCH.loaded) sec.innerHTML = `<p class="muted">Loading your research…</p>`;
+  if (!RESEARCH.loaded) { sec.innerHTML = `<p class="muted">Loading your research…</p>`; mountSavedTabs(sec, "research"); }
   await loadResearch();
   const lid = RESEARCH_PAGE.listId;
   const fs = RESEARCH.filterState;
@@ -9235,7 +9248,7 @@ async function renderResearchPage() {
     .concat(RESEARCH.lists.map(l => `<button type="button" class="research-tab${lid === l.id ? " on" : ""}" data-action="researchlist" data-list="${esc(l.id)}">${esc(l.name)} <b>${RESEARCH.items.filter(i => i.list_id === l.id).length}</b></button>`)).join("");
   const cur = RESEARCH.lists.find(l => l.id === lid);
   sec.innerHTML = `<div class="research">
-    <header class="cty-head"><p class="cty-kicker">${esc(STATE_META[PAGE_STATE] ? STATE_META[PAGE_STATE].name : PAGE_STATE)}</p><h2 class="cty-title">My Research <span class="rs-count-pill" aria-label="${RESEARCH.items.length} saved">${RESEARCH.items.length}</span></h2>
+    <header class="cty-head"><p class="cty-kicker">${esc(STATE_META[PAGE_STATE] ? STATE_META[PAGE_STATE].name : PAGE_STATE)}</p><h2 class="cty-title">Research lists <span class="rs-count-pill" aria-label="${RESEARCH.items.length} saved">${RESEARCH.items.length}</span></h2>
       <p class="cty-lede">The properties you are working, in your own lists, with your own research state beside each property's official status.</p></header>
     ${researchStorageNoteHtml()}
     <div class="research-tabs" role="tablist">${listTabs}</div>
@@ -9249,6 +9262,7 @@ async function renderResearchPage() {
       : RESEARCH.items.length ? `<p class="muted research-empty">Nothing in this view.</p>` : researchEmptyHtml()}
     <p class="dossier-note">Official status is read from the source's records. Your research state is your own workflow label - it is never written to the property and never changes what the county publishes.</p>
   </div>`;
+  mountSavedTabs(sec, "research");
   const f = sec.querySelector("#researchStateFilter");
   if (f) f.addEventListener("change", () => { RESEARCH.filterState = f.value; renderResearchPage(); });
 }
@@ -11821,10 +11835,18 @@ function sourceTruthHtml(p) {
   const srcDate = p.list_as_of ? `List dated ${dateOnly(p.list_as_of)}` : p.source_published_at ? `Document dated ${dateOnly(p.source_published_at)}` : "";
   rows.push(["Source date", srcDate ? esc(srcDate) : muted("Not published by the source")]);
   const review = !isCustomerPublishable(p);
-  rows.push(["Publication status", `${esc(sourceReviewLabel(p))}${review ? `<span class="kv-sub">${esc(`Not customer-published - ${reviewViewerReason()}.`)}</span>` : ""}`]);
+  // An internal review label: admins see it always, customers only when it
+  // explains why a record they can see is not customer-published.
+  if (IS_ADMIN || review) rows.push(["Publication status", `${esc(sourceReviewLabel(p))}${review ? `<span class="kv-sub">${esc(`Not customer-published - ${reviewViewerReason()}.`)}</span>` : ""}`]);
   const u = unitForRow(p);
   const h = sourceHealthText(u, { review });
-  rows.push(["Source health", `${sourceHealthChipHtml(u, { review })}<span class="kv-sub">${esc(UNIT_FRESHNESS === null ? "Read health is not recorded by this deployment yet." : h.text)}</span>`]);
+  // One freshness statement per record (master plan, section 2): a source
+  // read "Current" next to a row that has not synced in N days is a
+  // contradiction, so a stale row's own date wins over the source's.
+  const seenAt = p.last_seen_at ? Date.parse(p.last_seen_at) : NaN;
+  const rowStale = isRowStale(p) && !(seenAt && Date.now() - seenAt <= STALE_DATA_HOURS * 3600000);
+  if (rowStale && (h.state === "CURRENT" || h.state === "RECENT")) rows.push(["Source health", `<span class="health-chip warn" data-health="ROW_STALE">Not re-read recently</span><span class="kv-sub">${esc(lastSyncedText(p).replace(/^⚠ /, ""))}. The source was read since, but this record was not updated - confirm it with the office.</span>`]);
+  else rows.push(["Source health", `${sourceHealthChipHtml(u, { review })}<span class="kv-sub">${esc(UNIT_FRESHNESS === null ? "Read health is not recorded by this deployment yet." : h.text)}</span>`]);
   if (p.source === "laft" || p.source === "auction") {
     const a = acquisitionOf(p);
     const text = a.verified ? (p.source === "auction" ? (AUCTION_PROCESS_MODE_LABELS[a.mode] || "County sale process") : a.label) : null;
@@ -12094,7 +12116,7 @@ function detailHtml(p) {
           ${/* a row with no listing status gets no pill here: the status band and
               the certificate status lines below say what the source lists */ ""}
           ${String(p.status || "").trim() ? statusPillHtml(p) : ""}
-          <button class="icon-btn heart-btn${fav ? " on" : ""}" data-action="fav" data-pid="${p.id}" type="button">${fav ? "♥ Favorited" : "♡ Favorite"}</button>
+          ${fav ? `<button class="icon-btn heart-btn on" data-action="fav" data-pid="${p.id}" type="button" title="An older favorite - tap to remove">♥ Favorite</button>` : ""}
           ${bidListBtnHtml(p, false)}
           ${bidSheetActionsHtml(p)}
         </div>
@@ -12658,7 +12680,7 @@ function renderBidListModal() {
     ? ""
     : elsewhere || known.length
       ? `<div class="empty-state">No watchlist items currently listed in ${esc(STATE_INFO.name)}.</div>`
-      : `<div class="empty-state">Your watchlist is empty. Use Watchlist on any property to save it here - up to ${BID_LIST_MAX}.</div>`;
+      : `<div class="empty-state">Nothing saved yet. Press Save on any property to keep it here - up to ${BID_LIST_MAX}.</div>`;
   const pendingHtml = pendingRows.length ? `
     <div class="bidlist-pending">
       <div class="bidlist-pending-head">Waiting for a slot (${pendingRows.length}) - added automatically, oldest first, as you remove items above</div>
@@ -12669,9 +12691,10 @@ function renderBidListModal() {
     <div class="watchlist-head">
       <button class="link-btn watchlist-back" data-action="closebidlist" type="button">&larr; Back to ${esc(backName)}</button>
       <header class="cty-head"><p class="cty-kicker">${esc(STATE_INFO.name)}</p>
-      <h1 class="cty-title watchlist-title" id="watchlistTitle">My Watchlist <span class="watchlist-count wl-count-pill" aria-label="${BIDLIST.size} of ${BID_LIST_MAX} saved">${countLabel}</span></h1>
-      <p class="cty-lede watchlist-sub">The short list you're actively tracking in ${esc(STATE_INFO.name)} - separate from Favorites, capped at ${BID_LIST_MAX} to keep it focused.</p></header>
+      <h2 class="cty-title watchlist-title" id="watchlistTitle">Saved properties <span class="watchlist-count wl-count-pill" aria-label="${BIDLIST.size} of ${BID_LIST_MAX} saved">${countLabel}</span></h2>
+      <p class="cty-lede watchlist-sub">The properties you saved in ${esc(STATE_INFO.name)}, up to ${BID_LIST_MAX}. Each shows what changed since your last visit.</p></header>
     </div>
+    ${savedFavoritesHtml()}
     <div class="bidlist-changes" id="bidListChanges">${watchChangesHtml(WATCH_CHANGES)}${watchedServerChangesHtml()}</div>
     ${researchQueueHtml(rows)}
     ${listHtml}
@@ -12706,6 +12729,7 @@ function renderBidListModal() {
     note.innerHTML = `<div class="bidlist-related-head">Same parcel in other ledgers</div><ul>${lines.join("")}</ul>`;
     listEl.appendChild(note);
   });
+  mountSavedTabs(inner, "watchlist");
 }
 // The Watchlist is a page (remediation, 2026-10-10): #/watchlist is a page
 // hash like #/dashboard or #/map (replaceState, never a history layer), the
@@ -12741,7 +12765,7 @@ function ensureWatchlistSection() {
   sec.className = "page watchlist-page";
   sec.id = "pageWatchlist";
   sec.hidden = true;
-  sec.setAttribute("aria-label", "My Watchlist");
+  sec.setAttribute("aria-label", "Saved properties");
   if (map && map.parentNode) map.parentNode.insertBefore(sec, map.nextSibling);
   else (document.getElementById("app") || document.body).appendChild(sec);
   return sec;
@@ -13110,7 +13134,7 @@ document.addEventListener("click", async e => {
       if (!error) {
         BIDLIST.delete(pid); BIDLIST_ORDER = BIDLIST_ORDER.filter(id => id !== pid);
         await promoteNextPending();
-      } else { showErrorToast("Couldn't update watchlist: " + error.message); }
+      } else { showErrorToast("Couldn't update Saved: " + error.message); }
     } else if (BID_LIST_PENDING.includes(pid)) {
       // Already queued - a second click cancels the queued attempt instead
       // of queueing it again.
@@ -13130,8 +13154,8 @@ document.addEventListener("click", async e => {
         // and silently dropping it would leave someone tapping ⚐ with no
         // idea whether it worked - surface those.
         if (/full|limit/i.test(error.message || "")) BID_LIST_PENDING.push(pid);
-        else showErrorToast("Couldn't add to watchlist: " + error.message);
-      } else { BIDLIST.add(pid); BIDLIST_ORDER.push(pid); track("property_watched", { property_id: pid }); showToast(`Added to your watchlist (${BIDLIST.size}/${BID_LIST_MAX}).`, { tone: "ok" }); }
+        else showErrorToast("Couldn't save: " + error.message);
+      } else { BIDLIST.add(pid); BIDLIST_ORDER.push(pid); track("property_watched", { property_id: pid }); showToast(`Saved (${BIDLIST.size}/${BID_LIST_MAX}). Find it under Saved.`, { tone: "ok" }); }
     }
     // In place (audit F47); a full render only when membership filters the list.
     if (state.watchStatus !== "any") render();
@@ -16176,12 +16200,12 @@ function watchChangesHtml(wc) {
   const elsewhereNote = elsewhere ? ` ${elsewhere} more saved under another state ${elsewhere === 1 ? "is" : "are"} not compared here.` : "";
   if (!wc || !wc.since) {
     return `<div class="dash-empty">No earlier visit recorded in this browser yet${watched ? ` - ${watched} ${scope} snapshotted now` : ""}.${elsewhereNote} Changes to sale date, opening bid, status or presence of your watchlist and favorites will be listed here on the next load.</div>
-      <p class="watch-changes-note">Tracked in this browser only. What you are told about is set in the account menu, under Alerts.</p>`;
+      <p class="watch-changes-note">Changes are compared in this browser, since your last visit here. E-mail and phone messages are set under Saved, Searches, Alerts.</p>`;
   }
   const since = new Date(wc.since).toLocaleString();
   if (!wc.items.length) {
     return `<div class="dash-empty">No changes to your ${watched} ${scope} since ${esc(since)}.${elsewhereNote}</div>
-      <p class="watch-changes-note">Compares sale date, opening bid, status and presence. Tracked in this browser only. What you are told about is set in the account menu, under Alerts.</p>`;
+      <p class="watch-changes-note">Compares sale date, opening bid, status and presence, in this browser, since your last visit here. E-mail and phone messages are set under Saved, Searches, Alerts.</p>`;
   }
   return `<div class="watch-changes">${wc.items.map(it => `
     <div class="watch-change" data-pid="${esc(it.pid)}">
@@ -16695,14 +16719,14 @@ function applyPageTitle(propertyLabel) {
   else if (page === "dashboard") head = "Home";
   else if (page === "map") head = "Map";
   else if (page === "county") head = unitPlural();
-  else if (page === "saved") head = "Saved";
+  else if (page === "saved") head = "Saved · Searches";
   else if (page === "help") head = "Help & contact";
   else if (page === "profile") head = "Profile & settings";
   else if (page === "guide") head = "Buyer's Guide";
   else if (page === "learn") head = "Learn";
   else if (page === "rules") head = "State rules";   // audit F98
-  else if (page === "research") head = "My Research";
-  else if (page === "watchlist") head = "Watchlist";
+  else if (page === "research") head = "Saved · Research lists";
+  else if (page === "watchlist") head = "Saved";
   else { const cfg = ledgerCopy(state.ledger); head = (cfg && cfg.title) || "Properties"; }
   document.title = head + " · TAXACQ — " + STATE_INFO.name;
 }
@@ -17283,7 +17307,7 @@ function tableRow(p) {
     <td class="dt-saledate" data-col="saledate">${p.source === "auction" ? (p.sale_date ? esc(fmtDate(p.sale_date)) : "Not scheduled") : "—"}</td>
     <td>${statusPillHtml(p)}</td>
     <td><div class="dt-actions">
-      <button class="${fav ? "on" : ""}" data-action="fav" data-pid="${p.id}" type="button" title="Favorite">${fav ? "♥" : "♡"}</button>
+      ${fav ? `<button class="on" data-action="fav" data-pid="${p.id}" type="button" title="Remove from Favorites">♥</button>` : ""}
       ${bidListBtnHtml(p, true)}
     </div></td>`;
   return tr;
@@ -19500,8 +19524,8 @@ function renderHomeSaved() {
   const nResearch = RESEARCH && RESEARCH.items ? RESEARCH.items.length : 0;
   const empty = !nWatch && !nSearch && !nResearch;
   body.innerHTML = empty
-    ? `<p class="home-saved-empty">Nothing saved yet. <button type="button" class="btn-ghost" id="homeSavedProps" data-guide="watchlist">Watchlist</button> <button type="button" class="btn-ghost" id="homeSavedSearches" data-guide="searches">Saved searches</button></p>`
-    : `<div class="desk-saved"><button type="button" id="homeSavedProps" data-guide="watchlist"><b>${nWatch}</b><span>Your watchlist</span></button><button type="button" id="homeSavedSearches" data-guide="searches"><b>${nSearch}</b><span>Saved searches</span></button><button type="button" id="homeResearch" data-action="researchhome"><b>${nResearch}</b><span>In my research</span></button></div>`;
+    ? `<p class="home-saved-empty">Nothing saved yet. <button type="button" class="btn-ghost" id="homeSavedProps" data-guide="watchlist">Saved properties</button> <button type="button" class="btn-ghost" id="homeSavedSearches" data-guide="searches">Saved searches</button></p>`
+    : `<div class="desk-saved"><button type="button" id="homeSavedProps" data-guide="watchlist"><b>${nWatch}</b><span>Saved properties</span></button><button type="button" id="homeSavedSearches" data-guide="searches"><b>${nSearch}</b><span>Saved searches</span></button><button type="button" id="homeResearch" data-action="researchhome"><b>${nResearch}</b><span>In research lists</span></button></div>`;
   if (changes) changes.hidden = empty;
 }
 function renderHome() {
@@ -20570,8 +20594,8 @@ function installShellV3() {
   if (!document.getElementById("hdrSavedBtn")) {
     const sv = document.createElement("button");
     sv.type = "button"; sv.className = "nav-item hdr-guide"; sv.id = "hdrSavedBtn"; sv.dataset.page = "saved"; sv.textContent = "Saved";
-    sv.title = "Favorites, Watchlist, research lists and saved searches";
-    sv.addEventListener("click", () => showPage("saved"));
+    sv.title = "Saved properties, searches and research lists";
+    sv.addEventListener("click", () => openSaved());
     nav.appendChild(sv);
   }
   // One ink line under the lit entry, in that ledger's colour.
@@ -20755,7 +20779,7 @@ function installBottomBarV3() {
   const sv = document.createElement("button");
   sv.type = "button"; sv.className = "nav-bottom-item"; sv.dataset.page = "saved";
   sv.innerHTML = `<span class="nb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg></span><span class="nb-name">Saved</span>`;
-  sv.addEventListener("click", () => { showPage("saved"); focusNavItem(sv); });
+  sv.addEventListener("click", () => { openSaved(); focusNavItem(sv); });
   bar.appendChild(sv);
   try { syncLedgerNav(); } catch { /* before the router is ready */ }
   // The bar's real height drives the page's bottom padding, the toasts and the
@@ -20952,9 +20976,12 @@ function tierLandUse(p) {
   if (regionOf(p) === "TX" && p.tx_category && typeof txCategoryLabel === "function") return txCategoryLabel(p.tx_category) || "";
   return p.dor_use_code ? (dorUseLabel(p.dor_use_code) || "") : "";
 }
+// The land, never the house: "Lot 16,456 sq ft" beside "House" (master plan,
+// section 2 - a lot size must never read as the building's size).
 function tierSize(p) {
-  if (hasNum(p.acreage) && Number(p.acreage) > 0) return acreageText(p.acreage, `${Number(p.acreage) < 10 ? Number(p.acreage).toFixed(2) : Math.round(Number(p.acreage))} acres`);
-  return lotSize(p);
+  if (hasNum(p.acreage) && Number(p.acreage) > 0) return "Lot " + acreageText(p.acreage, `${Number(p.acreage) < 10 ? Number(p.acreage).toFixed(2) : Math.round(Number(p.acreage))} acres`);
+  const l = lotSize(p);
+  return l ? "Lot " + l : "";
 }
 // Audit F25 / F26 / F71 (2026-11-03): the Guided tier names the sale the way
 // the SOURCE runs it, never "tax-deed auction" for every auction row. One
@@ -21048,14 +21075,19 @@ function freeDetailHtml(p, opts) {
     rows.push([amountInfo(p).label || "Price", blurCell("money")]);
   }
   if (!isCert) rows.push(["County value on file", blurCell("money")]);
-  rows.push(["How to acquire", blurCell("long")]);
-  rows.push(["Who to contact", blurCell("line")]);
+  // How to acquire is the process, not the property: the public guides
+  // already publish it, so it is never blurred (master plan, section 2).
+  const how = (guidedThree(p).find(x => x[0] === "How you buy it") || [])[1] || "";
+  rows.push(["How to acquire", how ? `<span class="tier-how" data-tier-how>${esc(how)}</span>` : blurCell("long")]);
+  const office = p.source === "certificate" ? certOffice(p) : p.source === "laft" && acquisitionOf(p).verified ? acquisitionOf(p).office : "";
+  if (office) rows.push(["Who to contact", `<span class="tier-how" data-tier-office>${esc(office)}</span>`]);
   return `<div class="tier-free" data-tier-view="free" data-pid="${esc(p.id)}">
     <div class="tier-free-visual"><span class="loc-thumb minimap minimap-county" data-county="${esc(p.county)}" data-frame="state" aria-hidden="true"></span></div>
     <div class="tier-kicker">${esc(tierKind(p))} · ${esc(unitLabelOf(p.county))}, ${esc(regionOf(p))}</div>
     <h2 class="detail-address">${isCert ? "A tax lien certificate" : "A property"} in ${esc(unitLabelOf(p.county))}</h2>
     ${facts.length ? `<div class="tier-facts">${facts.map(f => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
     <dl class="tier-free-rows">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>
+    ${preview ? "" : `<p class="tier-guide-link"><button type="button" class="link-btn" data-action="buyersguide" data-county="${esc(p.county)}" data-guide-ledger="${esc(GUIDE_LEDGER_FOR_SOURCE[p.source] || "AVAILABLE")}">How buying works in ${esc(unitLabelOf(p.county))}: the Buyer's Guide →</button></p>`}
     ${preview ? `<div class="tier-unlock" data-unlock="approval">
       <b>Unlocks when your account is approved</b>
       <ul>
@@ -21092,7 +21124,8 @@ function guidedStages(p) {
   if (floodChecked) risks.facts.push({ title: "Flood zone", answer: fl.text + (p.flood_sfha === true ? " - a FEMA high-risk area" : "") });
   else risks.tasks.splice(1, 0, { key: "flood", title: "Check the flood zone", how: "Look the address up on FEMA's flood map.", href: fema, hrefLabel: "FEMA flood map" });
   const seen = p.last_seen_at ? dateOnly(p.last_seen_at) : "";
-  const value = hasValueNum(p.market) ? { title: valueLabel(p), answer: fmtMoney(Number(p.market)) } : null;
+  // One name for the county's figure on the Guided page and the cards (master plan, section 2).
+  const value = hasValueNum(p.market) ? { title: plainValueLabel(valueLabel(p)).label, answer: fmtMoney(Number(p.market)) } : null;
 
   if (p.source === "certificate") {
     const facts1 = [{ title: "On the county's certificate list", answer: seen ? `Read ${seen}` : "Listed by the county" }];
@@ -21465,10 +21498,18 @@ async function toggleJourneyTask(p, key) {
   await loadResearch();
   let it = researchSavedFor(p.id)[0];
   if (!it) {
+    // A tick is kept with the property in a research list. Never silently:
+    // the first tick says where the property went, with Undo (master plan,
+    // section 2 - ticking a box never creates a list without saying so).
+    const made = !RESEARCH.lists[0];
     const list = RESEARCH.lists[0] || await createResearchList("My properties");
     if (!list) return;
     it = await saveToResearch(p, list.id);
     if (!it) return;
+    const savedItem = it;
+    showToast(`${made ? "Made a research list" : "Saved to your research list"} “${list.name}” to keep your ticks. Find it under Saved, Research lists.`, {
+      tone: "ok", action: { label: "Undo", run: async () => { await removeResearchItem(savedItem.id); hydrateGuided(p.id); if (typeof hydrateResearchPanels === "function") hydrateResearchPanels(p.id); } }
+    });
   }
   const next = Object.assign({}, it.diligence && typeof it.diligence === "object" ? it.diligence : {});
   const j = Object.assign({}, next.journey && typeof next.journey === "object" ? next.journey : {});
@@ -21747,7 +21788,7 @@ function pvFacts(p) {
 }
 var PV_LOCK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
 var PV_LOCKED = [
-  ["watchlist", "Watchlist", "Save up to 50 properties and see what changed since you last looked."],
+  ["watchlist", "Saved", "Save up to 50 properties and see what changed since you last looked."],
   ["notes", "Notes & checklist", "Keep your own notes and due-diligence ticks on each property."],
   ["export", "Export", "Download a list as a spreadsheet (CSV)."]
 ];
@@ -22018,7 +22059,7 @@ var WELCOME_KEY = "tdw_welcome_v1";
 var WELCOME_NEW_DAYS = 60;
 var WELCOME_STEPS = {
   full: [
-    ["Pick a list", "Available, Auctions or Liens & Certificates. How TAXACQ works, in the account menu, says what each one is."],
+    ["Pick a list", "Available, Auctions or Liens & Certificates. Learn and the Buyer's Guide, linked below, say what each one is."],
     ["Open a property", "Each record shows what it is, where it is and what the source published - with the source named and dated."],
     ["Follow How to acquire", "It leads to the official source: the county or office that sells it. Confirm the details there before you pay."]
   ],
@@ -22083,11 +22124,16 @@ function openWelcome(kind) {
     <p class="welcome-eyebrow">Welcome to TAXACQ</p>
     <h2 id="welcomeHead">Three steps from a listing to the official source</h2>
     ${welcomeStepsHtml("full")}
+    <p class="welcome-learn" id="welcomeLearn">New to tax sales? <button type="button" class="link-btn" data-welcome-go="learn">Take the free course in Learn</button> or <button type="button" class="link-btn" data-welcome-go="guide">read the Buyer's Guide</button>.</p>
     <button type="button" class="welcome-go" data-welcome-close>Get started</button>
   </div>`;
   document.body.appendChild(wrap);
   wrap.__opener = opener;
-  wrap.addEventListener("click", e => { if (e.target === wrap || (e.target.closest && e.target.closest("[data-welcome-close]"))) closeWelcome(true); });
+  wrap.addEventListener("click", e => {
+    const go = e.target.closest && e.target.closest("[data-welcome-go]");
+    if (go) { closeWelcome(true); if (go.dataset.welcomeGo === "learn") openLearnPage(null); else openGuidePage(null, null); return; }
+    if (e.target === wrap || (e.target.closest && e.target.closest("[data-welcome-close]"))) closeWelcome(true);
+  });
   const go = wrap.querySelector(".welcome-go");
   if (go) go.focus();
 }
@@ -22134,6 +22180,7 @@ installCustomerPreviewItem();
 function unitPlural() { const w = unitWordFor(2); return w.charAt(0).toUpperCase() + w.slice(1); }
 function goFeature(k, btn) {
   if (LEDGERS[k]) goToLedger(k);
+  else if (k === "saved") openSaved();
   else if (k === "research") openResearchPage("all");
   else if (k === "counties") openCountyIndex();
   else if (k === "guide") openGuidePage(null, null);
@@ -22159,7 +22206,7 @@ function ensureSimplePage(name) {
   sec.addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.savedFav) openFavorites(b.dataset.savedFav);
+    if (b.dataset.savedFav) return;   // the document listener opens it
     else if (b.dataset.pageHowShow) { setPageHowHidden(false); renderPageHow("help"); renderHelpPage(); }
     else if (b.dataset.goto) goFeature(b.dataset.goto, b);
   });
@@ -22171,37 +22218,76 @@ function openFavorites(k) {
   const box = document.getElementById("favOnly");
   if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event("change", { bubbles: true })); }
 }
-// The Saved page is built once and then only its counts change, so the counts
-// other code writes by id (Watchlist, My Research) always have their element.
-function renderSavedPage() {
-  const sec = ensureSimplePage("saved");
-  if (!sec.firstElementChild) {
-    const row = (title, count, what, buttons) => `<li class="simple-row"><div class="simple-row-text"><h3>${title}${count}</h3><p>${what}</p></div><div class="simple-row-go">${buttons}</div></li>`;
-    const open = (k, t, id) => `<button type="button" class="detail-btn" data-goto="${k}"${id ? ` id="${id}"` : ""}>${t}</button>`;
-    sec.innerHTML = `<header class="cty-head"><h1 class="cty-title">Saved</h1>
-      <p class="cty-lede">Everything you keep, in one place.</p></header>
-      <h2 class="simple-group">Properties</h2><ul class="simple-list">
-      ${row("Watchlist", ` <b class="goto-count" id="gotoWatchlistCount"></b>`, `The few you are serious about, up to ${BID_LIST_MAX}. We tell you when one changes. Press <b>Watch</b> (⚐) on a property to add it.`, open("watchlist", "Open"))}
-      ${row("Favorites", ` <b class="goto-count" id="savedFavCount"></b>`, `Anything you like, no limit. Press the heart ♡ on a property to add it.`, `<span id="savedFavGo"></span>`)}
-      ${row("My Research", ` <b class="goto-count" id="gotoResearchCount"></b>`, `Your own lists with notes and progress. On a property's full record, use <b>My research</b> to add it.`, open("research", "Open"))}
-      </ul><h2 class="simple-group">New listings</h2><ul class="simple-list">
-      ${row(esc(watchMenuLabel()), "", `Pick places and we tell you when something new is listed there.`, open("watch", "Choose", "watchMenuItem"))}
-      ${row("Saved searches", ` <b class="goto-count" id="savedSearchCount"></b>`, `Keep the filters you set on the list and see what is new since you last looked.`, open("searches", "Open"))}
-      ${row("Alerts", ` <b class="goto-count" id="savedAlertCount"></b>`, `What has changed, and how we tell you: in the app, by e-mail or on your phone.`, open("alerts", "Open"))}
-      </ul><p class="simple-foot"><button type="button" class="link-btn" data-goto="help">How all of this works →</button></p>`;
-  }
+// One "Saved" place (2026-12-14, master plan section 2): three tabs over the
+// pages that already exist - Properties (#/watchlist, the saved-property list,
+// up to BID_LIST_MAX), Searches (#/saved: saved searches, watched places and
+// Alerts) and Research lists (#/research). The data stores and routes are
+// unchanged; ONE tab strip (#savedTabs) moves to whichever of the three is
+// on screen, so its counts keep one id each.
+var SAVED_TABS = [["watchlist", "Properties", "gotoWatchlistCount"], ["saved", "Searches", "savedSearchCount"], ["research", "Research lists", "gotoResearchCount"]];
+function openSaved() { showPage("watchlist"); }
+function savedTabsEl() {
+  let el = document.getElementById("savedTabs");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "savedTabs"; el.className = "saved-tabs-wrap";
+  el.innerHTML = `<h1 class="saved-h1">Saved</h1><div class="saved-tabs" role="tablist" aria-label="Saved">${SAVED_TABS.map(([k, t, id]) =>
+    `<button type="button" role="tab" class="saved-tab" data-saved-tab="${k}" aria-selected="false">${t} <b class="goto-count" id="${id}"></b></button>`).join("")}</div>`;
+  el.addEventListener("click", e => { const b = e.target.closest("[data-saved-tab]"); if (b) showPage(b.dataset.savedTab); });
+  el.addEventListener("keydown", e => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const tabs = Array.from(el.querySelectorAll("[data-saved-tab]")), i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+    showPage(next.dataset.savedTab);
+    const now = el.querySelector(`[data-saved-tab="${next.dataset.savedTab}"]`); if (now) now.focus();
+  });
+  return el;
+}
+function refreshSavedTabCounts() {
   const put = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
   put("gotoWatchlistCount", `${BIDLIST.size}/${BID_LIST_MAX}`);
   put("gotoResearchCount", String((RESEARCH && RESEARCH.items || []).length));
+  put("savedSearchCount", String((MONITOR.savedSearches || []).filter(s => s.state === PAGE_STATE).length));
+}
+function mountSavedTabs(sec, active) {
+  if (!sec) return;
+  const el = savedTabsEl();
+  if (sec.firstElementChild !== el) sec.prepend(el);
+  el.querySelectorAll("[data-saved-tab]").forEach(b => {
+    const on = b.dataset.savedTab === active;
+    b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
+  });
+  refreshSavedTabCounts();
+}
+// Favorites (the old heart) are no longer offered on cards: one verb, Save.
+// Hearts someone already set are kept and named on the Properties tab.
+function savedFavoritesHtml() {
   const favs = ALL.filter(p => FAVS.has(p.id) && !HIDDEN.has(p.id) && countsToward(p) && !isGone(p));
-  put("savedFavCount", String(favs.length));
-  const searches = (MONITOR.savedSearches || []).filter(s => s.state === PAGE_STATE).length;
-  put("savedSearchCount", String(searches));
+  if (!favs.length) return "";
+  const go = ["laft", "auction", "certificate"].map(k => [k, favs.filter(p => p.source === k).length]).filter(x => x[1])
+    .map(([k, n]) => `<button type="button" class="detail-btn" data-saved-fav="${k}">${esc(barLedgerShortName(k))} (${n})</button>`).join("");
+  return `<div class="saved-favs" id="savedFavRow"><p><b>Favorites you marked earlier <span id="savedFavCount">${favs.length}</span></b> - the heart is no longer on the cards; these stay until you remove them.</p><p id="savedFavGo">${go}</p></div>`;
+}
+document.addEventListener("click", e => { const b = e.target && e.target.closest && e.target.closest("[data-saved-fav]"); if (b) openFavorites(b.dataset.savedFav); });
+function renderSavedPage() {
+  const sec = ensureSimplePage("saved");
+  if (!sec.querySelector(".simple-list")) {
+    const row = (title, count, what, buttons) => `<li class="simple-row"><div class="simple-row-text"><h3>${title}${count}</h3><p>${what}</p></div><div class="simple-row-go">${buttons}</div></li>`;
+    const open = (k, t, id) => `<button type="button" class="detail-btn" data-goto="${k}"${id ? ` id="${id}"` : ""}>${t}</button>`;
+    sec.innerHTML = `<p class="cty-lede">The searches and places you follow, and how we reach you.</p>
+      <ul class="simple-list">
+      ${row("Saved searches", "", `Keep the filters you set on the list and see what is new since you last looked.`, open("searches", "Open"))}
+      ${row(esc(watchMenuLabel()), "", `Pick places and see when something new is listed there.`, open("watch", "Choose", "watchMenuItem"))}
+      ${row("Alerts", ` <b class="goto-count" id="savedAlertCount"></b>`, `What has changed, and how we tell you: in the app, by e-mail or on your phone.`, open("alerts", "Open"))}
+      </ul><p class="simple-foot"><button type="button" class="link-btn" data-goto="help">How all of this works →</button></p>`;
+  }
+  let here = null; try { here = shellPage; } catch { here = null; }
+  // The tab strip lives here until another Saved tab is opened.
+  if (here === "saved" || !document.getElementById("savedTabs") || !document.getElementById("savedTabs").isConnected) mountSavedTabs(sec, "saved");
+  else refreshSavedTabCounts();
   const unread = (MONITOR.alerts || []).filter(a => !a.read_at).length;
-  put("savedAlertCount", unread ? `${unread} new` : "");
-  const go = document.getElementById("savedFavGo");
-  if (go) go.innerHTML = ["laft", "auction", "certificate"].map(k => [k, favs.filter(p => p.source === k).length]).filter(x => x[1])
-    .map(([k, n]) => `<button type="button" class="detail-btn" data-saved-fav="${k}">${esc(barLedgerShortName(k))} (${n})</button>`).join("") || `<span class="muted">None in ${esc(STATE_INFO.name)} yet</span>`;
+  const al = document.getElementById("savedAlertCount"); if (al) al.textContent = unread ? `${unread} new` : "";
 }
 window.addEventListener("tdw:ledgersupdated", () => { let here; try { here = shellPage; } catch { return; } if (here === "saved") renderSavedPage(); });
 
@@ -22224,10 +22310,9 @@ function helpTopics() {
       ["rules", "State rules", "The state's own rules on tax sales, with the sources.", ["Open it when you are new to a state.", "Treat it as reading, not legal advice."]]
     ]],
     ["Keep track", [
-      ["saved", "Saved", "One page for everything below.", ["Use Saved at the top of the page, or in the bar at the bottom of a phone screen."]],
-      ["watchlist", "Watchlist", `The few you are serious about, up to ${BID_LIST_MAX}.`, ["Press Watch, or Add to Watchlist, on a property.", "We tell you when its date, price or status changes."]],
-      ["saved", "Favorites", "A quick bookmark, with no limit.", ["Press the heart ♡ on a property.", "Find them again under Saved."]],
-      ["research", "My Research", "Your own lists, with notes and progress.", ["Open a property's full record and find My research.", "Name a list and save the property to it.", "Set how far you are: Researching, Due diligence, Passed."]],
+      ["saved", "Saved", "One page with three tabs: Properties, Searches and Research lists.", ["Use Saved at the top of the page, or in the bar at the bottom of a phone screen."]],
+      ["watchlist", "Saved properties", `The properties you keep, up to ${BID_LIST_MAX}.`, ["Press Save on a property.", "Under Saved, each one shows what changed in its date, price or status since your last visit."]],
+      ["research", "Research lists", "Your own lists, with notes and progress.", ["Open a property's full record and find My research.", "Name a list and save the property to it.", "Set how far you are: Researching, Due diligence, Passed."]],
       ["watch", watchMenuLabel(), `Hear about new listings in the ${units} you pick.`, [`Choose the ${units} and the kind of sale.`, "Say if you want e-mail or a message on your phone."]],
       ["searches", "Saved searches", "Keep a set of filters and see what is new.", ["Set your filters on the list.", "Press Save this search, beside the filters, and give it a name.", "Find it again under Saved."]],
       ["alerts", "Alerts", "Changes to what you watch, and new matches.", ["Open it from the menu.", "Choose there what you are told about, and how."]]
@@ -22270,7 +22355,7 @@ function renderHelpPage() {
       <p class="help-links"><button type="button" class="detail-btn" data-goto="counties">What we read in each ${esc(UNIT_WORD.toLowerCase())}</button> <button type="button" class="detail-btn" data-goto="rules">State rules and their sources</button></p></section>
     <section class="help-sec" id="helpHow"><h2 class="simple-group">How TAXACQ works</h2>
       <p class="cty-lede">TAXACQ shows what public offices publish about tax sales. You buy from the office, not from us. Tap a name to see how to use it.</p>
-      <ol class="help-path"><li><b>Find</b> a property on a list or the map.</li><li><b>Check</b> it against the official source.</li><li><b>Watch</b> it so we tell you when it changes.</li><li><b>Buy</b> from the office or the auction site.</li></ol>
+      <ol class="help-path"><li><b>Find</b> a property on a list or the map.</li><li><b>Check</b> it against the official source.</li><li><b>Save</b> it to see when it changes.</li><li><b>Buy</b> from the office or the auction site.</li></ol>
       ${helpTopics().map(([g, items], gi) => `<div class="help-group" data-help-group="how${gi}"><h3 class="simple-group">${esc(g)}</h3>${items.map(topic(gi)).join("")}</div>`).join("")}
     </section>
     ${pageHowHidden() ? `<p class="simple-foot"><button type="button" class="link-btn" data-page-how-show="1">Show the “How this page works” line again</button></p>` : ""}`;
@@ -22289,11 +22374,11 @@ function pageHowLines(name) {
   const unit = UNIT_WORD.toLowerCase();
   return {
     dashboard: ["Search for an address or a place, or open one of the lists.", "Below are the next sales and what changed on things you watch."],
-    list: ["Each card is one property. Tap it to see everything on record.", "Filters cut the list down. ♡ keeps a property; Watch tells you when it changes.", "You buy from the office or the auction site named on the property."],
+    list: ["Each card is one property. Tap it to see everything on record.", "Filters cut the list down. Save keeps a property under Saved.", "You buy from the office or the auction site named on the property."],
     county: [`Tap a ${unit} to see what is for sale there, how it sells and which office to call.`, "The numbers are how many are listed now.", `A ${unit} with nothing listed may still sell property. Ask its office.`],
     rules: ["The state's own rules on tax sales, with the official sources.", "Open only the part you need. This is reading, not legal advice."],
     guide: [`Choose the kind of sale, then a ${unit} if you have one in mind.`, "Each answer names its official source. Confirm it there before you pay."],
-    watchlist: [`The few properties you are serious about, up to ${BID_LIST_MAX}.`, "Press Watch on a property to add it here. Press it again to remove it."],
+    watchlist: [`The properties you saved, up to ${BID_LIST_MAX}.`, "Press Save on a property to add it here. Press it again to remove it."],
     research: ["Make a list, save properties to it, and mark how far you are with each.", "Your notes are yours: they never change the public record."]
   }[name] || null;
 }
@@ -23165,7 +23250,7 @@ function installQuickMenu() {
   menu.innerHTML = `<div class="qm-who" id="qmWho">${avatarHtml("md")}<div class="qm-who-text"><p class="qm-name" id="qmName" data-no-lang></p><p class="qm-meta"><span id="qmCompany" data-no-lang></span><span class="qm-plan" id="qmPlan"></span></p></div></div>
     <p class="qm-sec" id="qmSecYou">You</p>
     ${qmItem("qmProfile", "user", "Profile & settings", "›")}
-    ${qmItem("qmWatchlist", "flag", "My watchlist", "")}
+    ${qmItem("qmWatchlist", "flag", "Saved properties", "")}
     ${qmItem("qmSearches", "search", "Saved searches", "")}
     <span id="qmAlertsSlot"></span>
     <p class="qm-sec" id="qmSecLearn">Learn</p>
@@ -23265,10 +23350,10 @@ function ensureWatchPop() {
   document.body.insertAdjacentHTML("beforeend", `<div class="detail-modal qa-sheet" id="watchPopModal" hidden>
     <div class="detail-modal-inner qa-sheet-inner" id="watchPopInner" role="dialog" aria-modal="true" aria-labelledby="watchPopHead">
       <button class="detail-close" id="watchPopClose" type="button" aria-label="Close">&times;</button>
-      <h2 class="qa-sheet-title" id="watchPopHead">My watchlist</h2>
+      <h2 class="qa-sheet-title" id="watchPopHead">Saved properties</h2>
       <div class="qa-seg" id="watchPopTabs" role="tablist" aria-label="Lists"></div>
       <div id="watchPopBody"></div>
-      <button type="button" class="link-btn qa-sheet-more" id="watchPopAll">Open full watchlist ›</button>
+      <button type="button" class="link-btn qa-sheet-more" id="watchPopAll">Open Saved ›</button>
     </div></div>`);
   WATCH_POP.ui = simpleModal("watchpop", { modal: "watchPopModal", close: "watchPopClose" });
   const modal = document.getElementById("watchPopModal");
@@ -23559,7 +23644,7 @@ function helpFaq() {
     ["A property left the list. Was it sold?", "Not always. It is no longer on the list the office publishes. We say sold only when the office publishes a result."],
     ["Can TAXACQ buy it for me or give advice?", "No. TAXACQ is an educational tool. You buy from the office or the auction site. For advice, talk to a title company or an attorney."],
     ["Why can't I see more properties?", "Without an account the public pages show a few properties per state. With a free account you see every list."],
-    ["How do I hear when something changes?", sending ? "Watch a property or a place. We tell you in the app, and by e-mail or on your phone if you choose that in Alerts." : "Watch a property or a place. We tell you in the app, under Alerts. E-mail and phone alerts are not switched on yet."],
+    ["How do I hear when something changes?", sending ? "Save a property, or watch a place. We tell you in the app, and by e-mail or on your phone if you choose that in Alerts." : "Save a property, or watch a place. Saved shows what changed since your last visit, and Alerts lists it in the app. E-mail and phone alerts are not switched on yet."],
     ["Does TAXACQ cost anything?", "No. TAXACQ is free for now. Nothing in the app asks for a card."],
     ["How current is a listing?", "Each property shows when its source was last read. Lists change between reads, so confirm with the office before you act."]
   ];

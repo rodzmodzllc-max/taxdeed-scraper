@@ -132,7 +132,7 @@ function watchBtn(p, api) {
   const on = !!api.isWatched(p.id);
   return `<button type="button" class="xt-btn xt-btn-quiet${on ? " on" : ""}" data-action="bidlist" data-pid="${api.esc(p.id)}" aria-pressed="${on}">` +
     `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>` +
-    `${on ? "On watchlist" : "Watch"}</button>` +
+    `${on ? "Saved" : "Save"}</button>` +
     (api.compareBtn ? api.compareBtn(p, "xt-btn xt-btn-quiet") : "");
 }
 function openBtn(p, api, cls) {

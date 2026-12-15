@@ -76,7 +76,7 @@ const overlap = (a, c) => !!a && !!c && !(a.right <= c.left || a.left >= c.right
   await pg.click('#explorePreview .mp-watch .bid-btn');
   await pg.waitForTimeout(600);
   const after = ((await pg.locator('#explorePreview .mp-watch .bid-btn').textContent()) || '').trim();
-  check('watchButtonToggles', before === '⚐ Watchlist' && after === '⚑ Watching', { before, after });
+  check('watchButtonToggles', before === '⚐ Save' && after === '⚑ Saved', { before, after });
   check('watchToggleKeepsCardOpen', await pg.locator('#explorePreview').isVisible(), null);
   // Swipe down past 56px closes the sheet.
   const t = await rect(pg, '#explorePreview .preview-title');

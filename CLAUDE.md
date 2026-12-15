@@ -4428,3 +4428,20 @@ Master plan section 6. admin.html tab `business` (`#jobs`, `#coverage`, `#flags`
 - Stub knob `?outreach=1` (066 applied). Tests: `tests/audit/admin-business.mjs`,
   `tests/python/test_migration_066_admin_business_screen.py`, `tests/python/test_import_outreach_log.py`.
   `sw.js` -> `tdw-shell-v241`.
+
+## One Saved place and beginner friction (2026-12-14, sw v242, no migration)
+
+Master plan section 2 ("Beginner friction"). Stable facts:
+- **Saved is three tabs over the existing pages**: Properties = `#/watchlist` (the `bid_list` store, cap `BID_LIST_MAX`),
+  Searches = `#/saved` (saved searches, watched places, Alerts), Research lists = `#/research`. ONE strip, `#savedTabs`
+  (`mountSavedTabs(sec, tab)` in app.js), moves to whichever page is shown, so `#gotoWatchlistCount` /
+  `#savedSearchCount` / `#gotoResearchCount` keep one id each. Every "Saved" entry (header, bottom bar, menu,
+  `goFeature("saved")`) opens Properties (`openSaved()`). No data store or route changed.
+- **One card verb, Save** (`⚐ Save` / `⚑ Saved`, all looks). The heart is shown only on a property that is already a
+  favorite (to remove it); earlier favorites are listed on the Properties tab (`savedFavoritesHtml`).
+- A Guided tick that has to keep the property in a research list says so in a toast with Undo (`toggleJourneyTask`).
+- Customers never see a harvester id (`customerSourceName()`; admins keep the id) or the "Publication status" row
+  (shown to admins, and to anyone when the record is not customer-published). `plainValueLabel()` says
+  "County value (YYYY)"; `tierSize()` prefixes "Lot". A stale row never shows a "Current" source-health chip
+  (`data-health="ROW_STALE"`, unless `last_seen_at` is fresh). The free tier shows "How to acquire" (the process).
+- Test: `tests/audit/one-saved.mjs`.

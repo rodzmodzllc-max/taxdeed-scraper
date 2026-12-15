@@ -2517,3 +2517,19 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .compare-table .link-btn{min-height:44px}
 .data-table:not([data-ledger="auction"]) [data-col="saledate"]{display:none}
 .data-table .dt-sub{display:block}
+
+/* ---- One "Saved" place (2026-12-14): three tabs over the Saved pages ---- */
+.saved-tabs-wrap{margin:0 0 1rem}
+.saved-tabs-wrap .saved-h1{font:300 1.9rem/1.2 var(--font-display);margin:0 0 .6rem;color:var(--ink)}
+.saved-tabs{display:flex;flex-wrap:wrap;gap:.25rem;border-bottom:1px solid var(--mist,#D8DED6)}
+.saved-tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px;padding:.5rem .9rem;font:500 .8rem/1.2 var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer}
+.saved-tab.on{color:var(--ink);border-bottom-color:var(--forest,#1F3A2E)}
+.saved-tab:focus-visible{outline:2px solid var(--forest,#1F3A2E);outline-offset:2px}
+.saved-tab .goto-count{font:500 .78rem/1 var(--font-sans);letter-spacing:0;margin-left:.25rem;color:var(--ink-soft)}
+.saved-favs{border:1px solid var(--mist,#D8DED6);padding:.6rem .8rem;margin:.6rem 0 1rem;font-size:.88rem}
+.saved-favs p{margin:.2rem 0}
+.saved-favs .detail-btn{margin:.2rem .3rem .2rem 0}
+.welcome-learn{margin:0 0 .9rem;font-size:.9rem;line-height:1.5}
+.welcome-learn .link-btn{min-height:44px;font-weight:600}
+.tier-how{color:var(--ink);font-size:.9rem;line-height:1.45}
+.tier-guide-link{margin:.4rem 0 .8rem}
