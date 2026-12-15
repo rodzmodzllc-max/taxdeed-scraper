@@ -17,6 +17,14 @@
 // "see" (a ledger: "See ... now" opens that list) and "read" (public guide pages; "{st}" is the reader's state,
 // drawn only where that state sells the ledger - /guides/<st>/over-the-counter exists only there).
 //
+// 2026-12-14 (owner, course access): the free Learn page is four light tutorials - one per ledger and "How to use
+// TAXACQ" - each with its video (learn.json "courses", "video"). Everything else is a paid class, turned OFF for now:
+// learn.json "paid" is only the catalog (title + one line); each card says Locked and offers "Request access" (no
+// price, no payment). The classes' lessons are NOT in any public file: they live in the database (learn_content,
+// migrations 064 / 065), readable only by an administrator or an account granted that class (learn_grants). app.js
+// passes ctx.learnAccess() / ctx.requestLearnAccess(course) / ctx.loadLearnClass(course); an unlocked class draws its
+// lessons with the same lessonHtml() (Spanish from the row's body_es, kept out of lang.js with data-no-lang).
+//
 // Data: public/learn.json (hand-written; pinned by tests/python/test_learn.py).
 // Spanish: lang.js translates the page as it draws (every string is in
 // lang-es.js), so "Listen" reads the text on screen in the reader's language.
@@ -93,47 +101,38 @@ function courseHtml(c, data, ctx, done) {
   const e = ctx.esc;
   const n = c.lessons.filter(l => done.has(l.id)).length;
   const lessons = c.lessons.map((l, i) => lessonHtml(c, l, i, data, ctx, done.has(l.id))).join("");
-  // A ledger course is keyed by its ledger; "Before you buy" (2026-12-14) has no ledger, only an id.
+  // A ledger tutorial is keyed by its ledger; "How to use TAXACQ" has no ledger, only an id.
   const key = c.ledger || c.id;
+  const video = c.video ? videoTileHtml(data, ctx, c.video, "course-" + key) : "";
   return `<article class="lp-course" data-learn-course="${e(key)}"${c.ledger ? ` data-ledger="${e(c.ledger)}"` : ""} aria-labelledby="lpCourseH-${e(key)}">
     <header class="lp-course-head"><h4 class="lp-course-h" id="lpCourseH-${e(key)}">${e(c.title)}</h4>
       <p class="lp-course-sum">${e(c.summary)}</p>
       <p class="lp-progress" data-learn-progress>${n} of ${c.lessons.length} done</p></header>
+    ${video}
     <ol class="lp-lessons">${lessons}</ol></article>`;
 }
 
-// Courses in their groups (learn.json "groups"); a course whose group is not listed goes last, on its own.
-function groupsHtml(data, ctx, done) {
+// opts.noLang: the text is already in the reader's language (a class lesson's body_es) - lang.js leaves it alone.
+function lessonHtml(c, l, i, data, ctx, isDone, opts) {
   const e = ctx.esc;
-  const groups = Array.isArray(data.groups) ? data.groups : [];
-  const known = new Set(groups.map(g => g.id));
-  const sets = groups.map(g => [g, data.courses.filter(c => c.group === g.id)]);
-  const rest = data.courses.filter(c => !known.has(c.group));
-  if (rest.length) sets.push([null, rest]);
-  return sets.filter(([, cs]) => cs.length).map(([g, cs]) => `<div class="lp-group" data-learn-group="${e(g ? g.id : "other")}"${g ? ` aria-labelledby="lpGroupH-${e(g.id)}"` : ""} role="group">
-      ${g ? `<h3 class="lp-group-h" id="lpGroupH-${e(g.id)}">${e(g.title)}</h3><p class="lp-group-sum">${e(g.summary)}</p>` : ""}
-      <div class="lp-course-grid">${cs.map(c => courseHtml(c, data, ctx, done)).join("")}</div></div>`).join("");
-}
-
-function lessonHtml(c, l, i, data, ctx, isDone) {
-  const e = ctx.esc;
+  const nl = opts && opts.noLang ? " data-no-lang" : "";
   const pid = `lpL-${l.id}`;
-  // A lesson may name its own ledger (the "Before you buy" course) and a state whose guide is the example (TX).
+  // A lesson may name its own ledger (lessons outside a ledger course) and a state whose guide is the example (TX).
   const href = ctx.guideHref(l.ledger || c.ledger, l.guide_step, l.guide_state);
   const where = guideWhere(ctx, l.guide_state);
   const listen = speechSupported() ? `<button type="button" class="lp-listen" data-learn-listen aria-pressed="false">Listen</button>` : "";
   return `<li class="lp-lesson${isDone ? " lp-done" : ""}" data-learn-lesson="${e(l.id)}"${isDone ? ' data-done="1"' : ""}>
     <button type="button" class="lp-lesson-btn" data-learn-open="${e(l.id)}" aria-expanded="false" aria-controls="${e(pid)}">
-      <span class="lp-n" aria-hidden="true">${i + 1}</span><span class="lp-lesson-t">${e(l.title)}</span><span class="lp-done-mark"${isDone ? "" : " hidden"}>Done</span></button>
+      <span class="lp-n" aria-hidden="true">${i + 1}</span><span class="lp-lesson-t"${nl}>${e(l.title)}</span><span class="lp-done-mark"${isDone ? "" : " hidden"}>Done</span></button>
     <div class="lp-panel" id="${e(pid)}" hidden>
       <div class="lp-tools">${listen}</div>
       <div class="lp-read" data-learn-read>
-        <h5 class="lp-lesson-h" tabindex="-1">${e(l.title)}</h5>
-        ${l.body.map(p => `<p class="lp-p">${e(p)}</p>`).join("")}
+        <h5 class="lp-lesson-h" tabindex="-1"${nl}>${e(l.title)}</h5>
+        ${l.body.map(p => `<p class="lp-p"${nl}>${e(p)}</p>`).join("")}
         <h6 class="lp-steps-h">What to do</h6>
-        <ol class="lp-steps">${l.steps.map(s => `<li>${e(s)}</li>`).join("")}</ol>
+        <ol class="lp-steps">${l.steps.map(s => `<li${nl}>${e(s)}</li>`).join("")}</ol>
       </div>
-      ${linksHtml(l, ctx)}
+      ${linksHtml(l, ctx, nl)}
       <p class="lp-guide-link"><a href="${e(href)}" data-learn-guide="${e(l.guide_step)}">Read the sourced answers in the Buyer's Guide <span aria-hidden="true">→</span></a>
         <span class="lp-guide-where"><span>${e(where)}</span> · <span>${e(GUIDE_STEP_TITLES[l.guide_step] || "")}</span></span></p>
       <p class="lp-ask">Rules differ by state and county. Ask the county office, a title company or an attorney before you act.</p>
@@ -155,14 +154,14 @@ export function readLinks(l, ctx) {
     return !r.href.includes("{st}") || (st && stateSells(ctx.state, "AVAILABLE"));
   }).map(r => ({ title: r.title, href: r.href.replace("{st}", st) }));
 }
-function linksHtml(l, ctx) {
+function linksHtml(l, ctx, nl = "") {
   const e = ctx.esc;
   const read = readLinks(l, ctx);
   const more = read.length ? `<div class="lp-more" data-learn-read-more><h6 class="lp-steps-h">Read more</h6>
-        <ul class="lp-more-list">${read.map(r => `<li><a href="${e(r.href)}" data-learn-more-link>${e(r.title)}</a></li>`).join("")}</ul></div>` : "";
+        <ul class="lp-more-list">${read.map(r => `<li><a href="${e(r.href)}" data-learn-more-link${nl}>${e(r.title)}</a></li>`).join("")}</ul></div>` : "";
   const see = l.see && LEDGER_SLUGS[l.see] ? `<p class="lp-see"><a href="#/${LEDGER_SLUGS[l.see]}" data-learn-see="${e(l.see)}">${e(SEE_LABELS[l.see])} <span aria-hidden="true">→</span></a></p>` : "";
   const t = l.try && /^(#\/|\/)[^\s"<>]*$/.test(l.try.href || "") && !/^\/\//.test(l.try.href) ? l.try : null;
-  const tryIt = t ? `<p class="lp-try"><a class="lp-try-a" href="${e(t.href)}" data-learn-try="${e(t.href)}"><span class="lp-try-k">Try it</span> <span class="lp-try-l">${e(t.label)}</span> <span aria-hidden="true">→</span></a></p>` : "";
+  const tryIt = t ? `<p class="lp-try"><a class="lp-try-a" href="${e(t.href)}" data-learn-try="${e(t.href)}"><span class="lp-try-k">Try it</span> <span class="lp-try-l"${nl}>${e(t.label)}</span> <span aria-hidden="true">→</span></a></p>` : "";
   return more + see + tryIt;
 }
 
@@ -174,26 +173,118 @@ function guideWhere(ctx, st) {
   return ctx.county ? `${ctx.placeName(ctx.county)}, ${ctx.stateName}` : ctx.stateName;
 }
 
-// Myth vs fact (2026-12-14): things beginners hear in the groups, each with the general fact and a link to the
-// Buyer's Guide step that holds the sourced rule for the reader's state.
-function mythsHtml(data, ctx) {
-  const e = ctx.esc;
-  const myths = Array.isArray(data.myths) ? data.myths : [];
-  if (!myths.length) return "";
-  return `<section class="lp-myths" aria-labelledby="lpMythsH" data-learn-myths><h2 class="lp-h2" id="lpMythsH">Myth vs fact</h2>
-    <p class="lp-soon-p">Things beginners often hear, and what is actually true. For the rules in your state, each card links to the Buyer's Guide.</p>
-    <ul class="lp-myth-list">${myths.map(m => `<li class="lp-myth" data-learn-myth="${e(m.id)}">
-      <p class="lp-myth-tag lp-myth-no">Myth</p><p class="lp-myth-q">${e(m.myth)}</p>
-      <p class="lp-myth-tag lp-myth-yes">Fact</p><p class="lp-myth-a">${e(m.fact)}</p>
-      <p class="lp-guide-link"><a href="${e(ctx.guideHref(m.ledger, m.guide_step, m.guide_state))}" data-learn-myth-guide="${e(m.guide_step)}">Read the sourced answers in the Buyer's Guide <span aria-hidden="true">→</span></a></p></li>`).join("")}</ul>
-    <p class="lp-foot" data-learn-disclaimer>${e(data.disclaimer)}</p></section>`;
+// ---------------------------------------------------------------- paid classes (locked)
+// learn.json "paid" is the catalog only. Each card: title, one line, a status (Locked / Requested / Unlocked) and one
+// button. The lessons come from ctx.loadLearnClass() only once the account may read them (the server decides: the
+// learn_content policy admits an administrator or a grant, nothing else).
+const CLASS_TAGS = { locked: "Locked", requested: "Requested", unlocked: "Unlocked" };
+let ACCESS = { available: false, admin: false, granted: new Set(), pending: new Set() };
+function classState(id) {
+  if (ACCESS.admin || ACCESS.granted.has("ALL") || ACCESS.granted.has(id)) return "unlocked";
+  return ACCESS.pending.has(id) || ACCESS.pending.has("ALL") ? "requested" : "locked";
 }
-
-function soonHtml(data, ctx) {
+function classButtonHtml(ctx, id, state) {
   const e = ctx.esc;
-  return `<section class="lp-soon" aria-labelledby="lpSoonH"><h2 class="lp-h2" id="lpSoonH">More ways to learn (coming soon)</h2>
-    <p class="lp-soon-p">We are building these next.</p>
-    <ul class="lp-soon-list">${data.coming_soon.map(s => `<li class="lp-soon-card" data-learn-soon="${e(s.id)}"><h3 class="lp-soon-t">${e(s.title)}</h3><p>${e(s.text)}</p><p class="lp-soon-tag">Coming soon</p></li>`).join("")}</ul></section>`;
+  if (state === "unlocked") return `<button type="button" class="lp-class-btn lp-class-open" data-learn-class-open="${e(id)}" aria-expanded="false">Open class</button>`;
+  if (state === "requested") return `<button type="button" class="lp-class-btn" data-learn-request="${e(id)}" disabled aria-disabled="true">Requested</button>`;
+  return `<button type="button" class="lp-class-btn" data-learn-request="${e(id)}">Request access</button>`;
+}
+function classCardHtml(ctx, p) {
+  const e = ctx.esc;
+  const st = classState(p.id);
+  return `<li class="lp-class" data-learn-class="${e(p.id)}" data-access="${st}">
+    <p class="lp-class-tag" data-learn-class-tag>${e(CLASS_TAGS[st])}</p>
+    <h3 class="lp-class-t">${e(p.title)}</h3><p class="lp-class-p">${e(p.text)}</p>
+    <p class="lp-class-act">${classButtonHtml(ctx, p.id, st)}</p>
+    <p class="lp-class-msg" data-learn-class-msg role="status" aria-live="polite"></p>
+    <div class="lp-class-body" data-learn-class-body hidden></div></li>`;
+}
+function paidHtml(data, ctx) {
+  const e = ctx.esc;
+  const paid = Array.isArray(data.paid) ? data.paid : [];
+  if (!paid.length) return "";
+  const all = classState("ALL");
+  return `<section class="lp-paid" aria-labelledby="lpPaidH" data-learn-paid><h2 class="lp-h2" id="lpPaidH">Classes</h2>
+    <p class="lp-soon-p">Our full classes are locked for now. Ask for access and an administrator will let you in. There is no charge and nothing to pay.</p>
+    <p class="lp-paid-all" data-learn-all="${all}">${all === "unlocked" ? `<span class="lp-class-tag">Unlocked</span> <span>Every class is open to you.</span>`
+      : `<button type="button" class="lp-class-btn" data-learn-request="ALL"${all === "requested" ? " disabled aria-disabled=\"true\">Requested" : ">Request access to all classes"}</button>`}
+      <span class="lp-class-msg" data-learn-class-msg role="status" aria-live="polite"></span></p>
+    <ul class="lp-class-list">${paid.map(p => classCardHtml(ctx, p)).join("")}</ul></section>`;
+}
+function setAccess(a) {
+  ACCESS = { available: !!(a && a.available), admin: !!(a && a.admin), granted: new Set((a && a.granted) || []), pending: new Set((a && a.pending) || []) };
+}
+function redrawClasses(root, ctx, data) {
+  const sec = root.querySelector("[data-learn-paid]");
+  if (!sec) return;
+  const open = new Set([...sec.querySelectorAll("[data-learn-class-open][aria-expanded=\"true\"]")].map(b => b.dataset.learnClassOpen));
+  sec.outerHTML = paidHtml(data, ctx);
+  wireClasses(root, ctx, data);
+  open.forEach(id => { const b = root.querySelector(`[data-learn-class-open="${CSS.escape(id)}"]`); if (b) b.click(); });
+}
+const REQUEST_ERRORS = {
+  missing: "Requests are not open yet. Please try again later.",
+  failed: "Your request could not be sent right now. Please try again.",
+};
+function wireClasses(root, ctx, data) {
+  root.querySelectorAll("[data-learn-paid] [data-learn-request]").forEach(b => b.addEventListener("click", async () => {
+    if (b.disabled) return;
+    const id = b.dataset.learnRequest;
+    const msg = (b.closest("[data-learn-class], .lp-paid-all") || root).querySelector("[data-learn-class-msg]");
+    b.disabled = true;
+    const r = typeof ctx.requestLearnAccess === "function" ? await ctx.requestLearnAccess(id) : { error: "missing" };
+    if (!r || r.error) {
+      b.disabled = false;
+      if (msg) msg.textContent = REQUEST_ERRORS[(r && r.error) || "failed"] || REQUEST_ERRORS.failed;
+      return;
+    }
+    if (r.status === "granted") ACCESS.granted.add(id); else ACCESS.pending.add(id);
+    redrawClasses(root, ctx, data);
+    const again = root.querySelector(id === "ALL" ? ".lp-paid-all [data-learn-class-msg]" : `[data-learn-class="${CSS.escape(id)}"] [data-learn-class-msg]`);
+    if (again) again.textContent = r.status === "granted" ? "This class is open to you." : "Request sent. An administrator will review it.";
+  }));
+  root.querySelectorAll("[data-learn-class-open]").forEach(b => b.addEventListener("click", () => toggleClass(root, ctx, data, b)));
+}
+const CLASS_CACHE = {};
+async function toggleClass(root, ctx, data, b) {
+  const card = b.closest("[data-learn-class]"), body = card.querySelector("[data-learn-class-body]");
+  const open = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", String(open));
+  b.textContent = open ? "Close class" : "Open class";
+  body.hidden = !open;
+  if (!open) { if (SPEAKING && body.contains(SPEAKING)) stopSpeech(); return; }
+  if (body.dataset.loaded) return;
+  body.innerHTML = `<p class="lp-loading" role="status">Loading the class…</p>`;
+  const id = card.dataset.learnClass;
+  const rows = CLASS_CACHE[id] || (typeof ctx.loadLearnClass === "function" ? await ctx.loadLearnClass(id) : null);
+  if (!Array.isArray(rows)) { body.innerHTML = `<p class="lp-loading">This class could not be loaded right now.</p>`; return; }
+  CLASS_CACHE[id] = rows;
+  body.dataset.loaded = "1";
+  body.innerHTML = classBodyHtml(data, ctx, id, rows);
+  wire(body, ctx);
+}
+// One class's lessons from its learn_content rows. Spanish readers get body_es (kept out of lang.js).
+function classBodyHtml(data, ctx, id, rows) {
+  const e = ctx.esc;
+  if (!rows.length) return `<p class="lp-class-empty">This class is still being written. Its lessons will appear here when they are ready.</p>`;
+  const es = readerLang() === "es";
+  const done = doneSet();
+  const merged = rows.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0)).map(r => {
+    const useEs = es && r.body_es && typeof r.body_es === "object";
+    return { l: Object.assign({}, r.body || {}, useEs ? r.body_es : {}, { id: r.id }), noLang: useEs };
+  });
+  const myths = merged.filter(x => x.l.kind === "myth");
+  const lessons = merged.filter(x => x.l.kind !== "myth" && Array.isArray(x.l.body) && Array.isArray(x.l.steps));
+  const pseudo = { id, ledger: null };
+  const n = lessons.filter(x => done.has(x.l.id)).length;
+  const list = lessons.length ? `<p class="lp-progress" data-learn-progress>${n} of ${lessons.length} done</p>
+    <ol class="lp-lessons">${lessons.map((x, i) => lessonHtml(pseudo, x.l, i, data, ctx, done.has(x.l.id), { noLang: x.noLang })).join("")}</ol>` : "";
+  const cards = myths.length ? `<ul class="lp-myth-list">${myths.map(({ l: m, noLang }) => `<li class="lp-myth" data-learn-myth="${e(m.id)}">
+      <p class="lp-myth-tag lp-myth-no">Myth</p><p class="lp-myth-q"${noLang ? " data-no-lang" : ""}>${e(m.myth)}</p>
+      <p class="lp-myth-tag lp-myth-yes">Fact</p><p class="lp-myth-a"${noLang ? " data-no-lang" : ""}>${e(m.fact)}</p>
+      <p class="lp-guide-link"><a href="${e(ctx.guideHref(m.ledger, m.guide_step, m.guide_state))}" data-learn-myth-guide="${e(m.guide_step)}">Read the sourced answers in the Buyer's Guide <span aria-hidden="true">→</span></a></p></li>`).join("")}</ul>
+    <p class="lp-foot" data-learn-disclaimer>${e(data.disclaimer)}</p>` : "";
+  return `<div class="lp-course lp-class-course" data-learn-course="${e(id)}">${list}${cards}</div>`;
 }
 
 export function render(root, ctx) {
@@ -218,20 +309,25 @@ function draw(root, ctx, data) {
         <p class="lp-eyebrow">Learn · free</p>
         <h1 class="lp-title">Learn how tax sales work</h1>
         <p class="lp-greet">${e(data.greeting)}</p>
-        <p class="lp-lede">Free short courses: where to start, one for each kind of sale, deeper courses on checking a property, money and what happens after you win, and how to use TAXACQ itself. For the rules in your state and county, each lesson links to the Buyer's Guide, where every answer names its official source.</p>
+        <p class="lp-lede">Four free tutorials: one for each kind of sale, and one on using TAXACQ. For the rules in your state and county, each lesson links to the Buyer's Guide, where every answer names its official source.</p>
         <p class="lp-hero-link"><a href="#/guide" data-learn-guide-home>Open the Buyer's Guide <span aria-hidden="true">→</span></a></p>
       </div>
     </header>
     ${statesHtml(data, ctx)}
-    <section class="lp-courses" aria-labelledby="lpCoursesH"><h2 class="lp-h2" id="lpCoursesH">Free courses</h2>
-      ${groupsHtml(data, ctx, done)}</section>
-    ${mythsHtml(data, ctx)}
-    ${soonHtml(data, ctx)}
+    <section class="lp-courses" aria-labelledby="lpCoursesH"><h2 class="lp-h2" id="lpCoursesH">Free tutorials</h2>
+      <div class="lp-course-grid">${data.courses.map(c => courseHtml(c, data, ctx, done)).join("")}</div></section>
+    ${paidHtml(data, ctx)}
   </div>`;
   wire(root, ctx, data);
   wireStates(root, ctx, data);
+  wireClasses(root, ctx, data);
+  root.querySelectorAll(".lp-courses [data-video-ready]").forEach(b => b.addEventListener("click", () => openPlayer(data, b.dataset.learnVideo, b)));
   if (ctx.lesson) openLesson(root, ctx.lesson, true);
-  return { groups: (data.groups || []).length, courses: data.courses.length, lessons: data.courses.reduce((n, c) => n + c.lessons.length, 0), myths: (data.myths || []).length, done: done.size, state: shownState(ctx) };
+  // Who may read which class: asked once per draw; the cards update when the answer arrives.
+  if (typeof ctx.learnAccess === "function") {
+    Promise.resolve(ctx.learnAccess()).then(a => { setAccess(a); redrawClasses(root, ctx, data); if (typeof ctx.onAccess === "function") ctx.onAccess(a); }).catch(() => {});
+  }
+  return { courses: data.courses.length, lessons: data.courses.reduce((n, c) => n + c.lessons.length, 0), classes: (data.paid || []).length, done: done.size, state: shownState(ctx) };
 }
 
 function openLesson(root, id, focus) {
@@ -307,6 +403,7 @@ export function leave() { stopSpeech(); closePlayer(); }
 // ---------------------------------------------------------------- learn by state
 const LEDGER_ORDER = ["AVAILABLE", "AUCTIONS", "LIENS_CERTIFICATES"];
 const VIDEO_TITLES = {
+  intro: "A quick tour of TAXACQ",
   AVAILABLE: "How buying from an Available list works",
   AUCTIONS: "How a tax sale auction works",
   LIENS_CERTIFICATES: "How liens and certificates work",
@@ -341,7 +438,17 @@ function videoOf(data, key) {
 // Tests and a later admin preview: set one video without editing learn.json (e.g. setVideo("AVAILABLE", { url: "/media/a.mp4" })).
 export function setVideo(key, v) {
   VIDEO_OVERRIDES[key] = Object.assign({}, v || {});
-  if (DATA && LAST) drawStateCards(LAST.root, LAST.ctx, DATA);
+  if (DATA && LAST) {
+    drawStateCards(LAST.root, LAST.ctx, DATA);
+    // The free tutorials' own tiles follow the same setting.
+    LAST.root.querySelectorAll(`.lp-courses [data-learn-video="${key}"]`).forEach(t => {
+      const box = document.createElement("div");
+      box.innerHTML = videoTileHtml(DATA, LAST.ctx, key, t.id.replace(/^lpVid-/, ""));
+      const tile = box.firstElementChild;
+      t.replaceWith(tile);
+      if (tile.hasAttribute("data-video-ready")) tile.addEventListener("click", () => openPlayer(DATA, key, tile));
+    });
+  }
 }
 let LAST = null;
 function readableDate(iso) {

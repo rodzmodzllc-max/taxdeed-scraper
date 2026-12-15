@@ -4391,3 +4391,21 @@ Details and the lists checked but not added: `docs/new-sources-2026-10-26.md` ("
 - **Table / export:** the table gets a "Sale date" column at run time (`ensureTableSaleDateHeader`, Auctions only) and
   sub-labels (`auctionBidLabel`, `valueLabel`); the Auctions CSV adds "Opening Bid Label" and "County Value Label".
 - Test: `tests/audit/expert-tools.mjs`. `sw.js` -> `tdw-shell-v237`.
+
+## Learn: four free tutorials, locked classes, server-side testers (2026-12-14, migrations 064 / 065 NOT applied)
+
+Full description: `docs/learn.md` (first section). Stable facts:
+- **Free Learn** = four tutorials in `learn.json` `courses` (one per ledger: find / buy / risks; and "How to use
+  TAXACQ": search / map / watchlist), each with its video (`intro` = `/media/intro.mp4`). Only their twelve lessons
+  have public `learn/<id>.html` pages.
+- **Every other class is locked:** `learn.json` `paid` is title + one line only. The lessons live in `learn_content`
+  (065 seed; `body` + `body_es`), readable only by an admin or a `learn_grants` row for the class or `ALL`, under the
+  RESTRICTIVE `is_approved()`. Never put a class lesson back in a public file (`test_learn.py` checks).
+- **Requests / grants:** `request_learn_access()` (approved accounts; one pending per class), `admin_learn_grant` /
+  `_revoke` / `_decide`, `admin_set_tester` - all SECURITY DEFINER, `is_admin()` first. No e-mail alert; requests show
+  in admin People -> Course requests.
+- **Testers:** `profiles.is_tester` (default false, no backfill) replaces admin.js's localStorage marks. Approved
+  non-admin = "Member", "Tester" only when marked; a label only, `is_approved()` unchanged.
+- Apply 064 then 065 before the frontend deploys. Stub knobs `?learn=1`, `?learngrant=`, `?learnpending=`,
+  `?learnreq=1`, `?learntester=`. `sw.js` -> `tdw-shell-v240`.
+

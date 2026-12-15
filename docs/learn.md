@@ -1,5 +1,44 @@
 # Learn page (`#/learn`)
 
+## Free tutorials and locked classes (2026-12-14, owner; migrations 064 / 065)
+
+This section supersedes the course lists further down where they disagree.
+
+- **Free (public):** four light tutorials in `learn.json` `courses`, each with its video (`video`: the ledger's clip, or
+  `intro` = `/media/intro.mp4` for "How to use TAXACQ"):
+  - Available: `available-find`, `available-buy`, `available-risks`;
+  - Auctions: `auctions-find`, `auctions-buy`, `auctions-risks`;
+  - Liens & Certificates: `liens-find`, `liens-buy`, `liens-risks`;
+  - How to use TAXACQ: `using-search`, `using-map`, `using-watchlist`.
+  Only these twelve lessons have public pages (`learn/<id>.html`, `build_public_guides.py`).
+- **Paid classes (off for now):** `learn.json` `paid` is the catalog only - `id`, `title`, one line. The page shows each
+  as **Locked** with **Request access** (and "Request access to all classes"); no price, no payment. `/learn/` lists the
+  titles only. The classes: Start here, Reading a property record, Each kind of sale in depth (the six check / after
+  lessons), Before you buy, Check from home, Money, After you win, Bidding and certificates in depth, Using TAXACQ every
+  feature, Myth vs fact, and the nine modules still being written (no lessons yet).
+- **Where the classes' text lives:** the database, never a public file. `learn_courses` (catalog), `learn_content`
+  (one row per lesson or myth card: `body` = the lesson as `learn.js` draws it, `body_es` = its Spanish). Seeded by
+  `scripts/migrations/065_learn_content_seed.sql`, generated once from `learn.json` + `lang-es.js` as they stood on
+  origin/main 512c0b01; that file is now the source of these lessons. The repository is public, so the seed SQL itself
+  is readable on GitHub - moving it is what keeps the text off the deployed site and out of search engines.
+- **Who reads a class:** RLS on `learn_content` admits an administrator, or an account with a `learn_grants` row for
+  that class or `ALL` - both under the RESTRICTIVE `is_approved()`. Nothing else.
+- **Requests:** a signed-in approved account taps Request access -> `request_learn_access(course, note)` -> one pending
+  `learn_access_requests` row per account and class; the card reads **Requested**. No e-mail alert is sent: requests
+  show in the admin area (People -> Course requests).
+- **Admin (People tab):** per account a Tester toggle (`admin_set_tester`, `profiles.is_tester`, default false - new
+  sign-ups are not testers; replaces the old per-browser tester marks) and a Classes box (a checkbox per class plus
+  All courses -> `admin_learn_grant` / `admin_learn_revoke`); the Course requests card approves or declines
+  (`admin_learn_decide`). Every function checks `is_admin()` first. Labels: Admin / Member (approved) / Tester (marked)
+  / Customer (paid) / No access.
+- **Before 064 is applied:** the cards stay Locked, a request says "Requests are not open yet", the admin cards say
+  migration 064 is needed. Apply 064 then 065 BEFORE the frontend deploys.
+- **App:** `learnAccess()` / `requestLearnAccess()` / `loadLearnClass()` in app.js, passed to learn.js in the page
+  context. Stub knobs: `?learn=1` (064 applied), `?learngrant=<class>,<class>|ALL`, `?learnpending=<class>`,
+  `?learnreq=1`, `?learntester=<user id>`.
+
+## Earlier notes
+
 Owner's request (2026-12-09): "Build and what we should charge for coming soon and want to facilitate and enhance by
 teaching people how its done". Many social-media groups sell paid "master classes" on tax-deed investing; TAXACQ
 teaches the process itself. The free part is built; the parts that may be charged for later show as "Coming soon"

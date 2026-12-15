@@ -2349,6 +2349,12 @@ a.ledger-badge:hover{text-decoration:underline}
 .attn-more>summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--accent);padding:.3rem 0}
 tr.acct-tester{opacity:.55}
 .acct-tester-chip{background:var(--card-line)}
+/* Learn classes per account (2026-12-14, migration 064) */
+.acct-learn{display:inline-block;vertical-align:top}
+.acct-learn>summary{cursor:pointer;list-style:none;display:inline-block}
+.acct-learn>summary::-webkit-details-marker{display:none}
+.acct-learn-list{display:grid;gap:.2rem;margin:.4rem 0 0;padding:.5rem .6rem;border:1px solid var(--card-line);border-radius:8px;min-width:220px}
+.acct-learn-opt{display:flex;gap:.4rem;align-items:flex-start;font-size:.85rem;line-height:1.3}
 .acct-activity{display:inline-block;margin-top:.15rem}
 @media (max-width:900px){.ov-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 

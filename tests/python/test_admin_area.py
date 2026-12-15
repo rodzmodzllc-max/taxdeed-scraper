@@ -33,22 +33,29 @@ def _code(js: str) -> str:
 
 
 def _without_tester_marks(js: str) -> str:
-    """admin.js keeps one browser-storage list on purpose (2026-12-01): the
-    accounts the owner marked as testers, used only to leave them out of the
-    Overview counts. That block is checked on its own below; everything else
-    must still hold no client-side state of any kind."""
-    start, end = js.index("// ---- Tester marks"), js.index("// ---- end tester marks")
-    return js[:start] + js[end:]
+    """Since 2026-12-14 (migration 064) the tester mark is the server's profiles.is_tester: admin.js keeps no
+    browser-storage list any more, so nothing is cut out here."""
+    return js
 
 
-def test_a01b_tester_marks_never_touch_access():
+def test_a01b_tester_marks_are_the_servers_column_and_never_touch_access():
     block = ADMIN_JS[ADMIN_JS.index("// ---- Tester marks"):ADMIN_JS.index("// ---- end tester marks")]
     code = _code(block)
-    assert 'var TESTER_KEY = "tdw_admin_testers_v1";' in code
-    for forbidden in ("is_admin", "approved", "sb.", "rpc(", "leave(", "adminShell", "IS_ADMIN"):
+    assert "TESTER_KEY" not in code and "localStorage" not in code, "the per-browser list is gone"
+    assert 'sb.rpc("admin_set_tester", { p_user: id, p_on: !!on })' in code
+    for forbidden in ("approved", "leave(", "adminShell", "IS_ADMIN"):
         assert forbidden not in code, forbidden
     gate = ADMIN_JS[ADMIN_JS.index("async function serverSaysAdmin()"):ADMIN_JS.index("// ---- Tabs")]
-    assert "isTester" not in gate and "testerIds" not in gate and "localStorage" not in gate
+    assert "isTester" not in gate and "localStorage" not in gate
+    assert "is_tester" in ADMIN_JS and 'const ROLE_LABELS = { admin: "Admin", member: "Member", tester: "Tester"' in ADMIN_JS
+
+
+def test_a01c_learn_classes_go_through_admin_functions_only():
+    block = _code(ADMIN_JS[ADMIN_JS.index("// ---- Learn classes"):ADMIN_JS.index("// ---- end Learn classes")])
+    for fn in ("admin_learn_grant", "admin_learn_revoke", "admin_learn_decide"):
+        assert f'sb.rpc("{fn}"' in block, fn
+    assert ".insert(" not in block and ".update(" not in block and ".delete(" not in block
+    assert 'id="adminLearnRequestsList"' in ADMIN_HTML and 'data-tab="people" aria-labelledby="adminLearnRequestsLabel"' in ADMIN_HTML
 
 
 def test_a01_admin_access_is_decided_by_the_servers_row_level_security_answer_only():

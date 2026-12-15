@@ -838,6 +838,51 @@ function researchQuery(q) {
 }
 window.__stubResearchDb = () => RESEARCH_DB ? JSON.parse(JSON.stringify(RESEARCH_DB)) : null;
 
+// Learn classes (migration 064, written and not applied). ?learn=1 "applies" it:
+// profiles.is_tester, learn_grants, learn_access_requests, learn_content and the
+// five functions, with the migration's rules (a customer reads only its own
+// grants / requests and only granted classes' lessons; admin functions refuse a
+// non-admin). Without the flag the tables and functions are missing (PGRST205 /
+// PGRST202) and the is_tester column does not exist (42703).
+// Seeds: ?learngrant=<class>,<class>|ALL (the signed-in account's grants),
+// ?learnpending=<class> (a pending request of u1), ?learnreq=1 (u2 asked for "money"),
+// ?learntester=<user id> (marked tester). The lessons are FIXTURE text, not the real classes.
+const LEARN_Q = new URLSearchParams(location.search);
+const STUB_LEARN = LEARN_Q.get("learn") === "1";
+const LEARN_TABLES = new Set(["learn_grants", "learn_access_requests", "learn_content", "learn_courses"]);
+const LEARN_DB = STUB_LEARN ? {
+  learn_grants: (LEARN_Q.get("learngrant") || "").split(",").filter(Boolean).map(c => ({ user_id: "u1", course_id: c, granted_at: "2026-12-14T10:00:00Z" })),
+  learn_access_requests: [
+    ...(LEARN_Q.get("learnpending") || "").split(",").filter(Boolean).map((c, i) => ({ id: 100 + i, user_id: "u1", course_id: c, note: null, status: "pending", created_at: "2026-12-13T10:00:00Z" })),
+    ...(LEARN_Q.get("learnreq") === "1" ? [{ id: 200, user_id: "u2", course_id: "money", note: "FIXTURE note", status: "pending", created_at: "2026-12-12T10:00:00Z" }] : [])
+  ],
+  learn_content: [
+    { id: "fixture-money-one", course_id: "money", sort: 1,
+      body: { id: "fixture-money-one", ledger: "AUCTIONS", guide_step: "buy", title: "FIXTURE Money lesson one", body: ["FIXTURE locked paragraph about money."], steps: ["FIXTURE step one."] },
+      body_es: { title: "FIXTURE Lección de dinero uno", body: ["FIXTURE párrafo bloqueado sobre dinero."], steps: ["FIXTURE paso uno."] } },
+    { id: "fixture-money-two", course_id: "money", sort: 2,
+      body: { id: "fixture-money-two", ledger: "AVAILABLE", guide_step: "check", title: "FIXTURE Money lesson two", body: ["FIXTURE second paragraph."], steps: ["FIXTURE step two."] },
+      body_es: { title: "FIXTURE Lección de dinero dos", body: ["FIXTURE segundo párrafo."], steps: ["FIXTURE paso dos."] } },
+    { id: "myth-fixture", course_id: "myths", sort: 1,
+      body: { id: "myth-fixture", kind: "myth", ledger: "AUCTIONS", guide_step: "after", myth: "FIXTURE myth.", fact: "FIXTURE fact." },
+      body_es: { myth: "FIXTURE mito.", fact: "FIXTURE hecho." } }
+  ]
+} : null;
+let LEARN_SEQ = 300;
+const LEARN_TESTERS = new Set((LEARN_Q.get("learntester") || "").split(",").filter(Boolean));
+function learnCaller() { return "u1"; }
+function learnGranted(uid, course) { return LEARN_DB.learn_grants.some(g => g.user_id === uid && (g.course_id === course || g.course_id === "ALL")); }
+function learnQuery(q) {
+  window.__stubLearnCalls = (window.__stubLearnCalls || []).concat([{ table: q.table, op: q._op }]);
+  if (!LEARN_DB) return { data: null, error: { message: `Could not find the table 'public.${q.table}' in the schema cache`, code: "PGRST205" } };
+  if (q._op !== "select") return { data: null, error: { message: `permission denied for table ${q.table}`, code: "42501" } };
+  const admin = stubCallerIsAdmin(), me = learnCaller();
+  let rows = (LEARN_DB[q.table] || []).filter(r => q.table === "learn_content" ? (admin || learnGranted(me, r.course_id)) : (admin || r.user_id === me));
+  rows = rows.filter(r => q._filters.every(([c, v]) => String(r[c]) === String(v)));
+  return { data: rows.map(r => JSON.parse(JSON.stringify(r))), error: null };
+}
+window.__stubLearnDb = () => LEARN_DB ? JSON.parse(JSON.stringify(LEARN_DB)) : null;
+
 // Your picture (migration 062): ?avatars=1 = applied (columns, set_my_avatar,
 // the avatars bucket). Uploads are recorded, never stored.
 const STUB_AVATARS = new URLSearchParams(location.search).get("avatars") === "1";
@@ -867,7 +912,12 @@ class MockQuery {
   upsert(row) { this._op = "upsert"; this._row = row; return this; }
   then(resolve) {
     let result = { data: [], error: null };
-    if (RESEARCH_TABLES.has(this.table)) {
+    if (LEARN_TABLES.has(this.table)) {
+      result = learnQuery(this);
+    } else if (this.table === "profiles" && /is_tester/.test(this._cols || "") && !STUB_LEARN) {
+      // Migration 064 (profiles.is_tester) is not applied unless ?learn=1.
+      result = { data: null, error: { message: "column profiles.is_tester does not exist", code: "42703" } };
+    } else if (RESEARCH_TABLES.has(this.table)) {
       result = researchQuery(this);
     } else if (MONITOR_TABLES.has(this.table)) {
       result = monitorQuery(this);
@@ -891,7 +941,7 @@ class MockQuery {
         result = { data: null, error: null };
       } else {
         const rows = visible.filter(matches)
-          .map(u => ({ id: u.id, email: u.email, approved: u.approved, is_admin: u.is_admin, requested_at: u.requested_at || null }));
+          .map(u => ({ id: u.id, email: u.email, approved: u.approved, is_admin: u.is_admin, requested_at: u.requested_at || null, is_tester: LEARN_TESTERS.has(u.id) }));
         result = { data: this._single ? (rows[0] || null) : rows, error: null };
       }
     } else if (this.table === "profiles" && /avatar_/.test(this._cols || "") && !STUB_AVATARS) {
@@ -910,7 +960,7 @@ class MockQuery {
           PROFILES_TABLE.forEach(row => { if (matches(row)) Object.assign(row, this._row); });
           result = { data: null, error: null };
         } else {
-          const rows = PROFILES_TABLE.filter(matches);
+          const rows = PROFILES_TABLE.filter(matches).map(r => STUB_LEARN ? Object.assign({ is_tester: LEARN_TESTERS.has(r.id) }, r) : r);
           result = { data: this._single ? (rows[0] || null) : rows, error: null };
         }
       }
@@ -1623,6 +1673,40 @@ export function createClient() {
         const i = db.findIndex(c => c.id === args.p_id);
         if (args.p_action === "remove") db.splice(i, 1); else db[i].status = args.p_action === "approve" ? "approved" : "declined";
         return { data: args.p_action, error: null };
+      }
+      // Migration 064 (Learn classes, tester mark). See LEARN_DB above.
+      if (["request_learn_access", "admin_learn_grant", "admin_learn_revoke", "admin_learn_decide", "admin_set_tester"].includes(fnName)) {
+        if (!LEARN_DB) return { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
+        window.__stubLearnRpc = (window.__stubLearnRpc || []).concat([{ fn: fnName, args }]);
+        const me = learnCaller();
+        if (fnName === "request_learn_access") {
+          if (learnGranted(me, args.p_course)) return { data: "granted", error: null };
+          if (!LEARN_DB.learn_access_requests.some(r => r.user_id === me && r.course_id === args.p_course && r.status === "pending"))
+            LEARN_DB.learn_access_requests.push({ id: ++LEARN_SEQ, user_id: me, course_id: args.p_course, note: args.p_note || null, status: "pending", created_at: new Date().toISOString() });
+          return { data: "pending", error: null };
+        }
+        if (!stubCallerIsAdmin()) return { data: null, error: { message: `${fnName}: administrators only`, code: "42501" } };
+        if (fnName === "admin_set_tester") {
+          if (args.p_on) LEARN_TESTERS.add(args.p_user); else LEARN_TESTERS.delete(args.p_user);
+          return { data: !!args.p_on, error: null };
+        }
+        const grant = (uid, c) => { if (!LEARN_DB.learn_grants.some(g => g.user_id === uid && g.course_id === c)) LEARN_DB.learn_grants.push({ user_id: uid, course_id: c, granted_at: new Date().toISOString() }); };
+        if (fnName === "admin_learn_grant") {
+          grant(args.p_user, args.p_course);
+          LEARN_DB.learn_access_requests.forEach(r => { if (r.user_id === args.p_user && r.status === "pending" && (r.course_id === args.p_course || args.p_course === "ALL")) r.status = "approved"; });
+          return { data: args.p_course, error: null };
+        }
+        if (fnName === "admin_learn_revoke") {
+          const before = LEARN_DB.learn_grants.length;
+          LEARN_DB.learn_grants = LEARN_DB.learn_grants.filter(g => !(g.user_id === args.p_user && g.course_id === args.p_course));
+          return { data: LEARN_DB.learn_grants.length < before, error: null };
+        }
+        const req = LEARN_DB.learn_access_requests.find(r => r.id === Number(args.p_request));
+        if (!req) return { data: null, error: { message: "no such request", code: "P0002" } };
+        if (req.status !== "pending") return { data: null, error: { message: "already " + req.status, code: "22023" } };
+        if (args.p_approve) grant(req.user_id, req.course_id);
+        req.status = args.p_approve ? "approved" : "declined";
+        return { data: req.status, error: null };
       }
       if (["admin_account_action", "admin_delete_account", "admin_set_open_access", "admin_open_access_state"].includes(fnName)) {
         const q = new URLSearchParams(location.search);

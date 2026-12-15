@@ -1134,7 +1134,7 @@ def lesson_page(doc: dict, learn: dict, course: dict, lesson: dict, prev: tuple 
     state_guide = (f' Or read the <a href="/guides/{gst.lower()}/">{esc(doc["states"][gst]["name"])} guide</a>, the example this '
                    "lesson uses.") if gst and gst in doc["states"] else ""
     steps = "".join(f"<li>{esc(x)}</li>" for x in lesson.get("steps", []))
-    myths = [m for m in learn.get("myths", []) if m.get("ledger") == ledger and m.get("guide_step") == lesson["guide_step"]]
+    myths = []      # 2026-12-14: the myth cards are a locked class now; no public page shows them
     pager = []
     if prev:
         pager.append(f'<a rel="prev" href="/learn/{prev[1]["id"]}">Previous: {esc(prev[1]["title"])}</a>')
@@ -1161,38 +1161,31 @@ def lesson_page(doc: dict, learn: dict, course: dict, lesson: dict, prev: tuple 
 
 
 def learn_index(learn: dict) -> str:
+    """/learn/: the four free tutorials with links to their lessons, then the paid classes' catalog - title and one
+    line only (2026-12-14, owner: the classes' lessons are not public; they live in the database)."""
     rel = "/learn/"
-    title = f"Learn how tax sales work: free lessons — {BRAND}"
-    desc = ("Free, plain-language lessons on buying tax-sale property: auctions, land you can buy without an auction, and "
-            "tax liens. Find it, check it, buy it, and the risks.")
+    title = f"Learn how tax sales work: free tutorials — {BRAND}"
+    desc = ("Four free, plain-language tutorials on buying tax-sale property: buying from a list without an auction, "
+            "tax-sale auctions, tax liens and certificates, and how to use TAXACQ.")
     trail = [("Learn", rel)]
     courses = []
-    groups = learn.get("groups") or [{"id": None, "title": "", "summary": ""}]
-    known = {g["id"] for g in groups}
-    for g in groups:
-        cs = [c for c in learn["courses"] if c.get("group") == g["id"] or (g["id"] is None and c.get("group") not in known)]
-        if not cs:
-            continue
-        if g["id"]:
-            courses.append(f'<h2 class="l-group">{esc(g["title"])}</h2>\n<p>{esc(g["summary"])}</p>')
-        for c in cs:
-            lis = "".join(f'<li><a href="/learn/{l["id"]}">{esc(l["title"])}</a></li>' for l in c["lessons"])
-            courses.append(f'<section class="l-course"><h3>{esc(c["title"])}</h3>\n<p>{esc(c["summary"])}</p>\n'
-                           f'<ol class="l-lessons">{lis}</ol></section>')
-    soon = "".join(f'<li><span class="l-soon-tag">Coming soon</span><h3>{esc(x["title"])}</h3><p>{esc(x["text"])}</p></li>'
-                   for x in learn.get("coming_soon", []))
+    for c in learn["courses"]:
+        lis = "".join(f'<li><a href="/learn/{l["id"]}">{esc(l["title"])}</a></li>' for l in c["lessons"])
+        courses.append(f'<section class="l-course"><h3>{esc(c["title"])}</h3>\n<p>{esc(c["summary"])}</p>\n'
+                       f'<ol class="l-lessons">{lis}</ol></section>')
+    paid = "".join(f'<li><span class="l-soon-tag">Locked</span><h3>{esc(x["title"])}</h3><p>{esc(x["text"])}</p></li>'
+                   for x in learn.get("paid", []))
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc,
           "url": url_for(rel), "inLanguage": "en-US", "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
     body = [head(title, desc, rel, [ld, breadcrumb_ld(trail)]),
             crumbs([("Learn", "")]),
             "<h1>Learn how tax sales work</h1>",
-            '<p class="g-lead">Short lessons in plain words: where to start, how each kind of tax sale works, how to read a '
-            "property record, what to check from home, what it really costs, what happens after you win, bidding and "
-            "certificates in depth, and how to use TAXACQ. For what your own state and county publish, "
-            'each lesson links to the <a href="/guides/">county guides</a>.</p>',
-            top_links("", ""), *courses,
-            f'<h2>Myth vs fact</h2>\n{myth_cards(learn.get("myths", []))}' if learn.get("myths") else "",
-            f'<h2>Coming soon</h2>\n<ul class="l-soon">{soon}</ul>' if soon else "",
+            '<p class="g-lead">Four free tutorials in plain words: one for each kind of tax sale, and one on using TAXACQ. '
+            'For what your own state and county publish, each lesson links to the <a href="/guides/">county guides</a>.</p>',
+            top_links("", ""),
+            '<h2>Free tutorials</h2>', *courses,
+            (f'<h2>Classes</h2>\n<p>Our full classes are locked for now. Signed-in members can ask for access on the '
+             f'Learn page in the app.</p>\n<ul class="l-soon">{paid}</ul>') if paid else "",
             '<p><a class="g-start" href="/#/learn">Open Learn in the app</a></p>',
             learn_disclaimer(learn), foot()]
     return "\n".join(b for b in body if b)

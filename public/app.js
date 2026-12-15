@@ -4714,6 +4714,7 @@ async function checkApprovalAndEnter(session) {
   const govItem = document.getElementById("governanceMenuItem");
   if (govItem) govItem.hidden = !IS_ADMIN;
   syncAdminNav();
+  readTesterMark();   // migration 064: a label on the plan line only
   // Paid beta (migration 027): the server's entitlement decides. Before 027
   // exists the approval record decides, exactly as it always has.
   const ent = await readEntitlement();
@@ -4735,6 +4736,17 @@ async function checkApprovalAndEnter(session) {
   ACCESS = { role: IS_ADMIN ? "admin" : approved ? "tester" : (OPEN_ACCESS || onTrial) ? "trial" : "inactive", state: IS_ADMIN ? "admin_override" : approved ? "tester_beta" : OPEN_ACCESS ? "open_access" : onTrial ? "trial" : "inactive", source: "legacy", entitlement: null };
   if (approved || onTrial || OPEN_ACCESS) { showApp(); afterEntryBillingRoute(); maybeShowWelcome(); if (onTrial) showTrialBanner(); }
   else showPlanOrPending(null);
+}
+
+// Tester mark (migration 064, profiles.is_tester): set only by an administrator.
+// A label on the plan line, nothing more. Read on its own so an older database
+// (no column, 42703) changes nothing about how the account enters.
+var ME_IS_TESTER = false;
+function readTesterMark() {
+  if (!ME || !ME.id) return;
+  sb.from("profiles").select("is_tester").eq("id", ME.id).maybeSingle()
+    .then(({ data, error }) => { ME_IS_TESTER = !error && !!(data && data.is_tester); })
+    .catch(() => {});
 }
 
 // ---- 7-day Guided trial (migration 041) ----
@@ -4795,7 +4807,7 @@ var BILLING_INTENT = (function () {
 const BILLING_STATE_LABELS = {
   admin_override: "Administrator",
   open_access: "Free early access",
-  tester_beta: "Tester (beta)",
+  tester_beta: "Member",
   manual_customer: "Customer - access granted by an administrator",
   active: "Active",
   trial: "Trial",
@@ -8961,11 +8973,50 @@ function renderLearnPage() {
       return (other ? STATE_META[st].page + (location.search || "") : "") + "#/guide?" + q.toString();
     },
     onLesson: id => { LEARN_PAGE.lesson = id || null; syncPageHash(); },
+    // Locked classes (2026-12-14, migration 064): the server decides who reads a class.
+    learnAccess, requestLearnAccess, loadLearnClass,
   };
   import("./learn.js").then(m => m.render(sec, ctx)).then(r => { window.__tdwLearnLast = r || null; }).catch(err => {
     (window.__tdwBootErrors = window.__tdwBootErrors || []).push("learn: " + (err && err.message));
     sec.innerHTML = `<div class="lp-page"><p class="muted">The lessons could not be loaded right now.</p></div>`;
   });
+}
+
+// Learn classes (2026-12-14, owner; migration 064). The free page is four tutorials;
+// every other class is locked: learn.json lists it (title, one line), its lessons
+// are in learn_content, which the server lets an administrator or an account with
+// a learn_grants row read - nothing else. These three only ask; nothing here
+// grants anything. Before 064 is applied the reads fail and the cards stay
+// Locked, and a request says requests are not open yet.
+function learnTableMissing(error) {
+  return !!error && (["PGRST205", "PGRST202", "42P01", "42883"].includes(error.code) || /schema cache|does not exist|could not find/i.test(error.message || ""));
+}
+async function learnAccess() {
+  const admin = isOperatorView();
+  const none = { available: false, admin, granted: [], pending: [] };
+  const me = ME && ME.id;
+  if (!me) return none;
+  try {
+    const [g, r] = await Promise.all([
+      sb.from("learn_grants").select("course_id").eq("user_id", me),
+      sb.from("learn_access_requests").select("course_id,status").eq("user_id", me).eq("status", "pending")
+    ]);
+    if (g.error || r.error) return none;
+    return { available: true, admin, granted: (g.data || []).map(x => x.course_id), pending: (r.data || []).map(x => x.course_id) };
+  } catch { return none; }
+}
+async function requestLearnAccess(course) {
+  try {
+    const { data, error } = await sb.rpc("request_learn_access", { p_course: String(course || ""), p_note: null });
+    if (error) return { error: learnTableMissing(error) ? "missing" : "failed" };
+    return { status: data === "granted" ? "granted" : "pending" };
+  } catch { return { error: "failed" }; }
+}
+async function loadLearnClass(course) {
+  try {
+    const { data, error } = await sb.from("learn_content").select("id,course_id,sort,body,body_es").eq("course_id", String(course || "")).order("sort");
+    return error ? null : (data || []);
+  } catch { return null; }
 }
 
 // ==================== State rules page (#/rules, 2026-10-10) ====================
@@ -16324,7 +16375,9 @@ function renderBillingModal() {
   const e = ACCESS.entitlement;
   const rows = [];
   const row = (k, v) => rows.push(`<div class="billing-row"><dt>${esc(k)}</dt><dd>${v}</dd></div>`);
-  row("Access", `<b>${esc(BILLING_STATE_LABELS[ACCESS.state] || ACCESS.state || "Unknown")}</b>`);
+  // 2026-12-14 (migration 064): an approved account is a Member; "Tester" only when an administrator marked it.
+  const accessLabel = ACCESS.state === "tester_beta" && ME_IS_TESTER ? "Tester" : (BILLING_STATE_LABELS[ACCESS.state] || ACCESS.state || "Unknown");
+  row("Access", `<b>${esc(accessLabel)}</b>`);
   if (ACCESS.source === "legacy") {
     row("Why", esc(ACCESS.role === "admin" ? "Administrator account." : ACCESS.state === "open_access" ? "Free during early access - no approval or card needed." : ACCESS.role === "trial" ? `Free ${TRIAL_DAYS}-day Guided trial - ${trialDaysLeft()} day${trialDaysLeft() === 1 ? "" : "s"} left.` : "Approved by an administrator."));
     row("Billing", "Not set up for this deployment yet - access comes from an administrator's approval.");
@@ -18880,18 +18933,19 @@ function parseNaturalQuery(raw, counties) {
 // "what is a tax deed" used to be read as Auctions + the text "what is a" and
 // end in "No property matches". A question goes to the answers instead: the
 // free Learn lesson, the Buyer's Guide step for this state, and Help. Fixed
-// rules only. The lesson ids and guide steps are learn.json's own
+// rules only. The lesson ids are learn.json's free tutorials (2026-12-14: never
+// a locked class lesson) and the guide steps the Buyer's Guide's own
 // (tests/run_test.mjs gsAnswer* pins a few). var/functions only (TDZ).
 var GS_QUESTION_RX = /\?|^\s*(what|what's|whats|how|why|when|where|who|which|can|could|do|does|did|is|are|should|will|would|explain|define|meaning)\b/i;
 var GS_ANSWER_TOPICS = [
-  [/\bredeemable deeds?\b|\bredeem\w*|\bredemption\b/i, "Redemption: can the owner take it back?", "auctions-after", "AUCTIONS", "after"],
-  [/\bquiet title\b|\btitle insurance\b|\bclear title\b|\btitles?\b/i, "Title after a tax sale", "auctions-after", "AUCTIONS", "after"],
+  [/\bredeemable deeds?\b|\bredeem\w*|\bredemption\b/i, "Redemption: can the owner take it back?", "auctions-risks", "AUCTIONS", "after"],
+  [/\bquiet title\b|\btitle insurance\b|\bclear title\b|\btitles?\b/i, "Title after a tax sale", "auctions-risks", "AUCTIONS", "after"],
   [/\b(over[- ]the[- ]counter|otc|struck[- ]off|lands? available|land banks?|adjudicated|available)\b/i, "How buying from an Available list works", "available-find", "AVAILABLE", "find"],
   [/\b(tax )?liens?\b|\bcertificates?\b|\binterest\b/i, "How liens and certificates work", "liens-find", "LIENS_CERTIFICATES", "find"],
   [/\bdeposits?\b|\bregist(er|ration)\b/i, "How to register and pay", "auctions-buy", "AUCTIONS", "buy"],
   [/\b(tax )?deeds?\b|\bauctions?\b|\btax sales?\b|\bsheriff sales?\b|\bbid(s|ding)?\b/i, "How a tax sale auction works", "auctions-find", "AUCTIONS", "find"],
   [/\brisks?\b|\bsafe\b|\bscams?\b|\bguarantee/i, "Risks to weigh", "auctions-risks", "AUCTIONS", "risks"],
-  [/\bdue diligence\b|\bcheck\b|\binspect\w*/i, "Check before you commit", "auctions-check", "AUCTIONS", "check"]
+  [/\bdue diligence\b|\bcheck\b|\binspect\w*/i, "Check before you commit", "auctions-risks", "AUCTIONS", "check"]
 ];
 var GS_STEP_TITLES = { find: "Find the sale or list", check: "Check before you commit", buy: "How to buy", after: "After you buy", risks: "Risks to weigh" };
 function gsQuestion(q) {
@@ -22180,7 +22234,7 @@ function helpTopics() {
     ]],
     ["Learn how buying works", [
       ["guide", "Buyer's Guide", "The questions to settle before you pay, answered for each kind of sale.", [`Choose the kind of sale, then a ${unit}.`, "Read the answer. Its official source is next to it."]],
-      ["learn", "Learn", "Free short courses on how each kind of sale works, from finding it to the risks.", ["Open a course and read one lesson at a time.", "Press Listen to hear a lesson, and Mark as done to keep your place."]],
+      ["learn", "Learn", "Four free tutorials, one for each kind of sale and one on using TAXACQ, each with a short video. Full classes are listed too; they are locked for now and you can ask for access.", ["Open a tutorial and read one lesson at a time.", "Press Listen to hear a lesson, and Mark as done to keep your place."]],
       ["words", "What the words mean", "How to read the figures, the dates and the labels.", ["Open it whenever a label is unclear."]],
       ["support", "Ask us", "Something is wrong, missing or hard to follow.", ["Write to us. Say which property or page it is about."]]
     ]]
