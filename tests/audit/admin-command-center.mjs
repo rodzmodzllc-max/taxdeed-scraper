@@ -40,7 +40,7 @@ async function open(q, hash = '') {
     noEmail: !/@/.test(document.getElementById('overview').textContent + document.getElementById('adminAttentionPeople').textContent),
     firstCard: (document.querySelector('#adminShell > .admin-card') || {}).id,
   }));
-  check('tabOrder', r.tabs.join(',') === 'overview,attention,people,sources,health,inventory,usage', r.tabs);
+  check('tabOrder', r.tabs.join(',') === 'overview,business,attention,people,sources,health,inventory,usage', r.tabs);
   check('overviewIsDefault', r.selected === 'overview' && r.overviewShown, r);
   check('overviewTiles', ['Real accounts', 'New sign-ups, 7 days', 'People active, 7 days', 'Visits, 7 days', 'Searches, 7 days',
     'Properties opened, 7 days', 'Sources needing attention', 'Accounts waiting on you'].every(t => r.tiles.includes(t)), r.tiles);

@@ -91,7 +91,8 @@ def test_manifest_and_app_script_use_taxacq():
         text = js_strings_outside_comments((PUBLIC / name).read_text(encoding="utf-8"))
         # The admin area links the harvest workflow on GitHub (2026-11-30): the repository's
         # address is a technical name, kept on purpose, and never shown to customers.
-        text = text.replace("github.com/rodzmodzllc-max/taxdeed-scraper/actions/workflows/harvest-and-sync.yml", "")
+        # 2026-12-14: the Business tab also reads the repository's public Actions API and links its runs.
+        text = re.sub(r"(?:api\.)?github\.com/(?:repos/)?rodzmodzllc-max/taxdeed-scraper[^\s\"'`]*", "", text)
         assert not OLD.search(text), name
     digest = (REPO / "supabase" / "functions" / "send-digest" / "index.ts").read_text(encoding="utf-8")
     assert "your favorites in TAXACQ." in digest and not OLD.search(digest)
