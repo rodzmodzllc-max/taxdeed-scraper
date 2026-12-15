@@ -4247,7 +4247,11 @@ Owner: "Make the option to translate our page." Stable facts:
 - **Stays in English on purpose:** official wording and laws, Buyer's Guide
   answers, state rules, legal pages, county guide pages, the company form,
   e-mails, names, addresses and what members write (`SKIP` in lang.js).
-- Test: `tests/audit/spanish.mjs`.
+- **Underlined words** (`.g-term` in the Guided checklist) split a sentence into pieces: `sentence()` in lang.js translates the
+  whole sentence and underlines the same words again from `terms` in lang-es.js. Key the FULL sentence, never the pieces.
+- `patterns` run in order: the specific ones (2026-12-15) sit before the general `(.+) County` ones.
+- Test: `tests/audit/spanish.mjs` - it fails when a visible sentence on the lists, Guided, the state pages, the map or
+  Saved stays in English.
 
 ## Learn page (2026-12-09, sw v222, no migration)
 
