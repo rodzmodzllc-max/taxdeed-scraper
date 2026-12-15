@@ -4409,3 +4409,22 @@ Full description: `docs/learn.md` (first section). Stable facts:
 - Apply 064 then 065 before the frontend deploys. Stub knobs `?learn=1`, `?learngrant=`, `?learnpending=`,
   `?learnreq=1`, `?learntester=`. `sw.js` -> `tdw-shell-v240`.
 
+
+## Admin Business tab: run the business from one screen (2026-12-14, PR open, migration 066 NOT applied)
+
+Master plan section 6. admin.html tab `business` (`#jobs`, `#coverage`, `#flags`, `#outreach`, `#growth`; admin.js
+`refreshBusiness`). Stable facts:
+- **Jobs strip** reads GitHub's PUBLIC Actions API from the browser (no token): workflows + the last 100 runs, one
+  more read per failed latest run (max 8) for the failed job and step; cached in memory 5 minutes. CSP `connect-src`
+  gained `https://api.github.com` site-wide (Cloudflare merges per-path CSPs as an intersection, so a per-page grant
+  cannot widen). If GitHub refuses, it falls back to `admin-run-job`'s run list (harvest workflow only).
+- **Migration 066** (`066_admin_business_screen.sql`): `outreach_requests` (admin-only PERMISSIVE select / insert /
+  update, RESTRICTIVE `is_approved()`, no delete; `updated_by` set by trigger) and `admin_coverage()` (definer,
+  `is_admin()` first: per state x ledger active rows, counties with rows, unconfirmed rows by app.js's rule).
+  Without it the tracker says so and coverage falls back to HEAD counts + the registry.
+- **The request log stays private:** `scripts/import_outreach_log.py <log.md>` prints SQL to stdout only
+  (`on conflict (import_key) do nothing`); never commit its output.
+- **Unapplied changes** is a static list in admin.js (`UNAPPLIED_CHANGES`), checked against production 2026-12-14.
+- Stub knob `?outreach=1` (066 applied). Tests: `tests/audit/admin-business.mjs`,
+  `tests/python/test_migration_066_admin_business_screen.py`, `tests/python/test_import_outreach_log.py`.
+  `sw.js` -> `tdw-shell-v241`.

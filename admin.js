@@ -77,6 +77,7 @@ async function gate() {
 // says so on its own status line and is allowed to run again on the next open.
 const TAB_LOADERS = {
   overview: { status: "adminOverviewStatus", what: "build the overview", run: () => refreshOverview() },
+  business: { status: "adminJobsStatus", what: "load the business view", run: () => refreshBusiness() },
   attention: { status: "adminAttentionStatus", what: "build the Needs attention list", run: () => Promise.all([refreshCompanies(), refreshAttention()]) },
   people: { status: "adminCustomersStatus", what: "load the accounts", run: async () => {
     initAccountActions();
@@ -111,7 +112,7 @@ function loadTab(tab) {
 // old in-page anchors still work: #pending -> People, #freshness -> Health.
 // 2026-12-01: Overview is the first tab and the default (owner: "I can't really
 // see what's going on").
-const TAB_OF_HASH = { overview: "overview", usage: "usage", people: "people", pending: "people", attention: "attention",
+const TAB_OF_HASH = { overview: "overview", business: "business", jobs: "business", coverage: "business", outreach: "business", flags: "business", growth: "business", usage: "usage", people: "people", pending: "people", attention: "attention",
   sources: "sources", health: "health", freshness: "health", inventory: "inventory" };
 const DEFAULT_TAB = "overview";
 function showTab(tab, push) {
@@ -1808,6 +1809,338 @@ function renderOverview() {
     <a class="admin-btn admin-btn-quiet" href="${SEARCH_CONSOLE_URL}" target="_blank" rel="noopener noreferrer">Google Search Console</a></p>`;
   status.textContent = `${real.length} real account${real.length === 1 ? "" : "s"}; ${active7} active in the last 7 days.`
     + (testers.length ? ` Mark or unmark testers in People (kept on this device).` : ` Mark friends-and-family accounts as testers in People to leave them out.`);
+}
+
+// ---- Business (2026-12-14, master plan section 6) ----------------------------
+// "Run the business from one screen": every workflow's last run, coverage per
+// state, the unconfirmed-row flags and the server changes still waiting, the
+// county list-request tracker and the company directory / guide alert counts.
+// Nothing here is public: the tab sits behind the same server admin check, and
+// the request tracker is readable by administrators only (migration 066 RLS).
+var GH_API = "https://api.github.com/repos/rodzmodzllc-max/taxdeed-scraper";
+var GH_ACTIONS = "https://github.com/rodzmodzllc-max/taxdeed-scraper/actions";
+var JOBS_CACHE_MS = 5 * 60000;            // GitHub allows 60 unauthenticated requests an hour per address
+var JOBS_FAILED_DETAIL_MAX = 8;           // at most this many extra reads for "why it failed"
+var COVERAGE_LEDGERS = [["buy", "Available"], ["auctions", "Auctions"], ["lien", "Liens & certificates"]];
+var COVERAGE_SOURCE_OF = { buy: "laft", auctions: "auction", lien: "certificate" };
+var OUTREACH_REMINDER_DAYS = 10;          // the request log's rule: one reminder, 10+ days after sending
+var BUSINESS_066_MISSING = "needs migration 066 (scripts/migrations/066_admin_business_screen.sql) applied on the server";
+// Server changes written but not live, as recorded in CLAUDE.md and checked
+// against production on 2026-12-14 (migration list and deployed functions).
+// Static on purpose: re-check Supabase before acting on a line.
+var UNAPPLIED_CHANGES = [
+  { what: "Migration 027 - commercial billing and entitlements", needs: "Stripe set up first; then apply 027 and deploy billing-checkout, billing-portal and stripe-webhook (the webhook without sign-in checks). Billing stays off in config.js until then." },
+  { what: "Migration 031 - customer publication gate", needs: "Apply 031, then run the publication writer for every state at once (harvest workflow, job = publication): between the two steps customers see nothing." },
+  { what: "Migration 032 - publication gate on the side tables", needs: "Needs 031 applied and the writer run first; re-apply after 024." },
+  { what: "Migration 033 - billing (held by the billing pull request, not on main)", needs: "Merge the billing pull request first; it belongs with 027." },
+  { what: "Migration 066 - this Business tab's request tracker and coverage counts", needs: "Apply 066; then import the request log with scripts/import_outreach_log.py." },
+  { what: "Function admin-run-job (not deployed)", needs: "Deploy it and set the GITHUB_DISPATCH_TOKEN secret (fine-grained, Actions read/write on this repository) so Run works from the Sources tab." },
+  { what: "Functions billing-checkout, billing-portal, stripe-webhook (not deployed)", needs: "Deploy with migration 027 when billing goes live." },
+  { what: "Functions notify-signup and send-digest (not deployed)", needs: "Not used by the current app; deploy only if the sign-up alert or the digest e-mail is turned on." },
+];
+
+function bizRelative(iso) { return iso ? agoText(iso) : "never"; }
+function bizDate(iso) { return iso ? dateOnly(iso) : ""; }
+
+// ---- Jobs strip ---------------------------------------------------------------
+async function ghJson(path) {
+  const r = await fetch(GH_API + path, { headers: { Accept: "application/vnd.github+json" }, credentials: "omit" });
+  if (!r.ok) throw new Error(r.status === 403 || r.status === 429 ? "GitHub's hourly limit for unsigned reads was reached; try again later" : "GitHub answered " + r.status);
+  return r.json();
+}
+var JOBS_CACHE = null;                    // kept in memory only: a reload reads GitHub again
+function jobsFromCache() {
+  return JOBS_CACHE && Date.now() - JOBS_CACHE.at < JOBS_CACHE_MS ? JOBS_CACHE : null;
+}
+async function readJobs(force) {
+  if (!force) { const c = jobsFromCache(); if (c) return c; }
+  const [wf, runs] = await Promise.all([ghJson("/actions/workflows?per_page=100"), ghJson("/actions/runs?per_page=100")]);
+  const allRuns = (runs && runs.workflow_runs) || [];
+  const latest = new Map();
+  const scheduled = new Set();
+  allRuns.forEach(r => {
+    if (!latest.has(r.workflow_id)) latest.set(r.workflow_id, r);
+    if (r.event === "schedule") scheduled.add(r.workflow_id);
+  });
+  const items = ((wf && wf.workflows) || []).filter(w => w.state === "active").map(w => {
+    const r = latest.get(w.id) || null;
+    return {
+      name: w.name, path: w.path, url: r ? r.html_url : (w.html_url || GH_ACTIONS), scheduled: scheduled.has(w.id),
+      run: r && { status: r.status, conclusion: r.conclusion, at: r.run_started_at || r.created_at, event: r.event, jobs_url: r.jobs_url },
+      why: null,
+    };
+  });
+  const failed = items.filter(i => i.run && i.run.status === "completed" && i.run.conclusion === "failure").slice(0, JOBS_FAILED_DETAIL_MAX);
+  await Promise.all(failed.map(async i => {
+    try {
+      const u = new URL(i.run.jobs_url);
+      const j = await ghJson(u.pathname.replace(/^\/repos\/[^/]+\/[^/]+/, "") + "?per_page=100");
+      i.why = ((j && j.jobs) || []).filter(x => x.conclusion === "failure").map(x => {
+        const step = (x.steps || []).find(s => s.conclusion === "failure");
+        return x.name + (step ? ": " + step.name : "");
+      }).join("; ") || null;
+    } catch { i.why = null; }
+  }));
+  const out = { at: Date.now(), items: items.map(i => ({ ...i, run: i.run && { ...i.run, jobs_url: undefined } })) };
+  JOBS_CACHE = out;
+  return out;
+}
+function jobState(i) {
+  if (!i.run) return "none";
+  if (i.run.status !== "completed") return "running";
+  if (i.run.conclusion === "success") return "green";
+  if (i.run.conclusion === "failure" || i.run.conclusion === "timed_out" || i.run.conclusion === "startup_failure") return "red";
+  return "other";
+}
+var JOB_STATE_TEXT = { green: "Passed", red: "Failed", running: "Running", other: "Ended", none: "No recent run" };
+var JOB_STATE_ORDER = { red: 0, running: 1, other: 2, none: 3, green: 4 };
+function renderJobs(data) {
+  const list = document.getElementById("adminJobsList");
+  const status = document.getElementById("adminJobsStatus");
+  const items = data.items.slice().sort((a, b) => JOB_STATE_ORDER[jobState(a)] - JOB_STATE_ORDER[jobState(b)] || Number(b.scheduled) - Number(a.scheduled) || a.name.localeCompare(b.name));
+  const red = items.filter(i => jobState(i) === "red").length;
+  status.textContent = `${items.length} workflow${items.length === 1 ? "" : "s"}; ${red ? red + " failed on the last run" : "none failed on the last run"}. Read ${agoText(new Date(data.at).toISOString())}.`;
+  list.innerHTML = `<ul class="biz-job-list">${items.map(i => {
+    const st = jobState(i);
+    const when = i.run ? `${esc(bizRelative(i.run.at))}${i.run.event === "schedule" ? " · scheduled" : i.run.event === "workflow_dispatch" ? " · started by hand" : i.run.event ? " · " + esc(i.run.event) : ""}` : "no run among the last 100";
+    return `<li class="biz-job" data-state="${st}"${i.scheduled ? ' data-scheduled="1"' : ""}><span class="biz-dot" aria-hidden="true"></span>
+      <a href="${esc(/^https:\/\/github\.com\//.test(i.url) ? i.url : GH_ACTIONS)}" target="_blank" rel="noopener noreferrer">${esc(i.name)}</a>
+      <span class="biz-job-state">${JOB_STATE_TEXT[st]}</span> <span class="admin-sub">${when}</span>
+      ${st === "red" ? `<p class="biz-why">${i.why ? "Failed in " + esc(i.why) : "Open the run to see which job failed."}</p>` : ""}</li>`;
+  }).join("")}</ul>`;
+}
+// Fallback when GitHub's public API cannot be read: the admin-run-job
+// function's run list (the harvest workflow only, needs its token).
+async function renderJobsFallback(reason) {
+  const list = document.getElementById("adminJobsList");
+  const status = document.getElementById("adminJobsStatus");
+  const r = await runJobCall({ action: "runs" });
+  if (r.error || !r.data) {
+    status.textContent = `Could not read the workflow runs (${reason}).`;
+    list.innerHTML = `<p class="admin-note"><a href="${GH_ACTIONS}" target="_blank" rel="noopener noreferrer">Open the runs on GitHub</a></p>`;
+    return;
+  }
+  status.textContent = `GitHub's public API could not be read (${reason}); showing the harvest workflow only, from the admin-run-job function.`;
+  list.innerHTML = `<ul class="biz-job-list">${(r.data.runs || []).map(x => {
+    const st = x.status !== "completed" ? "running" : x.conclusion === "success" ? "green" : x.conclusion === "failure" ? "red" : "other";
+    return `<li class="biz-job" data-state="${st}"><span class="biz-dot" aria-hidden="true"></span><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title || "Harvest")}</a> <span class="biz-job-state">${JOB_STATE_TEXT[st]}</span> <span class="admin-sub">${esc(agoText(x.created_at))}</span></li>`;
+  }).join("")}</ul>`;
+}
+async function refreshJobs(force) {
+  const status = document.getElementById("adminJobsStatus");
+  if (!status) return;
+  status.textContent = "Loading the jobs";
+  try { renderJobs(await readJobs(force)); }
+  catch (e) { await renderJobsFallback(e && e.message ? e.message : String(e)); }
+}
+
+// ---- Coverage -------------------------------------------------------------------
+var COUNTY_UNIVERSE = null;
+async function countyUniverse() {
+  if (COUNTY_UNIVERSE) return COUNTY_UNIVERSE;
+  try {
+    const r = await fetch("county-centroids.json", { cache: "no-cache" });
+    const j = r.ok ? await r.json() : {};
+    COUNTY_UNIVERSE = Object.fromEntries(Object.entries(j).map(([st, c]) => [st, Object.keys(c || {})]));
+  } catch { COUNTY_UNIVERSE = {}; }
+  return COUNTY_UNIVERSE;
+}
+async function headCount(build) {
+  try {
+    const { data, error, count } = await build(sb.from("properties").select("id", { count: "exact", head: true }));
+    if (error) return null;
+    return typeof count === "number" ? count : (data || []).length;
+  } catch { return null; }
+}
+function unconfirmedFilter(q, ledger) {
+  const cutoff = new Date(Date.now() - ATTENTION_UNCONFIRMED_DAYS * 86400000).toISOString();
+  q = q.eq("ledger_type", ledger).in("status", ["active", "available"]).or(`last_seen_at.is.null,last_seen_at.lt.${cutoff}`);
+  if (ledger === "auctions") q = q.gte("sale_date", new Date().toISOString().slice(0, 10));
+  return q;
+}
+// { source: "server" | "fallback", rows: [{state, ledger_type, active_rows, counties_with_rows, unconfirmed_rows, newest_seen}] }
+async function readCoverage(states) {
+  const { data, error } = await sb.rpc("admin_coverage");
+  if (!error) return { source: "server", rows: data || [] };
+  if (!rpcMissing(error)) throw new Error(error.message || error.code);
+  const rows = [];
+  await Promise.all(states.flatMap(st => COVERAGE_LEDGERS.map(async ([lt]) => {
+    const n = await headCount(q => q.eq("state", st).eq("ledger_type", lt).in("status", ["active", "available"]));
+    if (n) rows.push({ state: st, ledger_type: lt, active_rows: n, counties_with_rows: null, unconfirmed_rows: null, newest_seen: null });
+  })));
+  return { source: "fallback", rows };
+}
+var COVERAGE = null;
+async function refreshCoverage() {
+  const status = document.getElementById("adminCoverageStatus");
+  const list = document.getElementById("adminCoverageList");
+  if (!status) return;
+  const universe = await countyUniverse();
+  const { data: registry } = await registryRead();
+  const states = [...new Set([...Object.keys(universe), ...(registry || []).map(r => r.state)])].filter(Boolean).sort();
+  const cov = await readCoverage(states);
+  COVERAGE = cov;
+  const by = new Map();
+  states.forEach(st => by.set(st, { st, total: (universe[st] || []).length, registry: new Set(), withRows: null, rows: {}, lastRead: null, readCounties: new Set() }));
+  (registry || []).forEach(r => {
+    const s = by.get(r.state); if (!s) return;
+    s.registry.add(r.county);
+    if (r.last_success_at && (!s.lastRead || r.last_success_at > s.lastRead)) s.lastRead = r.last_success_at;
+    if (Number(r.last_success_row_count) > 0) s.readCounties.add(r.county);
+  });
+  cov.rows.forEach(r => {
+    const s = by.get(r.state); if (!s) return;
+    s.rows[r.ledger_type] = Number(r.active_rows) || 0;
+    if (r.counties_with_rows !== null && r.counties_with_rows !== undefined) s.withRows = Math.max(s.withRows || 0, Number(r.counties_with_rows));
+    if (r.newest_seen && (!s.lastSeen || r.newest_seen > s.lastSeen)) s.lastSeen = r.newest_seen;
+  });
+  const rowsHtml = [...by.values()].filter(s => s.total || s.registry.size || Object.keys(s.rows).length).map(s => {
+    const withRows = cov.source === "server" ? (s.withRows || 0) : s.readCounties.size;
+    const noData = (universe[s.st] || []).filter(c => !s.registry.has(c));
+    return `<tr data-state="${esc(s.st)}"><td>${esc(s.st)}</td><td>${s.total || "-"}</td><td>${s.registry.size}</td>
+      <td>${withRows}${cov.source === "server" ? "" : "*"}</td>
+      ${COVERAGE_LEDGERS.map(([lt]) => `<td>${(s.rows[lt] || 0).toLocaleString("en-US")}</td>`).join("")}
+      <td>${esc(s.lastRead ? bizRelative(s.lastRead) : "never")}</td>
+      <td>${noData.length ? `<details><summary>${noData.length}</summary>${esc(noData.join(", "))}</details>` : "0"}</td></tr>`;
+  }).join("");
+  list.innerHTML = `<table class="admin-usage-table biz-coverage-table"><thead><tr><th>State</th><th>Counties on map</th><th>In registry</th><th>With current rows</th>
+    ${COVERAGE_LEDGERS.map(([, n]) => `<th>${esc(n)}</th>`).join("")}<th>Last read</th><th>No source</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+  status.textContent = cov.source === "server"
+    ? `${states.length} states. Current rows and counties from the server's admin_coverage().`
+    : `${states.length} states. * Counties whose last read found rows (the registry): admin_coverage() ${BUSINESS_066_MISSING}.`;
+}
+
+// ---- Flags ------------------------------------------------------------------------
+async function refreshFlags() {
+  const status = document.getElementById("adminFlagsStatus");
+  const list = document.getElementById("adminFlagsList");
+  if (!status) return;
+  document.getElementById("adminUnappliedList").innerHTML = `<ul class="biz-unapplied-list">${UNAPPLIED_CHANGES.map(c =>
+    `<li><b>${esc(c.what)}</b><br><span class="admin-sub">${esc(c.needs)}</span></li>`).join("")}</ul>`;
+  let per = null;
+  if (COVERAGE && COVERAGE.source === "server") {
+    per = {};
+    COVERAGE.rows.forEach(r => { per[r.ledger_type] = (per[r.ledger_type] || 0) + (Number(r.unconfirmed_rows) || 0); });
+  } else {
+    per = {};
+    await Promise.all(COVERAGE_LEDGERS.map(async ([lt]) => { per[lt] = await headCount(q => unconfirmedFilter(q, lt)); }));
+  }
+  list.innerHTML = `<ul class="ua-list">${COVERAGE_LEDGERS.map(([lt, n]) =>
+    `<li data-ledger="${lt}"><span>${esc(n)}: not confirmed by its source in ${ATTENTION_UNCONFIRMED_DAYS} days</span><b>${per[lt] === null || per[lt] === undefined ? "not available" : Number(per[lt]).toLocaleString("en-US")}</b></li>`).join("")}</ul>`;
+  status.textContent = `Rows withheld from customers because their own list has not confirmed them (an auction counts only while its sale is ahead). Nothing is closed. The per-county list is in Needs attention.`;
+}
+
+// ---- County list requests (migration 066) -------------------------------------------
+var OUTREACH = { rows: null, missing: false };
+function outreachToday() { return new Date().toISOString().slice(0, 10); }
+function outreachWaiting(r) { return r.status === "sent" && !r.replied_on; }
+function outreachDue(r) { return outreachWaiting(r) && r.next_reminder_on && r.next_reminder_on <= outreachToday(); }
+async function refreshOutreach() {
+  const status = document.getElementById("adminOutreachStatus");
+  if (!status) return;
+  initOutreachForm();
+  const { data, error } = await sb.from("outreach_requests")
+    .select("id,state,county,office,contact,status,sent_on,replied_on,reply,next_reminder_on,notes,updated_at").order("state").order("county");
+  if (error) {
+    OUTREACH = { rows: null, missing: error.code === "PGRST205" || error.code === "42P01" || /schema cache|does not exist/i.test(error.message || "") };
+    status.textContent = OUTREACH.missing ? "The request tracker " + BUSINESS_066_MISSING + "." : "Could not load the requests: " + (error.message || error.code);
+    document.getElementById("adminOutreachNew").disabled = OUTREACH.missing;
+    return;
+  }
+  OUTREACH = { rows: data || [], missing: false };
+  renderOutreach();
+}
+function renderOutreach() {
+  const rows = OUTREACH.rows || [];
+  const sent = rows.filter(r => r.status === "sent" || r.status === "replied" || r.sent_on).length;
+  const replied = rows.filter(r => r.status === "replied" || r.replied_on).length;
+  const waiting = rows.filter(outreachWaiting).length;
+  const due = rows.filter(outreachDue).length;
+  const drafts = rows.filter(r => r.status === "draft").length;
+  const next = rows.filter(r => outreachWaiting(r) && r.next_reminder_on).map(r => r.next_reminder_on).sort()[0];
+  const tile = (v, l, s) => `<div class="ua-tile"><b>${esc(v)}</b><span>${esc(l)}</span>${s ? `<small>${esc(s)}</small>` : ""}</div>`;
+  document.getElementById("adminOutreachTiles").innerHTML = [tile(sent, "Sent"), tile(replied, "Replied"), tile(waiting, "Waiting", drafts ? drafts + " draft" + (drafts === 1 ? "" : "s") : ""),
+    tile(due, "Reminders due", next ? "next " + dateOnly(next) : "none scheduled")].join("");
+  const f = document.getElementById("adminOutreachFilter").value;
+  const shown = rows.filter(r => f === "all" ? true : f === "due" ? outreachDue(r) : f === "replied" ? (r.status === "replied" || r.replied_on) : (outreachWaiting(r) || r.status === "draft"));
+  const st = r => r.status === "sent" ? (outreachDue(r) ? "Reminder due" : "Waiting") : ({ draft: "Draft", replied: "Replied", closed: "Closed", skipped: "Skipped" })[r.status] || r.status;
+  document.getElementById("adminOutreachList").innerHTML = shown.length ? `<table class="admin-usage-table biz-outreach-table"><thead><tr><th>County</th><th>Office</th><th>Status</th><th>Sent</th><th>Replied</th><th>Next reminder</th><th>Reply</th><th></th></tr></thead><tbody>${shown.map(r =>
+    `<tr data-id="${esc(r.id)}" data-status="${esc(r.status)}"><td>${esc(r.county)}, ${esc(r.state)}</td><td>${esc(r.office || "")}</td><td>${esc(st(r))}</td><td>${esc(bizDate(r.sent_on))}</td><td>${esc(bizDate(r.replied_on))}</td>
+     <td>${esc(outreachWaiting(r) ? bizDate(r.next_reminder_on) : "")}</td><td>${esc(r.reply || "")}</td><td><button class="mini-btn" type="button" data-outreach-edit="${esc(r.id)}">Edit</button></td></tr>`).join("")}</tbody></table>`
+    : `<p class="admin-note">Nothing to show for this filter.</p>`;
+  document.getElementById("adminOutreachStatus").textContent = `${rows.length} request${rows.length === 1 ? "" : "s"} on file.`;
+}
+var OUTREACH_WIRED = false;
+function initOutreachForm() {
+  if (OUTREACH_WIRED) return;
+  OUTREACH_WIRED = true;
+  const form = document.getElementById("adminOutreachForm");
+  const open = r => {
+    form.reset();
+    ["id", "state", "county", "office", "contact", "status", "sent_on", "replied_on", "next_reminder_on", "reply", "notes"].forEach(k => { if (form.elements[k]) form.elements[k].value = (r && r[k]) || (k === "status" ? "draft" : ""); });
+    form.hidden = false;
+    form.elements.state.focus();
+  };
+  document.getElementById("adminOutreachNew").addEventListener("click", () => open(null));
+  document.getElementById("adminOutreachCancel").addEventListener("click", () => { form.hidden = true; });
+  document.getElementById("adminOutreachFilter").addEventListener("change", () => { if (OUTREACH.rows) renderOutreach(); });
+  document.getElementById("adminOutreachList").addEventListener("click", e => {
+    const b = e.target.closest("[data-outreach-edit]");
+    if (b) open((OUTREACH.rows || []).find(r => String(r.id) === b.dataset.outreachEdit));
+  });
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = k => { const x = String(form.elements[k].value || "").trim(); return x || null; };
+    const row = { state: (v("state") || "").toUpperCase(), county: v("county"), office: v("office"), contact: v("contact"), status: v("status") || "draft",
+      sent_on: v("sent_on"), replied_on: v("replied_on"), next_reminder_on: v("next_reminder_on"), reply: v("reply"), notes: v("notes") };
+    if (row.status === "sent" && row.sent_on && !row.next_reminder_on) {
+      const d = new Date(row.sent_on + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + OUTREACH_REMINDER_DAYS);
+      row.next_reminder_on = d.toISOString().slice(0, 10);
+    }
+    if (row.replied_on && row.status === "sent") row.status = "replied";
+    const id = v("id");
+    const status = document.getElementById("adminOutreachStatus");
+    const { error } = id ? await sb.from("outreach_requests").update(row).eq("id", Number(id)) : await sb.from("outreach_requests").insert(row);
+    if (error) { status.textContent = "Could not save: " + (error.message || error.code); return; }
+    form.hidden = true;
+    await refreshOutreach();
+    status.textContent = `Saved ${row.county}, ${row.state}.`;
+  });
+}
+
+// ---- Company directory and guide alerts -----------------------------------------
+async function refreshGrowth() {
+  const status = document.getElementById("adminGrowthStatus");
+  const list = document.getElementById("adminGrowthList");
+  if (!status) return;
+  const [companies, alerts] = await Promise.all([
+    sb.rpc("admin_company_listings").then(r => r, e => ({ error: e })),
+    sb.from("guide_notify_requests").select("created_at,confirmed_at,notified_at,unsubscribed_at").then(r => r, e => ({ error: e })),
+  ]);
+  const notSetUp = e => e && (e.code === "PGRST202" || e.code === "PGRST205" || /schema cache|does not exist|Could not find/i.test(e.message || ""));
+  const c = companies.data || [];
+  const companyText = companies.error ? (notSetUp(companies.error) ? "not set up" : "could not be read")
+    : `${c.length} request${c.length === 1 ? "" : "s"} · ${c.filter(x => x.status === "pending").length} waiting · ${c.filter(x => x.status === "approved").length} shown · ${c.filter(x => x.status === "declined").length} not shown`;
+  const a = alerts.data || [];
+  const alertText = alerts.error ? (notSetUp(alerts.error) ? "not set up" : "could not be read")
+    : `${a.length} sign-up${a.length === 1 ? "" : "s"} · ${a.filter(x => x.confirmed_at).length} confirmed · ${a.filter(x => x.notified_at).length} alerted · ${a.filter(x => x.unsubscribed_at).length} unsubscribed`;
+  list.innerHTML = `<li id="adminGrowthCompanies"><span>Company directory</span><b>${esc(companyText)}</b></li><li id="adminGrowthAlerts"><span>Guide "notify me" alerts</span><b>${esc(alertText)}</b></li>`;
+  status.textContent = "Approve or decline companies in Needs attention.";
+}
+
+async function refreshBusiness() {
+  const jobsBtn = document.getElementById("adminJobsRefresh");
+  if (jobsBtn && !jobsBtn.dataset.wired) {
+    jobsBtn.dataset.wired = "1";
+    jobsBtn.addEventListener("click", async () => { jobsBtn.disabled = true; try { await refreshJobs(true); } finally { jobsBtn.disabled = false; } });
+  }
+  await Promise.all([
+    refreshJobs(false),
+    refreshCoverage().catch(e => { document.getElementById("adminCoverageStatus").textContent = "Could not load coverage: " + (e && e.message ? e.message : e); })
+      .then(() => refreshFlags()),
+    refreshOutreach(),
+    refreshGrowth(),
+  ]);
 }
 
 document.getElementById("adminSignOut").addEventListener("click", async () => {

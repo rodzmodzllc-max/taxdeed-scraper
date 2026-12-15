@@ -2585,3 +2585,19 @@ html:not([data-ledger="auction"]) .filters-panel [data-flt-ledger="auction"]:not
 /* The chips wait until the panel closes: appearing above it, they moved the
    slider from under the finger. */
 html:has(#filtersPanel.open .flt-retired) #filterChips:not(#_){display:none}
+
+/* Admin Business tab (2026-12-14, master plan section 6) */
+.biz-job-list,.biz-unapplied-list{list-style:none;margin:.5rem 0;padding:0}
+.biz-job{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem;padding:.35rem 0;border-bottom:1px solid var(--card-line)}
+.biz-dot{width:.7rem;height:.7rem;border-radius:50%;background:#9AA59D;flex:0 0 auto;align-self:center}
+.biz-job[data-state="green"] .biz-dot{background:#2E7D4F}
+.biz-job[data-state="red"] .biz-dot{background:#B3261E}
+.biz-job[data-state="running"] .biz-dot{background:#C08A1E}
+.biz-job[data-state="red"] .biz-job-state{color:#B3261E;font-weight:700}
+.biz-job-state{font-weight:600}
+.biz-why{flex-basis:100%;margin:.15rem 0 0 1.1rem;font-size:.85rem;color:#8A1F17}
+.biz-unapplied-list li{padding:.35rem 0;border-bottom:1px solid var(--card-line)}
+.biz-coverage-table td:last-child,.biz-coverage-table th:last-child{text-align:left}
+.biz-outreach-table td,.biz-outreach-table th{text-align:left!important}
+.biz-outreach-form{border:1px solid var(--card-line);border-radius:8px;padding:.6rem;margin:.6rem 0}
+.biz-outreach-form input,.biz-outreach-form select{font:inherit}

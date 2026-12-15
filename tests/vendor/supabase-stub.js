@@ -888,6 +888,27 @@ window.__stubLearnDb = () => LEARN_DB ? JSON.parse(JSON.stringify(LEARN_DB)) : n
 const STUB_AVATARS = new URLSearchParams(location.search).get("avatars") === "1";
 const STUB_AVATAR_ROW = { avatar_url: null, avatar_color: null };
 window.__stubAvatarRow = () => Object.assign({}, STUB_AVATAR_ROW);
+// Admin Business tab (migration 066, written and not applied). ?outreach=1
+// "applies" it: public.outreach_requests (administrators only, no delete) with
+// two FIXTURE requests, and admin_coverage(). Without the flag the table is
+// missing (PGRST205) and the function too (PGRST202).
+const STUB_OUTREACH = new URLSearchParams(location.search).get("outreach") === "1";
+const OUTREACH_DB = STUB_OUTREACH ? [
+  { id: 1, state: "FL", county: "Gilchrist", office: "FIXTURE Clerk", contact: "clerk@example.com", status: "sent", sent_on: "2026-11-20", replied_on: null, reply: null, next_reminder_on: "2026-11-30", notes: null },
+  { id: 2, state: "TX", county: "Kerr", office: "FIXTURE Tax office", contact: null, status: "replied", sent_on: "2026-12-10", replied_on: "2026-12-10", reply: "FIXTURE no list", next_reminder_on: null, notes: null },
+] : null;
+let OUTREACH_SEQ = 10;
+function outreachQuery(q) {
+  window.__stubOutreachOps = (window.__stubOutreachOps || []).concat([q._op]);
+  if (!OUTREACH_DB) return { data: null, error: { message: "Could not find the table 'public.outreach_requests' in the schema cache", code: "PGRST205" } };
+  if (!stubCallerIsAdmin()) return q._op === "select" ? { data: [], error: null } : { data: null, error: { message: "new row violates row-level security policy", code: "42501" } };
+  if (q._op === "delete") return { data: null, error: { message: "permission denied for table outreach_requests", code: "42501" } };
+  if (q._op === "insert") { const row = Object.assign({ id: ++OUTREACH_SEQ }, q._row); OUTREACH_DB.push(row); return { data: [row], error: null }; }
+  const hit = r => q._filters.every(([c, v]) => String(r[c]) === String(v));
+  if (q._op === "update") { OUTREACH_DB.filter(hit).forEach(r => Object.assign(r, q._row)); return { data: null, error: null }; }
+  return { data: OUTREACH_DB.filter(hit).map(r => Object.assign({}, r)), error: null };
+}
+window.__stubOutreachDb = () => OUTREACH_DB ? JSON.parse(JSON.stringify(OUTREACH_DB)) : null;
 class MockQuery {
   constructor(table) { this.table = table; this._op = "select"; this._filters = []; this._single = false; }
   select(cols) { this._cols = String(cols || ""); return this; }
@@ -912,7 +933,9 @@ class MockQuery {
   upsert(row) { this._op = "upsert"; this._row = row; return this; }
   then(resolve) {
     let result = { data: [], error: null };
-    if (LEARN_TABLES.has(this.table)) {
+    if (this.table === "outreach_requests") {
+      result = outreachQuery(this);
+    } else if (LEARN_TABLES.has(this.table)) {
       result = learnQuery(this);
     } else if (this.table === "profiles" && /is_tester/.test(this._cols || "") && !STUB_LEARN) {
       // Migration 064 (profiles.is_tester) is not applied unless ?learn=1.
@@ -1419,6 +1442,21 @@ export function createClient() {
       // none = zero rows; unauth = not display-permitted; invalid = an open
       // ring; nolicencelink = a licence named without its link; error = a
       // read failure. ?boundarydelay=ms delays the answer.
+      if (fnName === "admin_coverage") {
+        if (!STUB_OUTREACH) return { data: null, error: { message: "Could not find the function public.admin_coverage in the schema cache", code: "PGRST202" } };
+        if (!stubCallerIsAdmin()) return { data: null, error: { message: "admin only", code: "42501" } };
+        const g = new Map();
+        FIXTURE_PROPERTIES.filter(r => ["active", "available"].includes(String(r.status || "active"))).forEach(r => {
+          const lt = r.ledger_type || ({ auction: "auctions", laft: "buy", certificate: "lien" })[r.source];
+          const k = (r.state || "FL") + "|" + lt;
+          const e = g.get(k) || { state: r.state || "FL", ledger_type: lt, active_rows: 0, counties: new Set(), unconfirmed_rows: 0, newest_seen: null };
+          e.active_rows++; e.counties.add(r.county);
+          if (!r.last_seen_at || Date.now() - Date.parse(r.last_seen_at) > 7 * 86400000) e.unconfirmed_rows++;
+          if (r.last_seen_at && (!e.newest_seen || r.last_seen_at > e.newest_seen)) e.newest_seen = r.last_seen_at;
+          g.set(k, e);
+        });
+        return { data: [...g.values()].map(e => ({ state: e.state, ledger_type: e.ledger_type, active_rows: e.active_rows, counties_with_rows: e.counties.size, unconfirmed_rows: e.unconfirmed_rows, newest_seen: e.newest_seen })), error: null };
+      }
       if (fnName === "get_property_boundary") {
         const qs = new URLSearchParams(location.search);
         const mode = qs.get("boundary");

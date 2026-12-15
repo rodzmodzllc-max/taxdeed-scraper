@@ -29,6 +29,7 @@ row-level security) whether the signed-in account is an admin. Anyone else
        Old anchors (#pending, #attention, #freshness, #inventory) open their tab. -->
   <nav class="admin-tabs" id="adminTabs" role="tablist" aria-label="Admin areas">
     <button type="button" role="tab" data-tab="overview">Overview</button>
+    <button type="button" role="tab" data-tab="business">Business</button>
     <button type="button" role="tab" data-tab="attention">Needs attention <span class="admin-tab-count" id="adminTabAttention"></span></button>
     <button type="button" role="tab" data-tab="people">People</button>
     <button type="button" role="tab" data-tab="sources">Sources</button>
@@ -67,6 +68,67 @@ row-level security) whether the signed-in account is an admin. Anyone else
     <div class="ov-tiles" id="adminOverviewTiles"></div>
     <div class="ov-block" id="adminOverviewListings"></div>
     <div class="ov-block" id="adminOverviewTraffic"></div>
+  </section>
+  <!-- Business (2026-12-14, master plan section 6: "run the business from one
+       screen"): every workflow's last run, coverage per state, the county
+       list-request tracker (migration 066), the unconfirmed-row flags and the
+       server changes still waiting, the company directory and guide alerts.
+       admin.js refreshBusiness. -->
+  <section class="admin-card admin-business" id="jobs" data-tab="business" aria-labelledby="adminJobsLabel">
+    <h2 class="admin-label" id="adminJobsLabel">Jobs</h2>
+    <p class="admin-note">The latest run of every workflow in the repository, read from GitHub's public Actions API (the repository is public; no token is sent). A failed run names the job and step that failed. Read at most once every five minutes unless you press Refresh.</p>
+    <p class="admin-filters"><button class="admin-btn admin-btn-quiet" type="button" id="adminJobsRefresh">Refresh</button></p>
+    <p class="admin-note" id="adminJobsStatus" role="status" aria-live="polite">Loading the jobs</p>
+    <div class="biz-jobs" id="adminJobsList"></div>
+  </section>
+  <section class="admin-card admin-business" id="coverage" data-tab="business" aria-labelledby="adminCoverageLabel">
+    <h2 class="admin-label" id="adminCoverageLabel">Coverage by state</h2>
+    <p class="admin-note">Counties on the state's map, counties with a source in the registry, counties with current (active) rows, and current rows per list. Counts come from the server's admin_coverage() (migration 066); without it, rows per list are counted directly and the county columns come from the registry's last reads.</p>
+    <p class="admin-note" id="adminCoverageStatus" role="status" aria-live="polite">Loading coverage</p>
+    <div class="biz-coverage" id="adminCoverageList"></div>
+  </section>
+  <section class="admin-card admin-business" id="flags" data-tab="business" aria-labelledby="adminFlagsLabel">
+    <h2 class="admin-label" id="adminFlagsLabel">Flags</h2>
+    <p class="admin-note" id="adminFlagsStatus" role="status" aria-live="polite">Counting unconfirmed rows</p>
+    <div class="biz-flags" id="adminFlagsList"></div>
+    <h3 class="ua-h">Unapplied changes</h3>
+    <div class="biz-unapplied" id="adminUnappliedList"></div>
+  </section>
+  <section class="admin-card admin-business" id="outreach" data-tab="business" aria-labelledby="adminOutreachLabel">
+    <h2 class="admin-label" id="adminOutreachLabel">County list requests</h2>
+    <p class="admin-note">Requests to county offices for their lists: sent, replied, waiting and the next reminder (one reminder, 10 or more days after sending). Administrators only (migration 066). Import the private request log with scripts/import_outreach_log.py, which prints SQL to paste into the SQL editor.</p>
+    <p class="admin-note" id="adminOutreachStatus" role="status" aria-live="polite">Loading requests</p>
+    <div class="ua-tiles" id="adminOutreachTiles"></div>
+    <p class="admin-filters">
+      <label>Show <select id="adminOutreachFilter"><option value="open">Waiting and drafts</option><option value="due">Reminder due</option><option value="replied">Replied</option><option value="all">All</option></select></label>
+      <button class="admin-btn admin-btn-quiet" type="button" id="adminOutreachNew">Add a request</button>
+    </p>
+    <form class="biz-outreach-form" id="adminOutreachForm" hidden>
+      <input type="hidden" name="id">
+      <p class="admin-filters">
+        <label>State <input name="state" required maxlength="2" pattern="[A-Za-z]{2}" size="3"></label>
+        <label>County <input name="county" required maxlength="80"></label>
+        <label>Office <input name="office" maxlength="300"></label>
+        <label>Contact <input name="contact" maxlength="500"></label>
+      </p>
+      <p class="admin-filters">
+        <label>Status <select name="status"><option value="draft">Draft</option><option value="sent">Sent</option><option value="replied">Replied</option><option value="closed">Closed</option><option value="skipped">Skipped</option></select></label>
+        <label>Sent on <input type="date" name="sent_on"></label>
+        <label>Replied on <input type="date" name="replied_on"></label>
+        <label>Next reminder <input type="date" name="next_reminder_on"></label>
+      </p>
+      <p class="admin-filters">
+        <label>Reply <input name="reply" maxlength="2000" size="40"></label>
+        <label>Notes <input name="notes" maxlength="2000" size="40"></label>
+      </p>
+      <p class="admin-filters"><button class="admin-btn" type="submit">Save</button> <button class="admin-btn admin-btn-quiet" type="button" id="adminOutreachCancel">Cancel</button></p>
+    </form>
+    <div class="biz-outreach" id="adminOutreachList"></div>
+  </section>
+  <section class="admin-card admin-business" id="growth" data-tab="business" aria-labelledby="adminGrowthLabel">
+    <h2 class="admin-label" id="adminGrowthLabel">Company directory and guide alerts</h2>
+    <p class="admin-note" id="adminGrowthStatus" role="status" aria-live="polite">Counting</p>
+    <ul class="ua-list" id="adminGrowthList"></ul>
   </section>
   <!-- Users & usage (2026-11-25): who uses the product and how - sessions,
        return visits, property views, searches and outside links opened, per

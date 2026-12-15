@@ -84,8 +84,13 @@ def test_a02_the_shell_is_hidden_until_verified_and_names_only_admin():
     assert "@" not in ADMIN_HTML                                               # no e-mail address anywhere
     assert 'document.getElementById("adminIdentity").textContent = "Admin";' in ADMIN_JS
     # No governance / database / activation control on this page.
+    # 2026-12-14 (master plan section 6): the one form is the county list-request tracker
+    # (public.outreach_requests, administrators only under RLS, migration 066); nothing else.
+    outreach = re.search(r'<form class="biz-outreach-form" id="adminOutreachForm" hidden>.*?</form>', ADMIN_HTML, re.S)
+    assert outreach and ADMIN_HTML.count("<form") == 1
+    rest = ADMIN_HTML.replace(outreach.group(0), "")
     for word in ("<form", "<input", "delete", "activate", "publication_status"):
-        assert word not in ADMIN_HTML.lower(), word
+        assert word not in rest.lower(), word
 
 
 def test_a03_the_app_shows_the_admin_link_only_from_the_server_read_profile():
@@ -174,7 +179,12 @@ def test_s01_the_admin_area_uses_the_existing_approval_mechanism():
     for text in (APP_JS, code):
         assert PENDING_SELECT in text and APPROVE_UPDATE in text
     # Approving is the only write; there is no reject / delete / role change.
-    assert code.count(".update(") == 1 and ".delete(" not in code and ".insert(" not in code and ".upsert(" not in code
+    # 2026-12-14: the county list-request tracker (migration 066) is the only other write, one insert and one
+    # update on public.outreach_requests (administrators only under RLS); still no delete, no upsert, no role change.
+    tracker = 'await sb.from("outreach_requests").update(row).eq("id", Number(id)) : await sb.from("outreach_requests").insert(row);'
+    assert code.count(tracker) == 1
+    rest = code.replace(tracker, "")
+    assert rest.count(".update(") == 1 and ".delete(" not in rest and ".insert(" not in rest and ".upsert(" not in code
     assert "is_admin: true" not in code and "is_admin:true" not in code
     # The pending list loads only after the server said admin.
     gate_body = code.split("async function gate()", 1)[1].split("\n}\n", 1)[0]
