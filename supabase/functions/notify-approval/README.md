@@ -36,7 +36,7 @@ Sends **"Your TAXACQ account has been approved"** once, to the approved person's
 |---|---|---|
 | Queue | Migration 030 trigger on `profiles`, `approved` false → true, same transaction | No approval, no row. One row per account for ever (`unique (user_id, kind)`): re-approving, editing, or two admins clicking at once never queues a second one. Accounts approved before 030 get nothing. |
 | Trigger | `app.js` / `admin.js` call this function after a successful approve (fire-and-forget); `/admin` also calls it on load as a retry sweep | Never blocks or undoes the approval. The request has no body and names no recipient. |
-| Authorize | This function | Admin JWT (checked against `profiles.is_admin`), or the service-role key. Anything else is refused with 401/403. |
+| Authorize | This function | Admin JWT (checked against `profiles.is_admin`). Anything else is refused with 401/403. |
 | Claim | `claim_account_notifications()` (service role only) | `FOR UPDATE SKIP LOCKED` and a 5-minute lease mean concurrent senders never take the same row. The address comes from `profiles`, never from the caller. |
 | Send | Resend, `Idempotency-Key: account_approved/<row id>` | A retry after a lost response is the same delivery. |
 | Record | `finish_account_notification()` | Outcome is `sent` (provider message id) or `failed` (short code such as `HTTP_503` or `NETWORK`, back-off 5 min → 12 h, at most 8 attempts) or `skipped` (approval revoked, no valid address). A stale attempt cannot overwrite a newer one. |
@@ -57,7 +57,7 @@ Logs carry counts and codes only: never an address, a body or a key.
 2. `supabase functions deploy notify-approval`. Keep JWT verification on, which is the default.
 3. Secret `RESEND_API_KEY`: the existing key, with `taxacq.com` verified in Resend. Nothing else is needed; the sender and reply-to are fixed in code.
 4. Redeploy `self-signup` (it now sends the new-sign-up alert and enforces the shared password rule).
-5. Optional: point a scheduled job at this function with the service-role key, so retries happen even when no admin opens `/admin`.
+5. A scheduled job cannot call this function: JWT verification is on, and the project's secret key is not a JWT. Retries run when an admin opens `/admin`, and after the next sign-up.
 
 Test delivery only to a designated test account: approve it from `/admin`, then read `account_notifications` (as an admin) for its status.
 

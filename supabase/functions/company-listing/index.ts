@@ -7,11 +7,12 @@
 //   POST (form)   store one pending listing, 303 back to /list-your-company
 //
 // It sends no e-mail and returns no data. A person approves each listing in the
-// admin area. Secrets: SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (set by Supabase).
+// admin area. Secrets: SUPABASE_URL / SUPABASE_SECRET_KEYS (set by Supabase).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service_key.js";
 import { LISTING, handleListing, returnPath } from "../_shared/company_listing_core.js";
 
-const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey((n) => Deno.env.get(n)),
   { auth: { persistSession: false, autoRefreshToken: false } });
 const T = "company_listings";
 

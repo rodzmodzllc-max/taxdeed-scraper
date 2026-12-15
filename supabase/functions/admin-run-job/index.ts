@@ -12,13 +12,14 @@
 //   GITHUB_DISPATCH_TOKEN  a fine-grained GitHub token for rodzmodzllc-max/taxdeed-scraper with
 //                          "Actions: Read and write" only. Without it the function answers
 //                          not_configured and the admin area says so.
-//   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY  provided by Supabase
+//   SUPABASE_URL / SUPABASE_SECRET_KEYS  provided by Supabase
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service_key.js";
 import { handle } from "../_shared/admin_run_job_core.js";
 import { cors, reply } from "../_shared/billing_http.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const SERVICE_ROLE_KEY = serviceKey((n) => Deno.env.get(n));
 const TOKEN = Deno.env.get("GITHUB_DISPATCH_TOKEN") ?? "";
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });

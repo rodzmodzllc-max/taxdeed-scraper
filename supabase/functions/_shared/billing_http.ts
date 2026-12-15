@@ -4,6 +4,7 @@
 // Supabase from the request's JWT - deploy WITH JWT verification), and a
 // form-encoded call to Stripe's REST API with the secret key.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceKey } from "./service_key.js";
 
 // Origins: the Pages project (production + branch previews), the custom domain
 // taxacq.com and its www host (exact hosts only, https only), local dev.
@@ -24,7 +25,7 @@ export function reply(status: number, body: Record<string, unknown>, origin: str
 }
 
 export function serviceClient() {
-  return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  return createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey((n) => Deno.env.get(n)),
     { auth: { persistSession: false, autoRefreshToken: false } });
 }
 

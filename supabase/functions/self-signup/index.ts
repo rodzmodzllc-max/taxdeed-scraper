@@ -22,7 +22,7 @@
 // input validation, a body size cap, a honeypot field and a best-effort
 // per-IP limit.
 //
-// Secrets: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided to every
+// Secrets: SUPABASE_URL and SUPABASE_SECRET_KEYS are provided to every
 // Edge Function by Supabase; RESEND_API_KEY is the project secret
 // notify-approval already uses (the new-sign-up alert is sent from here right
 // after the account is created). None of them leaves this function.
@@ -33,12 +33,13 @@
 // in _shared/approval_notify_core.js; nothing in this request can change it.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service_key.js";
 import { handleSignup } from "../_shared/signup_request.js";
 import { processDue, sendViaResend } from "../_shared/approval_notify_core.js";
 import { accountNotifyDb } from "../_shared/account_notify_db.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const SERVICE_KEY = serviceKey((n) => Deno.env.get(n));
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 
 // Origins: the Pages project (production + branch previews), the custom domain

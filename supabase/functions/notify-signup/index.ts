@@ -21,7 +21,7 @@
 //
 // Requires these Edge Function secrets:
 //   SUPABASE_URL              - auto-provided by Supabase, no action needed
-//   SUPABASE_SERVICE_ROLE_KEY - auto-provided by Supabase, no action needed
+//   SUPABASE_SECRET_KEYS      - auto-provided by Supabase, no action needed
 //   RESEND_API_KEY            - your Resend.com API key (same one send-digest
 //                                uses, if you've already set that up)
 //   OWNER_EMAIL                - where the notification goes (you)
@@ -32,9 +32,10 @@
 //                                send header X-Notify-Secret: <value>
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service_key.js";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const SERVICE_ROLE_KEY = serviceKey((n) => Deno.env.get(n));
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const OWNER_EMAIL = Deno.env.get("OWNER_EMAIL") ?? "";
 const NOTIFY_FROM_EMAIL = Deno.env.get("NOTIFY_FROM_EMAIL") ?? "";

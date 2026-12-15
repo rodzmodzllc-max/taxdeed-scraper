@@ -45,7 +45,7 @@ supabase secrets set DIGEST_DAYS=7                      # optional, 7 is the def
 supabase secrets set DIGEST_CRON_SECRET=$(openssl rand -hex 20)   # optional but recommended, see step 5
 ```
 
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically by
+`SUPABASE_URL` and `SUPABASE_SECRET_KEYS` are injected automatically by
 Supabase for every Edge Function - you don't set those yourself.
 
 ## 5. Schedule it

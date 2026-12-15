@@ -16,13 +16,14 @@
 // Secrets (set by the owner, never in the repository):
 //   STRIPE_WEBHOOK_SECRET   whsec_... from the Stripe webhook endpoint
 //   STRIPE_PRICE_ID         price_... of the monthly plan
-// SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+// SUPABASE_URL / SUPABASE_SECRET_KEYS are provided by Supabase.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service_key.js";
 import { processWebhook, plansFromEnv } from "../_shared/billing_core.js";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const SERVICE_KEY = serviceKey((n) => Deno.env.get(n));
 const WEBHOOK_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? "";
 
 function json(status: number, body: unknown) {

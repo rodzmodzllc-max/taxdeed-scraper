@@ -13,11 +13,12 @@
 //
 // The switch is in the database: app_settings 'saved_search_email', {"mode": "off" | "test" | "on"}. The
 // claim itself returns nobody while it is off and administrators only in test.
-// Secrets: RESEND_API_KEY (shared with guide-notify); SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY.
+// Secrets: RESEND_API_KEY (shared with guide-notify); SUPABASE_URL / SUPABASE_SECRET_KEYS.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service_key.js";
 import { SEARCH_EMAIL, UUID_RX, runSavedSearchEmails, sendViaResend } from "../_shared/saved_search_email_core.js";
 
-const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey((n) => Deno.env.get(n)),
   { auth: { persistSession: false, autoRefreshToken: false } });
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 

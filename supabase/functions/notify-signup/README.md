@@ -36,7 +36,7 @@ supabase secrets set NOTIFY_FROM_EMAIL="Tax Deed Watchlist <onboarding@resend.de
 supabase secrets set NOTIFY_WEBHOOK_SECRET=$(openssl rand -hex 20)   # optional but recommended, see step 5
 ```
 
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically for every Edge Function — you don't set those yourself.
+`SUPABASE_URL` and `SUPABASE_SECRET_KEYS` are injected automatically for every Edge Function — you don't set those yourself.
 
 ### 5. Wire it to fire on every new sign-up
 

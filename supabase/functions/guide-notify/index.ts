@@ -9,11 +9,12 @@
 //   GET  ?unsubscribe=<token>      stop a request
 //   POST ?action=process           alert confirmed requests whose list now has listings (after each harvest).
 //                                  Takes no input that chooses a recipient; each request is alerted once.
-// Secrets: RESEND_API_KEY (shared with notify-approval); SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY.
+// Secrets: RESEND_API_KEY (shared with notify-approval); SUPABASE_URL / SUPABASE_SECRET_KEYS.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service_key.js";
 import { GUIDE_NOTIFY, UUID_RX, handleSignup, processDue, sendViaResend } from "../_shared/guide_notify_core.js";
 
-const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey((n) => Deno.env.get(n)),
   { auth: { persistSession: false, autoRefreshToken: false } });
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const send = (m: Record<string, unknown>) => sendViaResend(fetch, RESEND_API_KEY, m);
