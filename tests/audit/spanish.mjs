@@ -75,6 +75,59 @@ for (const w of [390, 1280]) {
   }
   await c.close();
 }
+// The signed-in lists, the Guided checklist, the state pages, the map and Saved, as people see them
+// (the Merged look, the Guided tier): no visible sentence stays in English. What an office wrote
+// (steps, payment), names, addresses and source names may; the fixtures mark those "(fixture)".
+{
+  const english = pg => pg.evaluate(() => {
+    const words = /\b(the|and|of|to|is|are|for|with|not|this|your|you|on|by|from|how|open|read|left|see|yet|across|later|done|bid|list|sale|lot|county|check|learn|buy|pay|deed)\b/i;
+    const keep = '[data-no-lang],script,style,svg,.g-steps,.src,.sat-county-bubble,.ch-list,.ss-name';
+    const names = /\(fixture\)|FIXTURE|ArcGIS|open data|^(?:Law|State) |Department of|Bar\b|Association|Board of|Title|Abstract|Closing|LLC|L\.L\.C|Inc\.?$|, [A-Z]{2}(?: \d{5})?$|^\d+ [A-Z]|^Bid deposit of at least|^(?:Submit the county's bid form|Bid at the Sheriff's sale|Watch for the property on a future|Pay the quoted amount|Call or e-mail the Tax Deed)|^Advanced costs|Lands Available for Taxes/;
+    const out = new Set(), w = document.createTreeWalker(document.body, 4); let n;
+    while ((n = w.nextNode())) {
+      const whole = n.nodeValue.replace(/\s+/g, ' ').trim(), e = n.parentElement;
+      if (!words.test(whole) || !e.getClientRects().length || e.closest(keep) || names.test(whole)) continue;
+      for (const t of whole.split(' · ')) {
+        if (!words.test(t) || names.test(t) || /[áéíóúñ¿¡]|\b(de|el|la|los|las|en|por|una?|su|para|condado|lista|venta)\b/i.test(t)) continue;
+        out.add(t.slice(0, 120));
+      }
+    }
+    return [...out];
+  });
+  const screens = [
+    ['list-available', 'index', '', '#/lands'], ['list-auctions', 'index', '', '#/auctions'], ['list-liens', 'index', '', '#/certificates'],
+    ['texas-available', 'tx', '', '#/lands'], ['texas-auctions', 'tx', '', '#/auctions'], ['texas-redeemable-deeds', 'tx', '', '#/certificates'],
+    ['louisiana-liens', 'la', '', '#/certificates'], ['colorado-auctions', 'co', '', '#/auctions'],
+    ['guided-available', 'index', 'tier=beginner&', '#/lands/p3'], ['guided-auction', 'index', 'tier=beginner&', '#/auctions/p1'],
+    ['guided-certificate', 'index', 'tier=beginner&', '#/certificates/p4'], ['guided-texas-auction', 'tx', 'tier=beginner&', '#/auctions/ptx1'],
+    ['guided-texas-available', 'tx', 'tier=beginner&', '#/lands/ptx3'], ['guided-past-auction', 'index', 'tier=beginner&', '#/auctions/p13'],
+    ['free-preview', 'index', 'tier=free&', '#/lands/p3'],
+    ['map-panel', 'index', '', '#/map'], ['counties', 'index', '', '#/counties'],
+    ['saved-properties', 'index', '', '#/watchlist'], ['saved-searches', 'index', '', '#/saved'], ['saved-research', 'index', '', '#/research']
+  ];
+  for (const [n, page, q, h] of screens) {
+    const c = await context(1440);   // one per screen: a long-lived page runs the browser out of memory
+    const p = await open(c, BASE.replace('index.html', page + '.html') + '?' + q + 'look=merged&lang=es' + h);
+    await p.evaluate(() => document.querySelectorAll('.guided details').forEach(d => { d.open = true; }));
+    await p.waitForTimeout(300);
+    const left = await english(p);
+    check('no-english-' + n, left.length === 0, left);
+    if (n === 'texas-redeemable-deeds') check('redeemable-deeds-title', /Escrituras redimibles en\s+Texas/i.test(await p.evaluate(() => document.body.innerText)));
+    if (n === 'guided-auction') {
+      const g = await p.evaluate(async () => {
+        const t = [...document.querySelectorAll('.guided .g-term[data-term]')].map(x => x.dataset.term + ':' + x.textContent.toLowerCase());
+        const b = [...document.querySelectorAll('.guided .g-term[data-term="back"]')].find(x => x.getClientRects().length); if (b) b.click(); await new Promise(r => setTimeout(r, 100));
+        const pop = document.querySelector('.g-term-pop');
+        return { t, path: document.querySelector('.guided .g-eyebrow').textContent, sentence: window.tdwLang.original(b ? b.parentElement : document.body).slice(0, 60), pop: pop && !pop.hidden && pop.textContent };
+      });
+      check('guided-path-in-spanish', /Su camino/.test(g.path), g.path);
+      check('underlined-words-in-spanish', g.t.includes('back:impuestos atrasados') && g.t.every(x => !/:(deed|back taxes|lien|title search)/.test(x)), g.t);
+      check('underlined-sentence-keeps-its-english', /^Add fees, back taxes/.test(g.sentence), g.sentence);
+      check('word-bubble-in-spanish', /Impuestos atrasados/.test(g.pop || '') && /dueño no pagó/.test(g.pop || ''), g.pop);
+    }
+    await c.close();
+  }
+}
 check('no-page-errors', errs.length === 0, errs);
 await browser.close();
 console.log(failed ? failed + ' FAILED' : 'ALL PASS'); process.exit(failed ? 1 : 0);

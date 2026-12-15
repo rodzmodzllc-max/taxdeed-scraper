@@ -21,6 +21,8 @@
   var EDGE = /^([\s·•♡♥⚐⚑⚠✓✕★☆←+▾-]*)([\s\S]*?)([\s·•→↓↗↑›▾]*)$/;
   var strings = null, lower = null, patterns = [], cache = new Map();
   var source = new WeakMap();   // text node -> { en, es }
+  var whole = new WeakMap();    // sentence with underlined words -> its English
+  var terms = null, termKeys = [];
 
   // The lookup key: dates become @, numbers #, a printed # becomes №.
   function keyOf(s, held) {
@@ -54,6 +56,8 @@
     }
     if (DATE.test(s) && s.replace(DATE, "").replace(/[\s,–-]/g, "") === "") { DATE.lastIndex = 0; var h = { dates: [], numbers: [] }; return fill(keyOf(s, h), h); }
     DATE.lastIndex = 0;
+    // "case 12 ·", "⚑ 3 slips": the same words with a symbol around them.
+    if (m && m[2] && m[2] !== s) { hit = piece(m[2]); if (hit !== null) return m[1] + hit + m[3]; }
     return null;
   }
   function translate(raw) {
@@ -77,7 +81,7 @@
     var seen = source.get(n);
     if (seen && seen.es === n.nodeValue) return;          // our own write
     var en = n.nodeValue, parent = n.parentElement;
-    if (!parent || !/[A-Za-z]/.test(en) || parent.closest(SKIP)) return;
+    if (!parent || !/[A-Za-z]/.test(en) || parent.closest(SKIP) || parent.closest("[data-lang-whole]")) return;
     var es = translate(en);
     if (es === en) { source.delete(n); return; }
     // An <option> without a value uses its text as the value: keep the English one.
@@ -93,9 +97,36 @@
       if (es !== v) el.setAttribute(ATTRS[i], es);
     }
   }
+  // A sentence whose hard words are underlined (app.js .g-term) is several text
+  // nodes: translate it whole, then underline the same words in the Spanish.
+  // Built from text nodes only, so nothing in a sentence is ever read as HTML.
+  function sentence(el) {
+    if (whole.has(el) || el.closest(SKIP)) return;
+    for (var i = 0; i < el.childNodes.length; i++) {
+      var c = el.childNodes[i];
+      if (c.nodeType !== 3 && !(c.nodeType === 1 && c.classList.contains("g-term"))) return;
+    }
+    var en = el.textContent, es = translate(en);
+    if (es === en) return;
+    whole.set(el, en);
+    var out = document.createDocumentFragment(), at = 0;
+    if (terms) es.replace(terms, function (m) {
+      var n = 1, pos = arguments[arguments.length - 2];
+      while (arguments[n] === undefined) n++;
+      out.append(es.slice(at, pos));
+      var t = document.createElement("span");
+      t.className = "g-term"; t.setAttribute("data-term", termKeys[n - 1]); t.textContent = m;
+      out.append(t); at = pos + m.length;
+      return m;
+    });
+    out.append(es.slice(at));
+    el.replaceChildren(out);
+    el.setAttribute("data-lang-whole", "");
+  }
   function walk(root) {
     if (root.nodeType === 3) { textNode(root); return; }
     if (root.nodeType !== 1 || (root.closest && root.closest("script,style"))) return;
+    root.querySelectorAll(".g-term[data-term]").forEach(function (t) { if (t.parentElement && root.contains(t.parentElement)) sentence(t.parentElement); });
     attributes(root);
     var w = document.createTreeWalker(root, 5), n;         // elements and text
     while ((n = w.nextNode())) { if (n.nodeType === 3) textNode(n); else attributes(n); }
@@ -104,6 +135,10 @@
     strings = new Map(Object.entries(window.TDW_ES.strings));
     lower = new Map(); strings.forEach(function (v, k) { lower.set(k.toLowerCase(), v); });
     patterns = window.TDW_ES.patterns.map(function (p) { return { re: new RegExp("^" + p[0] + "$"), to: p[1] }; });
+    if (window.TDW_ES.terms) {
+      termKeys = window.TDW_ES.terms.map(function (t) { return t[0]; });
+      terms = new RegExp(window.TDW_ES.terms.map(function (t) { return "(" + t[1] + ")"; }).join("|"), "gi");
+    }
     document.title = translate(document.title);
     new MutationObserver(function (list) {
       list.forEach(function (m) {
@@ -122,6 +157,7 @@
   // What the page wrote, before translation: code that compares its own labels asks this.
   function original(node) {
     if (node.nodeType === 3) { var s = source.get(node); return s && s.es === node.nodeValue ? s.en : node.nodeValue; }
+    if (whole.has(node)) return whole.get(node);
     return Array.prototype.map.call(node.childNodes, function (c) { return c.nodeType === 3 || c.nodeType === 1 ? original(c) : ""; }).join("");
   }
   function set(next) {
