@@ -403,8 +403,8 @@
       "captions": "/media/not-offered.en.vtt?v=3"
     },
     "intro": {
-      "url": "/media/intro.mp4?v=4",
-      "captions": "/media/intro.en.vtt"
+      "url": "/media/intro.mp4?v=5",
+      "captions": "/media/intro.en.vtt?v=2"
     }
   }
 }
