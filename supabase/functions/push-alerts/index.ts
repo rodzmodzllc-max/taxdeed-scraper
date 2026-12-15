@@ -10,11 +10,12 @@
 // The switch is in the database: app_settings 'push_alerts', {"mode": "off" | "test" | "on"}. The claim
 // itself returns nobody while it is off, administrators only in test, and nobody in the quiet hours.
 // The first real call makes the site's push key pair and stores it in public.push_keys (service role only).
-// No secret to set: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+// No secret to set: SUPABASE_URL and SUPABASE_SECRET_KEYS are provided by Supabase.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service_key.js";
 import { runPushAlerts } from "../_shared/push_core.js";
 
-const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey((n) => Deno.env.get(n)),
   { auth: { persistSession: false, autoRefreshToken: false } });
 
 // deno-lint-ignore no-explicit-any

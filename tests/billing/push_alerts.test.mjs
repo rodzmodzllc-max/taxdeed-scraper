@@ -142,7 +142,7 @@ test("one grouped push a person, to each of their devices; the outcome and the d
 
 test("the function reads no request body, only the two variables Supabase provides, and logs counts", () => {
   const ts = fs.readFileSync(new URL("../../supabase/functions/push-alerts/index.ts", import.meta.url), "utf8");
-  assert.deepEqual([...ts.matchAll(/Deno\.env\.get\("(\w+)"\)/g)].map((m) => m[1]).sort(), ["SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_URL"]);
+  assert.deepEqual([...ts.matchAll(/Deno\.env\.get\("(\w+)"\)/g)].map((m) => m[1]).sort(), ["SUPABASE_URL"]);   // and the key, through _shared/service_key.js
   assert.ok(!/req\.(json|formData|text|arrayBuffer)\(/.test(ts));
   assert.deepEqual([...ts.matchAll(/q\.(?:get|has)\("(\w+)"\)/g)].map((m) => m[1]).sort(), ["action", "dry_run"]);
 });

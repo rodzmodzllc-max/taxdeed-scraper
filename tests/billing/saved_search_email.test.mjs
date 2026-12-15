@@ -17,7 +17,7 @@ test("the mode is off unless the database says exactly 'test' or 'on'", () => {
   for (const v of ["test", "on"]) assert.equal(sendingMode(v), v);
   const ts = fs.readFileSync(new URL("../../supabase/functions/saved-search-email/index.ts", import.meta.url), "utf8");
   assert.match(ts, /mode: \(\) => rpc\("saved_search_email_mode"\)/);
-  assert.deepEqual([...ts.matchAll(/Deno\.env\.get\("(\w+)"\)/g)].map((m) => m[1]).sort(), ["RESEND_API_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_URL"]);
+  assert.deepEqual([...ts.matchAll(/Deno\.env\.get\("(\w+)"\)/g)].map((m) => m[1]).sort(), ["RESEND_API_KEY", "SUPABASE_URL"]);
   assert.ok(!/req\.(json|formData|text)\(/.test(ts), "the request body is never read");
 });
 

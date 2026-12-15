@@ -17,26 +17,27 @@
 //      failed (with back-off) / skipped. A failed send never touches the
 //      approval itself.
 //   3. Retries: any later call processes rows whose back-off has elapsed;
-//      the admin panel's "Send pending notifications" button calls it too,
-//      and a server-side sweep may call it with the service-role key.
+//      the admin panel's "Send pending notifications" button calls it too.
 //
-// Authorization: the caller's JWT must belong to an administrator, or the
-// bearer must be the project's service-role key. The request body is never
-// read - no caller can choose a recipient.
+// Authorization: the caller's JWT must belong to an administrator. (authorize()
+// also accepts the project's secret key as the bearer, but that key is not a
+// JWT, so with JWT verification on it is stopped before it gets here.) The
+// request body is never read - no caller can choose a recipient.
 //
 // Deploy WITH JWT verification (the default). Secrets (shared with the
 // project's other functions; never sent to the browser):
 //   RESEND_API_KEY        required to send; without it rows fail with NOT_CONFIGURED and retry later
-//   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY  provided by Supabase
+//   SUPABASE_URL / SUPABASE_SECRET_KEYS  provided by Supabase
 // The sender, reply-to, site and mailing address are fixed in
 // _shared/approval_notify_core.js (APPROVAL_EMAIL).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service_key.js";
 import { authorize, processDue, sendViaResend } from "../_shared/approval_notify_core.js";
 import { cors, reply } from "../_shared/billing_http.ts";
 import { accountNotifyDb } from "../_shared/account_notify_db.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const SERVICE_ROLE_KEY = serviceKey((n) => Deno.env.get(n));
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
