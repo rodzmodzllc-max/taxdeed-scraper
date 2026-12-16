@@ -143,7 +143,7 @@ def test_realauction_refusal_is_recorded_and_left_to_the_owner():
     docs = (REPO / "docs" / "source-permissions.md").read_text(encoding="utf-8")
     assert {r.office for r in O.pending_decisions()} == {
         "RealAuction.com (vendor)", "Volusia County Clerk of the Circuit Court",
-        "Indian River County Clerk of Court & Comptroller"}
+        "Indian River County Clerk of Court & Comptroller", "Gulf County Clerk of Court"}
     for r in O.pending_decisions():
         assert r.office in docs
 
@@ -297,3 +297,32 @@ def test_okaloosa_refused_automation_stops_only_okaloosa():
     assert P.authorize("fl_realauction", "store", state="FL", dataset="sale_calendar").allowed
     # The official sale page stays a link.
     assert O.restricted_link_reason("https://www.bid4assets.com/OkaloosaFLTax/listings") is None
+
+
+# --- Third round (2026-12-16) -------------------------------------------------
+
+def _latest(office):
+    return [r for r in O.load() if r.office == office][-1]
+
+
+def test_no_objection_replies_are_recorded_and_grant_nothing():
+    for office in ("Albany County Treasurer", "Wood County Treasurer", "Washington County Clerk of Court"):
+        r = _latest(office)
+        assert r.question_answered == "COMMERCIAL_USE" and r.commercial_use == "PERMITTED", office
+        # The question named the facts and the link only: nothing about reading the page automatically.
+        assert r.automated_collection == "NOT_ANSWERED" and not r.authorization_id, office
+    # The Albany records stay interim, never documented, on the strength of the reply.
+    assert not P.authorize("wy_albany_tax_sale", "display", state="WY", county="Albany").documented
+
+
+def test_public_information_is_not_recorded_as_permission():
+    r = _latest("Maricopa County Treasurer")
+    assert r.commercial_use == "NOT_ANSWERED" and r.received_on == "2026-12-14"
+    assert _latest("Palm Beach County Clerk of the Circuit Court & Comptroller").commercial_use == "NOT_ANSWERED"
+
+
+def test_gulf_copyright_claim_is_pending_and_withholds_nothing():
+    r = _latest("Gulf County Clerk of Court")
+    assert r.commercial_use == "PROHIBITED_WITHOUT_WRITTEN_AUTHORIZATION" and r.pending
+    assert "copyrighted and requires permission" in r.restricts
+    assert not O.prohibits_reuse("fl_laft_html", "FL", "Gulf")
