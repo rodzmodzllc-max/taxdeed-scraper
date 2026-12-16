@@ -32,7 +32,8 @@ STATE_PAGES = {
 # do we even have them on the site"). Wyoming's only list (Albany County's 2026
 # sale) is over until its 2027 sale.
 NO_LISTINGS = {"wy.html"}
-LEGAL_PAGES = ("terms.html", "privacy.html", "acceptable-use.html", "source-disclaimer.html")
+LEGAL_PAGES = ("terms.html", "privacy.html", "acceptable-use.html", "source-disclaimer.html", "data-sources.html",
+               "education-disclaimer.html", "partner-disclosure.html", "copyright.html", "accessibility.html")
 STATES = re.compile(r"Florida|Texas|Louisiana|Michigan|Wyoming|South Carolina|Colorado|Wisconsin")
 
 

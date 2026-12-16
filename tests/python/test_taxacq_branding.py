@@ -20,7 +20,8 @@ PUBLIC = REPO / "public"
 OLD = re.compile(r"tax\s*-?\s*deed\s*-?\s*scraper", re.I)
 STATE_PAGES = ["index.html", "tx.html", "la.html", "mi.html", "wy.html", "sc.html", "co.html", "wi.html",
                "mo.html", "ok.html", "pa.html", "mn.html"]
-OTHER_PAGES = ["admin.html", "terms.html", "privacy.html", "acceptable-use.html", "source-disclaimer.html"]
+OTHER_PAGES = ["admin.html", "terms.html", "privacy.html", "acceptable-use.html", "source-disclaimer.html",
+               "data-sources.html", "education-disclaimer.html", "partner-disclosure.html", "copyright.html", "accessibility.html"]
 
 
 def visible(html: str) -> str:
