@@ -94,6 +94,14 @@ existing markup; no id, class or data attribute changes meaning in it. -->
 </div>
 <p class="auth-tagline">Tax Acquisition Intelligence</p>
 <p class="auth-subtagline">Tax sale property from public offices, in one search.</p>
+<!-- The intro video (2026-12-10): one card that opens a pop-up player. Hidden
+until FEATURES.introVideoUrl in app.js names a same-origin file (the CSP allows
+media from 'self' only), so there is never a dead link. The legal links that sat
+here are in the footer below. -->
+<button type="button" class="auth-video" id="introVideoCard" aria-haspopup="dialog" hidden>
+<span class="auth-video-poster" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+<span class="auth-video-text"><b>Want to know what TAXACQ is about?</b><span>Click here to learn more</span></span>
+</button>
 <div class="auth-strip" id="authStrip"><div class="auth-strip-view" aria-hidden="true"></div><p class="auth-strip-cap"><span>Real properties on public lists</span> <button type="button" class="auth-motion">Pause</button></p></div>
 <p class="auth-lead" id="authLead">Sign in to continue</p>
 <form id="authForm">
@@ -122,14 +130,6 @@ hidden field. -->
 <button class="auth-mode-toggle" id="forgotPasswordBtn" type="button">Forgot password?</button>
 <button class="auth-mode-toggle" id="resendConfirmBtn" type="button" hidden>Resend confirmation email</button>
 <div class="auth-msg" id="authMsg"></div>
-<!-- The intro video (2026-12-10): one card that opens a pop-up player. Hidden
-until FEATURES.introVideoUrl in app.js names a same-origin file (the CSP allows
-media from 'self' only), so there is never a dead link. The legal links that sat
-here are in the footer below. -->
-<button type="button" class="auth-video" id="introVideoCard" aria-haspopup="dialog" hidden>
-<span class="auth-video-poster" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
-<span class="auth-video-text"><b>Want to know what TAXACQ is about?</b><span>Click here to learn more</span></span>
-</button>
 </div>
 </div>
 <!-- The intro video player (2026-12-10): outside #authGate so the gate's form styles do not reach it. -->

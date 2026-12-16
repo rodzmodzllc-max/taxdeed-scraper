@@ -1752,17 +1752,27 @@ body:has(#bootFailure:not([hidden])) .nav-bottom{display:none!important}
 .landing-btn{display:inline-block;background:var(--forest);color:var(--paper-white);border:0;border-radius:var(--radius);height:48px;padding:0 1.4rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;font-size:.85rem}
 .landing-btn:hover{background:var(--copper-deep)}
 
-/* The intro video card under the sign-in form, and its pop-up player (2026-12-10).
+/* The intro video card above the moving properties, and its pop-up player (2026-12-10).
    Shown only once FEATURES.introVideoUrl is set (app.js). */
-#authGate .auth-video{display:flex;align-items:center;gap:.9rem;width:100%;margin:1.1rem 0 0;padding:.6rem .8rem .6rem .6rem;background:var(--paper-white);border:1px solid var(--rule);border-radius:var(--radius);color:var(--ink);text-align:left;cursor:pointer;font:inherit;min-height:0;height:auto;text-transform:none;letter-spacing:0}
+#authGate .auth-video{display:flex;align-items:center;gap:.9rem;width:100%;margin:0 0 1rem;padding:.6rem .8rem .6rem .6rem;background:var(--paper-white);border:1px solid var(--rule);border-radius:var(--radius);color:var(--ink);text-align:left;cursor:pointer;font:inherit;min-height:0;height:auto;text-transform:none;letter-spacing:0}
 #authGate .auth-video[hidden]{display:none}
-#authGate .auth-video:hover{border-color:var(--brass)}
+#authGate .auth-video:hover{border-color:var(--brass);background:var(--paper-white)}
 #authGate .auth-video:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .auth-video-poster{flex:0 0 auto;width:96px;aspect-ratio:16/9;display:grid;place-items:center;border-radius:calc(var(--radius) - 1px);background:#1F3A2E linear-gradient(135deg,#1F3A2E 0%,#2E5443 100%);color:#F8F8F5}
 .auth-video-poster svg{width:30px;height:30px;padding:6px 5px 6px 7px;border-radius:50%;background:#9A6A1E;box-sizing:border-box}
 .auth-video-text{display:flex;flex-direction:column;gap:.15rem;font-size:.86rem;line-height:1.35;color:var(--ink-soft)}
 .auth-video-text b{font-weight:600;color:var(--ink);font-size:.92rem}
 .auth-video-text span{color:var(--forest);text-decoration:underline;text-underline-offset:3px}
+/* Wide screen: the card leads the left side and the property columns start under it. */
+@media (min-width:900px){
+  #authGate{position:relative}
+  #authGate .auth-card > .auth-video{position:absolute;z-index:2;top:22px;left:22px;width:calc(100% - max(420px,42.5%) - 44px);max-width:none;margin:0;padding:.8rem;gap:1.2rem}
+  .auth-video-poster{width:200px}
+  .auth-video-poster svg{width:46px;height:46px;padding:11px 9px 11px 12px}
+  .auth-video-text{gap:.35rem;font-size:1rem}
+  .auth-video-text b{font-size:1.2rem;line-height:1.3}
+  #authGate:has(.auth-video:not([hidden])) .auth-preview{top:162px}
+}
 .intro-player{width:min(880px,calc(100vw - 2rem));max-width:none;padding:0;border:0;border-radius:var(--radius);background:var(--paper-white);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .intro-player::backdrop{background:rgba(15,21,18,.72)}
 .intro-player-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem .6rem .6rem 1rem}
