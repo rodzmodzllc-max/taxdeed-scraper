@@ -8146,7 +8146,7 @@ await big.press('#globalSearchInput', 'Enter');
   results.learnVideoPlay = await ls.evaluate(() => {
     const d = document.getElementById('learnPlayer'), v = d && d.querySelector('video');
     return { open: !!(d && d.open), title: d && d.querySelector('h2').textContent.trim(), src: v && (/^blob:/.test(v.getAttribute('src') || '') ? new URL(v.dataset.file).pathname + new URL(v.dataset.file).search : v.getAttribute('src')),
-      captions: v ? [...v.querySelectorAll('track')].map(t => [t.kind, t.getAttribute('src')]) : [], played: [...new Set(window.__played)].filter(s => !/^blob:/.test(s)),   /* the fake file fails, so the player may fetch it and play that copy */
+      captions: v ? [...v.querySelectorAll('track')].map(t => [t.kind, t.getAttribute('src')]) : [], played: [...new Set(window.__played)].filter(s => !/^blob:|[?&]t=\d+$/.test(s)),   /* the fake file fails, so the player tries other ways (a fresh address, a copy) */
       focus: (document.activeElement || {}).id || null,
       offSite: !!document.querySelector('#lpVid-LIENS_CERTIFICATES[data-video-soon]') };
   });
@@ -8543,7 +8543,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}},
-  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v259"]},
+  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v260"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },

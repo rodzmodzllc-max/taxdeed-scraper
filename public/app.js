@@ -3188,56 +3188,110 @@ function hydrateVisuals(root) {
     else loadBasemapGeom().then(() => renderMinimapInto(h));
   });
 }
-// A video that fails in either pop-up player (the intro, Learn and the classes)
-// is fetched by the page and played from that copy, in the same window. Only
-// when that fails too does the reader get plain words and the file itself.
-// 2026-12-16: an iPhone refused the file in the page but played it in a tab of
-// its own.
+// A video that fails in either pop-up player (the intro, Learn and the classes):
+// the same window tries other ways to play it, one after another, and keeps the
+// first that works; only then does the reader get plain words and the file
+// itself. 2026-12-16: an iPhone (Safari 27.2) refused the file in this player,
+// and a copy fetched by the page too, but played it in a tab of its own.
 const PLAYER_FILE = { src: "", url: "" };   // the last file fetched this way, kept for a second look
-function playerNote(player, video, text, href) {
+function playerNote(player, text, href) {
   let note = player.querySelector(".intro-player-failed");
   if (!text) { if (note) note.remove(); return; }
-  if (!note) { note = document.createElement("p"); note.className = "intro-player-failed"; note.setAttribute("role", "status"); video.after(note); }
+  if (!note) { note = document.createElement("p"); note.className = "intro-player-failed"; note.setAttribute("role", "status"); const last = [...player.querySelectorAll("video")].pop(); last.after(note); }
   note.innerHTML = `<span>${text}</span>` + (href ? ` <a target="_blank" rel="noopener">Open the video on its own page</a>` : "");
   if (href) note.querySelector("a").href = href;
 }
 // What the browser said, for the server's request log only: the file, the error
 // and the step. No account, no id (2026-12-16).
-function reportVideoError(video, step) {
+function reportVideo(step, file, video, more) {
   try {
-    const err = video.error || {}, base = String((window.TDW_CONFIG || {}).supabaseUrl || "");
+    const err = (video && video.error) || {}, base = String((window.TDW_CONFIG || {}).supabaseUrl || "");
     if (!base) return;
-    const q = new URLSearchParams({ step, code: String(err.code || 0), msg: String(err.message || "").slice(0, 160), file: new URL(video.dataset.file || video.src, location.href).pathname.split("/").pop(),
-      net: String(video.networkState), sw: String(!!(navigator.serviceWorker && navigator.serviceWorker.controller)) });
+    const q = new URLSearchParams({ step, file: new URL(file, location.href).pathname.split("/").pop(), code: String(err.code || 0), msg: String(err.message || "").slice(0, 160),
+      net: String(video ? video.networkState : ""), sw: String(!!(navigator.serviceWorker && navigator.serviceWorker.controller)), ...(more || {}) });
     fetch(`${base}/storage/v1/object/public/public-listings/video-error?${q}`, { cache: "no-store" }).catch(() => {});
   } catch { /* a report never gets in the way */ }
 }
+// One try: a new <video>, true once it has a picture.
+function tryVideo(place, src, setup) {
+  return new Promise(done => {
+    const v = document.createElement("video");
+    v.controls = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.className = "player-try"; v.hidden = true;
+    if (setup) setup(v);
+    let over = false;
+    const end = ok => { if (over) return; over = true; clearTimeout(late); done({ ok, v }); };
+    const late = setTimeout(() => end(v.readyState >= 1), 15000);
+    v.addEventListener("loadedmetadata", () => end(true)); v.addEventListener("error", e => { e.stopPropagation(); end(false); });
+    v.src = src; place(v); v.load();
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+  });
+}
+// The browser's own player for the file, inside the window: what a tab of its
+// own shows, which is the one way that iPhone always played it. Same site only.
+function frameVideo(video, src) {
+  return new Promise(done => {
+    const f = document.createElement("iframe");
+    f.className = "player-frame"; f.title = "Video"; f.hidden = true; f.allow = "autoplay; fullscreen";
+    let over = false;
+    const end = ok => { if (over) return; over = true; clearInterval(look); done({ ok, v: f }); };
+    const inner = () => { try { return f.contentDocument && f.contentDocument.querySelector("video"); } catch { return null; } };
+    const begun = Date.now();
+    const look = setInterval(() => { const v = inner(); if (v && v.readyState >= 1) end(true); else if ((v && v.error) || Date.now() - begun > 12000) end(false); }, 200);
+    f.addEventListener("load", () => setTimeout(() => { if (!inner()) end(false); }, 1500));
+    f.inner = inner; f.src = src; video.after(f);
+  });
+}
+const PLAYER_BUSY = new WeakSet();
 document.addEventListener("error", async e => {
-  const video = e.target, player = video instanceof HTMLVideoElement && video.closest(".intro-player");
+  const video = e.target, player = video instanceof HTMLVideoElement && !video.classList.contains("player-try") && video.closest(".intro-player");
   const src = player && video.getAttribute("src");
-  if (!src) return;
-  const copy = src.startsWith("blob:"), file = copy ? video.dataset.file : video.src;
-  video.dataset.file = file;
-  reportVideoError(video, copy ? "copy" : "direct");
-  if (copy) { playerNote(player, video, "This video did not play here.", file); return; }
-  playerNote(player, video, "Loading the video…");
-  const still = () => video.getAttribute("src") === src;   // another video may be opened meanwhile
-  try {
-    if (PLAYER_FILE.src !== file) {
-      const r = await fetch(file);
-      if (!r.ok) throw new Error(String(r.status));
-      const data = await r.arrayBuffer();
-      if (PLAYER_FILE.url) URL.revokeObjectURL(PLAYER_FILE.url);
-      PLAYER_FILE.src = file; PLAYER_FILE.url = URL.createObjectURL(new Blob([data], { type: "video/mp4" }));
-    }
-    if (!still()) return;
-    video.src = PLAYER_FILE.url;
-    if (player.open) { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
-  } catch { if (still()) playerNote(player, video, "This video did not play here.", file); }
+  if (!src || PLAYER_BUSY.has(video)) return;
+  PLAYER_BUSY.add(video);
+  const file = video.src, inside = v => video.after(v), fresh = file + (file.includes("?") ? "&" : "?") + "t=" + Date.now();
+  const can = c => { try { return document.createElement("video").canPlayType(c) || "no"; } catch { return "?"; } };
+  reportVideo("direct", file, video, { high: can('video/mp4; codecs="avc1.640028, mp4a.40.2"'), base: can('video/mp4; codecs="avc1.42E01F, mp4a.40.2"'), mse: String(typeof window.ManagedMediaSource) + "/" + typeof window.MediaSource, wasm: typeof window.WebAssembly, videos: String(document.querySelectorAll("video").length) });
+  playerNote(player, "Loading the video…");
+  const still = () => player.open && video.getAttribute("src") === src;
+  const copied = async () => {
+    const r = await fetch(fresh, { cache: "no-store" }), data = await r.arrayBuffer(), head = new Uint8Array(data.slice(0, 12));
+    reportVideo("fetched", file, null, { status: String(r.status), type: r.headers.get("content-type") || "", bytes: String(data.byteLength), head: [...head].map(x => x.toString(16).padStart(2, "0")).join("") });
+    if (!r.ok) throw new Error(String(r.status));
+    if (PLAYER_FILE.url) URL.revokeObjectURL(PLAYER_FILE.url);
+    PLAYER_FILE.src = file; PLAYER_FILE.url = URL.createObjectURL(new Blob([data], { type: "video/mp4" }));
+    return PLAYER_FILE.url;
+  };
+  const simple = /\/media\/intro(\.es)?\.mp4/.test(file) ? file.replace(/\.mp4.*$/, ".simple.mp4") : "";
+  const ways = [
+    ["clean", async () => tryVideo(inside, fresh)],
+    ["muted", async () => tryVideo(inside, fresh, v => { v.muted = true; v.setAttribute("muted", ""); })],
+    ["simple", async () => simple ? tryVideo(inside, simple) : null],
+    ["copy", async () => tryVideo(inside, PLAYER_FILE.src === file ? PLAYER_FILE.url : await copied())],
+    ["frame", async () => new URL(file).origin === location.origin ? frameVideo(video, fresh) : null],
+    ["outside", async () => tryVideo(v => { v.hidden = false; v.style.cssText = "position:fixed;left:0;bottom:0;width:120px;height:68px"; document.body.append(v); }, fresh)],
+  ];
+  let won = null;
+  for (const [name, way] of ways) {
+    if (!still()) break;
+    let r = null; try { r = await way(); } catch { /* the next way */ }
+    if (!r) continue;
+    const seen = r.v.inner ? r.v.inner() : r.v;
+    reportVideo(name + (r.ok ? "-ok" : ""), file, seen, { w: String(seen ? seen.videoWidth : ""), ready: String(seen ? seen.readyState : "") });
+    if (r.ok && name !== "outside") { won = r.v; break; }
+    r.v.removeAttribute("src"); if (r.v.load) r.v.load(); r.v.remove();
+  }
+  PLAYER_BUSY.delete(video);
+  if (!won) { if (still()) playerNote(player, "This video did not play here.", file); return; }
+  if (!still()) { won.remove(); return; }
+  playerNote(player, "");
+  video.hidden = true; won.hidden = false;
+  const plays = won.inner ? won.inner() : won;
+  const p = plays.play(); if (p && p.catch) p.catch(() => {});
+  plays.addEventListener("ended", () => video.dispatchEvent(new Event("ended")));
+  player.addEventListener("close", () => { plays.pause(); won.remove(); video.hidden = false; video.removeAttribute("src"); }, { once: true });
 }, true);
 document.addEventListener("loadeddata", e => {
   const player = e.target instanceof HTMLVideoElement && e.target.closest(".intro-player");
-  if (player) playerNote(player, e.target, "");
+  if (player) playerNote(player, "");
 }, true);
 // A static satellite image that fails (key revoked, provider down, offline)
 // steps down one rung to the county context instead of leaving a broken
