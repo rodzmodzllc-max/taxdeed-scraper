@@ -18152,8 +18152,11 @@ function renderAlertsModal(opts) {
     return;
   }
   const unread = MONITOR.alerts.filter(a => !a.read_at).length;
+  // The choices are in one place at a time: on Profile, Alerts they are already on the page behind this window.
+  const onPage = notifyOnPage();
+  if (!onPage) { const old = document.querySelector("#pageProfile #notifyBody"); if (old) old.remove(); }
   body.innerHTML = `
-    <details class="notify" id="notifySettings"${opts && opts.fromPush ? "" : " open"}><summary>Notifications</summary><div id="notifyBody">${notifyHtml()}</div></details>
+    ${onPage ? "" : `<details class="notify" id="notifySettings"${opts && opts.fromPush ? "" : " open"}><summary>Notifications</summary><div id="notifyBody">${notifyHtml()}</div></details>`}
     <p class="alert-watch"><button type="button" class="detail-btn" id="alertsWatchBtn">${esc(watchMenuLabel())}</button> <span class="dec-sub">Be told when something new is listed there.</span></p>
     <div class="alert-actions"><span id="alertsUnreadText">${unread} unread</span>${unread ? ` <button type="button" class="detail-btn" id="alertsMarkRead">Mark all read</button>` : ""}</div>
     ${MONITOR.alerts.length ? `<ol class="dec-history alert-list" id="alertList">${MONITOR.alerts.map(alertItemHtml).join("")}</ol>`
@@ -18213,6 +18216,11 @@ function notifyHtml() {
       : `<p class="notify-note" id="notifyNoEmail">E-mail alerts are not available yet${push ? "" : "; alerts appear here only"}.</p>`}
     ${pushNoteHtml(state)}
     <p class="notify-note">E-mails about your account (sign-up, approval, password) are separate and are always sent.</p>`;
+}
+function notifyOnPage() { return shellPage === "profile" && PROFILE_PAGE.tab === "alerts"; }
+async function onNotifyClick(t) {
+  if (t.id === "pushOnHere") { await turnPushOnHere(); renderNotify("pushOffHere"); }
+  else if (t.id === "pushOffHere") { PUSH.note = ""; t.disabled = true; await forgetPushDevice(); renderNotify("pushOnHere"); }
 }
 function renderNotify(focusId) {
   const el = document.getElementById("notifyBody");
@@ -18537,8 +18545,7 @@ function installMonitoringUi() {
     alertsBody.addEventListener("click", async e => {
       const t = e.target.closest("button");
       if (!t) return;
-      if (t.id === "pushOnHere") { await turnPushOnHere(); renderNotify("pushOffHere"); }
-      else if (t.id === "pushOffHere") { PUSH.note = ""; t.disabled = true; await forgetPushDevice(); renderNotify("pushOnHere"); }
+      if (t.closest("#notifyBody")) await onNotifyClick(t);
       else if (t.id === "alertsWatchBtn") {
         alertsUi.close();
         afterSelfBack(() => openWatchPicker(document.getElementById("accountBtn")));
@@ -18624,6 +18631,7 @@ async function loadMonitoring() {
   MONITOR.runsProbed = true;
   renderRunRows();
   MONITOR.loaded = true;
+  if (notifyOnPage()) renderProfilePage();
   if (OPEN_ALERTS.wanted) openAlertsFromPush();
   syncPushDevice().then(() => { if (PUSH.key) renderNotify(); }).catch(() => {});
   const queued = MONITOR.queue.splice(0);
@@ -23798,20 +23806,20 @@ function pfPlanHtml() {
   </section>`;
 }
 function pfAlertsHtml() {
-  const p = MONITOR.prefs || {};
   const ready = MONITOR.tables.user_alerts === true;
-  const onOff = v => (v === false ? "Off" : "On");
-  const ways = alertWays(), sending = !!ways.beyond;
+  // The same choices as in the Alerts window, drawn here so nobody has to look for them.
+  const other = document.querySelector("#alertsBody #notifySettings"); if (other) other.remove();
   return `<section class="pf-panel" id="pfPanel-alerts" role="tabpanel" aria-labelledby="pfTab-alerts">
+    <h2 class="pf-group">What we tell you, and how</h2>
+    <p class="pf-hint">You choose. Nothing about listings is sent outside the app unless you ask for it.</p>
+    ${ready ? `<div class="pf-rows pf-notify"><div id="notifyBody">${notifyHtml()}</div></div>`
+      : `<p class="pf-hint" id="pfNotifyNotReady">${MONITOR.loaded ? "Alerts are not available yet." : "Loading…"}</p>`}
+    <h2 class="pf-group">What you follow</h2>
     <div class="pf-rows">
-      ${pfRow("New listings in my places, in the app", ready ? onOff(p.saved_search_matches) : "Not yet")}
-      ${pfRow("Changes to my saved properties, in the app", ready ? onOff(p.watch_changes) : "Not yet")}
-      ${pfRow("E-mail and phone notifications", sending ? "Set them in Alerts" : "Not switched on yet")}
       ${pfRow("Watched places", String(qaWatchedPlaces()), `<button type="button" class="link-btn" id="pfWatchBtn">${esc(watchMenuLabel())} ›</button>`)}
       ${pfRow("Saved searches", String((MONITOR.savedSearches || []).length), `<button type="button" class="link-btn" id="pfSearchesBtn">Open ›</button>`)}
     </div>
-    <div class="pf-actions"><button type="button" class="detail-btn" id="pfAlertsBtn">Open Alerts</button></div>
-    <p class="pf-hint">${sending ? "Choose in Alerts what we tell you about, and how." : "Alerts show in the app. E-mail and phone alerts are not switched on yet."}</p>
+    <div class="pf-actions"><button type="button" class="detail-btn" id="pfAlertsBtn">See my alerts</button></div>
   </section>`;
 }
 function renderProfilePage() {
@@ -23881,11 +23889,13 @@ function onProfileClick(e) {
   if (t.closest("#pfSignOutOthers")) { signOutOthers(); return; }
   if (t.closest("#pfWatchBtn")) { openWatchPicker(t.closest("button")); return; }
   if (t.closest("#pfSearchesBtn")) { openSavedSearches(t.closest("button")); return; }
+  if (t.closest("#pushOnHere, #pushOffHere")) { onNotifyClick(t.closest("button")); return; }
   if (t.closest("#pfAlertsBtn")) { openAlerts(t.closest("button")); return; }
   const mfa = t.closest("[data-mfa]");
   if (mfa) onMfaClick(mfa);
 }
 function onProfileChange(e) {
+  if (e.target.closest("#notifyBody")) { onNotifyChange(e.target); return; }
   if (e.target.id === "pfAvatarFile") { const f = e.target.files && e.target.files[0]; uploadAvatar(f); }
 }
 async function signOutOthers() {

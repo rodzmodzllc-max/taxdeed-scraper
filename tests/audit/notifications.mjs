@@ -73,6 +73,29 @@ for (const [w, dark] of [[390, false], [390, true], [1280, false], [1280, true]]
   check('notTurnedBackOnByItself' + tag, await pg.isEnabled('#prefEmailChanges') && !(await pg.isChecked('#prefEmailChanges')));
   await pg.context().close();
 }
+// ---- Profile, Alerts: the same choices on the page itself, one copy at a time ----
+for (const w of [390, 1280]) {
+  const pg = await open('?ssemail=on&push=on', { w });
+  await pg.evaluate(() => { location.hash = '#/profile?tab=alerts'; });
+  await pg.waitForSelector('#pageProfile #alertPrefs');
+  check('pfNothingPreticked' + w, await pg.locator('#pageProfile [id^=prefEmail]:checked, #pageProfile [id^=prefPush]:checked').count() === 0);
+  check('pfFits' + w, await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('#alertPrefs').getBoundingClientRect().right <= document.querySelector('.pf-notify').getBoundingClientRect().right));
+  await shot(pg, 'pf-alerts-' + w);
+  await pg.locator('#pageProfile #prefEmailMatches').check(); await settle(pg);
+  check('pfEmailKept' + w, await pg.locator('#pageProfile #prefEmailMatches').isChecked() && await pg.locator('#pageProfile #prefEmailOften').count() === 1 && !await pg.locator('#prefEmailChanges').isChecked());
+  await pg.locator('#pageProfile #prefPushMatches').check(); await settle(pg);
+  check('pfPushOn' + w, await state(pg) === 'on' && await pg.locator('#prefPushMatches').isChecked(), await state(pg));
+  await pg.locator('#pageProfile #pushOffHere').click(); await settle(pg);
+  check('pfPushOff' + w, await state(pg) === 'ready' && !await pg.locator('#prefPushMatches').isChecked(), await state(pg));
+  await pg.locator('#pfAlertsBtn').click(); await pg.waitForSelector('#alertList');
+  check('oneCopyBehindTheWindow' + w, await pg.locator('#alertPrefs').count() === 1 && await pg.locator('#alertsBody #alertPrefs').count() === 0);
+  await pg.keyboard.press('Escape'); await settle(pg);
+  await pg.evaluate(() => { location.hash = '#/auctions'; }); await settle(pg);
+  await alerts(pg);
+  check('oneCopyInTheWindow' + w, await pg.locator('#alertPrefs').count() === 1 && await pg.locator('#alertsBody #prefEmailMatches').isChecked());
+  await pg.context().close();
+}
+
 // ---- not offered ----
 for (const [q, push] of [['?ssemail=on', 0], ['?ssemail=on&push=off', 0], ['?ssemail=on&push=test', 0], ['?ssemail=on&push=test&ssadmin=1', 2]]) {
   const pg = await open(q);
