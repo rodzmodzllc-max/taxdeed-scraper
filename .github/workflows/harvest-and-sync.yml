@@ -1868,7 +1868,7 @@ jobs:
   backup:
     name: Export database backup
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     # Runs on the daily 12:00 UTC schedule alongside certificates/laft, and on
     # any manual dispatch. Deliberately does NOT depend on the harvest jobs:
     # the whole point is to capture what is in the database, so it must still

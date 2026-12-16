@@ -114,7 +114,9 @@ def test_index_carries_the_product_section_after_the_gates():
     assert 'id="landingFooter"' in section
     for page in LEGAL_PAGES:
         assert section.count(f'href="{page}"') == 1, page
-    assert not re.search(r"auction|lien|available", gate, re.I) and "/listings/" not in gate and gate.count('id="authStrip"') == 1
+    # 2026-12-16 (owner: "our website itself should have what we do"): one sentence names the lists, nothing else does.
+    assert gate.count("Search tax sale auctions, property you can buy straight from the county, and tax liens") == 1
+    assert len(re.findall(r"auction|\blien|available", gate, re.I)) == 2 and "/listings/" not in gate and gate.count('id="authStrip"') == 1
     for word in ("score", "guarantee", "ROI", "profit"):
         assert word.lower() not in section.lower() or "No scores" in section, word
     assert "Not a title search" not in section or True
