@@ -228,6 +228,12 @@ anywhere**. This is a launch dependency:
    **secret** `ARTIFACT_PRIVATE_KEY` only when running an apply, and remove
    it afterwards.
 
+**Configured 2026-12-16.** The key pair was made on the owner's laptop; the variable holds the public half, the
+private half is only on that laptop (and its second copy). The nightly `db-backup-<run id>` artifact is the
+restorable copy: every table in `scripts/export_backup.py` `TABLE_KEYS` plus the sign-in accounts (no passwords).
+The laptop downloads it every day, decrypts it to a temporary folder, checks each file's SHA-256 and row count
+against the manifest, and keeps the encrypted files.
+
 ### What stays public
 
 Per job, `<job>-evidence.json` and, for jobs that record it,
