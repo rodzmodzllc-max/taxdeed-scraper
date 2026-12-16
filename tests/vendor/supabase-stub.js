@@ -1385,7 +1385,7 @@ export function createClient() {
       from(bucket) {
         return {
           async upload(path, blob, opts) {
-            window.__stubUploads = (window.__stubUploads || []).concat([{ bucket, path, type: (opts && opts.contentType) || (blob && blob.type) || "", size: blob ? blob.size : 0 }]);
+            window.__stubUploads = (window.__stubUploads || []).concat([{ bucket, path, type: (opts && opts.contentType) || (blob && blob.type) || "", size: blob ? blob.size : 0, blobType: (blob && blob.type) || "" }]);
             if (bucket === "learn-videos") return STUB_LEARN_EXTRA && stubCallerIsAdmin() ? { data: { path }, error: null } : { data: null, error: { message: "new row violates row-level security policy", statusCode: "403" } };
             return STUB_AVATARS ? { data: { path }, error: null } : { data: null, error: { message: "Bucket not found", statusCode: "404" } };
           },

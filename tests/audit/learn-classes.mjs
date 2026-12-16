@@ -149,7 +149,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'learn-'));
 fs.mkdirSync(path.join(dir, 'web', 'money'), { recursive: true });
 for (const [f, t] of [['fixture-money-one.mp4', 'mp4mp4'], ['fixture-money-one.en.vtt', 'WEBVTT'], ['notes.txt', 'no']]) fs.writeFileSync(path.join(dir, 'web', 'money', f), t);
 fs.writeFileSync(path.join(dir, 'content.json'), JSON.stringify({ lessons: [{ id: 'x' }], quizzes: [{ id: 'q', questions: [{}, {}] }] }));
-pg = await open('&profile=admin&learnuploaded=1', { file: 'admin.html', hash: '' });
+pg = await open('&profile=admin', { file: 'admin.html', hash: '' });
 await pg.waitForSelector('#adminLearnImportFile', { state: 'attached', timeout: 15000 });
 await pg.waitForTimeout(1500);
 await pg.setInputFiles('#adminLearnImportFile', path.join(dir, 'content.json'));
@@ -158,8 +158,14 @@ check('adminImport', /Loaded 1 lessons.*still locked/.test(await pg.textContent(
 await pg.setInputFiles('#adminLearnVideoFolder', path.join(dir, 'web'));
 await pg.waitForFunction(() => /connected/.test(document.getElementById('adminLearnFilesStatus').textContent), null, { timeout: 5000 }).catch(() => {});
 const up = await pg.evaluate(() => ({ text: document.getElementById('adminLearnFilesStatus').textContent, up: window.__stubUploads, set: (window.__stubLearnRpc || []).filter(r => r.fn === 'admin_learn_video_set').map(r => r.args) }));
-check('adminUpload', up.up.length === 1 && up.up[0].path === 'money/fixture-money-one.mp4' && up.up[0].type === 'video/mp4' && /1 files uploaded, 1 already there, 1 videos connected/.test(up.text), up);
+check('adminUpload', up.up.map(u => u.path + ' ' + u.blobType).sort().join() === 'money/fixture-money-one.en.vtt text/vtt,money/fixture-money-one.mp4 video/mp4' && /2 files uploaded, 0 already there, 1 videos connected/.test(up.text), up);
 check('adminConnects', up.set.length === 1 && up.set[0].p_captions === 'money/fixture-money-one.en.vtt' && up.set[0].p_lang === 'en', up.set);
+await pg.close();
+pg = await open('&profile=admin&learnuploaded=1', { file: 'admin.html', hash: '' });
+await pg.waitForSelector('#adminLearnVideoFolder', { state: 'attached', timeout: 15000 });
+await pg.setInputFiles('#adminLearnVideoFolder', path.join(dir, 'web'));
+await pg.waitForFunction(() => /connected/.test(document.getElementById('adminLearnFilesStatus').textContent), null, { timeout: 5000 }).catch(() => {});
+check('adminUploadResumes', /1 files uploaded, 1 already there, 1 videos connected/.test(await pg.textContent('#adminLearnFilesStatus')), await pg.textContent('#adminLearnFilesStatus'));
 await pg.close();
 fs.rmSync(dir, { recursive: true, force: true });
 

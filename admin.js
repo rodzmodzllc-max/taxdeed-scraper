@@ -1631,8 +1631,10 @@ async function uploadLearnVideos(files) {
         const x = items[next++];
         if (there[x.course].get(x.name) === x.file.size) { skipped++; done++; continue; }
         let error = null;
+        // supabase-js sends a file with its own type; a .vtt has none on many computers and the bucket would refuse it.
+        const type = x.kind === "video" ? "video/mp4" : "text/vtt", body = new Blob([x.file], { type });
         for (let i = 0; i < 3; i++) {
-          ({ error } = await box.upload(x.course + "/" + x.name, x.file, { upsert: true, contentType: x.kind === "video" ? "video/mp4" : "text/vtt" }));
+          ({ error } = await box.upload(x.course + "/" + x.name, body, { upsert: true, contentType: type }));
           if (!error) break;
         }
         if (error) problems.push(`${x.course}/${x.name}: ${error.message}`); else { sent++; there[x.course].set(x.name, x.file.size); }
