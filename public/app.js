@@ -3210,12 +3210,24 @@ async function newestWorkerInCharge() {
   await wait(reg.update().catch(() => {}), 4000);
   if (reg.installing || reg.waiting) await wait(changed, 12000);
 }
+// What the browser said, for the server's request log only: the file, the error
+// and the step. No account, no id (2026-12-16).
+function reportVideoError(video, step) {
+  try {
+    const err = video.error || {}, base = String((window.TDW_CONFIG || {}).supabaseUrl || "");
+    if (!base) return;
+    const q = new URLSearchParams({ step, code: String(err.code || 0), msg: String(err.message || "").slice(0, 160), file: new URL(video.dataset.file || video.src, location.href).pathname.split("/").pop(),
+      net: String(video.networkState), sw: String(!!(navigator.serviceWorker && navigator.serviceWorker.controller)) });
+    fetch(`${base}/storage/v1/object/public/public-listings/video-error?${q}`, { cache: "no-store" }).catch(() => {});
+  } catch { /* a report never gets in the way */ }
+}
 document.addEventListener("error", async e => {
   const video = e.target, player = video instanceof HTMLVideoElement && video.closest(".intro-player");
   const src = player && video.getAttribute("src");
   if (!src) return;
   const again = src === video.dataset.again, copy = src.startsWith("blob:");
   const file = again || copy ? video.dataset.file : video.src;
+  reportVideoError(video, copy ? "copy" : again ? "again" : "direct");
   if (copy) { playerNote(player, video, "This video did not play here.", file); return; }
   playerNote(player, video, "Loading the video…");
   const still = () => video.getAttribute("src") === src;   // another video may be opened meanwhile
