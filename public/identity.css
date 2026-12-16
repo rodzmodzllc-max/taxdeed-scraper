@@ -1780,6 +1780,7 @@ body:has(#bootFailure:not([hidden])) .nav-bottom{display:none!important}
 .intro-player-close{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:1.6rem;line-height:1;cursor:pointer;border-radius:var(--radius)}
 .intro-player-close:focus-visible{outline:2px solid var(--brass)}
 .intro-player video{display:block;width:100%;aspect-ratio:16/9;background:#0F1512}
+.intro-player video[hidden]{display:none}
 .intro-player-failed{margin:0;padding:.8rem 1rem;font-size:.95rem;line-height:1.5}
 .intro-player-failed a{display:inline-block;padding:.3rem 0;font-weight:600;color:var(--ink)}
 .intro-player-cta{margin:0;padding:.9rem 1rem 1rem;text-align:center}
