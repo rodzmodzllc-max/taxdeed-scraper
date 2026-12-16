@@ -195,6 +195,24 @@ def test_sold_prices_are_medians_per_county_and_small_counties_get_a_count_only(
     assert pub.build_sold([], "n")["counties"] == []
 
 
+def test_new_this_week_is_counts_only_and_says_when_a_county_was_just_added():
+    new, old = "2026-12-06T10:00:00+00:00", "2026-11-01T10:00:00+00:00"
+    day = datetime.date(2026, 12, 8)
+    def row(i, county, seen, **kw):
+        return {**low(f"n{i}", 500, state="FL", county=county), "first_seen_at": seen, "address": "1 SECRET ST", **kw}
+    rows = ([row(i, "Added", new) for i in range(6)] + [row(i, "Bay", old) for i in range(5)]
+            + [row(9, "Bay", new, source="auction", sale_date="2099-01-05"), row(8, "Dade", new, source_id="tx_lgbs"), row(7, "Few", new)])
+    d = pub.build_new({"FL": rows, "GA": [row(1, "X", old)]}, day, "n")
+    assert d["since"] == "2026-12-01" and set(d["states"]) == {"FL"}
+    fl = d["states"]["FL"]
+    assert fl["total"] == 9 and fl["members_only"] == 1
+    assert fl["counties"] == [{"county": "Added", "available": 6, "auctions": 0, "added": True},
+                              {"county": "Bay", "available": 0, "auctions": 1}, {"county": "Few", "available": 1, "auctions": 0}]
+    assert "SECRET" not in json.dumps(d) and "Dade" not in json.dumps(d)
+    page = (REPO / "listings/new-this-week.html").read_text(encoding="utf-8")
+    assert "New means new on TAXACQ" in page and "/listings/new-this-week" in (REPO / "sitemap.xml").read_text(encoding="utf-8")
+
+
 def test_sold_prices_are_on_only_with_the_owners_decision_on_file():
     """The page is public by the owner's recorded risk acceptance, never by an invented approval."""
     import csv
@@ -223,7 +241,7 @@ def test_a_run_uploads_each_good_file_and_never_reads_sales_while_they_are_off(m
     monkeypatch.setattr(pub, "upload", lambda base, headers, name, doc: sent.update({name: doc}) or 200)
     assert pub.main(["--dry-run"]) == 0 and not sent
     assert pub.main([]) == 0
-    assert set(sent) == {"v1.json", "under-v1.json", "calendar-v1.json"} and set(tables) == {"properties"}
+    assert set(sent) == {"v1.json", "under-v1.json", "calendar-v1.json", "new-v1.json"} and set(tables) == {"properties"}
     assert set(sent["v1.json"]) == {"generated_at", "states"}                   # the first file keeps its shape
     assert max(len(json.dumps(d)) for d in sent.values()) < 1048576             # the bucket's size limit
     sent.clear()

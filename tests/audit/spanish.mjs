@@ -56,6 +56,20 @@ for (const [l, label] of [['es', 'Español'], ['en', 'English']]) {
   await c.close();
 }
 
+// The Buyer's Guide answers: our Spanish, marked unofficial, with the official text left in English.
+for (const w of [390, 1280]) {
+  const c = await context(w), p = await open(c, BASE + '?lang=es#/guide');
+  const g = await p.evaluate(() => ({ note: (document.querySelector('.bg-es') || {}).textContent || '', answers: [...document.querySelectorAll('.bg-answer')].map(x => x.textContent), quotes: [...document.querySelectorAll('.bg-quote')].map(x => x.textContent).join(' '), over: document.documentElement.scrollWidth - innerWidth }));
+  if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/guide-es-${w}.png` });
+  check('guide-answers-in-spanish-' + w, /no oficial/.test(g.note) && g.answers.length > 5 && g.answers.every(a => /\b(el|la|los|de|se|una?)\b/.test(a) && !/\bthe\b/i.test(a.replace(/\([^)]*\)|"[^"]*"/g, ''))) && /\bthe\b/.test(g.quotes) && g.over <= 0, [g.note, g.answers.slice(0, 3), g.over]);
+  await c.close();
+}
+{
+  const c = await context(), p = await open(c, BASE + '?lang=en#/guide');
+  check('guide-english-unchanged', await p.evaluate(() => !document.querySelector('.bg-es') && /\bthe\b/.test(document.querySelector('.bg-answer').textContent)));
+  await c.close();
+}
+
 // Filters, the watchlist button and a confirm box work in Spanish.
 pg = await open(ctx, BASE + '#/auctions');
 await pg.selectOption('#sortSelect', { index: 2 }).catch(() => {});

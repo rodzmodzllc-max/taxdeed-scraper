@@ -103,12 +103,6 @@ const anims = (pg, sel) => pg.evaluate(sel => { const el = document.querySelecto
   const m = await pg.evaluate(() => { const e = document.getElementById('accountMenu'); return { a: e.getAnimations().map(x => x.animationName), o: getComputedStyle(e).transformOrigin }; });
   check('accountMenuScaleFade', m.a.includes('tdw-menu-in'), m);
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(250);
-  if (await pg.locator('#lookBtn').count()) {
-    await pg.click('#lookBtn'); await pg.waitForTimeout(20);
-    check('lookMenuScaleFade', (await anims(pg, '#lookMenu')).includes('tdw-menu-in'), await anims(pg, '#lookMenu'));
-    await pg.keyboard.press('Escape'); await pg.waitForTimeout(250);
-  }
-
   // 5. The Merged deck keeps its own transforms: no motion.css transform runs inside it.
   await pg.evaluate(() => { location.hash = '#/auctions'; }); await pg.waitForTimeout(1500);
   const deck = await pg.evaluate(() => { const s = document.getElementById('xpStage'); if (!s) return null; const out = []; s.querySelectorAll('*').forEach(e => e.getAnimations().forEach(a => { if (/^tdw-(page|menu|panel|sheet|drawer|toast)/.test(a.animationName || '')) out.push(a.animationName); })); const hover = s.querySelector('.prop-card'); return { out, propCards: !!hover }; });

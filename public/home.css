@@ -315,3 +315,23 @@ html[data-shell="v3"] .filters-panel .tog:not(#_){padding-top:.35rem;padding-bot
 #pageWatchlist .dash-empty,#pageWatchlist .empty-state{text-align:start}
 /* Merged, wide desktop: the list stage starts level with the columns beside it. */
 @media (min-width:1440px){ .auctions-body>#xpStage:not(#_){margin-top:1rem} }
+
+/* ---------- Clean header (owner, 2026-12-15) ----------
+   Laptops lost the avatar off the right edge. The header is now the brand, the
+   three ledgers, Map, Saved, search, the state and the avatar; Look and Guide
+   are in the avatar menu. */
+html[data-shell="v3"] .look-switch:not(#_){display:none!important}
+html[data-shell="v3"] .hdr-nav #hdrGuideBtn:not(#_){display:none!important}
+@media (min-width:1024px){
+  html[data-shell="v3"] .topbar .header-btns:not(#_),html[data-shell="v3"] .hdr-brand:not(#_){flex:0 0 auto}
+  html[data-shell="v3"] .topbar .global-search:not(#_){flex:1 1 120px!important}
+}
+/* A narrow laptop with five-figure counts: the small line under each name goes first. */
+@media (min-width:1024px) and (max-width:1179.98px){ html[data-shell="v3"] .hdr-nav .nav-count:not(#_){display:none!important} }
+.qm-view{align-items:center;justify-content:space-between;padding:.3rem .65rem;min-height:44px}
+.qm-view-name{display:flex;align-items:center;gap:.7rem;font-size:.9rem}
+.qm-seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.qm-seg button{min-height:38px;padding:.3rem .95rem;border:0;background:transparent;color:var(--ink);font:500 .84rem var(--font-sans);cursor:pointer}
+.qm-seg button[aria-pressed="true"]{background:var(--forest,#1F3A2E);color:#F8F8F5}
+html[data-theme="dark"] .qm-seg button[aria-pressed="true"]{color:#141C18}
+@media (pointer:coarse){ .qm-seg button{min-height:44px} }

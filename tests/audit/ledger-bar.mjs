@@ -125,7 +125,7 @@ const barState = pg => pg.evaluate(() => [...document.querySelectorAll('#navBott
   const pg = await open('index.html?bidlist=p1#/watchlist', { width: 1440, height: 900 });
   check('desktopBarHidden', await pg.evaluate(() => getComputedStyle(document.getElementById('navBottom')).display === 'none' && getComputedStyle(document.documentElement).getPropertyValue('--nav-bottom-h').trim() === '0px'), null);
   await pg.evaluate(() => document.querySelector('#pageWatchlist [data-action="viewdetails"]').click()); await pg.waitForTimeout(600);
-  const hit = await pg.evaluate(() => [...document.querySelectorAll('#hdrNav .nav-item')].every(el => { const r = el.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && h.closest('.nav-item') === el; }));
+  const hit = await pg.evaluate(() => [...document.querySelectorAll('#hdrNav .nav-item')].filter(e => e.offsetParent).every(el => { const r = el.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && h.closest('.nav-item') === el; }));
   check('desktopHeaderClickableWithModal', hit, null);
   const top = await pg.evaluate(() => ({ m: document.getElementById('detailModal').getBoundingClientRect().top, h: document.querySelector('.topbar').getBoundingClientRect().bottom }));
   check('desktopModalStartsUnderHeader', Math.abs(top.m - top.h) <= 2, top);

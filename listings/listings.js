@@ -8,7 +8,7 @@
   var box = document.getElementById("listings"), count = document.getElementById("lCount");
   if (!box) return;
   var state = box.dataset.state, view = box.dataset.view, cap = box.dataset.cap;
-  if (view) SRC = SRC.replace("v1.json", { sold: "fl-sold-prices-v1.json", calendar: "calendar-v1.json" }[view] || "under-v1.json");
+  if (view) SRC = SRC.replace("v1.json", { sold: "fl-sold-prices-v1.json", calendar: "calendar-v1.json", new: "new-v1.json" }[view] || "under-v1.json");
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -197,8 +197,41 @@
     box.replaceChildren.apply(box, out);
   }
 
+  // What TAXACQ first saw in the last 7 days. Counts per state and county, never a property.
+  function drawNew(doc) {
+    if (!(ageDays(doc.generated_at) < 4)) return message("These numbers have not been updated since " + (day(doc.generated_at) || "an unknown date") + ", so they are not shown.");
+    var list = Object.keys(doc.states || {}).filter(function (st) { return NAMES[st] && doc.states[st].total > 0; })
+      .sort(function (a, b) { return doc.states[b].total - doc.states[a].total; });
+    if (!list.length) return message("Nothing new in the last 7 days. New lists are checked every day.");
+    var all = list.reduce(function (n, st) { return n + doc.states[st].total; }, 0);
+    count.textContent = plural(all, "new property", "new properties") + " in " + plural(list.length, "state", "states") + " since " + day(doc.since) + ".";
+    count.hidden = false;
+    box.replaceChildren.apply(box, list.map(function (st) {
+      var s = doc.states[st], sec = el("section", "l-state"), ul = el("ul", "l-new");
+      sec.append(el("h2", "", NAMES[st]), el("p", "g-summary", plural(s.total, "new property", "new properties")));
+      s.counties.forEach(function (c, i) {
+        var li = el("li", i >= 8 ? "l-more" : ""), parts = [];
+        if (c.auctions) parts.push(num(c.auctions) + " going to auction");
+        if (c.available) parts.push(num(c.available) + " available without an auction");
+        li.append(el("strong", "", place(c.county, st)), el("span", "", parts.join(" · ")));
+        if (c.added) li.append(el("em", "", (st === "LA" ? "Parish" : "County") + " added to TAXACQ this week"));
+        li.hidden = i >= 8;
+        ul.append(li);
+      });
+      if (s.members_only) ul.append(el("li", "l-in", num(s.members_only) + (s.counties.length ? " more" : "") + " inside a free account"));
+      if (ul.children.length) sec.append(ul);
+      if (s.counties.length > 8) {
+        var b = el("button", "l-all", "Show all " + s.counties.length + (st === "LA" ? " parishes" : " counties"));
+        b.type = "button";
+        b.addEventListener("click", function () { ul.querySelectorAll("[hidden]").forEach(function (x) { x.hidden = false; }); b.remove(); });
+        sec.append(b);
+      }
+      return sec;
+    }));
+  }
+
   function draw(doc) {
-    if (view) return view === "sold" ? drawSold(doc) : view === "calendar" ? drawCalendar(doc) : drawUnder(doc);
+    if (view) return view === "sold" ? drawSold(doc) : view === "calendar" ? drawCalendar(doc) : view === "new" ? drawNew(doc) : drawUnder(doc);
     if (state) {
       var s = doc.states[state] || {}, list = one(open(s.listings));
       if (!list.length) return message("No current " + NAMES[state] + " listings to show right now. New lists are checked every day.");
@@ -224,5 +257,5 @@
   }
 
   fetch(SRC).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(draw)
-    .catch(function () { message(view === "calendar" ? "The sale dates could not be loaded. Reload the page to try again." : view === "sold" ? "The figures could not be loaded. Reload the page to try again." : "The listings could not be loaded. Reload the page, or create a free account to see the full list."); });
+    .catch(function () { message(view === "new" ? "The numbers could not be loaded. Reload the page to try again." : view === "calendar" ? "The sale dates could not be loaded. Reload the page to try again." : view === "sold" ? "The figures could not be loaded. Reload the page to try again." : "The listings could not be loaded. Reload the page, or create a free account to see the full list."); });
 })();
