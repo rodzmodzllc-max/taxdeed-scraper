@@ -8146,7 +8146,7 @@ await big.press('#globalSearchInput', 'Enter');
   results.learnVideoPlay = await ls.evaluate(() => {
     const d = document.getElementById('learnPlayer'), v = d && d.querySelector('video');
     return { open: !!(d && d.open), title: d && d.querySelector('h2').textContent.trim(), src: v && (/^blob:/.test(v.getAttribute('src') || '') ? new URL(v.dataset.file).pathname + new URL(v.dataset.file).search : v.getAttribute('src')),
-      captions: v ? [...v.querySelectorAll('track')].map(t => [t.kind, t.getAttribute('src')]) : [], played: [...new Set(window.__played)].filter(s => !/^blob:/.test(s)),   /* the fake file fails, so the player may fetch it and play that copy */
+      captions: v ? [...v.querySelectorAll('track')].map(t => [t.kind, t.getAttribute('src')]) : [], played: [...new Set(window.__played)].filter(s => !/^blob:|[?&]t=\d+$/.test(s)),   /* the fake file fails, so the player tries other ways (a fresh address, a copy) */
       focus: (document.activeElement || {}).id || null,
       offSite: !!document.querySelector('#lpVid-LIENS_CERTIFICATES[data-video-soon]') };
   });
