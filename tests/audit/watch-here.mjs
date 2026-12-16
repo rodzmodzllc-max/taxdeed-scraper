@@ -31,7 +31,7 @@ for (const w of [390, 1280]) for (const look of ['', 'look=merged&']) {
     check('not-now-is-kept-' + tag, await seen(p2) === '', await seen(p2)); } else check('asked-on-available-too-' + tag, false, 'nothing shown');
   await p2.close();
   const p3 = await open('?authtest=1'); const t = await p3.evaluate(() => document.getElementById('authGate').innerText);
-  check('slogan-on-the-front-page-' + tag, /Find what others overlook/i.test(t), t.slice(0, 200));
+  check('slogan-on-the-front-page-' + tag, /County tax sale lists, in one search/i.test(t), t.slice(0, 200));
   if (process.env.SHOT && !look) await p3.screenshot({ path: `${process.env.SHOT}/front-${w}.png` });
   await ctx.close();
 }
