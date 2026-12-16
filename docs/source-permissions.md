@@ -187,7 +187,7 @@ Every operation production performed on 2026-10-12 is allowed, on the basis it a
 - WI SCO V12, Jim Wells CAD, St. Louis parcels.
 - FDOR redistribution and the FDOR NAL bulk files.
 
-## Office replies (2026-11-04, second round 2026-11-05)
+## Office replies (2026-11-04, second round 2026-11-05, third round 2026-12-16)
 
 Replies from county offices are listed in `data/office_replies.csv`, each with the question it actually
 answered (`ROUTING_ONLY`, `TECHNICAL_ONLY` or `COMMERCIAL_USE`) and what it said about commercial use
@@ -212,7 +212,7 @@ The two replies on file:
 
 Neither reply covers the RealAuction auction sites (`fl_realauction`) or LienHub (`fl_lienhub_certificates`)
 for the same counties. Those are separate sources with their own terms. The original e-mails are not in this
-repository, and their received dates were not supplied, so neither is recorded.
+repository. Their received dates were not supplied then; Orange's was read from the mailbox on 2026-12-16.
 
 ### Second round (recorded 2026-11-05)
 
@@ -250,6 +250,24 @@ Collectors, Albany WY, Wood WI, Kaufman, Tarrant, Harris, Floyd, Collin, Dallas,
 Texas Comptroller, Maricopa AZ, the Minnesota Department of Revenue, Sherburne MN and Los Angeles County CA.
 Automatic acknowledgements with no substance are not recorded.
 
+### Third round (recorded 2026-12-16)
+
+Every thread in the outreach mailbox (inbox, archive, spam and trash) was listed again, read-only, and the replies
+not yet on file were read. This added 40 rows and the received date of the Orange County Comptroller's reply
+(2026-10-29). No permission record, publication decision or source changed.
+
+| Answer | Offices | Recorded |
+|---|---|---|
+| No objection to the facts described, on a subscription site | Albany WY, Wood WI, Charlotte FL and Citrus FL (Tax Collectors), Washington FL (Clerk) | `COMMERCIAL_USE`, `PERMITTED`, no authorization record. Each was asked about a few named facts beside a link to the office. None was asked about automated reading, bulk collection or retention, and none speaks for RealAuction or LienHub, where the Florida lists are hosted. |
+| Commercial reuse allowed under published terms | Miami-Dade ITD | `PERMITTED`, GIS and open data only. No tax-sale record is covered. |
+| Display not limited, paid use not named | Palm Beach Clerk (2026-11-09) | `COMMERCIAL_USE`, `NOT_ANSWERED`. Automated access was asked again on 2026-12-08. |
+| Public information, no statement on reuse | Maricopa AZ (2026-12-14) | `TECHNICAL_ONLY`, `NOT_ANSWERED`. It has no published terms and welcomes links. That is not permission. |
+| Asked questions before deciding | Shelby County Land Bank TN | `ROUTING_ONLY`. Answered on 2026-12-08; no decision yet. |
+| Use needs permission | Gulf FL Clerk (2026-11-06) | `PROHIBITED_WITHOUT_WRITTEN_AUTHORIZATION`, owner decision `PENDING` (below). |
+
+The other rows are routing answers. The December replies from the Volusia and Indian River Clerks gave list
+addresses and do not lift their earlier prohibitions. Acknowledgements with no substance are not recorded.
+
 ### Okaloosa stopped (2026-12-07)
 
 The Okaloosa County Clerk's Tax Deeds division replied on 2026-11-23 that its office does not authorize "automated
@@ -276,6 +294,9 @@ a public-records route, or keep the interim risk acceptance:
   records request is the route the reply leaves open. Deep links are already refused.
 - **Indian River County Clerk of Court & Comptroller**: no permission for commercial activities. The Indian
   River Lands Available page (`fl_laft_html`) is still read.
+- **Gulf County Clerk of Court**: its website information "is copyrighted and requires permission to use"
+  (2026-11-06). The Gulf Lands Available page (`fl_laft_html`) is still read; it had no active listing on
+  2026-12-16. The next step is a written permission request.
 
 Add a new reply as a row in `data/office_replies.csv`. A reply that grants something also needs a record in
 `harvesters/governance/authorization.py` and the matching permission rows. Then run
