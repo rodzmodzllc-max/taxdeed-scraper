@@ -96,6 +96,8 @@ export const SOURCE_LABELS = Object.freeze({
   az_maricopa_tax_deeded_land: ["OFFER_NEGOTIATED", "Total due at conveyance to State (county list)"],
   az_lapaz_tax_deeded_land: ["BID_SUBMISSION", "Total taxes, interest, dues, penalties & costs (county list)"],
   pa_schuylkill_repository: ["BID_SUBMISSION", "Opening bid"],
+  pa_beaver_repository: ["BID_SUBMISSION", "Total cost (county repository list)"],
+  mn_polk_tax_forfeited: ["OFFICIAL_PRICE", "Purchase price (county list)"],
   mn_stlouis_settlement_sale: ["OFFICIAL_PRICE", "Total price (county list)"],
   mn_itasca_tax_forfeited_otc: ["QUOTED_ON_REQUEST", "Appraised value (county list)"],
   mn_crowwing_otc: ["OFFICIAL_PRICE", "Sales price (county list)"],

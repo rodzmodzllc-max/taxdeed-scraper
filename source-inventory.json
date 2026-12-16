@@ -2257,6 +2257,50 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state CO; last completeness UNKNOWN",
+   "county": "Clear Creek",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Clear Creek County - co_clear_creek_county_held_liens; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "county-held tax lien certificates (LIENS & CERTIFICATES)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Clear Creek County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "CO:Clear Creek:co_clear_creek_county_held_liens",
+   "source_type": "DOCUMENT",
+   "state": "CO",
+   "url": "https://clearcreekcounty.us/329/County-held-Tax-Lien-Certificates"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Clear Creek",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "County held Tax Lien Certificates | Clear Creek County, CO",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Clear Creek County Treasurer",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:CO:Clear Creek:50",
+   "source_type": "GOVERNMENT",
+   "state": "CO",
+   "url": "https://clearcreekcounty.us/329/County-held-Tax-Lien-Certificates"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "verified capture, observed 2026-10-01",
    "county": "Douglas",
    "evidence": "Captured by scripts/capture_state_sources.py --five-state-pass3 (harvest-and-sync job=evidence, evidence_scope=five_state_pass3, run 36793980491, 2026-10-01) from the source's own page; process text with dates, times and office contacts kep",
@@ -2501,6 +2545,50 @@
    "source_type": "GOVERNMENT",
    "state": "CO",
    "url": "https://www.arcgis.com/home/item.html?id=beee3cca0e0e4c2382cdcf56166531c7"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state CO; last completeness UNKNOWN",
+   "county": "Weld",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Weld County - co_weld_county_held_liens; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "county-held tax lien certificates (LIENS & CERTIFICATES)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Weld County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "CO:Weld:co_weld_county_held_liens",
+   "source_type": "DOCUMENT",
+   "state": "CO",
+   "url": "https://www.weld.gov/Government/Departments/Treasurer-Public-Trustee/Treasurer/Tax-Lien-Sale-Information"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Weld",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "Tax Lien Sale Information - Weld County",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Weld County Treasurer",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:CO:Weld:49",
+   "source_type": "GOVERNMENT",
+   "state": "CO",
+   "url": "https://www.weld.gov/Government/Departments/Treasurer-Public-Trustee/Treasurer/Tax-Lien-Sale-Information"
   },
   {
    "access": "ACCESSIBLE",
@@ -7373,6 +7461,31 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state LA; last completeness UNKNOWN",
+   "county": "Orleans",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): New Orleans Redevelopment Authority - la_nora_uncommitted; LICENCE STATED BY THE SOURCE (CC0 1.0; quoted in restrictions); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "New Orleans Redevelopment Authority",
+   "roles": [
+    "acquisition",
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "LA:Orleans:la_nora_uncommitted",
+   "source_type": "DOCUMENT",
+   "state": "LA",
+   "url": "https://data.nola.gov/d/5ktx-e9wc"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "columns verified live; enrichment sprint evidence (2026-10-01): licence run 36832227666; field names and assessment_num shape run 36835470121. All-sources engine deep probe (run 36922621158, 2026-10-01): 10,157 of 10,334 AVAILABLE rows match exactly on assessment_num; legal_description is populated on about 60% of the matched records, so it is now mapped (fill-blank only - the adjudicated list's own legal description keeps precedence).",
    "county": "STATEWIDE",
    "evidence": "enrichment sprint evidence (2026-10-01): licence run 36832227666; field names and assessment_num shape run 36835470121. All-sources engine deep probe (run 36922621158, 2026-10-01): 10,157 of 10,334 AVAILABLE rows match exactly on assessment_num; legal_description is populated on about 60% of the matched records, so it is now mapped (fill-blank only - the adjudicated list's own legal description keeps precedence).",
@@ -9835,6 +9948,30 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state MN; last completeness UNKNOWN",
+   "county": "Polk",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Polk County - mn_polk_tax_forfeited; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Polk County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "MN:Polk:mn_polk_tax_forfeited",
+   "source_type": "GOVERNMENT",
+   "state": "MN",
+   "url": "https://www.polkcountymn.gov/190/Forfeited-Property-Currently-for-Sale"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state MN; last completeness UNKNOWN",
    "county": "Ramsey",
    "evidence": "LIVE CAPTURE 2026-10-04 (GitHub Actions runs 37203515518, 37203652975, 37203694092, 37203843581, 37204541253): Ramsey County - mn_ramsey_tax_forfeit; OWNER PUBLICATION DECISION 2026-10-26 (legal review pending); docs/available-expansion-2026-10.md",
    "governance": "APPROVED",
@@ -10564,6 +10701,190 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Beaver",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Beaver County - pa_beaver_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Beaver County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "PA:Beaver:pa_beaver_repository",
+   "source_type": "DOCUMENT",
+   "state": "PA",
+   "url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Beaver",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "Beaver County - Sale of Property From The Repository",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Beaver County Assessment Office / Tax Claim Bureau",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:PA:Beaver:44",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Blair",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Blair County - pa_blair_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Blair County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "PA:Blair:pa_blair_repository",
+   "source_type": "DOCUMENT",
+   "state": "PA",
+   "url": "https://www.blaircountypa.gov/departments/tax-claim/property-lists"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Blair",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "Blair County - Repository List Sales",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Blair County Tax Claim Bureau",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:PA:Blair:45",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://www.blaircountypa.gov/departments/tax-claim/repository-list-sales"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Delaware",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Delaware County - pa_delaware_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Delaware County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "PA:Delaware:pa_delaware_repository",
+   "source_type": "DOCUMENT",
+   "state": "PA",
+   "url": "https://www.delcopa.gov/treasurer/repositorysale"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Delaware",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "Delaware County - Repository Sales Information",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Delaware County Tax Claim Bureau",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:PA:Delaware:46",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://www.delcopa.gov/treasurer/repositorysale"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Elk",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Elk County - pa_elk_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Elk County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "PA:Elk:pa_elk_repository",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://countyofelkpa.gov/repository-sale-properties/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Elk",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "Repository Properties - Elk County",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Elk County Tax Claim Bureau",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:PA:Elk:48",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://countyofelkpa.gov/elk-county-offices/tax-claim-bureau/repository-properties/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
    "county": "Erie",
    "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: 2026-Repository-List-PUBLIC.xlsx linked as 'Repository List' on the Tax Sales page; 167 parcels, 7 'PENDING'): Erie County - pa_erie_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
    "governance": "APPROVED",
@@ -10722,6 +11043,31 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Philadelphia",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): City of Philadelphia / Philadelphia Land Bank - pa_philadelphia_lama_available; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "City of Philadelphia / Philadelphia Land Bank",
+   "roles": [
+    "acquisition",
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "PA:Philadelphia:pa_philadelphia_lama_available",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://phillylandbank.org/view-properties-map/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
    "county": "Schuylkill",
    "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: 'Repository Listing as of 7-13-26' linked on the Repository page; 378 parcels): Schuylkill County - pa_schuylkill_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
    "governance": "APPROVED",
@@ -10742,6 +11088,52 @@
    "source_type": "DOCUMENT",
    "state": "PA",
    "url": "https://schuylkillcountytaxclaim.com/repository/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Venango",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Venango County - pa_venango_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Venango County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "PA:Venango:pa_venango_repository",
+   "source_type": "DOCUMENT",
+   "state": "PA",
+   "url": "https://www.venangocountypa.gov/departments/tax_claim_bureau.php"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Venango",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "Venango County Tax Claim Bureau - Basic Information Regarding Tax Sales",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Venango County Tax Claim Bureau",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:PA:Venango:47",
+   "source_type": "DOCUMENT",
+   "state": "PA",
+   "url": "https://www.venangocountypa.gov/Documents/Departments/Tax%20Claim/Tax%20Claim%20Basic%20Information%20Regarding%20Tax%20Sales.pdf"
   },
   {
    "access": "ACCESSIBLE",
@@ -17068,15 +17460,15 @@
    "sources": 6
   },
   "CO": {
-   "APPROVED": 11,
+   "APPROVED": 15,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
-    "DOCUMENT": 1,
+    "DOCUMENT": 3,
     "GIS": 3,
-    "GOVERNMENT": 7
+    "GOVERNMENT": 9
    },
-   "sources": 11
+   "sources": 15
   },
   "FL": {
    "APPROVED": 192,
@@ -17093,16 +17485,16 @@
    "sources": 207
   },
   "LA": {
-   "APPROVED": 8,
+   "APPROVED": 9,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 3,
    "by_type": {
-    "DOCUMENT": 2,
+    "DOCUMENT": 3,
     "GIS": 3,
     "GOVERNMENT": 5,
     "PUBLIC_NOTICE": 1
    },
-   "sources": 11
+   "sources": 12
   },
   "MI": {
    "APPROVED": 100,
@@ -17117,15 +17509,15 @@
    "sources": 102
   },
   "MN": {
-   "APPROVED": 14,
+   "APPROVED": 15,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "DOCUMENT": 4,
     "GIS": 2,
-    "GOVERNMENT": 8
+    "GOVERNMENT": 9
    },
-   "sources": 14
+   "sources": 15
   },
   "MO": {
    "APPROVED": 7,
@@ -17160,15 +17552,15 @@
    "sources": 10
   },
   "PA": {
-   "APPROVED": 11,
+   "APPROVED": 22,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
-    "DOCUMENT": 3,
+    "DOCUMENT": 8,
     "GIS": 2,
-    "GOVERNMENT": 6
+    "GOVERNMENT": 12
    },
-   "sources": 11
+   "sources": 22
   },
   "SC": {
    "APPROVED": 12,

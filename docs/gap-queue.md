@@ -2,9 +2,9 @@
 
 Generated from public/acquisition-evidence.json, data/current_state/state-coverage.json, data/acquisition_candidate_pages.csv and the registry. Counts only.
 
-- Acquisition-path units: 277 total, 179 unresolved (NEEDS_REVIEW 11, NOT_FOUND 162, UNAVAILABLE 6, VERIFIED 98).
+- Acquisition-path units: 285 total, 181 unresolved (NEEDS_REVIEW 12, NOT_FOUND 163, UNAVAILABLE 6, VERIFIED 104).
 - State x ledger units: 45 total (CURRENT 12, OFFERED_SOURCE_NOT_IMPLEMENTED 1, OFFERED_VERIFIED_EMPTY 1, RECORDS_WITHHELD_NO_PATH 1, RULES_NOT_VERIFIED 19, SOURCE_FAILED_OR_STALE 4, SOURCE_IMPLEMENTED_NEVER_READ 7).
-- Queue: 212 entries - by category A 2, B 4, C 39, D 7, E 2, F 158; completable now from the repository: 2.
+- Queue: 214 entries - by category A 2, B 4, C 40, D 7, E 2, F 159; completable now from the repository: 2.
 
 ## A. implementable now from repository data or an accessible official source (2)
 
@@ -22,7 +22,7 @@ Generated from public/acquisition-evidence.json, data/current_state/state-covera
 | TN Shelby (tn_shelby_landbank) | AVAILABLE | NEEDS_REVIEW | yes | yes | n/a | no | Implement OCR extraction of the scanned process packet, then record the evidence row |
 | WY * | LIENS_CERTIFICATES | OFFERED_SOURCE_NOT_IMPLEMENTED | yes | no | no | no | Implement the adapter for the known source (registry candidate), gated and fixture-validated first |
 
-## C. needs official evidence through the approved capture mechanism (job=evidence) (39)
+## C. needs official evidence through the approved capture mechanism (job=evidence) (40)
 
 | Unit | Ledger | Status | Source reachable | Approved | Rule verified | Process verified | Next action |
 |---|---|---|---|---|---|---|---|
@@ -31,6 +31,7 @@ Generated from public/acquisition-evidence.json, data/current_state/state-covera
 | FL Miami-Dade (fl_laft_realtdm) | AVAILABLE | NOT_FOUND | yes | yes | n/a | no | Capture the identified candidate page(s) with job=evidence, read the digest, record a verified evidence row or an outcome |
 | FL Polk (fl_laft_realtdm) | AVAILABLE | NOT_FOUND | yes | yes | n/a | no | Capture the identified candidate page(s) with job=evidence, read the digest, record a verified evidence row or an outcome |
 | FL Putnam (fl_laft_html) | AVAILABLE | NOT_FOUND | yes | yes | n/a | no | Capture the identified candidate page(s) with job=evidence, read the digest, record a verified evidence row or an outcome |
+| LA Orleans (la_nora_uncommitted) | AVAILABLE | NEEDS_REVIEW | yes | yes | n/a | no | Capture the identified official page(s) with job=evidence (acquisition_candidates scope), read the digest, record a verified evidence row |
 | MI Wayne (mi_detroit_landbank_programs) | AVAILABLE | NEEDS_REVIEW | yes | yes | n/a | no | Capture the identified official page(s) with job=evidence (acquisition_candidates scope), read the digest, record a verified evidence row |
 | MI Wayne (mi_wayne_county_landbank) | AVAILABLE | NEEDS_REVIEW | yes | yes | n/a | no | Capture the identified official page(s) with job=evidence (acquisition_candidates scope), read the digest, record a verified evidence row |
 | PA Allegheny (pa_pittsburgh_city_property) | AVAILABLE | NEEDS_REVIEW | yes | yes | n/a | no | Capture the identified official page(s) with job=evidence (acquisition_candidates scope), read the digest, record a verified evidence row |
@@ -85,7 +86,7 @@ Generated from public/acquisition-evidence.json, data/current_state/state-covera
 | TX * | AUCTIONS | SOURCE_FAILED_OR_STALE | yes | yes | no | yes | Manual-only source by owner decision (job=texas); a read happens only when the owner dispatches it |
 | TX * | AVAILABLE | SOURCE_FAILED_OR_STALE | yes | yes | no | yes | Manual-only source by owner decision (job=texas); a read happens only when the owner dispatches it |
 
-## F. the jurisdiction's process or product cannot yet be established authoritatively (158)
+## F. the jurisdiction's process or product cannot yet be established authoritatively (159)
 
 | Unit | Ledger | Status | Source reachable | Approved | Rule verified | Process verified | Next action |
 |---|---|---|---|---|---|---|---|
@@ -127,6 +128,7 @@ Generated from public/acquisition-evidence.json, data/current_state/state-covera
 | MN Crow Wing (mn_crowwing_otc) | AVAILABLE | NOT_FOUND | unknown | yes | n/a | no | No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it |
 | MN Hubbard (mn_hubbard_tfl_otc) | AVAILABLE | NOT_FOUND | unknown | yes | n/a | no | No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it |
 | MN Itasca (mn_itasca_tax_forfeited_otc) | AVAILABLE | NOT_FOUND | unknown | yes | n/a | no | No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it |
+| MN Polk (mn_polk_tax_forfeited) | AVAILABLE | NOT_FOUND | unknown | yes | n/a | no | No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it |
 | MN Ramsey (mn_stpaul_hra_properties) | AVAILABLE | NOT_FOUND | unknown | yes | n/a | no | No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it |
 | MN St. Louis (mn_stlouis_settlement_sale) | AVAILABLE | NOT_FOUND | unknown | yes | n/a | no | No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it |
 | MO Jackson (mo_kc_landbank) | AVAILABLE | NOT_FOUND | unknown | yes | n/a | no | No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it |

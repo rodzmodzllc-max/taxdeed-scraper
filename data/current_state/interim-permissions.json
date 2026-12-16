@@ -2605,6 +2605,120 @@
    ],
    "conditions": [],
    "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_clear_creek_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_clear_creek_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_clear_creek_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_clear_creek_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_clear_creek_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_clear_creek_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_clear_creek_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "link",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_clear_creek_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_clear_creek_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "parse",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_clear_creek_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_clear_creek_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_clear_creek_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
    "effective_on": "2026-09-30",
    "evidence_date": "2026-09-30",
    "evidence_ref": "data/county_source_registry.csv co_morgan_county_held_certificates restrictions ('No explicit reuse licence ... approved for publication by the owner on 2026-09-30')",
@@ -2982,6 +3096,120 @@
    "operation": "store",
    "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
    "source_id": "co_saguache_tax_sale",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_weld_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_weld_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_weld_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_weld_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_weld_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_weld_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_weld_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "link",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_weld_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_weld_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "parse",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_weld_county_held_liens",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv co_weld_county_held_liens; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "co_weld_county_held_liens",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -7529,6 +7757,120 @@
   {
    "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv mn_polk_tax_forfeited; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "MN",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "mn_polk_tax_forfeited",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv mn_polk_tax_forfeited; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "MN",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "mn_polk_tax_forfeited",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv mn_polk_tax_forfeited; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "MN",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "mn_polk_tax_forfeited",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv mn_polk_tax_forfeited; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "MN",
+   "operation": "link",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "mn_polk_tax_forfeited",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv mn_polk_tax_forfeited; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "MN",
+   "operation": "parse",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "mn_polk_tax_forfeited",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv mn_polk_tax_forfeited; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "MN",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "mn_polk_tax_forfeited",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)",
     "harvesters/governance/discovery_guard.py (discover, by URL)"
    ],
@@ -9509,6 +9851,462 @@
    "dataset": "*",
    "effective_on": "2026-10-26",
    "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_beaver_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_beaver_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_beaver_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_beaver_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_beaver_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_beaver_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_beaver_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "link",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_beaver_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_beaver_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "parse",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_beaver_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_beaver_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_beaver_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_blair_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_blair_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_blair_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_blair_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_blair_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_blair_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_blair_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "link",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_blair_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_blair_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "parse",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_blair_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_blair_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_blair_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_delaware_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_delaware_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_delaware_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_delaware_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_delaware_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_delaware_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_delaware_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "link",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_delaware_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_delaware_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "parse",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_delaware_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_delaware_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_delaware_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_elk_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_elk_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_elk_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_elk_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_elk_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_elk_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_elk_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "link",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_elk_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_elk_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "parse",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_elk_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_elk_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_elk_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
    "evidence_ref": "data/county_source_registry.csv pa_erie_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-10)",
    "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
    "expires_on": "2027-04-12",
@@ -9818,6 +10616,120 @@
   {
    "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_philadelphia_lama_available; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_philadelphia_lama_available",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_philadelphia_lama_available; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_philadelphia_lama_available",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_philadelphia_lama_available; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_philadelphia_lama_available",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_philadelphia_lama_available; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "link",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_philadelphia_lama_available",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_philadelphia_lama_available; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "parse",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_philadelphia_lama_available",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_philadelphia_lama_available; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_philadelphia_lama_available",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)",
     "harvesters/governance/discovery_guard.py (discover, by URL)"
    ],
@@ -10047,6 +10959,120 @@
    "operation": "store",
    "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
    "source_id": "pa_schuylkill_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_venango_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "discover",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_venango_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_venango_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "display",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_venango_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_venango_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "fetch",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_venango_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_venango_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "link",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_venango_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_venango_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "parse",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_venango_repository",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "scripts/source_publication.py (collectable / publishable)",
+    "harvesters/governance/publication_state.py (display)"
+   ],
+   "conditions": [],
+   "dataset": "*",
+   "effective_on": "2026-10-26",
+   "evidence_date": "2026-10-26",
+   "evidence_ref": "data/county_source_registry.csv pa_venango_repository; docs/new-sources-2026-10-26.md (owner decision 2026-10-26; added on the owner's instruction of 2026-12-16)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "store",
+   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
+   "source_id": "pa_venango_repository",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -15977,12 +17003,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 803
+   "2027-04-12": 857
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 68
   },
-  "records": 803,
-  "sources": 196
+  "records": 857,
+  "sources": 205
  }
 }

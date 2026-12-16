@@ -997,6 +997,18 @@
   "CO": {
    "county_procedures": [
     {
+     "county": "Clear Creek",
+     "evidence": "Clear Creek County's 'County held Tax Lien Certificates' page: purchase at the Clear Creek County Treasurer's Office; the linked list gives each certificate's purchase price for the month",
+     "evidence_url": "https://clearcreekcounty.us/329/County-held-Tax-Lien-Certificates",
+     "instructions": "Purchase at the Clear Creek County Treasurer's Office.",
+     "observed_on": "2026-12-16",
+     "office": "Clear Creek County Treasurer",
+     "path_type": "in_person",
+     "source_id": "co_clear_creek_county_held_liens",
+     "source_title": "County held Tax Lien Certificates | Clear Creek County, CO",
+     "steps": "Review the county-held certificate list | Purchase at the Clear Creek County Treasurer's Office for the list's purchase price of the month"
+    },
+    {
      "county": "Douglas",
      "evidence": "Douglas County's 'Request for Assignment of County-Held Tax Lien' (PDF) and the Tax Liens dataset's own note 'For current payoff amount please call the Douglas County Treasurer's office'; the form states 'All County held liens on the parcel listed below MUST be redeemed if assignment is granted'",
      "evidence_url": "https://www.douglasco.gov/documents/request-for-assignment-of-county-held.pdf/",
@@ -1031,6 +1043,18 @@
      "source_id": "co_morgan_treasurer_deed_auctions",
      "source_title": "Bidding Rules and Information | Morgan County",
      "steps": "Register with the Morgan County Treasurer's office before the auction | Attend on the listed auction date (Wednesdays at 9:30 a.m.) and bid verbally; minimum increment $5.00 | Pay by noon the same day"
+    },
+    {
+     "county": "Weld",
+     "evidence": "Weld County's Tax Lien Sale Information page lists county-held liens available for assignment and tells buyers to contact the office before sending certified funds, to verify that the lien is still available and what the current total is; a $5.00 assignment fee is added to each lien",
+     "evidence_url": "https://www.weld.gov/Government/Departments/Treasurer-Public-Trustee/Treasurer/Tax-Lien-Sale-Information",
+     "instructions": "There will be a $5.00 assignment fee added to each lien purchased. Contact our office prior to submitting certified funds and verify that the lien is still available and what the current total is.",
+     "observed_on": "2026-12-16",
+     "office": "Weld County Treasurer",
+     "path_type": "quoted_amount",
+     "source_id": "co_weld_county_held_liens",
+     "source_title": "Tax Lien Sale Information - Weld County",
+     "steps": "Contact the Treasurer's office to verify the lien is still available and the current total | New investors complete the Investor Registration Forms | Send certified funds for the total plus the $5.00 assignment fee for each lien"
     }
    ],
    "county_rules": [
@@ -1117,6 +1141,90 @@
      "topic": "acquisition_procedure_liens_certificates",
      "verified_on": "2026-09-30",
      "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Clear Creek",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: CO/co_clear_creek_county_held_liens/Clear Creek (in_person; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Clear Creek County Treasurer",
+     "related_sources": "co_clear_creek_county_held_liens",
+     "scope": "county",
+     "source_title": "County held Tax Lien Certificates | Clear Creek County, CO",
+     "source_url": "https://clearcreekcounty.us/329/County-held-Tax-Lien-Certificates",
+     "state": "CO",
+     "statement": "Clear Creek County's 'County held Tax Lien Certificates' page: purchase at the Clear Creek County Treasurer's Office; the linked list gives each certificate's purchase price for the month",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Weld",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: CO/co_weld_county_held_liens/Weld (quoted_amount; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Weld County Treasurer",
+     "related_sources": "co_weld_county_held_liens",
+     "scope": "county",
+     "source_title": "Tax Lien Sale Information - Weld County",
+     "source_url": "https://www.weld.gov/Government/Departments/Treasurer-Public-Trustee/Treasurer/Tax-Lien-Sale-Information",
+     "state": "CO",
+     "statement": "Weld County's Tax Lien Sale Information page lists county-held liens available for assignment and tells buyers to contact the office before sending certified funds, to verify that the lien is still available and what the current total is; a $5.00 assignment fee is added to each lien",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Clear Creek",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: CO/co_clear_creek_county_held_liens/Clear Creek (in_person; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "LIENS_CERTIFICATES",
+     "office": "Clear Creek County Treasurer",
+     "related_sources": "co_clear_creek_county_held_liens",
+     "scope": "county",
+     "source_title": "County held Tax Lien Certificates | Clear Creek County, CO",
+     "source_url": "https://clearcreekcounty.us/329/County-held-Tax-Lien-Certificates",
+     "state": "CO",
+     "statement": "Clear Creek County's 'County held Tax Lien Certificates' page: purchase at the Clear Creek County Treasurer's Office; the linked list gives each certificate's purchase price for the month",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_liens_certificates",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Weld",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: CO/co_weld_county_held_liens/Weld (quoted_amount; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "LIENS_CERTIFICATES",
+     "office": "Weld County Treasurer",
+     "related_sources": "co_weld_county_held_liens",
+     "scope": "county",
+     "source_title": "Tax Lien Sale Information - Weld County",
+     "source_url": "https://www.weld.gov/Government/Departments/Treasurer-Public-Trustee/Treasurer/Tax-Lien-Sale-Information",
+     "state": "CO",
+     "statement": "Weld County's Tax Lien Sale Information page lists county-held liens available for assignment and tells buyers to contact the office before sending certified funds, to verify that the lien is still available and what the current total is; a $5.00 assignment fee is added to each lien",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_liens_certificates",
+     "verified_on": "2026-12-16",
+     "version": "1"
     }
    ],
    "history": [],
@@ -1170,7 +1278,22 @@
      "status": "TRACKED"
     },
     "AVAILABLE": {
-     "coverage": [],
+     "coverage": [
+      {
+       "county": "Clear Creek",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": []
+      },
+      {
+       "county": "Weld",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": []
+      }
+     ],
      "eligibility": "NOT_VERIFIED",
      "eligibility_basis": "No Colorado post-sale source is tracked and no statute has been read.",
      "meaning": "Property held by the county after a tax sale (not tracked).",
@@ -1179,6 +1302,19 @@
     },
     "LIENS_CERTIFICATES": {
      "coverage": [
+      {
+       "county": "Clear Creek",
+       "procedures": [
+        "acquisition_procedure_liens_certificates"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "co_clear_creek_county_held_liens"
+        }
+       ]
+      },
       {
        "county": "Douglas",
        "procedures": [
@@ -1205,14 +1341,27 @@
          "source_id": "co_morgan_county_held_certificates"
         }
        ]
+      },
+      {
+       "county": "Weld",
+       "procedures": [
+        "acquisition_procedure_liens_certificates"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "co_weld_county_held_liens"
+        }
+       ]
       }
      ],
      "eligibility": "COUNTY_DEPENDENT",
-     "eligibility_basis": "Morgan County's county-held certificates and Douglas County's county-held liens (approved sources) are read in production.",
+     "eligibility_basis": "Morgan County's and Clear Creek County's county-held certificates and Douglas and Weld counties' county-held liens (approved sources) are read in production.",
      "eligibility_source_url": "https://morgancounty.colorado.gov/county-held-tax-lien-sale-certificates",
      "eligibility_verified_on": "2026-09-30",
      "meaning": "County-held tax lien certificates offered for assignment by the treasurer; the lien, not the land.",
-     "note": "Morgan County certificates and Douglas County county-held liens.",
+     "note": "Morgan County certificates and the county-held liens of Douglas, Weld and Clear Creek counties (Weld and Clear Creek since 2026-12-16).",
      "office": "County Treasurer",
      "status": "TRACKED"
     }
@@ -3621,14 +3770,24 @@
          "source_id": "la_ebr_adjudicated"
         }
        ]
+      },
+      {
+       "county": "Orleans",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "la_nora_uncommitted"
+        }
+       ]
       }
      ],
      "eligibility": "COUNTY_DEPENDENT",
-     "eligibility_basis": "East Baton Rouge Parish publishes its adjudicated-property list as Public Domain open data (la_ebr_adjudicated, approved) and the Parish Attorney's purchase process is a verified evidence row. No other parish has a source.",
+     "eligibility_basis": "East Baton Rouge Parish publishes its adjudicated-property list as Public Domain open data (la_ebr_adjudicated, approved) and the Parish Attorney's purchase process is a verified evidence row. In New Orleans the New Orleans Redevelopment Authority publishes its own inventory not under contract as CC0 open data (la_nora_uncommitted); the City's own adjudicated property has no readable list.",
      "eligibility_source_url": "https://www.brla.gov/DocumentCenter/View/795/Adjudicated-Memo-PDF",
      "eligibility_verified_on": "2026-10-01",
-     "meaning": "Property adjudicated to the parish after no bid at the tax sale, offered through the parish's own process (a dated list, never 'available now').",
-     "note": "East Baton Rouge adjudicated property (a dated list).",
+     "meaning": "Property adjudicated to the parish after no bid at the tax sale, offered through the parish's own process (a dated list, never 'available now'); and, in New Orleans, lots the Redevelopment Authority holds and lists as not under contract.",
+     "note": "East Baton Rouge adjudicated property (a dated list) and the New Orleans Redevelopment Authority's properties not under contract (since 2026-12-16).",
      "office": "Parish Attorney's Office (East Baton Rouge Parish)",
      "status": "TRACKED"
     },
@@ -4894,6 +5053,16 @@
        ]
       },
       {
+       "county": "Polk",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "mn_polk_tax_forfeited"
+        }
+       ]
+      },
+      {
        "county": "Ramsey",
        "procedures": [
         "tax_forfeit_sale",
@@ -4928,7 +5097,7 @@
      "eligibility_source_url": "https://maps.co.ramsey.mn.us/arcgis/rest/services/PRR/TaxForfeitLand_PublicData/MapServer/0",
      "eligibility_verified_on": "2026-10-04",
      "meaning": "Tax-forfeited land the county offers for purchase.",
-     "note": "Ramsey County tax-forfeited land, Hubbard County over-the-counter land, St. Louis, Itasca and Crow Wing County over-the-counter lists (since 2026-12-10) and Saint Paul HRA land, collected since 2026-10-26 (all approved for customer publication 2026-10-26; legal review pending).",
+     "note": "Ramsey County tax-forfeited land, Hubbard County over-the-counter land, St. Louis, Itasca and Crow Wing County over-the-counter lists (since 2026-12-10), Polk County's forfeited property page (since 2026-12-16) and Saint Paul HRA land, collected since 2026-10-26 (all approved for customer publication 2026-10-26; legal review pending).",
      "office": "Ramsey County (tax-forfeited land)",
      "status": "TRACKED"
     },
@@ -5267,6 +5436,54 @@
   "PA": {
    "county_procedures": [
     {
+     "county": "Beaver",
+     "evidence": "Beaver County's 'Sale Of Property From The Repository Of Unsold Property' page: applications are available at the Beaver County Assessment Office, the minimum bid acceptable is the record costs on the parcel's docket, and the affected taxing authorities must give written consent to the sale",
+     "evidence_url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository",
+     "instructions": "Applications Available at the Beaver County Assessment Office ... The minimum bid acceptable to the Tax Claim Bureau will be the record costs as they appear on the dockets of each individual parcel in the Repository of unsold properties; this does not constitute market value.",
+     "observed_on": "2026-12-16",
+     "office": "Beaver County Assessment Office / Tax Claim Bureau",
+     "path_type": "county_instructions",
+     "source_id": "pa_beaver_repository",
+     "source_title": "Beaver County - Sale of Property From The Repository",
+     "steps": "Get the application from the Beaver County Assessment Office | Bid at least the record costs on the parcel's docket | The affected taxing authorities must consent in writing before the sale"
+    },
+    {
+     "county": "Blair",
+     "evidence": "Blair County's Repository List Sales page: to place a bid on a listed property, download and complete the Bid Form and the Bidder Verification form; the 'Offer to Purchase Real Estate at Repository Sale' form is returned to the Tax Claim Bureau, which rejects or accepts the offer",
+     "evidence_url": "https://www.blaircountypa.gov/departments/tax-claim/repository-list-sales",
+     "instructions": "To place a bid on a property listed on the Blair County Repository List, you must download and complete the following forms: 1. Bid Form ... 2. Bidder Verification form",
+     "observed_on": "2026-12-16",
+     "office": "Blair County Tax Claim Bureau",
+     "path_type": "application_download",
+     "source_id": "pa_blair_repository",
+     "source_title": "Blair County - Repository List Sales",
+     "steps": "Call the Tax Claim Bureau to confirm the property is still on the list | Complete the Bid Form and the Bidder Verification form | Return them to the Tax Claim Bureau, which accepts or rejects the offer"
+    },
+    {
+     "county": "Delaware",
+     "evidence": "Delaware County's Repository Sales Information page and its 2026 instructions: all parcels on the Repository List are available for purchase, the bid starts at $1,000.00, the municipality where the property lies must give a consent letter first, and the application, consent letter, notarized affidavit and a money order go to the Tax Claim Bureau; Chester City has its own conditions",
+     "evidence_url": "https://www.delcopa.gov/treasurer/repositorysale",
+     "instructions": "All parcels on the Repository List are available for purchase. The bid starts at $1,000.00 and are sold free and clear of all delinquent taxes and liens.",
+     "observed_on": "2026-12-16",
+     "office": "Delaware County Tax Claim Bureau",
+     "path_type": "application_download",
+     "source_id": "pa_delaware_repository",
+     "source_title": "Delaware County - Repository Sales Information",
+     "steps": "Complete the county's Repository Application/Bid Form | Take it to the municipality where the property lies and get its consent letter | Bring the application, the consent letter, the notarized affidavit and a money order for the bid to the Tax Claim Bureau | For Chester City property, follow the Chester City Repository Conditions of Sale instead"
+    },
+    {
+     "county": "Elk",
+     "evidence": "Elk County's Repository Properties page: the listed properties can be bid on at any time, on the bidders form printed online or picked up at the Tax Claim Office; the minimum bid is $500.00; the county, municipality and school have 30 days to approve or deny the bid",
+     "evidence_url": "https://countyofelkpa.gov/elk-county-offices/tax-claim-bureau/repository-properties/",
+     "instructions": "The properties listed on the repository sale list are available at any time to bid on. ... You may either print out the bidders form online or stop by the Tax Claim Office and pick one up. The minimum bid is $500.00 ... The taxing bodies have 30 days to approve or deny the bid.",
+     "observed_on": "2026-12-16",
+     "office": "Elk County Tax Claim Bureau",
+     "path_type": "county_instructions",
+     "source_id": "pa_elk_repository",
+     "source_title": "Repository Properties - Elk County",
+     "steps": "Print the bidders form or pick one up at the Tax Claim Office | Bid at least $500.00 and, where there is a building, state whether you will rehabilitate or demolish it | The county, municipality and school district approve or deny the bid within 30 days | If approved, pay the total in the county's letter and sign the rehabilitation or demolition contract where one applies"
+    },
+    {
      "county": "Fayette",
      "evidence": "Fayette County Tax Claim Bureau: 'If the property still does not sell, it is put on our Repository List and can be bid on at any time.' 'We keep the sealed bids in a lockbox.' 'We open the envelopes on the first Tuesday of the month at 10:00 a.m.' 'It is the decision of the authorities to accept or reject your bid. (Municipality and School District)' 'We will notify you by mail within 30-45 days of the decision.' The Repository Sale page links the 'Repository Bid Form' and 'Repository Affidavit'",
      "evidence_url": "https://www.fayettecountypa.org/269/Tax-Claim-Bureau",
@@ -5277,6 +5494,18 @@
      "source_id": "pa_fayette_repository",
      "source_title": "Tax Sale Information | Fayette County, PA",
      "steps": "Complete one Repository Sale Sealed Bid Form per parcel, with the Affidavit of Bidder(s) | Enclose a money order, certified check, or cashier's check for the bid amount in an envelope marked 'Sealed Repository Bid' | Bids are opened on the first Tuesday of the month at 10:00 a.m.; the municipality and school district accept or reject the bid, and the bureau notifies by mail within 30-45 days"
+    },
+    {
+     "county": "Venango",
+     "evidence": "Venango County's 'Basic Information Regarding Tax Sales': unsold property goes on the Repository List and can be bid on at any time; the taxing authorities accept or reject the bid and have up to 60 days; the Bureau notifies the bidder by mail and payment is then due. The county posts a 'Repository for Unsold Properties' bid form",
+     "evidence_url": "https://www.venangocountypa.gov/Documents/Departments/Tax%20Claim/Tax%20Claim%20Basic%20Information%20Regarding%20Tax%20Sales.pdf",
+     "instructions": "If the property still does not sell, it is put on our Repository List and can be bid on at any time. It is the decision of the taxing authorities to accept or reject your bid. They have up to 60 days to notify the Tax Claim Bureau of their decision. We will then notify you by mail of the decision.",
+     "observed_on": "2026-12-16",
+     "office": "Venango County Tax Claim Bureau",
+     "path_type": "application_download",
+     "source_id": "pa_venango_repository",
+     "source_title": "Venango County Tax Claim Bureau - Basic Information Regarding Tax Sales",
+     "steps": "Complete the county's Repository for Unsold Properties bid form | Send it to the Tax Claim Bureau | The taxing authorities accept or reject it within 60 days and the Bureau writes to you | Pay the bid price and closing costs when you receive the notice"
     }
    ],
    "county_rules": [
@@ -5321,6 +5550,111 @@
      "topic": "acquisition_procedure_available",
      "verified_on": "2026-10-26",
      "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Beaver",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_beaver_repository/Beaver (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Beaver County Assessment Office / Tax Claim Bureau",
+     "related_sources": "pa_beaver_repository",
+     "scope": "county",
+     "source_title": "Beaver County - Sale of Property From The Repository",
+     "source_url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository",
+     "state": "PA",
+     "statement": "Beaver County's 'Sale Of Property From The Repository Of Unsold Property' page: applications are available at the Beaver County Assessment Office, the minimum bid acceptable is the record costs on the parcel's docket, and the affected taxing authorities must give written consent to the sale",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Blair",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_blair_repository/Blair (application_download; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Blair County Tax Claim Bureau",
+     "related_sources": "pa_blair_repository",
+     "scope": "county",
+     "source_title": "Blair County - Repository List Sales",
+     "source_url": "https://www.blaircountypa.gov/departments/tax-claim/repository-list-sales",
+     "state": "PA",
+     "statement": "Blair County's Repository List Sales page: to place a bid on a listed property, download and complete the Bid Form and the Bidder Verification form; the 'Offer to Purchase Real Estate at Repository Sale' form is returned to the Tax Claim Bureau, which rejects or accepts the offer",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Delaware",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_delaware_repository/Delaware (application_download; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Delaware County Tax Claim Bureau",
+     "related_sources": "pa_delaware_repository",
+     "scope": "county",
+     "source_title": "Delaware County - Repository Sales Information",
+     "source_url": "https://www.delcopa.gov/treasurer/repositorysale",
+     "state": "PA",
+     "statement": "Delaware County's Repository Sales Information page and its 2026 instructions: all parcels on the Repository List are available for purchase, the bid starts at $1,000.00, the municipality where the property lies must give a consent letter first, and the application, consent letter, notarized affidavit and a money order go to the Tax Claim Bureau; Chester City has its own conditions",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Elk",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_elk_repository/Elk (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Elk County Tax Claim Bureau",
+     "related_sources": "pa_elk_repository",
+     "scope": "county",
+     "source_title": "Repository Properties - Elk County",
+     "source_url": "https://countyofelkpa.gov/elk-county-offices/tax-claim-bureau/repository-properties/",
+     "state": "PA",
+     "statement": "Elk County's Repository Properties page: the listed properties can be bid on at any time, on the bidders form printed online or picked up at the Tax Claim Office; the minimum bid is $500.00; the county, municipality and school have 30 days to approve or deny the bid",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Venango",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_venango_repository/Venango (application_download; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Venango County Tax Claim Bureau",
+     "related_sources": "pa_venango_repository",
+     "scope": "county",
+     "source_title": "Venango County Tax Claim Bureau - Basic Information Regarding Tax Sales",
+     "source_url": "https://www.venangocountypa.gov/Documents/Departments/Tax%20Claim/Tax%20Claim%20Basic%20Information%20Regarding%20Tax%20Sales.pdf",
+     "state": "PA",
+     "statement": "Venango County's 'Basic Information Regarding Tax Sales': unsold property goes on the Repository List and can be bid on at any time; the taxing authorities accept or reject the bid and have up to 60 days; the Bureau notifies the bidder by mail and payment is then due. The county posts a 'Repository for Unsold Properties' bid form",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
     }
    ],
    "history": [],
@@ -5342,6 +5676,58 @@
          "authority": "GOVERNMENT_DIRECT",
          "publication": "APPROVED",
          "source_id": "pa_pittsburgh_city_property"
+        }
+       ]
+      },
+      {
+       "county": "Beaver",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "pa_beaver_repository"
+        }
+       ]
+      },
+      {
+       "county": "Blair",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "pa_blair_repository"
+        }
+       ]
+      },
+      {
+       "county": "Delaware",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "pa_delaware_repository"
+        }
+       ]
+      },
+      {
+       "county": "Elk",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "pa_elk_repository"
         }
        ]
       },
@@ -5370,12 +5756,35 @@
        ]
       },
       {
+       "county": "Philadelphia",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "pa_philadelphia_lama_available"
+        }
+       ]
+      },
+      {
        "county": "Schuylkill",
        "sources": [
         {
          "authority": "GOVERNMENT_DIRECT",
          "publication": "APPROVED",
          "source_id": "pa_schuylkill_repository"
+        }
+       ]
+      },
+      {
+       "county": "Venango",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "pa_venango_repository"
         }
        ]
       }
@@ -5385,7 +5794,7 @@
      "eligibility_source_url": "https://www.fayettecountypa.org/930/Repository-Sale",
      "eligibility_verified_on": "2026-10-04",
      "meaning": "Repository property: parcels unsold at the tax sales, offered by the Tax Claim Bureau by bid.",
-     "note": "Fayette, Erie (since 2026-12-10) and Schuylkill (since 2026-12-10) County repository lists and City of Pittsburgh city-owned property, collected since 2026-10-26 (both approved for customer publication 2026-10-26; legal review pending).",
+     "note": "Fayette, Erie, Schuylkill, Beaver, Blair, Delaware, Elk and Venango County repository lists, the Philadelphia Land Bank's available properties and City of Pittsburgh city-owned property, collected since 2026-10-26 (all approved for customer publication 2026-10-26; legal review pending; Erie and Schuylkill added 2026-12-10, Beaver, Blair, Delaware, Elk, Venango and Philadelphia 2026-12-16).",
      "office": "Tax Claim Bureau (Fayette County)",
      "status": "TRACKED"
     },
@@ -9150,14 +9559,14 @@
    "by_status": {
     "BLOCKED": 0,
     "FAIL": 0,
-    "NOT_APPLICABLE": 3,
+    "NOT_APPLICABLE": 2,
     "NOT_VERIFIED": 3,
-    "PASS": 19
+    "PASS": 22
    },
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "5 rule(s) recorded",
+     "detail": "9 rule(s) recorded",
      "state": "CO",
      "status": "PASS"
     },
@@ -9204,9 +9613,9 @@
     },
     {
      "check": "county_coverage",
-     "detail": "no county source feeds this ledger",
+     "detail": "2 counties fed; eligibility is NOT_VERIFIED",
      "state": "CO",
-     "status": "NOT_APPLICABLE",
+     "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
@@ -9225,21 +9634,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 2 source(s) (co_douglas_county_held_liens, co_morgan_county_held_certificates) read 2026-09-30",
+     "detail": "COUNTY_DEPENDENT: 4 source(s) (co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_morgan_county_held_certificates, co_weld_county_held_liens) read 2026-09-30",
      "state": "CO",
      "status": "PASS",
      "subject": "LIENS_CERTIFICATES"
     },
     {
      "check": "county_coverage",
-     "detail": "2 counties: Douglas, Morgan",
+     "detail": "4 counties: Clear Creek, Douglas, Morgan, Weld",
      "state": "CO",
      "status": "PASS",
      "subject": "LIENS_CERTIFICATES"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: co_douglas_county_held_liens, co_morgan_county_held_certificates",
+     "detail": "TRACKED: co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_morgan_county_held_certificates, co_weld_county_held_liens",
      "state": "CO",
      "status": "PASS",
      "subject": "LIENS_CERTIFICATES"
@@ -9256,6 +9665,13 @@
      "detail": "every rule is at version 1",
      "state": "CO",
      "status": "PASS"
+    },
+    {
+     "check": "source_classification",
+     "detail": "LIENS_CERTIFICATES",
+     "state": "CO",
+     "status": "PASS",
+     "subject": "co_clear_creek_county_held_liens"
     },
     {
      "check": "source_classification",
@@ -9291,6 +9707,13 @@
      "state": "CO",
      "status": "PASS",
      "subject": "co_saguache_tax_sale"
+    },
+    {
+     "check": "source_classification",
+     "detail": "LIENS_CERTIFICATES",
+     "state": "CO",
+     "status": "PASS",
+     "subject": "co_weld_county_held_liens"
     },
     {
      "check": "available_terms",
@@ -9555,7 +9978,7 @@
     "BLOCKED": 0,
     "FAIL": 0,
     "NOT_APPLICABLE": 2,
-    "NOT_VERIFIED": 4,
+    "NOT_VERIFIED": 5,
     "PASS": 12
    },
    "findings": [
@@ -9594,21 +10017,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 1 source(s) (la_ebr_adjudicated) read 2026-10-01",
+     "detail": "COUNTY_DEPENDENT: 2 source(s) (la_ebr_adjudicated, la_nora_uncommitted) read 2026-10-01",
      "state": "LA",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "1 county: East Baton Rouge",
+     "detail": "2 counties: East Baton Rouge, Orleans",
      "state": "LA",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: la_ebr_adjudicated",
+     "detail": "TRACKED: la_ebr_adjudicated, la_nora_uncommitted",
      "state": "LA",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -9648,16 +10071,23 @@
      "subject": "la_ebr_adjudicated"
     },
     {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "LA",
+     "status": "PASS",
+     "subject": "la_nora_uncommitted"
+    },
+    {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (1)",
+     "detail": "every AVAILABLE source has a terms row (2)",
      "state": "LA",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "1/1 AVAILABLE unit(s) with a verified official process",
+     "detail": "1/2 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "LA",
-     "status": "PASS"
+     "status": "NOT_VERIFIED"
     },
     {
      "check": "state_page",
@@ -9898,7 +10328,7 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 1,
     "NOT_VERIFIED": 4,
-    "PASS": 24
+    "PASS": 25
    },
    "findings": [
     {
@@ -9943,21 +10373,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 6 source(s) (mn_crowwing_otc, mn_hubbard_tfl_otc, mn_itasca_tax_forfeited_otc, mn_ramsey_tax_forfeit, mn_stlouis_settlement_sale, mn_stpaul_hra_properties) read 2026-10-04",
+     "detail": "COUNTY_DEPENDENT: 7 source(s) (mn_crowwing_otc, mn_hubbard_tfl_otc, mn_itasca_tax_forfeited_otc, mn_polk_tax_forfeited, mn_ramsey_tax_forfeit, mn_stlouis_settlement_sale, mn_stpaul_hra_properties) read 2026-10-04",
      "state": "MN",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "5 counties: Crow Wing, Hubbard, Itasca, Ramsey, St. Louis",
+     "detail": "6 counties: Crow Wing, Hubbard, Itasca, Polk, Ramsey, St. Louis",
      "state": "MN",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: mn_crowwing_otc, mn_hubbard_tfl_otc, mn_itasca_tax_forfeited_otc, mn_ramsey_tax_forfeit, mn_stlouis_settlement_sale, mn_stpaul_hra_properties",
+     "detail": "TRACKED: mn_crowwing_otc, mn_hubbard_tfl_otc, mn_itasca_tax_forfeited_otc, mn_polk_tax_forfeited, mn_ramsey_tax_forfeit, mn_stlouis_settlement_sale, mn_stpaul_hra_properties",
      "state": "MN",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -10043,6 +10473,13 @@
      "detail": "AVAILABLE",
      "state": "MN",
      "status": "PASS",
+     "subject": "mn_polk_tax_forfeited"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "MN",
+     "status": "PASS",
      "subject": "mn_ramsey_tax_forfeit"
     },
     {
@@ -10068,13 +10505,13 @@
     },
     {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (6)",
+     "detail": "every AVAILABLE source has a terms row (7)",
      "state": "MN",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "1/6 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+     "detail": "1/7 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "MN",
      "status": "NOT_VERIFIED"
     },
@@ -10460,12 +10897,12 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 2,
     "NOT_VERIFIED": 5,
-    "PASS": 17
+    "PASS": 23
    },
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "3 rule(s) recorded",
+     "detail": "8 rule(s) recorded",
      "state": "PA",
      "status": "PASS"
     },
@@ -10505,21 +10942,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 4 source(s) (pa_erie_repository, pa_fayette_repository, pa_pittsburgh_city_property, pa_schuylkill_repository) read 2026-10-04",
+     "detail": "COUNTY_DEPENDENT: 10 source(s) (pa_beaver_repository, pa_blair_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository) read 2026-10-04",
      "state": "PA",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "4 counties: Allegheny, Erie, Fayette, Schuylkill",
+     "detail": "10 counties: Allegheny, Beaver, Blair, Delaware, Elk, Erie, Fayette, Philadelphia, Schuylkill, Venango",
      "state": "PA",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: pa_erie_repository, pa_fayette_repository, pa_pittsburgh_city_property, pa_schuylkill_repository",
+     "detail": "TRACKED: pa_beaver_repository, pa_blair_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository",
      "state": "PA",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -10570,6 +11007,34 @@
      "detail": "AVAILABLE",
      "state": "PA",
      "status": "PASS",
+     "subject": "pa_beaver_repository"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "PA",
+     "status": "PASS",
+     "subject": "pa_blair_repository"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "PA",
+     "status": "PASS",
+     "subject": "pa_delaware_repository"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "PA",
+     "status": "PASS",
+     "subject": "pa_elk_repository"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "PA",
+     "status": "PASS",
      "subject": "pa_erie_repository"
     },
     {
@@ -10578,6 +11043,13 @@
      "state": "PA",
      "status": "PASS",
      "subject": "pa_fayette_repository"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "PA",
+     "status": "PASS",
+     "subject": "pa_philadelphia_lama_available"
     },
     {
      "check": "source_classification",
@@ -10594,14 +11066,21 @@
      "subject": "pa_schuylkill_repository"
     },
     {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "PA",
+     "status": "PASS",
+     "subject": "pa_venango_repository"
+    },
+    {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (4)",
+     "detail": "every AVAILABLE source has a terms row (10)",
      "state": "PA",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "1/4 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+     "detail": "7/10 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "PA",
      "status": "NOT_VERIFIED"
     },

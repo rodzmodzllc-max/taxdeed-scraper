@@ -1383,7 +1383,7 @@ const LEDGERS = {
     la: {
       sub: "No Louisiana auction source is tracked.",
       how: "Louisiana tax sales are not harvested by this app.",
-      empty: "No Louisiana auctions are tracked. Louisiana coverage is one parish's adjudicated-property list (see Available)."
+      empty: "No Louisiana auctions are tracked. Louisiana coverage is East Baton Rouge's adjudicated-property list and the New Orleans Redevelopment Authority's inventory (see Available)."
     }
   },
   laft: {
@@ -1409,10 +1409,10 @@ const LEDGERS = {
     // list (Public Domain). A DATED list - published only "as of" the
     // Parish's own rows-updated date, never as available now.
     la: {
-      title: "Available — Adjudicated Property",
-      sub: "Property adjudicated to East Baton Rouge Parish after no one bought it at the tax sale, from the Parish's open-data list. Each row shows the date the Parish last updated the list - it is not a statement that the property is available now.",
-      how: "The list publishes no price. Under the Parish's process you make an offer (the price is negotiated) and pay the Parish's advanced costs separately - see each property's acquisition section. Confirm the property's current status with the Parish before acting.",
-      empty: "No adjudicated properties match. Louisiana coverage is one parish (East Baton Rouge)."
+      title: "Available — Adjudicated and Redevelopment Property",
+      sub: "Property adjudicated to East Baton Rouge Parish after no one bought it at the tax sale, from the Parish's open-data list. Each row shows the date the Parish last updated the list - it is not a statement that the property is available now. In New Orleans: the New Orleans Redevelopment Authority's own inventory of properties not under contract.",
+      how: "Neither list publishes a price. East Baton Rouge: under the Parish's process you make an offer (the price is negotiated) and pay the Parish's advanced costs separately - see each property's acquisition section. Confirm the property's current status with the Parish before acting. New Orleans: the Redevelopment Authority sells through its annual online auction, its Lot Next Door program for adjacent owners and requests for proposals.",
+      empty: "No Louisiana properties match. Louisiana coverage is East Baton Rouge Parish's adjudicated-property list and the New Orleans Redevelopment Authority's inventory."
     }
   },
   certificate: {
@@ -1490,7 +1490,7 @@ const EXPANSION_LEDGER_COPY = {
     "PA": {
       "sub": "No Pennsylvania auction source is tracked.",
       "how": "Pennsylvania auction inventory is not harvested by this app.",
-      "empty": "No Pennsylvania auction records are tracked. Pennsylvania coverage is Fayette County Tax Claim Bureau's repository list (see Available)."
+      "empty": "No Pennsylvania auction records are tracked. Pennsylvania coverage is county repository lists and Philadelphia and Pittsburgh city property (see Available)."
     },
     "MN": {
       "sub": "Tax-forfeited parcels Wright County's own layer marks 'Open', Hennepin County's tax-forfeited land listed 'For Sale-Auction', and Itasca County's EMV auction listing, which each county offers at its online auction.",
@@ -1532,7 +1532,7 @@ const EXPANSION_LEDGER_COPY = {
     "CO": {
       "sub": "No Colorado post-sale available source is tracked.",
       "how": "Colorado post-sale available inventory is not harvested by this app.",
-      "empty": "No Colorado post-sale available records are tracked. Colorado coverage is the Saguache, Morgan and Douglas county sale lists (see Auctions) and the Morgan and Douglas county-held certificates (see Liens & Certificates)."
+      "empty": "No Colorado post-sale available records are tracked. Colorado coverage is the Saguache, Morgan and Douglas county sale lists (see Auctions) and the Morgan, Douglas, Weld and Clear Creek county-held certificates (see Liens & Certificates)."
     },
     "WI": {
       "sub": "Tax-foreclosed parcels Sauk County offers by Offer to Purchase after its sealed-bid sale, from the county's own map layer.",
@@ -1550,14 +1550,14 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Oklahoma county-owned property matches. Oklahoma coverage is the county-owned lists of Oklahoma County and of the Pittsburg, Garvin, Le Flore, Ottawa, Caddo, Mayes and Rogers county treasurers."
     },
     "PA": {
-      "sub": "Properties on the Fayette, Erie and Schuylkill County Tax Claim Bureaus' repository lists (rows a list marks 'Bid Received' or 'PENDING' are not shown), and City of Pittsburgh city-owned property its portal marks 'Available for Sale'.",
-      "how": "Repository properties are sold by bid, and a sale needs the taxing bodies' consent. Fayette opens sealed bids on the first Tuesday of each month (figure shown: its 'Min. Bid'); Erie takes bids in person with one $250.00 minimum for the whole list; Schuylkill's figure is its listing's opening bid. Confirm with the Tax Claim Bureau that a property is still on the repository before bidding.",
-      "empty": "No Pennsylvania available properties match. Pennsylvania coverage is the Fayette, Erie and Schuylkill County repository lists and the City of Pittsburgh's city-owned property portal."
+      "sub": "Properties on the Fayette, Erie, Schuylkill, Beaver, Blair, Delaware, Elk and Venango County Tax Claim Bureaus' repository lists (rows a list marks as bid on, pending or closed to bids are not shown, nor mobile homes or buildings without land), Philadelphia property the Land Bank's map marks available, and City of Pittsburgh city-owned property its portal marks 'Available for Sale'.",
+      "how": "Repository properties are sold by bid, and a sale needs the taxing bodies' consent. Fayette opens sealed bids on the first Tuesday of each month (figure shown: its 'Min. Bid'); Erie takes bids in person with one $250.00 minimum for the whole list; Schuylkill's figure is its listing's opening bid; Beaver's is its list's total cost; Delaware states one starting bid of $1,000.00 and Elk one minimum of $500.00 for their whole lists. Blair and Venango print no figure per parcel. In Philadelphia you apply to the Land Bank, which publishes no price on its map. Confirm with the Tax Claim Bureau that a property is still on the repository before bidding.",
+      "empty": "No Pennsylvania available properties match. Pennsylvania coverage is the Fayette, Erie, Schuylkill, Beaver, Blair, Delaware, Elk and Venango County repository lists, the Philadelphia Land Bank's available properties and the City of Pittsburgh's city-owned property portal."
     },
     "MN": {
-      "sub": "Tax-forfeited parcels Ramsey County's own layer marks 'Available for purchase' and Hubbard County's marks 'OTC' (over the counter), the over-the-counter lists of St. Louis, Itasca and Crow Wing counties, and land the Saint Paul HRA marks available on the open market. Parcels sold at auction or already purchased are not shown.",
-      "how": "Ramsey, Hubbard, St. Louis, Itasca and Crow Wing: buy over the counter from the county's land department; the figure shown is the county's own (Minimum Bid, the listed total or sales price, or Itasca's appraised value). Saint Paul HRA: the HRA sells under its disposition policy and publishes no price. No list publishes a purchase link.",
-      "empty": "No Minnesota available parcels match. Minnesota Available coverage is Ramsey and Hubbard counties' tax-forfeited land layers, the St. Louis, Itasca and Crow Wing county over-the-counter lists and the Saint Paul HRA's land for sale."
+      "sub": "Tax-forfeited parcels Ramsey County's own layer marks 'Available for purchase' and Hubbard County's marks 'OTC' (over the counter), the over-the-counter lists of St. Louis, Itasca and Crow Wing counties, Polk County's forfeited property for sale, and land the Saint Paul HRA marks available on the open market. Parcels sold at auction or already purchased are not shown.",
+      "how": "Ramsey, Hubbard, St. Louis, Itasca, Crow Wing and Polk: buy over the counter from the county; the figure shown is the county's own (Minimum Bid, the listed total, sales or purchase price, or Itasca's appraised value). Saint Paul HRA: the HRA sells under its disposition policy and publishes no price. No list publishes a purchase link.",
+      "empty": "No Minnesota available parcels match. Minnesota Available coverage is Ramsey and Hubbard counties' tax-forfeited land layers, the St. Louis, Itasca and Crow Wing county over-the-counter lists, Polk County's forfeited property page and the Saint Paul HRA's land for sale."
     },
     "TN": {
       "sub": "County-owned parcels the Shelby County Land Bank's own portal marks 'FOR SALE' and available. Sold, pending, donation and redemption parcels are not shown.",
@@ -1597,9 +1597,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Wisconsin certificate records are tracked. Wisconsin coverage is Dane County's tax deed auction page and Green County's tax deed sale page (see Auctions)."
     },
     "CO": {
-      "sub": "Tax liens the county itself holds and offers by assignment - Morgan County's certificate list and Douglas County's county-held liens (Douglas data: Douglas County, Colorado, CC BY-SA 4.0). A certificate is a lien on the property, not the property.",
-      "how": "Morgan: buy from the Treasurer for the amount shown (good to the date in the list's header). Douglas: request an assignment on the county's form; the figure shown is the lien's unpaid principal balance as published - call the Treasurer for the payoff. You are buying the lien, not the land.",
-      "empty": "No Colorado county-held certificates match. Colorado coverage is Morgan County's certificate list and Douglas County's county-held liens."
+      "sub": "Tax liens the county itself holds and offers by assignment - Morgan and Clear Creek counties' certificate lists and Douglas and Weld counties' county-held liens (Douglas data: Douglas County, Colorado, CC BY-SA 4.0). A certificate is a lien on the property, not the property.",
+      "how": "Morgan: buy from the Treasurer for the amount shown (good to the date in the list's header). Douglas: request an assignment on the county's form; the figure shown is the lien's unpaid principal balance as published - call the Treasurer for the payoff. Weld: the figure is the list's lien amount; the Treasurer confirms the current total and adds a $5.00 assignment fee. Clear Creek: buy at the Treasurer's office for the purchase price its list gives for the month; most are part interests in mining claims. You are buying the lien, not the land.",
+      "empty": "No Colorado county-held certificates match. Colorado coverage is Morgan and Clear Creek counties' certificate lists and Douglas and Weld counties' county-held liens."
     },
     "MO": {
       "sub": "No Missouri certificate source is tracked.",
@@ -1614,7 +1614,7 @@ const EXPANSION_LEDGER_COPY = {
     "PA": {
       "sub": "No Pennsylvania certificate source is tracked.",
       "how": "Pennsylvania certificate inventory is not harvested by this app.",
-      "empty": "No Pennsylvania certificate records are tracked. Pennsylvania coverage is Fayette County Tax Claim Bureau's repository list (see Available)."
+      "empty": "No Pennsylvania certificate records are tracked. Pennsylvania coverage is county repository lists and Philadelphia and Pittsburgh city property (see Available)."
     },
     "MN": {
       "sub": "No Minnesota certificate source is tracked.",
@@ -1702,6 +1702,14 @@ var AVAILABLE_PROGRAMS = {
   mn_itasca_tax_forfeited_otc: "Tax-forfeited land (over the counter)",
   mn_crowwing_otc: "Tax-forfeited land (over the counter)",
   la_ebr_adjudicated: "Adjudicated property",
+  la_nora_uncommitted: "Redevelopment Authority property (not under contract)",
+  pa_philadelphia_lama_available: "Philadelphia Land Bank property",
+  pa_beaver_repository: "Repository (unsold at tax sale)",
+  pa_blair_repository: "Repository (unsold at tax sale)",
+  pa_delaware_repository: "Repository (unsold at tax sale)",
+  pa_venango_repository: "Repository (unsold at tax sale)",
+  pa_elk_repository: "Repository (unsold at tax sale)",
+  mn_polk_tax_forfeited: "Tax-forfeited land (county sale)",
   al_ador_state_land: "State-held tax land", al_ador_transcripts: "State-held tax-delinquent property", ar_cosl_post_auction: "Post-auction state land",
   // Texas: struck-off / resale / trust property, as each list names it.
   tx_lgbs: "Struck-off / future-sale inventory (vendor listing)",
@@ -2340,6 +2348,7 @@ var COORD_SOURCE_COORDINATES = {
   mi_saginaw_landbank: ["LAND_BANK_GIS", "POINT"],
   mi_calhoun_landbank: ["LAND_BANK_GIS", "POINT"],
   pa_pittsburgh_city_property: ["OTHER_REVIEWED", "POINT"],
+  pa_philadelphia_lama_available: ["PARCEL_GIS", "PARCEL_CENTROID"],
   mn_hubbard_tfl_otc: ["PARCEL_GIS", "PARCEL_CENTROID"],
   mn_stpaul_hra_properties: ["PARCEL_GIS", "PARCEL_CENTROID"],
   mn_wright_tax_forfeit: ["PARCEL_GIS", "PARCEL_CENTROID"],
@@ -3868,6 +3877,16 @@ const HARVESTER_SOURCE_NAMES = {
   az_lapaz_tax_deeded_land: "La Paz County Board of Supervisors - tax-deeded properties for sale (PDF)",
   pa_erie_repository: "Erie County Tax Claim Bureau - repository list (XLSX)",
   pa_schuylkill_repository: "Schuylkill County Tax Claim Bureau - repository listing (PDF)",
+  la_nora_uncommitted: "New Orleans Redevelopment Authority - Uncommitted Property Inventory (City open data)",
+  pa_philadelphia_lama_available: "City of Philadelphia - Available Properties in Philadelphia (Philadelphia Land Bank map)",
+  pa_beaver_repository: "Beaver County Tax Claim Bureau - repository list (PDF)",
+  pa_blair_repository: "Blair County Tax Claim Bureau - Repository List (PDF)",
+  pa_delaware_repository: "Delaware County Tax Claim Bureau - Repository List (PDF)",
+  pa_venango_repository: "Venango County Tax Claim Bureau - Repository List (PDF)",
+  pa_elk_repository: "Elk County Tax Claim Bureau - Repository Sale Properties",
+  co_weld_county_held_liens: "Weld County Treasurer - county-held liens available for assignment (XLS)",
+  co_clear_creek_county_held_liens: "Clear Creek County Treasurer - county-held tax lien certificates (PDF)",
+  mn_polk_tax_forfeited: "Polk County - Forfeited Property Currently for Sale",
   mn_stlouis_settlement_sale: "St. Louis County Land and Minerals - settlement sale available list (PDF)",
   mn_itasca_tax_forfeited_otc: "Itasca County - tax-forfeited land over the counter (PDF)",
   mn_itasca_emv_auction: "Itasca County - tax-forfeited EMV auction listing (PDF)",
@@ -13805,7 +13824,7 @@ function listProgramLine(ledgerKey) {
   // statutory fixed-price list - same rule as kickerParts() and
   // opportunitySummaryHtml(). Nothing here says it is purchasable today.
   if (ledgerKey === "laft") return PAGE_STATE === "TX" ? "Struck-off / future-sale inventory - no auction date; see each card's status"
-    : PAGE_STATE === "LA" ? "Adjudicated property - the Parish's list as of its own last-update date, not verified available now"
+    : PAGE_STATE === "LA" ? "Adjudicated property (a dated Parish list, not verified available now) and Redevelopment Authority property not under contract"
     : PAGE_STATE === "FL" ? "Lands Available list - over the counter"
     : "Government-held property the source offers - each card shows the source's own status";
   // Liens & Certificates: "County-held certificates" describes Florida's
@@ -16162,6 +16181,10 @@ const SOURCE_ID_LEDGERS = {
   mn_stpaul_hra_properties: ["laft"], az_maricopa_state_cp_list: ["certificate"],
   az_maricopa_tax_deeded_land: ["laft"], az_navajo_back_tax_auction: ["auction"],
   wi_sauk_tax_foreclosure_otp: ["laft"], mn_hennepin_tax_forfeit: ["auction"], sc_greenville_forfeited_land: ["laft"],
+  la_nora_uncommitted: ["laft"], pa_philadelphia_lama_available: ["laft"], pa_beaver_repository: ["laft"],
+  pa_blair_repository: ["laft"], pa_delaware_repository: ["laft"], pa_venango_repository: ["laft"],
+  pa_elk_repository: ["laft"], mn_polk_tax_forfeited: ["laft"],
+  co_weld_county_held_liens: ["certificate"], co_clear_creek_county_held_liens: ["certificate"],
   az_lapaz_tax_deeded_land: ["laft"], pa_erie_repository: ["laft"], pa_schuylkill_repository: ["laft"],
   mn_stlouis_settlement_sale: ["laft"], mn_itasca_tax_forfeited_otc: ["laft"], mn_crowwing_otc: ["laft"],
   mn_itasca_emv_auction: ["auction"]
@@ -18939,7 +18962,7 @@ function unitWordFor(n) {
 var LEDGER_OFFICIAL_NAMES = {
   FL: { laft: "Lands Available for Taxes", auction: "Tax deed sales", certificate: "County-held tax certificates" },
   TX: { laft: "Struck-off property", auction: "Tax sales" },
-  LA: { laft: "Adjudicated property" },
+  LA: { laft: "Adjudicated & redevelopment property" },
   MI: { laft: "Land bank property", auction: "Tax foreclosure sales" },
   WY: { auction: "Tax lien sale" },
   SC: { laft: "Forfeited land", auction: "Tax sales" },

@@ -193,7 +193,8 @@ def test_only_owner_recorded_sources_hold_a_discover_permission():
                and r.effective_on == {"AZ": "2026-11-30", "AL": "2026-12-07"}.get(r.state, "2026-10-29") and r.expires_on == "2027-04-12"
                for r in guide)   # Arizona: owner instruction 2026-11-30 ('add arizona'); Alabama: 2026-12-07 ('Do all')
     assert not [r for r in PERM.Permissions.from_file().records if r.source_id.startswith("buyers_guide_") and r.operation != "discover"]
-    others = [r for r in allowing if not r.source_id.startswith("buyers_guide_")]
+    # New Orleans' open data is documented (CC0 1.0 stated by the dataset, 2026-12-16), not a risk acceptance.
+    others = [r for r in allowing if not r.source_id.startswith("buyers_guide_") and r.source_id != "la_nora_uncommitted"]
     # (The vendors' records carry status LEGAL_REVIEW_REQUIRED, the county sources' OWNER_PERMISSION_REQUIRED; both
     # are INTERIM allowances.)
     assert all(r.status in ("OWNER_PERMISSION_REQUIRED", "LEGAL_REVIEW_REQUIRED") and r.evidence_type == "INTERNAL_RISK_ACCEPTANCE"

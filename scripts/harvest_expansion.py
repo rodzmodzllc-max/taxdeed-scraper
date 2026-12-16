@@ -219,6 +219,8 @@ def runnable_sources(state: str, reg: dict) -> tuple[list, list[tuple[str, str]]
 
 XLSX_MAGIC = b"PK"          # an XLSX workbook is a zip archive
 PDF_MAGIC = b"%PDF-"
+XLS_MAGIC = b"\xd0\xcf\x11\xe0"          # a legacy Excel workbook (OLE compound file)
+WP_PAGE = 100                # the largest page a WordPress listing returns in one request
 
 
 def document_rows(data: bytes, cfg) -> tuple[list[list[str]], str]:
@@ -241,10 +243,11 @@ def run_latest_dated_document(src, fetch_text, fetch_bytes, *, retrieved_at, fix
     the fixture IS the document and its file name is the dated name.
 
     FAILED, never EMPTY: a transport error (TRANSPORT_CONNECTION), a page with
-    no dated link (PARSE_NO_TABLE), a file that is neither XLSX nor PDF, lacks
+    no dated link while the configured sale is still ahead (PARSE_NO_TABLE), a file that is neither XLSX nor PDF, lacks
     the configured sheet, or yields no identifier row (PARSE_FORMAT_CHANGE).
     EMPTY only when every row read is a well-formed identifier carrying the
-    source's own not-offered status (no malformed identifier at all). -> (status, records, category, detail, empty_signal)."""
+    source's own not-offered status (no malformed identifier at all), or no
+    dated link once the configured published_sale_date has passed (past_cycle). -> (status, records, category, detail, empty_signal)."""
     import dataclasses  # noqa: PLC0415
     cfg = src.config
     doc_url = None
@@ -254,6 +257,11 @@ def run_latest_dated_document(src, fetch_text, fetch_bytes, *, retrieved_at, fix
         else:
             from harvesters.otc.adapters.tabular import latest_dated_link  # noqa: PLC0415
             picked = latest_dated_link(fetch_text(src.url), src.url, cfg)
+            sale = cfg.published_sale_date
+            if picked is None and sale and sale[0] < retrieved_at.date().isoformat():
+                # The page was read and links no list, and the sale its list was for has been held (Horry SC took its
+                # 2026 list down after the December 1 sale): no list is posted for the next sale yet.
+                return "EMPTY", [], None, None, "past_cycle"
             if picked is None:
                 return "FAILED", [], "PARSE_NO_TABLE", "no dated document linked on the list page", None
             doc_url = picked[0]
@@ -305,7 +313,8 @@ def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: 
     import dataclasses  # noqa: PLC0415
     import time  # noqa: PLC0415
     from harvesters.otc.adapters.tabular import (  # noqa: PLC0415
-        find_document_link, list_as_of_from_name, pdf_table_rows, pdf_text, text_as_of, text_block_rows)
+        find_document_link, list_as_of_from_name, pdf_table_rows, pdf_text, text_as_of, text_block_rows, text_line_rows,
+        xls_rows)
     cfg = src.config
     pause = sleep or time.sleep
     doc_url = link_text = None
@@ -327,12 +336,13 @@ def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: 
     except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
         status = getattr(getattr(exc, "response", None), "status_code", None)
         return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
-    if data[:5] != PDF_MAGIC:
-        return "FAILED", [], "PARSE_FORMAT_CHANGE", f"linked file {name} is not a PDF", None
+    magic, what = (XLS_MAGIC, "an XLS workbook") if cfg.document_format == "xls" else (PDF_MAGIC, "a PDF")
+    if not data.startswith(magic):
+        return "FAILED", [], "PARSE_FORMAT_CHANGE", f"linked file {name} is not {what}", None
     run_cfg = dataclasses.replace(cfg, document_url=doc_url) if doc_url else cfg
     adapter = TabularListAdapter(run_cfg)
     try:
-        text = pdf_text(data)
+        text = "" if cfg.document_format == "xls" else pdf_text(data)
         if (cfg.document_empty_patterns and not re.search(cfg.id_pattern or r"(?!)", text)
                 and any(re.search(p, text, re.I) for p in cfg.document_empty_patterns)):
             print(f"{cfg.source_id}: file={name} states that nothing is listed")
@@ -342,6 +352,13 @@ def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: 
             rows = text_block_rows(text, cfg.block_start, cfg.line_pattern, cfg.line_columns,
                                    id_pattern=cfg.id_pattern, unread=missed)
             adapter.unread_rows += len(missed)
+        elif cfg.document_format == "pdf_text_lines":
+            missed = []
+            rows = text_line_rows(text.splitlines(), cfg.line_pattern, cfg.line_columns, id_pattern=cfg.id_pattern,
+                                  unread=missed)
+            adapter.unread_rows += len(missed)
+        elif cfg.document_format == "xls":
+            rows = xls_rows(data)
         else:
             rows = pdf_table_rows(data)
         recs = adapter.parse_rows(rows, retrieved_at=retrieved_at, document_name=name)
@@ -354,13 +371,13 @@ def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: 
     if as_of is None and link_text:
         as_of = list_as_of_from_name(link_text, cfg)
     for r in recs:
-        r.provenance["document"] = f"the county page's County Owned file ({cfg.document_format})"
+        r.provenance["document"] = f"the list file the county page links ({cfg.document_format})"
         if as_of is not None and r.list_as_of is None:
             r.list_as_of = as_of
             r.provenance["list_as_of"] = "the date the document prints for its list"
     # Counts and the public file name only - never a row value.
-    print(f"{cfg.source_id}: file={name} format={cfg.document_format} rows={len(recs)} bad-id={adapter.rejected_ids} "
-          f"unread={adapter.unread_rows} as_of={'yes' if as_of else 'no'}")
+    print(f"{cfg.source_id}: file={name} format={cfg.document_format} rows={len(recs)} excluded={adapter.excluded_status} "
+          f"bad-id={adapter.rejected_ids} unread={adapter.unread_rows} as_of={'yes' if as_of else 'no'}")
     if recs and unread_detail(adapter):
         return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", unread_detail(adapter), None
     if recs:
@@ -631,7 +648,32 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         return run_linked_document(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
     if src.kind == "latest_dated_document":
         return run_latest_dated_document(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, fixture=fixture)
-    if src.kind in ("csv", "pdf_table", "browser_csv", "pdf_text_lines", "xlsx"):
+    if src.kind == "wp_posts":
+        # Elk County PA (2026-12-16): one post per property on the county's own site, read once as JSON.
+        from harvesters.otc.adapters.tabular import labelled_posts_rows  # noqa: PLC0415
+        try:
+            posts = json.loads(Path(fixture).read_text(encoding="utf-8")) if fixture else fetch_json(src.url)
+        except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+        if not isinstance(posts, list):
+            return "FAILED", [], "PARSE_FORMAT_CHANGE", "the listing is not a list of posts", None
+        if not posts:
+            return "EMPTY", [], None, None, "empty_list"
+        adapter = TabularListAdapter(cfg)
+        keep = tuple(x for x in cfg.line_columns if adapter.field_for(x))
+        recs = adapter.parse_rows(labelled_posts_rows(posts, cfg.line_columns, keep), retrieved_at=retrieved_at)
+        print(f"{cfg.source_id}: posts={len(posts)} offered={len(recs)} excluded={adapter.excluded_status} "
+              f"bad-id={adapter.rejected_ids}")
+        unread = len(posts) - len(recs) - adapter.excluded_status
+        if len(posts) >= WP_PAGE:
+            return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", "the listing fills its page; more posts may exist", None
+        if not recs:
+            return "FAILED", [], "PARSE_FORMAT_CHANGE", "no post carrying the configured labels", None
+        if unread:
+            return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", f"{unread} listed row(s) not read", None
+        return "COMPLETE", recs, None, None, None
+    if src.kind in ("csv", "pdf_table", "browser_csv", "pdf_text_lines", "xlsx", "pdf_columns"):
         # AVAILABLE expansion (2026-10-04): a published CSV file (St. Louis LRA)
         # or a text PDF's tables (Fayette PA repository list). Arizona
         # (2026-11-30): a CSV the page builds in the browser (Maricopa State CP,
@@ -667,6 +709,13 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
                                                              id_pattern=cfg.id_pattern, unread=missed),
                                           retrieved_at=retrieved_at, document_name=name)
                 adapter.unread_rows += len(missed)
+            elif src.kind == "pdf_columns":
+                from harvesters.otc.adapters.tabular import pdf_column_rows, pdf_text  # noqa: PLC0415
+                cells = pdf_column_rows(data, cfg.pdf_columns)
+                recs = adapter.parse_rows(cells, retrieved_at=retrieved_at, document_name=name)
+                if cfg.text_id_pattern:
+                    printed = set(re.findall(rf"(?m)^(?:{cfg.text_id_pattern})(?= )", pdf_text(data)))
+                    adapter.unread_rows += len(printed - {row[0] for row in cells if row})
             else:
                 from harvesters.otc.adapters.tabular import pdf_table_rows  # noqa: PLC0415
                 recs = adapter.parse_rows(pdf_table_rows(data), retrieved_at=retrieved_at, document_name=name)
@@ -813,13 +862,15 @@ def main(argv=None) -> int:
             r.raise_for_status()
             return r.json()
 
+        page_headers = dict(PAGE_HEADERS)      # emptied for a source configured with project_user_agent
+
         def fetch_text(url):
-            r = session.get(url, timeout=60, headers=PAGE_HEADERS)
+            r = session.get(url, timeout=60, headers=page_headers)
             r.raise_for_status()
             return r.text
 
         def fetch_bytes(url):
-            r = session.get(url, timeout=60, headers=PAGE_HEADERS)
+            r = session.get(url, timeout=60, headers=page_headers)
             r.raise_for_status()
             return r.content
 
@@ -840,6 +891,10 @@ def main(argv=None) -> int:
     records = []
     for src in sources:
         cfg = src.config
+        if not fixtures:
+            page_headers.clear()
+            if not getattr(cfg, "project_user_agent", False):
+                page_headers.update(PAGE_HEADERS)
         try:
             status, recs, cat, detail, empty = run_source(src, fetch_json, fetch_text, retrieved_at=retrieved_at,
                                                          fixture=fixtures.get(cfg.source_id), fetch_bytes=fetch_bytes,

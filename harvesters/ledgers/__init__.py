@@ -183,6 +183,17 @@ SOURCE_LEDGERS: dict[str, frozenset[Ledger]] = {
     "mn_itasca_tax_forfeited_otc": frozenset({Ledger.AVAILABLE}),   # 2026-12-10
     "mn_crowwing_otc": frozenset({Ledger.AVAILABLE}),   # 2026-12-10
     "mn_itasca_emv_auction": frozenset({Ledger.AUCTIONS}),    # 2026-12-10
+    # Big-county lists (2026-12-16).
+    "la_nora_uncommitted": frozenset({Ledger.AVAILABLE}),
+    "pa_philadelphia_lama_available": frozenset({Ledger.AVAILABLE}),
+    "pa_beaver_repository": frozenset({Ledger.AVAILABLE}),
+    "pa_blair_repository": frozenset({Ledger.AVAILABLE}),
+    "pa_delaware_repository": frozenset({Ledger.AVAILABLE}),
+    "pa_venango_repository": frozenset({Ledger.AVAILABLE}),
+    "pa_elk_repository": frozenset({Ledger.AVAILABLE}),
+    "mn_polk_tax_forfeited": frozenset({Ledger.AVAILABLE}),
+    "co_weld_county_held_liens": frozenset({Ledger.LIENS_CERTIFICATES}),
+    "co_clear_creek_county_held_liens": frozenset({Ledger.LIENS_CERTIFICATES}),
     "mn_wright_tax_forfeit": frozenset({Ledger.AUCTIONS}),
     "mn_stpaul_hra_properties": frozenset({Ledger.AVAILABLE}),
     # (new-sources sprint 2026-10-26 entries end here)

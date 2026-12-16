@@ -81,6 +81,7 @@ SOURCE_COORDINATES = {
     "mn_stpaul_hra_properties": ("PARCEL_GIS", "PARCEL_CENTROID", "the centroid of the HRA layer's own parcel polygon"),
     "mn_wright_tax_forfeit": ("PARCEL_GIS", "PARCEL_CENTROID", "the centroid of the county Tax Forfeited Parcels layer's own polygon"),
     "mn_hennepin_tax_forfeit": ("OTHER_REVIEWED", "POINT", "the Hennepin County tax-forfeited land portal's own latitude / longitude"),
+    "pa_philadelphia_lama_available": ("PARCEL_GIS", "PARCEL_CENTROID", "the centroid of the City property layer's own parcel polygon"),
     "co_saguache_tax_sale": ("PARCEL_GIS", "PARCEL_CENTROID", "the centroid of the county 2026 Tax Sale layer's own parcel polygon"),
 }
 # field_provenance.latitude.source -> method / geometry, for enriched rows.

@@ -44,7 +44,7 @@ def _src(source_id, county=None):
 def test_every_new_source_is_collected_and_owner_published_on_interim_records():
     assert EX.NEW_SOURCE_IDS
     perms = PERM.Permissions.from_file()
-    for sid in EX.NEW_SOURCE_IDS:
+    for sid in EX.NEW_SOURCE_IDS - {"la_nora_uncommitted"}:     # CC0 1.0, not interim: test_big_county_lists_2026_12_16.py
         src = _src(sid)
         st = src.config.state
         reg = SP.registry_with_reviews(st, reviews={})[0]

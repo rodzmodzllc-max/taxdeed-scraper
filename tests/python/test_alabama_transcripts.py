@@ -249,4 +249,4 @@ def test_permissions_are_an_owner_risk_acceptance_and_never_redistribute():
 
 def test_the_workflow_reads_alabama_at_most_once_a_day():
     wf = (REPO / ".github/workflows/harvest-and-sync.yml").read_text(encoding="utf-8")
-    assert "TN, AZ, AL]" in wf and "al_last_read" in wf and "if: steps.daily.outputs.skip != 'true'" in wf
+    assert "TN, AZ, AL, LA]" in wf and "al_last_read" in wf and "if: steps.daily.outputs.skip != 'true'" in wf
