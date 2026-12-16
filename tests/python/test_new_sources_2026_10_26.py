@@ -41,10 +41,24 @@ def _src(source_id, county=None):
 
 # ---------------------------------------------------------------- governance --
 
+# Title Check, LLC refused reuse in writing on 2026-12-16: never read again.
+STOPPED = {"mi_tax_sale_info_auction", "mi_tax_sale_info_surplus"}
+
+
+def test_title_check_is_never_read_after_its_refusal():
+    perms = PERM.Permissions.from_file()
+    for sid in STOPPED:
+        for op in ("discover", "fetch", "parse", "store"):
+            assert perms.authorize(sid, op, state="MI", county="Delta").reason_code == "RESTRICTED"
+    reg = SP.registry_with_reviews("MI", reviews={})[0]
+    run, _ = HE.runnable_sources("MI", reg)
+    assert run and not {s.config.source_id for s in run} & STOPPED
+
+
 def test_every_new_source_is_collected_and_owner_published_on_interim_records():
     assert EX.NEW_SOURCE_IDS
     perms = PERM.Permissions.from_file()
-    for sid in EX.NEW_SOURCE_IDS - {"la_nora_uncommitted"}:     # CC0 1.0, not interim: test_big_county_lists_2026_12_16.py
+    for sid in EX.NEW_SOURCE_IDS - STOPPED - {"la_nora_uncommitted"}:     # CC0 1.0, not interim: test_big_county_lists_2026_12_16.py
         src = _src(sid)
         st = src.config.state
         reg = SP.registry_with_reviews(st, reviews={})[0]
@@ -74,7 +88,7 @@ def test_the_gate_lets_each_new_state_run():
         reg = SP.registry_with_reviews(st, reviews={})[0]
         assert HE.gate(st, reg=reg) == []
         run, _ = HE.runnable_sources(st, reg)
-        assert {s.config.source_id for s in run} >= {sid for sid in EX.NEW_SOURCE_IDS if _src(sid).config.state == st}
+        assert {s.config.source_id for s in run} >= {sid for sid in EX.NEW_SOURCE_IDS - STOPPED if _src(sid).config.state == st}
 
 
 # ------------------------------------------------------------- ePropertyPlus --

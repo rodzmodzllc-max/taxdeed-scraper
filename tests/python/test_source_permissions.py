@@ -295,6 +295,8 @@ def test_parity_every_currently_collected_registry_source_keeps_fetch_and_store(
             continue
         if OR.prohibits_reuse(row.source_id, row.state, row.county):
             continue        # an office prohibited it in writing (data/office_replies.csv)
+        if row.source_id.startswith("mi_tax_sale_info_"):
+            continue        # Title Check, LLC refused reuse in writing on 2026-12-16; reading stopped
         if row.source_id in ("tx_lgbs", "tx_realauction"):
             ds = None
         elif row.source_id == "fl_realauction":

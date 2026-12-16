@@ -143,7 +143,8 @@ def test_realauction_refusal_is_recorded_and_left_to_the_owner():
     docs = (REPO / "docs" / "source-permissions.md").read_text(encoding="utf-8")
     assert {r.office for r in O.pending_decisions()} == {
         "RealAuction.com (vendor)", "Volusia County Clerk of the Circuit Court",
-        "Indian River County Clerk of Court & Comptroller", "Gulf County Clerk of Court"}
+        "Indian River County Clerk of Court & Comptroller", "Gulf County Clerk of Court",
+        "Title Check, LLC (Tax-Sale.info, vendor)"}
     for r in O.pending_decisions():
         assert r.office in docs
 
