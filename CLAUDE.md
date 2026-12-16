@@ -4463,3 +4463,14 @@ Master plan section 2 ("Beginner friction"). Stable facts:
 - **The private note is first** (`research_items`); team notes are closed and labelled as shared.
 - Search offers places from the repository's own files (`gsPlaces`), else the other states with the same words.
 - Check: `tests/audit/signed-in-review.mjs`.
+
+## Class videos, quizzes and the certificate (2026-12-16, sw v253, migration 068 NOT applied)
+
+Full description: `docs/learn.md`. Stable facts:
+- **Paid lesson text, quiz questions, answers and videos never go in this public repository.** They are kept in
+  `C:/AI/taxacq-courses/`; 065 no longer holds the lesson rows (the git history still does). A hash test enforces it.
+- **Access is still only `learn_grants`**, for the text, the private bucket `learn-videos`, and the quizzes. No price.
+- **The answer key never reaches the browser before a pass**: `learn_quiz_questions` has no client grant or policy;
+  `learn_quiz()` omits it and `submit_learn_quiz()` grades.
+- **An administrator loads the content** in the admin area (People, "Class content and videos") with their own session.
+- CSP gained `media-src` for this project's Supabase host. Test: `tests/audit/learn-classes.mjs`.

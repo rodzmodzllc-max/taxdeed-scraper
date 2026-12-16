@@ -52,6 +52,9 @@
 // Esc / close / backdrop close it and focus returns to the tile. State text
 // stays in English (data-no-lang), like the Buyer's Guide answers.
 
+// 2026-12-16 (migration 068): an unlocked class also has its lesson videos (private bucket, a short-lived signed address
+// from ctx.classVideoUrl, captions drawn by the player), a quiz graded on the server (the answer key never reaches this
+// file) and, once every quiz of the class is passed, a printable certificate of completion.
 const LEARN_KEY = "tdw_learn_done_v1";
 const SEE_LABELS = { AVAILABLE: "See Available properties now", AUCTIONS: "See auctions now", LIENS_CERTIFICATES: "See liens and certificates now" };
 const LEDGER_SLUGS = { AVAILABLE: "lands", AUCTIONS: "auctions", LIENS_CERTIFICATES: "certificates" };
@@ -125,14 +128,14 @@ function lessonHtml(c, l, i, data, ctx, isDone, opts) {
     <button type="button" class="lp-lesson-btn" data-learn-open="${e(l.id)}" aria-expanded="false" aria-controls="${e(pid)}">
       <span class="lp-n" aria-hidden="true">${i + 1}</span><span class="lp-lesson-t"${nl}>${e(l.title)}</span><span class="lp-done-mark"${isDone ? "" : " hidden"}>Done</span></button>
     <div class="lp-panel" id="${e(pid)}" hidden>
-      <div class="lp-tools">${listen}</div>
+      <div class="lp-tools">${opts && opts.video ? classVideoButton(ctx, l.id) : ""}${listen}</div>
       <div class="lp-read" data-learn-read>
         <h5 class="lp-lesson-h" tabindex="-1"${nl}>${e(l.title)}</h5>
         ${l.body.map(p => `<p class="lp-p"${nl}>${e(p)}</p>`).join("")}
         <h6 class="lp-steps-h">What to do</h6>
         <ol class="lp-steps">${l.steps.map(s => `<li${nl}>${e(s)}</li>`).join("")}</ol>
       </div>
-      ${linksHtml(l, ctx, nl)}
+      ${worksheetHtml(l, ctx, nl)}${lessonSourcesHtml(l, ctx)}${linksHtml(l, ctx, nl)}
       <p class="lp-guide-link"><a href="${e(href)}" data-learn-guide="${e(l.guide_step)}">Read the sourced answers in the Buyer's Guide <span aria-hidden="true">→</span></a>
         <span class="lp-guide-where"><span>${e(where)}</span> · <span>${e(GUIDE_STEP_TITLES[l.guide_step] || "")}</span></span></p>
       <p class="lp-ask">Rules differ by state and county. Ask the county office, a title company or an attorney before you act.</p>
@@ -142,6 +145,17 @@ function lessonHtml(c, l, i, data, ctx, isDone, opts) {
 }
 
 // "Read more" (public guide pages), "See ... now" (the List for that ledger) and, last, "Try it" (the real feature).
+// A class lesson's printed extras: the lines to fill in, and the official pages the lesson was checked against.
+function worksheetHtml(l, ctx, nl) {
+  const w = Array.isArray(l.worksheet) ? l.worksheet : [];
+  if (!w.length) return "";
+  return `<div class="lp-ws" data-learn-worksheet><h6 class="lp-steps-h">Worksheet</h6><ul class="lp-ws-list">${w.map(x => `<li${nl}>${ctx.esc(x)}</li>`).join("")}</ul></div>`;
+}
+function lessonSourcesHtml(l, ctx) {
+  const x = { sources: (Array.isArray(l.sources) ? l.sources : []).map(s => ({ title: s.title, url: s.url, observed_on: s.checked })) };
+  const list = sourcesHtml(x, ctx);
+  return list ? `<div data-learn-lesson-sources><h6 class="lp-steps-h">Official pages</h6>${list}</div>` : "";
+}
 function stateSells(st, ledger) {
   const x = ((((STATES || {}).states || {})[st] || {}).ledgers || {})[ledger];
   return cardStatus(eligibilityOf(st, ledger, x)) === "YES";
@@ -245,7 +259,7 @@ function wireClasses(root, ctx, data) {
   }));
   root.querySelectorAll("[data-learn-class-open]").forEach(b => b.addEventListener("click", () => toggleClass(root, ctx, data, b)));
 }
-const CLASS_CACHE = {};
+const CLASS_CACHE = {}, CLASS_EXTRA = {};
 async function toggleClass(root, ctx, data, b) {
   const card = b.closest("[data-learn-class]"), body = card.querySelector("[data-learn-class-body]");
   const open = b.getAttribute("aria-expanded") !== "true";
@@ -256,12 +270,16 @@ async function toggleClass(root, ctx, data, b) {
   if (body.dataset.loaded) return;
   body.innerHTML = `<p class="lp-loading" role="status">Loading the class…</p>`;
   const id = card.dataset.learnClass;
-  const rows = CLASS_CACHE[id] || (typeof ctx.loadLearnClass === "function" ? await ctx.loadLearnClass(id) : null);
+  const [rows, extra] = await Promise.all([
+    CLASS_CACHE[id] || (typeof ctx.loadLearnClass === "function" ? ctx.loadLearnClass(id) : null),
+    CLASS_EXTRA[id] || (typeof ctx.loadLearnExtras === "function" ? ctx.loadLearnExtras(id) : null)]);
   if (!Array.isArray(rows)) { body.innerHTML = `<p class="lp-loading">This class could not be loaded right now.</p>`; return; }
   CLASS_CACHE[id] = rows;
+  CLASS_EXTRA[id] = extra || { videos: [], quizzes: [], passed: [], completed: null, certificate: null };
   body.dataset.loaded = "1";
   body.innerHTML = classBodyHtml(data, ctx, id, rows);
   wire(body, ctx);
+  wireClassExtras(body, ctx, id);
 }
 // One class's lessons from its learn_content rows. Spanish readers get body_es (kept out of lang.js).
 function classBodyHtml(data, ctx, id, rows) {
@@ -276,15 +294,205 @@ function classBodyHtml(data, ctx, id, rows) {
   const myths = merged.filter(x => x.l.kind === "myth");
   const lessons = merged.filter(x => x.l.kind !== "myth" && Array.isArray(x.l.body) && Array.isArray(x.l.steps));
   const pseudo = { id, ledger: null };
+  const filmed = new Set(((CLASS_EXTRA[id] || {}).videos || []).map(v => v.lesson_id));
+  // State deep dives: a heading for each state (the row's "group"), in row order.
+  const groups = [];
+  lessons.forEach(x => { const g = x.l.group || ""; if (!groups.length || groups[groups.length - 1].g !== g) groups.push({ g, noLang: x.noLang, items: [] }); groups[groups.length - 1].items.push(x); });
+  const listHtml = items => `<ol class="lp-lessons">${items.map((x, i) => lessonHtml(pseudo, x.l, i, data, ctx, done.has(x.l.id), { noLang: x.noLang, video: filmed.has(x.l.id) })).join("")}</ol>`;
   const n = lessons.filter(x => done.has(x.l.id)).length;
   const list = lessons.length ? `<p class="lp-progress" data-learn-progress>${n} of ${lessons.length} done</p>
-    <ol class="lp-lessons">${lessons.map((x, i) => lessonHtml(pseudo, x.l, i, data, ctx, done.has(x.l.id), { noLang: x.noLang })).join("")}</ol>` : "";
+    ${groups.map(g => (g.g ? `<h4 class="lp-group-h" data-learn-group${g.noLang ? " data-no-lang" : ""}>${e(g.g)}</h4>` : "") + listHtml(g.items)).join("")}` : "";
   const cards = myths.length ? `<ul class="lp-myth-list">${myths.map(({ l: m, noLang }) => `<li class="lp-myth" data-learn-myth="${e(m.id)}">
       <p class="lp-myth-tag lp-myth-no">Myth</p><p class="lp-myth-q"${noLang ? " data-no-lang" : ""}>${e(m.myth)}</p>
-      <p class="lp-myth-tag lp-myth-yes">Fact</p><p class="lp-myth-a"${noLang ? " data-no-lang" : ""}>${e(m.fact)}</p>
+      <p class="lp-myth-tag lp-myth-yes">Fact</p><p class="lp-myth-a"${noLang ? " data-no-lang" : ""}>${e(m.fact)}</p>${filmed.has(m.id) ? `
+      <p class="lp-tools">${classVideoButton(ctx, m.id)}</p>` : ""}
       <p class="lp-guide-link"><a href="${e(ctx.guideHref(m.ledger, m.guide_step, m.guide_state))}" data-learn-myth-guide="${e(m.guide_step)}">Read the sourced answers in the Buyer's Guide <span aria-hidden="true">→</span></a></p></li>`).join("")}</ul>
     <p class="lp-foot" data-learn-disclaimer>${e(data.disclaimer)}</p>` : "";
-  return `<div class="lp-course lp-class-course" data-learn-course="${e(id)}">${list}${cards}</div>`;
+  return `<div class="lp-course lp-class-course" data-learn-course="${e(id)}">${list}${cards}
+    <div data-learn-extras>${extrasHtml(ctx, id)}</div></div>`;
+}
+
+// ---------------------------------------------------------------- class videos, quizzes and the certificate (068)
+function classVideoButton(ctx, id) {
+  return `<button type="button" class="lp-listen lp-watch" data-learn-class-video="${ctx.esc(id)}">Watch this lesson</button><span class="lp-class-msg" data-learn-video-msg role="status" aria-live="polite"></span>`;
+}
+const QUIZ_ERRORS = {
+  incomplete: "Answer every question first.",
+  limit: "That is enough tries for today. Come back tomorrow.",
+  locked: "This class is locked.",
+  failed: "Your answers could not be checked right now. Please try again.",
+};
+const CERT_ERRORS = { name: "Type the name to print, 2 to 80 characters.", failed: "The certificate could not be made right now. Please try again." };
+const pick = (es, a, b) => (es && b ? b : a);
+function extrasHtml(ctx, id) {
+  const x = CLASS_EXTRA[id], e = ctx.esc, es = readerLang() === "es";
+  if (!x || !x.quizzes || !x.quizzes.length) return "";
+  const passed = new Set(x.passed || []);
+  const n = x.quizzes.filter(q => passed.has(q.id)).length, nl = es ? " data-no-lang" : "";
+  const quizzes = x.quizzes.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0)).map(q => `<li class="lp-quiz" data-learn-quiz="${e(q.id)}"${passed.has(q.id) ? ' data-passed="1"' : ""}>
+      <div class="lp-quiz-head"><span class="lp-quiz-t"${q.title_es ? nl : ""}>${e(pick(es, q.title, q.title_es))}</span>
+        <span class="lp-quiz-state" data-learn-quiz-state>${passed.has(q.id) ? "Quiz passed" : "Not passed yet"}</span>
+        <button type="button" class="lp-class-btn lp-class-open" data-learn-quiz-open="${e(q.id)}" aria-expanded="false">${passed.has(q.id) ? "Take it again" : "Start the quiz"}</button></div>
+      <div class="lp-quiz-body" data-learn-quiz-body hidden></div></li>`).join("");
+  const cert = x.completed
+    ? `<p class="lp-p">You passed every quiz in this class.</p>
+      <form class="lp-cert-form" data-learn-cert-form><label><span>Name to print on the certificate</span>
+        <input type="text" name="name" maxlength="80" minlength="2" required autocomplete="name" value="${e((x.certificate || {}).name || "")}"></label>
+        <button type="submit" class="lp-class-btn">${x.certificate ? "Open my certificate" : "Make my certificate"}</button></form>
+      <p class="lp-class-msg" data-learn-cert-msg role="status" aria-live="polite"></p>`
+    : `<p class="lp-p">Pass every quiz in this class to make your certificate.</p>`;
+  return `<section class="lp-quizzes" aria-label="Quiz"><h4 class="lp-group-h">Check what you learned</h4>
+    <p class="lp-progress" data-learn-quiz-progress>${n} of ${x.quizzes.length} quizzes passed</p>
+    <ul class="lp-quiz-list">${quizzes}</ul></section>
+    <section class="lp-cert" data-learn-cert="${x.completed ? "ready" : "locked"}" aria-label="Certificate"><h4 class="lp-group-h">Certificate of completion</h4>${cert}
+      <p class="lp-foot">The certificate says you completed an educational course. It is not a licence.</p></section>`;
+}
+function quizFormHtml(ctx, quiz) {
+  const e = ctx.esc, es = readerLang() === "es", nl = es ? " data-no-lang" : "";
+  return `<form data-learn-quiz-form novalidate>${quiz.questions.map((q, i) => {
+    const opts = es && Array.isArray(q.options_es) ? q.options_es : q.options;
+    return `<fieldset class="lp-q" data-learn-q="${e(q.n)}"><legend><span class="lp-q-n" aria-hidden="true">${i + 1}.</span> <span${nl}>${e(pick(es, q.question, q.question_es))}</span></legend>
+      ${opts.map((o, k) => `<label class="lp-opt" data-opt="${k}"><input type="radio" name="q${e(q.n)}" value="${k}"> <span${nl}>${e(o)}</span></label>`).join("")}
+      <p class="lp-q-note" data-learn-q-note hidden></p></fieldset>`;
+  }).join("")}
+    <button type="submit" class="lp-class-btn">Check my answers</button>
+    <p class="lp-class-msg lp-quiz-result" data-learn-quiz-msg role="status" aria-live="polite" tabindex="-1"></p></form>`;
+}
+function lessonTitle(course, id) {
+  const r = (CLASS_CACHE[course] || []).find(x => x.id === id);
+  if (!r) return "";
+  const b = readerLang() === "es" && r.body_es ? Object.assign({}, r.body, r.body_es) : r.body || {};
+  return b.title || b.myth || "";
+}
+function showResult(form, ctx, course, res) {
+  const es = readerLang() === "es", nl = es ? " data-no-lang" : "";
+  form.querySelectorAll("input").forEach(i => { i.disabled = true; });
+  (res.results || []).forEach(r => {
+    const fs = form.querySelector(`[data-learn-q="${CSS.escape(String(r.n))}"]`);
+    if (!fs) return;
+    fs.dataset.right = r.right ? "1" : "0";
+    if (res.passed && Number.isInteger(r.correct)) { const o = fs.querySelector(`[data-opt="${r.correct}"]`); if (o) o.classList.add("lp-opt-right"); }
+    const note = fs.querySelector("[data-learn-q-note]"), t = lessonTitle(course, r.lesson_id), why = pick(es, r.why, r.why_es);
+    note.innerHTML = `<b>${r.right ? "Right" : "Not right"}</b>${why ? ` <span${nl}>${ctx.esc(why)}</span>` : ""}${!r.right && t ? ` <span>Read this lesson again</span>: <span${nl}>${ctx.esc(t)}</span>` : ""}`;
+    note.hidden = false;
+  });
+  const btn = form.querySelector("button[type=submit]");
+  btn.type = "button"; btn.dataset.learnQuizRetry = "1"; btn.textContent = res.passed ? "Close the quiz" : "Try again";
+  const msg = form.querySelector("[data-learn-quiz-msg]");
+  msg.innerHTML = `<b data-learn-score>${res.score} of ${res.total} right</b> <span>${res.passed ? "You passed." : "Not passed yet. Read the lessons marked above and try again."}</span>`;
+  msg.focus();
+}
+function wireClassExtras(body, ctx, course) {
+  body.querySelectorAll("[data-learn-class-video]").forEach(b => b.addEventListener("click", () => playClassVideo(b, ctx, course)));
+  const box = body.querySelector("[data-learn-extras]");
+  if (!box || box.dataset.wired) return;
+  box.dataset.wired = "1";
+  const redraw = open => {
+    box.innerHTML = extrasHtml(ctx, course);
+    if (open) { const b = box.querySelector(`[data-learn-quiz-open="${CSS.escape(open)}"]`); if (b) b.focus(); }
+  };
+  box.addEventListener("click", async ev => {
+    const again = ev.target.closest("[data-learn-quiz-retry]");
+    if (again) {
+      const li = again.closest("[data-learn-quiz]"), id = li.dataset.learnQuiz, passed = li.dataset.justPassed === "1";
+      if (passed) { redraw(id); return; }
+      const b = li.querySelector("[data-learn-quiz-open]"), slot = li.querySelector("[data-learn-quiz-body]");
+      slot.innerHTML = ""; b.setAttribute("aria-expanded", "false"); b.click();
+      return;
+    }
+    const b = ev.target.closest("[data-learn-quiz-open]");
+    if (!b) return;
+    const li = b.closest("[data-learn-quiz]"), slot = li.querySelector("[data-learn-quiz-body]");
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", String(open)); slot.hidden = !open;
+    if (!open || slot.querySelector("form")) return;
+    slot.innerHTML = `<p class="lp-loading" role="status">Loading the quiz…</p>`;
+    const quiz = typeof ctx.loadLearnQuiz === "function" ? await ctx.loadLearnQuiz(li.dataset.learnQuiz) : null;
+    if (!quiz || !Array.isArray(quiz.questions) || !quiz.questions.length) { slot.innerHTML = `<p class="lp-loading">This quiz could not be loaded right now.</p>`; return; }
+    slot.innerHTML = quizFormHtml(ctx, quiz);
+  });
+  box.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const form = ev.target, x = CLASS_EXTRA[course];
+    if (form.matches("[data-learn-quiz-form]")) {
+      const li = form.closest("[data-learn-quiz]"), msg = form.querySelector("[data-learn-quiz-msg]"), btn = form.querySelector("button[type=submit]");
+      const answers = {};
+      let open = null;
+      form.querySelectorAll("[data-learn-q]").forEach(fs => { const i = fs.querySelector("input:checked"); if (i) answers[fs.dataset.learnQ] = Number(i.value); else if (!open) open = fs; });
+      if (open) { msg.textContent = QUIZ_ERRORS.incomplete; open.querySelector("input").focus(); return; }
+      btn.disabled = true;
+      const res = typeof ctx.submitLearnQuiz === "function" ? await ctx.submitLearnQuiz(li.dataset.learnQuiz, answers) : { error: "failed" };
+      btn.disabled = false;
+      if (!res || res.error) { msg.textContent = QUIZ_ERRORS[(res && res.error) || "failed"] || QUIZ_ERRORS.failed; return; }
+      if (res.passed) {
+        li.dataset.justPassed = "1";
+        if (!x.passed.includes(res.quiz_id)) x.passed.push(res.quiz_id);
+        if (res.class_complete && !x.completed) x.completed = true;
+        const state = li.querySelector("[data-learn-quiz-state]"), bar = box.querySelector("[data-learn-quiz-progress]");
+        li.dataset.passed = "1"; state.textContent = "Quiz passed";
+        bar.textContent = `${x.quizzes.filter(q => x.passed.includes(q.id)).length} of ${x.quizzes.length} quizzes passed`;
+        if (x.completed && box.querySelector('[data-learn-cert="locked"]')) {
+          const t = document.createElement("div"); t.innerHTML = extrasHtml(ctx, course);
+          box.querySelector("[data-learn-cert]").replaceWith(t.querySelector("[data-learn-cert]"));
+        }
+      }
+      showResult(form, ctx, course, res);
+      return;
+    }
+    if (form.matches("[data-learn-cert-form]")) {
+      const msg = box.querySelector("[data-learn-cert-msg]"), name = form.elements.name.value.trim().replace(/\s+/g, " "), btn = form.querySelector("button");
+      if (name.length < 2 || name.length > 80) { msg.textContent = CERT_ERRORS.name; form.elements.name.focus(); return; }
+      btn.disabled = true; msg.textContent = "";
+      const r = typeof ctx.issueLearnCertificate === "function" ? await ctx.issueLearnCertificate(course, name) : { error: "failed" };
+      btn.disabled = false;
+      if (!r || r.error) { msg.textContent = CERT_ERRORS[(r && r.error) || "failed"] || CERT_ERRORS.failed; return; }
+      x.certificate = r; btn.textContent = "Open my certificate";
+      openCertificate(ctx, r, btn);
+    }
+  });
+}
+
+// The certificate: a dialog that prints alone (learn.css @media print). The name is shown exactly as typed.
+let CERT = null;
+function openCertificate(ctx, c, opener) {
+  const e = ctx.esc;
+  if (CERT) CERT.remove();
+  CERT = document.createElement("dialog");
+  CERT.id = "learnCertificate"; CERT.className = "lp-certificate"; CERT.setAttribute("aria-labelledby", "learnCertTitle");
+  CERT.innerHTML = `<div class="lp-certificate-sheet"><p class="lp-certificate-brand" data-no-lang>TAXACQ</p>
+      <h2 id="learnCertTitle">Certificate of completion</h2>
+      <p class="lp-certificate-k">This records that</p><p class="lp-certificate-name" data-learn-cert-name data-no-lang>${e(c.name)}</p>
+      <p class="lp-certificate-k">completed the educational class</p><p class="lp-certificate-class" data-learn-cert-class>${e(c.course_title)}</p>
+      <p class="lp-certificate-date"><span>Completed</span> <span data-learn-cert-date>${e(readableDate(c.completed_on))}</span></p>
+      <p class="lp-certificate-note">Completion of an educational course, not a licence. It gives no right to sell property for others or to give legal, tax or investment advice, and it is not a bidder registration.</p>
+      <p class="lp-certificate-no"><span>Certificate number</span> <span data-no-lang>${e(c.id)}</span></p></div>
+    <div class="lp-certificate-act"><button type="button" class="lp-class-btn" data-learn-cert-print>Print or save as PDF</button>
+      <button type="button" class="lp-class-btn lp-class-open" data-learn-cert-close>Close</button></div>`;
+  document.body.appendChild(CERT);
+  CERT.querySelector("[data-learn-cert-print]").addEventListener("click", () => window.print());
+  CERT.querySelector("[data-learn-cert-close]").addEventListener("click", closeCertificate);
+  CERT.addEventListener("close", () => { if (opener && document.body.contains(opener)) opener.focus(); });
+  if (typeof CERT.showModal === "function") CERT.showModal(); else CERT.setAttribute("open", "");
+}
+function closeCertificate() { if (CERT && CERT.open) { if (typeof CERT.close === "function") CERT.close(); else CERT.removeAttribute("open"); } }
+
+// A class video: the reader's language first, English when there is no Spanish one. The address is asked for at the
+// click and works for a limited time; captions are fetched with it and drawn from memory.
+let CAPTIONS_URL = null;
+async function playClassVideo(b, ctx, course) {
+  const id = b.dataset.learnClassVideo, all = ((CLASS_EXTRA[course] || {}).videos || []).filter(v => v.lesson_id === id);
+  const v = all.find(x => x.lang === readerLang()) || all.find(x => x.lang === "en") || all[0];
+  const msg = b.parentElement.querySelector("[data-learn-video-msg]");
+  if (!v || b.disabled) return;
+  b.disabled = true; if (msg) msg.textContent = "Opening the video…";
+  const r = typeof ctx.classVideoUrl === "function" ? await ctx.classVideoUrl(v) : null;
+  b.disabled = false;
+  if (!r || !r.url) { if (msg) msg.textContent = "The video could not be opened right now. Please try again."; return; }
+  if (msg) msg.textContent = "";
+  if (CAPTIONS_URL) URL.revokeObjectURL(CAPTIONS_URL);
+  CAPTIONS_URL = r.captions ? URL.createObjectURL(new Blob([r.captions], { type: "text/vtt" })) : null;
+  stopSpeech();
+  showVideo({ url: r.url, captions: CAPTIONS_URL, title: lessonTitle(course, id), lang: v.lang, noLang: readerLang() === "es" }, id, b);
 }
 
 export function render(root, ctx) {
@@ -398,7 +606,7 @@ function wire(root, ctx) {
 }
 
 // Leaving the page stops the reading and closes the video (app.js calls this from showPage).
-export function leave() { stopSpeech(); closePlayer(); }
+export function leave() { stopSpeech(); closePlayer(); closeCertificate(); }
 
 // ---------------------------------------------------------------- learn by state
 const LEDGER_ORDER = ["AVAILABLE", "AUCTIONS", "LIENS_CERTIFICATES"];
@@ -642,11 +850,16 @@ function ensurePlayer() {
 }
 function openPlayer(data, key, opener) {
   const v = videoOf(data, key);
-  if (!v.url) return;
+  if (v.url) showVideo(v, key, opener);
+}
+// v = { url, captions, title, lang, noLang }: a free tutorial's own file, or a class video's signed address.
+function showVideo(v, key, opener) {
   const player = ensurePlayer();
   if (typeof player.showModal !== "function") { window.open(v.url, "_blank", "noopener"); return; }
   const video = player.querySelector("video");
-  player.querySelector("#learnPlayerTitle").textContent = v.title;
+  const title = player.querySelector("#learnPlayerTitle");
+  title.toggleAttribute("data-no-lang", !!v.noLang);
+  title.textContent = v.title;
   video.querySelectorAll("track").forEach(t => t.remove());
   if (v.captions) {
     const t = document.createElement("track");

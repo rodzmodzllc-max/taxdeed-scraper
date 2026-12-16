@@ -9050,7 +9050,7 @@ function learnStateParam(st) {
 }
 // state: a STATE_META code, null to go back to this page's state, undefined to keep the one chosen.
 function openLearnPage(lesson, state) {
-  LEARN_PAGE.lesson = /^[a-z-]+$/.test(lesson || "") ? lesson : null;
+  LEARN_PAGE.lesson = /^[a-z0-9-]+$/.test(lesson || "") ? lesson : null;
   if (state !== undefined) LEARN_PAGE.state = learnStateParam(state);
   showPage("learn");
 }
@@ -9089,6 +9089,8 @@ function renderLearnPage() {
     onLesson: id => { LEARN_PAGE.lesson = id || null; syncPageHash(); },
     // Locked classes (2026-12-14, migration 064): the server decides who reads a class.
     learnAccess, requestLearnAccess, loadLearnClass,
+    // Videos, quizzes and the certificate (2026-12-16, migration 068).
+    loadLearnExtras, classVideoUrl, loadLearnQuiz, submitLearnQuiz, issueLearnCertificate,
   };
   import("./learn.js").then(m => m.render(sec, ctx)).then(r => { window.__tdwLearnLast = r || null; }).catch(err => {
     (window.__tdwBootErrors = window.__tdwBootErrors || []).push("learn: " + (err && err.message));
@@ -9131,6 +9133,63 @@ async function loadLearnClass(course) {
     const { data, error } = await sb.from("learn_content").select("id,course_id,sort,body,body_es").eq("course_id", String(course || "")).order("sort");
     return error ? null : (data || []);
   } catch { return null; }
+}
+
+// Class videos, quizzes and the certificate (2026-12-16, migration 068). The
+// server decides everything: the bucket and the tables answer only an account
+// that may read the class, the answer key is never sent before a quiz is
+// passed, and the certificate needs the recorded completion. Before 068 is
+// applied every read fails and the class simply shows its lessons.
+var LEARN_VIDEO_SECONDS = 3600;
+async function loadLearnExtras(course) {
+  const id = String(course || ""), me = ME && ME.id;
+  const none = { videos: [], quizzes: [], passed: [], completed: null, certificate: null };
+  if (!me) return none;
+  try {
+    const [v, q, a, c, k] = await Promise.all([
+      sb.from("learn_videos").select("lesson_id,lang,video_path,captions_path").eq("course_id", id),
+      sb.from("learn_quizzes").select("id,sort,title,title_es,pass_mark").eq("course_id", id).order("sort"),
+      sb.from("learn_quiz_attempts").select("quiz_id").eq("user_id", me).eq("passed", true).order("created_at", { ascending: false }).limit(1000),
+      sb.from("learn_completions").select("completed_at").eq("user_id", me).eq("course_id", id),
+      sb.from("learn_certificates").select("id,name,course_title,completed_on").eq("user_id", me).eq("course_id", id)
+    ]);
+    const rows = r => r.error ? [] : (r.data || []);
+    const ids = new Set(rows(q).map(x => x.id));
+    return { videos: rows(v), quizzes: rows(q), passed: [...new Set(rows(a).map(x => x.quiz_id))].filter(x => ids.has(x)),
+      completed: (rows(c)[0] || {}).completed_at || null, certificate: rows(k)[0] || null };
+  } catch { return none; }
+}
+async function classVideoUrl(v) {
+  try {
+    const box = sb.storage.from("learn-videos");
+    const [video, text] = await Promise.all([
+      box.createSignedUrl(v.video_path, LEARN_VIDEO_SECONDS),
+      v.captions_path ? box.download(v.captions_path) : Promise.resolve({ data: null })
+    ]);
+    if (video.error || !video.data || !video.data.signedUrl) return null;
+    const captions = text && text.data && typeof text.data.text === "function" ? await text.data.text() : null;
+    return { url: video.data.signedUrl, captions };
+  } catch { return null; }
+}
+async function loadLearnQuiz(id) {
+  try {
+    const { data, error } = await sb.rpc("learn_quiz", { p_quiz: String(id || "") });
+    return error ? null : data;
+  } catch { return null; }
+}
+async function submitLearnQuiz(id, answers) {
+  try {
+    const { data, error } = await sb.rpc("submit_learn_quiz", { p_quiz: String(id || ""), p_answers: answers });
+    if (error) return { error: error.code === "54000" ? "limit" : error.code === "42501" ? "locked" : "failed" };
+    return data || { error: "failed" };
+  } catch { return { error: "failed" }; }
+}
+async function issueLearnCertificate(course, name) {
+  try {
+    const { data, error } = await sb.rpc("issue_learn_certificate", { p_course: String(course || ""), p_name: name });
+    if (error) return { error: /type the name/i.test(error.message || "") ? "name" : "failed" };
+    return data || { error: "failed" };
+  } catch { return { error: "failed" }; }
 }
 
 // ==================== State rules page (#/rules, 2026-10-10) ====================

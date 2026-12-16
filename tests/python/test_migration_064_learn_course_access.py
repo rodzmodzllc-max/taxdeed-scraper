@@ -16,12 +16,13 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 import subprocess
 import uuid
 from pathlib import Path
 
 import pytest
+
+import scratch_pg
 
 ROOT = Path(__file__).resolve().parents[2]
 SQL = (ROOT / "scripts" / "migrations" / "064_learn_course_access.sql").read_text(encoding="utf-8")
@@ -39,9 +40,17 @@ ADMIN_FUNCS = ("admin_learn_grant(uuid, text, text)", "admin_learn_revoke(uuid, 
                "admin_learn_decide(bigint, boolean)", "admin_set_tester(uuid, boolean)")
 
 
+# 2026-12-16: 065's lesson rows were taken out of this public repository (the classes are paid). The content rules below
+# read the private copy when its folder is given (LEARN_PRIVATE_CONTENT=C:/AI/taxacq-courses/content); elsewhere they skip.
+PRIVATE = json.loads((Path(__file__).parent / "fixtures" / "learn_private_hashes.json").read_text(encoding="utf-8"))
+PRIVATE_DIR = os.environ.get("LEARN_PRIVATE_CONTENT", "")
+needs_private = pytest.mark.skipif(not PRIVATE_DIR, reason="the private class content is not in this repository")
+
+
 def seed_rows() -> list[tuple[str, str, dict, dict]]:
-    """(id, course_id, body, body_es) for every learn_content row in 065."""
-    rows = re.findall(r"\('([a-z0-9-]+)', '([a-z0-9-]+)', \d+,\s*\$lj\$(.*?)\$lj\$::jsonb,\s*\$lj\$(.*?)\$lj\$::jsonb\)", SEED, re.S)
+    """(id, course_id, body, body_es) for every learn_content row in the private copy of 065."""
+    full = (Path(PRIVATE_DIR) / "065_learn_content_seed.full.sql").read_text(encoding="utf-8")
+    rows = re.findall(r"\('([a-z0-9-]+)', '([a-z0-9-]+)', \d+,\s*\$lj\$(.*?)\$lj\$::jsonb,\s*\$lj\$(.*?)\$lj\$::jsonb\)", full, re.S)
     return [(i, c, json.loads(b), json.loads(e)) for i, c, b, e in rows]
 
 
@@ -101,7 +110,7 @@ def test_one_pending_request_per_account_and_class():
 
 def test_seed_holds_every_class_in_the_public_catalog_and_every_locked_lesson():
     assert seed_courses() == [p["id"] for p in LEARN["paid"]], "065's catalog and learn.json's are the same classes in the same order"
-    rows = seed_rows()
+    rows = PRIVATE["lessons_065"]
     assert len(rows) == 61
     ids = [r[0] for r in rows]
     assert len(ids) == len(set(ids))
@@ -109,10 +118,14 @@ def test_seed_holds_every_class_in_the_public_catalog_and_every_locked_lesson():
     assert not free & set(ids), "a free tutorial is never a locked lesson"
     assert {r[1] for r in rows} <= set(seed_courses())
     by_course = {}
-    for i, c, _, _ in rows:
+    for i, c in rows:
         by_course.setdefault(c, []).append(i)
     assert len(by_course["myths"]) == 11 and all(i.startswith("myth-") for i in by_course["myths"])
     assert by_course["kinds-in-depth"] == ["available-check", "available-after", "auctions-check", "auctions-after", "liens-check", "liens-after"]
+
+
+def test_065_holds_no_lesson_text():
+    assert "insert into public.learn_content" not in SEED and "$lj$" not in SEED
 
 
 def _strings(body: dict) -> list[str]:
@@ -122,6 +135,7 @@ def _strings(body: dict) -> list[str]:
     return out + ([body["try"]["label"]] if body.get("try") else [])
 
 
+@needs_private
 def test_seed_lessons_keep_the_content_rules_and_have_spanish():
     for i, _, body, es in seed_rows():
         en = _strings(body)
@@ -138,17 +152,6 @@ def test_seed_lessons_keep_the_content_rules_and_have_spanish():
         else:
             assert len(es["body"]) == len(body["body"]) and len(es["steps"]) == len(body["steps"]) and es["title"].strip(), i
             assert es["body"] != body["body"], f"{i}: body_es is Spanish, not a copy"
-
-
-def test_locked_text_is_gone_from_the_public_files():
-    lang = (ROOT / "public" / "lang-es.js").read_text(encoding="utf-8")
-    public_json = (ROOT / "public" / "learn.json").read_text(encoding="utf-8")
-    sample = [r for r in seed_rows() if r[2].get("kind") != "myth"][:40] + [r for r in seed_rows() if r[2].get("kind") == "myth"]
-    for i, _, body, es in sample:
-        first = body["body"][0] if body.get("kind") != "myth" else body["fact"]
-        first_es = es["body"][0] if body.get("kind") != "myth" else es["fact"]
-        assert first not in public_json, i
-        assert json.dumps(first, ensure_ascii=False) not in lang and json.dumps(first_es, ensure_ascii=False)[1:-1] not in lang, i
 
 
 # ==================== LIVE ====================
@@ -189,30 +192,21 @@ insert into public.profiles (id, email, approved, is_admin) values
 ADMIN, B, C_ID, PENDING = ("00000000-0000-0000-0000-00000000000" + x for x in "abcd")
 
 
-def _prefix():
-    override = os.environ.get("TDW_SCRATCH_PG")
-    cands = [override.split()] if override else []
-    if shutil.which("psql"):
-        cands.append(["psql"])
-    for c in cands:
-        try:
-            r = subprocess.run([*c, "-d", "postgres", "-Atc", "select 1"], capture_output=True, text=True, timeout=15)
-        except Exception:
-            continue
-        if r.returncode == 0 and r.stdout.strip() == "1":
-            return c
-    return None
+# 065 no longer holds the lessons: three stand-ins are enough for the access rules.
+LESSONS = """insert into public.learn_content (id, course_id, sort, body, body_es) values
+  ('fixture-money-one', 'money', 1, '{}', '{}'), ('fixture-money-two', 'money', 2, '{}', '{}'), ('fixture-myth', 'myths', 1, '{}', '{}')
+  on conflict (id) do nothing;"""
 
 
 @pytest.fixture(scope="module")
 def db():
-    prefix = _prefix()
+    prefix = scratch_pg.prefix()
     if prefix is None:
         pytest.skip("no local PostgreSQL reachable - live layer skipped (static layer still ran)")
     name = f"tdw_mig064_{uuid.uuid4().hex[:8]}"
     subprocess.run([*prefix, "-d", "postgres", "-Atc", f"create database {name}"], check=True, capture_output=True)
     try:
-        for sql in (FIXTURE, SQL, SEED, SQL, SEED):       # applied twice: both files are re-runnable
+        for sql in (FIXTURE, SQL, SEED, LESSONS, SQL, SEED):       # applied twice: both files are re-runnable
             r = subprocess.run([*prefix, "-d", name, "-v", "ON_ERROR_STOP=1", "-q"], input=sql, capture_output=True, text=True, encoding="utf-8")
             assert r.returncode == 0, r.stderr
 
@@ -243,7 +237,7 @@ def test_l02_a_customer_without_a_grant_sees_the_catalog_but_no_lesson(db):
 
 
 def test_l03_the_admin_reads_every_lesson(db):
-    assert count(db, "learn_content", ADMIN) == "61"
+    assert count(db, "learn_content", ADMIN) == "3"
 
 
 def test_l04_a_customer_cannot_write_the_tables_or_call_admin_functions(db):
@@ -269,7 +263,7 @@ def test_l06_approving_a_request_grants_exactly_that_class(db):
     rid = db(f"select id from public.learn_access_requests where user_id = '{B}' and status = 'pending';", uid=ADMIN).strip()
     assert db(f"select public.admin_learn_decide({rid}, true);", uid=ADMIN).strip() == "approved"
     assert "already approved" in db(f"select public.admin_learn_decide({rid}, false);", uid=ADMIN)
-    assert db("select count(*), count(*) filter (where course_id = 'money') from public.learn_content;", uid=B).strip() == "4|4"
+    assert db("select count(*), count(*) filter (where course_id = 'money') from public.learn_content;", uid=B).strip() == "2|2"
     assert db("select public.request_learn_access('money');", uid=B).strip() == "granted"
     assert count(db, "learn_content", C_ID) == "0"
 
@@ -285,7 +279,7 @@ def test_l07_decline_grants_nothing(db):
 
 def test_l08_all_courses_grant_and_revoke(db):
     db(f"select public.admin_learn_grant('{C_ID}', 'ALL');", uid=ADMIN)
-    assert count(db, "learn_content", C_ID) == "61"
+    assert count(db, "learn_content", C_ID) == "3"
     assert db(f"select status from public.learn_access_requests where user_id = '{C_ID}' order by id desc limit 1;", uid=ADMIN).strip() == "approved"
     assert db(f"select public.admin_learn_revoke('{C_ID}', 'ALL');", uid=ADMIN).strip() == "t"
     assert count(db, "learn_content", C_ID) == "0"

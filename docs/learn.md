@@ -19,8 +19,9 @@ This section supersedes the course lists further down where they disagree.
 - **Where the classes' text lives:** the database, never a public file. `learn_courses` (catalog), `learn_content`
   (one row per lesson or myth card: `body` = the lesson as `learn.js` draws it, `body_es` = its Spanish). Seeded by
   `scripts/migrations/065_learn_content_seed.sql`, generated once from `learn.json` + `lang-es.js` as they stood on
-  origin/main 512c0b01; that file is now the source of these lessons. The repository is public, so the seed SQL itself
-  is readable on GitHub - moving it is what keeps the text off the deployed site and out of search engines.
+  origin/main 512c0b01; that file is now the source of these lessons. **Since 2026-12-16 the lesson rows
+  are no longer in 065 (or anywhere in this public repository)**: they stay in the git history, but new lessons and every
+  quiz are loaded from a private file by an administrator (next section).
 - **Who reads a class:** RLS on `learn_content` admits an administrator, or an account with a `learn_grants` row for
   that class or `ALL` - both under the RESTRICTIVE `is_approved()`. Nothing else.
 - **Requests:** a signed-in approved account taps Request access -> `request_learn_access(course, note)` -> one pending
@@ -36,6 +37,32 @@ This section supersedes the course lists further down where they disagree.
 - **App:** `learnAccess()` / `requestLearnAccess()` / `loadLearnClass()` in app.js, passed to learn.js in the page
   context. Stub knobs: `?learn=1` (064 applied), `?learngrant=<class>,<class>|ALL`, `?learnpending=<class>`,
   `?learnreq=1`, `?learntester=<user id>`.
+
+## Class videos, quizzes and the certificate (2026-12-16, migration 068 NOT applied)
+
+Classes stay locked and unpriced. This adds what an unlocked class needs; access is still only `learn_grants`.
+
+- **Private content.** Lesson text, quiz questions, answers and videos are never committed. They live outside the
+  repository (`C:/AI/taxacq-courses/content`, `.../web`). `test_learn.py` checks the repository by hash
+  (`tests/python/fixtures/learn_private_hashes.json`). `LEARN_PRIVATE_CONTENT=<folder>` also runs the content rules on
+  the private file.
+- **Videos.** Private bucket `learn-videos`, `<class>/<lesson>.mp4 | .es.mp4 | .en.vtt | .es.vtt`, 50 MB a file.
+  `learn_videos` says which lesson has one. The app asks for a signed address at the click (one hour), captions are
+  fetched with it, and the language follows the Spanish switch (English when there is no Spanish file).
+- **Quizzes.** `learn_quiz()` returns questions without the key; `submit_learn_quiz()` grades on the server and sends the
+  right option and the explanation only after a pass. Pass mark 70, twenty tries a day per quiz.
+  `learn_quiz_questions` has no client grant and no policy.
+- **Certificate.** Passing every quiz of a class records `learn_completions`; `issue_learn_certificate()` stores the name
+  the person typed, the class and the date. The page prints alone: "Completion of an educational course, not a licence".
+- **Lesson body additions:** `group` (a state heading), `worksheet` (lines to fill in), `sources` (`title`, https `url`,
+  `checked`).
+- **Loading (admin area, People, "Class content and videos"):** load the content file, then pick the video folder. It uses
+  the signed-in administrator's session, never a service key, and skips files already there.
+  `scripts/prepare_course_videos.py` makes the web copies.
+- **Before 068 is applied** an unlocked class shows its lessons only.
+- **Stub:** `?learn=1&learnextra=1` (068 applied), `&learnlimit=1`, `&learnuploaded=1`. Test: `tests/audit/learn-classes.mjs`,
+  `tests/python/test_migration_068_learn_videos_quizzes.py` (its live layer makes its own PostgreSQL where the server
+  programs are installed: `tests/python/scratch_pg.py`).
 
 ## Earlier notes
 

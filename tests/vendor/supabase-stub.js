@@ -849,7 +849,17 @@ window.__stubResearchDb = () => RESEARCH_DB ? JSON.parse(JSON.stringify(RESEARCH
 // ?learntester=<user id> (marked tester). The lessons are FIXTURE text, not the real classes.
 const LEARN_Q = new URLSearchParams(location.search);
 const STUB_LEARN = LEARN_Q.get("learn") === "1";
-const LEARN_TABLES = new Set(["learn_grants", "learn_access_requests", "learn_content", "learn_courses"]);
+const LEARN_TABLES = new Set(["learn_grants", "learn_access_requests", "learn_content", "learn_courses",
+  "learn_videos", "learn_quizzes", "learn_quiz_attempts", "learn_completions", "learn_certificates"]);
+// Migration 068: ?learn=1&learnextra=1 also "applies" it - one FIXTURE video (both languages), two quizzes on "money"
+// with the answer key kept here, and the rules of learn_quiz / submit_learn_quiz / issue_learn_certificate.
+const STUB_LEARN_EXTRA = STUB_LEARN && LEARN_Q.get("learnextra") === "1";
+const LEARN_EXTRA_TABLES = new Set(["learn_videos", "learn_quizzes", "learn_quiz_attempts", "learn_completions", "learn_certificates"]);
+const LEARN_KEY_STUB = [
+  { quiz_id: "quiz-money", n: 1, lesson_id: "fixture-money-one", question: "FIXTURE question one?", question_es: "¿FIXTURE pregunta uno?", options: ["FIXTURE wrong A", "FIXTURE right A", "FIXTURE wrong B"], options_es: ["FIXTURE mala A", "FIXTURE buena A", "FIXTURE mala B"], correct: 1, why: "FIXTURE why one.", why_es: "FIXTURE razón uno." },
+  { quiz_id: "quiz-money", n: 2, lesson_id: "fixture-money-two", question: "FIXTURE question two?", question_es: "¿FIXTURE pregunta dos?", options: ["FIXTURE right C", "FIXTURE wrong C"], options_es: ["FIXTURE buena C", "FIXTURE mala C"], correct: 0, why: "FIXTURE why two.", why_es: "FIXTURE razón dos." },
+  { quiz_id: "quiz-money-two", n: 1, lesson_id: "fixture-money-two", question: "FIXTURE last question?", question_es: "¿FIXTURE última pregunta?", options: ["FIXTURE no", "FIXTURE yes"], options_es: ["FIXTURE no", "FIXTURE sí"], correct: 1, why: "FIXTURE why last.", why_es: "FIXTURE razón final." }
+];
 const LEARN_DB = STUB_LEARN ? {
   learn_grants: (LEARN_Q.get("learngrant") || "").split(",").filter(Boolean).map(c => ({ user_id: "u1", course_id: c, granted_at: "2026-12-14T10:00:00Z" })),
   learn_access_requests: [
@@ -866,8 +876,14 @@ const LEARN_DB = STUB_LEARN ? {
     { id: "myth-fixture", course_id: "myths", sort: 1,
       body: { id: "myth-fixture", kind: "myth", ledger: "AUCTIONS", guide_step: "after", myth: "FIXTURE myth.", fact: "FIXTURE fact." },
       body_es: { myth: "FIXTURE mito.", fact: "FIXTURE hecho." } }
-  ]
+  ],
+  learn_videos: ["en", "es"].map(lang => ({ lesson_id: "fixture-money-one", lang, course_id: "money", video_path: `money/fixture-money-one${lang === "es" ? ".es" : ""}.mp4`, captions_path: `money/fixture-money-one.${lang}.vtt` })),
+  learn_quizzes: [{ id: "quiz-money", course_id: "money", sort: 1, title: "FIXTURE quiz", title_es: "FIXTURE cuestionario", pass_mark: 70 },
+    { id: "quiz-money-two", course_id: "money", sort: 2, title: "FIXTURE second quiz", title_es: "FIXTURE segundo cuestionario", pass_mark: 70 }],
+  learn_quiz_attempts: [], learn_completions: [], learn_certificates: []
 } : null;
+if (STUB_LEARN_EXTRA) Object.assign(LEARN_DB.learn_content[0].body, { group: "FIXTURE state", worksheet: ["FIXTURE line to fill in"],
+  sources: [{ title: "FIXTURE official page", url: "https://example.gov/fixture", checked: "2026-12-01" }, { title: "FIXTURE bad link", url: "http://example.gov/x", checked: "2026-12-01" }] });
 let LEARN_SEQ = 300;
 const LEARN_TESTERS = new Set((LEARN_Q.get("learntester") || "").split(",").filter(Boolean));
 function learnCaller() { return "u1"; }
@@ -876,8 +892,13 @@ function learnQuery(q) {
   window.__stubLearnCalls = (window.__stubLearnCalls || []).concat([{ table: q.table, op: q._op }]);
   if (!LEARN_DB) return { data: null, error: { message: `Could not find the table 'public.${q.table}' in the schema cache`, code: "PGRST205" } };
   if (q._op !== "select") return { data: null, error: { message: `permission denied for table ${q.table}`, code: "42501" } };
+  if (LEARN_EXTRA_TABLES.has(q.table) && !STUB_LEARN_EXTRA) return { data: null, error: { message: `Could not find the table 'public.${q.table}' in the schema cache`, code: "PGRST205" } };
   const admin = stubCallerIsAdmin(), me = learnCaller();
-  let rows = (LEARN_DB[q.table] || []).filter(r => q.table === "learn_content" ? (admin || learnGranted(me, r.course_id)) : (admin || r.user_id === me));
+  if (["learn_quiz_attempts", "learn_completions", "learn_certificates"].includes(q.table)) {
+    const own = LEARN_DB[q.table].filter(r => r.user_id === me && q._filters.every(([c, v]) => String(r[c]) === String(v)));
+    return { data: JSON.parse(JSON.stringify(own)), error: null };
+  }
+  let rows = (LEARN_DB[q.table] || []).filter(r => ["learn_content", "learn_videos", "learn_quizzes"].includes(q.table) ? (admin || learnGranted(me, r.course_id)) : (admin || r.user_id === me));
   rows = rows.filter(r => q._filters.every(([c, v]) => String(r[c]) === String(v)));
   return { data: rows.map(r => JSON.parse(JSON.stringify(r))), error: null };
 }
@@ -1365,9 +1386,23 @@ export function createClient() {
         return {
           async upload(path, blob, opts) {
             window.__stubUploads = (window.__stubUploads || []).concat([{ bucket, path, type: (opts && opts.contentType) || (blob && blob.type) || "", size: blob ? blob.size : 0 }]);
+            if (bucket === "learn-videos") return STUB_LEARN_EXTRA && stubCallerIsAdmin() ? { data: { path }, error: null } : { data: null, error: { message: "new row violates row-level security policy", statusCode: "403" } };
             return STUB_AVATARS ? { data: { path }, error: null } : { data: null, error: { message: "Bucket not found", statusCode: "404" } };
           },
           getPublicUrl(path) { return { data: { publicUrl: "https://fake-project.supabase.co/storage/v1/object/public/" + bucket + "/" + path } }; },
+          // The private class bucket (068): the same rule as the lessons; the signed address is a small same-page file.
+          async createSignedUrl(path, seconds) {
+            window.__stubSigned = (window.__stubSigned || []).concat([{ bucket, path, seconds }]);
+            if (bucket !== "learn-videos" || !STUB_LEARN_EXTRA || !(stubCallerIsAdmin() || learnGranted(learnCaller(), path.split("/")[0]))) return { data: null, error: { message: "Object not found", statusCode: "404" } };
+            return { data: { signedUrl: location.origin + "/learn/videos/stub-signed.mp4?token=stub&path=" + encodeURIComponent(path) }, error: null };
+          },
+          async download(path) {
+            if (bucket !== "learn-videos" || !STUB_LEARN_EXTRA || !(stubCallerIsAdmin() || learnGranted(learnCaller(), path.split("/")[0]))) return { data: null, error: { message: "Object not found" } };
+            return { data: new Blob(["WEBVTT\n\n00:00.000 --> 00:02.000\nFIXTURE caption\n"], { type: "text/vtt" }), error: null };
+          },
+          async list(prefix) {
+            return STUB_LEARN_EXTRA ? { data: LEARN_Q.get("learnuploaded") ? [{ name: "fixture-money-one.en.vtt", metadata: { size: 6 } }] : [], error: null } : { data: null, error: { message: "Bucket not found" } };
+          },
           async remove(paths) { window.__stubRemoves = (window.__stubRemoves || []).concat([{ bucket, paths }]); return { data: [], error: null }; }
         };
       }
@@ -1711,6 +1746,35 @@ export function createClient() {
         const i = db.findIndex(c => c.id === args.p_id);
         if (args.p_action === "remove") db.splice(i, 1); else db[i].status = args.p_action === "approve" ? "approved" : "declined";
         return { data: args.p_action, error: null };
+      }
+      // Migration 068 (class quizzes, certificate, admin loading). See LEARN_KEY_STUB above.
+      if (["learn_quiz", "submit_learn_quiz", "issue_learn_certificate", "admin_learn_import", "admin_learn_video_set"].includes(fnName)) {
+        if (!STUB_LEARN_EXTRA) return { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
+        window.__stubLearnRpc = (window.__stubLearnRpc || []).concat([{ fn: fnName, args: JSON.parse(JSON.stringify(args)) }]);
+        const me = learnCaller(), admin = stubCallerIsAdmin();
+        if (fnName.startsWith("admin_")) {
+          if (!admin) return { data: null, error: { message: `${fnName}: administrators only`, code: "42501" } };
+          if (fnName === "admin_learn_video_set") return { data: "money", error: null };
+          return { data: { lessons: args.p.lessons.length, quizzes: args.p.quizzes.length, questions: args.p.quizzes.reduce((n, z) => n + z.questions.length, 0) }, error: null };
+        }
+        if (fnName === "issue_learn_certificate") {
+          if (!LEARN_DB.learn_completions.some(c => c.user_id === me && c.course_id === args.p_course)) return { data: null, error: { message: "issue_learn_certificate: pass every quiz of the class first", code: "22023" } };
+          let cert = LEARN_DB.learn_certificates.find(c => c.user_id === me && c.course_id === args.p_course);
+          if (!cert) LEARN_DB.learn_certificates.push(cert = { id: "00000000-0000-4000-8000-000000000068", user_id: me, course_id: args.p_course, course_title: "Money", completed_on: "2026-12-16" });
+          cert.name = args.p_name;
+          return { data: JSON.parse(JSON.stringify(cert)), error: null };
+        }
+        const quiz = LEARN_DB.learn_quizzes.find(z => z.id === args.p_quiz);
+        if (!quiz || !(admin || learnGranted(me, quiz.course_id))) return { data: null, error: { message: `${fnName}: this class is locked`, code: "42501" } };
+        const key = LEARN_KEY_STUB.filter(k => k.quiz_id === quiz.id);
+        if (fnName === "learn_quiz") return { data: Object.assign({}, quiz, { questions: key.map(({ n, question, question_es, options, options_es }) => ({ n, question, question_es, options, options_es })) }), error: null };
+        if (LEARN_Q.get("learnlimit") === "1") return { data: null, error: { message: "submit_learn_quiz: too many tries today", code: "54000" } };
+        const score = key.filter(k => args.p_answers[k.n] === k.correct).length, passed = score * 100 >= key.length * quiz.pass_mark;
+        LEARN_DB.learn_quiz_attempts.push({ user_id: me, quiz_id: quiz.id, score, total: key.length, passed });
+        const complete = LEARN_DB.learn_quizzes.filter(z => z.course_id === quiz.course_id).every(z => LEARN_DB.learn_quiz_attempts.some(a => a.user_id === me && a.quiz_id === z.id && a.passed));
+        if (complete && !LEARN_DB.learn_completions.length) LEARN_DB.learn_completions.push({ user_id: me, course_id: quiz.course_id, completed_at: "2026-12-16T15:00:00Z" });
+        return { data: { quiz_id: quiz.id, score, total: key.length, passed, pass_mark: quiz.pass_mark, class_complete: complete,
+          results: key.map(k => Object.assign({ n: k.n, right: args.p_answers[k.n] === k.correct, lesson_id: k.lesson_id }, passed ? { correct: k.correct, why: k.why, why_es: k.why_es } : {})) }, error: null };
       }
       // Migration 064 (Learn classes, tester mark). See LEARN_DB above.
       if (["request_learn_access", "admin_learn_grant", "admin_learn_revoke", "admin_learn_decide", "admin_set_tester"].includes(fnName)) {

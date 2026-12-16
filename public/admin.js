@@ -82,6 +82,7 @@ const TAB_LOADERS = {
   people: { status: "adminCustomersStatus", what: "load the accounts", run: async () => {
     initAccountActions();
     initLearnRequests();
+  initLearnFiles();
     await Promise.all([refreshPending(), refreshOpenAccess(), ...ALERT_SWITCHES.map(refreshAlertSwitch)]);   // open access first: the account list names who the free period admits
     // Tester marks, class grants and course requests (migration 064) before the table draws.
     if (PEOPLE.profiles === null) await refreshPeopleState();
@@ -1585,6 +1586,82 @@ function initLearnRequests() {
     }
   });
 }
+// Class content and videos (2026-12-16, migration 068). The administrator picks
+// files on this computer; the signed-in session sends them to the private bucket
+// and to admin_learn_import / admin_learn_video_set. No service key is used and
+// nothing is opened: access stays learn_grants.
+var LEARN_FILES_MISSING = "This needs migration 068 (scripts/migrations/068_learn_videos_quizzes_certificates.sql) applied on the server.";
+var LEARN_FILES_WIRED = false, LEARN_UPLOADING = false;
+// "web/money/money-budget.es.mp4" -> its class, lesson, language and kind; null for any other file.
+function learnVideoFile(path) {
+  const m = /(?:^|\/)([a-z0-9-]+)\/([a-z0-9-]+?)(?:(\.es)?\.mp4|\.(en|es)\.vtt)$/.exec(String(path || ""));
+  if (!m) return null;
+  const vtt = !!m[4];
+  return { course: m[1], lesson: m[2], lang: m[4] || (m[3] ? "es" : "en"), kind: vtt ? "captions" : "video", name: path.slice(path.lastIndexOf("/") + 1) };
+}
+function learnFilesSay(text, problems) {
+  const st = document.getElementById("adminLearnFilesStatus"), ul = document.getElementById("adminLearnFilesProblems");
+  if (st) st.textContent = text;
+  if (ul && problems) { ul.hidden = !problems.length; ul.innerHTML = problems.map(p => `<li>${esc(p)}</li>`).join(""); }
+}
+async function importLearnContent(file) {
+  let data = null;
+  try { data = JSON.parse(await file.text()); } catch { data = null; }
+  if (!data || !Array.isArray(data.lessons) || !Array.isArray(data.quizzes)) { learnFilesSay("That is not the class content file.", []); return; }
+  learnFilesSay(`Loading ${data.lessons.length} lessons and ${data.quizzes.length} quizzes`, []);
+  const { data: n, error } = await sb.rpc("admin_learn_import", { p: data });
+  if (error) { learnFilesSay(rpcMissing(error) ? LEARN_FILES_MISSING : "Could not load the content: " + error.message, []); return; }
+  learnFilesSay(`Loaded ${n.lessons} lessons, ${n.quizzes} quizzes and ${n.questions} questions. The classes are still locked.`, []);
+}
+async function uploadLearnVideos(files) {
+  if (LEARN_UPLOADING) return;
+  const items = files.map(f => Object.assign({ file: f }, learnVideoFile(f.webkitRelativePath || f.name))).filter(x => x.course);
+  if (!items.length) { learnFilesSay("No class videos were found in that folder. Pick the folder that holds one folder per class.", []); return; }
+  LEARN_UPLOADING = true;
+  const box = sb.storage.from("learn-videos"), problems = [], there = {};
+  let sent = 0, skipped = 0, next = 0, done = 0;
+  try {
+    for (const c of [...new Set(items.map(x => x.course))]) {
+      const { data, error } = await box.list(c, { limit: 1000 });
+      if (error) { learnFilesSay(/not found/i.test(error.message || "") ? LEARN_FILES_MISSING : "Could not read the video folder on the server: " + error.message, []); return; }
+      there[c] = new Map((data || []).map(o => [o.name, o.metadata && o.metadata.size]));
+    }
+    const worker = async () => {
+      while (next < items.length) {
+        const x = items[next++];
+        if (there[x.course].get(x.name) === x.file.size) { skipped++; done++; continue; }
+        let error = null;
+        for (let i = 0; i < 3; i++) {
+          ({ error } = await box.upload(x.course + "/" + x.name, x.file, { upsert: true, contentType: x.kind === "video" ? "video/mp4" : "text/vtt" }));
+          if (!error) break;
+        }
+        if (error) problems.push(`${x.course}/${x.name}: ${error.message}`); else { sent++; there[x.course].set(x.name, x.file.size); }
+        done++;
+        learnFilesSay(`Uploading: ${done} of ${items.length} files. Keep this page open.`);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    let joined = 0;
+    for (const x of items.filter(i => i.kind === "video" && there[i.course].has(i.name))) {
+      const captions = `${x.lesson}.${x.lang}.vtt`;
+      const { error } = await sb.rpc("admin_learn_video_set", { p_lesson: x.lesson, p_lang: x.lang, p_video: x.course + "/" + x.name,
+        p_captions: there[x.course].has(captions) ? x.course + "/" + captions : null });
+      if (error && rpcMissing(error)) { learnFilesSay(LEARN_FILES_MISSING, []); return; }
+      if (error) problems.push(`${x.course}/${x.name}: ${error.message}`); else joined++;
+    }
+    learnFilesSay(`${sent} files uploaded, ${skipped} already there, ${joined} videos connected to their lessons${problems.length ? `, ${problems.length} problems` : ""}. The classes are still locked.`, problems);
+  } finally { LEARN_UPLOADING = false; }
+}
+function initLearnFiles() {
+  const pick = document.getElementById("adminLearnFilesPick");
+  if (!pick || LEARN_FILES_WIRED) return;
+  LEARN_FILES_WIRED = true;
+  pick.innerHTML = `<label class="mini-btn admin-file-btn">1. Load lessons and quizzes<input type="file" id="adminLearnImportFile" accept="application/json,.json"></label>
+    <label class="mini-btn admin-file-btn">2. Upload the video folder<input type="file" id="adminLearnVideoFolder" webkitdirectory multiple></label>`;
+  const a = document.getElementById("adminLearnImportFile"), b = document.getElementById("adminLearnVideoFolder");
+  a.addEventListener("change", async () => { const f = a.files[0]; if (f) await importLearnContent(f); a.value = ""; });
+  b.addEventListener("change", async () => { const f = [...b.files]; if (f.length) await uploadLearnVideos(f); b.value = ""; });
+}
 // ---- end Learn classes
 
 // ---- Accounts and their activity (2026-12-01) --------------------------------
@@ -1834,6 +1911,7 @@ var UNAPPLIED_CHANGES = [
   { what: "Migration 032 - publication gate on the side tables", needs: "Needs 031 applied and the writer run first; re-apply after 024." },
   { what: "Migration 033 - billing (held by the billing pull request, not on main)", needs: "Merge the billing pull request first; it belongs with 027." },
   { what: "Migration 066 - this Business tab's request tracker and coverage counts", needs: "Apply 066; then import the request log with scripts/import_outreach_log.py." },
+  { what: "Migration 068 - class videos, quizzes and certificates", needs: "Apply 068; then load the lesson file and the video folder under People > Class content and videos. The classes stay locked." },
   { what: "Function admin-run-job (not deployed)", needs: "Deploy it and set the GITHUB_DISPATCH_TOKEN secret (fine-grained, Actions read/write on this repository) so Run works from the Sources tab." },
   { what: "Functions billing-checkout, billing-portal, stripe-webhook (not deployed)", needs: "Deploy with migration 027 when billing goes live." },
   { what: "Functions notify-signup and send-digest (not deployed)", needs: "Not used by the current app; deploy only if the sign-up alert or the digest e-mail is turned on." },
