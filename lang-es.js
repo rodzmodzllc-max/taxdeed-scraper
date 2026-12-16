@@ -2086,6 +2086,8 @@ strings: {
 "Click here to learn more": "Haga clic aquí para saber más",
 "What TAXACQ is": "Qué es TAXACQ",
 "Close video": "Cerrar el video",
+"This video did not play here.": "Este video no se pudo reproducir aquí.",
+"Open the video on its own page": "Abrir el video en su propia página",
 "Follow": "Síganos",
 "Site": "Sitio",
 // Learn by state (2026-12-10): public/learn.js state section and video player. The state summaries,

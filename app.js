@@ -3188,6 +3188,23 @@ function hydrateVisuals(root) {
     else loadBasemapGeom().then(() => renderMinimapInto(h));
   });
 }
+// A video that fails in either pop-up player (the intro, Learn and the classes):
+// one quiet second try, then plain words and the file itself, which every
+// phone can open on its own (2026-12-16, an iPhone showed only Safari's error).
+document.addEventListener("error", e => {
+  const video = e.target, player = video instanceof HTMLVideoElement && video.closest(".intro-player");
+  if (!player || !video.getAttribute("src")) return;
+  const src = video.getAttribute("src");
+  if (video.dataset.retried !== src) { video.dataset.retried = src; video.load(); const p = video.play(); if (p && p.catch) p.catch(() => {}); return; }
+  let note = player.querySelector(".intro-player-failed");
+  if (!note) { note = document.createElement("p"); note.className = "intro-player-failed"; note.setAttribute("role", "status"); video.after(note); }
+  note.innerHTML = `<span>This video did not play here.</span> <a target="_blank" rel="noopener">Open the video on its own page</a>`;
+  note.querySelector("a").href = video.src;
+}, true);
+document.addEventListener("loadeddata", e => {
+  const player = e.target instanceof HTMLVideoElement && e.target.closest(".intro-player");
+  if (player) { delete e.target.dataset.retried; player.querySelector(".intro-player-failed")?.remove(); }
+}, true);
 // A static satellite image that fails (key revoked, provider down, offline)
 // steps down one rung to the county context instead of leaving a broken
 // image. Capture phase: <img> error events don't bubble.
