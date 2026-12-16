@@ -153,7 +153,9 @@ def test_s07_workflow_records_health_after_every_sync_step_without_retrying_or_f
         assert len(health) == 1, job
         assert health[0] == sync[0] + 1, f"{job}: health step must directly follow the sync step"
         step = steps[health[0]]
-        assert step.get("if") == "always()" and step.get("continue-on-error") is True
+        # LienHub refuses us, so it is read (and its health recorded) once a week (2026-12-15).
+        want = "${{ always() && steps.lienhub.outputs.read == 'yes' }}" if job == "certificates" else "always()"
+        assert step.get("if") == want and step.get("continue-on-error") is True
         assert f"--source {source}" in step["run"]
         assert "--outcome ${{ steps.sync.outcome }}" in step["run"]
         # Never a harvester invocation, never a retry.
@@ -161,7 +163,7 @@ def test_s07_workflow_records_health_after_every_sync_step_without_retrying_or_f
     # Texas is manual, everything else scheduled with a cadence.
     tx = next(s for s in wf["jobs"]["texas"]["steps"] if "source_health.py" in str(s.get("run", "")))
     assert "--mode scheduled --cadence-hours 24" in tx["run"]  # Texas reads daily since 2026-10-26
-    for job, hours in (("deeds", 12), ("certificates", 24), ("laft", 24), ("backup", 24)):
+    for job, hours in (("deeds", 12), ("certificates", 168), ("laft", 24), ("backup", 24)):
         st = next(s for s in wf["jobs"][job]["steps"] if "source_health.py" in str(s.get("run", "")))
         assert f"--cadence-hours {hours}" in st["run"], job
 
