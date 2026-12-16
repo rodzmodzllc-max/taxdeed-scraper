@@ -23,6 +23,7 @@ Four files, so a page still open on an older one keeps working:
                  Opening bids and minimums are a separate group, because neither is a price;
   fl-sold-prices-v1.json  Florida opening bid and sold price per county, medians only, never a single sale.
                  see SOLD_PRICES_PUBLIC.
+  new-v1.json    what is new in the last 7 days: counts per state and county. No property.
   calendar-v1.json  upcoming sale days: state, county, date, how many properties and the sale's official page. No property.
 Logs carry counts only.
 """
@@ -61,6 +62,8 @@ COLUMNS = ("id", "state", "county", "source", "source_id", "address", "bid", "mi
 # Read only to leave out small strips and easements (remnant_rule.py); never put on a card.
 REMNANT_COLUMNS = ("legal_desc", "dor_use_code", "lot_sqft", "year_built", "living_area", "bedrooms",
                    "improvement_value", "market", "land_value")
+# Read only to count what is new (build_new); never put on a card.
+NEW_COLUMNS = ("first_seen_at",)
 AMOUNT_LABELS = {
     "MINIMUM_PURCHASE_AMOUNT": "Minimum purchase amount", "OPENING_BID": "Opening bid",
     "ORIGINAL_OPENING_BID": "Original opening bid", "FIXED_PURCHASE_PRICE": "Purchase price",
@@ -78,13 +81,15 @@ NOT_A_PRICE = frozenset({"Opening bid", "Original opening bid", "Minimum bid", "
 SOLD_PRICES_PUBLIC = True
 SOLD_OBJECT = "fl-sold-prices-v1.json"
 CALENDAR_OBJECT = "calendar-v1.json"
+NEW_OBJECT = "new-v1.json"
+NEW_DAYS = 7
 MIN_SALES = 10                      # a county with fewer sales gets its count only, no statistic
 
 
 def query(today: datetime.date, state: str) -> dict:
     week = (today - datetime.timedelta(days=7)).isoformat()
     return {
-        "select": ",".join(COLUMNS + REMNANT_COLUMNS), "state": f"eq.{state}", "status": "in.(active,available)",
+        "select": ",".join(COLUMNS + REMNANT_COLUMNS + NEW_COLUMNS), "state": f"eq.{state}", "status": "in.(active,available)",
         "delisted_at": "is.null",
         "and": (f"(or(publication_status.is.null,publication_status.in.(APPROVED,APPROVED_GRANDFATHERED)),"
                 f"or(source_id.is.null,source_id.not.in.({','.join(NOT_READ)})),"
@@ -267,6 +272,42 @@ def build_calendar(rows_by_state: dict[str, list[dict]], today: datetime.date, n
     return {"generated_at": now, "sales": sales}
 
 
+def build_new(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
+    """What TAXACQ first saw in the last NEW_DAYS days, counted per state and county: never a property.
+    A county whose whole list is that new was only just added here, and says so (`added`): its properties
+    are new on TAXACQ, not new at the county. Counties of a SAMPLE_EXCLUDED source are counted in the state
+    total and not named, as on the other public pages."""
+    since = (today - datetime.timedelta(days=NEW_DAYS)).isoformat()
+    states = {}
+    for st, rows in rows_by_state.items():
+        by: dict[str, dict] = defaultdict(lambda: {"available": 0, "auctions": 0, "all": 0})
+        total = hidden = 0
+        for r in rows:
+            if r["source"] not in ("laft", "auction") or not r.get("county"):
+                continue
+            named = (r.get("source_id") or "") not in SAMPLE_EXCLUDED
+            fresh = str(r.get("first_seen_at") or "")[:10] >= since
+            if named:
+                by[r["county"]]["all"] += 1
+            if not fresh:
+                continue
+            total += 1
+            if named:
+                by[r["county"]]["available" if r["source"] == "laft" else "auctions"] += 1
+            else:
+                hidden += 1
+        counties = []
+        for c, v in by.items():
+            n = v["available"] + v["auctions"]
+            if n:
+                counties.append({"county": c, "available": v["available"], "auctions": v["auctions"],
+                                 **({"added": True} if n == v["all"] and n >= 5 else {})})
+        if total:
+            counties.sort(key=lambda c: (-(c["available"] + c["auctions"]), c["county"]))
+            states[st] = {"total": total, "members_only": hidden, "counties": counties}
+    return {"generated_at": now, "since": since, "states": states}
+
+
 def sold_query() -> dict:
     """Only a sale the auction site itself reported as sold, with both figures. No case, parcel, link or buyer is read."""
     return {"select": "id,county,scheduled_sale_date,opening_bid,winning_bid", "state": "eq.FL", "source": "eq.auction",
@@ -334,6 +375,9 @@ def main(argv: list[str] | None = None) -> int:
     else:
         ok = False
         print(f"::error::no upcoming sale; {CALENDAR_OBJECT} is left as it was")
+    new = build_new(rows, now.date(), stamp)
+    print(f"new in {NEW_DAYS} days: " + ", ".join(f"{st} {s['total']}" for st, s in new["states"].items()))
+    files[NEW_OBJECT] = new              # an empty week is a true answer, not an error
     if SOLD_PRICES_PUBLIC:
         sold = build_sold(rest_pages.read_all(base, "auction_events", headers, sold_query(), patient=True), stamp)
         print(f"FL sold prices: {sold['sales']} sales, {len(sold['counties'])} counties with statistics")

@@ -35,19 +35,41 @@ const CAL = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString()
   { date: day(-3), state: 'FL', county: 'Passed', properties: 4 },
   { date: day(5), state: 'FL', county: 'Bay', properties: 1, url: 'https://example.gov/sale' },
   { date: day(40), state: 'CO', county: 'Morgan', properties: 12, url: 'javascript:alert(1)' }] });
+const NEW = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString(), since: day(-7), states: {
+  TX: { total: 60, members_only: 40, counties: [...Array(10)].map((_, i) => ({ county: i ? 'County' + i : '<img src=x onerror=window.__x=1>', available: 1, auctions: 1 })) },
+  PA: { total: 538, members_only: 0, counties: [{ county: 'Erie', available: 538, auctions: 0, added: true }] } } });
 const errors = [];
 const open = async (path, opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: opts.w || 1280, height: 850 } });
   const pg = await ctx.newPage();
   pg.on('pageerror', e => errors.push(path + ': ' + e.message));
   await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.request().url().includes('/public-listings/')
-    ? (opts.down ? r.abort() : r.fulfill({ json: r.request().url().includes('/calendar-v1.json') ? CAL(opts.age || 0) : r.request().url().includes('/under-v1.json') ? UNDER(opts.age || 0) : r.request().url().includes('/fl-sold-prices-v1.json') ? SOLD : DOC, headers: { 'access-control-allow-origin': '*' } })) : r.abort());
+    ? (opts.down ? r.abort() : r.fulfill({ json: r.request().url().includes('/new-v1.json') ? NEW(opts.age || 0) : r.request().url().includes('/calendar-v1.json') ? CAL(opts.age || 0) : r.request().url().includes('/under-v1.json') ? UNDER(opts.age || 0) : r.request().url().includes('/fl-sold-prices-v1.json') ? SOLD : DOC, headers: { 'access-control-allow-origin': '*' } })) : r.abort());
   await pg.route('**/listings/florida-sold-prices.html', r => r.fulfill({ contentType: 'text/html', body: soldHtml }));
   await pg.goto(root + path, { waitUntil: 'load' });
   await pg.waitForTimeout(opts.wait || 600);
   return pg;
 };
 if (!fs.existsSync(new URL('../../listings/index.html', import.meta.url))) { console.log('FAIL listings pages missing'); process.exit(1); }
+for (const w of [390, 1280]) {
+  const pg = await open('listings/new-this-week.html', { w });
+  const t = await pg.locator('main').innerText();
+  check('newCountsByState-' + w, /598 new properties in 2 states/.test(t) && t.indexOf('Pennsylvania') < t.indexOf('Texas') && /County added to TAXACQ this week/.test(t) && /40 more inside a free account/.test(t), t.slice(0, 500));
+  check('newShowsEight-' + w, await pg.locator('.l-new li.l-more:visible').count() === 0);
+  await pg.click('.l-all'); check('newShowAll-' + w, await pg.locator('.l-new li.l-more:visible').count() === 2);
+  check('newIsText-' + w, !(await pg.evaluate(() => window.__x)) && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (process.env.SHOT) await pg.screenshot({ path: `${process.env.SHOT}/new-${w}.png` });
+  await pg.context().close();
+}
+{
+  const pg = await open('listings/new-this-week.html', { age: 5 });
+  check('newOldFileNotShown', /not been updated since/.test(await pg.locator('#listings').innerText()));
+  await pg.context().close();
+  const es = await open('listings/new-this-week.html?lang=es', { wait: 1500 });
+  const t = await es.locator('main').innerText();
+  check('newInSpanish', /propiedades nuevas en 2 estados/.test(t) && /Condado agregado a TAXACQ/.test(t) && !/new propert|going to auction|free account/i.test(t), t.slice(0, 700));
+  await es.context().close();
+}
 {
   const pg = await open('listings/fl.html');
   const text = await pg.locator('#listings').innerText();

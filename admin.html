@@ -23,6 +23,11 @@ row-level security) whether the signed-in account is an admin. Anyone else
       <p class="admin-eyebrow">TAXACQ</p>
       <h1 class="admin-title">Administration</h1>
     </div>
+    <!-- 2026-12-15 (owner: "it's hard to go back"): always on screen, not at the end of the page. -->
+    <p class="admin-head-go">
+      <a class="admin-btn" id="adminOpenApp" href="index.html">← Back to TAXACQ</a>
+      <button class="admin-btn admin-btn-quiet" id="adminSignOut" type="button">Sign out</button>
+    </p>
   </header>
   <!-- Tabs (2026-11-25, owner: "view in mobile is garbage"): one area on screen
        at a time; admin.js initTabs() shows the sections whose data-tab matches.
@@ -257,10 +262,8 @@ row-level security) whether the signed-in account is an admin. Anyone else
     <p class="admin-label">Administrative tools</p>
     <p class="admin-note">Source publication reviews open in the application, in their own administrator view; every administrative operation is enforced on the server by the administrator role.</p>
     <p class="admin-actions">
-      <a class="admin-btn" id="adminOpenApp" href="index.html">Open the application</a>
       <!-- 2026-12-09: moved here from the account menu. The view refuses non-admins (app.js openGovernance). -->
       <a class="admin-btn" id="adminGovernanceLink" href="index.html#/governance">Source Publication Governance</a>
-      <button class="admin-btn admin-btn-quiet" id="adminSignOut" type="button">Sign out</button>
     </p>
   </section>
 </main>
