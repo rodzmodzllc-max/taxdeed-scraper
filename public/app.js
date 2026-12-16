@@ -4138,6 +4138,8 @@ function setAuthMode(mode) {
       player.classList.remove("is-ended");
       player.showModal();
       document.getElementById("introPlayerClose").focus();
+      // The click asked for the video: play it at once (a browser that refuses leaves the play button).
+      const p = video.play(); if (p && p.catch) p.catch(() => {});
     });
     document.getElementById("introPlayerClose").addEventListener("click", close);
     player.addEventListener("click", e => { if (e.target === player) close(); });   // the backdrop
@@ -19739,7 +19741,47 @@ function renderFilterChips() {
   host.hidden = !chips.length;
   host.innerHTML = chips.map(c => `<span class="filter-chip" data-chip="${esc(c.key)}">${esc(c.label)}<button type="button" class="filter-chip-x" data-chip-remove="${esc(c.key)}" aria-label="Remove filter: ${esc(c.label)}">&times;</button></span>`).join("") +
     (chips.length ? `<button type="button" class="filter-chip-clear" id="filterChipsSave">Save this search</button><button type="button" class="filter-chip-clear" id="filterChipsClear">Clear all</button>` : "");
+  renderWatchHere(host);
 }
+// "Tell me when something new is listed in <county>" (2026-12-15): one tap on the list, right
+// after a person picks a county. It saves the same search the watch picker saves; it is not shown
+// for a county already watched, nor again in this browser once answered "Not now".
+var WATCH_HERE = { busy: false, done: "", failed: false };
+function watchHereDismissed() { try { return localStorage.getItem("tdw_watch_here_hidden_v1") === "1"; } catch { return false; } }
+function watchHereTarget() {
+  if (!PROPERTIES_LOADED || !ME || !ssServer() || MONITOR.tables.user_alerts !== true) return null;
+  const n = state.counties.size;
+  if (!n || n > 3 || n >= ALL_COUNTIES.length) return null;
+  const counties = Array.from(state.counties).sort(), kind = WATCH_KINDS.find(([k]) => k === state.ledger);
+  return kind ? { counties, kind, place: watchPlace(PAGE_STATE, counties), criteria: { ledger: state.ledger, counties, available_only: true } } : null;
+}
+function renderWatchHere(chips) {
+  if (!WATCH_HERE) return;   // render() runs once before this line has
+  let box = document.getElementById("watchHere");
+  const t = watchHereTarget(), key = t ? t.place + "|" + t.kind[0] : "";
+  if (WATCH_HERE.done && WATCH_HERE.done !== key) WATCH_HERE.done = "";
+  const show = t && (WATCH_HERE.done === key || (!watchHereDismissed() && !MONITOR.savedSearches.some(s => s.state === PAGE_STATE && sameCriteria(s.criteria, t.criteria))));
+  if (!show) { if (box) box.hidden = true; return; }
+  if (!box) { box = document.createElement("div"); box.id = "watchHere"; box.className = "watch-here"; box.setAttribute("role", "status"); chips.insertAdjacentElement("afterend", box); }
+  box.hidden = false;
+  box.innerHTML = WATCH_HERE.done === key
+    ? `<span>Done. We are watching <b>${esc(t.place)}</b> for you.</span><button type="button" class="filter-chip-clear" id="watchHereSaved">See my saved searches</button>`
+    : `<span>Want to know when something new is listed in <b>${esc(t.place)}</b>?</span><button type="button" class="detail-btn" id="watchHereYes"${WATCH_HERE.busy ? " disabled" : ""}>Yes, tell me</button><button type="button" class="filter-chip-clear" id="watchHereNo">Not now</button>${WATCH_HERE.failed ? `<span class="watch-error">That could not be saved. Check your connection and try again.</span>` : ""}`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("#watchHereYes,#watchHereNo,#watchHereSaved");
+  if (!b) return;
+  const chips = document.getElementById("filterChips"), t = watchHereTarget();
+  if (b.id === "watchHereSaved") return openSavedSearches(b);
+  if (b.id === "watchHereNo") { try { localStorage.setItem("tdw_watch_here_hidden_v1", "1"); } catch { /* this visit only */ } document.getElementById("watchHere").hidden = true; return; }
+  if (!t || WATCH_HERE.busy) return;
+  WATCH_HERE.busy = true; WATCH_HERE.failed = false; b.disabled = true;
+  const ok = await ssCreate(`${t.place}: ${t.kind[1]}`, t.criteria, PAGE_STATE);
+  if (ok && MONITOR.prefs && MONITOR.prefs.saved_search_matches === false) await savePrefs({ saved_search_matches: true });
+  WATCH_HERE.busy = false; WATCH_HERE.failed = !ok;
+  if (ok) { WATCH_HERE.done = t.place + "|" + t.kind[0]; markWatchAsked(); renderMonitorChrome(); }
+  if (chips) renderWatchHere(chips);
+});
 function removeFilterChip(key) {
   const fire = el => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
   if (key === "search") {
