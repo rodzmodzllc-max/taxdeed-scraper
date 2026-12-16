@@ -2367,7 +2367,8 @@ html[lang="es"] .nav-bottom .nav-bottom-item:not(#_){letter-spacing:0!important;
 .pf-row-line{display:flex;align-items:center;gap:.8rem;min-height:48px;padding:.55rem .9rem;border-top:1px solid var(--rule);font-size:.9rem}
 .pf-row-line:first-child{border-top:0}
 .pf-row-k{flex:1 1 auto;color:var(--ink)}
-.pf-row-v{flex:0 1 auto;color:var(--ink-soft);text-align:right;overflow-wrap:anywhere}
+.pf-notify{padding:.4rem .9rem .2rem;margin-top:.7rem}
+.pf-row-v{flex:0 0 auto;max-width:60%;color:var(--ink-soft);text-align:right;overflow-wrap:anywhere}
 .pf-row-line .link-btn{flex:0 0 auto;min-height:44px;font-weight:600}
 .pf-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.7rem 0 0}
 .pf-actions:empty{display:none}
