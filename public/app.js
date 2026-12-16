@@ -7513,7 +7513,9 @@ function redrawSaleRules() {
   const open = modal && !modal.hidden && inner ? ALL.find(p => String(p.id) === inner.dataset.pid) : null;
   if (open && open.source === "auction") refreshOpenDetail(open.id);
   const panel = document.getElementById("detailPanel");
-  if (panel && selectedPid) refreshDetailPanel(selectedPid);
+  // Only while the List is on screen: redrawing the panel writes the property's
+  // address, which would undo a move to another page.
+  if (panel && selectedPid && shellPage === "list") refreshDetailPanel(selectedPid);
   if (shellPage === "county") renderCountyPage();
   if (document.documentElement.dataset.experienceReady && window.__tdwLastRender && state.ledger === "auction")
     window.dispatchEvent(new CustomEvent("tdw:rendered", { detail: window.__tdwLastRender }));

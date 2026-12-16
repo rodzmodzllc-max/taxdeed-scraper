@@ -119,6 +119,19 @@ const es = await p.evaluate(() => ['1 new', '2 new', 'Auctions in Alachua County
 ok('17b Spanish for counts, places and the statewide choice', JSON.stringify(es) === JSON.stringify(['1 nueva', '2 nuevas', 'Subastas en el condado de Alachua', 'Todo Florida (todo el estado)', 'Una propiedad en el condado de Clay']), es);
 await p.context().close();
 
+// Sale rules that arrive late never pull the customer back to the property.
+{
+  const c = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  p = await c.newPage();
+  await p.route(/buyers-guide\.json/, async r => { await new Promise(z => setTimeout(z, 3500)); await r.continue(); });
+  await p.goto(BASE + 'index.html?fields=all#/auctions/p1');
+  await p.waitForSelector('#detailPanel [data-action="countypage"]', { state: 'attached', timeout: 10000 });
+  await p.evaluate(() => document.querySelector('#detailPanel [data-action="countypage"]').click());
+  await p.waitForTimeout(5000);
+  ok('03c late rules do not move the customer', await p.evaluate(() => location.hash) === '#/county/Alachua', await p.evaluate(() => location.hash));
+  await c.close();
+}
+
 // 15: the welcome names a heading the Guided page has.
 const app = await (await fetch(BASE + 'app.js')).text();
 ok('15 the welcome names what is on the page', /\["Follow Your path to buy"/.test(app) && !/Follow How to acquire/.test(app));
