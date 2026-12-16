@@ -368,8 +368,10 @@ self.addEventListener("fetch", e => {
   // Code (css/js): NETWORK FIRST. Cache-first here meant a deploy silently did
   // not reach anyone who already had the app open - the cached copy just kept
   // winning. Cache is now only a fallback for being offline.
+  // no-cache: ask the server even when the browser still holds a copy, so the
+  // page and its stylesheet always come from the same version (2026-12-16).
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then(res => {
         if (res && res.ok) { const c = res.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
         return res;

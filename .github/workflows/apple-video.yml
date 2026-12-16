@@ -13,11 +13,12 @@ permissions:
 jobs:
   safari:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         kind: [mac, ios]
+        site: [live, preview]
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m venv v && v/bin/pip -q install selenium
@@ -28,9 +29,10 @@ jobs:
           xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b | tail -1
       - env:
           KIND: ${{ matrix.kind }}
-          BASE: ${{ github.event.inputs.base || 'https://fix-apple-video.rodz-taxdeeds.pages.dev' }}
+          BASE: ${{ github.event.inputs.base || (matrix.site == 'live' && 'https://taxacq.com' || 'https://fix-apple-video.rodz-taxdeeds.pages.dev') }}
+          SITE: ${{ matrix.site }}
         run: |
           want=$(grep -o 'tdw-shell-v[0-9]*' public/sw.js | head -1)
-          for i in $(seq 40); do curl -s "$BASE/sw.js" | grep -q "\"$want\"" && break; sleep 15; done
+          [ "$SITE" = live ] || for i in $(seq 40); do curl -s "$BASE/sw.js" | grep -q "\"$want\"" && break; sleep 15; done
           curl -s "$BASE/sw.js" | grep -o 'CACHE = "[^"]*"'
           v/bin/python tests/browsers/apple_video.py "$KIND" "$BASE"

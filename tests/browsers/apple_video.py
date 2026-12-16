@@ -38,6 +38,8 @@ try:
     for visit in (1, 2):
         d.get(BASE + "/")
         time.sleep(8)
+        if visit == 1:  # only a signed-in visitor gets the worker; ask for it here, so visit 2 runs under it
+            print("worker", d.execute_async_script("const done=arguments[arguments.length-1]; setTimeout(()=>done('slow'),45000); navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(()=>done('ready'),4000)).catch(e=>done(String(e)))"))
         print("visit", visit, "boot errors", d.execute_script("return JSON.stringify(window.__tdwBootErrors||[])"))
         for f in FILES:
             r = d.execute_async_script(PLAY, f)
