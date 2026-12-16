@@ -4449,3 +4449,16 @@ Master plan section 2 ("Beginner friction"). Stable facts:
   "County value (YYYY)"; `tierSize()` prefixes "Lot". A stale row never shows a "Current" source-health chip
   (`data-health="ROW_STALE"`, unless `last_seen_at` is fresh). The free tier shows "How to acquire" (the process).
 - Test: `tests/audit/one-saved.mjs`.
+
+## Weekly e-mail "New this week" (2026-12-15, PR open, migration 067 NOT applied, function NOT deployed)
+
+Full description and the steps to switch it on: `docs/weekly-report.md`. Stable facts:
+- **One line on every public guide and listings page** (`weekly_form()` in `build_public_guides.py`, passed to `foot()`):
+  script-free form -> `weekly-report` edge function (deploy without JWT verification) -> double opt-in -> one e-mail on
+  Monday morning Eastern. Core: `_shared/weekly_report_core.js`. Status pages `alerts/weekly-*.html`.
+- **Counts only**, from the public files `new-v1.json` and `calendar-v1.json`, never a property row. No fresh
+  `new-v1.json` (3 days) = nobody is claimed; nothing new in a person's states = skipped that week. "New" = new on TAXACQ:
+  an `added` county is "added to TAXACQ this week", never new at the county. `members_only` counties are never named.
+- **The switch** is `app_settings` `weekly_report` `{"mode":"off"|"test"|"on"}` (test = administrators' sign-in addresses),
+  enforced in every 067 function that hands out an address, confirmations included. Off keeps no address.
+- **Never change an address's states without its confirmation link** (`pending_states` / `confirm_token`).

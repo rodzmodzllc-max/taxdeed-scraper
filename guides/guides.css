@@ -88,6 +88,18 @@ font-family:Montserrat,sans-serif;font-size:.8rem;letter-spacing:.08em;text-tran
 .g-notify .g-fine{font-size:.78rem;margin:.5rem 0 0;opacity:.9}
 .g-notify .g-fine a{display:inline;padding:0;margin:0;min-height:0;text-transform:none;letter-spacing:0;font-size:inherit;
 color:inherit;text-decoration:underline}
+.g-weekly{border:1px solid var(--mist);border-radius:6px;background:var(--white);padding:.8rem 1rem;margin:1.6rem 0 1rem;scroll-margin-top:1rem}
+.g-w-line{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem}
+.g-w-line label{font-family:Montserrat,sans-serif;font-weight:500}
+.g-w-line input{flex:1 1 200px;min-width:0;min-height:44px;border:1px solid var(--ink-soft);border-radius:999px;padding:0 .9rem;font:inherit;background:var(--ivory);color:var(--ink)}
+.g-w-line button{min-height:44px;border:0;border-radius:999px;padding:0 1.2rem;background:#1F3A2E;color:#F8F8F5;font:500 .95rem Montserrat,sans-serif;cursor:pointer}
+.g-weekly :focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+.g-weekly summary{min-height:44px;line-height:44px;cursor:pointer;font-size:.92rem}
+.g-w-states{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:0 .8rem}
+.g-w-states label{display:flex;align-items:center;gap:.5rem;min-height:44px}
+.g-w-states input{width:20px;height:20px;margin:0;accent-color:#4E6B54}
+.g-weekly p{margin:.3rem 0 0;font-size:.85rem;color:var(--ink-soft)}
+.g-weekly p a{display:inline-flex;align-items:center;min-height:44px}
 .g-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .g-disclaimer{font-size:.85rem;color:var(--ink-soft)}
 .g-list{list-style:none;padding:0;margin:.5rem 0;display:flex;flex-wrap:wrap;gap:.5rem}

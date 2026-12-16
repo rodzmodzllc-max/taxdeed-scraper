@@ -77,7 +77,7 @@ def under_page(cap: int) -> str:
 {signup("This page is a sample. A free account opens the rest, with the address, the official page and the steps to buy. No card, no approval wait.", "See the whole list", f"under-{cap}")}
 <p class="g-note"><a href="/listings/">Listings by state</a></p>
 <p class="g-disclaimer">{g.esc(DISCLAIMER_NOTE)} Left out of this page and its counts: homestead properties, amounts under ${pub.MIN_AMOUNT}, and some lists shown only to signed-in members.</p>
-{g.foot()}"""
+{g.foot(g.weekly_form())}"""
 
 
 def calendar_page() -> str:
@@ -98,7 +98,7 @@ def calendar_page() -> str:
 </ul>
 {signup("A free account opens the properties in each sale, with opening bids, a watchlist and a button that adds the sale to your calendar. No card, no approval wait.", "See what is in each sale", "calendar")}
 <p class="g-note">New to this? <a href="/guides/start">Start here</a> · <a href="/listings/">Listings by state</a></p>
-{g.foot()}"""
+{g.foot(g.weekly_form())}"""
 
 
 def sold_page() -> str:
@@ -123,7 +123,7 @@ def sold_page() -> str:
 </ul>
 {signup("A free account opens the upcoming Florida auctions, with opening bids, dates and the official page for each one. No card, no approval wait.", "See the upcoming Florida auctions", "fl-sold")}
 <p class="g-note">New to this? <a href="/guides/fl/">How to buy tax-sale property in Florida</a> · <a href="/listings/fl">Florida listings</a></p>
-{g.foot()}"""
+{g.foot(g.weekly_form())}"""
 
 
 def page(doc: dict, st: str | None) -> str:
@@ -157,7 +157,7 @@ def page(doc: dict, st: str | None) -> str:
 <a class="g-secondary" href="{g.app_page(st or "FL")}">Sign in</a>
 </section>
 {guide}<p class="g-disclaimer">{g.esc(DISCLAIMER_NOTE)}</p>
-{g.foot()}"""
+{g.foot(g.weekly_form(st or "", name))}"""
 
 
 def build() -> dict[Path, str]:

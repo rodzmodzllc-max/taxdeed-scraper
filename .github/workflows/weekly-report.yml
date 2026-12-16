@@ -1,0 +1,60 @@
+# "New this week", the free weekly e-mail (migration 067, supabase/functions/weekly-report).
+# Monday morning US Eastern, after the 08:10 UTC run of public-listings.yml wrote the counts.
+# The switch is in the database: app_settings 'weekly_report', off / test / on. While it is off the
+# function claims nobody and sends nothing, so the schedule always runs. Before the migration is
+# applied and the function deployed, a run says so and ends green.
+# A manual run with the box ticked is a dry run: counts only, nothing sent, nothing written.
+# The call takes no input that chooses a recipient, so it needs no secret; the database allows one
+# e-mail a person a week, and only on Monday and Tuesday.
+name: Weekly report
+
+on:
+  schedule:
+    - cron: "23 12 * * 1"   # 7:23 EST / 8:23 EDT
+    - cron: "37 15 * * 1"   # retries what failed, or sends if the counts were late; nobody gets two
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Count only, send nothing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: weekly-report
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ENDPOINT: https://cqnnnvpbocafuvpzfbzu.supabase.co/functions/v1/weekly-report?action=process
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Send what is due (counts only in the log)
+        run: |
+          set -euo pipefail
+          call() {                          # prints the answer; the HTTP status goes to $code
+            code=$(curl -sS -o answer.json -w '%{http_code}' -X POST "$1")
+            cat answer.json; echo
+            if [ "$code" = "404" ] || grep -q migration_067_missing answer.json; then
+              echo "::warning::The weekly e-mail is not set up yet (function or migration 067 missing). Nothing was sent."
+              exit 0
+            fi
+            [ "$code" = "200" ]
+          }
+          if [ "$DRY_RUN" = "true" ]; then
+            call "$ENDPOINT&dry_run=1"
+            exit 0
+          fi
+          for i in $(seq 1 80); do          # 25 people a call
+            call "$ENDPOINT"
+            if grep -q '"held"' answer.json; then
+              echo "::warning::new-v1.json is missing or older than 3 days. Nothing was sent."
+            fi
+            if [ "$(jq -r '.claimed' answer.json)" = "0" ]; then exit 0; fi
+          done
+          echo "::warning::More people are due than one run sends. Run this workflow again today."

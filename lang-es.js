@@ -4,6 +4,7 @@
 // they stay in English. `patterns` are whole-text rules for names ($1, $2).
 window.TDW_ES = {
 patterns: [
+  ["This sign-up is for (.+)\\.", "Esta suscripción es para $1."],
   // Lists, the Guided checklist and the property page (2026-12-15): tried before the general ones below.
   ["Next step · (.+)", "Siguiente paso · $1"],
   ["Across ([\\d,]+) (count(?:y|ies)|parish(?:es)?)", "En $1 $2"],
@@ -2714,4 +2715,20 @@ strings: {
 "RealAuction county sheriff-sale site": "Sitio RealAuction de ventas del sheriff del condado",
 "listed by the source": "en la lista de la fuente",
 "Registration, deposit and payment rules not verified": "Reglas de registro, depósito y pago sin verificar",
+// The weekly e-mail: the form on the public pages and its status pages (2026-12-15)
+"Get what's new each week": "Reciba las novedades cada semana",
+"Your e-mail": "Su correo electrónico",
+"Sign me up": "Suscribirme",
+"Every state, or choose yours": "Todos los estados, o elija los suyos",
+"Choose other states": "Elegir otros estados",
+"Free, on Mondays: how many properties are new in each county, and the next sale dates. Unsubscribe from any e-mail.": "Gratis, los lunes y en inglés: cuántas propiedades nuevas hay en cada condado y las próximas fechas de venta. Puede darse de baja desde cualquier correo.",
+"Check your e-mail": "Revise su correo",
+"If this address does not get the weekly e-mail yet, we just sent it a message. Open it and press Confirm. Until then nothing else is sent. If it is not there in a few minutes, look in your spam folder.": "Si esta dirección todavía no recibe el correo semanal, acabamos de enviarle un mensaje (en inglés). Ábralo y pulse Confirm. Hasta entonces no se envía nada más. Si no llega en unos minutos, mire en su carpeta de correo no deseado.",
+"Your weekly e-mail is on": "Su correo semanal está activado",
+"It comes on Monday mornings. In a week with nothing new in your states, we send nothing. Every e-mail has an unsubscribe link.": "Llega los lunes por la mañana, en inglés. Si una semana no hay nada nuevo en sus estados, no enviamos nada. Cada correo tiene un enlace para darse de baja.",
+"The weekly e-mail is off": "El correo semanal está desactivado",
+"You will not get it any more. To start again, sign up on any listings page.": "Ya no lo recibirá. Para empezar de nuevo, suscríbase en cualquier página de listados.",
+"The weekly e-mail has not started yet": "El correo semanal aún no ha empezado",
+"We did not add your address. Please come back later. The listings and the county guides are open now.": "No agregamos su dirección. Vuelva más adelante. Los listados y las guías por condado ya están abiertos.",
+"Back to the county guides": "Volver a las guías por condado (en inglés)",
 }};
