@@ -3226,6 +3226,21 @@ function tryVideo(place, src, setup) {
     const p = v.play(); if (p && p.catch) p.catch(() => {});
   });
 }
+// The browser's own player for the file, inside the window: what a tab of its
+// own shows, which is the one way that iPhone always played it. Same site only.
+function frameVideo(video, src) {
+  return new Promise(done => {
+    const f = document.createElement("iframe");
+    f.className = "player-frame"; f.title = "Video"; f.hidden = true; f.allow = "autoplay; fullscreen";
+    let over = false;
+    const end = ok => { if (over) return; over = true; clearInterval(look); done({ ok, v: f }); };
+    const inner = () => { try { return f.contentDocument && f.contentDocument.querySelector("video"); } catch { return null; } };
+    const begun = Date.now();
+    const look = setInterval(() => { const v = inner(); if (v && v.readyState >= 1) end(true); else if ((v && v.error) || Date.now() - begun > 12000) end(false); }, 200);
+    f.addEventListener("load", () => setTimeout(() => { if (!inner()) end(false); }, 1500));
+    f.inner = inner; f.src = src; video.after(f);
+  });
+}
 const PLAYER_BUSY = new WeakSet();
 document.addEventListener("error", async e => {
   const video = e.target, player = video instanceof HTMLVideoElement && !video.classList.contains("player-try") && video.closest(".intro-player");
@@ -3251,6 +3266,7 @@ document.addEventListener("error", async e => {
     ["muted", async () => tryVideo(inside, fresh, v => { v.muted = true; v.setAttribute("muted", ""); })],
     ["simple", async () => simple ? tryVideo(inside, simple) : null],
     ["copy", async () => tryVideo(inside, PLAYER_FILE.src === file ? PLAYER_FILE.url : await copied())],
+    ["frame", async () => new URL(file).origin === location.origin ? frameVideo(video, fresh) : null],
     ["outside", async () => tryVideo(v => { v.hidden = false; v.style.cssText = "position:fixed;left:0;bottom:0;width:120px;height:68px"; document.body.append(v); }, fresh)],
   ];
   let won = null;
@@ -3258,18 +3274,20 @@ document.addEventListener("error", async e => {
     if (!still()) break;
     let r = null; try { r = await way(); } catch { /* the next way */ }
     if (!r) continue;
-    reportVideo(name + (r.ok ? "-ok" : ""), file, r.v, { w: String(r.v.videoWidth), ready: String(r.v.readyState) });
+    const seen = r.v.inner ? r.v.inner() : r.v;
+    reportVideo(name + (r.ok ? "-ok" : ""), file, seen, { w: String(seen ? seen.videoWidth : ""), ready: String(seen ? seen.readyState : "") });
     if (r.ok && name !== "outside") { won = r.v; break; }
-    r.v.removeAttribute("src"); r.v.load(); r.v.remove();
+    r.v.removeAttribute("src"); if (r.v.load) r.v.load(); r.v.remove();
   }
   PLAYER_BUSY.delete(video);
   if (!won) { if (still()) playerNote(player, "This video did not play here.", file); return; }
   if (!still()) { won.remove(); return; }
   playerNote(player, "");
   video.hidden = true; won.hidden = false;
-  const p = won.play(); if (p && p.catch) p.catch(() => {});
-  won.addEventListener("ended", () => video.dispatchEvent(new Event("ended")));
-  player.addEventListener("close", () => { won.pause(); won.remove(); video.hidden = false; video.removeAttribute("src"); }, { once: true });
+  const plays = won.inner ? won.inner() : won;
+  const p = plays.play(); if (p && p.catch) p.catch(() => {});
+  plays.addEventListener("ended", () => video.dispatchEvent(new Event("ended")));
+  player.addEventListener("close", () => { plays.pause(); won.remove(); video.hidden = false; video.removeAttribute("src"); }, { once: true });
 }, true);
 document.addEventListener("loadeddata", e => {
   const player = e.target instanceof HTMLVideoElement && e.target.closest(".intro-player");
