@@ -95,10 +95,25 @@ def test_w04_status_files_are_passed_verbatim_where_the_harvester_writes_one():
         assert f"--status {status}" in text, status
 
 
-def test_w05_backup_export_script_unchanged_in_scope_and_never_exports_profiles_by_default():
+def test_w05_backup_covers_what_cannot_be_rebuilt_and_leaves_credentials_out():
     src = (REPO / "scripts" / "export_backup.py").read_text(encoding="utf-8")
-    assert 'DEFAULT_TABLES = ["properties", "notes", "county_calendar"]' in src
-    assert 'EXPORT_INCLUDE_PROFILES' in src
+    keys = src[src.index("TABLE_KEYS = {"):src.index("NEVER_EXPORTED = {")]
+    for table in ("properties", "profiles", "bid_list", "saved_searches", "research_items", "learn_content",
+                  "learn_grants", "inventory_status_observations", "auction_event_observations", "parcel_boundaries"):
+        assert f'"{table}":' in keys, table
+    for secret in ("push_keys", "push_devices", "alert_email_tokens"):
+        assert f'"{secret}"' not in keys and secret in src
+    for field in ("password", "token", "identities"):
+        assert field not in src[src.index("ACCOUNT_FIELDS = ("):src.index("def fetch_accounts")]
+
+
+def test_w05b_backup_files_leave_the_runner_only_encrypted():
+    text = (REPO / ".github" / "workflows" / "harvest-and-sync.yml").read_text(encoding="utf-8")
+    job = text[text.index("\n  backup:\n"):]
+    job = job[:job.index("\n  evidence:\n")]
+    assert 'artifact_evidence.py --job backup --status out/backup/manifest.json "out/backup/*"' in job
+    paths = job[job.index("path: |"):job.index("retention-days")]
+    assert "out/backup" not in paths
 
 
 def test_w06_fdor_apply_decrypts_and_never_falls_back_to_plaintext():

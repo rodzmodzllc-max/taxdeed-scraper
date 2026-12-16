@@ -28,9 +28,17 @@ Exports are paginated, so table size is not a limit. Each run writes a
 manifest with per-table row counts and a SHA-256 of every file, so a
 truncated or corrupted export is detectable rather than silently trusted.
 
-`profiles` is EXCLUDED by default on purpose - it holds account/approval data
-about real people rather than property data. Set EXPORT_INCLUDE_PROFILES=1 if
-a full disaster-recovery copy is genuinely wanted.
+Scope (2026-12-16): everything the product could not rebuild - listings with
+their history, parcel outlines, customers' accounts, watchlists, searches,
+notes and alerts choices, the classes and who may read them. Customer data
+leaves this machine only as OpenPGP-encrypted copies
+(scripts/artifact_evidence.py); without ARTIFACT_PUBLIC_KEY nothing but
+counts and hashes is kept. `NEVER_EXPORTED` names the tables that hold
+credentials (push signing key and devices, unsubscribe tokens): they are re-made, not
+restored. Accounts come from the Auth admin API (id, e-mail, name details,
+dates); password hashes are not available there, so after a total loss people
+set a new password. Pictures in Storage are not included: the aerial images
+come from a public source and are fetched again.
 """
 from __future__ import annotations
 
@@ -44,16 +52,34 @@ from pathlib import Path
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rest_pages  # noqa: E402
+
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 OUT_DIR = Path(__file__).resolve().parent / "../out/backup"
 PAGE_SIZE = int(os.environ.get("EXPORT_PAGE_SIZE", "1000"))
 
-# Operational data by default. Override with a comma-separated list.
-DEFAULT_TABLES = ["properties", "notes", "county_calendar"]
+# table -> its single-column primary key (keyset paging), or None for the
+# small tables whose key has two columns (read in offset pages).
+TABLE_KEYS = {
+    "properties": "id", "notes": "id", "county_calendar": None,
+    "auction_events": "id", "auction_event_observations": "id", "inventory_status_observations": "id",
+    "property_change_snapshots": "property_id", "property_change_events": "id", "property_value_estimates": None,
+    "parcel_boundaries": "property_id", "parcel_boundary_sources": "source_id", "parcel_boundary_refresh_units": None,
+    "county_source_registry": "id", "source_publication_reviews": "id", "source_health": "source",
+    "profiles": "id", "bid_list": None, "favorites": None, "hidden": None,
+    "research_lists": "id", "research_items": "id", "saved_searches": "id",
+    "alert_preferences": "user_id", "user_alerts": "id", "guide_notify_requests": "id",
+    "learn_courses": "id", "learn_content": "id", "learn_grants": None, "learn_access_requests": "id",
+    "company_listings": "id", "outreach_requests": "id", "product_events": "id", "pricing_feedback": "id",
+    "account_notifications": "id", "app_settings": "key", "states": "code",
+}
+NEVER_EXPORTED = {"push_keys", "push_devices", "alert_email_tokens"}
+CSV_TABLES = {"properties", "profiles", "notes", "bid_list"}   # a spreadsheet copy of the ones a person opens
+DEFAULT_TABLES = list(TABLE_KEYS)
 TABLES = [t.strip() for t in os.environ.get("EXPORT_TABLES", ",".join(DEFAULT_TABLES)).split(",") if t.strip()]
-if os.environ.get("EXPORT_INCLUDE_PROFILES") == "1" and "profiles" not in TABLES:
-    TABLES.append("profiles")
+TABLES = [t for t in TABLES if t not in NEVER_EXPORTED]
 
 if not SUPABASE_URL or not SERVICE_KEY:
     print("SUPABASE_URL / SUPABASE_SERVICE_KEY environment variables are not set - check the workflow's secrets.", file=sys.stderr)
@@ -67,32 +93,41 @@ HEADERS = {
 
 
 def fetch_table(table: str, get=None) -> list[dict]:
-    """Page through an entire table.
-
-    Ordered by a stable key so pagination can't skip or duplicate rows when
-    the table is written to mid-export (the harvest and this backup can
-    legitimately overlap). Falls back to unordered only if the table has no
-    `id`, which would make an ordered page request 400.
-    """
+    """Every row of a table. Tables with a one-column key are walked by that
+    key (rest_pages: no deep offset, transient errors retried); the others
+    are small and read in offset pages."""
+    key = TABLE_KEYS.get(table)
+    if key and get is None:
+        return rest_pages.read_all(SUPABASE_URL, table, HEADERS, {"select": "*"}, page=PAGE_SIZE, key=key, patient=True)
     get = get or (lambda url, **kw: requests.get(url, **kw))
     rows: list[dict] = []
-    order = "id"
     offset = 0
     while True:
         params = {"select": "*", "limit": str(PAGE_SIZE), "offset": str(offset)}
-        if order:
-            params["order"] = order
         resp = get(f"{SUPABASE_URL}/rest/v1/{table}", headers=HEADERS, params=params, timeout=60)
-        if resp.status_code == 400 and order:
-            # No `id` column on this table - retry unordered rather than fail.
-            order = None
-            continue
         resp.raise_for_status()
         page = resp.json()
         rows.extend(page)
         if len(page) < PAGE_SIZE:
             return rows
         offset += PAGE_SIZE
+
+
+ACCOUNT_FIELDS = ("id", "email", "phone", "created_at", "confirmed_at", "last_sign_in_at", "user_metadata")
+
+
+def fetch_accounts(get=None) -> list[dict]:
+    """Sign-in accounts (the Auth admin API); never a password or a token."""
+    get = get or (lambda url, **kw: requests.get(url, **kw))
+    rows, page = [], 1
+    while True:
+        resp = get(f"{SUPABASE_URL}/auth/v1/admin/users", headers=HEADERS, params={"page": str(page), "per_page": "1000"}, timeout=60)
+        resp.raise_for_status()
+        users = resp.json().get("users") or []
+        rows.extend({k: u.get(k) for k in ACCOUNT_FIELDS} for u in users)
+        if len(users) < 1000:
+            return rows
+        page += 1
 
 
 def _sha256(path: Path) -> str:
@@ -104,13 +139,13 @@ def _sha256(path: Path) -> str:
 
 
 def write_table(table: str, rows: list[dict]) -> dict:
-    """Write one table as JSON (always) and CSV (when it has rows)."""
+    """Write one table as JSON (always) and CSV (CSV_TABLES, when it has rows)."""
     json_path = OUT_DIR / f"{table}.json"
     with open(json_path, "w", encoding="utf-8") as fh:
-        json.dump(rows, fh, indent=2, default=str)
+        json.dump(rows, fh, default=str, separators=(",", ":"))
     written = {"rows": len(rows), "json": json_path.name, "json_sha256": _sha256(json_path)}
 
-    if rows:
+    if rows and table in CSV_TABLES:
         # Union of keys, not just the first row's - a nullable column absent
         # from row 0 would otherwise be silently dropped from the CSV.
         fieldnames = sorted({k for r in rows for k in r.keys()})
@@ -134,23 +169,24 @@ def main() -> int:
     }
     failures = []
 
-    for table in TABLES:
+    for table in [*TABLES, "accounts"]:
         try:
-            rows = fetch_table(table)
+            rows = fetch_accounts() if table == "accounts" else fetch_table(table)
             manifest["tables"][table] = write_table(table, rows)
             print(f"  {table}: {len(rows)} rows", flush=True)
-        except requests.RequestException as exc:
+        except (requests.RequestException, OSError, ValueError) as exc:
             # One missing/renamed table must not cost us the backup of every
             # other table - record it and carry on.
-            print(f"  {table}: ERROR {exc}", file=sys.stderr, flush=True)
-            manifest["tables"][table] = {"error": str(exc)}
+            status = getattr(getattr(exc, "response", None), "status_code", None) or getattr(exc, "code", "")
+            print(f"  {table}: ERROR {type(exc).__name__} {status}", file=sys.stderr, flush=True)
+            manifest["tables"][table] = {"error": f"{type(exc).__name__} {status}".strip()}
             failures.append(table)
 
     with open(OUT_DIR / "manifest.json", "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2)
 
     exported = sum(t.get("rows", 0) for t in manifest["tables"].values())
-    print(f"\nBacked up {exported} rows across {len(TABLES) - len(failures)}/{len(TABLES)} tables -> {OUT_DIR}")
+    print(f"\nBacked up {exported} rows across {len(TABLES) + 1 - len(failures)}/{len(TABLES) + 1} tables -> {OUT_DIR}")
 
     # A backup that silently contains nothing is worse than a failed one,
     # because it looks like a backup. Fail loudly instead.
@@ -158,7 +194,9 @@ def main() -> int:
         print("Backup produced ZERO rows across every table - failing rather than storing an empty backup.", file=sys.stderr)
         return 1
     if failures:
-        print(f"WARNING: these tables did not export: {', '.join(failures)}", file=sys.stderr)
+        # An incomplete copy is kept (it is still worth having), but the job goes red.
+        print(f"These tables did not export: {', '.join(failures)}", file=sys.stderr)
+        return 1
     return 0
 
 
