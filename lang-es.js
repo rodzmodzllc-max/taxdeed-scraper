@@ -1355,6 +1355,7 @@ strings: {
 "Email not confirmed": "Falta confirmar el correo",
 "User already registered": "Ya existe una cuenta con ese correo",
 "Continue with Google": "Continuar con Google",
+"Free during early access - no approval wait, no card, whichever way you sign up.": "Gratis durante el acceso anticipado: sin esperar aprobación y sin tarjeta, sea cual sea la forma en que se registre.",
 "or use your email": "o use su correo",
 "Play": "Reanudar",
 "Reset password": "Restablecer la contraseña",
