@@ -345,14 +345,15 @@ TX_CANDIDATES = [
     ("Collin", "https://www.collincountytx.gov/courts/constables/constable-sales", "PDF", "TERMS_NOT_VERIFIED",
      "Read live 2026-10-26: one 'Notice of Constable Sale' PDF per case (tax suits and mortgage judgments mixed); no list. "
      "Not implemented: a per-notice reader would have to tell a tax suit from a mortgage judgment.", "tx_collin_constable_sale"),
-    ("Brazoria", "https://www.brazoriacountytx.gov/departments/tax-office/property-taxes/sheriff-sale-tax-resales", "HTML_TABLE",
-     "TERMS_NOT_VERIFIED", "Tax Office 'Sheriff Sale & Tax Resales'. 2026-10-26: 403 'Access Denied' to the sandbox; probed "
-     "from GitHub Actions (evidence_scope=county_sources).", "tx_brazoria_tax_resale"),
+    ("Brazoria", "https://www.brazoriacountytx.gov/departments/tax_office/property_taxes/sheriff_sale_tax_resales.php", "HTML_TABLE",
+     "TERMS_NOT_VERIFIED", "Tax Office 'Sheriff Sale & Tax Resales'. The old address answers "
+     "404; moved page read 2026-12-16: the current resale list is sent on e-mail request, no list is posted.", "tx_brazoria_tax_resale"),
     ("Jefferson", "https://www.jeffersoncountytx.gov", "PDF", "TERMS_NOT_VERIFIED",
      "Dated 'Resale List' PDFs (2026-06-02, 2026-03-03, 2025-09-09) under Documents/Sales. 2026-10-26: TLS chain not "
      "verifiable from the sandbox; probed from GitHub Actions.", "tx_jefferson_county_resale"),
     ("Grayson", "https://taxsearch.co.grayson.tx.us:8443/Sales/Struck-Off-Properties", "PORTAL", "TERMS_NOT_VERIFIED",
-     "County tax portal 'Struck Off Properties'. 2026-10-26: port 8443 unreachable from the sandbox; probed from GitHub Actions.",
+     "County tax portal 'Struck Off Properties'. 2026-10-26: port 8443 unreachable from the sandbox; probed from GitHub Actions. "
+     "2026-12-16: the host no longer resolves and the county site names no replacement page.",
      "tx_grayson_struck_off"),
     ("Gregg", "https://www.greggcounty.texas.gov/assets/main/tax-assessor-collector/tax-resale-property.pdf", "PDF", "TERMS_NOT_VERIFIED",
      "Tax Assessor-Collector 'tax resale property' PDF. 2026-10-26: TLS chain not verifiable from the sandbox; probed from "
@@ -360,8 +361,9 @@ TX_CANDIDATES = [
     ("Johnson", "https://www.johnsoncountytx.org/public-safety/constables/constable-sale", "PDF", "TERMS_NOT_VERIFIED",
      "Constable sale page with per-precinct sale-list PDFs (search index 2026-10-26). 403 to the sandbox; probed from "
      "GitHub Actions.", "tx_johnson_constable_sale"),
-    ("Camp", "https://campcad.org/struck-off-list/", "PDF", "TERMS_NOT_VERIFIED",
-     "Read live 2026-10-26: the page is gone (404); the newest linked list is dated 06-06-2023 - historical, not read."),
+    ("Camp", "https://campcad.org/", "PDF", "TERMS_NOT_VERIFIED",
+     "Read live 2026-10-26: the struck-off page is gone (404). Read 2026-12-16: the district's home page links dated "
+     "struck-off lists, the newest 09-02-2025 - historical, not read."),
     ("Fayette", "https://fayettecad.org/trust-properties-offered-for-sale", "PDF", "TERMS_NOT_VERIFIED",
      "Read live 2026-10-26: 'Trust Properties Offered For Sale' PDF dated 2024-03 and scanned (no text layer) - not "
      "readable without OCR; not implemented."),

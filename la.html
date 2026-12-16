@@ -155,7 +155,7 @@ The same site footer as index.html's #landing, shown only while #authGate is
 <nav class="sf-col" aria-labelledby="lfHeadCompany"><p class="sf-head" id="lfHeadCompany">Company</p><ul>
 <li><a href="mailto:info@taxacq.com">Contact us</a></li><li><a href="list-your-company.html">List your company</a></li><li><a href="/guides/about">About</a></li></ul></nav>
 <nav class="sf-col sf-legal" aria-labelledby="lfHeadLegal"><p class="sf-head" id="lfHeadLegal">Legal</p><ul>
-<li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="acceptable-use.html">Acceptable Use</a></li><li><a href="source-disclaimer.html">Source &amp; research disclaimer</a></li></ul></nav>
+<li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="acceptable-use.html">Acceptable Use</a></li><li><a href="source-disclaimer.html">Source &amp; research disclaimer</a></li><li><a href="data-sources.html">Data sources</a></li><li><a href="education-disclaimer.html">Education disclaimer</a></li><li><a href="partner-disclosure.html">Listings &amp; partners</a></li><li><a href="copyright.html">Copyright</a></li><li><a href="accessibility.html">Accessibility</a></li></ul></nav>
 </div>
 <nav class="sf-states-row" aria-labelledby="lfHeadStates"><p class="sf-head" id="lfHeadStates">States</p>
 <ul class="sf-states"><li><a href="index.html">Florida</a></li><li><a href="tx.html">Texas</a></li><li><a href="la.html">Louisiana</a></li><li><a href="mi.html">Michigan</a></li><li><a href="sc.html">South Carolina</a></li><li><a href="co.html">Colorado</a></li><li><a href="wi.html">Wisconsin</a></li><li><a href="mo.html">Missouri</a></li><li><a href="ok.html">Oklahoma</a></li><li><a href="pa.html">Pennsylvania</a></li><li><a href="mn.html">Minnesota</a></li><li><a href="tn.html">Tennessee</a></li><li><a href="az.html">Arizona</a></li><li><a href="al.html">Alabama</a></li></ul></nav>
@@ -925,7 +925,7 @@ researched with counsel. Do not add it without counsel review. -->
 <p>Confirm every figure against the county's own auction site, the Clerk of Court, the Property Appraiser and the Tax Collector, and have a title company or attorney review the parcel. A tax deed can carry liens, code enforcement actions, and other encumbrances this tool does not and cannot see.</p>
 
 <h3>Where the numbers come from</h3>
-<p>Property data is collected from the government offices and other sources named on each record. Texas collection is currently run by hand, not on a fixed schedule, so a Texas listing can be days or weeks behind the source. How that information is sourced, what is added to it and what you must verify before acting are stated once, in the <a href="source-disclaimer.html">Source &amp; research disclaimer</a>; the lines below explain the specific figures shown in this app.</p>
+<p>Property data is collected from the government offices and other sources named on each record. Each list is read on its own schedule, and a read can fail, so a listing can be behind its source. How that information is sourced, what is added to it and what you must verify before acting are stated once, in the <a href="source-disclaimer.html">Source &amp; research disclaimer</a>; the lines below explain the specific figures shown in this app.</p>
 <!-- Was a permanent line in the masthead. It is provenance, not a control -
      it belongs with the rest of "where the numbers come from" rather than
      above the tabs on every screen. app.js writes it here now; the amber
@@ -953,15 +953,6 @@ researched with counsel. Do not add it without counsel review. -->
 </div>
 
 <script type="module" src="app.js"></script>
-<!-- Loaded after app.js: explore.js only ever reacts to the tdw:rendered
-event app.js dispatches, so load order isn't strictly required - but
-keeping it second matches the dependency direction and makes that
-one-way relationship obvious from the markup. -->
-<script type="module" src="explore.js"></script>
-<!-- Phase 55/56/57/60: independent of explore.js (same tdw:maprendered contract,
-own module) - owns the optional Google/MapTiler satellite basemap toggle.
-Each provider no-ops until config.js carries its own key; see
-satellite-map.js's header. -->
-<script type="module" src="satellite-map.js"></script>
+<!-- explore.js and satellite-map.js (the Map page) are loaded by app.js after sign-in: loadSignedInFiles(). -->
 </body>
 </html>

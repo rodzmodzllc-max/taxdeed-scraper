@@ -11770,7 +11770,7 @@
    "source_id": "TX:Brazoria:tx_brazoria_tax_resale",
    "source_type": "GOVERNMENT",
    "state": "TX",
-   "url": "https://www.brazoriacountytx.gov/departments/tax-office/property-taxes/sheriff-sale-tax-resales"
+   "url": "https://www.brazoriacountytx.gov/departments/tax_office/property_taxes/sheriff_sale_tax_resales.php"
   },
   {
    "access": "ACCESSIBLE",
@@ -12027,7 +12027,7 @@
    "source_id": "TX:Camp:unharvested_list",
    "source_type": "DOCUMENT",
    "state": "TX",
-   "url": "https://campcad.org/struck-off-list/"
+   "url": "https://campcad.org/"
   },
   {
    "access": "ACCESSIBLE",

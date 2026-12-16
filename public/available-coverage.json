@@ -550,7 +550,7 @@
      "publication_review": "",
      "read_at": "",
      "source_id": "TX:Brazoria:tx_brazoria_tax_resale",
-     "url": "https://www.brazoriacountytx.gov/departments/tax-office/property-taxes/sheriff-sale-tax-resales"
+     "url": "https://www.brazoriacountytx.gov/departments/tax_office/property_taxes/sheriff_sale_tax_resales.php"
     },
     {
      "access": "NOT_CHECKED",
@@ -562,7 +562,7 @@
      "publication_review": "",
      "read_at": "",
      "source_id": "TX:Camp:unharvested_list",
-     "url": "https://campcad.org/struck-off-list/"
+     "url": "https://campcad.org/"
     },
     {
      "access": "NOT_CHECKED",

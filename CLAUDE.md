@@ -4463,3 +4463,17 @@ Master plan section 2 ("Beginner friction"). Stable facts:
 - **The private note is first** (`research_items`); team notes are closed and labelled as shared.
 - Search offers places from the repository's own files (`gsPlaces`), else the other states with the same words.
 - Check: `tests/audit/signed-in-review.mjs`.
+
+## Public pages: Spanish, legal, lighter first visit (2026-12-16, sw v254, no migration)
+
+- **`/es/` is static Spanish for search engines**: a short home, guides index, start, redemption, lien-states and the
+  Learn index. `build_public_guides.py` builds the English page and `scripts/public_pages_es.py` translates it from
+  `lang-es.js`, `data/buyers_guide_es.json` and `data/public_pages_es.json`. A sentence without Spanish stops the build.
+  Quotes, source titles and offices stay in English. hreflang pairs are on both pages; `/es/` is root-only.
+- **Five legal pages**: `accessibility`, `partner-disclosure`, `copyright`, `data-sources`, `education-disclaimer`
+  (.html, in the mirror `FILES`). The copyright page claims no DMCA agent. The refund / renewal text is only a draft for
+  the lawyer: `docs/legal/draft-refund-cancellation-renewal.md`. When a company first pays, or a link earns money,
+  change `partner-disclosure.html` first.
+- **Signed out, the page no longer loads** `explore.js`, `satellite-map.js`, the map data or the service worker (its
+  install downloads the whole app). `showApp()` calls `loadSignedInFiles()`. A browser that has the worker keeps it.
+- A Florida county guide needs one VERIFIED county answer: all 67 counties have one now.
