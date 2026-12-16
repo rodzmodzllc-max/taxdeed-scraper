@@ -181,107 +181,112 @@
 # app.js and identity.css from its own cache until that expired - the site
 # "looked the same" after a merge. These files always revalidate (a 304 when
 # unchanged). They are the service worker's precache list plus config.js.
+# "private" (2026-12-16): taxacq.com rewrote a plain no-cache to max-age=14400 (the Cloudflare zone's
+# browser cache setting, which pages.dev does not have), so after a deploy a phone showed the new page
+# with a four-hour-old stylesheet. Cloudflare leaves the header of a private file alone.
 /app.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /identity.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /styles.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /explore.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /explore.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /boot.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /lang.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /lang-es.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /supabase-loader.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /supabase-js.umd.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /satellite-map.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /parcel-boundary.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /admin.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /config.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /index.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /tx.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /la.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /mi.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /wy.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /sc.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /co.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /wi.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /mo.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /ok.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /pa.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /mn.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /tn.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 # Card and page modules (2026-11-30): the Merged cards, placards, Buyer's Guide
 # and 3D map are drawn by these files. Missing from this list, they kept the
 # 4-hour default, so after the 2026-11-30 deploy returning visitors still saw
 # the case number #321 had removed from every card face.
 /home.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /motion.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /property.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /map-3d.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /legal.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /list-your-company.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /list-your-company.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /experience-tactile.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /experience-tactile.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /experience-terrain.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /experience-terrain.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /experience-merged.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /experience-merged.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /buyers-guide.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /buyers-guide.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 # Learn page (2026-12-09), loaded on demand like the Buyer's Guide.
 /learn.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /learn.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /learn.json
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /learn-states.json
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /bid-sheet.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 # Signed-out listings pages (2026-12-07): revalidated like the other shell files.
 /listings/listings.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
 /listings/listings.css
-  Cache-Control: no-cache
+  Cache-Control: no-cache, private
+/guides/guides.css
+  Cache-Control: no-cache, private

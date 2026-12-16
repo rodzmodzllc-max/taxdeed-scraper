@@ -1,0 +1,56 @@
+"""Real Safari (macOS, or the iPhone simulator) plays the site's public videos.
+
+    python3 tests/browsers/apple_video.py mac|ios [https://taxacq.com]
+
+Opens the page twice, so the second visit runs under the service worker, then
+opens the intro player and loads every public video. No sign-in, no writes.
+"""
+import json, sys, time
+from selenium import webdriver
+from selenium.webdriver.safari.options import Options
+
+KIND = sys.argv[1]
+BASE = (sys.argv[2] if len(sys.argv) > 2 else "https://taxacq.com").rstrip("/")
+FILES = [f"/media/{n}{l}.mp4" for n in ("intro", "ledger-available", "ledger-auctions", "ledger-liens", "not-offered") for l in ("", ".es")]
+PLAY = """
+const done = arguments[arguments.length - 1], v = document.createElement('video');
+v.muted = true; v.playsInline = true; v.controls = true; v.preload = 'auto'; v.src = arguments[0];
+let over = false;
+const end = why => { if (over) return; over = true;
+  const r = { why, error: v.error && (v.error.code + ' ' + v.error.message), ready: v.readyState, network: v.networkState, t: v.currentTime, sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller) };
+  v.remove(); done(r); };
+v.addEventListener('error', () => end('error'));
+v.addEventListener('timeupdate', () => { if (v.currentTime > 0.5) end('playing'); });
+setTimeout(() => end('timeout'), 25000);
+document.body.append(v);
+const p = v.play(); if (p) p.catch(e => { if (!v.error) v.dataset.refused = e.name; });
+"""
+o = Options()
+if KIND == "ios":
+    o.set_capability("platformName", "iOS")
+    o.set_capability("safari:useSimulator", True)
+    o.set_capability("safari:deviceType", "iPhone")
+d = webdriver.Safari(options=o)
+d.set_script_timeout(60)
+bad = 0
+try:
+    print(json.dumps({k: v for k, v in d.capabilities.items() if "ersion" in k or "platform" in k}))
+    for visit in (1, 2):
+        d.get(BASE + "/")
+        time.sleep(8)
+        if visit == 1:  # only a signed-in visitor gets the worker; ask for it here, so visit 2 runs under it
+            print("worker", d.execute_async_script("const done=arguments[arguments.length-1]; setTimeout(()=>done('slow'),45000); navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(()=>done('ready'),4000)).catch(e=>done(String(e)))"))
+        print("visit", visit, "boot errors", d.execute_script("return JSON.stringify(window.__tdwBootErrors||[])"))
+        for f in FILES:
+            r = d.execute_async_script(PLAY, f)
+            bad += r["why"] != "playing"
+            print(visit, f, json.dumps(r), flush=True)
+    print("intro player", d.execute_async_script("""
+      const done = arguments[arguments.length-1], c = document.getElementById('introVideoCard');
+      if (!c || c.hidden) return done('no card');
+      c.click(); const v = document.getElementById('introVideo');
+      setTimeout(() => done(JSON.stringify({open: document.getElementById('introPlayer').open, error: v.error && v.error.code, ready: v.readyState, w: v.videoWidth})), 9000);"""))
+finally:
+    d.quit()
+print("failed", bad)
+sys.exit(1 if bad else 0)

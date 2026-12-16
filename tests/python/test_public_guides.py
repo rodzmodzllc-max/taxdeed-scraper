@@ -147,7 +147,7 @@ def test_sitemap_lists_every_guide_and_nothing_noindexes_them():
     robots = (REPO / "robots.txt").read_text(encoding="utf-8")
     assert not re.search(r"^Disallow:\s*/guides", robots, re.M)
     for headers in (REPO / "_headers", REPO / "public/_headers"):
-        assert not re.search(r"^/guides", headers.read_text(encoding="utf-8"), re.M)
+        assert not re.search(r"^/guides(?!/guides\.css)", headers.read_text(encoding="utf-8"), re.M)
     assert not (REPO / "public/guides").exists()          # root-only, never mirrored
 
 
