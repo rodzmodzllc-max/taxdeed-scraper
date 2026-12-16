@@ -3188,22 +3188,57 @@ function hydrateVisuals(root) {
     else loadBasemapGeom().then(() => renderMinimapInto(h));
   });
 }
-// A video that fails in either pop-up player (the intro, Learn and the classes):
-// one quiet second try, then plain words and the file itself, which every
-// phone can open on its own (2026-12-16, an iPhone showed only Safari's error).
-document.addEventListener("error", e => {
-  const video = e.target, player = video instanceof HTMLVideoElement && video.closest(".intro-player");
-  if (!player || !video.getAttribute("src")) return;
-  const src = video.getAttribute("src");
-  if (video.dataset.retried !== src) { video.dataset.retried = src; video.load(); const p = video.play(); if (p && p.catch) p.catch(() => {}); return; }
+// A video that fails in either pop-up player (the intro, Learn and the classes)
+// is tried again in the same window: directly once the newest service worker is
+// in charge, then from a copy the page fetches itself. Only when all of that
+// fails does the reader get plain words and the file itself.
+// 2026-12-16: an iPhone refused the file in the page (an older service worker
+// answered its byte-range requests) but played it in a tab of its own.
+const PLAYER_FILE = { src: "", url: "" };   // the last file fetched this way, kept for a second look
+function playerNote(player, video, text, href) {
   let note = player.querySelector(".intro-player-failed");
+  if (!text) { if (note) note.remove(); return; }
   if (!note) { note = document.createElement("p"); note.className = "intro-player-failed"; note.setAttribute("role", "status"); video.after(note); }
-  note.innerHTML = `<span>This video did not play here.</span> <a target="_blank" rel="noopener">Open the video on its own page</a>`;
-  note.querySelector("a").href = video.src;
+  note.innerHTML = `<span>${text}</span>` + (href ? ` <a target="_blank" rel="noopener">Open the video on its own page</a>` : "");
+  if (href) note.querySelector("a").href = href;
+}
+async function newestWorkerInCharge() {
+  const wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (!reg) return;
+  const changed = new Promise(r => navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }));
+  await wait(reg.update().catch(() => {}), 4000);
+  if (reg.installing || reg.waiting) await wait(changed, 12000);
+}
+document.addEventListener("error", async e => {
+  const video = e.target, player = video instanceof HTMLVideoElement && video.closest(".intro-player");
+  const src = player && video.getAttribute("src");
+  if (!src) return;
+  const again = src === video.dataset.again, copy = src.startsWith("blob:");
+  const file = again || copy ? video.dataset.file : video.src;
+  if (copy) { playerNote(player, video, "This video did not play here.", file); return; }
+  playerNote(player, video, "Loading the video…");
+  const still = () => video.getAttribute("src") === src;   // another video may be opened meanwhile
+  const use = url => { video.dataset.file = file; video.src = url; if (player.open) { const p = video.play(); if (p && p.catch) p.catch(() => {}); } };
+  try {
+    if (!again && navigator.serviceWorker && navigator.serviceWorker.controller) {
+      await newestWorkerInCharge().catch(() => {});
+      if (still()) { video.dataset.again = file + (file.includes("?") ? "&" : "?") + "again=1"; use(video.dataset.again); }
+      return;
+    }
+    if (PLAYER_FILE.src !== file) {
+      const r = await fetch(file);
+      if (!r.ok) throw new Error(String(r.status));
+      const data = await r.arrayBuffer();
+      if (PLAYER_FILE.url) URL.revokeObjectURL(PLAYER_FILE.url);
+      PLAYER_FILE.src = file; PLAYER_FILE.url = URL.createObjectURL(new Blob([data], { type: "video/mp4" }));
+    }
+    if (still()) use(PLAYER_FILE.url);
+  } catch { if (still()) playerNote(player, video, "This video did not play here.", file); }
 }, true);
 document.addEventListener("loadeddata", e => {
   const player = e.target instanceof HTMLVideoElement && e.target.closest(".intro-player");
-  if (player) { delete e.target.dataset.retried; player.querySelector(".intro-player-failed")?.remove(); }
+  if (player) playerNote(player, e.target, "");
 }, true);
 // A static satellite image that fails (key revoked, provider down, offline)
 // steps down one rung to the county context instead of leaving a broken
