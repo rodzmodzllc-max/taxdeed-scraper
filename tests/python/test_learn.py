@@ -323,6 +323,22 @@ def test_videos_setting_is_same_origin_or_empty():
             assert u == "" or (u.startswith("/") and not u.startswith("//")), (k, field, u)
 
 
+def test_every_video_has_its_spanish_version():
+    """Owner, 2026-12-15: with Spanish chosen everything switches, the videos too."""
+    js = (REPO / "public" / "app.js").read_text(encoding="utf-8")
+    for k, v in LEARN["videos"].items():
+        if k.startswith("_"):
+            continue
+        for field in ("url", "captions"):
+            en, es = v[field], v["es"][field]
+            assert ".es." in es and (REPO / es.split("?")[0].lstrip("/")).stat().st_size > 100, (k, field, es)
+            assert (REPO / en.split("?")[0].lstrip("/")).exists()
+        assert (REPO / v["es"]["url"].split("?")[0].lstrip("/")).stat().st_size < 25 * 1024 * 1024, "Cloudflare Pages takes files up to 25 MiB"
+    intro = LEARN["videos"]["intro"]
+    for u in (intro["url"], intro["captions"], intro["es"]["url"], intro["es"]["captions"]):
+        assert f'"{u}"' in js, u
+
+
 def test_learn_by_state_spanish():
     out = subprocess.run(["node", "-e", "global.window={};require('./public/lang-es.js');process.stdout.write(JSON.stringify(window.TDW_ES))"],
                          cwd=REPO, capture_output=True, text=True, encoding="utf-8")

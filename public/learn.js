@@ -432,8 +432,11 @@ function sameOrigin(u) {
   try { const x = new URL(v, location.href); return x.origin === location.origin ? x.pathname + x.search : ""; } catch { return ""; }
 }
 function videoOf(data, key) {
-  const v = Object.assign({}, ((data && data.videos) || {})[key] || {}, VIDEO_OVERRIDES[key] || {});
-  return { url: sameOrigin(v.url), captions: sameOrigin(v.captions), title: VIDEO_TITLES[key] || "" };
+  const set = ((data && data.videos) || {})[key] || {};
+  // The site in Spanish plays the Spanish version (learn.json "es"); without one, the English.
+  const es = readerLang() === "es" && set.es && sameOrigin(set.es.url) ? set.es : null;
+  const v = Object.assign({ lang: es ? "es" : "en" }, set, es || {}, VIDEO_OVERRIDES[key] || {});
+  return { url: sameOrigin(v.url), captions: sameOrigin(v.captions), title: VIDEO_TITLES[key] || "", lang: v.lang };
 }
 // Tests and a later admin preview: set one video without editing learn.json (e.g. setVideo("AVAILABLE", { url: "/media/a.mp4" })).
 export function setVideo(key, v) {
@@ -637,7 +640,7 @@ function openPlayer(data, key, opener) {
   video.querySelectorAll("track").forEach(t => t.remove());
   if (v.captions) {
     const t = document.createElement("track");
-    t.kind = "captions"; t.srclang = "en"; t.label = "English"; t.src = v.captions; t.default = true;
+    t.kind = "captions"; t.srclang = v.lang; t.label = v.lang === "es" ? "Español" : "English"; t.src = v.captions; t.default = true;
     video.appendChild(t);
     // Captions always show, with or without a voice (the three ledger videos have one since 2026-12-15).
     try { t.track.mode = "showing"; } catch { /* older browsers use default */ }
