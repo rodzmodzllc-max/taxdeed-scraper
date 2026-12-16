@@ -159,7 +159,7 @@ export function weeklyContent({ states, news, calendar, guides, now }) {
     groups: groups.map((g) => ({ st: g.st, state: g.state, total: g.total, more: g.counties.length > cap,
       hidden: !g.hidden ? "" : g.hidden === g.total ? "Shown inside a free account." : `And ${num(g.hidden)} more, shown inside a free account.`,
       counties: g.counties.slice(0, cap).map((c) => ({ place: placeName(c.county, g.st), href: countyLink(g.st, c.county, guides),
-        text: [c.auctions && `${num(c.auctions)} in auctions`, c.available && `${num(c.available)} available to buy`].filter(Boolean).join(", ")
+        text: [c.auctions && `${num(c.auctions)} in auctions`, c.available && `${num(c.available)} ${g.st === "LA" ? "on the adjudicated property list" : "available to buy"}`].filter(Boolean).join(", ")
           + (c.added ? ` (${g.st === "LA" ? "parish" : "county"} added to TAXACQ this week)` : "") })) })),
     none: chosen ? wanted.filter((s) => !groups.some((g) => g.st === s)).map((s) => STATES[s]) : [],
     sales, tip: TIPS[((week % TIPS.length) + TIPS.length) % TIPS.length],

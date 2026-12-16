@@ -4138,6 +4138,8 @@ function setAuthMode(mode) {
       player.classList.remove("is-ended");
       player.showModal();
       document.getElementById("introPlayerClose").focus();
+      // The click asked for the video: play it at once (a browser that refuses leaves the play button).
+      const p = video.play(); if (p && p.catch) p.catch(() => {});
     });
     document.getElementById("introPlayerClose").addEventListener("click", close);
     player.addEventListener("click", e => { if (e.target === player) close(); });   // the backdrop
@@ -19739,7 +19741,47 @@ function renderFilterChips() {
   host.hidden = !chips.length;
   host.innerHTML = chips.map(c => `<span class="filter-chip" data-chip="${esc(c.key)}">${esc(c.label)}<button type="button" class="filter-chip-x" data-chip-remove="${esc(c.key)}" aria-label="Remove filter: ${esc(c.label)}">&times;</button></span>`).join("") +
     (chips.length ? `<button type="button" class="filter-chip-clear" id="filterChipsSave">Save this search</button><button type="button" class="filter-chip-clear" id="filterChipsClear">Clear all</button>` : "");
+  renderWatchHere(host);
 }
+// "Tell me when something new is listed in <county>" (2026-12-15): one tap on the list, right
+// after a person picks a county. It saves the same search the watch picker saves; it is not shown
+// for a county already watched, nor again in this browser once answered "Not now".
+var WATCH_HERE = { busy: false, done: "", failed: false };
+function watchHereDismissed() { try { return localStorage.getItem("tdw_watch_here_hidden_v1") === "1"; } catch { return false; } }
+function watchHereTarget() {
+  if (!PROPERTIES_LOADED || !ME || !ssServer() || MONITOR.tables.user_alerts !== true) return null;
+  const n = state.counties.size;
+  if (!n || n > 3 || n >= ALL_COUNTIES.length) return null;
+  const counties = Array.from(state.counties).sort(), kind = WATCH_KINDS.find(([k]) => k === state.ledger);
+  return kind ? { counties, kind, place: watchPlace(PAGE_STATE, counties), criteria: { ledger: state.ledger, counties, available_only: true } } : null;
+}
+function renderWatchHere(chips) {
+  if (!WATCH_HERE) return;   // render() runs once before this line has
+  let box = document.getElementById("watchHere");
+  const t = watchHereTarget(), key = t ? t.place + "|" + t.kind[0] : "";
+  if (WATCH_HERE.done && WATCH_HERE.done !== key) WATCH_HERE.done = "";
+  const show = t && (WATCH_HERE.done === key || (!watchHereDismissed() && !MONITOR.savedSearches.some(s => s.state === PAGE_STATE && sameCriteria(s.criteria, t.criteria))));
+  if (!show) { if (box) box.hidden = true; return; }
+  if (!box) { box = document.createElement("div"); box.id = "watchHere"; box.className = "watch-here"; box.setAttribute("role", "status"); chips.insertAdjacentElement("afterend", box); }
+  box.hidden = false;
+  box.innerHTML = WATCH_HERE.done === key
+    ? `<span>Done. We are watching <b>${esc(t.place)}</b> for you.</span><button type="button" class="filter-chip-clear" id="watchHereSaved">See my saved searches</button>`
+    : `<span>Want to know when something new is listed in <b>${esc(t.place)}</b>?</span><button type="button" class="detail-btn" id="watchHereYes"${WATCH_HERE.busy ? " disabled" : ""}>Yes, tell me</button><button type="button" class="filter-chip-clear" id="watchHereNo">Not now</button>${WATCH_HERE.failed ? `<span class="watch-error">That could not be saved. Check your connection and try again.</span>` : ""}`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("#watchHereYes,#watchHereNo,#watchHereSaved");
+  if (!b) return;
+  const chips = document.getElementById("filterChips"), t = watchHereTarget();
+  if (b.id === "watchHereSaved") return openSavedSearches(b);
+  if (b.id === "watchHereNo") { try { localStorage.setItem("tdw_watch_here_hidden_v1", "1"); } catch { /* this visit only */ } document.getElementById("watchHere").hidden = true; return; }
+  if (!t || WATCH_HERE.busy) return;
+  WATCH_HERE.busy = true; WATCH_HERE.failed = false; b.disabled = true;
+  const ok = await ssCreate(`${t.place}: ${t.kind[1]}`, t.criteria, PAGE_STATE);
+  if (ok && MONITOR.prefs && MONITOR.prefs.saved_search_matches === false) await savePrefs({ saved_search_matches: true });
+  WATCH_HERE.busy = false; WATCH_HERE.failed = !ok;
+  if (ok) { WATCH_HERE.done = t.place + "|" + t.kind[0]; markWatchAsked(); renderMonitorChrome(); }
+  if (chips) renderWatchHere(chips);
+});
 function removeFilterChip(key) {
   const fire = el => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
   if (key === "search") {
@@ -23025,6 +23067,7 @@ installShortSort();
 function qaIcon(name) {
   const d = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    view: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
     flag: '<path d="M5 21V4a1 1 0 011-1c1.2 0 1.2 1 3 1s1.8-1 3.5-1 1.3 1 3.5 1a1 1 0 011 1v9a1 1 0 01-1 1c-2.2 0-2.3-1-3.5-1s-1.3 1-3.5 1-1.8-1-3-1"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
     bell: '<path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>',
@@ -23265,6 +23308,7 @@ function installQuickMenu() {
     ${qmItem("qmGuide", "check", "Buyer's checklist", "›")}
     ${qmItem("qmHelp", "help", "Help & contact", "›")}
     <hr class="qm-rule" role="separator">
+    <div class="qm-row qm-view" id="qmView" role="group" aria-label="View"><span class="qm-view-name">${qaIcon("view")}<span class="qm-label">View</span></span><span class="qm-seg">${Object.keys(EXPERIENCES).map(k => `<button type="button" data-qm-look="${k}" aria-pressed="false">${EXPERIENCES[k]}</button>`).join("")}</span></div>
     <div class="qm-row" id="qmPrefs"></div>
     <span id="qmInstallSlot"></span>
     <span id="qmAdminSlot"></span>
@@ -23287,6 +23331,9 @@ function installQuickMenu() {
   if (out) { out.classList.add("qm-item", "qm-out"); out.classList.remove("danger"); out.innerHTML = `${qaIcon("out")}<span class="qm-label">Sign out</span>`; document.getElementById("qmOutSlot").replaceWith(out); }
   if (alerts) placeAlertsItem(alerts);
   menu.addEventListener("click", e => {
+    // View: Merged or Classic, changed in place so the menu stays open to compare.
+    const look = e.target.closest("[data-qm-look]");
+    if (look) { e.stopPropagation(); applyExperience(look.dataset.qmLook, true); syncQuickLook(); return; }
     const b = e.target.closest("[id^='qm']");
     if (!b || b.tagName !== "BUTTON") return;
     const go = {
@@ -23310,6 +23357,10 @@ function installQuickMenu() {
     submit.insertAdjacentHTML("beforebegin", `<label class="pf-field"><span>Home state (optional)</span><select id="pfHomeState"><option value="">Not set</option>${opts}</select></label>`);
   }
   paintAvatars();
+}
+function syncQuickLook() {
+  const cur = document.documentElement.dataset.look || "classic";
+  document.querySelectorAll("[data-qm-look]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.qmLook === cur)));
 }
 // The Alerts entry is made by installMonitoringUi(); it keeps its id and its
 // unread badge and sits last in "You".
@@ -23348,6 +23399,7 @@ function renderQuickMenu() {
   if (admin) admin.hidden = !IS_ADMIN;
   adminHref(admin);
   paintAvatars();
+  syncQuickLook();
 }
 
 // ---- the watchlist pop-up ----
@@ -23705,7 +23757,7 @@ function installSiteFooter() {
         <ul class="sf-social" aria-label="TAXACQ on social media"><li><a class="sf-soc" href="https://www.facebook.com/profile.php?id=61596716684328" rel="noopener" aria-label="TAXACQ on Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></a></li><li><a class="sf-soc" href="https://www.youtube.com/@taxacq" rel="noopener" aria-label="TAXACQ on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></li><li><a class="sf-soc" href="https://x.com/Taxacq" rel="noopener" aria-label="TAXACQ on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li><li><a class="sf-soc" href="https://www.instagram.com/taxacq/" rel="noopener" aria-label="TAXACQ on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.4" r="1.3"/></svg></a></li></ul>
       </div>
       <nav class="sf-col" aria-labelledby="sfHeadLearn"><p class="sf-head" id="sfHeadLearn">Learn</p><ul>
-        ${a("#/help?topic=how", "How it works", "sfHow")}${a("/guides/", "Free county guides", "sfGuides")}${a("#/learn", "Video tutorials", "sfLearn")}${a("#/rules", "State-by-state rules", "sfRules")}</ul></nav>
+        ${a("#/help?topic=how", "How it works", "sfHow")}${a("/listings/new-this-week", "New this week", "sfNew")}${a("/guides/", "Free county guides", "sfGuides")}${a("#/learn", "Video tutorials", "sfLearn")}${a("#/rules", "State-by-state rules", "sfRules")}</ul></nav>
       <nav class="sf-col" aria-labelledby="sfHeadCompany"><p class="sf-head" id="sfHeadCompany">Company</p><ul>
         ${a("#/help?topic=contact", "Contact us", "sfContact")}${a("list-your-company.html", "List your company", "sfListCo")}${a("#/help?topic=about", "About", "sfAbout")}</ul></nav>
       <nav class="sf-col sf-legal" aria-labelledby="sfHeadLegal"><p class="sf-head" id="sfHeadLegal">Legal</p><ul>

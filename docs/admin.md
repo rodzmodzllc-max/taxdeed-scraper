@@ -116,3 +116,7 @@ and delete `fl-sold-prices-v1.json` from the bucket.
 
 `boot.js` now also keeps `utm_source` + `utm_campaign` as the account's source (`facebook-dec26_dyk1`) when a link has
 no `ref`, and the guide and listings pages load it. Sign-ups from those links before this date have no source.
+
+## New this week (2026-12-15)
+
+`/listings/new-this-week` reads `new-v1.json` (`build_new` in `scripts/publish_public_listings.py`): counts of what TAXACQ first saw in the last 7 days, per state and county, never a property. A county whose whole list is new says it was just added. Counties of the disputed Texas lists are counted, not named. The weekly e-mail reads the same file.

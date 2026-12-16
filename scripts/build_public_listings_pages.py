@@ -26,6 +26,7 @@ DISCLAIMER_NOTE = ("Examples from current lists, not a recommendation. Amounts a
                    "gives them, and more may be owed. Confirm everything with the office before you act.")
 SOLD_SLUG = "florida-sold-prices"
 CALENDAR_SLUG = "sale-calendar"
+NEW_SLUG = "new-this-week"
 
 
 def slug(cap: int) -> str:
@@ -44,7 +45,7 @@ def doc_head(title: str, desc: str, rel: str, trail: list[tuple[str, str]]) -> s
 
 def other_pages(skip: str = "") -> str:
     """The links to the pages that are not a state's."""
-    pages = [(CALENDAR_SLUG, "Upcoming sale dates")] + [(slug(c), f"Listed at ${c:,} or less") for c in pub.CAPS]
+    pages = [(NEW_SLUG, "New this week"), (CALENDAR_SLUG, "Upcoming sale dates")] + [(slug(c), f"Listed at ${c:,} or less") for c in pub.CAPS]
     if pub.SOLD_PRICES_PUBLIC:
         pages.append((SOLD_SLUG, "Florida: opening bid and sold price"))
     items = "".join(f'<li><a href="/listings/{s}">{g.esc(t)}</a></li>' for s, t in pages if s != skip)
@@ -98,6 +99,27 @@ def calendar_page() -> str:
 </ul>
 {signup("A free account opens the properties in each sale, with opening bids, a watchlist and a button that adds the sale to your calendar. No card, no approval wait.", "See what is in each sale", "calendar")}
 <p class="g-note">New to this? <a href="/guides/start">Start here</a> · <a href="/listings/">Listings by state</a></p>
+{g.foot(g.weekly_form())}"""
+
+
+def new_page() -> str:
+    h1, rel = "New tax sale listings this week", f"/listings/{NEW_SLUG}"
+    trail = [("Listings", "/listings/"), ("New this week", rel)]
+    desc = ("How many tax sale properties TAXACQ first saw in the last 7 days, by state and county: upcoming auctions and "
+            "property you can buy without an auction. Updated every day, no account needed.")
+    return f"""{doc_head(f"{h1} — {g.BRAND}", desc, rel, trail)}{g.crumbs([trail[0], (trail[1][0], "")])}<h1>{g.esc(h1)}</h1>
+<p class="g-lead">What TAXACQ first saw on public lists in the last 7 days, by state and county.</p>
+<p class="l-count" id="lCount" hidden></p>
+<div id="listings" data-view="new" aria-live="polite"><p class="g-none">Loading what is new…</p></div>
+<noscript><p>This page needs JavaScript to show the numbers. The <a href="/guides/">county guides</a> work without it.</p></noscript>
+<h2>How to read this</h2>
+<ul>
+<li><strong>New means new on TAXACQ.</strong> A property may have been on the county's own list before we first read it. When we add a whole county, the line says so.</li>
+<li><strong>Properties also leave.</strong> Owners pay and counties sell, so some of these may be gone by the time you look. The official page always decides.</li>
+<li>This is a count, not a recommendation. Read <a href="/guides/start">how tax sales work</a> before you spend anything.</li>
+</ul>
+{signup("A free account opens every one of these properties with its official page, and can tell you when something new appears in the counties you choose. No card, no approval wait.", "Open the new listings", "new")}
+<p class="g-note"><a href="/listings/{CALENDAR_SLUG}">Upcoming sale dates</a> · <a href="/listings/">Listings by state</a></p>
 {g.foot(g.weekly_form())}"""
 
 
@@ -166,8 +188,9 @@ def build() -> dict[Path, str]:
     files |= {OUT / f"{st.lower()}.html": page(doc, st) for st in doc["states"]}
     files |= {OUT / f"{slug(cap)}.html": under_page(cap) for cap in pub.CAPS}
     files[OUT / f"{CALENDAR_SLUG}.html"] = calendar_page()
+    files[OUT / f"{NEW_SLUG}.html"] = new_page()
     urls = ["/listings/"] + [f"/listings/{st.lower()}" for st in sorted(doc["states"]) if st not in NO_LISTINGS]
-    urls += [f"/listings/{slug(cap)}" for cap in pub.CAPS] + [f"/listings/{CALENDAR_SLUG}"]
+    urls += [f"/listings/{slug(cap)}" for cap in pub.CAPS] + [f"/listings/{CALENDAR_SLUG}", f"/listings/{NEW_SLUG}"]
     if pub.SOLD_PRICES_PUBLIC:
         files[OUT / f"{SOLD_SLUG}.html"] = sold_page()
         urls.append(f"/listings/{SOLD_SLUG}")

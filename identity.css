@@ -2543,3 +2543,8 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .welcome-learn .link-btn{min-height:44px;font-weight:600}
 .tier-how{color:var(--ink);font-size:.9rem;line-height:1.45}
 .tier-guide-link{margin:.4rem 0 .8rem}
+/* "Tell me when something new is listed here" on the list (2026-12-15) */
+.watch-here{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:.6rem 0 .2rem;padding:.7rem .9rem;border-left:3px solid var(--forest);background:var(--card);font-size:.92rem;line-height:1.45}
+.watch-here[hidden]{display:none}
+.watch-here .detail-btn,.watch-here .filter-chip-clear{min-height:44px}
+.watch-here .detail-btn:not(#_){padding:.6rem 1.3rem;width:auto}

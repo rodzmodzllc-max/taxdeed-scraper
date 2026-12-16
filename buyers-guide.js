@@ -71,11 +71,32 @@ const DEFAULT_QUESTIONS = {
   ],
 };
 
+// The site in Spanish (2026-12-15): buyers-guide.es.json holds our own Spanish for each English
+// answer, question and "where to look", keyed by the English text. An answer that changed since
+// has no entry and stays in English. Quotes, source titles and citations are never translated.
+const inSpanish = () => !!(typeof window !== "undefined" && window.tdwLang && window.tdwLang.current === "es");
+const GUIDE_TEXT = new Set(["answer", "where_to_look", "question"]);
+export function spanishGuide(guide, es) {
+  const text = es && es.text;
+  if (!guide || !text) return guide;
+  const walk = x => {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (!x || typeof x !== "object") return;
+    for (const k of Object.keys(x)) {
+      if (GUIDE_TEXT.has(k) && typeof x[k] === "string") { if (Object.prototype.hasOwnProperty.call(text, x[k])) x[k] = text[x[k]]; } else walk(x[k]);
+    }
+  };
+  walk(guide);
+  guide.translated = true;
+  return guide;
+}
+
 let GUIDE_PROMISE = null, GUIDE_DATA = null;
 export function loadGuide() {
   if (!GUIDE_PROMISE) {
     const get = u => fetch(u, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
-    GUIDE_PROMISE = Promise.all([get("buyers-guide.json"), get("state-rules.json")]).then(([guide, rules]) => (GUIDE_DATA = { guide, rules }));
+    GUIDE_PROMISE = Promise.all([get("buyers-guide.json"), get("state-rules.json"), inSpanish() ? get("buyers-guide.es.json") : null])
+      .then(([guide, rules, es]) => (GUIDE_DATA = { guide: spanishGuide(guide, es), rules }));
   }
   return GUIDE_PROMISE;
 }
@@ -168,7 +189,7 @@ export function ledgerModel(data, st, ledger) {
 // A full stop followed by a capital letter ends a sentence; "s. 197.552" does not.
 export function firstSentence(t) {
   const s = String(t || "").trim();
-  const parts = s.split(/(?<=[.!?])\s+(?=[A-Z"“(])/);
+  const parts = s.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡"“(])/);
   let out = "";
   for (const p of parts) { out = out ? out + " " + p : p; if (out.length >= 120) break; }
   return out;
@@ -192,8 +213,8 @@ function whereHtml(q, a, e, lead) {
   const links = linksOf(a);
   let body = e(where), rest = links;
   if (links.length) {
-    const start = `See ${links[0].title}.`;
-    if (where.startsWith(start)) { body = linkHtml(links[0], e) + e(where.slice(start.length)); rest = links.slice(1); }
+    const start = [`See ${links[0].title}.`, `Consulte ${links[0].title}.`].find(x => where.startsWith(x));
+    if (start) { body = linkHtml(links[0], e) + e(where.slice(start.length)); rest = links.slice(1); }
   }
   const more = rest.length ? `<span class="bg-where-links">${rest.map(l => linkHtml(l, e)).join("")}</span>` : "";
   return `<p class="bg-where">${lead ? `<span class="bg-where-for">${e(lead)}</span> ` : ""}<span class="bg-where-l">Where to look:</span> ${body}${more}</p>`;
@@ -383,6 +404,7 @@ function draw(root, ctx, data) {
       <h1 class="bg-title">${e(LEDGER_HERO[ledger])} in ${e(place)}</h1>
       <p class="bg-lede">How it works, what it costs and how to buy - each answer from an official page, with its source and the date it was checked.</p>
       <p class="bg-legal">Answers describe the public process, not any one property. Not legal advice - confirm with the office before you pay.${model.mode === "rules" ? " The full guide is being prepared; these answers come from the verified rules on file." : ""}</p>
+      ${data.guide && data.guide.translated ? `<p class="bg-legal bg-es" data-no-lang>Traducción no oficial de TAXACQ. El texto oficial es el que está en inglés; ábralo en «Texto oficial», debajo de cada respuesta.</p>` : ""}
       <p class="bg-learn"><a href="#/learn" data-bg-learn>New to this? Free lessons on how it's done <span aria-hidden="true">→</span></a></p>
     </header>
     <div class="bg-controls">
