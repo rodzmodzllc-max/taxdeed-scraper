@@ -4,7 +4,7 @@
 Auctions, Liens & Certificates; find it, buy it, the risks) and "How to use TAXACQ" (search, the map, the
 watchlist) - each with its video. Everything else is a paid class, turned off for now: learn.json "paid" is only
 the catalog (id, title, one line), shown as Locked with "Request access". The classes' lessons are NOT public:
-they live in the database (learn_content, migrations 064 / 065; see test_migration_064_learn_course_access.py)
+they live in the database (learn_content, migrations 064 / 068; see test_migration_064_learn_course_access.py)
 and are read only by an administrator or an account granted that class.
 
 Content rules (unchanged): general education only - no digit anywhere, no advice wording, the disclaimer on every
@@ -12,6 +12,8 @@ lesson, and a Spanish entry in lang-es.js for every string a reader sees. No pri
 """
 from __future__ import annotations
 
+import hashlib
+import html
 import json
 import re
 import subprocess
@@ -82,22 +84,40 @@ def test_paid_catalog_is_title_and_one_line_only():
         assert not re.search(r"\$|\bprice|subscri|sign up|per month", p["text"], re.I), p
 
 
-def test_no_locked_lesson_text_in_any_public_file():
-    seed = (REPO / "scripts" / "migrations" / "065_learn_content_seed.sql").read_text(encoding="utf-8")
-    rows = re.findall(r"\('([a-z0-9-]+)', '([a-z0-9-]+)', \d+,\s*\$lj\$(.*?)\$lj\$::jsonb", seed, re.S)
-    assert len(rows) == 61
-    bodies = [json.loads(b) for _, _, b in rows]
-    public = [(REPO / "public" / f).read_text(encoding="utf-8") for f in ("learn.json", "learn.js", "lang-es.js", "app.js")]
-    public += [f.read_text(encoding="utf-8") for f in (REPO / "learn").glob("*.html")]
-    public.append((REPO / "sitemap.xml").read_text(encoding="utf-8"))
-    blob = "\n".join(public)
-    for b in bodies:
-        if b.get("kind") == "myth":
-            assert b["fact"] not in blob, b["id"]
-        else:
-            for para in b["body"]:
-                assert para not in blob, b["id"]
-            assert f"/learn/{b['id']}" not in blob and f"lesson={b['id']}" not in blob, b["id"]
+def _hash(text):
+    return hashlib.sha256(re.sub(r"\s+", " ", text).strip().encode("utf-8")).hexdigest()[:20]
+
+
+def _strings_of(path, text):
+    """Every string a file holds: JSON / JS / SQL / Python literals, HTML text nodes, and whole lines."""
+    out = [html.unescape(x) for x in re.findall(r">([^<>]{60,})<", text)] if path.suffix == ".html" else []
+    for lit in re.findall(r'"(?:[^"\\\n]|\\.)*"', text):
+        try:
+            out.append(json.loads(lit))
+        except ValueError:
+            out.append(lit[1:-1])
+    out += [x.replace("''", "'") for x in re.findall(r"'((?:[^'\n]|'')*)'", text)]
+    return out + [ln.strip(" \t-*>#") for ln in text.splitlines()]
+
+
+def test_no_locked_lesson_or_quiz_text_anywhere_in_the_repository():
+    """The classes are paid and this repository is public (2026-12-16): the text is checked by hash, never stored here."""
+    private = json.loads((REPO / "tests/python/fixtures/learn_private_hashes.json").read_text(encoding="utf-8"))
+    hashes = set(private["hashes"])
+    assert len(hashes) > 1000 and len(private["lessons_065"]) == 61
+    files = [f for pat in ("public/*.js", "public/*.json", "public/*.html", "learn/*.html", "*.js", "*.json", "*.html", "docs/*.md",
+                           "scripts/*.py", "scripts/migrations/06*.sql", "tests/*.mjs", "tests/audit/learn*.mjs", "tests/vendor/*.js") for f in REPO.glob(pat)]
+    assert len(files) > 50
+    # The checker itself works: a known free paragraph is found by the same route.
+    learn = REPO / "public" / "learn.json"
+    free = LEARN["courses"][0]["lessons"][0]["body"][0]
+    assert _hash(free) in {_hash(s) for s in _strings_of(learn, learn.read_text(encoding="utf-8"))}
+    for f in files:
+        found = [s for s in _strings_of(f, f.read_text(encoding="utf-8", errors="ignore")) if len(s) >= 60 and _hash(s) in hashes]
+        assert not found, (f.name, found[0][:60])
+    sitemap = (REPO / "sitemap.xml").read_text(encoding="utf-8")
+    for lesson, _ in private["lessons_065"]:
+        assert f"/learn/{lesson}<" not in sitemap, lesson
 
 
 def test_public_learn_pages_are_the_free_lessons_only():
