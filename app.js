@@ -103,8 +103,11 @@ const STATE_INFO = STATE_META[PAGE_STATE];
 //                  Empty: no card at all. Set it to a file on this site (e.g.
 //                  "/media/taxacq-intro.mp4"): the CSP allows media from 'self' only.
 //   introVideoCaptions - its WebVTT captions file, same rule (optional).
+//   introVideoUrlEs / introVideoCaptionsEs - the Spanish teacher's version, played when the
+//                  site is in Spanish (lang.js); empty: the English one plays.
 const FEATURES = Object.freeze({ billing: false, mfa: false, alertsSending: false, paidClasses: false,
-  introVideoUrl: "/media/intro.mp4?v=5", introVideoCaptions: "/media/intro.en.vtt?v=2" });
+  introVideoUrl: "/media/intro.mp4?v=5", introVideoCaptions: "/media/intro.en.vtt?v=2",
+  introVideoUrlEs: "/media/intro.es.mp4?v=1", introVideoCaptionsEs: "/media/intro.es.vtt?v=1" });
 // Your picture (migration 062, written, NOT applied): a photo or logo in the public
 // `avatars` bucket, or your initials on one of these six brand colours. Until 062
 // exists the colour is kept in this browser only (AVATAR_LOCAL_KEY).
@@ -4116,17 +4119,20 @@ function setAuthMode(mode) {
   const videoCard = document.getElementById("introVideoCard");
   const player = document.getElementById("introPlayer");
   const video = document.getElementById("introVideo");
-  const videoUrl = String(FEATURES.introVideoUrl || "").trim();
+  // The site in Spanish plays the Spanish version (the switch reloads the page).
+  const spanish = !!(window.tdwLang && window.tdwLang.current === "es" && FEATURES.introVideoUrlEs);
+  const videoUrl = String((spanish ? FEATURES.introVideoUrlEs : FEATURES.introVideoUrl) || "").trim();
   if (videoCard && player && video && videoUrl && typeof player.showModal === "function") {
     videoCard.hidden = false;
     const track = document.getElementById("introVideoCaptions");
-    const captions = String(FEATURES.introVideoCaptions || "").trim();
+    const captions = String((spanish ? FEATURES.introVideoCaptionsEs : FEATURES.introVideoCaptions) || "").trim();
+    if (track && spanish) { track.srclang = "es"; track.label = "Español"; }
     if (track && !captions) track.remove();
     const close = () => { if (player.open) player.close(); };
     videoCard.addEventListener("click", () => {
       if (!video.getAttribute("src")) {
         video.src = videoUrl;
-        // No voice on the video for now (2026-12-11), music only: captions always show.
+        // Captions always show.
         if (track && captions) { track.src = captions; track.default = true; try { track.track.mode = "showing"; } catch { /* default covers it */ } }
       }
       player.classList.remove("is-ended");

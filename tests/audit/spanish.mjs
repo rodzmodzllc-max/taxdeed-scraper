@@ -42,6 +42,20 @@ pg = await open(ctx, BASE.replace('index.html', 'tx.html') + '#/lands');
 check('remembered-on-another-state', /Disponibles en Texas/.test(await pg.evaluate(() => document.body.innerText)));
 await pg.close();
 
+// The videos switch with the language: the sign-in page's intro and the Learn page's tutorials.
+for (const [l, label] of [['es', 'Español'], ['en', 'English']]) {
+  const c = await context(), p = await open(c, BASE + '?authtest=1&lang=' + l);
+  await p.click('#introVideoCard');
+  const i = await p.evaluate(() => ({ src: document.getElementById('introVideo').getAttribute('src'), cap: document.getElementById('introVideoCaptions').getAttribute('src'), label: document.getElementById('introVideoCaptions').label }));
+  check('intro-video-' + l, /\/intro\./.test(i.src) && /\.es\.mp4/.test(i.src) === (l === 'es') && i.cap.includes('.' + l + '.vtt') && i.label === label, i);
+  await p.close();
+  const q = await open(c, BASE + '?lang=' + l + '#/learn');
+  await q.waitForSelector('[data-learn-video="AUCTIONS"][data-video-ready]', { timeout: 8000 }).catch(() => {});
+  const v = await q.evaluate(() => { document.querySelector('[data-learn-video="AUCTIONS"][data-video-ready]').click(); const x = document.getElementById('learnVideo'), t = x.querySelector('track'); return { src: x.getAttribute('src'), cap: t.getAttribute('src'), label: t.label }; });
+  check('tutorial-video-' + l, /\.es\.mp4/.test(v.src) === (l === 'es') && v.cap.includes('.' + l + '.vtt') && v.label === label, v);
+  await c.close();
+}
+
 // Filters, the watchlist button and a confirm box work in Spanish.
 pg = await open(ctx, BASE + '#/auctions');
 await pg.selectOption('#sortSelect', { index: 2 }).catch(() => {});

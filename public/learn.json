@@ -385,26 +385,46 @@
     }
   ],
   "videos": {
-    "_comment": "Learn by state (2026-12-10): one short video per ledger, the same for every state, and one clip for a kind of sale a state does not offer. Put a file on this site in url (e.g. \"/media/learn-available.mp4\") and, optionally, its WebVTT captions in captions. Same-origin only: the CSP allows media from 'self'. While url is empty the tile shows \"Video coming soon\" (no link).",
+    "_comment": "Learn by state (2026-12-10): one short video per ledger, the same for every state, and one clip for a kind of sale a state does not offer. Put a file on this site in url (e.g. \"/media/learn-available.mp4\") and, optionally, its WebVTT captions in captions. Same-origin only: the CSP allows media from 'self'. \"es\" is the Spanish version, played when the site is in Spanish. While url is empty the tile shows \"Video coming soon\" (no link).",
     "AVAILABLE": {
       "url": "/media/ledger-available.mp4?v=5",
-      "captions": "/media/ledger-available.en.vtt?v=2"
+      "captions": "/media/ledger-available.en.vtt?v=2",
+      "es": {
+        "url": "/media/ledger-available.es.mp4?v=1",
+        "captions": "/media/ledger-available.es.vtt?v=1"
+      }
     },
     "AUCTIONS": {
       "url": "/media/ledger-auctions.mp4?v=5",
-      "captions": "/media/ledger-auctions.en.vtt?v=2"
+      "captions": "/media/ledger-auctions.en.vtt?v=2",
+      "es": {
+        "url": "/media/ledger-auctions.es.mp4?v=1",
+        "captions": "/media/ledger-auctions.es.vtt?v=1"
+      }
     },
     "LIENS_CERTIFICATES": {
       "url": "/media/ledger-liens.mp4?v=5",
-      "captions": "/media/ledger-liens.en.vtt?v=2"
+      "captions": "/media/ledger-liens.en.vtt?v=2",
+      "es": {
+        "url": "/media/ledger-liens.es.mp4?v=1",
+        "captions": "/media/ledger-liens.es.vtt?v=1"
+      }
     },
     "notOffered": {
       "url": "/media/not-offered.mp4?v=4",
-      "captions": "/media/not-offered.en.vtt?v=3"
+      "captions": "/media/not-offered.en.vtt?v=3",
+      "es": {
+        "url": "/media/not-offered.es.mp4?v=1",
+        "captions": "/media/not-offered.es.vtt?v=1"
+      }
     },
     "intro": {
       "url": "/media/intro.mp4?v=5",
-      "captions": "/media/intro.en.vtt?v=2"
+      "captions": "/media/intro.en.vtt?v=2",
+      "es": {
+        "url": "/media/intro.es.mp4?v=1",
+        "captions": "/media/intro.es.vtt?v=1"
+      }
     }
   }
 }
