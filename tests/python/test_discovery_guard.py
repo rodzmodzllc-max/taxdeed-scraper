@@ -181,9 +181,9 @@ def test_only_owner_recorded_sources_hold_a_discover_permission():
     # owner's 2026-10-26 interim risk acceptances (never documented permission): the three Texas
     # vendors, the FL / TX county-source sprint, and the one-read record for TaxSys' county-held
     # reports (whose hosts are in no index table). Every other mapped URL is refused.
-    allowing = [r for r in PERM.Permissions.from_file().records if r.operation == "discover" and r.status != "BLOCKED"]
+    allowing = [r for r in PERM.Permissions.from_file().records if r.operation == "discover" and r.status not in ("BLOCKED", "RESTRICTED")]
     from harvesters.otc.adapters import expansion as EX  # noqa: PLC0415 - + the new-sources sprint (2026-10-26)
-    assert OWNER_VENDORS | {"fl_taxsys_county_held"} | set(EX.NEW_SOURCE_IDS) <= {r.source_id for r in allowing}
+    assert OWNER_VENDORS | {"fl_taxsys_county_held"} | set(EX.NEW_SOURCE_IDS) - {"mi_tax_sale_info_auction", "mi_tax_sale_info_surplus"} <= {r.source_id for r in allowing}
     # 2026-10-29: the Buyer's Guide capture (scripts/capture_buyers_guide.py) reads the official pages
     # the guide cites under one discover-only record per state (owner request of that day).
     guide = [r for r in allowing if r.source_id.startswith("buyers_guide_")]

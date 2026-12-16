@@ -6628,25 +6628,6 @@
    "dataset": "*",
    "effective_on": "2026-10-26",
    "evidence_date": "2026-10-26",
-   "evidence_ref": "data/county_source_registry.csv mi_tax_sale_info_auction; docs/new-sources-2026-10-26.md (owner decision 2026-10-26)",
-   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
-   "expires_on": "2027-04-12",
-   "findings": [],
-   "jurisdiction": "MI",
-   "operation": "discover",
-   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
-   "source_id": "mi_tax_sale_info_auction",
-   "status": "OWNER_PERMISSION_REQUIRED"
-  },
-  {
-   "call_sites": [
-    "scripts/source_publication.py (collectable / publishable)",
-    "harvesters/governance/publication_state.py (display)"
-   ],
-   "conditions": [],
-   "dataset": "*",
-   "effective_on": "2026-10-26",
-   "evidence_date": "2026-10-26",
    "evidence_ref": "docs/new-sources-2026-10-26.md (owner decision 2026-10-26, quoted); data/county_source_registry.csv mi_tax_sale_info_auction restrictions",
    "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
    "expires_on": "2027-04-12",
@@ -6654,25 +6635,6 @@
    "jurisdiction": "MI",
    "operation": "display",
    "reviewer": "product owner (customer-publication decision 2026-10-26, docs/new-sources-2026-10-26.md)",
-   "source_id": "mi_tax_sale_info_auction",
-   "status": "OWNER_PERMISSION_REQUIRED"
-  },
-  {
-   "call_sites": [
-    "scripts/source_publication.py (collectable / publishable)",
-    "harvesters/governance/publication_state.py (display)"
-   ],
-   "conditions": [],
-   "dataset": "*",
-   "effective_on": "2026-10-26",
-   "evidence_date": "2026-10-26",
-   "evidence_ref": "data/county_source_registry.csv mi_tax_sale_info_auction; docs/new-sources-2026-10-26.md (owner decision 2026-10-26)",
-   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
-   "expires_on": "2027-04-12",
-   "findings": [],
-   "jurisdiction": "MI",
-   "operation": "fetch",
-   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
    "source_id": "mi_tax_sale_info_auction",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
@@ -6704,63 +6666,6 @@
    "dataset": "*",
    "effective_on": "2026-10-26",
    "evidence_date": "2026-10-26",
-   "evidence_ref": "data/county_source_registry.csv mi_tax_sale_info_auction; docs/new-sources-2026-10-26.md (owner decision 2026-10-26)",
-   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
-   "expires_on": "2027-04-12",
-   "findings": [],
-   "jurisdiction": "MI",
-   "operation": "parse",
-   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
-   "source_id": "mi_tax_sale_info_auction",
-   "status": "OWNER_PERMISSION_REQUIRED"
-  },
-  {
-   "call_sites": [
-    "scripts/source_publication.py (collectable / publishable)",
-    "harvesters/governance/publication_state.py (display)"
-   ],
-   "conditions": [],
-   "dataset": "*",
-   "effective_on": "2026-10-26",
-   "evidence_date": "2026-10-26",
-   "evidence_ref": "data/county_source_registry.csv mi_tax_sale_info_auction; docs/new-sources-2026-10-26.md (owner decision 2026-10-26)",
-   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
-   "expires_on": "2027-04-12",
-   "findings": [],
-   "jurisdiction": "MI",
-   "operation": "store",
-   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
-   "source_id": "mi_tax_sale_info_auction",
-   "status": "OWNER_PERMISSION_REQUIRED"
-  },
-  {
-   "call_sites": [
-    "scripts/source_publication.py (collectable / publishable)",
-    "harvesters/governance/publication_state.py (display)"
-   ],
-   "conditions": [],
-   "dataset": "*",
-   "effective_on": "2026-10-26",
-   "evidence_date": "2026-10-26",
-   "evidence_ref": "data/county_source_registry.csv mi_tax_sale_info_surplus; docs/new-sources-2026-10-26.md (owner decision 2026-10-26)",
-   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
-   "expires_on": "2027-04-12",
-   "findings": [],
-   "jurisdiction": "MI",
-   "operation": "discover",
-   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
-   "source_id": "mi_tax_sale_info_surplus",
-   "status": "OWNER_PERMISSION_REQUIRED"
-  },
-  {
-   "call_sites": [
-    "scripts/source_publication.py (collectable / publishable)",
-    "harvesters/governance/publication_state.py (display)"
-   ],
-   "conditions": [],
-   "dataset": "*",
-   "effective_on": "2026-10-26",
-   "evidence_date": "2026-10-26",
    "evidence_ref": "docs/new-sources-2026-10-26.md (owner decision 2026-10-26, quoted); data/county_source_registry.csv mi_tax_sale_info_surplus restrictions",
    "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
    "expires_on": "2027-04-12",
@@ -6780,25 +6685,6 @@
    "dataset": "*",
    "effective_on": "2026-10-26",
    "evidence_date": "2026-10-26",
-   "evidence_ref": "data/county_source_registry.csv mi_tax_sale_info_surplus; docs/new-sources-2026-10-26.md (owner decision 2026-10-26)",
-   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
-   "expires_on": "2027-04-12",
-   "findings": [],
-   "jurisdiction": "MI",
-   "operation": "fetch",
-   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
-   "source_id": "mi_tax_sale_info_surplus",
-   "status": "OWNER_PERMISSION_REQUIRED"
-  },
-  {
-   "call_sites": [
-    "scripts/source_publication.py (collectable / publishable)",
-    "harvesters/governance/publication_state.py (display)"
-   ],
-   "conditions": [],
-   "dataset": "*",
-   "effective_on": "2026-10-26",
-   "evidence_date": "2026-10-26",
    "evidence_ref": "docs/new-sources-2026-10-26.md (owner decision 2026-10-26, quoted); data/county_source_registry.csv mi_tax_sale_info_surplus restrictions",
    "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
    "expires_on": "2027-04-12",
@@ -6806,44 +6692,6 @@
    "jurisdiction": "MI",
    "operation": "link",
    "reviewer": "product owner (customer-publication decision 2026-10-26, docs/new-sources-2026-10-26.md)",
-   "source_id": "mi_tax_sale_info_surplus",
-   "status": "OWNER_PERMISSION_REQUIRED"
-  },
-  {
-   "call_sites": [
-    "scripts/source_publication.py (collectable / publishable)",
-    "harvesters/governance/publication_state.py (display)"
-   ],
-   "conditions": [],
-   "dataset": "*",
-   "effective_on": "2026-10-26",
-   "evidence_date": "2026-10-26",
-   "evidence_ref": "data/county_source_registry.csv mi_tax_sale_info_surplus; docs/new-sources-2026-10-26.md (owner decision 2026-10-26)",
-   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
-   "expires_on": "2027-04-12",
-   "findings": [],
-   "jurisdiction": "MI",
-   "operation": "parse",
-   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
-   "source_id": "mi_tax_sale_info_surplus",
-   "status": "OWNER_PERMISSION_REQUIRED"
-  },
-  {
-   "call_sites": [
-    "scripts/source_publication.py (collectable / publishable)",
-    "harvesters/governance/publication_state.py (display)"
-   ],
-   "conditions": [],
-   "dataset": "*",
-   "effective_on": "2026-10-26",
-   "evidence_date": "2026-10-26",
-   "evidence_ref": "data/county_source_registry.csv mi_tax_sale_info_surplus; docs/new-sources-2026-10-26.md (owner decision 2026-10-26)",
-   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
-   "expires_on": "2027-04-12",
-   "findings": [],
-   "jurisdiction": "MI",
-   "operation": "store",
-   "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
    "source_id": "mi_tax_sale_info_surplus",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
@@ -17003,12 +16851,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 857
+   "2027-04-12": 849
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 68
   },
-  "records": 857,
+  "records": 849,
   "sources": 205
  }
 }

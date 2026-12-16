@@ -289,6 +289,11 @@ a public-records route, or keep the interim risk acceptance:
   (`tx_realauction`, the Dallas sheriff site among them). Nothing was turned off; the 2026-10-26 owner decision
   accepted this risk on interim records. A second RealAuction ticket (914757) waits for a reply naming state,
   county and product.
+- **Title Check, LLC (Tax-Sale.info, vendor)**, 2026-12-16: does not give its data to third parties for
+  redistribution; its content is proprietary; it blocks scraping. Automatic reading stopped the same day
+  (discover / fetch / parse / store `RESTRICTED` for `mi_tax_sale_info_auction` and `mi_tax_sale_info_surplus`).
+  Open: whether the surplus listings already stored are removed now. Each Michigan county treasurer is asked for
+  its own list instead.
 - **Volusia County Clerk of the Circuit Court**: online republication prohibited "except as permitted by law"
   under its website disclaimer. The Volusia Lands Available PDF (`fl_laft_pdfs`) is still read; a Chapter 119
   records request is the route the reply leaves open. Deep links are already refused.
