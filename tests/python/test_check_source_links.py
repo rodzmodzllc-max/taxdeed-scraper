@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sys
 from contextlib import redirect_stdout
 from datetime import datetime, timezone
@@ -320,3 +321,13 @@ def test_buyers_guide_sources_are_checked(monkeypatch, tmp_path):
 
 def test_guide_path_is_the_published_buyers_guide():
     assert csl.GUIDE == csl.ROOT / "public" / "buyers-guide.json"
+
+
+def test_moved_appraiser_host_is_checked_as_the_app_shows_it():
+    """Osceola's old per-parcel host is dead; app.js opens the office's new search instead (2026-12-16)."""
+    app = (ROOT / "public" / "app.js").read_text(encoding="utf-8")
+    m = re.search(r"var APPRAISER_MOVED_HOSTS = (\{[^}]*\});", app)
+    assert m and json.loads(m.group(1)) == csl.APPRAISER_MOVED_HOSTS
+    refs = csl.defaultdict(set)
+    csl.urls_from_property_rows([{"url_appraiser": "http://ira.property-appraiser.org/PropertySearch/Default.aspx?PIN=0000"}], refs)
+    assert list(refs) == ["https://search.property-appraiser.org/"]

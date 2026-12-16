@@ -12,7 +12,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 FN = REPO / "supabase" / "functions"
-LEGAL_PAGES = ("terms.html", "privacy.html", "acceptable-use.html", "source-disclaimer.html")
+LEGAL_PAGES = ("terms.html", "privacy.html", "acceptable-use.html", "source-disclaimer.html", "data-sources.html",
+               "education-disclaimer.html", "partner-disclosure.html", "copyright.html", "accessibility.html")
 SECRET_PATTERNS = re.compile(r"\b(sk_live_[0-9A-Za-z]{8,}|sk_test_[0-9A-Za-z]{8,}|rk_live_[0-9A-Za-z]{8,}|whsec_[0-9A-Za-z]{16,})")
 
 

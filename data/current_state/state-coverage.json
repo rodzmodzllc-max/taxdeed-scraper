@@ -15231,7 +15231,7 @@
        {
         "amount_kind": "",
         "approved_for_customers": false,
-        "canonical_url": "https://www.brazoriacountytx.gov/departments/tax-office/property-taxes/sheriff-sale-tax-resales",
+        "canonical_url": "https://www.brazoriacountytx.gov/departments/tax_office/property_taxes/sheriff_sale_tax_resales.php",
         "county": "Brazoria",
         "governance_status": "TERMS_NOT_VERIFIED",
         "harvester": "",
@@ -15367,7 +15367,7 @@
        {
         "amount_kind": "",
         "approved_for_customers": false,
-        "canonical_url": "https://campcad.org/struck-off-list/",
+        "canonical_url": "https://campcad.org/",
         "county": "Camp",
         "governance_status": "TERMS_NOT_VERIFIED",
         "harvester": "",
