@@ -54,6 +54,30 @@
   },
   {
    "state": "CO",
+   "source_id": "co_clear_creek_county_held_liens",
+   "county": "Clear Creek",
+   "path_type": "in_person",
+   "purchase_evidence_url": "https://clearcreekcounty.us/329/County-held-Tax-Lien-Certificates",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "County held Tax Lien Certificates | Clear Creek County, CO",
+   "purchase_instructions": "Purchase at the Clear Creek County Treasurer's Office.",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "in_person",
+    "channels": [
+     "in_person"
+    ],
+    "office": "Clear Creek County Treasurer",
+    "steps": [
+     "Review the county-held certificate list",
+     "Purchase at the Clear Creek County Treasurer's Office for the list's purchase price of the month"
+    ],
+    "evidence_url": "https://clearcreekcounty.us/329/County-held-Tax-Lien-Certificates",
+    "observed_on": "2026-12-16"
+   }
+  },
+  {
+   "state": "CO",
    "source_id": "co_douglas_county_held_liens",
    "county": "Douglas",
    "path_type": "application_download",
@@ -133,6 +157,37 @@
     ],
     "evidence_url": "https://morgancounty.colorado.gov/bidding-rules-and-information",
     "observed_on": "2026-10-01"
+   }
+  },
+  {
+   "state": "CO",
+   "source_id": "co_weld_county_held_liens",
+   "county": "Weld",
+   "path_type": "quoted_amount",
+   "purchase_evidence_url": "https://www.weld.gov/Government/Departments/Treasurer-Public-Trustee/Treasurer/Tax-Lien-Sale-Information",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Tax Lien Sale Information - Weld County",
+   "purchase_instructions": "There will be a $5.00 assignment fee added to each lien purchased. Contact our office prior to submitting certified funds and verify that the lien is still available and what the current total is.",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "email",
+     "phone",
+     "mail"
+    ],
+    "office": "Weld County Treasurer",
+    "phone": "(970) 400-3290",
+    "email": "Tr-Deedauctions@weld.gov",
+    "mailing_address": "P.O. Box 458, Greeley, CO 80632",
+    "payment": "Certified funds for the current total, plus a $5.00 assignment fee per lien",
+    "steps": [
+     "Contact the Treasurer's office to verify the lien is still available and the current total",
+     "New investors complete the Investor Registration Forms",
+     "Send certified funds for the total plus the $5.00 assignment fee for each lien"
+    ],
+    "evidence_url": "https://www.weld.gov/Government/Departments/Treasurer-Public-Trustee/Treasurer/Tax-Lien-Sale-Information",
+    "observed_on": "2026-12-16"
    }
   },
   {
@@ -844,6 +899,125 @@
   },
   {
    "state": "PA",
+   "source_id": "pa_beaver_repository",
+   "county": "Beaver",
+   "path_type": "county_instructions",
+   "process_url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository",
+   "purchase_evidence_url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Beaver County - Sale of Property From The Repository",
+   "purchase_instructions": "Applications Available at the Beaver County Assessment Office ... The minimum bid acceptable to the Tax Claim Bureau will be the record costs as they appear on the dockets of each individual parcel in the Repository of unsold properties; this does not constitute market value.",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "instructions"
+    ],
+    "office": "Beaver County Assessment Office / Tax Claim Bureau",
+    "steps": [
+     "Get the application from the Beaver County Assessment Office",
+     "Bid at least the record costs on the parcel's docket",
+     "The affected taxing authorities must consent in writing before the sale"
+    ],
+    "evidence_url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository",
+    "observed_on": "2026-12-16"
+   }
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_blair_repository",
+   "county": "Blair",
+   "path_type": "application_download",
+   "process_url": "https://www.blaircountypa.gov/getmedia/8435ede2-e054-4cec-9a39-4a76decda7fe/REPOSITORY_SALE_BID_FORM.pdf",
+   "purchase_evidence_url": "https://www.blaircountypa.gov/departments/tax-claim/repository-list-sales",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Blair County - Repository List Sales",
+   "purchase_instructions": "To place a bid on a property listed on the Blair County Repository List, you must download and complete the following forms: 1. Bid Form ... 2. Bidder Verification form",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "application",
+     "phone",
+     "in_person"
+    ],
+    "office": "Blair County Tax Claim Bureau",
+    "address": "423 Allegheny St., Ste. 143, Hollidaysburg, PA 16648",
+    "phone": "(814) 317-2361",
+    "application_url": "https://www.blaircountypa.gov/getmedia/8435ede2-e054-4cec-9a39-4a76decda7fe/REPOSITORY_SALE_BID_FORM.pdf",
+    "steps": [
+     "Call the Tax Claim Bureau to confirm the property is still on the list",
+     "Complete the Bid Form and the Bidder Verification form",
+     "Return them to the Tax Claim Bureau, which accepts or rejects the offer"
+    ],
+    "evidence_url": "https://www.blaircountypa.gov/departments/tax-claim/repository-list-sales",
+    "observed_on": "2026-12-16"
+   }
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_delaware_repository",
+   "county": "Delaware",
+   "path_type": "application_download",
+   "process_url": "https://www.delcopa.gov/sites/default/files/2026-07/Repository-Bid-Application_2026.pdf",
+   "purchase_evidence_url": "https://www.delcopa.gov/treasurer/repositorysale",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Delaware County - Repository Sales Information",
+   "purchase_instructions": "All parcels on the Repository List are available for purchase. The bid starts at $1,000.00 and are sold free and clear of all delinquent taxes and liens.",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "application",
+     "phone",
+     "in_person"
+    ],
+    "office": "Delaware County Tax Claim Bureau",
+    "address": "Government Center, Ground Floor, 201 W. Front St., Media, PA 19063",
+    "phone": "(610) 891-4282",
+    "application_url": "https://www.delcopa.gov/sites/default/files/2026-07/Repository-Bid-Application_2026.pdf",
+    "payment": "Money order for the bid (minimum $1,000.00); a $250.00 county fee per parcel; recording costs by further money orders",
+    "steps": [
+     "Complete the county's Repository Application/Bid Form",
+     "Take it to the municipality where the property lies and get its consent letter",
+     "Bring the application, the consent letter, the notarized affidavit and a money order for the bid to the Tax Claim Bureau",
+     "For Chester City property, follow the Chester City Repository Conditions of Sale instead"
+    ],
+    "evidence_url": "https://www.delcopa.gov/treasurer/repositorysale",
+    "observed_on": "2026-12-16"
+   }
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_elk_repository",
+   "county": "Elk",
+   "path_type": "county_instructions",
+   "process_url": "https://countyofelkpa.gov/elk-county-offices/tax-claim-bureau/repository-properties/",
+   "purchase_evidence_url": "https://countyofelkpa.gov/elk-county-offices/tax-claim-bureau/repository-properties/",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Repository Properties - Elk County",
+   "purchase_instructions": "The properties listed on the repository sale list are available at any time to bid on. ... You may either print out the bidders form online or stop by the Tax Claim Office and pick one up. The minimum bid is $500.00 ... The taxing bodies have 30 days to approve or deny the bid.",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "instructions",
+     "phone"
+    ],
+    "office": "Elk County Tax Claim Bureau",
+    "phone": "(814) 776-1161",
+    "steps": [
+     "Print the bidders form or pick one up at the Tax Claim Office",
+     "Bid at least $500.00 and, where there is a building, state whether you will rehabilitate or demolish it",
+     "The county, municipality and school district approve or deny the bid within 30 days",
+     "If approved, pay the total in the county's letter and sign the rehabilitation or demolition contract where one applies"
+    ],
+    "evidence_url": "https://countyofelkpa.gov/elk-county-offices/tax-claim-bureau/repository-properties/",
+    "observed_on": "2026-12-16"
+   }
+  },
+  {
+   "state": "PA",
    "source_id": "pa_fayette_repository",
    "county": "Fayette",
    "path_type": "application_download",
@@ -872,6 +1046,56 @@
     ],
     "evidence_url": "https://www.fayettecountypa.org/269/Tax-Claim-Bureau",
     "observed_on": "2026-10-26"
+   }
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_philadelphia_lama_available",
+   "county": "Philadelphia",
+   "path_type": "county_instructions",
+   "process_url": "https://phillylandbank.org/acquisition-and-disposition-policies-landing/",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "instructions",
+    "channels": [
+     "instructions"
+    ],
+    "observed_on": "2026-12-16"
+   }
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_venango_repository",
+   "county": "Venango",
+   "path_type": "application_download",
+   "process_url": "https://www.venangocountypa.gov/Documents/Departments/Tax%20Claim/Tax%20Claim%20Repository%20Bid%20Form.pdf",
+   "purchase_evidence_url": "https://www.venangocountypa.gov/Documents/Departments/Tax%20Claim/Tax%20Claim%20Basic%20Information%20Regarding%20Tax%20Sales.pdf",
+   "purchase_evidence_type": "county_document",
+   "purchase_evidence_title": "Venango County Tax Claim Bureau - Basic Information Regarding Tax Sales",
+   "purchase_instructions": "If the property still does not sell, it is put on our Repository List and can be bid on at any time. It is the decision of the taxing authorities to accept or reject your bid. They have up to 60 days to notify the Tax Claim Bureau of their decision. We will then notify you by mail of the decision.",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "application",
+     "phone",
+     "mail",
+     "in_person"
+    ],
+    "office": "Venango County Tax Claim Bureau",
+    "address": "Courthouse Annex, 1174 Elk Street, Franklin, PA 16323",
+    "phone": "814-432-9559",
+    "mailing_address": "P.O. Box 831, Franklin, PA 16323",
+    "application_url": "https://www.venangocountypa.gov/Documents/Departments/Tax%20Claim/Tax%20Claim%20Repository%20Bid%20Form.pdf",
+    "payment": "Bid price and closing costs, due on receiving notice of acceptance",
+    "steps": [
+     "Complete the county's Repository for Unsold Properties bid form",
+     "Send it to the Tax Claim Bureau",
+     "The taxing authorities accept or reject it within 60 days and the Bureau writes to you",
+     "Pay the bid price and closing costs when you receive the notice"
+    ],
+    "evidence_url": "https://www.venangocountypa.gov/Documents/Departments/Tax%20Claim/Tax%20Claim%20Basic%20Information%20Regarding%20Tax%20Sales.pdf",
+    "observed_on": "2026-12-16"
    }
   },
   {
@@ -2943,6 +3167,18 @@
    "scope": "source"
   },
   {
+   "state": "LA",
+   "source_id": "la_nora_uncommitted",
+   "county": "Orleans",
+   "status": "NEEDS_REVIEW",
+   "basis": "registry",
+   "reason": "The source's purchase document is recorded, but the purchase-path engine built no usable record: registry purchase_url refused: a third-party host (www.noraworks.org) the evidence does not explicitly permit",
+   "attempted_on": "2026-12-16",
+   "authority_type": "other_government",
+   "authority": "New Orleans Redevelopment Authority",
+   "scope": "source"
+  },
+  {
    "state": "MI",
    "source_id": "mi_calhoun_landbank",
    "county": "Calhoun",
@@ -3148,6 +3384,17 @@
   },
   {
    "state": "MN",
+   "source_id": "mn_polk_tax_forfeited",
+   "county": "Polk",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "other_government",
+   "authority": "Polk County (tax-forfeited property)",
+   "scope": "source"
+  },
+  {
+   "state": "MN",
    "source_id": "mn_ramsey_tax_forfeit",
    "county": "Ramsey",
    "status": "VERIFIED",
@@ -3297,6 +3544,58 @@
   },
   {
    "state": "PA",
+   "source_id": "pa_beaver_repository",
+   "county": "Beaver",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Beaver County - Sale of Property From The Repository",
+   "attempted_on": "2026-12-16",
+   "authority_type": "other_government",
+   "authority": "Beaver County Tax Claim Bureau",
+   "path_type": "county_instructions",
+   "scope": "source"
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_blair_repository",
+   "county": "Blair",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Blair County - Repository List Sales",
+   "attempted_on": "2026-12-16",
+   "authority_type": "other_government",
+   "authority": "Blair County Tax Claim Bureau",
+   "path_type": "application_download",
+   "scope": "source"
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_delaware_repository",
+   "county": "Delaware",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Delaware County - Repository Sales Information",
+   "attempted_on": "2026-12-16",
+   "authority_type": "other_government",
+   "authority": "Delaware County Tax Claim Bureau",
+   "path_type": "application_download",
+   "scope": "source"
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_elk_repository",
+   "county": "Elk",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Repository Properties - Elk County",
+   "attempted_on": "2026-12-16",
+   "authority_type": "other_government",
+   "authority": "Elk County Tax Claim Bureau",
+   "path_type": "county_instructions",
+   "scope": "source"
+  },
+  {
+   "state": "PA",
    "source_id": "pa_erie_repository",
    "county": "Erie",
    "status": "NOT_FOUND",
@@ -3317,6 +3616,19 @@
    "authority_type": "county_tax_collector",
    "authority": "Fayette County Tax Claim Bureau",
    "path_type": "application_download",
+   "scope": "source"
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_philadelphia_lama_available",
+   "county": "Philadelphia",
+   "status": "VERIFIED",
+   "basis": "registry",
+   "reason": "The source's own purchase document, recorded with the source",
+   "attempted_on": "2026-12-16",
+   "authority_type": "county_land_bank",
+   "authority": "Philadelphia Land Bank",
+   "path_type": "county_instructions",
    "scope": "source"
   },
   {
@@ -3345,6 +3657,19 @@
    "reason": "No official acquisition page identified yet",
    "authority_type": "other_government",
    "authority": "Schuylkill County Tax Claim Bureau",
+   "scope": "source"
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_venango_repository",
+   "county": "Venango",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Venango County Tax Claim Bureau - Basic Information Regarding Tax Sales",
+   "attempted_on": "2026-12-16",
+   "authority_type": "other_government",
+   "authority": "Venango County Tax Claim Bureau",
+   "path_type": "application_download",
    "scope": "source"
   },
   {

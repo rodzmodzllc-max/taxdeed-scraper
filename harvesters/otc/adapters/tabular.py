@@ -199,6 +199,20 @@ class TabularConfig:
     # Every distinct match of this regex in the document text must be a record
     # read; each one missing counts as an unread row (the read is INCOMPLETE).
     text_id_pattern: str | None = None
+    # Big-county lists (2026-12-16). Rows the list itself marks as not land (or
+    # not open to bids): (mapped field, regex searched in that cell as printed). A matching
+    # row is read, counted as excluded and never becomes a record.
+    exclude_rows: tuple[tuple[str, str], ...] = ()
+    # Mapped fields whose cell the PDF prints with stray spaces inside one
+    # identifier ("0 1 . 0 8-03.."): every space is removed, nothing else.
+    compact: tuple[str, ...] = ()
+    # A text PDF with ruled-less columns at fixed positions: (label, left x) per
+    # column, in order. A None label is a column never read - the owner's name
+    # is cut away by position before any text of it is kept.
+    pdf_columns: tuple[tuple[str | None, float], ...] = ()
+    # The county page and its file are requested as taxdeed-scraper/1.0 (every
+    # source added since 2026-12-16), not with browser headers.
+    project_user_agent: bool = False
 
 
 def listed_ids(text: str, column: str) -> set[str]:
@@ -442,7 +456,7 @@ class TabularListAdapter:
                 # A cell the source fills with a "not applicable" token carries no value.
                 if fs and i < len(raw) and raw[i].strip() and _norm(raw[i]) not in NOT_A_VALUE:
                     for f in fs:
-                        values[f] = raw[i].strip()
+                        values[f] = re.sub(r"\s+", "", raw[i]) if f in self.cfg.compact else raw[i].strip()
             if not values.get("case_no"):
                 continue
             if [_norm(c) for c in raw] == [_norm(c) for c in rows[header_idx]]:
@@ -456,6 +470,11 @@ class TabularListAdapter:
                 self.excluded_status += 1
                 continue
             if self.cfg.status_exclude and _norm(values.get("status", "")) in {_norm(s) for s in self.cfg.status_exclude}:
+                self.excluded_status += 1
+                continue
+            # The raw cell, not `values`: a mark such as Venango's "*" (closed to bids) holds no letter or digit.
+            if any(re.search(p, raw[i], re.I) for f, p in self.cfg.exclude_rows
+                   for i, fs in enumerate(fields) if fs and f in fs and i < len(raw)):
                 self.excluded_status += 1
                 continue
             sold_price = None
@@ -575,6 +594,89 @@ def text_line_rows(lines, pattern: str, columns: tuple[str, ...], *, id_pattern:
     return rows
 
 
+COLUMN_TOLERANCE = 3.0      # points: a cell's first word starts at its column's left edge
+
+
+def column_rows(pages, columns: tuple[tuple[str | None, float], ...]) -> list[list[str]]:
+    """Rows of a list printed at fixed column positions (Beaver County PA: an
+    Excel query saved as a PDF, no ruling lines). `pages` = each page's words
+    ({"text", "x0", "top"}). A word belongs to the last column starting at or
+    left of it; a word of an unnamed column (the owner) is dropped there and
+    then. A cell whose first word does not start at the column's left edge is
+    text that ran over from the column before it: the whole cell is blank,
+    never a guess. The first line must carry every configured label, else
+    ValueError (the layout changed)."""
+    named = [i for i, (label, _) in enumerate(columns) if label]
+    rows: list[list[str]] = [[columns[i][0] for i in named]]
+    header_seen = False
+    for words in pages:
+        lines: list[tuple[float, list[dict]]] = []
+        for w in sorted(words, key=lambda w: (w["top"], w["x0"])):
+            if lines and abs(lines[-1][0] - w["top"]) <= COLUMN_TOLERANCE:
+                lines[-1][1].append(w)
+            else:
+                lines.append((w["top"], [w]))
+        for _, line in lines:
+            cells: list[list[dict]] = [[] for _ in columns]
+            for w in sorted(line, key=lambda w: w["x0"]):
+                col = max((i for i, (_, x) in enumerate(columns) if x - COLUMN_TOLERANCE <= w["x0"]), default=None)
+                if col is not None and columns[col][0]:
+                    cells[col].append(w)
+            row = [" ".join(w["text"] for w in cells[i])
+                   if cells[i] and abs(cells[i][0]["x0"] - columns[i][1]) <= COLUMN_TOLERANCE else "" for i in named]
+            if not header_seen:
+                if [_norm(c) for c in row] != [_norm(c) for c in rows[0]]:
+                    raise ValueError("the list's column labels are not at their configured positions")
+                header_seen = True
+            elif any(row):
+                rows.append(row)
+    if not header_seen:
+        raise ValueError("no text on the page (a scanned list)")
+    return rows
+
+
+def pdf_column_rows(data: bytes, columns: tuple[tuple[str | None, float], ...]) -> list[list[str]]:
+    """column_rows over a text PDF's own words."""
+    import pdfplumber  # noqa: PLC0415 - only the PDF sources need it
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        return column_rows([page.extract_words() for page in pdf.pages], columns)
+
+
+def xls_rows(data: bytes) -> list[list[str]]:
+    """Every non-empty row of the ONLY sheet of a legacy Excel (.xls) workbook
+    (Weld County CO). Several sheets = not the configured list (KeyError)."""
+    import xlrd  # noqa: PLC0415 - only the .xls source needs it
+    book = xlrd.open_workbook(file_contents=data)
+    if book.nsheets != 1:
+        raise KeyError("workbook has more than one sheet; the source's single list sheet is expected")
+    sheet = book.sheet_by_index(0)
+    rows = [[_cell(v) for v in sheet.row_values(i)] for i in range(sheet.nrows)]
+    return [r for r in rows if any(r)]
+
+
+def labelled_posts_rows(posts: list[dict], labels: tuple[str, ...], keep: tuple[str, ...]) -> list[list[str]]:
+    """Rows of a county's own WordPress listing (Elk County PA: one post per
+    property, "Ref: ... Address: ... Parcel Number: ... Owner: ..."). `labels`
+    = every label a post prints, so each value ends where the next label
+    starts; only `keep` leaves this function - the owner's never does. The
+    first column is the post's "Details", else its title ("VACANT LAND ONLY ...
+    "). A label counts when a colon or a digit follows it (one post
+    prints "Parcel Number 04-..." without the colon)."""
+    import html as _html  # noqa: PLC0415
+
+    def plain(node) -> str:
+        text = re.sub(r"<[^>]+>", " ", (node or {}).get("rendered") or "")
+        return re.sub(r"\s+", " ", _html.unescape(text)).strip()
+    rows: list[list[str]] = [["Title", *keep]]
+    split = re.compile("(" + "|".join(re.escape(label) for label in labels) + r")\s*(?::|(?=\d))")
+    for post in posts:
+        parts = split.split(plain(post.get("content")))
+        values = dict(zip(parts[1::2], (v.strip() for v in parts[2::2])))
+        title, details = plain(post.get("title")), values.get("Details", "")
+        rows.append([details or title, *(values.get(label, "") for label in keep)])
+    return rows
+
+
 def pdf_text(data: bytes) -> str:
     """Every page's text of a PDF, joined by newlines ('' for a scanned PDF)."""
     import pdfplumber  # noqa: PLC0415 - only the PDF sources need it
@@ -642,8 +744,10 @@ def find_document_link(html: str | bytes, base_url: str, cfg: TabularConfig) -> 
     from bs4 import BeautifulSoup  # noqa: PLC0415
     host = urlsplit(base_url).hostname
     found: dict[str, str] = {}
-    for a in BeautifulSoup(html, "html.parser").find_all("a", href=True):
-        href = urljoin(base_url, a["href"].strip())
+    soup = BeautifulSoup(html, "html.parser")
+    base = soup.find("base", href=True)          # a page's own <base href> decides what its relative links mean
+    for a in soup.find_all("a", href=True):
+        href = urljoin(urljoin(base_url, base["href"]) if base else base_url, a["href"].strip())
         parts = urlsplit(href)
         if parts.scheme != "https" or parts.hostname != host:
             continue

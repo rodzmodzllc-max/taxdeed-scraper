@@ -57,6 +57,9 @@ def test_g01_committed_registry_publishes_only_the_grandfathered_production_sour
         eff = pub.effective_publication(r)
         if r.source_id == "la_ebr_adjudicated":
             assert eff == "APPROVED" and r.restrictions   # reviewed owner decision 2026-09-30 (dated list), not grandfathered
+        elif r.source_id == "la_nora_uncommitted":
+            # 2026-12-16: approved on the dataset's own stated licence, CC0 1.0.
+            assert eff == "APPROVED" and r.is_production and r.restrictions.startswith("CC0 1.0"), (r.state, r.source_id)
         elif r.source_id == "fl_sarasota_tc_certificates":
             # Owner decision 2026-10-26 ("stop asking for approval"): a reviewed approval, not grandfathered.
             assert eff == "APPROVED" and r.is_production and "owner on 2026-10-26" in r.restrictions, (r.state, r.source_id)
@@ -431,7 +434,7 @@ def test_x01_fl_tx_al_ar_la_az_regressions():
         assert len(rows) == 1 and rows[0].source_id == sid and rows[0].ledger_set == {ledger} and not rows[0].runnable
         assert rows[0].publication_status == "UNREVIEWED" and rows[0].purchase_path_mode in ("", "online_instructions", "application")
     # LA (activated 2026-09-30): one production row, reviewed APPROVED, runnable, no purchase path.
-    la = [r for r in ROWS if r.state == "LA"]
+    la = [r for r in ROWS if r.state == "LA" and r.source_id != "la_nora_uncommitted"]   # + New Orleans: test_big_county_lists_2026_12_16.py
     assert len(la) == 1 and la[0].source_id == "la_ebr_adjudicated" and la[0].ledger_set == {"AVAILABLE"} and la[0].runnable
     assert la[0].publication_status == "APPROVED" and la[0].governance_status == "APPROVED" and not la[0].purchase_url
     # The frontend withholds by the propagated column and counts, never silently.

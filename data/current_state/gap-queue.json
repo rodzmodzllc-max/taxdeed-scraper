@@ -9,13 +9,13 @@
  },
  "denominators": {
   "acquisition_by_status": {
-   "NEEDS_REVIEW": 11,
-   "NOT_FOUND": 162,
+   "NEEDS_REVIEW": 12,
+   "NOT_FOUND": 163,
    "UNAVAILABLE": 6,
-   "VERIFIED": 98
+   "VERIFIED": 104
   },
-  "acquisition_units": 277,
-  "acquisition_unresolved": 179,
+  "acquisition_units": 285,
+  "acquisition_unresolved": 181,
   "state_ledger_by_classification": {
    "CURRENT": 12,
    "OFFERED_SOURCE_NOT_IMPLEMENTED": 1,
@@ -35,14 +35,14 @@
   "registry": "data/county_source_registry.csv"
  },
  "summary": {
-  "acquisition_units_queued": 179,
+  "acquisition_units_queued": 181,
   "by_category": {
    "A": 2,
    "B": 4,
-   "C": 39,
+   "C": 40,
    "D": 7,
    "E": 2,
-   "F": 158
+   "F": 159
   },
   "completable_now": 2,
   "state_ledger_units_queued": 33
@@ -61,7 +61,7 @@
    "reason": "0 of 10334 active rows never stamped, 10334 read more than 36 h before the snapshot",
    "requires": "implementable now from repository data or an accessible official source",
    "rule_verified": false,
-   "source": "1 production source(s) of 1 known",
+   "source": "2 production source(s) of 2 known",
    "source_accessible": "yes",
    "state": "LA",
    "status": "SOURCE_FAILED_OR_STALE"
@@ -261,6 +261,26 @@
    "source_id": "fl_laft_html",
    "state": "FL",
    "status": "NOT_FOUND"
+  },
+  {
+   "approved_for_customers": true,
+   "candidate_pages": 0,
+   "category": "C",
+   "completable_now": false,
+   "county": "Orleans",
+   "kind": "acquisition_unit",
+   "ledger": "AVAILABLE",
+   "next_action": "Capture the identified official page(s) with job=evidence (acquisition_candidates scope), read the digest, record a verified evidence row",
+   "process_verified": false,
+   "publication_status": "APPROVED",
+   "reason": "The source's purchase document is recorded, but the purchase-path engine built no usable record: registry purchase_url refused: a third-party host (www.noraworks.org) the evidence does not explicitly permit",
+   "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
+   "rule_verified": null,
+   "source": "registry source la_nora_uncommitted",
+   "source_accessible": "yes",
+   "source_id": "la_nora_uncommitted",
+   "state": "LA",
+   "status": "NEEDS_REVIEW"
   },
   {
    "approved_for_customers": true,
@@ -1819,6 +1839,26 @@
    "source": "registry source mn_itasca_tax_forfeited_otc",
    "source_accessible": "unknown",
    "source_id": "mn_itasca_tax_forfeited_otc",
+   "state": "MN",
+   "status": "NOT_FOUND"
+  },
+  {
+   "approved_for_customers": true,
+   "candidate_pages": 0,
+   "category": "F",
+   "completable_now": false,
+   "county": "Polk",
+   "kind": "acquisition_unit",
+   "ledger": "AVAILABLE",
+   "next_action": "No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it",
+   "process_verified": false,
+   "publication_status": "APPROVED",
+   "reason": "No official acquisition page identified yet",
+   "requires": "the jurisdiction's process or product cannot yet be established authoritatively",
+   "rule_verified": null,
+   "source": "registry source mn_polk_tax_forfeited",
+   "source_accessible": "unknown",
+   "source_id": "mn_polk_tax_forfeited",
    "state": "MN",
    "status": "NOT_FOUND"
   },

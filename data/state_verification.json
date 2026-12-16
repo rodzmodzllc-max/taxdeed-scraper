@@ -24,9 +24,9 @@
   "CO": {
    "BLOCKED": 0,
    "FAIL": 0,
-   "NOT_APPLICABLE": 3,
+   "NOT_APPLICABLE": 2,
    "NOT_VERIFIED": 3,
-   "PASS": 19
+   "PASS": 22
   },
   "FL": {
    "BLOCKED": 0,
@@ -39,7 +39,7 @@
    "BLOCKED": 0,
    "FAIL": 0,
    "NOT_APPLICABLE": 2,
-   "NOT_VERIFIED": 4,
+   "NOT_VERIFIED": 5,
    "PASS": 12
   },
   "MI": {
@@ -54,7 +54,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 1,
    "NOT_VERIFIED": 4,
-   "PASS": 24
+   "PASS": 25
   },
   "MO": {
    "BLOCKED": 0,
@@ -75,7 +75,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 2,
    "NOT_VERIFIED": 5,
-   "PASS": 17
+   "PASS": 23
   },
   "SC": {
    "BLOCKED": 0,
@@ -415,7 +415,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "5 rule(s) recorded",
+   "detail": "9 rule(s) recorded",
    "state": "CO",
    "status": "PASS"
   },
@@ -462,9 +462,9 @@
   },
   {
    "check": "county_coverage",
-   "detail": "no county source feeds this ledger",
+   "detail": "2 counties fed; eligibility is NOT_VERIFIED",
    "state": "CO",
-   "status": "NOT_APPLICABLE",
+   "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
@@ -483,21 +483,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 2 source(s) (co_douglas_county_held_liens, co_morgan_county_held_certificates) read 2026-09-30",
+   "detail": "COUNTY_DEPENDENT: 4 source(s) (co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_morgan_county_held_certificates, co_weld_county_held_liens) read 2026-09-30",
    "state": "CO",
    "status": "PASS",
    "subject": "LIENS_CERTIFICATES"
   },
   {
    "check": "county_coverage",
-   "detail": "2 counties: Douglas, Morgan",
+   "detail": "4 counties: Clear Creek, Douglas, Morgan, Weld",
    "state": "CO",
    "status": "PASS",
    "subject": "LIENS_CERTIFICATES"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: co_douglas_county_held_liens, co_morgan_county_held_certificates",
+   "detail": "TRACKED: co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_morgan_county_held_certificates, co_weld_county_held_liens",
    "state": "CO",
    "status": "PASS",
    "subject": "LIENS_CERTIFICATES"
@@ -514,6 +514,13 @@
    "detail": "every rule is at version 1",
    "state": "CO",
    "status": "PASS"
+  },
+  {
+   "check": "source_classification",
+   "detail": "LIENS_CERTIFICATES",
+   "state": "CO",
+   "status": "PASS",
+   "subject": "co_clear_creek_county_held_liens"
   },
   {
    "check": "source_classification",
@@ -549,6 +556,13 @@
    "state": "CO",
    "status": "PASS",
    "subject": "co_saguache_tax_sale"
+  },
+  {
+   "check": "source_classification",
+   "detail": "LIENS_CERTIFICATES",
+   "state": "CO",
+   "status": "PASS",
+   "subject": "co_weld_county_held_liens"
   },
   {
    "check": "available_terms",
@@ -830,21 +844,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 1 source(s) (la_ebr_adjudicated) read 2026-10-01",
+   "detail": "COUNTY_DEPENDENT: 2 source(s) (la_ebr_adjudicated, la_nora_uncommitted) read 2026-10-01",
    "state": "LA",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "1 county: East Baton Rouge",
+   "detail": "2 counties: East Baton Rouge, Orleans",
    "state": "LA",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: la_ebr_adjudicated",
+   "detail": "TRACKED: la_ebr_adjudicated, la_nora_uncommitted",
    "state": "LA",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -884,16 +898,23 @@
    "subject": "la_ebr_adjudicated"
   },
   {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "LA",
+   "status": "PASS",
+   "subject": "la_nora_uncommitted"
+  },
+  {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (1)",
+   "detail": "every AVAILABLE source has a terms row (2)",
    "state": "LA",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "1/1 AVAILABLE unit(s) with a verified official process",
+   "detail": "1/2 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "LA",
-   "status": "PASS"
+   "status": "NOT_VERIFIED"
   },
   {
    "check": "state_page",
@@ -1157,21 +1178,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 6 source(s) (mn_crowwing_otc, mn_hubbard_tfl_otc, mn_itasca_tax_forfeited_otc, mn_ramsey_tax_forfeit, mn_stlouis_settlement_sale, mn_stpaul_hra_properties) read 2026-10-04",
+   "detail": "COUNTY_DEPENDENT: 7 source(s) (mn_crowwing_otc, mn_hubbard_tfl_otc, mn_itasca_tax_forfeited_otc, mn_polk_tax_forfeited, mn_ramsey_tax_forfeit, mn_stlouis_settlement_sale, mn_stpaul_hra_properties) read 2026-10-04",
    "state": "MN",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "5 counties: Crow Wing, Hubbard, Itasca, Ramsey, St. Louis",
+   "detail": "6 counties: Crow Wing, Hubbard, Itasca, Polk, Ramsey, St. Louis",
    "state": "MN",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: mn_crowwing_otc, mn_hubbard_tfl_otc, mn_itasca_tax_forfeited_otc, mn_ramsey_tax_forfeit, mn_stlouis_settlement_sale, mn_stpaul_hra_properties",
+   "detail": "TRACKED: mn_crowwing_otc, mn_hubbard_tfl_otc, mn_itasca_tax_forfeited_otc, mn_polk_tax_forfeited, mn_ramsey_tax_forfeit, mn_stlouis_settlement_sale, mn_stpaul_hra_properties",
    "state": "MN",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1257,6 +1278,13 @@
    "detail": "AVAILABLE",
    "state": "MN",
    "status": "PASS",
+   "subject": "mn_polk_tax_forfeited"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "MN",
+   "status": "PASS",
    "subject": "mn_ramsey_tax_forfeit"
   },
   {
@@ -1282,13 +1310,13 @@
   },
   {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (6)",
+   "detail": "every AVAILABLE source has a terms row (7)",
    "state": "MN",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "1/6 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+   "detail": "1/7 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "MN",
    "status": "NOT_VERIFIED"
   },
@@ -1646,7 +1674,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "3 rule(s) recorded",
+   "detail": "8 rule(s) recorded",
    "state": "PA",
    "status": "PASS"
   },
@@ -1686,21 +1714,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 4 source(s) (pa_erie_repository, pa_fayette_repository, pa_pittsburgh_city_property, pa_schuylkill_repository) read 2026-10-04",
+   "detail": "COUNTY_DEPENDENT: 10 source(s) (pa_beaver_repository, pa_blair_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository) read 2026-10-04",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "4 counties: Allegheny, Erie, Fayette, Schuylkill",
+   "detail": "10 counties: Allegheny, Beaver, Blair, Delaware, Elk, Erie, Fayette, Philadelphia, Schuylkill, Venango",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: pa_erie_repository, pa_fayette_repository, pa_pittsburgh_city_property, pa_schuylkill_repository",
+   "detail": "TRACKED: pa_beaver_repository, pa_blair_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1751,6 +1779,34 @@
    "detail": "AVAILABLE",
    "state": "PA",
    "status": "PASS",
+   "subject": "pa_beaver_repository"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "PA",
+   "status": "PASS",
+   "subject": "pa_blair_repository"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "PA",
+   "status": "PASS",
+   "subject": "pa_delaware_repository"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "PA",
+   "status": "PASS",
+   "subject": "pa_elk_repository"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "PA",
+   "status": "PASS",
    "subject": "pa_erie_repository"
   },
   {
@@ -1759,6 +1815,13 @@
    "state": "PA",
    "status": "PASS",
    "subject": "pa_fayette_repository"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "PA",
+   "status": "PASS",
+   "subject": "pa_philadelphia_lama_available"
   },
   {
    "check": "source_classification",
@@ -1775,14 +1838,21 @@
    "subject": "pa_schuylkill_repository"
   },
   {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "PA",
+   "status": "PASS",
+   "subject": "pa_venango_repository"
+  },
+  {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (4)",
+   "detail": "every AVAILABLE source has a terms row (10)",
    "state": "PA",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "1/4 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+   "detail": "7/10 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "PA",
    "status": "NOT_VERIFIED"
   },
@@ -2661,8 +2731,8 @@
  "summary": {
   "BLOCKED": 0,
   "FAIL": 0,
-  "NOT_APPLICABLE": 23,
-  "NOT_VERIFIED": 57,
-  "PASS": 301
+  "NOT_APPLICABLE": 22,
+  "NOT_VERIFIED": 58,
+  "PASS": 311
  }
 }

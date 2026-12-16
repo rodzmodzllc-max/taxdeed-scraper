@@ -115,8 +115,8 @@ def test_g01_the_registry_row_is_the_owner_decision_on_the_live_evidence():
     assert "never as available now" in row.restrictions and "2024-02-27" in row.restrictions
     assert "36752875012" in row.evidence_ref and "PUBLIC_DOMAIN" in row.evidence_ref
     assert row.publishing_unit == "PARISH" and row.amount_kind == "NOT_PUBLISHED" and not row.purchase_url
-    # Coverage is exactly one parish; nothing else in LA is runnable.
-    assert [r.source_id for r in csr.load_registry() if r.state == "LA"] == ["la_ebr_adjudicated"]
+    # + New Orleans (the Redevelopment Authority's CC0 open data, 2026-12-16); nothing else in LA is runnable.
+    assert [r.source_id for r in csr.load_registry() if r.state == "LA"] == ["la_ebr_adjudicated", "la_nora_uncommitted"]
     assert states.PRODUCTION_STATES == frozenset({"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"})
     assert LA.APPROVED_LICENSE_ID == "PUBLIC_DOMAIN"
 
@@ -185,4 +185,4 @@ def test_f03_the_dated_list_is_never_called_available_now():
     assert when.index("isDatedList(p)") < when.index('"Available now - no auction date"')
     assert "Not verified as available now - on the Parish's adjudicated-property list as of" in app
     assert 'ADJUDICATED_PROPERTY: "Adjudicated to the parish after no one bought it at the tax sale (Louisiana)"' in app
-    assert 'PAGE_STATE === "LA" ? "Adjudicated property - the Parish\'s list as of its own last-update date, not verified available now"' in app
+    assert 'PAGE_STATE === "LA" ? "Adjudicated property (a dated Parish list, not verified available now) and Redevelopment Authority property not under contract"' in app

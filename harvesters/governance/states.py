@@ -156,7 +156,8 @@ AR = _register(StateConfig(
 # owner approved publication of the dated list. Coverage is ONE parish.
 LA = _register(StateConfig(
     code="LA", name="Louisiana", publishing_units=(PublishingUnit.PARISH.value, PublishingUnit.MUNICIPALITY.value),
-    production_inventory_types=frozenset({"ADJUDICATED_PROPERTY"}),
+    # + POST_SALE (2026-12-16): the New Orleans Redevelopment Authority's own inventory (la_nora_uncommitted).
+    production_inventory_types=frozenset({"ADJUDICATED_PROPERTY", "POST_SALE"}),
     lifecycle_inventory_type="ADJUDICATED_PROPERTY",
     lifecycle_inventory_basis="East Baton Rouge open data: 'If no one buys the property at the tax sale, the property will then be "
                               "adjudicated to the Parish of East Baton Rouge in compliance with the laws of the State of Louisiana' "

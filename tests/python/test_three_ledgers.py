@@ -454,7 +454,7 @@ def test_x01_fl_and_tx_behaviour_is_unchanged():
         assert len(rows) == 1 and rows[0].source_id == sid and rows[0].ledger_set == {"AVAILABLE"}, code
         assert not rows[0].is_production and not rows[0].runnable and states.is_activated(code) == (code == "AL") and states.is_supported(code)
     # Louisiana (activated 2026-09-30): its one AVAILABLE source is production and runnable.
-    la = [r for r in ROWS if r.state == "LA"]
+    la = [r for r in ROWS if r.state == "LA" and r.source_id != "la_nora_uncommitted"]   # + New Orleans: test_big_county_lists_2026_12_16.py
     assert len(la) == 1 and la[0].source_id == "la_ebr_adjudicated" and la[0].ledger_set == {"AVAILABLE"}
     assert la[0].is_production and la[0].runnable and states.is_activated("LA")
     # Migrations created here are files only (020 / 021 unapplied is asserted by their own live tests).

@@ -97,6 +97,16 @@ NEW_SOURCE_HOSTS = {   # new-sources sprint 2026-10-26 (owner decision; docs/new
     "mn_crowwing_otc": "https://www.crowwing.gov/DocumentCenter/",
     "mi_tax_sale_info_auction": "https://www.tax-sale.info/",
     "mi_tax_sale_info_surplus": "https://www.tax-sale.info/",
+    "la_nora_uncommitted": "https://data.nola.gov/",                          # big-county lists 2026-12-16
+    "pa_philadelphia_lama_available": "https://services.arcgis.com/fLeGjb7u4uXqeF9q/",
+    "pa_beaver_repository": "https://taxclaimvbx.beavercountypa.gov/",
+    "pa_blair_repository": "https://www.blaircountypa.gov/",
+    "pa_delaware_repository": "https://www.delcopa.gov/",
+    "pa_venango_repository": "https://www.venangocountypa.gov/",
+    "pa_elk_repository": "https://countyofelkpa.gov/",
+    "co_weld_county_held_liens": "https://www.weld.gov/",
+    "co_clear_creek_county_held_liens": "https://clearcreekcounty.us/",
+    "mn_polk_tax_forfeited": "https://www.polkcountymn.gov/",
 }
 FIVE_STATE_HOSTS = {
     "co_douglas_county_held_liens": "https://services.arcgis.com/seTexOicoRXDvRsJ/",
@@ -160,7 +170,7 @@ def test_r01_one_production_row_per_source_with_the_owner_decision():
 
 def test_r02_every_config_is_column_verified_and_pinned_to_its_host():
     for st, srcs in EX.SOURCES.items():
-        assert st in NEW
+        assert st in NEW | {"LA"}      # LA: New Orleans (2026-12-16); its page is la.html, hand-kept
         for src in srcs:
             cfg = src.config
             assert cfg.columns_verified and cfg.state == st
@@ -168,7 +178,8 @@ def test_r02_every_config_is_column_verified_and_pinned_to_its_host():
             assert url.startswith({**HOSTS, **FIVE_STATE_HOSTS, **AVAILABLE_HOSTS, **AVAILABLE_FIVE_HOSTS, **NEW_SOURCE_HOSTS, **AZ_HOSTS, "al_ador_transcripts": "https://www.revenue.alabama.gov/"}[cfg.source_id]), (cfg.source_id, url)
     # Certificates only where the county itself publishes certificates.
     kinds = {src.config.source_id: src.config.record_source for srcs in EX.SOURCES.values() for src in srcs}
-    certs = {"co_morgan_county_held_certificates", "co_douglas_county_held_liens", "az_maricopa_state_cp_list"}
+    certs = {"co_morgan_county_held_certificates", "co_douglas_county_held_liens", "az_maricopa_state_cp_list",
+             "co_weld_county_held_liens", "co_clear_creek_county_held_liens"}   # + 2026-12-16
     assert {kinds[k] for k in certs} == {"certificate"}
     # AVAILABLE only where the source itself offers government-held property (the AVAILABLE sprint's sources).
     available = EX.AVAILABLE_SPRINT_SOURCE_IDS | EX.AVAILABLE_FIVE_SOURCE_IDS | EX.TN_SOURCE_IDS | {"az_maricopa_tax_deeded_land", "al_ador_transcripts"}
@@ -432,7 +443,7 @@ def test_w01_expansion_job_is_a_matrix_in_the_existing_slot_and_touches_no_sched
     import yaml
     wf = yaml.safe_load((REPO / ".github/workflows/harvest-and-sync.yml").read_text(encoding="utf-8"))
     job = wf["jobs"]["expansion"]
-    assert job["strategy"]["matrix"]["state"] == ["MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"] and job["strategy"]["fail-fast"] is False
+    assert job["strategy"]["matrix"]["state"] == ["MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL", "LA"] and job["strategy"]["fail-fast"] is False
     assert "github.event.schedule == '37 11 * * *'" in job["if"] and "'expansion'" in job["if"]
     runs = " ".join(s.get("run", "") for s in job["steps"])
     assert "harvest_expansion.py" in runs and "--close-absent" in runs and "enrich_statewide_parcels.py" in runs

@@ -4488,3 +4488,13 @@ Full description: `docs/learn.md`. Stable facts:
 - **Signed out, the page no longer loads** `explore.js`, `satellite-map.js`, the map data or the service worker (its
   install downloads the whole app). `showApp()` calls `loadSignedInFiles()`. A browser that has the worker keeps it.
 - A Florida county guide needs one VERIFIED county answer: all 67 counties have one now.
+
+## The biggest missing counties (2026-12-16, PR open, no migration, sw v255)
+
+Full description and every refusal: `docs/new-sources-2026-10-26.md`. Stable facts:
+- **Ten county sources** (`expansion.BIG_COUNTY_SOURCES`): New Orleans NORA (CC0, documented licence), Philadelphia, Beaver,
+  Blair, Delaware, Elk, Venango PA; Weld and Clear Creek CO (liens); Polk MN. NORA sells its own inventory: never call it
+  adjudicated property. It runs in the `expansion` matrix (`LA`), apart from East Baton Rouge in the `laft` job.
+- **Reader kinds:** `pdf_columns` (columns cut by printed position, so an owner name never becomes text), `wp_posts` (one post
+  per property), `xls`. `exclude_rows` drops what the source marks as closed, and structures sold without land.
+- **A dated list taken down after its own sale is EMPTY (`past_cycle`)**; before the sale it is still FAILED.

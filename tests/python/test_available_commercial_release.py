@@ -493,7 +493,7 @@ def test_f03_filters_read_stored_fields_and_the_admin_panel_is_admin_gated():
     for f in ("public/index.html", "public/tx.html"):
         html = (REPO / f).read_text(encoding="utf-8")
         assert 'id="adminPublication" hidden' in html and 'id="availLandUseFilter"' in html and 'id="availGeocoded"' in html and 'id="availValues"' in html
-    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v255"') == 1
+    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v256"') == 1
 
 
 # ==================== 8. regressions ====================
@@ -507,6 +507,9 @@ def test_r01_fl_tx_al_ar_la_az_regressions_hold():
         if r.source_id == "la_ebr_adjudicated":
             # The one reviewed (not grandfathered) approval: owner decision 2026-09-30, dated list.
             assert eff == "APPROVED" and r.is_production and "as of" in r.restrictions
+        elif r.source_id == "la_nora_uncommitted":
+            # 2026-12-16: approved on the dataset's own stated licence, CC0 1.0.
+            assert eff == "APPROVED" and r.is_production and r.restrictions.startswith("CC0 1.0"), (r.state, r.source_id)
         elif r.source_id == "fl_sarasota_tc_certificates":
             # Owner decision 2026-10-26 ("stop asking for approval"): a reviewed approval, not grandfathered.
             assert eff == "APPROVED" and r.is_production and "owner on 2026-10-26" in r.restrictions, (r.state, r.source_id)
@@ -545,7 +548,7 @@ def test_r01_fl_tx_al_ar_la_az_regressions_hold():
         else:
             assert eff == "UNREVIEWED"
     assert not any(r.runnable for r in ROWS if r.state not in {"FL", "TX", "LA"} | EXPANSION_STATES)
-    assert [r.source_id for r in ROWS if r.state == "LA" and r.runnable] == ["la_ebr_adjudicated"]
+    assert [r.source_id for r in ROWS if r.state == "LA" and r.runnable] == ["la_ebr_adjudicated", "la_nora_uncommitted"]
     assert not any(r.runnable for r in ROWS if r.source_id in BLOCKED_SOURCE_IDS)
     # The AVAILABLE harvest units the registry expects (the laft job's own
     # "52 unit entries this run"): FL 52 (+4 on 2026-10-26); TX LGBS 8 + PBFCM 45 + MVBA 10 + 6 county lists (2026-10-26).

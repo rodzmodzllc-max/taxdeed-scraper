@@ -61,7 +61,7 @@ def test_r01_ar_is_registered_not_production_and_la_is_activated_on_live_evidenc
     # Louisiana: activated 2026-09-30 on the LIVE read + the owner's dated-publication decision.
     cfg = states.get_state("LA")
     assert cfg.production is True and cfg.activated and set(cfg.publishing_units) == {"PARISH", "MUNICIPALITY"}
-    assert cfg.production_inventory_types == {"ADJUDICATED_PROPERTY"} and "read live 2026-09-30" in cfg.lifecycle_inventory_basis
+    assert cfg.production_inventory_types == {"ADJUDICATED_PROPERTY", "POST_SALE"} and "read live 2026-09-30" in cfg.lifecycle_inventory_basis
     assert states.activation_blockers("LA") == []
     assert L.lifecycle_inventory("LA")[0] == "ADJUDICATED_PROPERTY"
     assert states.PRODUCTION_STATES == frozenset({"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"})
@@ -355,7 +355,7 @@ def test_g01_registry_rows_mirror_the_adapters_ar_refused_la_production():
     ext = csr.to_db_rows([ar, la], schema="020")
     assert [d["publishing_unit"] for d in ext] == ["STATE", "PARISH"]
     assert L.load_expected_units(csr.REGISTRY_PATH, "AR") == []
-    assert L.load_expected_units(csr.REGISTRY_PATH, "LA") == [("la_ebr_adjudicated", "East Baton Rouge")]
+    assert L.load_expected_units(csr.REGISTRY_PATH, "LA") == [("la_ebr_adjudicated", "East Baton Rouge"), ("la_nora_uncommitted", "Orleans")]
     # The generator and the committed CSV agree.
     import importlib.util
     spec = importlib.util.spec_from_file_location("bcsr2", REPO / "scripts/build_county_source_registry.py")

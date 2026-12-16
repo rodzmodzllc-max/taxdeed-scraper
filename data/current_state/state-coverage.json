@@ -1794,9 +1794,14 @@
      "next_action": "Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built.",
      "records": null,
      "rules": {
-      "by_status": {},
-      "count": 0,
-      "county_rules": [],
+      "by_status": {
+       "VERIFIED": 2
+      },
+      "count": 2,
+      "county_rules": [
+       "Clear Creek",
+       "Weld"
+      ],
       "unresolved": [],
       "verified_law": []
      },
@@ -1873,7 +1878,7 @@
       }
      ],
      "eligibility": "COUNTY_DEPENDENT",
-     "eligibility_basis": "Morgan County's county-held certificates and Douglas County's county-held liens (approved sources) are read in production.",
+     "eligibility_basis": "Morgan County's and Clear Creek County's county-held certificates and Douglas and Weld counties' county-held liens (approved sources) are read in production.",
      "eligibility_verified_on": "2026-09-30",
      "fields": {
       "amount": {
@@ -1968,12 +1973,14 @@
      "rules": {
       "by_status": {
        "NOT_VERIFIED": 1,
-       "VERIFIED": 3
+       "VERIFIED": 5
       },
-      "count": 4,
+      "count": 6,
       "county_rules": [
+       "Clear Creek",
        "Douglas",
-       "Morgan"
+       "Morgan",
+       "Weld"
       ],
       "unresolved": [
        "tax_lien_law"
@@ -1981,15 +1988,34 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 2,
+      "approved_for_customers": 4,
       "counties": [
+       "Clear Creek",
        "Douglas",
-       "Morgan"
+       "Morgan",
+       "Weld"
       ],
-      "implemented": 2,
-      "known": 2,
-      "restricted": 2,
+      "implemented": 4,
+      "known": 4,
+      "restricted": 4,
       "rows": [
+       {
+        "amount_kind": "FIXED_PURCHASE_PRICE",
+        "approved_for_customers": true,
+        "canonical_url": "https://clearcreekcounty.us/329/County-held-Tax-Lien-Certificates",
+        "county": "Clear Creek",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state CO",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Clear Creek County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "co_clear_creek_county_held_liens",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
         "approved_for_customers": true,
@@ -2023,9 +2049,26 @@
         "source_id": "co_morgan_county_held_certificates",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.weld.gov/Government/Departments/Treasurer-Public-Trustee/Treasurer/Tax-Lien-Sale-Information",
+        "county": "Weld",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state CO",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Weld County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "co_weld_county_held_liens",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 2
+      "with_evidence": 4
      },
      "tracked": "TRACKED",
      "withheld": {
@@ -7169,9 +7212,10 @@
     "AVAILABLE": {
      "acquisition": {
       "by_status": {
+       "NEEDS_REVIEW": 1,
        "VERIFIED": 1
       },
-      "units": 1,
+      "units": 2,
       "verified_units": [
        "East Baton Rouge (la_ebr_adjudicated)"
       ]
@@ -7207,7 +7251,7 @@
       }
      ],
      "eligibility": "COUNTY_DEPENDENT",
-     "eligibility_basis": "East Baton Rouge Parish publishes its adjudicated-property list as Public Domain open data (la_ebr_adjudicated, approved) and the Parish Attorney's purchase process is a verified evidence row. No other parish has a source.",
+     "eligibility_basis": "East Baton Rouge Parish publishes its adjudicated-property list as Public Domain open data (la_ebr_adjudicated, approved) and the Parish Attorney's purchase process is a verified evidence row. In New Orleans the New Orleans Redevelopment Authority publishes its own inventory not under contract as CC0 open data (la_nora_uncommitted); the City's own adjudicated property has no readable list.",
      "eligibility_verified_on": "2026-10-01",
      "fields": {
       "amount": {
@@ -7314,13 +7358,14 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 1,
+      "approved_for_customers": 2,
       "counties": [
-       "East Baton Rouge"
+       "East Baton Rouge",
+       "Orleans"
       ],
-      "implemented": 1,
-      "known": 1,
-      "restricted": 1,
+      "implemented": 2,
+      "known": 2,
+      "restricted": 2,
       "rows": [
        {
         "amount_kind": "NOT_PUBLISHED",
@@ -7338,9 +7383,26 @@
         "source_id": "la_ebr_adjudicated",
         "update_frequency": "Annually (the dataset's own 'Update Frequency'); rows last updated 2026-05-06 (dataset metadata rowsUpdatedAt)",
         "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://data.nola.gov/d/5ktx-e9wc",
+        "county": "Orleans",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state LA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "New Orleans Redevelopment Authority",
+        "restrictions": "CC0 1.0 (the dataset's own licence on data.nola.gov, read 2026-12-16): New Orleans Redevelopment Authority, 'Uncommitted Property Inventory'. Collected on the owner's instruction of 2026-12-16; legal review pending.",
+        "source_id": "la_nora_uncommitted",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 1
+      "with_evidence": 2
      },
      "tracked": "TRACKED",
      "withheld": {
@@ -9555,10 +9617,10 @@
     "AVAILABLE": {
      "acquisition": {
       "by_status": {
-       "NOT_FOUND": 5,
+       "NOT_FOUND": 6,
        "VERIFIED": 1
       },
-      "units": 6,
+      "units": 7,
       "verified_units": [
        "Ramsey (mn_ramsey_tax_forfeit)"
       ]
@@ -9701,17 +9763,18 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 6,
+      "approved_for_customers": 7,
       "counties": [
        "Crow Wing",
        "Hubbard",
        "Itasca",
+       "Polk",
        "Ramsey",
        "St. Louis"
       ],
-      "implemented": 6,
-      "known": 6,
-      "restricted": 6,
+      "implemented": 7,
+      "known": 7,
+      "restricted": 7,
       "rows": [
        {
         "amount_kind": "FIXED_PURCHASE_PRICE",
@@ -9761,6 +9824,23 @@
         "publishing_unit_name": "Itasca County",
         "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
         "source_id": "mn_itasca_tax_forfeited_otc",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "FIXED_PURCHASE_PRICE",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.polkcountymn.gov/190/Forfeited-Property-Currently-for-Sale",
+        "county": "Polk",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state MN",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Polk County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "mn_polk_tax_forfeited",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
@@ -9816,7 +9896,7 @@
         "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 6
+      "with_evidence": 7
      },
      "tracked": "TRACKED",
      "withheld": {
@@ -10570,11 +10650,17 @@
       "by_status": {
        "NEEDS_REVIEW": 1,
        "NOT_FOUND": 2,
-       "VERIFIED": 1
+       "VERIFIED": 7
       },
-      "units": 4,
+      "units": 10,
       "verified_units": [
-       "Fayette (pa_fayette_repository)"
+       "Beaver (pa_beaver_repository)",
+       "Blair (pa_blair_repository)",
+       "Delaware (pa_delaware_repository)",
+       "Elk (pa_elk_repository)",
+       "Fayette (pa_fayette_repository)",
+       "Philadelphia (pa_philadelphia_lama_available)",
+       "Venango (pa_venango_repository)"
       ]
      },
      "classification": "CURRENT",
@@ -10703,11 +10789,16 @@
      "rules": {
       "by_status": {
        "NOT_VERIFIED": 1,
-       "VERIFIED": 2
+       "VERIFIED": 7
       },
-      "count": 3,
+      "count": 8,
       "county_rules": [
-       "Fayette"
+       "Beaver",
+       "Blair",
+       "Delaware",
+       "Elk",
+       "Fayette",
+       "Venango"
       ],
       "unresolved": [
        "repository_law"
@@ -10715,16 +10806,22 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 4,
+      "approved_for_customers": 10,
       "counties": [
        "Allegheny",
+       "Beaver",
+       "Blair",
+       "Delaware",
+       "Elk",
        "Erie",
        "Fayette",
-       "Schuylkill"
+       "Philadelphia",
+       "Schuylkill",
+       "Venango"
       ],
-      "implemented": 4,
-      "known": 4,
-      "restricted": 4,
+      "implemented": 10,
+      "known": 10,
+      "restricted": 10,
       "rows": [
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
@@ -10740,6 +10837,74 @@
         "publishing_unit_name": "City of Pittsburgh",
         "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
         "source_id": "pa_pittsburgh_city_property",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository",
+        "county": "Beaver",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state PA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Beaver County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "pa_beaver_repository",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.blaircountypa.gov/departments/tax-claim/property-lists",
+        "county": "Blair",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state PA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Blair County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "pa_blair_repository",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.delcopa.gov/treasurer/repositorysale",
+        "county": "Delaware",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state PA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Delaware County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "pa_delaware_repository",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://countyofelkpa.gov/repository-sale-properties/",
+        "county": "Elk",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state PA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Elk County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "pa_elk_repository",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
@@ -10778,6 +10943,23 @@
         "verification_status": "PRODUCTION_VERIFIED"
        },
        {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://phillylandbank.org/view-properties-map/",
+        "county": "Philadelphia",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state PA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "City of Philadelphia / Philadelphia Land Bank",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "pa_philadelphia_lama_available",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
         "amount_kind": "OPENING_BID",
         "approved_for_customers": true,
         "canonical_url": "https://schuylkillcountytaxclaim.com/repository/",
@@ -10793,9 +10975,26 @@
         "source_id": "pa_schuylkill_repository",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.venangocountypa.gov/departments/tax_claim_bureau.php",
+        "county": "Venango",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state PA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Venango County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "pa_venango_repository",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 4
+      "with_evidence": 10
      },
      "tracked": "TRACKED",
      "withheld": {

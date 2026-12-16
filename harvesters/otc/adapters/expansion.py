@@ -1241,8 +1241,223 @@ SOURCE_READ_DAYS.update({sid: OKTR_READ for sid in OKTR_SOURCE_IDS})
 SOURCE_READ_EVIDENCE.update({sid: (f"live read {OKTR_READ} of the county's oktaxrolls.com page and its County Owned file "
                                    "(docs/review/ok-oktaxrolls-county-owned-2026-12-10.md)",) for sid in OKTR_SOURCE_IDS})
 
+# ---------------------------------------------------------------------------
+# Big-county lists (2026-12-16, owner: "add everything missing";
+# docs/new-sources-2026-10-26.md, section "2026-12-16"). Every page and file
+# below was read LIVE from a workstation on 2026-12-16 as taxdeed-scraper/1.0
+# (plain HTTPS; no form, login, acceptance page or challenge), and the
+# harvester reads them with the same User-Agent (project_user_agent). Same
+# owner decision as the 2026-10-26 sprint: INTERIM permission records expiring
+# 2027-04-12, publication APPROVED, legal review pending. The one exception is
+# New Orleans: NORA's dataset is published under CC0 1.0.
+# ---------------------------------------------------------------------------
+BIG_COUNTY_READ = "2026-12-16"
+
+# New Orleans Redevelopment Authority - "Uncommitted Property Inventory" on the
+# City's open-data portal: "This is a listing of all properties in NORA's
+# inventory that are not under contract." 214 rows, updated 2026-11-10, CC0
+# 1.0. No price. NORA sells through auctions, its Lot Next Door program and
+# requests for applications; the page takes expressions of interest. (The
+# City's own tax-adjudicated property is a different stock: its Treasury page
+# says those sales are suspended while it changes vendor - nothing to read.)
+LA_NORA_DATASET = "https://data.nola.gov/d/5ktx-e9wc"
+LA_NORA_UNCOMMITTED = TabularConfig(
+    source_id="la_nora_uncommitted", state="LA", county="Orleans",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("identifier",), parcel=("geopin_2",), address=("property_address",), land_use=("property_type",)),
+    amount_kind=AmountKind.NOT_PUBLISHED,
+    header_required=("identifier", "property_address", "geopin_2"), id_pattern=r"[A-Z]{2,4}\d{5,7}(?:[-_ ]?[0-9A-Z]{1,3})?",
+    list_url=LA_NORA_DATASET, purchase_url="https://www.noraworks.org/opportunities",
+    purchase_url_kind=PurchaseUrlKind.PURCHASE_INSTRUCTIONS, document_url="https://data.nola.gov/resource/5ktx-e9wc.csv?$limit=5000",
+    columns_verified=True, project_user_agent=True,
+    notes="New Orleans Redevelopment Authority properties not under contract (City of New Orleans open data, CC0 1.0). "
+          "No price is published; NORA sells through auctions, Lot Next Door and requests for applications.")
+
+# Philadelphia Land Bank - "Available Properties in Philadelphia". The Land
+# Bank's own map (phillylandbank.org/view-properties-map/) draws the City's
+# LAMAAssets layer with the four statuses below; every other status (On Hold,
+# Not Available, Processing Applicant, Sale Pending, RFP Released, ...) is not
+# read. First read 2026-10-25 (closed PR #184), re-read 2026-12-16: 1,767 rows,
+# layer edited the same day. mapreg_1 (registry map number) is filled and
+# unique; opabrt is the OPA account. `agency` is an owner column, never mapped.
+PHL_AVAILABLE_STATUSES = ("Owned - Available", "Owned - Available (Garden Agreement)",
+                          "Owned - Available (no construction permitted)", "Owned - Available (not for SY)")
+PA_PHILADELPHIA_LAMA = ArcGisLayerConfig(
+    source_id="pa_philadelphia_lama_available", state="PA", county="Philadelphia",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    layer_url="https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/LAMAAssets/FeatureServer/0",
+    fields=ArcGisFieldMap(case_no="mapreg_1", parcel="opabrt", address="location", status="status_1"),
+    where=" OR ".join(f"(STATUS_1 = '{s}')" for s in PHL_AVAILABLE_STATUSES),
+    centroid=True,
+    list_url="https://phillylandbank.org/view-properties-map/",
+    purchase_url="https://phillylandbank.org/acquisition-and-disposition-policies-landing/",
+    purchase_url_kind=PurchaseUrlKind.PURCHASE_INSTRUCTIONS, columns_verified=True,
+    notes="City of Philadelphia surplus-property layer, filtered with the Philadelphia Land Bank's own 'Available "
+          "Properties in Philadelphia' map definition. No price: the Land Bank sets a valuation price and takes an offer "
+          "price with an application (Disposition Policies, Nov 2025).")
+
+# Pennsylvania repositories ("repository for unsold properties": parcels left
+# after a county's upset and judicial sales).
+
+# Beaver County Tax Claim Bureau - "Repository List" (an Excel query printed to
+# PDF, created 2026-09-01, 46 pages): PARID, Owner Name, PADDR1, PADDR3, Legal 1,
+# COST_TOTAL at fixed positions, no ruling lines. The owner column is cut away
+# by position. The page: "The minimum bid acceptable to the Tax Claim Bureau
+# will be the record costs as they appear on the dockets".
+PA_BEAVER_PAGE = "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository"
+PA_BEAVER_REPOSITORY = TabularConfig(
+    source_id="pa_beaver_repository", state="PA", county="Beaver",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("PARID",), parcel=("PARID",), address=("PADDR1",), legal_desc=("Legal 1",),
+                      amount=("COST_TOTAL",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED,
+    header_required=("PARID", "COST_TOTAL"), id_pattern=r"\d{12}", text_id_pattern=r"\d{12}",
+    pdf_columns=(("PARID", 52), (None, 106), ("PADDR1", 350), ("PADDR3", 457), ("Legal 1", 547), ("COST_TOTAL", 683)),
+    exclude_rows=(("legal_desc", r"^LEASED LAND"),),  # a mobile home on leased land: no land is sold
+    list_url=PA_BEAVER_PAGE, document_url="https://taxclaimvbx.beavercountypa.gov/repository/repository.pdf",
+    columns_verified=True, project_user_agent=True,
+    notes="Beaver County repository of unsold property (list created 2026-09-01). The figure is the list's COST_TOTAL; the "
+          "county says the minimum bid is 'the record costs as they appear on the dockets'. A sale needs every taxing "
+          "authority's written consent.")
+
+# Blair County Tax Claim Bureau - "REPOSITORY LIST ... UPDATE 12/08/2026" (PDF
+# table linked from Property Lists): CAMA #, Reputed Owner (never mapped),
+# Property Desc./SITUS, Map Number, Land Use, Year. Land Use 'T' rows are the
+# trailers - personal property, not read. No price.
+PA_BLAIR_REPOSITORY = TabularConfig(
+    source_id="pa_blair_repository", state="PA", county="Blair",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("CAMA #",), parcel=("Map Number",), address=("Property Desc./SITUS",), land_use=("Land Use",)),
+    amount_kind=AmountKind.NOT_PUBLISHED, header_required=("CAMA #", "Map Number", "Land Use"),
+    id_pattern=r"\d{8}", compact=("parcel",), exclude_rows=(("land_use", r"^T$"), ("address", r"\bTRAILER\b|MOBILE HOME")),
+    list_url="https://www.blaircountypa.gov/departments/tax-claim/property-lists",
+    document_link_pattern=r"^Repository List \|", text_as_of_pattern=r"UPDATE\s+(\d{1,2}/\d{1,2}/\d{4})",
+    columns_verified=True, project_user_agent=True,
+    notes="Blair County repository list. 'The posted Repository List is to be used as a guideline and may include "
+          "properties that have recently been sold or are pending sale approval' - call the Bureau first. Bids on the "
+          "county's form, by mail or in person; every taxing district must consent. No price is printed.")
+
+# Delaware County Tax Claim Bureau - "REPOSITORY LIST OF UNSOLD PROPERTIES,
+# UPDATED 9/25/2026" (PDF, one folio number and location per line, no owner).
+# "All parcels on the Repository List are available for purchase. The bid
+# starts at $1,000.00" - one figure for the whole list, not per parcel.
+PA_DELAWARE_REPOSITORY = TabularConfig(
+    source_id="pa_delaware_repository", state="PA", county="Delaware",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("Folio",), parcel=("Folio",), address=("Location",)),
+    amount_kind=AmountKind.NOT_PUBLISHED, id_pattern=r"\d{2}-\d{2}-\d{5}-\d{2}",
+    document_format="pdf_text_lines", line_pattern=r"(\d{2}-\d{2}-\d{5}-\d{2}) (.+)", line_columns=("Folio", "Location"),
+    list_url="https://www.delcopa.gov/treasurer/repositorysale",
+    document_link_pattern=r"RepositorySaleList|^\W*Repository List\W* \|",
+    text_as_of_pattern=r"UPDATED\s+(\d{1,2}/\d{1,2}/\d{4})", columns_verified=True, project_user_agent=True,
+    notes="Delaware County repository list. 'The bid starts at $1,000.00'; a municipality's consent letter, the county's "
+          "bid application and a notarized affidavit come first, and each parcel carries a $250.00 county fee. 'GRD' on "
+          "the list means ground only, no structure.")
+
+# Venango County Tax Claim Bureau - "REPOSITORY FOR UNSOLD PROPERTIES, Updated
+# November 9, 2026" (27 pages of text blocks): owner, map number and location
+# on one line, acreage and kind on the next. The owner opens the line and is
+# matched, never captured. An asterisk = "we are no longer accepting bids";
+# MOBILE HOME / IMP W/O LAND rows are buildings without land. Neither is read.
+VENANGO_ID = r"\d{2},\d{3}\.-[0-9A-Z]{3,4}\.{1,2}-[0-9A-Z]{3}"
+PA_VENANGO_REPOSITORY = TabularConfig(
+    source_id="pa_venango_repository", state="PA", county="Venango",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("Map Number",), parcel=("Map Number",), address=("Location",), legal_desc=("Description",),
+                      status=("Bids",)),
+    amount_kind=AmountKind.NOT_PUBLISHED, id_pattern=VENANGO_ID,
+    document_format="pdf_text_blocks", block_start=r".*" + VENANGO_ID + r".*",
+    line_pattern=r"(\*?)[^\n]*?(" + VENANGO_ID + r")[ ]?([^\n]*)(?:\n[^\n]*?((?:\d*\.?\d+ ACRES?|MOBILE HOME|IMP W/O|TRAILER)[^\n]*))?.*",
+    line_columns=("Bids", "Map Number", "Location", "Description"),
+    exclude_rows=(("status", r"^\*"), ("legal_desc", r"MOBILE HOME|W/O LAND|TRAILER")),
+    list_url="https://www.venangocountypa.gov/departments/tax_claim_bureau.php",
+    document_link_pattern=r"Reposit[ao]ry List", text_as_of_pattern=r"Updated\s+([A-Z][a-z]+ \d{1,2}, \d{4})",
+    columns_verified=True, project_user_agent=True,
+    notes="Venango County repository for unsold properties. 'It is the decision of the taxing authorities to accept or "
+          "reject your bid'; up to 60 days. The list states one minimum bid of $1,000.00 for the properties added in 2026 "
+          "and $500.00 for mobile homes, not a figure per parcel.")
+
+# Elk County Tax Claim Bureau - "Repository Sale Properties": one post per
+# property on the county's own site (86 on 2026-12-16), read once as the site's
+# JSON listing. Owner is printed in every post and cut away before a row is
+# built. 'BUILDING ONLY' and 'DEMOLITION ONLY' posts are not land sales and are
+# not read; nor is a parcel number ending in a numeric suffix (.009), which the
+# county uses for a building on someone else's land. Coal and mineral rights
+# stay, and say so in their own description.
+PA_ELK_REPOSITORY = TabularConfig(
+    source_id="pa_elk_repository", state="PA", county="Elk",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("Parcel Number",), parcel=("Parcel Number",), address=("Address",), legal_desc=("Title",)),
+    amount_kind=AmountKind.NOT_PUBLISHED, id_pattern=r"\d{2}-[0-9A-Z.-]+(?:/\d{4,6})?", compact=("case_no", "parcel"),
+    line_columns=("Ref", "Address", "Financial informations", "Details", "Parcel Number", "School District", "Owner",
+                  "Deed Information", "Assessed Value", "Minimum Bid"),
+    exclude_rows=(("legal_desc", r"BUILDING ONLY|DEMOLITION ONLY|\bBUILDING\b|MOBILE HOME|TRAILER"), ("case_no", r"\.\d{3}(?:/|$)")),
+    list_url="https://countyofelkpa.gov/repository-sale-properties/", columns_verified=True, project_user_agent=True,
+    notes="Elk County repository properties ('available at any time to bid on'). 'The minimum bid is $500.00'; bids on the "
+          "county's purchase application; the county, municipality and school district have 30 days to approve or deny.")
+PA_ELK_JSON = "https://countyofelkpa.gov/wp-json/wp/v2/repositorysaleproper?per_page=100&_fields=id,title,content"
+
+# Weld County (CO) Treasurer - "<MONTH> <YEAR>, COUNTY HELD LIENS AVAILABLE FOR
+# ASSIGNMENT (XLS)" on the Tax Lien Sale page, replaced monthly (the link is
+# found on every run). Certificate #, Tax Account(s), Situs Address, Owners
+# (never mapped), Lien Amount. The file's own key: "Mxxxxxxx=Manufactured Home,
+# Rxxxxxxx=Real Property" - only real-property accounts are read.
+CO_WELD_COUNTY_HELD = TabularConfig(
+    source_id="co_weld_county_held_liens", state="CO", county="Weld",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="certificate",
+    columns=ColumnMap(case_no=("Certificate #",), certificate_no=("Certificate #",), parcel=("Tax Account(s)",),
+                      address=("Situs Address",), amount=("Lien Amount",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED,
+    header_required=("Certificate #", "Tax Account(s)", "Lien Amount"),
+    id_pattern=r"\d{4}-\d{5}(?:-\d{1,2})?", exclude_rows=(("parcel", r"^M\d"),), document_format="xls",
+    list_url="https://www.weld.gov/Government/Departments/Treasurer-Public-Trustee/Treasurer/Tax-Lien-Sale-Information",
+    document_link_pattern=r"COUNTY HELD LIENS AVAILABLE", columns_verified=True, project_user_agent=True,
+    notes="Weld County Treasurer's county-held liens available for assignment (monthly XLS). 'Contact our office prior to "
+          "submitting certified funds and verify that the lien is still available and what the current total is'; a $5.00 "
+          "assignment fee per lien. Lien Amount kept as published.")
+
+# Clear Creek County (CO) Treasurer - "County held Tax Lien Certificates (PDF)",
+# "available for purchase on a first come first served basis". A PDF table; the
+# price column's own label names its month ("PURCHASE PRICE (DEC 2026)").
+# ASSESSED OWNER is never mapped.
+CO_CLEAR_CREEK_COUNTY_HELD = TabularConfig(
+    source_id="co_clear_creek_county_held_liens", state="CO", county="Clear Creek",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="certificate",
+    columns=ColumnMap(case_no=("TAX CERT #",), certificate_no=("TAX CERT #",), parcel=("Parcel ID",), legal_desc=("LEGAL",),
+                      amount=("PURCHASE PRICE*",)),
+    amount_kind=AmountKind.FIXED_PURCHASE_PRICE, header_required=("TAX CERT #", "Parcel ID"),
+    id_pattern=r"\d{4}-\d{5}", text_id_pattern=None,
+    list_url="https://clearcreekcounty.us/329/County-held-Tax-Lien-Certificates",
+    document_link_pattern=r"County held Tax Lien Certificates \(PDF\)", columns_verified=True, project_user_agent=True,
+    notes="Clear Creek County Treasurer's county-held tax lien certificates, first come first served, by cashier's check at "
+          "the Treasurer's office. The figure is the list's 'PURCHASE PRICE' for the month its own label names; it rises "
+          "monthly. Most are undivided interests in mining claims.")
+
+# Polk County (MN) - "Forfeited Property Currently for Sale": a page table
+# (Parcel Number, City or Township, Purchase Price, Forfeited Year). On
+# 2026-12-16 its one row reads "None available at this time." (EMPTY).
+MN_POLK_FORFEITED = TabularConfig(
+    source_id="mn_polk_tax_forfeited", state="MN", county="Polk",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("Parcel Number",), parcel=("Parcel Number",), amount=("Purchase Price",)),
+    amount_kind=AmountKind.FIXED_PURCHASE_PRICE, header_required=("Parcel Number", "Purchase Price"),
+    empty_phrases=("None available at this time.", "None available at this time"),
+    list_url="https://www.polkcountymn.gov/190/Forfeited-Property-Currently-for-Sale",
+    columns_verified=True, project_user_agent=True,
+    notes="Polk County tax-forfeited property for sale by the county at the listed purchase price. Read 2026-12-16 the page "
+          "states none is available.")
+
+BIG_COUNTY_SOURCES = (LA_NORA_UNCOMMITTED, PA_PHILADELPHIA_LAMA, PA_BEAVER_REPOSITORY, PA_BLAIR_REPOSITORY,
+                      PA_DELAWARE_REPOSITORY, PA_VENANGO_REPOSITORY, PA_ELK_REPOSITORY, CO_WELD_COUNTY_HELD,
+                      CO_CLEAR_CREEK_COUNTY_HELD, MN_POLK_FORFEITED)
+BIG_COUNTY_SOURCE_IDS = frozenset(c.source_id for c in BIG_COUNTY_SOURCES)
+SOURCE_READ_DAYS.update({sid: BIG_COUNTY_READ for sid in BIG_COUNTY_SOURCE_IDS})
+SOURCE_READ_EVIDENCE.update({sid: (f"live read {BIG_COUNTY_READ} of the publisher's own page and file "
+                                   "(docs/new-sources-2026-10-26.md, section 2026-12-16)",) for sid in BIG_COUNTY_SOURCE_IDS})
+
 # Owner decision 2026-10-26: every new source of the new-sources sprint (collected and customer-published).
-NEW_SOURCE_IDS = frozenset(c.source_id for c in NEW_EPP_SOURCES + NEW_TABLE_SOURCES + MI_TSI_AUCTIONS + MI_TSI_SURPLUS + OKTR_COUNTY_OWNED)
+NEW_SOURCE_IDS = frozenset(c.source_id for c in NEW_EPP_SOURCES + NEW_TABLE_SOURCES + MI_TSI_AUCTIONS + MI_TSI_SURPLUS + OKTR_COUNTY_OWNED
+                           + BIG_COUNTY_SOURCES)
 
 
 
@@ -1369,6 +1584,8 @@ OWNER_APPROVED_2026_10_26_SOURCE_IDS = frozenset({
     "sc_horry_forfeited_land", "sc_georgetown_forfeited_land", "mo_stl_lra_inventory",
     "ok_oklahoma_county_owned", "pa_fayette_repository", "mn_ramsey_tax_forfeit", "tn_shelby_landbank",
 })
+NORA_CC0 = ("CC0 1.0 (the dataset's own licence on data.nola.gov, read 2026-12-16): New Orleans Redevelopment Authority, "
+            "'Uncommitted Property Inventory'. Collected on the owner's instruction of 2026-12-16; legal review pending.")
 PUBLICATION = {
     "mi_eaton_treasurer_sale": ("APPROVED", OWNER_APPROVED_2026_09_30),
     "mi_lenawee_tax_sale": ("APPROVED", OWNER_APPROVED_2026_09_30),
@@ -1381,7 +1598,7 @@ PUBLICATION = {
 } | {sid: ("APPROVED", OWNER_APPROVED_2026_10_26) for sid in sorted(OWNER_APPROVED_2026_10_26_SOURCE_IDS)
      # New-sources sprint (owner decision 2026-10-26, "Do not block vendors. Post their shit"): published to
      # customers on the same internal risk acceptance - INTERIM display / link records, legal review pending.
-     } | {sid: ("APPROVED", OWNER_APPROVED_2026_10_26) for sid in sorted(NEW_SOURCE_IDS)} | {sid: ("APPROVED", OWNER_APPROVED_2026_11_30_AZ) for sid in sorted(AZ_SOURCE_IDS)} | {sid: ("APPROVED", OWNER_APPROVED_2026_12_07_AL) for sid in sorted(AL_SOURCE_IDS)}
+     } | {sid: ("APPROVED", OWNER_APPROVED_2026_10_26) for sid in sorted(NEW_SOURCE_IDS)} | {sid: ("APPROVED", OWNER_APPROVED_2026_11_30_AZ) for sid in sorted(AZ_SOURCE_IDS)} | {sid: ("APPROVED", OWNER_APPROVED_2026_12_07_AL) for sid in sorted(AL_SOURCE_IDS)} | {"la_nora_uncommitted": ("APPROVED", NORA_CC0)}
 
 
 @dataclass(frozen=True)
@@ -1391,6 +1608,7 @@ class ExpansionSource:
                                   # | "browser_csv" | "pdf_text_lines" (Arizona 2026-11-30)
                                   # | "al_transcript" (Alabama 2026-12-07)
                                   # | "linked_document" (Oklahoma oktaxrolls.com 2026-12-10)
+                                  # | "pdf_columns" (Beaver PA) | "wp_posts" (Elk PA) - 2026-12-16
     config: object
     url: str                      # what is fetched
 
@@ -1415,7 +1633,9 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("arcgis", CO_DOUGLAS_COUNTY_HELD_LIENS, CO_DOUGLAS_COUNTY_HELD_LIENS.layer_url),
            ExpansionSource("arcgis", CO_DOUGLAS_TAX_SALE_LIST, CO_DOUGLAS_TAX_SALE_LIST.layer_url),
            ExpansionSource("html_table", CO_MORGAN_DEED_AUCTIONS, CO_MORGAN_DEED_AUCTIONS.list_url),
-           ExpansionSource("arcgis", CO_SAGUACHE_TAX_SALE, CO_SAGUACHE_TAX_SALE.layer_url)),
+           ExpansionSource("arcgis", CO_SAGUACHE_TAX_SALE, CO_SAGUACHE_TAX_SALE.layer_url),
+           ExpansionSource("linked_document", CO_WELD_COUNTY_HELD, CO_WELD_COUNTY_HELD.list_url),
+           ExpansionSource("linked_document", CO_CLEAR_CREEK_COUNTY_HELD, CO_CLEAR_CREEK_COUNTY_HELD.list_url)),
     "WI": (ExpansionSource("html_table", WI_GREEN_CURRENT, WI_GREEN_CURRENT.list_url),
            ExpansionSource("html_table", WI_GREEN_PREVIOUS, WI_GREEN_PREVIOUS.list_url),
            ExpansionSource("html_table", WI_DANE_AVAILABLE, WI_DANE_AVAILABLE.list_url),
@@ -1429,7 +1649,13 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
     "PA": (ExpansionSource("latest_dated_document", PA_FAYETTE_REPOSITORY, PA_FAYETTE_PAGE),
            ExpansionSource("epropertyplus", PA_PITTSBURGH_CITY_PROPERTY, PA_PITTSBURGH_CITY_PROPERTY.portal),
            ExpansionSource("xlsx", PA_ERIE_REPOSITORY, PA_ERIE_REPOSITORY.document_url),
-           ExpansionSource("pdf_table", PA_SCHUYLKILL_REPOSITORY, PA_SCHUYLKILL_REPOSITORY.document_url)),
+           ExpansionSource("pdf_table", PA_SCHUYLKILL_REPOSITORY, PA_SCHUYLKILL_REPOSITORY.document_url),
+           ExpansionSource("arcgis", PA_PHILADELPHIA_LAMA, PA_PHILADELPHIA_LAMA.layer_url),
+           ExpansionSource("pdf_columns", PA_BEAVER_REPOSITORY, PA_BEAVER_REPOSITORY.document_url),
+           ExpansionSource("linked_document", PA_BLAIR_REPOSITORY, PA_BLAIR_REPOSITORY.list_url),
+           ExpansionSource("linked_document", PA_DELAWARE_REPOSITORY, PA_DELAWARE_REPOSITORY.list_url),
+           ExpansionSource("linked_document", PA_VENANGO_REPOSITORY, PA_VENANGO_REPOSITORY.list_url),
+           ExpansionSource("wp_posts", PA_ELK_REPOSITORY, PA_ELK_JSON)),
     "MN": (ExpansionSource("arcgis", MN_RAMSEY_TAX_FORFEIT, MN_RAMSEY_TAX_FORFEIT.layer_url),
            ExpansionSource("arcgis", MN_HUBBARD_TFL_OTC, MN_HUBBARD_TFL_OTC.layer_url),
            ExpansionSource("arcgis", MN_STPAUL_HRA, MN_STPAUL_HRA.layer_url),
@@ -1438,7 +1664,10 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("pdf_text_lines", MN_STLOUIS_SETTLEMENT_SALE, MN_STLOUIS_SETTLEMENT_SALE.document_url),
            ExpansionSource("pdf_text_lines", MN_ITASCA_OTC, MN_ITASCA_OTC.document_url),
            ExpansionSource("pdf_text_lines", MN_ITASCA_EMV_AUCTION, MN_ITASCA_EMV_AUCTION.document_url),
-           ExpansionSource("pdf_table", MN_CROWWING_OTC, MN_CROWWING_OTC.document_url)),
+           ExpansionSource("pdf_table", MN_CROWWING_OTC, MN_CROWWING_OTC.document_url),
+           ExpansionSource("html_table", MN_POLK_FORFEITED, MN_POLK_FORFEITED.list_url)),
+    # New Orleans (2026-12-16). East Baton Rouge keeps its own reader (harvest_state_inventory.py, laft job).
+    "LA": (ExpansionSource("csv", LA_NORA_UNCOMMITTED, LA_NORA_UNCOMMITTED.document_url),),
     "TN": (ExpansionSource("epropertyplus", TN_SHELBY_LANDBANK, TN_SHELBY_LANDBANK.portal),),
     "AZ": (ExpansionSource("browser_csv", AZ_MARICOPA_STATE_CP, AZ_MARICOPA_STATE_CP.list_url),
            ExpansionSource("pdf_table", AZ_MARICOPA_TAX_DEEDED, AZ_MARICOPA_TAX_DEEDED.document_url),

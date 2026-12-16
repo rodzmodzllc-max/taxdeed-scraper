@@ -40,7 +40,7 @@ AZ - LIENS_CERTIFICATES: no row and no read recorded in the snapshot
 |---|---|---|---|---|---|---|---|---|
 | AUCTIONS | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 3 / 3 / 3 | - | - | - | 0 of 0 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
 | AVAILABLE | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
-| LIENS_CERTIFICATES | COUNTY_DEPENDENT | CURRENT | 2 / 2 / 2 | 141 | 0 | 0 | 0 of 0 | Keep reading; raise field population where a verified official layer exists (see fields). |
+| LIENS_CERTIFICATES | COUNTY_DEPENDENT | CURRENT | 4 / 4 / 4 | 141 | 0 | 0 | 0 of 0 | Keep reading; raise field population where a verified official layer exists (see fields). |
 CO - AUCTIONS: no row and no read recorded in the snapshot
 CO - AVAILABLE: eligibility NOT_VERIFIED; no production source
 
@@ -69,7 +69,7 @@ FL - LIENS_CERTIFICATES: 1611 of 1611 active rows never stamped, 0 read more tha
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
 | AUCTIONS | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
-| AVAILABLE | COUNTY_DEPENDENT | SOURCE_FAILED_OR_STALE | 1 / 1 / 1 | 10334 | 0 | 10334 | 1 of 1 | Investigate the last read's error category (registry last_error_category / unit freshness) and restore the read; rows are kept, never closed, until a COMPLETE read. |
+| AVAILABLE | COUNTY_DEPENDENT | SOURCE_FAILED_OR_STALE | 2 / 2 / 2 | 10334 | 0 | 10334 | 1 of 2 | Investigate the last read's error category (registry last_error_category / unit freshness) and restore the read; rows are kept, never closed, until a COMPLETE read. |
 | LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
 LA - AUCTIONS: eligibility NOT_VERIFIED; no production source
 
@@ -97,7 +97,7 @@ MI - LIENS_CERTIFICATES: eligibility NOT_VERIFIED; no production source
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
 | AUCTIONS | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 3 / 3 / 3 | - | - | - | 0 of 0 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
-| AVAILABLE | COUNTY_DEPENDENT | CURRENT | 6 / 6 / 6 | 2 | 0 | 0 | 1 of 6 | Keep reading; raise field population where a verified official layer exists (see fields). |
+| AVAILABLE | COUNTY_DEPENDENT | CURRENT | 7 / 7 / 7 | 2 | 0 | 0 | 1 of 7 | Keep reading; raise field population where a verified official layer exists (see fields). |
 | LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
 MN - AUCTIONS: no row and no read recorded in the snapshot
 
@@ -136,7 +136,7 @@ OK - LIENS_CERTIFICATES: eligibility NOT_VERIFIED; no production source
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
 | AUCTIONS | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
-| AVAILABLE | COUNTY_DEPENDENT | CURRENT | 4 / 4 / 4 | 376 | 0 | 0 | 1 of 4 | Keep reading; raise field population where a verified official layer exists (see fields). |
+| AVAILABLE | COUNTY_DEPENDENT | CURRENT | 10 / 10 / 10 | 376 | 0 | 0 | 7 of 10 | Keep reading; raise field population where a verified official layer exists (see fields). |
 | LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
 PA - AUCTIONS: eligibility NOT_VERIFIED; no production source
 

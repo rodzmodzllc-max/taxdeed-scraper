@@ -1388,7 +1388,7 @@ jobs:
     # EMPTY counties only) -> statewide parcel enrichment (only where a
     # cleared ParcelSourceConfig exists: CO) -> freshness + publication
     # gate. A leg is refused before any request if its state or source is
-    # not activated / approved. No leg touches FL / TX / LA rows.
+    # not activated / approved. No leg touches FL / TX rows or East Baton Rouge's.
     name: Harvest six-state expansion (${{ matrix.state }}) + sync
     runs-on: ubuntu-latest
     # 45 (was 20): Michigan carries the Detroit Land Bank's 30,000+ Available
@@ -1406,7 +1406,9 @@ jobs:
         # TN (2026-10-08): Shelby County Land Bank (UNREVIEWED) - docs/tennessee-survey.md.
         # AZ (2026-11-30): Maricopa State CP + unsold tax-deeded land, Navajo back-tax auction - docs/arizona.md.
         # AL (2026-12-07): the Department of Revenue's county transcripts (68 small PDFs) - docs/alabama.md.
-        state: [MI, WY, SC, CO, WI, MO, OK, PA, MN, TN, AZ, AL]
+        # LA (2026-12-16): New Orleans Redevelopment Authority only. East Baton Rouge keeps its own reader in the
+        # laft job; this leg's status names Orleans alone, so its close-out can never reach an East Baton Rouge row.
+        state: [MI, WY, SC, CO, WI, MO, OK, PA, MN, TN, AZ, AL, LA]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -1428,7 +1430,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python dependencies
-        run: pip install requests beautifulsoup4 pdfplumber openpyxl
+        run: pip install requests beautifulsoup4 pdfplumber openpyxl xlrd
 
       - name: Install headless Chromium (Arizona only)
         # Maricopa's State CP list is built in the browser by the Treasurer's
@@ -1475,7 +1477,8 @@ jobs:
           python3 scripts/sync_state_inventory.py --state ${{ matrix.state }} --status "out/harvest_${st}_status.json" --close-absent
 
       - name: Statewide parcel enrichment (deterministic id match)
-        if: always() && steps.sync.outcome == 'success'
+        # Not Louisiana: its layers match East Baton Rouge rows, which the daily enrichment job already serves.
+        if: always() && steps.sync.outcome == 'success' && matrix.state != 'LA'
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -1534,7 +1537,7 @@ jobs:
         # Michigan's slice runs in its own job (expansion_mi_flood, below):
         # with it the MI leg ran 47 minutes against this job's 45 and was
         # cancelled on 2026-11-09 and 2026-11-10 (owner 2026-11-10: split).
-        if: always() && steps.sync.outcome == 'success' && matrix.state != 'MI'
+        if: always() && steps.sync.outcome == 'success' && matrix.state != 'MI' && matrix.state != 'LA'
         continue-on-error: true
         timeout-minutes: 18
         env:
@@ -1965,7 +1968,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python dependencies
-        run: pip install requests beautifulsoup4 pdfplumber openpyxl
+        run: pip install requests beautifulsoup4 pdfplumber openpyxl xlrd
 
       - name: Capture
         env:

@@ -106,6 +106,18 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "co_clear_creek_county_held_liens",
+   "state": "CO",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "co_douglas_county_held_liens",
    "state": "CO",
    "publication_status": "APPROVED",
@@ -165,6 +177,18 @@
   },
   {
    "source_id": "co_saguache_tax_sale",
+   "state": "CO",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "co_weld_county_held_liens",
    "state": "CO",
    "publication_status": "APPROVED",
    "commercial_scope": "CUSTOMER_APPROVED",
@@ -416,6 +440,18 @@
    "reason": "Public Domain open-data list approved by the owner as a dated list (never called available now); financial terms OFFER_NEGOTIATED (no price published); acquisition process verified from the Parish Attorney's own memorandum and form."
   },
   {
+   "source_id": "la_nora_uncommitted",
+   "state": "LA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "mi_calhoun_landbank",
    "state": "MI",
    "publication_status": "APPROVED",
@@ -621,6 +657,18 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "mn_polk_tax_forfeited",
+   "state": "MN",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "mn_ramsey_tax_forfeit",
    "state": "MN",
    "publication_status": "APPROVED",
@@ -804,6 +852,54 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "pa_beaver_repository",
+   "state": "PA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "pa_blair_repository",
+   "state": "PA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "pa_delaware_repository",
+   "state": "PA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "pa_elk_repository",
+   "state": "PA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "pa_erie_repository",
    "state": "PA",
    "publication_status": "APPROVED",
@@ -833,6 +929,18 @@
    "reason": "Customer-published by the owner's 2026-10-26 decision (legal review pending); not in the paid beta."
   },
   {
+   "source_id": "pa_philadelphia_lama_available",
+   "state": "PA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "pa_pittsburgh_city_property",
    "state": "PA",
    "publication_status": "APPROVED",
@@ -846,6 +954,18 @@
   },
   {
    "source_id": "pa_schuylkill_repository",
+   "state": "PA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "pa_venango_repository",
    "state": "PA",
    "publication_status": "APPROVED",
    "commercial_scope": "CUSTOMER_APPROVED",

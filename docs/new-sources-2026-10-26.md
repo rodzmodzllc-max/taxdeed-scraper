@@ -153,3 +153,56 @@ Refused to an automated client (403 / challenge) - never worked around: Baker Co
 County Clerk of the Circuit Court & Comptroller FL, Richland County SC Forfeited Land Commission, Pinal County
 Treasurer AZ, Yavapai County AZ, Racine County Treasurer WI, Rock County Treasurer WI, and oktaxrolls.com (the host of
 several Oklahoma county treasurers' lists).
+
+## Added 2026-12-16: the biggest missing counties
+
+The owner asked to add every missing county whose own office publishes a list. Same records as the batches above
+(INTERIM, `INTERNAL_RISK_ACCEPTANCE`, expiring 2027-04-12; `redistribute` never granted), except New Orleans, whose
+dataset states CC0 1.0. Every list was read live, read-only, on 2026-12-16 as `taxdeed-scraper/1.0` (counts only).
+No other source below states a reuse licence. Owner columns are cut before a row exists.
+
+| Source | Ledger | Kind | Rows | What is read |
+|---|---|---|---|---|
+| `la_nora_uncommitted` (Orleans) | Available | `csv` | 214 | New Orleans Redevelopment Authority, "Uncommitted Property Inventory" (data.nola.gov). No price. Its own inventory, not the City's adjudicated property. |
+| `pa_philadelphia_lama_available` | Available | `arcgis` | 1,767 | The City layer behind the Philadelphia Land Bank's map: the four "Owned - Available" statuses only. No price. |
+| `pa_beaver_repository` | Available | `pdf_columns` (new) | 1,992 | Repository list (file created 2026-09-01), read by column position; COST_TOTAL keeps "kind not stated". 182 mobile homes on leased land left out. |
+| `pa_blair_repository` | Available | `pdf_table` | 96 | REPOSITORY_LIST.pdf, 2026-12-08. No figure. 25 trailers left out. |
+| `pa_delaware_repository` | Available | `pdf_text_lines` | 247 | List updated 9/25/2026. One $1,000.00 starting bid for the whole list (process wording, not a row amount). |
+| `pa_venango_repository` | Available | `pdf_text_blocks` | 323 | List updated November 9, 2026. Rows marked `*` (closed to bids), mobile homes and buildings without land left out (68). No figure. |
+| `pa_elk_repository` | Available | `wp_posts` (new) | 40 | The Bureau's own posts, one per property. Building / mobile home posts left out (46). |
+| `co_weld_county_held_liens` | Liens | `xls` (new) | 89 | December 2026 county-held liens; real-property accounts only (189 manufactured homes left out). |
+| `co_clear_creek_county_held_liens` | Liens | `pdf_table` | 14 | Purchase price as printed for December 2026. Mostly part interests in mining claims. |
+| `mn_polk_tax_forfeited` | Available | `html_table` | 0 | The page states "None available at this time" (EMPTY). |
+
+Checked the same day and NOT added (nothing bypassed):
+
+| County | What is there | Decision |
+|---|---|---|
+| Jefferson LA | No adjudicated-property list on jeffparish.gov | Records request |
+| New Orleans LA (City adjudicated property) | Treasury sales suspended during a vendor change; no list | Records request |
+| Oakland, Kent MI | Sold on Tax-Sale.info, already read (`mi_tax_sale_info_auction`). Oakland's own land site needs click-through terms | Already covered |
+| Macomb MI | Unsold list was for the October 14 auction, held | Re-check mid-2027 |
+| Travis TX | Resales listed on RealAuction, already read as `tx_realauction` | Already covered |
+| St. Louis County MO | Post-third-sale page answers 403; its map layer dates from June 2025 | Records request |
+| Nashville-Davidson TN | December 16 and January 20 sales cancelled; no list posted | Re-check when a sale is set |
+| Knox, Hamilton TN | Sales held; results only | Re-check before the next sale |
+| Denver CO | List only on the sale vendor's host | Records request for county-held liens |
+| Milwaukee WI | One PDF per property, no list | Records request |
+| Tulsa OK | Newspaper and office only | Records request |
+| Pima AZ | Lien sale on a vendor host; no state-held list posted | Records request |
+| Charleston SC | List of a sale already held | Re-check autumn 2027 |
+| Cumberland PA | Two entries, one a mobile home | Too small; re-check |
+| Clarion PA | List of 10-6-2026 is a scanned picture | Ask for a text file |
+| Forest PA | Two rows dated 2017 | Stale |
+| Wyoming, Tioga, Montour PA | Mobile homes without land (Tioga nearly all) | Not land |
+| Armstrong PA | Bid forms only, no list | Records request |
+| Berks, Lycoming, Adams PA | Bidding closed until March 2027 / 2028 / offers were due November 24 | Re-check |
+| Warren, Indiana, Huntingdon PA | Pending rows marked by colour only / text mixed with owner names / 2024 list | Ask for a plain file |
+| Fremont CO | 403 | Records request |
+| Carlton MN | Sale closed October 20 | Re-check 2027 |
+
+Broken readers checked the same day: Horry SC took its 2026 list down after the December 1 sale - the reader now
+reports EMPTY (`past_cycle`) instead of an error, and stays an error when the list is missing BEFORE the sale. Sarasota's
+page no longer links a county-held list at all (reader correct: FAILED, nothing closed; ask the Tax Collector for the
+file). Escambia, Manatee and Union FL answer a Cloudflare 403 to a plain request too; never worked around. Charlotte FL
+reads normally again (4 rows on 2026-12-16).

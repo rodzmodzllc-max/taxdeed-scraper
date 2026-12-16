@@ -671,6 +671,8 @@ EXPANSION_PUBLISHERS: dict[str, tuple[str, str]] = {
     # The State's own county transcripts: one file and one row per county (a STATE-level row is
     # STATEWIDE only, here and in the database), published by the Department of Revenue.
     "al_ador_transcripts": ("COUNTY", "Alabama Department of Revenue, Property Tax Division"),
+    "la_nora_uncommitted": ("MUNICIPALITY", "New Orleans Redevelopment Authority"),
+    "pa_philadelphia_lama_available": ("MUNICIPALITY", "City of Philadelphia / Philadelphia Land Bank"),
 }
 
 
@@ -684,7 +686,7 @@ def expansion_rows() -> list[dict]:
             if (cfg.source_id, cfg.county) in seen:
                 continue                      # WI: one source, two tables on one page
             seen.add((cfg.source_id, cfg.county))
-            ev = EXPANSION_EVIDENCE[state]
+            ev = EXPANSION_EVIDENCE.get(state, {})    # LA (2026-12-16): its evidence is per source, not per state
             ledger = {"auction": AUCTIONS, "certificate": LIENS, "laft": AVAILABLE}[cfg.record_source]
             arcgis = src.kind == "arcgis"
             publication, restrictions = EX.PUBLICATION[cfg.source_id]
@@ -702,6 +704,7 @@ def expansion_rows() -> list[dict]:
                     else EX.FIVE_STATE_EVIDENCE_RUNS if new else EX.EVIDENCE_RUNS)
             decision = ("OWNER DECISION 2026-12-07 ('Do all'; published on an internal risk acceptance; INTERIM permission)" if al
                         else "OWNER INSTRUCTION 2026-11-30 ('add arizona'; published, legal review pending; INTERIM permission)" if az
+                        else "LICENCE STATED BY THE SOURCE (CC0 1.0; quoted in restrictions)" if cfg is EX.LA_NORA_UNCOMMITTED
                         else "OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission)" if nsrc
                         else "OWNER PUBLICATION DECISION 2026-10-26 (legal review pending)"
                         if cfg.source_id in EX.OWNER_APPROVED_2026_10_26_SOURCE_IDS else
@@ -726,14 +729,18 @@ def expansion_rows() -> list[dict]:
                    "tax_sale_info": "",
                    # Oklahoma (oktaxrolls.com): the file name changes with each upload; the county page is the source
                    # link and the harvester follows its County Owned link on every run - no pinned document.
-                   "linked_document": ""}.get(src.kind, "")
+                   "linked_document": "",
+                   "pdf_columns": getattr(cfg, "document_url", ""),
+                   # Elk County PA: the site's JSON listing of its own posts; the page is the source link.
+                   "wp_posts": ""}.get(src.kind, "")
             access, fmt = {"arcgis": ("JSON_ENDPOINT", "JSON"), "epropertyplus": ("JSON_ENDPOINT", "JSON"),
                            "tax_sale_info": ("HTTP_GET_HTML", "CSV"), "paged_table": ("HTTP_GET_HTML", "HTML_TABLE"), "sc_flc_pdf": ("HTTP_GET_PDF", "PDF"),
                            "pdf_table": ("HTTP_GET_PDF", "PDF"), "csv": ("HTTP_GET_HTML", "CSV"),
                            "al_transcript": ("HTTP_GET_PDF", "PDF"),
                            "pdf_text_lines": ("HTTP_GET_PDF", "PDF"), "browser_csv": ("HEADLESS_BROWSER", "CSV"),
                            "latest_dated_document": ("HTTP_GET_HTML", "XLSX"),
-                           "linked_document": ("HTTP_GET_HTML", "PDF"),
+                           "linked_document": ("HTTP_GET_HTML", "XLSX" if getattr(cfg, "document_format", "") == "xls" else "PDF"),
+                           "pdf_columns": ("HTTP_GET_PDF", "PDF"), "wp_posts": ("JSON_ENDPOINT", "JSON"),
                            "xlsx_flc_lists": ("HTTP_GET_HTML", "XLSX"), "xlsx": ("HTTP_GET_HTML", "XLSX")}.get(src.kind, ("HTTP_GET_HTML", "HTML_TABLE"))
             unit_kind, unit_name = EXPANSION_PUBLISHERS.get(
                 cfg.source_id, ("COUNTY", cfg.county if cfg.county.endswith(" City") else f"{cfg.county} County"))
