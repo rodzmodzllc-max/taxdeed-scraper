@@ -72,6 +72,8 @@ window.TDW_CONFIG = {
   // menu (2026-11-04, owner: "Merge by default"). A choice made in the menu
   // or a ?look= link still wins. "classic" or "merged".
   defaultLook: "merged",
+  // A browser nobody has signed in on opens on Create account instead of Sign in (2026-12-15).
+  newVisitorSignup: true,
 
   // Paid beta (2026-10-05). Switched OFF until the owner completes the
   // production steps in docs/commercial-layer.md (Stripe account, monthly

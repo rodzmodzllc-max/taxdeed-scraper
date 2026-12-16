@@ -146,10 +146,7 @@ def test_generated_pages_name_the_certificate_ledger_honestly():
     pages = sorted((ROOT / "public").glob("*.html"))
     for page in pages:
         html = page.read_text(encoding="utf-8")
-        if page.name == "tx.html":
-            assert "Redeemable Deeds" in html
-        else:
-            assert "Redeemable Deeds" not in html, page.name
+        assert "Redeemable Deeds" not in html, page.name   # Texas too since 2026-12-15: it sells no certificates
 
 
 def test_app_names_available_programs_outside_florida():

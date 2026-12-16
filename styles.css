@@ -1751,7 +1751,7 @@ body[data-page="admin"]{background:var(--paper);color:var(--ink);min-height:100v
 .admin-head{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;position:sticky;top:0;z-index:30;padding:.6rem 0;background:var(--paper);border-bottom:1px solid var(--card-line)}
 .admin-head-go{display:flex;gap:.5rem;margin:0 0 0 auto;flex:0 0 auto}
 .admin-head .admin-btn{min-height:44px;white-space:nowrap}
-@media (max-width:640px){.admin-head img,.admin-head .admin-eyebrow,.admin-head #adminSignOut{display:none}.admin-head .admin-title{font-size:1.05rem}.admin-head{gap:.55rem}}
+@media (max-width:640px){.admin-head img,.admin-head .admin-eyebrow,.admin-head #adminSignOut{display:none}.admin-head .admin-title{font-size:1rem}.admin-head{gap:.5rem}.admin-head>div{min-width:0}.admin-head .admin-btn{font-size:.88rem;padding:.4rem .75rem}}
 .admin-eyebrow{margin:0;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .admin-title{margin:0;font-size:1.4rem}
 .admin-card{background:var(--card);border:1px solid var(--card-line);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem;box-shadow:var(--shadow)}

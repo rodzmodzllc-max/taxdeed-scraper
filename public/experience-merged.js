@@ -306,7 +306,7 @@ function fanHtml(k, list, api) {
         ${stampHtml(p, api, "slip")}
         <span class="xpm-caps lab">${api.esc(a.label)}</span>${a.state === "not_published" ? `<span class="nf">Not published</span>` : `<span class="f">${api.esc(amt)}</span>`}
       </button>
-      ${watchBtn(p, api, "fs xpm-obj", true).replace(`aria-label="`, `aria-label="Certificate ${api.esc(certNo(p) || "")}: `).replace("</svg>", `</svg><span class="fs-t">${api.isWatched(p.id) ? "Watching" : "Watch"}</span>`)}
+      ${watchBtn(p, api, "fs xpm-obj", true).replace(`aria-label="`, `aria-label="Certificate ${api.esc(certNo(p) || "")}: `).replace("</svg>", `</svg><span class="fs-t">${api.isWatched(p.id) ? "Saved" : "Save"}</span>`)}
     </div>`;
   }).join("");
   const sel = win.find(p => idOf(p) === S.slip) || win[0];
@@ -549,7 +549,7 @@ function liensPanelHtml(rows, api) {
       <div><dt>Grouped by</dt><dd>${S.bundleBy === "county" ? esc(api.unitWord()) : "Tax year"}</dd></div>
     </dl>
     <p class="xps-how"><span class="xps-k">What a certificate is</span><span class="xps-sub">A lien on the property, not the land. Redeemed, assigned or expired shows only when the source says so.</span></p>
-    <button type="button" class="xps-open" data-xps-open="${esc(idOf(lifted))}">Open the lifted certificate<span class="xps-open-t">Cert ${esc(certNo(lifted) || "number not published")} · ${esc(whereText(lifted, api))}</span></button>
+    <button type="button" class="xps-open" data-xps-open="${esc(idOf(lifted))}">Open this certificate<span class="xps-open-t">Cert ${esc(certNo(lifted) || "number not published")} · ${esc(whereText(lifted, api))}</span></button>
     <p class="xps-hint">Or pick any slip to see its full record here.</p>`;
 }
 document.addEventListener("click", e => {

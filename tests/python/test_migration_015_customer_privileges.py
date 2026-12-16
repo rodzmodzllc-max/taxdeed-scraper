@@ -224,7 +224,7 @@ def test_s10_frontend_calls_the_rpc_and_labels_notes_as_shared():
     app = (REPO / "public" / "app.js").read_text(encoding="utf-8")
     assert 'rpc("delete_my_account")' in app
     # Notes are intentionally shared; the UI must say so where notes are written.
-    assert "Shared with every approved member, with your email name - not private" in app
+    assert "Shared: every approved member can read these, with your email name" in app
     for f in ("public/index.html", "public/tx.html"):
         html = (REPO / f).read_text(encoding="utf-8")
         assert "Team notes are shared" in html and "they are not private" in html, f

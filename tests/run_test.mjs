@@ -98,7 +98,7 @@ async function mapSelectionText(pg) {
     const pill = document.querySelector('#mapLedgerPills button.on');
     const sel = document.getElementById('mapCountySelect');
     const opt = sel && sel.selectedOptions[0];
-    const ledger = pill ? pill.textContent.trim() : 'All Ledgers';
+    const ledger = pill ? pill.textContent.trim() : 'All lists';
     const county = !opt || opt.value === 'ALL' ? 'All counties' : opt.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
     return `Ledger: ${ledger} · County: ${county}`;
   });
@@ -825,15 +825,8 @@ results.certCardStatCount = await page.locator('.cert-card .card-stat-grid .card
 results.certCardInterestRate = (await page.locator('.cert-card .card-stat-grid .card-stat').nth(2).locator('.card-stat-val').textContent() || '').trim();
 results.certCardTdaEligibility = (await page.locator('.cert-card .card-stat-grid .card-stat').nth(4).locator('.card-stat-val').textContent() || '').trim();
 results.certCardStatusPill = (await page.locator('.cert-card .pill').textContent() || '').trim();
-const certAccruedText = (await page.locator('.cert-card .card-stat-grid .card-stat').nth(3).locator('.card-stat-val').textContent() || '').trim();
-{
-  // Mirrors accruedInterestEst(p4) in public/app.js exactly.
-  const issuedMs = Date.UTC(2023, 5, 1);
-  const years = Math.max(0, (Date.now() - issuedMs) / (365.25 * 86400000));
-  const expected = 1234.56 * 0.18 * years;
-  const got = Number(certAccruedText.replace(/[^0-9.]/g, ''));
-  results.certCardAccruedInterestPlausible = Math.abs(got - expected) < 2 && certAccruedText.startsWith('$');
-}
+// 2026-12-15: no estimated interest anywhere - the box holds the issue date.
+results.certCardIssued = (await page.locator('.cert-card .card-stat-grid .card-stat').nth(3).textContent() || '').replace(/\s+/g, ' ').trim();
 
 // --- switch back to Auctions tab - expandedCounties from before should still hold ---
 await clickLedger(page, 'auction');
@@ -1060,7 +1053,6 @@ results.csvDownloadFilename = download.suggestedFilename();
   results.csvAccruedInterestColumn = hdr.includes('Est. Accrued Interest');
   results.csvTdaEligibilityColumn = hdr.includes('TDA Eligibility Date');
   results.csvYieldColumnsBlankForP1 = !!enriched
-    && enriched[hdr.indexOf('Est. Accrued Interest')] === ''
     && enriched[hdr.indexOf('TDA Eligibility Date')] === '';
   // Raw numbers, not the card's display strings: 43,560 sq ft reads as
   // "1.00 acres" on a card but has to stay sortable in a spreadsheet.
@@ -1403,11 +1395,6 @@ results.exportBtnLabelCertificate = (await page.locator('#exportCsvBtn').textCon
   const lines = csvText.split('\r\n').filter(Boolean);
   const hdr = parseCsvLine(lines[0]);
   const row = parseCsvLine(lines[1]);
-  const issuedMs = Date.UTC(2023, 5, 1);
-  const years = Math.max(0, (Date.now() - issuedMs) / (365.25 * 86400000));
-  const expected = 1234.56 * 0.18 * years;
-  const got = Number(row[hdr.indexOf('Est. Accrued Interest')]);
-  results.csvCertAccruedPlausible = Math.abs(got - expected) < 2;
   results.csvCertTdaDate = row[hdr.indexOf('TDA Eligibility Date')];
 }
 
@@ -2476,7 +2463,7 @@ await fpFailPage.close();
     const reset = await gateText(bp);
     results.brandGate[file] = {
       tagline: ((await bp.locator('#authGate .auth-tagline').first().textContent()) || '').trim(),
-      sub: /Tax sale property from public offices, in one search\./.test(login),
+      sub: /follow each county's steps to buy it\. Free during early access\./.test(login),
       loginNoState: !STATE_WORDS.test(login),
       signupNoState: !STATE_WORDS.test(signup),
       resetNoState: !STATE_WORDS.test(reset),
@@ -2680,7 +2667,7 @@ await clPage.goto(BASE_URL + '#/auctions/p1', { waitUntil: 'networkidle' });
 await clPage.waitForTimeout(500);
 results.detailStatusPill = ((await clPage.locator('#detailModalInner .prop-top-actions .pill').textContent()) || '').trim();
 results.detailStatusPillClass = await clPage.locator('#detailModalInner .prop-top-actions .pill').evaluate(el => el.className);
-results.notesVisibilityText = ((await clPage.locator('#detailModalInner .notes-visibility').textContent()) || '').trim();
+results.notesVisibilityText = ((await clPage.locator('#detailModalInner .notes-team .notes-visibility').textContent()) || '').trim();
 results.tableHeaderValue = ((await clPage.locator('.data-table-wrap thead th').nth(3).textContent()) || '').trim();
 await clPage.close();
 const txClPage = await newPage({ viewport: { width: 1200, height: 900 } });
@@ -5282,7 +5269,7 @@ await navMap.close();
     results.timelineVectors = await tp.evaluate(() => Object.fromEntries(['p1', 'p2', 'p3', 'p4', 'p13', 'p15'].map(id => [id, (window.__tdwParcelTimeline(id) || []).map(e => `${e.ledger}:${e.kind}${e.self ? ':self' : ''}`)])));
     results.timelineCert = await tp.evaluate(() => ({
       items: [...document.querySelectorAll((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '.parcel-timeline li')].map(li => `${li.dataset.ledger}:${li.dataset.kind}${li.dataset.self ? ':self' : ''}`),
-      note: /appears in 2 ledgers/.test(document.querySelector((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '[data-section="timeline"]').textContent),
+      note: /appears on 2 lists/.test(document.querySelector((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '[data-section="timeline"]').textContent),
       neverSold: /never a sale, a redemption or a forfeiture/.test(document.querySelector((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '[data-section="timeline"]').textContent),
       navPill: [...document.querySelectorAll((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '.detail-nav button')].some(b => (b.dataset.covers || '').split(' ').includes('timeline')),
       countyLink: !!document.querySelector((document.getElementById('detailModal').hidden ? '#detailPanel ' : '#detailModalInner ') + '.related-county [data-action="countypage"]')
@@ -5547,7 +5534,7 @@ await navMap.close();
     // B. Offered (statute read), no current inventory after a complete read.
     const b = await stripOf(BASE_URL + '?emptyledger=lien&certunit=1#/certificates', 'certificate');
     results.zeroOfferedNoInventory = b && { eligibility: b.eligibility, zeroCase: b.zeroCase, tracked: b.tracked, count: b.count, whyLabel: b.whyLabel, read: b.read,
-      saysExists: /This product exists in this state/.test(b.whyText), links: b.links };
+      saysExists: /This kind of sale exists in this state/.test(b.whyText), links: b.links };
     // Rows present: no zero case, the same facts stay on the strip.
     const n = await stripOf(BASE_URL + '#/certificates', 'certificate');
     results.zeroNoneWhenRows = n && { zeroCase: n.zeroCase, eligibility: n.eligibility, whyLabel: n.whyLabel, countEndsWith: n.count.replace(/^\d+ /, '') };
@@ -7441,10 +7428,11 @@ await big.press('#globalSearchInput', 'Enter');
   // p12 host must show p12's own geometry, never p5's.
   // The host is removed before the slow answer arrives (as a closed or
   // re-rendered detail would): the late answer must draw nothing.
-  r = await boundaryPage('boundary=ok&boundarydelay=1000', '#/auctions/p5', null, true);
+  r = await boundaryPage('boundary=ok&boundarydelay=2600', '#/auctions/p5', null, true);
   await r.pg.waitForSelector('.detail-hero-photo.naip-live', { timeout: 4000 }).catch(() => {});
+  await r.pg.waitForTimeout(900);   // the page redraws once when the county's sale rules arrive (2026-12-15)
   await r.pg.evaluate(() => document.querySelectorAll('.naip-live').forEach(h => h.remove()));
-  await r.pg.waitForTimeout(1600);
+  await r.pg.waitForTimeout(2600);
   // Cards in the list behind it draw their own outlines (2026-10-22); only the
   // removed property-page host matters here.
   results.boundaryStaleSwitch = await r.pg.evaluate(() => [...document.querySelectorAll('.parcel-boundary')].filter(n => !n.closest('.prop-card-photo')).length === 0);
@@ -8373,7 +8361,7 @@ const EXPECTED = {
   fullRecordClean: {"questions": ["Today's total price", "Legal description", "Taxable value", "Flood zone", "Other liens, judgments, foreclosure or code cases", "Deposit", "Deadlines", "A picture of the property"], "leftovers": 0, "checklist": false, "decisionHow": false, "risk": true, "navQuestions": true, "showAll": true},
   fullRecordShowAll: {"checklist": true, "questions": 0, "note": true, "stored": "1"},
   fullRecordBackToClean: {"checklist": false, "questions": 8},
-  fullRecordCleanAuction: ["Flood zone", "Other liens, judgments, foreclosure or code cases", "How to register and pay the deposit", "A picture of the property", "Legal description", "Lot size", "Land use"],
+  fullRecordCleanAuction: ["Flood zone", "Other liens, judgments, foreclosure or code cases", "A picture of the property", "Legal description", "Lot size", "Land use"],
   tierDefault: {"tier": "beginner", "switchShown": false, "pressed": [], "fullRecord": false},
   tierTermBubble: {"terms": true, "shown": true, "hasTitle": true, "hasGuide": true, "ringUnchanged": true, "noGlossaryBox": true},
   tierTermLegend: true,
@@ -8385,7 +8373,7 @@ const EXPECTED = {
   tierSwitchToFull: {"stored": "pro", "tier": "pro", "fullRecord": true, "urlTier": false},
   tierGuidedAuction: {"stages": ["find", "price", "risks", "register", "bid", "deed"], "know": ["What it is", "What it costs", "How you buy it"]},
   tierGuidedCertificate: ["find", "price", "risks", "buy", "wait", "deed"],
-  miEmptyOneReason: {"reasons": 1, "label": "Source restricted or pending review.", "noCurrentCountZero": true, "titleCount": "0"},
+  miEmptyOneReason: {"reasons": 1, "label": "Source restricted or under review.", "noCurrentCountZero": true, "titleCount": "0"},
   cardOutlineLazy: {"below": true, "before": 0, "after": 1},
   mergedAuctionDeck: {"day": {"pager": "Lot 1 of 7", "top": "p7", "flipped": false, "miniOn": "p7"}, "next": {"pager": "Lot 2 of 7", "top": "dk0", "flipped": false, "miniOn": "dk0"}, "sameNodes": true, "swipeLeft": {"pager": "Lot 3 of 7", "top": "dk1", "flipped": false, "miniOn": "dk1"}, "swipeRight": {"pager": "Lot 2 of 7", "top": "dk0", "flipped": false, "miniOn": "dk0"}, "shortDrag": {"pager": "Lot 2 of 7", "top": "dk0", "flipped": false, "miniOn": "dk0"}, "tap": {"pager": "Lot 2 of 7", "top": "dk0", "flipped": true, "miniOn": "dk0"}, "pick": {"pager": "Lot 6 of 7", "top": "dk4", "flipped": false, "miniOn": "dk4"}, "sameNodesAfterAll": true, "noReplayOnMoreRows": true},  // 2026-10-28: swipeable, in-place deck
   lookMenuTwoOnly: {"items": ["classic", "merged"], "linked": "classic", "button": "Classic"},
@@ -8432,20 +8420,20 @@ const EXPECTED = {
   boundaryLayout_desktop: {"overlayFills": true, "attribInside": true, "outlineInside": true, "captionClearsAttrib": true, "creditBelow": true, "noPageOverflow": true},
   boundaryLayout_tablet: {"overlayFills": true, "attribInside": true, "outlineInside": true, "captionClearsAttrib": true, "creditBelow": true, "noPageOverflow": true},
   boundaryLayout_phone: {"overlayFills": true, "attribInside": true, "outlineInside": true, "captionClearsAttrib": true, "creditBelow": true, "noPageOverflow": true},
-  zeroOfferedNoInventory: {"eligibility": "OFFERED", "zeroCase": "NO_CURRENT_INVENTORY", "tracked": "1", "count": "title", "whyLabel": "No current inventory.", "read": "Last complete read N ago · 1 source read", "saysExists": true, "links": ["State rules and sources →", "Official reference →"]}, // 2026-10-27: one fact one place
+  zeroOfferedNoInventory: {"eligibility": "OFFERED", "zeroCase": "NO_CURRENT_INVENTORY", "tracked": "1", "count": "title", "whyLabel": "Nothing listed right now.", "read": "Last complete read N ago · 1 source read", "saysExists": true, "links": ["State rules and sources →", "Official reference →"]}, // 2026-10-27: one fact one place
   zeroNoneWhenRows: {"zeroCase": "", "eligibility": "OFFERED", "whyLabel": null, "countEndsWith": "title"}, // 2026-10-27: one fact one place
   certStampNoRecord: null,
   certStampBlocked: { key: 'source-unavailable', label: 'Source unavailable', keptNotClosed: true },
   certStampStale: { key: 'source-stale', label: 'Not recently read', keptNotClosed: true },
-  zeroLoadFailure: { zeroCase: 'SOURCE_FAILURE', eligibility: 'OFFERED', count: 'Count unavailable - load failed', whyLabel: 'Source read failed or incomplete.', lastKnown: true, bareZero: false },
+  zeroLoadFailure: { zeroCase: 'SOURCE_FAILURE', eligibility: 'OFFERED', count: 'Count unavailable - load failed', whyLabel: 'The last read failed or was incomplete.', lastKnown: true, bareZero: false },
   zeroPartialRead: {"zeroCase": "SOURCE_FAILURE", "eligibility": "COUNTY_DEPENDENT", "health": "DEGRADED", "lastKnown": true, "count": "title"}, // 2026-10-27: one fact one place
   // 2026-10-27: #213 made Texas Available COUNTY_DEPENDENT, and no tracked ledger
   // in data/state_ledgers.csv is NOT_VERIFIED any more, so this case now reads
   // the county-dependent zero (the NOT_VERIFIED copy stays pinned in Python).
   zeroNotVerified: {"zeroCase": "COUNTY_DEPENDENT", "eligibility": "COUNTY_DEPENDENT", "health": "MANUAL", "whyLabel": "County by county.", "notAuthoritative": false, "read": "Last complete read N ago · 1 source read"},
-  zeroNotImplemented: { zeroCase: 'NOT_IMPLEMENTED', eligibility: 'NOT_VERIFIED', tracked: '0', whyLabel: 'No source implemented.', notProof: true },
+  zeroNotImplemented: { zeroCase: 'NOT_IMPLEMENTED', eligibility: 'NOT_VERIFIED', tracked: '0', whyLabel: 'Not covered yet.', notProof: true },
   zeroEligibleButUntracked: { zeroCase: 'NOT_IMPLEMENTED', eligibility: 'COUNTY_DEPENDENT', tracked: '0', coverage: true },
-  zeroPendingReview: {"customer": {"zeroCase": "SOURCE_RESTRICTED", "eligibility": "COUNTY_DEPENDENT", "count": "title", "whyLabel": "Source restricted or pending review."}, "admin": {"zeroCase": "", "count": "title"}}, // 2026-10-27: one fact one place
+  zeroPendingReview: {"customer": {"zeroCase": "SOURCE_RESTRICTED", "eligibility": "COUNTY_DEPENDENT", "count": "title", "whyLabel": "Source restricted or under review."}, "admin": {"zeroCase": "", "count": "title"}}, // 2026-10-27: one fact one place
   zeroCountyDependent: {"zeroCase": "COUNTY_DEPENDENT", "eligibility": "COUNTY_DEPENDENT", "whyLabel": "County by county.", "counties": "Alcona, Alger, Allegan, Alpena, Antrim, Arenac, Baraga, Barry, Bay, Benzie, Berrien, Branch, Calhoun, Cass, Charlevoix, Cheboygan, Chippewa, Clare, Clinton, Crawford, Delta, Dickinson, Eaton, Emmet, Genesee, Gladwin, Gogebic, Grand Traverse, Gratiot, Hillsdale, Houghton, Huron, Ionia, Iosco, Iron, Isabella, Jackson, Kalamazoo, Kalkaska, Kent, Keweenaw, Lake, Lapeer, Leelanau, Lenawee, Livingston, Luce, Mackinac, Manistee, Marquette, Mason, Mecosta, Menominee, Missaukee, Monroe, Montcalm, Montmorency, Muskegon, Oakland, Oceana, Ogemaw, Ontonagon, Osceola, Oscoda, Otsego, Ottawa, Presque Isle, Roscommon, Saginaw, Sanilac, Schoolcraft, Shiawassee, St"},
   zeroNotOfferedUnclaimed: { notOffered: false, offered: 'OFFERED' },
   zeroStripToRules: { hash: '#/rules', block: true, blocks: [['AUCTIONS', 'OFFERED', 'TRACKED'], ['AVAILABLE', 'OFFERED', 'TRACKED'], ['LIENS_CERTIFICATES', 'OFFERED', 'TRACKED']], strips: 3, noScores: true },
@@ -8551,7 +8539,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}},
-  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v249"]},
+  brandSwReload: {"ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v251"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -8577,7 +8565,7 @@ const EXPECTED = {
   monResetClearsAcq: 'any',
   monCsvHas: true,
   monDetailSection: 1,
-  monDetailStatus: 'On your watchlist.',
+  monDetailStatus: 'Saved.',
   monDetailHistory: ['acquisition_path_changed', 'removed'],
   monDetailNeverSold: true,
   monDetailNavPill: 1,
@@ -8611,7 +8599,7 @@ const EXPECTED = {
   acqP3Availability: 'View official availability → | https://x/list.pdf',
   acqP3FirstSection: 'acquire',
   acqP3NoScoreWords: true,
-  acqTxWhy: 'Struck off to the taxing units after a tax sale drew no sufficient bid (status published by the listing: "Struck off to Jurisdiction").',
+  acqTxWhy: 'It did not sell at a tax sale, so it went to the taxing units: the local governments the unpaid taxes are owed to.',
   acqTxCta: 'View purchase instructions | https://www.galveston.example.gov/sheriff-sale-information',
   acqTxAvailability: 'View the tax-sale listing (delinquent-tax counsel) → | https://taxsales.lgbs.com/',
   acqTxOfficial: 'Sheriff Sale Information (fixture) → | https://www.galveston.example.gov/sheriff-sale-information',
@@ -8779,7 +8767,7 @@ const EXPECTED = {
   bayPreviewHasAmountKind: true,   // p3's purchase_amount_kind is OPENING_BID (the list's own label)
   // Phase 66: "At a glance" summary + section nav + photo states + show-on-map
   glanceBlockRemoved: 0,
-  decGapNamesRegistration: true,
+  decGapNamesRegistration: false, // 2026-12-15: the county rule is verified in the Buyer's Guide
   detailNavLabels: ["Check first", "Money", "Property", "History", "Your notes", "Sources"],   // shell redesign: section nav reads as tabs   // customer-value sprint: the Auction decision block
   detailNavJumpScrolled: true,
   detailNavJumpMarksPill: true,
@@ -8942,9 +8930,9 @@ const EXPECTED = {
   rdGlobal: {"rows": ["p15:Available"], "all": "See the 1 result in Available →", "expanded": "true"},
   rdGlobalOpen: {"modal": false, "crumbs": ["Home/Available/15 Manatee Ln"]},
   // audit F94: 'because it appears on <source>' (never '... lists lists it').
-  rdDetail: {"tabs": ["How to buy", "Money", "Check first", "Property", "Your notes", "History", "Sources"], "why": ["It is in the Available ledger for Florida because it appears on its source list.", "Last read from the source Nd ago (Sep 20, 2026).", "Its source is approved for customer publication."], "acquire": 1},
+  rdDetail: {"tabs": ["How to buy", "Money", "Check first", "Property", "Your notes", "History", "Sources"], "why": ["It is in the Available list for Florida because it appears on its source list.", "Last read from the source Nd ago (Sep 20, 2026).", "Its source is approved for customer publication."], "acquire": 1},
   rdCrumbHome: {"modalHidden": true, "dashVisible": true},
-  rdGlobalEmpty: "No Florida property matches “zzzz-no-such”. Search covers address, parcel, case and certificate numbers and the county; to look in another state, switch state first.",
+  rdGlobalEmpty: "No Florida property matches “zzzz-no-such”. Search covers address, parcel, case and certificate numbers and the county.",
   rdGlobalEscape: true,
   rdCardAcq: [],  // the acquisition badge left the card face; the path is on the property page
   rdPicker: {"rows": ["AL=laft", "CO=certificate", "FL=laft|auction|certificate", "LA=laft", "MI=auction", "SC=auction", "TX=laft|auction", "WY=auction"], "groups": ["States with Available properties", "Other states", "Coverage in Florida"], "visible": true, "coHref": "co.html#/certificates", "flCounts": ["Available 2", "Auctions 9", "Liens & Certificates 1"]},
@@ -9077,7 +9065,7 @@ const EXPECTED = {
   gsPhone: {"bothVisible": true, "inViewport": true, "sameRow": true, "selectorFirst": true, "headerCompact": true, "noHorizontalScroll": true, "value": "TX"},
   gsPhoneBottomNav: ["laft", "auction", "certificate", "map", "saved"],   // phone ledger bar (2026-10-29)
   navMapHasNoOwnStateSelect: true,
-  navMapAllLedgersLabel: 'All Ledgers',
+  navMapAllLedgersLabel: 'All lists',
   navMapCertPillLabel: 'Liens & Certificates',
   navMapLaftCountyOptions: ['All Counties (2)', 'Bay (1)', 'Citrus (1)'],
   navMapCertCountyOptions: ['All Counties (1)', 'Alachua (1)'],
@@ -9114,7 +9102,7 @@ const EXPECTED = {
   navDashRecentPanelRemoved: true,
   navDashPaths: ["verified:2 of 3", "phone_mail:1", "county_instructions:1", "unverified:1"],   // admin view: p13 has no verified path   // the Florida fixture rows both carry a verified path
   navDashNoScoreWords: true,
-  navDashSubtitle: 'What needs attention, verified acquisition paths, source freshness and your watchlist - counts over the records loaded for this state.',
+  navDashSubtitle: 'What needs attention, verified acquisition paths, source freshness and your saved properties - counts over the records loaded for this state.',
   navDashTileOpensList: true,
   navDashTileHash: '#/lands',
   navDashTileHeading: 'Available',
@@ -9122,7 +9110,7 @@ const EXPECTED = {
   navPhoneBottomFits: true,
   navPhoneBottomLabels: ['Available', 'Auctions', 'Liens', 'Map', 'Saved'],   // phone ledger bar (2026-10-29)
   navWlCards: ['p4'],
-  navWlRelated: ['Currently listed in Auctions · also on your watchlist'],
+  navWlRelated: ['Currently listed in Auctions · also saved'],
   navWlCount: '2/50',
   mapContextRemoved: true,
   mapHashOnMapNav: '#/map',
@@ -9207,7 +9195,7 @@ const EXPECTED = {
   certCardInterestRate: '18%',
   certCardTdaEligibility: 'Eligible now',
   certCardStatusPill: 'Listed',
-  certCardAccruedInterestPlausible: true,
+  certCardIssued: 'IssuedJun 1, 2023',
   cardCountBackOnAuctionTab: 8,
   pastDueCardVisibleDefault: 0,
   pastDueCardVisibleAllView: 0,
@@ -9255,7 +9243,7 @@ const EXPECTED = {
   csvValueYearColumn: true,
   csvRowsWellFormed: true,
   csvHomesteadColumn: true,
-  csvAccruedInterestColumn: true,
+  csvAccruedInterestColumn: false,
   csvTdaEligibilityColumn: true,
   csvYieldColumnsBlankForP1: true,
   csvHomesteadBlankForP1: true,
@@ -9301,12 +9289,11 @@ const EXPECTED = {
   exportBtnLabelAuction: '⬇ Export list (CSV)',   // one label for every ledger (2026-11-10)
   spreadBarPresentP1: 0,  // the equity spread bar left the card face (2026-10-11)
   exportBtnLabelCertificate: '⬇ Export list (CSV)',   // one label for every ledger (2026-11-10)
-  csvCertAccruedPlausible: true,
   csvCertTdaDate: '2025-06-01',
-  certDetailHasAccrued: true,
-  certDetailHasTotalReturn: true,
+  certDetailHasAccrued: false,
+  certDetailHasTotalReturn: false,
   certDetailTdaEligibleNow: true,
-  certDetailYieldInfoTips: 2,
+  certDetailYieldInfoTips: 1,
   exportBtnLabelLaft: '⬇ Export list (CSV)',   // one label for every ledger (2026-11-10)
   laftPurchasePriceLabel: 'Opening bid',   // 2026-10-05: an opening bid is never called the purchase price
   laftCtaText: "How to acquire →",   // header/tiers revision 2026-10-25 (docs/review/header-tiers.md)
@@ -9369,7 +9356,7 @@ const EXPECTED = {
   txRaPastDetailLinkText: /^Sale listing no longer current · sale date [A-Z][a-z]{2} \d{1,2}, \d{4} has passed$/,
   // Phase 67: Map-page state cue on both entry points.
   txMapPageVisibleOnColdLoad: true,
-  txMapContextTexas: 'Ledger: All Ledgers · County: All counties',
+  txMapContextTexas: 'Ledger: All lists · County: All counties',
   txMapStateValue: 'TX',
   txMapPathCount: 254,
   // Phase 58: property deep-linking regression coverage.
@@ -9402,7 +9389,7 @@ const EXPECTED = {
   certDetailStatusLines: 4,
   relatedOpenLandsOnAuctionRow: '1 Main St',
   auctionDetailRelated: ['certificate:p4'],
-  certStatusLines: ['Status On the county-held list', 'Issued Jun 1, 2023 · tax year 2022', 'Redemption Not published by the source', 'Property Parcel # 111 · 1 record in other ledgers'],
+  certStatusLines: ['Status On the county-held list', 'Issued Jun 1, 2023 · tax year 2022', 'Redemption Not published by the source', 'Property Parcel # 111 · 1 record on other lists'],
   dashUnitStaleText: 'Source unavailable at the last check - existing listings are kept',
   dashUnitCurrentText: 'Last updated 2h ago',
   dashUnitMissingColumns: true,
@@ -9444,7 +9431,7 @@ const EXPECTED = {
   deleteMissingRpcNoSignOut: null,
   detailStatusPill: 'Listed',
   detailStatusPillClass: 'pill active',
-  notesVisibilityText: 'Shared with every approved member, with your email name - not private',
+  notesVisibilityText: 'Shared: every approved member can read these, with your email name',
   tableHeaderValue: 'County value',
   txStruckOffDetailTag: 'Galveston County, TX · Struck-off inventory',
   txStruckOffWhat: 'Texas struck-off / future-sale inventory (vendor listing)',
@@ -9526,7 +9513,7 @@ const EXPECTED = {
   flInventoryNavHasInventory: true,
   flInventoryNoAiBadge: true,
   // ---- Available commercial release (2026-09-30, migration 023) ----
-  decQuestions: ['What property is this?', 'Why is it in Available?', 'Is it currently verified as available?', 'How do I acquire it?', 'Who do I contact, and where do I go?', 'What source proves that, and when was it observed?', 'What does it cost?', 'Where is it?', 'What is known about it?', 'What is not known?', 'Where did the data come from?', 'How fresh is it?', 'What happened before?', 'Has this parcel appeared in another ledger?'],
+  decQuestions: ['What property is this?', 'Why is it in Available?', 'Is it currently verified as available?', 'How do I acquire it?', 'Who do I contact, and where do I go?', 'What source proves that, and when was it observed?', 'What does it cost?', 'Where is it?', 'What is known about it?', 'What is not known?', 'Where did the data come from?', 'How fresh is it?', 'What happened before?', 'Has this parcel appeared on another list?'],
   decNavHasDecision: 1,
   decP3How: "Phone the county First step: Call or e-mail the Tax Deed Department for the current purchase amount Call or e-mail the Tax Deed Department for the current purchase amount Pay the quoted amount at the Clerk's office County process: the county publishes this acquisition process for the properties on its list. It is not an approval for this parcel, and being listed does not prove the county will still sell it today. Acquisition process last verified Sep 30, 2026 \u00b7 County source not fully read at the last attempt; retry pending - this is the last verified process.",
   decP3Contact: "Office Clerk of Court - Tax Deed Department (fixture) Phone (850) 555-0100 E-mail taxdeeds@bayclerk.example.gov",
@@ -9540,7 +9527,7 @@ const EXPECTED = {
   decP3Where: '3 Oak Ave Bay County, FL Not yet geocoded - no point is shown for this parcel',
   decP3Fresh: "Source date: list dated Aug 10, 2026 · Observation date: Aug 11, 2026 · Last verified: read from the source Aug 11, 2026 County source: source unavailable at the last attempt - inventory kept, nothing closed · no complete read in the last 36 hours (last complete read 3d ago (<date>)) · update unsuccessful; retry pending · 3 rows at the last complete read",
   decP3History: 'Aug 11, 2026 Last read from the source (continued on the list) Append-only record. Absence from a list is recorded as a removal, never as a sale; a result appears only when the source published one.',
-  decP3Related: 'No record for parcel 333 in the other ledgers in the current dataset',
+  decP3Related: 'No record for parcel 333 on the other lists in the current dataset',
   decP3PathEvidenceLine: "Phone or mail process (published by the source; no online path) \u00b7 source-level \u00b7 Clerk's Lands Available page: call or e-mail the Tax Deed department for the current amount (fixture) \u00b7 observed Sep 30, 2026",
   decNoScoreWords: true,
   decP15What: '15 Manatee Ln Citrus County, FL · Parcel 1515 · Case CI-7 · Vacant Lot',
@@ -9610,10 +9597,10 @@ const EXPECTED = {
   adminPubNoTableFormDisabled: true,
   // ---- Customer-value / evidence sprint ----
   // Audit F5 (2026-11-02): the bid question carries the row's own label (auctionBidLabel), not a fixed "Opening / minimum bid".
-  aucDecQuestions: ['What property?', 'When is the sale?', 'Opening bid, if published?', 'What property intelligence is available?', 'How do I register and bid?', 'What is the source?', 'Is an explicit auction result available?', 'Has this parcel appeared in another ledger?', 'What is not known?'],
+  aucDecQuestions: ['What property?', 'When is the sale?', 'Opening bid, if published?', 'What property intelligence is available?', 'How do I register and bid?', 'What is the source?', 'Is an explicit auction result available?', 'Has this parcel appeared on another list?', 'What is not known?'],
   aucDecP1When: /^[A-Z][a-z]{2} \d{1,2}, \d{4} · in 3d$/,
   aucDecP1Bid: '$5,000.00 Value ÷ bid 18.0× - a screening ratio, not a return',
-  aucDecP1Related: 'Currently in Liens & Certificates (certificate #CERT-42). Same state, county and parcel number; why a record moved between ledgers is not recorded.',
+  aucDecP1Related: 'Currently in Liens & Certificates (certificate #CERT-42). Same state, county and parcel number; why a record moved between lists is not recorded.',
   aucDecP1Result: "Scheduled - the sale has not taken place",
   aucDecP1Source: /^Alachua County - county auction site \(RealAuction\) · View sale listing for [A-Z][a-z]{2} \d{1,2}, \d{4} → /,
   aucRelatedWhen: ['certificate:now:Currently listed'],
@@ -9632,9 +9619,9 @@ const EXPECTED = {
   certDecAmount: '$1,234.56',
   certDecTerms: /^Interest rate 18% \(as published\) · Issued Jun 1, 2023 · Certificate expires [A-Z][a-z]{2} \d{1,2}, \d{4} Published figures only; no return is estimated here\.$/,
   certDecRedemption: 'Not published by the source',
-  certDecRelated: 'Currently in Auctions (case A-1). Same state, county and parcel number; why a record moved between ledgers is not recorded.',
+  certDecRelated: 'Currently in Auctions (case A-1). Same state, county and parcel number; why a record moved between lists is not recorded.',
   certDecNavHasDecision: 1,
-  certCsvHeader: ['State', 'County', 'Certificate #', 'Account #', 'Parcel', 'Tax Year', 'Amount', 'Interest Rate (as published)', 'Issued Date', 'Expiration Date', 'Est. Accrued Interest', 'TDA Eligibility Date', 'Status (per the source)', 'Status Observed', 'Same Parcel In Other Ledgers', 'County-Held List URL', 'Source', 'Last Synced', 'Source Review Status'],
+  certCsvHeader: ['State', 'County', 'Certificate #', 'Account #', 'Parcel', 'Tax Year', 'Amount', 'Interest Rate (as published)', 'Issued Date', 'Expiration Date', 'TDA Eligibility Date', 'Status (per the source)', 'Status Observed', 'Same Parcel On Other Lists', 'County-Held List URL', 'Source', 'Last Synced', 'Source Review Status'],
   certCsvHeaderLacks: true,
   // Sign-up resilience (2026-10-04): e-mail limit, unconfirmed sign-in, expired link.
   signupRateLimitMsg: "We couldn't send the confirmation email right now - our sign-up email limit for this hour has been reached. Your account was NOT created yet. Please try again in about an hour, or contact support and we will set it up for you.",
@@ -9688,9 +9675,9 @@ const EXPECTED = {
   oauthPendingSaved: {"fields": [["first_name", "last_name"]], "text": "Details saved. You will get access once your account is approved.", "stillPending": true},
   passwordSignupNoDetailsForm: true,
   // Independent ledger loading + list payload (2026-10-05).
-  laAuctionsEmptyDesktop: {"beforeAvailable": true, "text": "No auction properties currently available.", "stateEmptyClaim": 0, "skeleton": 0, "availableTab": "…"},
+  laAuctionsEmptyDesktop: {"beforeAvailable": true, "text": "We don't cover Auctions in Louisiana yet.", "stateEmptyClaim": 0, "skeleton": 0, "availableTab": "…"},
   laAvailableArrivesDesktop: {"availableTab": "2", "stillEmpty": 1, "hash": "#/auctions"},
-  laAuctionsEmptyMobile: {"beforeAvailable": true, "text": "No auction properties currently available.", "stateEmptyClaim": 0, "skeleton": 0, "availableTab": "…"},
+  laAuctionsEmptyMobile: {"beforeAvailable": true, "text": "We don't cover Auctions in Louisiana yet.", "stateEmptyClaim": 0, "skeleton": 0, "availableTab": "…"},
   laAvailableArrivesMobile: {"availableTab": "2", "stillEmpty": 1, "hash": "#/auctions"},
   laLandsLoadingThenRows: {"loadingLine": 1, "loadingText": "Loading Available for Louisiana…", "claimedEmpty": 0, "cards": 2, "loadingGone": true},
   miAuctionsNotBlocked: {"cards": 1, "availablePendingAtPaint": true},
@@ -9803,7 +9790,7 @@ const EXPECTED = {
   countyOverflow: [],
   // My Research: research lists + workflow state (2026-10-06).
   researchServer: {"mode": "server", "lists": ["October Florida Auction"], "state": "DUE_DILIGENCE", "note": "Ask the clerk about recording fees", "refused": [false, false], "officialUnchanged": true, "noStateOnProperty": true, "storageNote": "server"},
-  researchPage: {"hash": "#/research", "navOn": true, "tabs": ["All lists 2", "October Florida Auction 1", "Watch 1"], "head": ["From the records", "Your workflow", "Property", "County", "Ledger", "Official status", "Upcoming", "Acquisition path", "Due diligence", "Your research state", "Saved", "Your note"], "rows": ["p15:DUE_DILIGENCE:Available · Available over the counter", "p15:DISCOVERED:Available · Available over the counter"]},
+  researchPage: {"hash": "#/research", "navOn": true, "tabs": ["All lists 2", "October Florida Auction 1", "Watch 1"], "head": ["From the records", "Your workflow", "Property", "County", "List", "Official status", "Upcoming", "Acquisition path", "Due diligence", "Your research state", "Saved", "Your note"], "rows": ["p15:DUE_DILIGENCE:Available · Available over the counter", "p15:DISCOVERED:Available · Available over the counter"]},
   researchFilter: ["DUE_DILIGENCE"],
   researchAfterRemove: {"items": 1, "rows": 1, "navCount": "1"},
   researchToCounty: "#/county/Citrus",
@@ -9882,7 +9869,7 @@ const EXPECTED = {
   // Audit F32 (2026-11-02): a row whose own typed path is verified while the county-level gate is not names the two scopes apart.
   gateTruthRow: {"cls": "metadata_gap", "verdict": "Missing record metadata", "subs": ["The record was not read from its source in the last 14 days · No acquisition-evidence status exists for this source and county", "This record's own path is verified; the county-level process the gate checks is not yet.", "Gate not enforced on this deployment: shown for information."]},
   refineLedgerQuestions: {"laft": "About this list", "auction": "About this list", "certificate": "About this list"}, // 2026-10-27: one fact one place
-  refineDossier: {"status": ["Ledger", "Status", "Last read", "Your research (your label, not an official status)"], "lastRead": "Sep 20, 2026", "order": ["acquire", "dossier-status", "lien-banner", "risk", "truth", "sources"], "lede": true, "noScoreWords": true},
+  refineDossier: {"status": ["List", "Status", "Last read", "Your research (your label, not an official status)"], "lastRead": "Sep 20, 2026", "order": ["acquire", "dossier-status", "lien-banner", "risk", "truth", "sources"], "lede": true, "noScoreWords": true},
   refineViewports: [],
   // Available price honesty (2026-10-05).
   priceWording: {"openingBid": {"label": "Opening bid", "partial": true, "note": "Not the full price: the source publishes this as a starting amount. Ask the county for the current total.", "total": null, "expired": null, "gap": "Current purchase total not on file - the listed figure is the opening bid only"}, "fixed": {"label": "Purchase price", "partial": false, "note": "As the source publishes it - confirm the amount due before paying.", "total": null, "expired": null, "gap": null}, "expiredStatement": {"label": "Total due", "partial": true, "note": "Last clerk statement $27,689.42, valid through Aug 31, 2026 - that date has passed. Request an updated statement from the clerk.", "total": 27689.42, "expired": true, "gap": "County purchase statement has expired - request an updated total"}, "currentStatement": {"label": "Total due from purchaser", "partial": true, "note": "Clerk statement, valid if received by Dec 31, 2099.", "total": 27689.42, "expired": false, "gap": null}},
@@ -9897,7 +9884,7 @@ const EXPECTED = {
   learnLocked: {"heading": "Classes", "cards": 19, "first": ["start-here", "reading-a-record", "kinds-in-depth"], "allLocked": true, "buttons": true, "noLessonsInside": 0, "all": "Request access to all classes", "noPrice": true, "afterCourses": true},
   learnAfterReload: {"progress": ["1 of 3 done", "0 of 3 done", "0 of 3 done", "0 of 3 done"], "done": "1", "mark": true, "pressed": "true", "reopened": "true"},
   learnToGuide: {"guide": true, "ledger": "AVAILABLE", "focused": true, "backLink": true, "hash": "#/guide?ledger=AVAILABLE"},
-  learnLinks: {"videos": ["AVAILABLE", "AUCTIONS", "LIENS_CERTIFICATES", "intro"], "lessons": 12, "see": "#/lands", "read": ["/guides/fl/over-the-counter", "/guides/start"], "tryHref": "#/watchlist", "tryText": "Try it Open your watchlist →", "tryLast": true, "tries": 3, "usingAllTry": true, "disclaimers": 12},
+  learnLinks: {"videos": ["AVAILABLE", "AUCTIONS", "LIENS_CERTIFICATES", "intro"], "lessons": 12, "see": "#/lands", "read": ["/guides/fl/over-the-counter", "/guides/start"], "tryHref": "#/watchlist", "tryText": "Try it Open Saved →", "tryLast": true, "tries": 3, "usingAllTry": true, "disclaimers": 12},
   learnTryOpens: {"hash": "#/watchlist", "learnHidden": true, "watchlist": true},
   learnNoSpeech: {"listen": 0, "noOverflow": true},
   qmCustomer: {"sections": ["You", "Learn"], "who": true, "plan": "Free plan", "gone": [], "admin": false, "lang": "Español"},

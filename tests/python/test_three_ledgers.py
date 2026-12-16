@@ -446,7 +446,7 @@ def test_x01_fl_and_tx_behaviour_is_unchanged():
     assert re.search(r'auction: \{\s*slug: "auctions"', app) and re.search(r'laft: \{\s*slug: "lands"', app) and re.search(r'certificate: \{\s*slug: "certificates"', app)
     assert 'title: "Auctions",' in app and 'title: "Available",' in app and 'title: "Liens & Certificates",' in app
     # 2026-11-09: the Texas titles name the ledger first (Auctions / Available), then the sale kind.
-    assert 'title: "Available — Struck-off property"' in app and 'title: "Auctions — Sheriff/Constable sales"' in app and 'title: "Redeemable Tax Deeds"' in app
+    assert 'title: "Available — Struck-off property"' in app and 'title: "Auctions — Sheriff/Constable sales"' in app and 'title: "Redeemable Tax Deeds"' not in app
     # Alabama / Arkansas: one search-index AVAILABLE candidate each, never runnable. Alabama is activated on its
     # county transcripts (2026-12-07), Arkansas is not.
     for code, sid in (("AL", "al_ador_state_land"), ("AR", "ar_cosl_post_auction")):

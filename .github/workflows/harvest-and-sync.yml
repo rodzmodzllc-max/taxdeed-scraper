@@ -771,7 +771,19 @@ jobs:
           restore-keys: |
             change-snapshots-certificates-
 
+      - name: LienHub - once a week while the site refuses us
+        # LienHub has answered 403 to every read since October 2026 (52 in a
+        # row on 2026-12-15). It is asked once a week (Sunday UTC) instead of
+        # twice a day, so reading resumes by itself if the answer changes.
+        # Repository variable LIENHUB_DAILY=1 reads on every run again.
+        id: lienhub
+        env:
+          DAILY: ${{ vars.LIENHUB_DAILY }}
+        run: |
+          if [ "$DAILY" = "1" ] || [ "$(date -u +%u)" = "7" ]; then echo "read=yes" >> "$GITHUB_OUTPUT"; else echo "read=no" >> "$GITHUB_OUTPUT"; fi
+
       - name: Harvest LienHub county-held certificates (32 counties)
+        if: steps.lienhub.outputs.read == 'yes'
         shell: pwsh
         run: ./scripts/harvest_lienhub_certificates.ps1
 
@@ -800,6 +812,7 @@ jobs:
 
       - name: Sync to Supabase
         id: sync
+        if: steps.lienhub.outputs.read == 'yes'
         shell: pwsh
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -814,12 +827,12 @@ jobs:
         # Never retries, never re-harvests, never fails the job; a missing
         # source_health table is a warning, not an error. Reads the sync
         # step's outcome so a failed sync is recorded as FAILED, not skipped.
-        if: always()
+        if: ${{ always() && steps.lienhub.outputs.read == 'yes' }}
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python3 scripts/source_health.py --source fl_certificates --label "Florida county-held certificates (LienHub)" --state FL --mode scheduled --cadence-hours 24 --status out/harvest_certificates_status.json --rows out/harvest_certificates.json --outcome ${{ steps.sync.outcome }}
+        run: python3 scripts/source_health.py --source fl_certificates --label "Florida county-held certificates (LienHub)" --state FL --mode scheduled --cadence-hours 168 --status out/harvest_certificates_status.json --rows out/harvest_certificates.json --outcome ${{ steps.sync.outcome }}
 
       - name: Freshness - stamp last_seen_at on rows read this run
         # Only (county, case number) pairs present in this run's harvest file,

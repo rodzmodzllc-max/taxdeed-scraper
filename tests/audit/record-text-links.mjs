@@ -250,7 +250,8 @@ for (const [id, hash] of [['r-eaton', '#/auctions/r-eaton'], ['r-wright', '#/lan
   const pg = await open('mi.html', '?fields=all' + hash, { width: 1400, height: 900 }, MI_ROWS);
   const hrefs = await detailHrefs(pg), txt = await detailText(pg);
   check(id + 'NoArcgisLinks', !hrefs.some(x => /arcgis\.com|FeatureServer/.test(x.h)), hrefs.filter(x => /arcgis|FeatureServer/.test(x.h)));
-  if (id === 'r-eaton') check('eatonSaysNoCountyPage', /No county listing page on file/.test(txt), txt.match(/.{0,40}listing page.{0,40}/g));
+  if (id === 'r-eaton') check('eatonOffersTheCountysOwnPage',   // 2026-12-15: the county's verified process page is on file, so it is offered
+    hrefs.some(x => /eatoncounty/.test(x.h)) && !/No county listing page on file/.test(txt), hrefs);
   check(id + 'NoOfficialListingLabel', !hrefs.some(x => /county auction site|official listing|source listing|County list page|official availability/i.test(x.t)), hrefs.filter(x => /listing|auction site|list page|availability/i.test(x.t)));
   await pg.context().close();
   const cards = await open('mi.html', hash.replace(/\/[^/]*$/, ''), { width: 1400, height: 900 }, MI_ROWS);

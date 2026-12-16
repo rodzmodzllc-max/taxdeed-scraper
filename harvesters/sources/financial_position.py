@@ -128,7 +128,7 @@ def position(amount: dict, terms: dict | None = None, statement: dict | None = N
                 continue
             groups[group_of(key)].append({"key": key, "label": label_of(key), "amount": None,
                                           "status": "added_not_published"})
-        if terms.get("included_in_figure"):
+        if terms.get("included_in_figure") and value is not None:   # "already inside" needs a figure
             groups["taxes"].insert(0, {"key": "included_in_figure", "label": "Already inside the listed figure",
                                        "amount": None, "status": "included",
                                        "note": terms["included_in_figure"]})

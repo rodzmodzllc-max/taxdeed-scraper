@@ -8,6 +8,9 @@
 // missing stays readable for the operator on <html data-legal-missing> and
 // in the console - never on the page.
 (function () {
+  // Clauses that wait for the company or for paid plans sit in <template>, so a reader of the
+  // page source (a search engine, an assistant) never sees an empty field (2026-12-15).
+  for (var t; (t = document.querySelector("template.legal-later"));) t.replaceWith(t.content);
   var cfg = window.TDW_CONFIG || {};
   var legal = cfg.legal || {};
   var billing = cfg.billing || {};

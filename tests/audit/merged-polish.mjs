@@ -66,7 +66,7 @@ for (const route of Object.keys(ROWS)) {
   // "Open the ..." opens the record wide (#detailModal), never in the panel.
   check(`panelSummaryShown_${route}`, s.has && s.visible30 && s.xp === XP[route], s);
   check(`panelSummaryKeepsEmptyState_${route}`, s.empty && !/\/[^/]+\/./.test(s.hash.replace(/^#\//, '/')), s.hash);
-  check(`panelSummaryNamesTheList_${route}`, /^In this list/.test(s.text) && /Open the/.test(s.text), s.text.slice(0, 160));
+  check(`panelSummaryNamesTheList_${route}`, /^In this list/.test(s.text) && /Open th(is|e) /.test(s.text), s.text.slice(0, 160));
   await pg.click('#detailPanel .xp-panelsum [data-xps-open]');
   await pg.waitForTimeout(500);
   const o = await pg.evaluate(() => ({ modal: !document.getElementById('detailModal').hidden && !!document.querySelector('#detailModalInner.detail-wide .detail-address'), panelRecord: !!document.querySelector('#detailPanel .detail-address'), sum: !!document.querySelector('#detailPanel > .xp-panelsum'), hash: location.hash }));
@@ -133,7 +133,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   check(`deckArrowLeft_${vp.width}`, (await lotOf()) === '1', await lotOf());
   const ring = await pg.evaluate(() => { const f = document.activeElement; const cs = getComputedStyle(f); return { tag: f.className, style: cs.outlineStyle, w: parseFloat(cs.outlineWidth) }; });
   check(`placardFocusRing_${vp.width}`, ring.style !== 'none' && ring.w >= 2, ring);
-  const plate = await pg.evaluate(() => { const face = document.querySelector('#xpStage .xpt-deck .xpt-placard .face.front'); const fr = face.getBoundingClientRect(); const figs = face.querySelector('.figs').getBoundingClientRect(); const foot = face.querySelector('.xpt-cfoot, .xpt-offlist'); const end = foot ? foot.getBoundingClientRect().bottom : figs.bottom; return { gap: Math.round(fr.bottom - end) }; });
+  const plate = await pg.evaluate(() => { const face = document.querySelector('#xpStage .xpt-deck .xpt-placard .face.front'); const fr = face.getBoundingClientRect(); const figs = face.querySelector('.figs').getBoundingClientRect(); const foot = face.querySelector('.xpt-cfoot, .xpt-offlist'); const acts = document.querySelector('#xpStage .xpt-deck .front-acts').getBoundingClientRect(); const end = foot ? foot.getBoundingClientRect().bottom : figs.bottom; return { gap: Math.max(Math.round(acts.top - end), Math.round(fr.bottom - acts.bottom)) }; });
   check(`placardHasNoDeadFoot_${vp.width}`, plate.gap <= 40, plate);
   await pg.close();
 }

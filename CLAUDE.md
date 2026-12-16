@@ -4462,3 +4462,17 @@ Full description and the steps to switch it on: `docs/weekly-report.md`. Stable 
 - **The switch** is `app_settings` `weekly_report` `{"mode":"off"|"test"|"on"}` (test = administrators' sign-in addresses),
   enforced in every 067 function that hands out an address, confirmations included. Off keeps no address.
 - **Never change an address's states without its confirmation link** (`pending_states` / `confirm_token`).
+
+## Signed-in review: one answer per fact (2026-12-15, frontend, sw v250)
+
+- **Sale rules come from one lookup.** `saleRulesFor(p)` (app.js) reads `buyers-guide.json` (county answer, else statewide) for
+  register / deposit / payment. The card, the record, the Guided page, the county page and "Check before you bid" all use it. "Not
+  confirmed" is only for a rule with no VERIFIED answer.
+- **Guided steps follow the acquisition mode** (`guidedStages`): apply, bid, or wait for a resale and bid.
+- **A list's empty case** is `ZERO_CASE_COPY`: one true reason per case, in plain words. Never "ledger" or "source implemented".
+- **No estimated interest or total on a certificate**, on any surface or export.
+- **lang.js never translates a place name**: the words before "County" / "Parish" in a pattern are copied (`placeGroups`).
+- **Alert wording** comes from `alertWays()`; codes become words in `alertDetailText()`.
+- **The private note is first** (`research_items`); team notes are closed and labelled as shared.
+- Search offers places from the repository's own files (`gsPlaces`), else the other states with the same words.
+- Check: `tests/audit/signed-in-review.mjs`.
