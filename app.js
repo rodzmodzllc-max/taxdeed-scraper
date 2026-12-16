@@ -1525,9 +1525,9 @@ const EXPANSION_LEDGER_COPY = {
   },
   "laft": {
     "MI": {
-      "sub": "Land bank inventory the Detroit, Wayne County, Saginaw County, Calhoun County and Oceana County land banks publish themselves, and county surplus lots re-offered after a failed tax-foreclosure auction on Tax-Sale.info.",
-      "how": "Each land bank sells on its own published terms (Detroit: its published programs; Oceana: its own application; the ePropertyPlus land banks: their own portal). A figure shown is the amount the source publishes, named as it names it; see each parcel's acquisition section for what has been verified.",
-      "empty": "No Michigan land bank parcels match. Michigan Available coverage is the Detroit, Wayne County, Saginaw County, Calhoun County and Oceana County land bank inventories and the Tax-Sale.info surplus catalogs."
+      "sub": "Land bank inventory the Detroit, Wayne County, Saginaw County, Calhoun County, Oceana County and Lake County land banks publish themselves, and county surplus lots re-offered after a failed tax-foreclosure auction on Tax-Sale.info.",
+      "how": "Each land bank sells on its own published terms (Detroit: its published programs; Oceana and Lake: their own application; the ePropertyPlus land banks: their own portal). A figure shown is the amount the source publishes, named as it names it; see each parcel's acquisition section for what has been verified.",
+      "empty": "No Michigan land bank parcels match. Michigan Available coverage is the Detroit, Wayne County, Saginaw County, Calhoun County, Oceana County and Lake County land bank inventories and the Tax-Sale.info surplus catalogs."
     },
     "WY": {
       "sub": "No Wyoming post-sale available source is tracked.",
@@ -1542,17 +1542,17 @@ const EXPANSION_LEDGER_COPY = {
     "CO": {
       "sub": "No Colorado post-sale available source is tracked.",
       "how": "Colorado post-sale available inventory is not harvested by this app.",
-      "empty": "No Colorado post-sale available records are tracked. Colorado coverage is the Saguache, Morgan and Douglas county sale lists (see Auctions) and the Morgan, Douglas, Weld and Clear Creek county-held certificates (see Liens & Certificates)."
+      "empty": "No Colorado post-sale available records are tracked. Colorado coverage is the Saguache, Morgan and Douglas county sale lists (see Auctions) and the Morgan, Douglas, Weld, Clear Creek, Lake, Arapahoe, El Paso and Alamosa county-held certificates (see Liens & Certificates)."
     },
     "WI": {
-      "sub": "Tax-foreclosed parcels Sauk County offers by Offer to Purchase after its sealed-bid sale, from the county's own map layer.",
-      "how": "Send the Sauk County Treasurer an Offer to Purchase form with a money order or cashier's check for the full offer, which must meet or exceed the appraised value the county sets; no price is published per parcel. The county asks buyers to verify a parcel is still available with the Treasurer first.",
-      "empty": "No Wisconsin available parcels match. Wisconsin Available coverage is Sauk County's tax foreclosure property offered by Offer to Purchase."
+      "sub": "Tax-foreclosed parcels Sauk County offers by Offer to Purchase after its sealed-bid sale, from the county's own map layer, and county-owned property Waukesha County lists for purchase.",
+      "how": "Sauk: send the County Treasurer an Offer to Purchase form with a money order or cashier's check for the full offer, which must meet or exceed the appraised value the county sets; no price is published per parcel. The county asks buyers to verify a parcel is still available with the Treasurer first. Waukesha: a letter of offer to the Treasurer for no less than the appraised value shown; the Tax Deed Committee approves.",
+      "empty": "No Wisconsin available parcels match. Wisconsin Available coverage is Sauk County's tax foreclosure property offered by Offer to Purchase and Waukesha County's county-owned property for sale."
     },
     "MO": {
-      "sub": "Parcels the St. Louis Land Reutilization Authority lists as Available in its own inventory (City of St. Louis open data; only rows whose own status reads 'Available'), and the Land Bank of Kansas City, Missouri's published inventory.",
-      "how": "The inventory publishes no price and no per-parcel purchase link. Ask the Land Reutilization Authority (St. Louis Development Corporation) how to apply for a parcel; no application process has been verified here yet.",
-      "empty": "No Missouri available parcels match. Missouri coverage is the City of St. Louis Land Reutilization Authority inventory and the Land Bank of Kansas City's portal."
+      "sub": "Parcels the St. Louis Land Reutilization Authority lists as Available in its own inventory (City of St. Louis open data; only rows whose own status reads 'Available'), the Land Bank of Kansas City, Missouri's published inventory, and property the Jefferson County Delinquent Tax Trustee holds for sale.",
+      "how": "Jefferson County: send the Trustee a bid form at any time of year; the figure shown is the taxes owed, before fees. St. Louis: the inventory publishes no price and no per-parcel purchase link. Ask the Land Reutilization Authority (St. Louis Development Corporation) how to apply for a parcel; no application process has been verified here yet.",
+      "empty": "No Missouri available parcels match. Missouri coverage is the City of St. Louis Land Reutilization Authority inventory, the Land Bank of Kansas City's portal and the Jefferson County Trustee's list."
     },
     "OK": {
       "sub": "County-owned property Oklahoma county treasurers list for sale: Oklahoma County's list ('Once the County owns these properties, they can be purchased by the public through a bidding process.') and the County Owned lists the Pittsburg, Garvin, Le Flore, Ottawa, Caddo and Mayes county treasurers post on oktaxrolls.com.",
@@ -1560,9 +1560,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Oklahoma county-owned property matches. Oklahoma coverage is the county-owned lists of Oklahoma County and of the Pittsburg, Garvin, Le Flore, Ottawa, Caddo, Mayes and Rogers county treasurers."
     },
     "PA": {
-      "sub": "Properties on the Fayette, Erie, Schuylkill, Beaver, Blair, Delaware, Elk and Venango County Tax Claim Bureaus' repository lists (rows a list marks as bid on, pending or closed to bids are not shown, nor mobile homes or buildings without land), Philadelphia property the Land Bank's map marks available, and City of Pittsburgh city-owned property its portal marks 'Available for Sale'.",
-      "how": "Repository properties are sold by bid, and a sale needs the taxing bodies' consent. Fayette opens sealed bids on the first Tuesday of each month (figure shown: its 'Min. Bid'); Erie takes bids in person with one $250.00 minimum for the whole list; Schuylkill's figure is its listing's opening bid; Beaver's is its list's total cost; Delaware states one starting bid of $1,000.00 and Elk one minimum of $500.00 for their whole lists. Blair and Venango print no figure per parcel. In Philadelphia you apply to the Land Bank, which publishes no price on its map. Confirm with the Tax Claim Bureau that a property is still on the repository before bidding.",
-      "empty": "No Pennsylvania available properties match. Pennsylvania coverage is the Fayette, Erie, Schuylkill, Beaver, Blair, Delaware, Elk and Venango County repository lists, the Philadelphia Land Bank's available properties and the City of Pittsburgh's city-owned property portal."
+      "sub": "Properties on the Fayette, Erie, Schuylkill, Beaver, Blair, Dauphin, Delaware, Elk and Venango County Tax Claim Bureaus' repository lists (rows a list marks as bid on, pending or closed to bids are not shown, nor mobile homes or buildings without land), Philadelphia property the Land Bank's map marks available, and City of Pittsburgh city-owned property its portal marks 'Available for Sale'.",
+      "how": "Repository properties are sold by bid, and a sale needs the taxing bodies' consent. Fayette opens sealed bids on the first Tuesday of each month (figure shown: its 'Min. Bid'); Erie takes bids in person with one $250.00 minimum for the whole list; Schuylkill's figure is its listing's opening bid; Beaver's is its list's total cost; Delaware states one starting bid of $1,000.00, Dauphin one minimum of $2,000.00 per parcel and Elk one minimum of $500.00 for their whole lists. Blair and Venango print no figure per parcel. In Philadelphia you apply to the Land Bank, which publishes no price on its map. Confirm with the Tax Claim Bureau that a property is still on the repository before bidding.",
+      "empty": "No Pennsylvania available properties match. Pennsylvania coverage is the Fayette, Erie, Schuylkill, Beaver, Blair, Dauphin, Delaware, Elk and Venango County repository lists, the Philadelphia Land Bank's available properties and the City of Pittsburgh's city-owned property portal."
     },
     "MN": {
       "sub": "Tax-forfeited parcels Ramsey County's own layer marks 'Available for purchase' and Hubbard County's marks 'OTC' (over the counter), the over-the-counter lists of St. Louis, Itasca and Crow Wing counties, Polk County's forfeited property for sale, and land the Saint Paul HRA marks available on the open market. Parcels sold at auction or already purchased are not shown.",
@@ -1607,9 +1607,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Wisconsin certificate records are tracked. Wisconsin coverage is Dane County's tax deed auction page and Green County's tax deed sale page (see Auctions)."
     },
     "CO": {
-      "sub": "Tax liens the county itself holds and offers by assignment - Morgan and Clear Creek counties' certificate lists and Douglas and Weld counties' county-held liens (Douglas data: Douglas County, Colorado, CC BY-SA 4.0). A certificate is a lien on the property, not the property.",
-      "how": "Morgan: buy from the Treasurer for the amount shown (good to the date in the list's header). Douglas: request an assignment on the county's form; the figure shown is the lien's unpaid principal balance as published - call the Treasurer for the payoff. Weld: the figure is the list's lien amount; the Treasurer confirms the current total and adds a $5.00 assignment fee. Clear Creek: buy at the Treasurer's office for the purchase price its list gives for the month; most are part interests in mining claims. You are buying the lien, not the land.",
-      "empty": "No Colorado county-held certificates match. Colorado coverage is Morgan and Clear Creek counties' certificate lists and Douglas and Weld counties' county-held liens."
+      "sub": "Tax liens the county itself holds and offers by assignment - Morgan, Clear Creek, Lake and Arapahoe counties' certificate lists and Douglas, Weld, El Paso and Alamosa counties' county-held liens (Douglas data: Douglas County, Colorado, CC BY-SA 4.0). A certificate is a lien on the property, not the property.",
+      "how": "Morgan: buy from the Treasurer for the amount shown (good to the date in the list's header). Douglas: request an assignment on the county's form; the figure shown is the lien's unpaid principal balance as published - call the Treasurer for the payoff. Weld: the figure is the list's lien amount; the Treasurer confirms the current total and adds a $5.00 assignment fee. Clear Creek: buy at the Treasurer's office for the purchase price its list gives for the month; most are part interests in mining claims. Lake: the figure is the list's current purchase price on its own date. El Paso: send the Treasurer a written request; Arapahoe's figure is the original sale amount, not today's total; Alamosa prints no amounts, so call for the total. You are buying the lien, not the land.",
+      "empty": "No Colorado county-held certificates match. Colorado coverage is Morgan, Clear Creek, Lake and Arapahoe counties' certificate lists and Douglas, Weld, El Paso and Alamosa counties' county-held liens."
     },
     "MO": {
       "sub": "No Missouri certificate source is tracked.",
@@ -1632,9 +1632,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Minnesota certificate records are tracked. Minnesota coverage is Wright County's auction parcels (see Auctions) and tax-forfeited and HRA land (see Available)."
     },
     "AZ": {
-      "sub": "Tax liens the State holds after the county's lien sale found no buyer ('State CP'), which the Maricopa County Treasurer sells by assignment. A certificate is a lien on the property, not the property.",
-      "how": "Buy an assignment from the Maricopa County Treasurer; the Treasurer says 'Assignment purchasers must have a bidder number'. The figure shown is the list's Total Amount (tax, interest and fee as published). You are buying the lien, not the land.",
-      "empty": "No Arizona State CP liens match. Arizona certificate coverage is the Maricopa County Treasurer's available State CP list."
+      "sub": "Tax liens the State holds after the county's lien sale found no buyer ('State CP'), which the Maricopa County Treasurer sells by assignment, and the Greenlee County Treasurer's over-the-counter tax lien listing. A certificate is a lien on the property, not the property.",
+      "how": "Greenlee: ask the County Treasurer about an over-the-counter lien; the figure is the list's amount. Maricopa: buy an assignment from the County Treasurer; the Treasurer says 'Assignment purchasers must have a bidder number'. The figure shown is the list's Total Amount (tax, interest and fee as published). You are buying the lien, not the land.",
+      "empty": "No Arizona State CP liens match. Arizona certificate coverage is the Maricopa County Treasurer's available State CP list and Greenlee County's over-the-counter listing."
     },
     "AL": {
       "sub": "No Alabama certificate source is tracked.",
@@ -1716,6 +1716,10 @@ var AVAILABLE_PROGRAMS = {
   pa_philadelphia_lama_available: "Philadelphia Land Bank property",
   pa_beaver_repository: "Repository (unsold at tax sale)",
   pa_blair_repository: "Repository (unsold at tax sale)",
+  pa_dauphin_repository: "Repository (unsold at tax sale)",
+  mo_jefferson_county_trustee: "Delinquent Tax Trustee property",
+  mi_lake_county_landbank: "Land bank property",
+  wi_waukesha_county_owned: "County-owned property for sale",
   pa_delaware_repository: "Repository (unsold at tax sale)",
   pa_venango_repository: "Repository (unsold at tax sale)",
   pa_elk_repository: "Repository (unsold at tax sale)",
@@ -4001,6 +4005,15 @@ const HARVESTER_SOURCE_NAMES = {
   pa_elk_repository: "Elk County Tax Claim Bureau - Repository Sale Properties",
   co_weld_county_held_liens: "Weld County Treasurer - county-held liens available for assignment (XLS)",
   co_clear_creek_county_held_liens: "Clear Creek County Treasurer - county-held tax lien certificates (PDF)",
+  co_el_paso_county_held_liens: "El Paso County Treasurer - county-held tax lien list (PDF)",
+  co_arapahoe_county_held_liens: "Arapahoe County Treasurer - county-held certificates available for purchase (PDF)",
+  co_alamosa_county_held_liens: "Alamosa County Treasurer - county-held tax lien list (PDF)",
+  co_lake_county_held_certificates: "Lake County Treasurer - county-held certificates (PDF)",
+  az_greenlee_otc_liens: "Greenlee County Treasurer - over-the-counter tax lien listing (PDF)",
+  pa_dauphin_repository: "Dauphin County Tax Claim Bureau - Repository List (PDF)",
+  mo_jefferson_county_trustee: "Jefferson County Delinquent Tax Trustee - Trustee Property List (PDF)",
+  mi_lake_county_landbank: "Lake County Land Bank Authority - property catalog (PDF)",
+  wi_waukesha_county_owned: "Waukesha County Treasurer - county-owned property for sale (PDF)",
   mn_polk_tax_forfeited: "Polk County - Forfeited Property Currently for Sale",
   mn_stlouis_settlement_sale: "St. Louis County Land and Minerals - settlement sale available list (PDF)",
   mn_itasca_tax_forfeited_otc: "Itasca County - tax-forfeited land over the counter (PDF)",
@@ -16372,6 +16385,10 @@ const SOURCE_ID_LEDGERS = {
   la_nora_uncommitted: ["laft"], pa_philadelphia_lama_available: ["laft"], pa_beaver_repository: ["laft"],
   pa_blair_repository: ["laft"], pa_delaware_repository: ["laft"], pa_venango_repository: ["laft"],
   pa_elk_repository: ["laft"], mn_polk_tax_forfeited: ["laft"],
+  co_el_paso_county_held_liens: ["certificate"], co_arapahoe_county_held_liens: ["certificate"],
+  co_alamosa_county_held_liens: ["certificate"], co_lake_county_held_certificates: ["certificate"],
+  az_greenlee_otc_liens: ["certificate"], pa_dauphin_repository: ["laft"], mo_jefferson_county_trustee: ["laft"],
+  mi_lake_county_landbank: ["laft"], wi_waukesha_county_owned: ["laft"],
   co_weld_county_held_liens: ["certificate"], co_clear_creek_county_held_liens: ["certificate"],
   az_lapaz_tax_deeded_land: ["laft"], pa_erie_repository: ["laft"], pa_schuylkill_repository: ["laft"],
   mn_stlouis_settlement_sale: ["laft"], mn_itasca_tax_forfeited_otc: ["laft"], mn_crowwing_otc: ["laft"],

@@ -313,7 +313,7 @@ def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: 
     import dataclasses  # noqa: PLC0415
     import time  # noqa: PLC0415
     from harvesters.otc.adapters.tabular import (  # noqa: PLC0415
-        find_document_link, list_as_of_from_name, pdf_table_rows, pdf_text, text_as_of, text_block_rows, text_line_rows,
+        find_document_link, list_as_of_from_name, pdf_marked_ids, pdf_table_rows, pdf_text, text_as_of, text_block_rows, text_line_rows,
         xls_rows)
     cfg = src.config
     pause = sleep or time.sleep
@@ -362,6 +362,10 @@ def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: 
         else:
             rows = pdf_table_rows(data)
         recs = adapter.parse_rows(rows, retrieved_at=retrieved_at, document_name=name)
+        if cfg.offered_fills:
+            marked = pdf_marked_ids(data, cfg.id_pattern, cfg.offered_fills)
+            adapter.excluded_status += sum(r.case_no in marked for r in recs)
+            recs = [r for r in recs if r.case_no not in marked]
     except Exception as exc:  # noqa: BLE001 - an unreadable file is a format change, never "empty"
         return "FAILED", [], "PARSE_FORMAT_CHANGE", type(exc).__name__, None
     if cfg.text_id_pattern:

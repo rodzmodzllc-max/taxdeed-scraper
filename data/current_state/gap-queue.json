@@ -12,9 +12,9 @@
    "NEEDS_REVIEW": 12,
    "NOT_FOUND": 163,
    "UNAVAILABLE": 6,
-   "VERIFIED": 104
+   "VERIFIED": 108
   },
-  "acquisition_units": 285,
+  "acquisition_units": 289,
   "acquisition_unresolved": 181,
   "state_ledger_by_classification": {
    "CURRENT": 12,
@@ -525,7 +525,7 @@
    "reason": "no row and no read recorded in the snapshot",
    "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
    "rule_verified": false,
-   "source": "1 production source(s) of 2 known",
+   "source": "2 production source(s) of 3 known",
    "source_accessible": "yes",
    "state": "AZ",
    "status": "SOURCE_IMPLEMENTED_NEVER_READ"
@@ -867,7 +867,7 @@
    "reason": "no row and no read recorded in the snapshot",
    "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
    "rule_verified": false,
-   "source": "1 production source(s) of 1 known",
+   "source": "2 production source(s) of 2 known",
    "source_accessible": "yes",
    "state": "WI",
    "status": "SOURCE_IMPLEMENTED_NEVER_READ"

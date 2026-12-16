@@ -46,6 +46,18 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "az_greenlee_otc_liens",
+   "state": "AZ",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "az_lapaz_tax_deeded_land",
    "state": "AZ",
    "publication_status": "APPROVED",
@@ -106,6 +118,30 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "co_alamosa_county_held_liens",
+   "state": "CO",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "co_arapahoe_county_held_liens",
+   "state": "CO",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "co_clear_creek_county_held_liens",
    "state": "CO",
    "publication_status": "APPROVED",
@@ -136,6 +172,30 @@
   },
   {
    "source_id": "co_douglas_tax_sale_list",
+   "state": "CO",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "co_el_paso_county_held_liens",
+   "state": "CO",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "co_lake_county_held_certificates",
    "state": "CO",
    "publication_status": "APPROVED",
    "commercial_scope": "CUSTOMER_APPROVED",
@@ -515,6 +575,18 @@
    "reason": "Owner-approved for publication 2026-09-30; the county's own sold flag closes rows; county sale process recorded."
   },
   {
+   "source_id": "mi_lake_county_landbank",
+   "state": "MI",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "mi_lenawee_tax_sale",
    "state": "MI",
    "publication_status": "APPROVED",
@@ -722,6 +794,18 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "mo_jefferson_county_trustee",
+   "state": "MO",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "mo_kc_landbank",
    "state": "MO",
    "publication_status": "APPROVED",
@@ -865,6 +949,18 @@
   },
   {
    "source_id": "pa_blair_repository",
+   "state": "PA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "pa_dauphin_repository",
    "state": "PA",
    "publication_status": "APPROVED",
    "commercial_scope": "CUSTOMER_APPROVED",
@@ -1344,6 +1440,18 @@
   },
   {
    "source_id": "wi_sauk_tax_foreclosure_otp",
+   "state": "WI",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "wi_waukesha_county_owned",
    "state": "WI",
    "publication_status": "APPROVED",
    "commercial_scope": "CUSTOMER_APPROVED",

@@ -1447,9 +1447,166 @@ MN_POLK_FORFEITED = TabularConfig(
     notes="Polk County tax-forfeited property for sale by the county at the listed purchase price. Read 2026-12-16 the page "
           "states none is available.")
 
+# ---------------------------------------------------------------------------
+# County sweep, 2026-12-16 (owner: "find every listing, every PDF ... by
+# county"; same decision as 2026-10-26: INTERIM records, APPROVED, legal review
+# pending). Found by reading each county's own website; opened live, read-only,
+# that day. Owner names are never mapped.
+# ---------------------------------------------------------------------------
+
+# El Paso County (CO) Treasurer - "County Held Tax Lien List" (PDF, "updated as
+# liens are assigned"): one line per certificate - certificate, account, date,
+# rate, status, amount. The page says accounts beginning 99000 / 99001 are
+# severed mineral interests: not land, not read.
+CO_EL_PASO_COUNTY_HELD = TabularConfig(
+    source_id="co_el_paso_county_held_liens", state="CO", county="El Paso",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="certificate",
+    columns=ColumnMap(case_no=("CERTIFICATE #",), certificate_no=("CERTIFICATE #",), parcel=("ACCOUNT #",), amount=("AMOUNT",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, id_pattern=r"\d{3,4}-\d+|20\d{8}",
+    # A page header printed over a line garbles its amount: the certificate is kept without a figure.
+    line_pattern=r"(\d{3,4}-\d+|\d{10})-? R?(\d{10}) \d\d/\d\d/\d\d [\d.]+% (?:Outstanding \$([\d,]+\.\d{2})|Ce\S+ .*?) .*",
+    line_columns=("CERTIFICATE #", "ACCOUNT #", "AMOUNT"), exclude_rows=(("parcel", r"^9900[01]"),),
+    list_url="https://treasurer.elpasoco.com/county-held-tax-liens/",
+    document_url="https://epc-assets.elpasoco.com/wp-content/uploads/sites/16/County-Held-Tax-Liens.pdf",
+    columns_verified=True, project_user_agent=True,
+    notes="El Paso County Treasurer's county-held tax lien list. 'You can request to purchase one of these liens by submitting a "
+          "written request to the El Paso County Treasurer's Office.' AMOUNT kept as published; the Treasurer gives the total due.")
+
+# Arapahoe County (CO) Treasurer - "County Held Certificates available for
+# purchase" (PDF, replaced weekly, its date in the file name). The PIN is
+# printed on the first certificate of each property; certificates printed
+# without a PIN of their own are not read (their property is not stated).
+CO_ARAPAHOE_COUNTY_HELD = TabularConfig(
+    source_id="co_arapahoe_county_held_liens", state="CO", county="Arapahoe",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="certificate",
+    columns=ColumnMap(case_no=("Tax Sale Cert Number",), certificate_no=("Tax Sale Cert Number",), parcel=("PIN",),
+                      amount=("Orig Tax Sale Amt",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, id_pattern=r"\d{6,10}", document_format="pdf_text_lines",
+    line_pattern=r"(\d{9}) / \d{4} (\d{6,10}) [\d,]+ \d{1,2}/\d{1,2}/\d{4} \$([\d,]+\.\d{2}) .*",
+    line_columns=("PIN", "Tax Sale Cert Number", "Orig Tax Sale Amt"),
+    list_url="https://www.arapahoeco.gov/Your-County/County-Departments/Treasurer/Tax-Lien-Sale/Tax-Lien-Sale-Files",
+    document_link_pattern=r"County Held Certificates available for purchase",
+    list_as_of_pattern=r"(\d{8})\.pdf", list_as_of_formats=("%m%d%Y",), columns_verified=True, project_user_agent=True,
+    notes="Arapahoe County Treasurer's county-held certificates available for purchase. The figure is the certificate's original "
+          "tax sale amount as published, not the amount due today; a property may carry more certificates than the one shown.")
+
+# Alamosa County (CO) Treasurer - "Alamosa County Held Tax Lien List 10.30.26"
+# (PDF table, quarterly): LIENCERTCODE, ACCOUNTNO, LIENISSUEDATE, OWNERNAME
+# (never mapped). "This list does not have amounts due."
+CO_ALAMOSA_COUNTY_HELD = TabularConfig(
+    source_id="co_alamosa_county_held_liens", state="CO", county="Alamosa",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="certificate",
+    columns=ColumnMap(case_no=("LIENCERTCODE",), certificate_no=("LIENCERTCODE",), parcel=("ACCOUNTNO",)),
+    amount_kind=AmountKind.NOT_PUBLISHED, header_required=("LIENCERTCODE", "ACCOUNTNO"), id_pattern=r"\d[\d-]{5,}",
+    list_url="https://www.alamosacounty.org/324/County-Held-Tax-Liens",
+    document_link_pattern=r"County Held Tax Lien List", list_as_of_pattern=r"(\d{1,2}\.\d{1,2}\.\d{2,4})",
+    columns_verified=True, project_user_agent=True,
+    notes="Alamosa County Treasurer's county-held tax lien list, updated quarterly. 'Investors can view the list and assign any "
+          "county held lien to themselves' by paying the current lien amount, accrued interest and the Treasurer's fee. 'This "
+          "list does not have amounts due' - call the office for the total.")
+
+# Lake County (CO) Treasurer - "All Active County Held Liens" (PDF): certificate,
+# account, date, address, original and current purchase price, one line each.
+CO_LAKE_COUNTY_HELD = TabularConfig(
+    source_id="co_lake_county_held_certificates", state="CO", county="Lake",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="certificate",
+    columns=ColumnMap(case_no=("Certificate Number",), certificate_no=("Certificate Number",), parcel=("Account ID",),
+                      address=("Address",), amount=("Current Purchase Price",)),
+    amount_kind=AmountKind.FIXED_PURCHASE_PRICE, id_pattern=r"\d{9}|\d{4}-\d{5}", document_format="pdf_text_lines",
+    line_pattern=r"(\d{9}|\d{4}-\d{5})(?: -)? ([A-Z]\d{6}) \d\d/\d\d/\d\d (.*?) ?\$[\d,]+\.\d{2} \$([\d,]+\.\d{2})",
+    line_columns=("Certificate Number", "Account ID", "Address", "Current Purchase Price"),
+    exclude_rows=(("parcel", r"^M"),),      # M accounts are mobile homes
+    list_url="https://www.lakecountyco.com/361/County-Held-Certificates",
+    document_link_pattern=r"County Held Certificate Report", text_as_of_pattern=r"Public Trustee, (\d{1,2}/\d{1,2}/\d{2,4})",
+    columns_verified=True, project_user_agent=True,
+    notes="Lake County Treasurer's county-held certificates, 'available to anyone, other than county employees or their families'. "
+          "The figure is the list's 'Current Purchase Price' on its own date; it rises with interest. The county warns they "
+          "'tend to be on un-buildable strips or parcels of land of minimal value'.")
+
+# Greenlee County (AZ) Treasurer - "Over The Counter - Tax Lien Listing" (PDF,
+# "AS OF 12-1-2026"): parcel, owner, legal, amount on one line. The owner opens
+# the text and is skipped; the legal is kept only from its own "Section:" label.
+AZ_GREENLEE_OTC_LIENS = TabularConfig(
+    source_id="az_greenlee_otc_liens", state="AZ", county="Greenlee",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="certificate",
+    columns=ColumnMap(case_no=("PARCEL",), parcel=("PARCEL",), legal_desc=("LEGAL DESCRIPTION",), amount=("AMOUNT",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, id_pattern=r"\d{8}[A-Z]?", document_format="pdf_text_lines",
+    line_pattern=r"(\d{8}[A-Z]?) (?:.*?(Section: .*?)|.*?) ([\d,]+\.\d{1,2})(?: \*)?",
+    line_columns=("PARCEL", "LEGAL DESCRIPTION", "AMOUNT"),
+    list_url="https://greenlee.az.gov/team/treasurer/", document_link_pattern=r"Over The Counter - Tax Lien Listing",
+    text_as_of_pattern=r"AS OF (\d{1,2}-\d{1,2}-\d{4})", columns_verified=True, project_user_agent=True,
+    notes="Greenlee County Treasurer's over-the-counter tax lien listing. A * on the list means a prior-year tax, assessment or "
+          "tax sale exists. AMOUNT kept as published.")
+
+# Dauphin County (PA) Tax Claim Bureau - "Repository List" (PDF table): parcel,
+# site address, municipality, Land / building, year entered, Bid ("Bid" = a bid
+# is already in: not offered). "Minimum bid price - $2,000.00 PER PARCEL."
+PA_DAUPHIN_REPOSITORY = TabularConfig(
+    source_id="pa_dauphin_repository", state="PA", county="Dauphin",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("Parcel",), parcel=("Parcel",), address=("Site",), status=("Bid",)),
+    amount_kind=AmountKind.NOT_PUBLISHED, header_required=("Parcel", "Site", "Bid"), status_exclude=("Bid",),
+    id_pattern=r"\d{2}-\d{3}-\d{3}(?:-\d{3}-\d{4})?",
+    list_url="https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale",
+    document_link_pattern=r"^Repository List \|", text_as_of_pattern=r"updated as of (\d{1,2}/\d{1,2}/\d{4})",
+    columns_verified=True, project_user_agent=True,
+    notes="Dauphin County repository list. 'Minimum bid price - $2,000.00 PER PARCEL' plus fees, in writing with payment; the "
+          "county commissioners, school district and municipality approve. For a Harrisburg property the county asks bidders to "
+          "check the city's own requirements first. Rows the list marks 'Bid' are not shown.")
+
+# Jefferson County (MO) Delinquent Tax Trustee - "TRUSTEE MASTER LIST" (PDF
+# table): PARCEL, YEAR, AMOUNT (taxes owed), SITUS, LEGAL. Rows with an approved
+# bid waiting on payment are marked by a green or blue fill and are not read.
+MO_JEFFERSON_TRUSTEE = TabularConfig(
+    source_id="mo_jefferson_county_trustee", state="MO", county="Jefferson",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("PARCEL",), parcel=("PARCEL",), address=("SITUS",), legal_desc=("LEGAL",), amount=("AMOUNT",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, header_required=("PARCEL", "AMOUNT", "SITUS"),
+    id_pattern=r"\d{14,16}", compact=("amount",),
+    offered_fills=((1.0, 1.0, 1.0), (0.0, 0.0, 0.0), (1.0, 1.0, 0.0)),      # white, rules, yellow = new this year
+    list_url="https://www.jeffcomo.gov/213/Trustee-Property",
+    document_link_pattern=r"^Trustee Property List", columns_verified=True, project_user_agent=True,
+    notes="Jefferson County Delinquent Tax Trustee's master list. Trustee properties 'may be purchased from the County Trustee at "
+          "anytime throughout the year'. AMOUNT is the taxes owed, before fees; a lower bid may be rejected or go to the County "
+          "Council. Rows the list colours green or blue (an approved bid waiting on payment) are not shown.")
+
+# Lake County (MI) Land Bank Authority - "2027 ... CATALOG" (PDF table): PID #,
+# Township, Legal, buildable or not, Address, Price. "NFS" = not for sale. A
+# lot "ONLY PARCEL <n> CAN BUY" is offered to one neighbour, and a row without
+# a price is not offered at a figure: neither is read.
+MI_LAKE_LANDBANK = TabularConfig(
+    source_id="mi_lake_county_landbank", state="MI", county="Lake",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("PID #",), parcel=("PID #",), legal_desc=("Legal",), address=("Address",), amount=("Price",)),
+    amount_kind=AmountKind.FIXED_PURCHASE_PRICE, header_required=("PID #", "Legal", "Price"),
+    id_pattern=r"\d{2}-\d{3}-\d{3}-\d{2}", exclude_rows=(("amount", r"NFS|SOLD|^\s*-?\s*$"), ("legal_desc", r"ONLY PARCELS? .*CAN BUY")), compact=("amount",),
+    list_url="https://lakecountymi.gov/land-bank-authority/", document_link_pattern=r"Land Bank Authority Catalog",
+    columns_verified=True, project_user_agent=True,
+    notes="Lake County Land Bank Authority catalog; buyers apply on the Land Bank's own application. Price kept as published. Rows "
+          "marked NFS (not for sale), lots only one named neighbouring parcel can buy, and rows with no price are not shown. The "
+          "catalog marks most lots NB, non-buildable.")
+
+# Waukesha County (WI) Treasurer - "County-owned property available for
+# purchase" (PDF): one line per tax key with the appraisal year and value.
+WI_WAUKESHA_COUNTY_OWNED = TabularConfig(
+    source_id="wi_waukesha_county_owned", state="WI", county="Waukesha",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("TAX KEY",), parcel=("TAX KEY",), amount=("APPRAISED VALUE",)),
+    amount_kind=AmountKind.MINIMUM_PURCHASE_AMOUNT, id_pattern=r"[A-Z ]{2,6} ?\d{4}\.[\d.]+", document_format="pdf_text_lines",
+    line_pattern=r"TAX KEY: ([A-Z ]{2,6} ?\d{4}\.[\d.]+) Map Link \d{4} \$([\d,]+)", line_columns=("TAX KEY", "APPRAISED VALUE"),
+    list_url="https://www.waukeshacounty.gov/Treasurer/", document_link_pattern=r"County Owned Property for Sale",
+    list_as_of_pattern=r"as-of-(\d{6})", list_as_of_formats=("%m%d%y",), columns_verified=True, project_user_agent=True,
+    notes="Waukesha County Treasurer's county-owned property for sale: 'can be purchased for no less than the appraised value "
+          "listed', by a letter of offer; the Tax Deed Committee approves. Quit claim deed, sold as is. An appraisal more than "
+          "three years old may be redone.")
+
+COUNTY_SWEEP_SOURCES = (CO_EL_PASO_COUNTY_HELD, CO_ARAPAHOE_COUNTY_HELD, CO_ALAMOSA_COUNTY_HELD, CO_LAKE_COUNTY_HELD,
+                        AZ_GREENLEE_OTC_LIENS, PA_DAUPHIN_REPOSITORY, MO_JEFFERSON_TRUSTEE, MI_LAKE_LANDBANK,
+                        WI_WAUKESHA_COUNTY_OWNED)
+
 BIG_COUNTY_SOURCES = (LA_NORA_UNCOMMITTED, PA_PHILADELPHIA_LAMA, PA_BEAVER_REPOSITORY, PA_BLAIR_REPOSITORY,
                       PA_DELAWARE_REPOSITORY, PA_VENANGO_REPOSITORY, PA_ELK_REPOSITORY, CO_WELD_COUNTY_HELD,
-                      CO_CLEAR_CREEK_COUNTY_HELD, MN_POLK_FORFEITED)
+                      CO_CLEAR_CREEK_COUNTY_HELD, MN_POLK_FORFEITED) + COUNTY_SWEEP_SOURCES
 BIG_COUNTY_SOURCE_IDS = frozenset(c.source_id for c in BIG_COUNTY_SOURCES)
 SOURCE_READ_DAYS.update({sid: BIG_COUNTY_READ for sid in BIG_COUNTY_SOURCE_IDS})
 SOURCE_READ_EVIDENCE.update({sid: (f"live read {BIG_COUNTY_READ} of the publisher's own page and file "
@@ -1621,6 +1778,7 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("epropertyplus", MI_WAYNE_COUNTY_LANDBANK, MI_WAYNE_COUNTY_LANDBANK.portal),
            ExpansionSource("epropertyplus", MI_SAGINAW_LANDBANK, MI_SAGINAW_LANDBANK.portal),
            ExpansionSource("epropertyplus", MI_CALHOUN_LANDBANK, MI_CALHOUN_LANDBANK.portal),
+           ExpansionSource("linked_document", MI_LAKE_LANDBANK, MI_LAKE_LANDBANK.list_url),
            *(ExpansionSource("tax_sale_info", c, c.list_url) for c in MI_TSI_AUCTIONS + MI_TSI_SURPLUS)),
     "WY": (ExpansionSource("arcgis", WY_ALBANY, WY_ALBANY.layer_url),),
     "SC": (ExpansionSource("arcgis", SC_YORK, SC_YORK.layer_url),
@@ -1635,14 +1793,20 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("html_table", CO_MORGAN_DEED_AUCTIONS, CO_MORGAN_DEED_AUCTIONS.list_url),
            ExpansionSource("arcgis", CO_SAGUACHE_TAX_SALE, CO_SAGUACHE_TAX_SALE.layer_url),
            ExpansionSource("linked_document", CO_WELD_COUNTY_HELD, CO_WELD_COUNTY_HELD.list_url),
-           ExpansionSource("linked_document", CO_CLEAR_CREEK_COUNTY_HELD, CO_CLEAR_CREEK_COUNTY_HELD.list_url)),
+           ExpansionSource("linked_document", CO_CLEAR_CREEK_COUNTY_HELD, CO_CLEAR_CREEK_COUNTY_HELD.list_url),
+           ExpansionSource("pdf_text_lines", CO_EL_PASO_COUNTY_HELD, CO_EL_PASO_COUNTY_HELD.document_url),
+           ExpansionSource("linked_document", CO_ARAPAHOE_COUNTY_HELD, CO_ARAPAHOE_COUNTY_HELD.list_url),
+           ExpansionSource("linked_document", CO_ALAMOSA_COUNTY_HELD, CO_ALAMOSA_COUNTY_HELD.list_url),
+           ExpansionSource("linked_document", CO_LAKE_COUNTY_HELD, CO_LAKE_COUNTY_HELD.list_url)),
     "WI": (ExpansionSource("html_table", WI_GREEN_CURRENT, WI_GREEN_CURRENT.list_url),
            ExpansionSource("html_table", WI_GREEN_PREVIOUS, WI_GREEN_PREVIOUS.list_url),
            ExpansionSource("html_table", WI_DANE_AVAILABLE, WI_DANE_AVAILABLE.list_url),
            ExpansionSource("html_table", WI_DANE_SOLD, WI_DANE_SOLD.list_url),
-           ExpansionSource("arcgis", WI_SAUK_OFFER_TO_PURCHASE, WI_SAUK_OFFER_TO_PURCHASE.layer_url)),
+           ExpansionSource("arcgis", WI_SAUK_OFFER_TO_PURCHASE, WI_SAUK_OFFER_TO_PURCHASE.layer_url),
+           ExpansionSource("linked_document", WI_WAUKESHA_COUNTY_OWNED, WI_WAUKESHA_COUNTY_OWNED.list_url)),
     "MO": (ExpansionSource("csv", MO_STL_LRA, MO_STL_LRA.document_url),
-           ExpansionSource("epropertyplus", MO_KC_LANDBANK, MO_KC_LANDBANK.portal)),
+           ExpansionSource("epropertyplus", MO_KC_LANDBANK, MO_KC_LANDBANK.portal),
+           ExpansionSource("linked_document", MO_JEFFERSON_TRUSTEE, MO_JEFFERSON_TRUSTEE.list_url)),
     "OK": (ExpansionSource("html_table", OK_OKLAHOMA_COUNTY_OWNED, OK_OKLAHOMA_COUNTY_OWNED.list_url),
            # url = the county page every run reads; the County Owned file link comes from that page.
            *(ExpansionSource("linked_document", c, c.list_url) for c in OKTR_COUNTY_OWNED)),
@@ -1655,7 +1819,8 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("linked_document", PA_BLAIR_REPOSITORY, PA_BLAIR_REPOSITORY.list_url),
            ExpansionSource("linked_document", PA_DELAWARE_REPOSITORY, PA_DELAWARE_REPOSITORY.list_url),
            ExpansionSource("linked_document", PA_VENANGO_REPOSITORY, PA_VENANGO_REPOSITORY.list_url),
-           ExpansionSource("wp_posts", PA_ELK_REPOSITORY, PA_ELK_JSON)),
+           ExpansionSource("wp_posts", PA_ELK_REPOSITORY, PA_ELK_JSON),
+           ExpansionSource("linked_document", PA_DAUPHIN_REPOSITORY, PA_DAUPHIN_REPOSITORY.list_url)),
     "MN": (ExpansionSource("arcgis", MN_RAMSEY_TAX_FORFEIT, MN_RAMSEY_TAX_FORFEIT.layer_url),
            ExpansionSource("arcgis", MN_HUBBARD_TFL_OTC, MN_HUBBARD_TFL_OTC.layer_url),
            ExpansionSource("arcgis", MN_STPAUL_HRA, MN_STPAUL_HRA.layer_url),
@@ -1672,7 +1837,8 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
     "AZ": (ExpansionSource("browser_csv", AZ_MARICOPA_STATE_CP, AZ_MARICOPA_STATE_CP.list_url),
            ExpansionSource("pdf_table", AZ_MARICOPA_TAX_DEEDED, AZ_MARICOPA_TAX_DEEDED.document_url),
            ExpansionSource("pdf_text_lines", AZ_NAVAJO_BACK_TAX, AZ_NAVAJO_BACK_TAX.document_url),
-           ExpansionSource("pdf_text_lines", AZ_LAPAZ_TAX_DEEDED, AZ_LAPAZ_TAX_DEEDED.document_url)),
+           ExpansionSource("pdf_text_lines", AZ_LAPAZ_TAX_DEEDED, AZ_LAPAZ_TAX_DEEDED.document_url),
+           ExpansionSource("linked_document", AZ_GREENLEE_OTC_LIENS, AZ_GREENLEE_OTC_LIENS.list_url)),
     # url = the page every run reads once; each county's file link comes from that page.
     "AL": tuple(ExpansionSource("al_transcript", c, c.list_url) for c in ALT.TRANSCRIPTS),
 }

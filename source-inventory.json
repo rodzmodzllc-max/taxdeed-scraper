@@ -2120,6 +2120,28 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state AZ; last completeness UNKNOWN",
+   "county": "Greenlee",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Greenlee County - az_greenlee_otc_liens; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "county-held tax lien certificates (LIENS & CERTIFICATES)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Greenlee County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "AZ:Greenlee:az_greenlee_otc_liens",
+   "source_type": "DOCUMENT",
+   "state": "AZ",
+   "url": "https://greenlee.az.gov/team/treasurer/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state AZ; last completeness UNKNOWN",
    "county": "La Paz",
    "evidence": "LIVE CAPTURE 2026-12-10 (live read 2026-12-10: 2026 Compiled Tax Deeded Property List (dated 4-06-2026), 22 'Parcel #' lines): La Paz County - az_lapaz_tax_deeded_land; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
    "governance": "APPROVED",
@@ -2254,6 +2276,72 @@
    "source_type": "DOCUMENT",
    "state": "AZ",
    "url": "https://www.navajocountyaz.gov/197/Back-Tax-Land"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state CO; last completeness UNKNOWN",
+   "county": "Alamosa",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Alamosa County - co_alamosa_county_held_liens; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "county-held tax lien certificates (LIENS & CERTIFICATES)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Alamosa County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "CO:Alamosa:co_alamosa_county_held_liens",
+   "source_type": "DOCUMENT",
+   "state": "CO",
+   "url": "https://www.alamosacounty.org/324/County-Held-Tax-Liens"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Alamosa",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "County Held Tax Liens | Alamosa County, CO",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Alamosa County Treasurer & Public Trustee",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:CO:Alamosa:52",
+   "source_type": "GOVERNMENT",
+   "state": "CO",
+   "url": "https://www.alamosacounty.org/324/County-Held-Tax-Liens"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state CO; last completeness UNKNOWN",
+   "county": "Arapahoe",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Arapahoe County - co_arapahoe_county_held_liens; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "county-held tax lien certificates (LIENS & CERTIFICATES)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Arapahoe County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "CO:Arapahoe:co_arapahoe_county_held_liens",
+   "source_type": "DOCUMENT",
+   "state": "CO",
+   "url": "https://www.arapahoeco.gov/Your-County/County-Departments/Treasurer/Tax-Lien-Sale/Tax-Lien-Sale-Files"
   },
   {
    "access": "ACCESSIBLE",
@@ -2409,6 +2497,94 @@
    "source_type": "GOVERNMENT",
    "state": "CO",
    "url": "https://www.arcgis.com/home/item.html?id=87f9905d9faf4ae3a7a385c0707717b5"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state CO; last completeness UNKNOWN",
+   "county": "El Paso",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): El Paso County - co_el_paso_county_held_liens; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "county-held tax lien certificates (LIENS & CERTIFICATES)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "El Paso County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "CO:El Paso:co_el_paso_county_held_liens",
+   "source_type": "DOCUMENT",
+   "state": "CO",
+   "url": "https://treasurer.elpasoco.com/county-held-tax-liens/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "El Paso",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "El Paso County Held Tax Liens",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "El Paso County Treasurer",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:CO:El Paso:51",
+   "source_type": "GOVERNMENT",
+   "state": "CO",
+   "url": "https://treasurer.elpasoco.com/county-held-tax-liens/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state CO; last completeness UNKNOWN",
+   "county": "Lake",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Lake County - co_lake_county_held_certificates; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "county-held tax lien certificates (LIENS & CERTIFICATES)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Lake County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "CO:Lake:co_lake_county_held_certificates",
+   "source_type": "DOCUMENT",
+   "state": "CO",
+   "url": "https://www.lakecountyco.com/361/County-Held-Certificates"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Lake",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "County-Held Certificates | Lake County, CO",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Lake County Treasurer",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:CO:Lake:53",
+   "source_type": "GOVERNMENT",
+   "state": "CO",
+   "url": "https://www.lakecountyco.com/361/County-Held-Certificates"
   },
   {
    "access": "ACCESSIBLE",
@@ -8597,6 +8773,52 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state MI; last completeness UNKNOWN",
+   "county": "Lake",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Lake County - mi_lake_county_landbank; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Lake County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "MI:Lake:mi_lake_county_landbank",
+   "source_type": "DOCUMENT",
+   "state": "MI",
+   "url": "https://lakecountymi.gov/land-bank-authority/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Lake",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "Land Bank Authority - Lake County",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Lake County Land Bank Authority",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:MI:Lake:56",
+   "source_type": "GOVERNMENT",
+   "state": "MI",
+   "url": "https://lakecountymi.gov/land-bank-authority/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state MI; last completeness UNKNOWN",
    "county": "Lapeer",
    "evidence": "LIVE CAPTURE 2026-10-26 (live structure read 2026-10-26): Lapeer County - mi_tax_sale_info_auction; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
    "governance": "APPROVED",
@@ -10198,6 +10420,52 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state MO; last completeness UNKNOWN",
+   "county": "Jefferson",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Jefferson County - mo_jefferson_county_trustee; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Jefferson County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "MO:Jefferson:mo_jefferson_county_trustee",
+   "source_type": "DOCUMENT",
+   "state": "MO",
+   "url": "https://www.jeffcomo.gov/213/Trustee-Property"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Jefferson",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "Trustee Property | Jefferson County, MO",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Jefferson County Delinquent Tax Trustee",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:MO:Jefferson:55",
+   "source_type": "GOVERNMENT",
+   "state": "MO",
+   "url": "https://www.jeffcomo.gov/213/Trustee-Property"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state MO; last completeness UNKNOWN",
    "county": "St. Louis City",
    "evidence": "LIVE CAPTURE 2026-10-04 (GitHub Actions runs 37203515518, 37203652975, 37203694092, 37203843581, 37204541253): St. Louis City - mo_stl_lra_inventory; OWNER PUBLICATION DECISION 2026-10-26 (legal review pending); docs/available-expansion-2026-10.md",
    "governance": "APPROVED",
@@ -10789,6 +11057,52 @@
    "source_type": "GOVERNMENT",
    "state": "PA",
    "url": "https://www.blaircountypa.gov/departments/tax-claim/repository-list-sales"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Dauphin",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Dauphin County - pa_dauphin_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Dauphin County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "PA:Dauphin:pa_dauphin_repository",
+   "source_type": "DOCUMENT",
+   "state": "PA",
+   "url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Dauphin",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "Repository Sale | Dauphin County",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Dauphin County Tax Claim Bureau",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:PA:Dauphin:54",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale"
   },
   {
    "access": "ACCESSIBLE",
@@ -17317,6 +17631,52 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state WI; last completeness UNKNOWN",
+   "county": "Waukesha",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Waukesha County - wi_waukesha_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Waukesha County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "WI:Waukesha:wi_waukesha_county_owned",
+   "source_type": "DOCUMENT",
+   "state": "WI",
+   "url": "https://www.waukeshacounty.gov/Treasurer/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Waukesha",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "County-Owned Property Available for Purchase in Waukesha County, Wisconsin",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Waukesha County Treasurer",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:WI:Waukesha:57",
+   "source_type": "GOVERNMENT",
+   "state": "WI",
+   "url": "https://www.waukeshacounty.gov/Treasurer/"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "read by the value-free capture, run 37010171899; finding in data/available_discovery_evidence.csv",
    "county": "Wood",
    "evidence": "data/available_discovery_pages.csv (web search 2026-10-02): Tax-deeded parcels offered by closed bid that did not sell are offered over the counter at the Treasurer's office",
@@ -17450,25 +17810,25 @@
    "sources": 1
   },
   "AZ": {
-   "APPROVED": 5,
+   "APPROVED": 6,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 1,
    "by_type": {
-    "DOCUMENT": 5,
+    "DOCUMENT": 6,
     "GIS": 1
    },
-   "sources": 6
+   "sources": 7
   },
   "CO": {
-   "APPROVED": 15,
+   "APPROVED": 22,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
-    "DOCUMENT": 3,
+    "DOCUMENT": 7,
     "GIS": 3,
-    "GOVERNMENT": 9
+    "GOVERNMENT": 12
    },
-   "sources": 15
+   "sources": 22
   },
   "FL": {
    "APPROVED": 192,
@@ -17497,16 +17857,16 @@
    "sources": 12
   },
   "MI": {
-   "APPROVED": 100,
+   "APPROVED": 102,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 2,
    "by_type": {
     "AUCTION_VENDOR": 83,
-    "DOCUMENT": 1,
+    "DOCUMENT": 2,
     "GIS": 5,
-    "GOVERNMENT": 13
+    "GOVERNMENT": 14
    },
-   "sources": 102
+   "sources": 104
   },
   "MN": {
    "APPROVED": 15,
@@ -17520,15 +17880,15 @@
    "sources": 15
   },
   "MO": {
-   "APPROVED": 7,
+   "APPROVED": 9,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
-    "DOCUMENT": 1,
+    "DOCUMENT": 2,
     "GIS": 2,
-    "GOVERNMENT": 4
+    "GOVERNMENT": 5
    },
-   "sources": 7
+   "sources": 9
   },
   "NATIONAL": {
    "APPROVED": 3,
@@ -17552,15 +17912,15 @@
    "sources": 10
   },
   "PA": {
-   "APPROVED": 22,
+   "APPROVED": 24,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
-    "DOCUMENT": 8,
+    "DOCUMENT": 9,
     "GIS": 2,
-    "GOVERNMENT": 12
+    "GOVERNMENT": 13
    },
-   "sources": 22
+   "sources": 24
   },
   "SC": {
    "APPROVED": 12,
@@ -17608,14 +17968,15 @@
    "sources": 1
   },
   "WI": {
-   "APPROVED": 6,
+   "APPROVED": 8,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 4,
    "by_type": {
+    "DOCUMENT": 1,
     "GIS": 1,
-    "GOVERNMENT": 9
+    "GOVERNMENT": 10
    },
-   "sources": 10
+   "sources": 12
   },
   "WV": {
    "APPROVED": 0,

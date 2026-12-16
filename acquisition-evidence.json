@@ -54,6 +54,34 @@
   },
   {
    "state": "CO",
+   "source_id": "co_alamosa_county_held_liens",
+   "county": "Alamosa",
+   "path_type": "county_instructions",
+   "process_url": "https://www.alamosacounty.org/324/County-Held-Tax-Liens",
+   "purchase_evidence_url": "https://www.alamosacounty.org/324/County-Held-Tax-Liens",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "County Held Tax Liens | Alamosa County, CO",
+   "purchase_instructions": "If you find a parcel you are interested in, please contact our office for an up to date total.",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "instructions",
+     "phone"
+    ],
+    "office": "Alamosa County Treasurer & Public Trustee",
+    "phone": "719-589-3626",
+    "steps": [
+     "Find the lien on the county's list",
+     "Call the office for the current total",
+     "Pay the lien amount, accrued interest and the Treasurer's fee"
+    ],
+    "evidence_url": "https://www.alamosacounty.org/324/County-Held-Tax-Liens",
+    "observed_on": "2026-12-16"
+   }
+  },
+  {
+   "state": "CO",
    "source_id": "co_clear_creek_county_held_liens",
    "county": "Clear Creek",
    "path_type": "in_person",
@@ -101,6 +129,58 @@
     ],
     "evidence_url": "https://www.douglasco.gov/documents/request-for-assignment-of-county-held.pdf/",
     "observed_on": "2026-10-01"
+   }
+  },
+  {
+   "state": "CO",
+   "source_id": "co_el_paso_county_held_liens",
+   "county": "El Paso",
+   "path_type": "county_instructions",
+   "process_url": "https://treasurer.elpasoco.com/county-held-tax-liens/",
+   "purchase_evidence_url": "https://treasurer.elpasoco.com/county-held-tax-liens/",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "El Paso County Held Tax Liens",
+   "purchase_instructions": "You can request to purchase one of these liens by submitting a written request to the El Paso County Treasurer's Office.",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "instructions"
+    ],
+    "office": "El Paso County Treasurer",
+    "steps": [
+     "Check the property in the Assessor's records",
+     "Send a written request to the Treasurer's Office",
+     "The Treasurer gives the total due"
+    ],
+    "evidence_url": "https://treasurer.elpasoco.com/county-held-tax-liens/",
+    "observed_on": "2026-12-16"
+   }
+  },
+  {
+   "state": "CO",
+   "source_id": "co_lake_county_held_certificates",
+   "county": "Lake",
+   "path_type": "county_instructions",
+   "process_url": "https://www.lakecountyco.com/361/County-Held-Certificates",
+   "purchase_evidence_url": "https://www.lakecountyco.com/361/County-Held-Certificates",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "County-Held Certificates | Lake County, CO",
+   "purchase_instructions": "To purchase a county-held certificate, you must pay the county the value of the certificate.",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "instructions"
+    ],
+    "office": "Lake County Treasurer",
+    "steps": [
+     "Research the parcel in the Assessor's records",
+     "Confirm the certificate's value with the Treasurer",
+     "Pay it and give the name and mailing details for the certificate"
+    ],
+    "evidence_url": "https://www.lakecountyco.com/361/County-Held-Certificates",
+    "observed_on": "2026-12-16"
    }
   },
   {
@@ -780,6 +860,36 @@
   },
   {
    "state": "MI",
+   "source_id": "mi_lake_county_landbank",
+   "county": "Lake",
+   "path_type": "county_instructions",
+   "process_url": "https://lakecountymi.gov/land-bank-authority/",
+   "purchase_evidence_url": "https://lakecountymi.gov/land-bank-authority/",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Land Bank Authority - Lake County",
+   "purchase_instructions": "Land Bank Authority Application",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "instructions",
+     "phone",
+     "in_person"
+    ],
+    "office": "Lake County Land Bank Authority",
+    "address": "800 Tenth St, Suite 210, Baldwin, MI 49304",
+    "phone": "231-745-4622",
+    "steps": [
+     "Choose a parcel in the catalog",
+     "Complete the Land Bank Authority Application",
+     "The Land Bank decides"
+    ],
+    "evidence_url": "https://lakecountymi.gov/land-bank-authority/",
+    "observed_on": "2026-12-16"
+   }
+  },
+  {
+   "state": "MI",
    "source_id": "mi_lenawee_tax_sale",
    "county": "Lenawee",
    "path_type": "county_instructions",
@@ -848,6 +958,37 @@
     ],
     "evidence_url": "https://www.ramseycountymn.gov/residents/property-home/taxes-values/productive-properties/tax-forfeited-public-sales/spring-2026-tax-forfeited-land-online-auction/over-counter-property-list",
     "observed_on": "2026-10-26"
+   }
+  },
+  {
+   "state": "MO",
+   "source_id": "mo_jefferson_county_trustee",
+   "county": "Jefferson",
+   "path_type": "county_instructions",
+   "process_url": "https://www.jeffcomo.gov/213/Trustee-Property",
+   "purchase_evidence_url": "https://www.jeffcomo.gov/213/Trustee-Property",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Trustee Property | Jefferson County, MO",
+   "purchase_instructions": "You should contact the Trustee for the total amount due by email",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "instructions",
+     "email",
+     "phone"
+    ],
+    "office": "Jefferson County Delinquent Tax Trustee",
+    "phone": "636-797-6292",
+    "email": "sakost@jeffcomo.org",
+    "steps": [
+     "Contact the Trustee for the total amount due",
+     "Send the Trustee Bid Form",
+     "At or above taxes, fees and costs the Trustee can finalize; a lower bid may go to the County Council",
+     "The county issues a Trustee's Deed with no guarantee of clear title"
+    ],
+    "evidence_url": "https://www.jeffcomo.gov/213/Trustee-Property",
+    "observed_on": "2026-12-16"
    }
   },
   {
@@ -951,6 +1092,34 @@
      "Return them to the Tax Claim Bureau, which accepts or rejects the offer"
     ],
     "evidence_url": "https://www.blaircountypa.gov/departments/tax-claim/repository-list-sales",
+    "observed_on": "2026-12-16"
+   }
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_dauphin_repository",
+   "county": "Dauphin",
+   "path_type": "county_instructions",
+   "process_url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale",
+   "purchase_evidence_url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Repository Sale | Dauphin County",
+   "purchase_instructions": "A bid must be presented in writing with payment to the Bureau",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "instructions"
+    ],
+    "office": "Dauphin County Tax Claim Bureau",
+    "payment": "$2,000.00 minimum per parcel plus fees, with the bid",
+    "steps": [
+     "For a Harrisburg property, check the city's bidder requirements first",
+     "Complete the county's forms",
+     "Present a written bid of at least $2,000 per parcel plus fees, with payment",
+     "The county commissioners, school district and municipality approve or refuse"
+    ],
+    "evidence_url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale",
     "observed_on": "2026-12-16"
    }
   },
@@ -1444,6 +1613,37 @@
     ],
     "evidence_url": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase",
     "observed_on": "2026-12-01"
+   }
+  },
+  {
+   "state": "WI",
+   "source_id": "wi_waukesha_county_owned",
+   "county": "Waukesha",
+   "path_type": "county_instructions",
+   "process_url": "https://www.waukeshacounty.gov/Treasurer/",
+   "purchase_evidence_url": "https://www.waukeshacounty.gov/Treasurer/",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "County-Owned Property Available for Purchase in Waukesha County, Wisconsin",
+   "purchase_instructions": "Offers to purchase can be submitted in the form of a letter",
+   "purchase_path_observed_on": "2026-12-16",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "instructions",
+     "phone",
+     "in_person"
+    ],
+    "office": "Waukesha County Treasurer",
+    "address": "515 W. Moreland Blvd., Room 148, Waukesha, WI 53188",
+    "phone": "(262) 548-7033",
+    "steps": [
+     "Write a letter of offer with the tax key number and the name(s) for the deed",
+     "Include 10% earnest money over $10,000, or full payment under $10,000",
+     "The Tax Deed Committee approves",
+     "The county records a Quit Claim Deed"
+    ],
+    "evidence_url": "https://www.waukeshacounty.gov/Treasurer/",
+    "observed_on": "2026-12-16"
    }
   }
  ],
@@ -3222,6 +3422,19 @@
   },
   {
    "state": "MI",
+   "source_id": "mi_lake_county_landbank",
+   "county": "Lake",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Land Bank Authority - Lake County",
+   "attempted_on": "2026-12-16",
+   "authority_type": "county_land_bank",
+   "authority": "Lake County Land Bank Authority",
+   "path_type": "county_instructions",
+   "scope": "source"
+  },
+  {
+   "state": "MI",
    "source_id": "mi_oceana_landbank",
    "county": "Oceana",
    "status": "VERIFIED",
@@ -3430,6 +3643,19 @@
   },
   {
    "state": "MO",
+   "source_id": "mo_jefferson_county_trustee",
+   "county": "Jefferson",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Trustee Property | Jefferson County, MO",
+   "attempted_on": "2026-12-16",
+   "authority_type": "other_government",
+   "authority": "Jefferson County Delinquent Tax Trustee",
+   "path_type": "county_instructions",
+   "scope": "source"
+  },
+  {
+   "state": "MO",
    "source_id": "mo_kc_landbank",
    "county": "Jackson",
    "status": "NOT_FOUND",
@@ -3566,6 +3792,19 @@
    "authority_type": "other_government",
    "authority": "Blair County Tax Claim Bureau",
    "path_type": "application_download",
+   "scope": "source"
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_dauphin_repository",
+   "county": "Dauphin",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Repository Sale | Dauphin County",
+   "attempted_on": "2026-12-16",
+   "authority_type": "other_government",
+   "authority": "Dauphin County Tax Claim Bureau",
+   "path_type": "county_instructions",
    "scope": "source"
   },
   {
@@ -4889,6 +5128,19 @@
    "authority_type": "county_treasurer",
    "authority": "Sauk County Treasurer",
    "path_type": "application_download",
+   "scope": "source"
+  },
+  {
+   "state": "WI",
+   "source_id": "wi_waukesha_county_owned",
+   "county": "Waukesha",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "County-Owned Property Available for Purchase in Waukesha County, Wisconsin",
+   "attempted_on": "2026-12-16",
+   "authority_type": "county_treasurer",
+   "authority": "Waukesha County Treasurer",
+   "path_type": "county_instructions",
    "scope": "source"
   }
  ]

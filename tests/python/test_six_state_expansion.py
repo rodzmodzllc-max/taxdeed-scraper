@@ -107,6 +107,15 @@ NEW_SOURCE_HOSTS = {   # new-sources sprint 2026-10-26 (owner decision; docs/new
     "co_weld_county_held_liens": "https://www.weld.gov/",
     "co_clear_creek_county_held_liens": "https://clearcreekcounty.us/",
     "mn_polk_tax_forfeited": "https://www.polkcountymn.gov/",
+    "co_el_paso_county_held_liens": "https://epc-assets.elpasoco.com/",       # county sweep 2026-12-16
+    "co_arapahoe_county_held_liens": "https://www.arapahoeco.gov/",
+    "co_alamosa_county_held_liens": "https://www.alamosacounty.org/",
+    "co_lake_county_held_certificates": "https://www.lakecountyco.com/",
+    "az_greenlee_otc_liens": "https://greenlee.az.gov/",
+    "pa_dauphin_repository": "https://www.dauphincounty.gov/",
+    "mo_jefferson_county_trustee": "https://www.jeffcomo.gov/",
+    "mi_lake_county_landbank": "https://lakecountymi.gov/",
+    "wi_waukesha_county_owned": "https://www.waukeshacounty.gov/",
 }
 FIVE_STATE_HOSTS = {
     "co_douglas_county_held_liens": "https://services.arcgis.com/seTexOicoRXDvRsJ/",
@@ -179,7 +188,9 @@ def test_r02_every_config_is_column_verified_and_pinned_to_its_host():
     # Certificates only where the county itself publishes certificates.
     kinds = {src.config.source_id: src.config.record_source for srcs in EX.SOURCES.values() for src in srcs}
     certs = {"co_morgan_county_held_certificates", "co_douglas_county_held_liens", "az_maricopa_state_cp_list",
-             "co_weld_county_held_liens", "co_clear_creek_county_held_liens"}   # + 2026-12-16
+             "co_weld_county_held_liens", "co_clear_creek_county_held_liens",
+             "co_el_paso_county_held_liens", "co_arapahoe_county_held_liens", "co_alamosa_county_held_liens",
+             "co_lake_county_held_certificates", "az_greenlee_otc_liens"}   # + 2026-12-16
     assert {kinds[k] for k in certs} == {"certificate"}
     # AVAILABLE only where the source itself offers government-held property (the AVAILABLE sprint's sources).
     available = EX.AVAILABLE_SPRINT_SOURCE_IDS | EX.AVAILABLE_FIVE_SOURCE_IDS | EX.TN_SOURCE_IDS | {"az_maricopa_tax_deeded_land", "al_ador_transcripts"}

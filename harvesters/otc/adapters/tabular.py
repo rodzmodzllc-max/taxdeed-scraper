@@ -213,6 +213,10 @@ class TabularConfig:
     # The county page and its file are requested as taxdeed-scraper/1.0 (every
     # source added since 2026-12-16), not with browser headers.
     project_user_agent: bool = False
+    # Cell fill colours (RGB, 0-1) under which a row of a PDF table is still
+    # offered; a row on any OTHER fill is marked by the county and is not read
+    # (Jefferson MO: green / blue = "an approved bid waiting on" payment).
+    offered_fills: tuple[tuple[float, float, float], ...] = ()
 
 
 def listed_ids(text: str, column: str) -> set[str]:
@@ -558,6 +562,24 @@ def pdf_table_rows(data: bytes) -> list[list[str]]:
             for table in page.extract_tables() or []:
                 rows.extend([[c if c is not None else "" for c in r] for r in table])
     return rows
+
+
+def pdf_marked_ids(data: bytes, id_pattern: str, offered_fills) -> set[str]:
+    """Identifiers printed on a cell fill that is not one of `offered_fills`."""
+    import pdfplumber  # noqa: PLC0415
+    marked: set[str] = set()
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        for page in pdf.pages:
+            words = [w for w in page.extract_words() if re.fullmatch(id_pattern, w["text"])]
+            for r in page.rects:
+                c = r.get("non_stroking_color")
+                c = tuple(c) * 3 if isinstance(c, (tuple, list)) and len(c) == 1 else c
+                if not r.get("fill") or not isinstance(c, (tuple, list)) or len(c) != 3 or r["height"] < 4:
+                    continue
+                if any(all(abs(a - b) <= 0.05 for a, b in zip(c, ok)) for ok in offered_fills):
+                    continue
+                marked |= {w["text"] for w in words if r["top"] <= (w["top"] + w["bottom"]) / 2 <= r["bottom"]}
+    return marked
 
 
 _SPACED_MONEY = re.compile(r"\d[\d ,]*\.\d{2}")
