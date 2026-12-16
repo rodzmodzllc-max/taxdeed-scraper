@@ -4449,3 +4449,17 @@ Master plan section 2 ("Beginner friction"). Stable facts:
   "County value (YYYY)"; `tierSize()` prefixes "Lot". A stale row never shows a "Current" source-health chip
   (`data-health="ROW_STALE"`, unless `last_seen_at` is fresh). The free tier shows "How to acquire" (the process).
 - Test: `tests/audit/one-saved.mjs`.
+
+## Signed-in review: one answer per fact (2026-12-15, frontend, sw v250)
+
+- **Sale rules come from one lookup.** `saleRulesFor(p)` (app.js) reads `buyers-guide.json` (county answer, else statewide) for
+  register / deposit / payment. The card, the record, the Guided page, the county page and "Check before you bid" all use it. "Not
+  confirmed" is only for a rule with no VERIFIED answer.
+- **Guided steps follow the acquisition mode** (`guidedStages`): apply, bid, or wait for a resale and bid.
+- **A list's empty case** is `ZERO_CASE_COPY`: one true reason per case, in plain words. Never "ledger" or "source implemented".
+- **No estimated interest or total on a certificate**, on any surface or export.
+- **lang.js never translates a place name**: the words before "County" / "Parish" in a pattern are copied (`placeGroups`).
+- **Alert wording** comes from `alertWays()`; codes become words in `alertDetailText()`.
+- **The private note is first** (`research_items`); team notes are closed and labelled as shared.
+- Search offers places from the repository's own files (`gsPlaces`), else the other states with the same words.
+- Check: `tests/audit/signed-in-review.mjs`.

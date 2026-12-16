@@ -207,7 +207,7 @@ for (const [w, h, page] of [[320, 640, 'index.html#/auctions'], [360, 780, 'inde
       names: [...bar.querySelectorAll('.nb-name')].every(n => n.scrollHeight <= n.clientHeight + 1) };
   });
   check(`fits_${w}x${h}`, r.noScroll && r.fits && r.h <= 80 && r.v === r.h + 'px' && r.names, r);
-  if (page.startsWith('tx')) check('txFullNameInLabel', /^Redeemable Deeds, /.test(await pg.locator('#navBottom [data-nav-ledger="certificate"]').getAttribute('aria-label')), null);
+  if (page.startsWith('tx')) check('txFullNameInLabel', /^Liens & Certificates, /.test(await pg.locator('#navBottom [data-nav-ledger="certificate"]').getAttribute('aria-label')), null);
   await pg.context().close();
 }
 

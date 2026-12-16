@@ -81,13 +81,13 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
   // stage nodes, still flipped, button pressed.
   await pg.locator('.xpt-deck .xpt-placard .face.front').click();
   await pg.waitForTimeout(800);
-  await pg.evaluate(() => { const b = document.querySelector('.xpt-deck .xpt-placard [data-action="bidlist"]'); scrollBy(0, b.getBoundingClientRect().top - (innerHeight - 250)); });
+  await pg.evaluate(() => { const b = document.querySelector('.xpt-deck .xpt-placard .acts [data-action="bidlist"]'); scrollBy(0, b.getBoundingClientRect().top - (innerHeight - 250)); });
   await pg.waitForTimeout(300);
   await pg.evaluate(() => { window.__auditRoot = document.querySelector('#xpStage > .xpt'); window.__auditCard = document.querySelector('.xpt-deck .xpt-placard'); });
-  const w0 = await pg.evaluate(() => ({ y: Math.round(scrollY), top: Math.round(document.querySelector('.xpt-deck .xpt-placard [data-action="bidlist"]').getBoundingClientRect().top) }));
-  await tap(pg, '.xpt-deck .xpt-placard [data-action="bidlist"]', touch);
+  const w0 = await pg.evaluate(() => ({ y: Math.round(scrollY), top: Math.round(document.querySelector('.xpt-deck .xpt-placard .acts [data-action="bidlist"]').getBoundingClientRect().top) }));
+  await tap(pg, '.xpt-deck .xpt-placard .acts [data-action="bidlist"]', touch);
   await pg.waitForTimeout(1200);
-  const w1 = await pg.evaluate(() => { const b = document.querySelector('.xpt-deck .xpt-placard [data-action="bidlist"]');
+  const w1 = await pg.evaluate(() => { const b = document.querySelector('.xpt-deck .xpt-placard .acts [data-action="bidlist"]');
     return { y: Math.round(scrollY), top: Math.round(b.getBoundingClientRect().top), pressed: b.getAttribute('aria-pressed'),
       sameRoot: document.querySelector('#xpStage > .xpt') === window.__auditRoot, sameCard: document.querySelector('.xpt-deck .xpt-placard') === window.__auditCard,
       flipped: !!document.querySelector('.xpt-deck .xpt-placard.flipped'), tileRibbon: !!document.querySelector('.xpt-mini.on .rib') }; });

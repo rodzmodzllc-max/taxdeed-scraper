@@ -50,9 +50,9 @@ def test_n01_shell_navigation_pages_ledger_entries_and_actions_on_both_pages():
 
 
 def test_n02_ledger_selector_lives_inside_the_list_page_and_names_all_three_ledgers():
-    # Texas's third slot keeps its own existing name (Redeemable Deeds - the
-    # ledgerCopy() tx override); no Texas certificate ledger is invented.
-    for html, cert_label in ((INDEX, "Liens &amp; Certificates"), (TX, "Redeemable Deeds")):
+    # Texas's third slot has the same name as everywhere; its page says Texas
+    # sells no certificates (ledgerCopy() notSold).
+    for html, cert_label in ((INDEX, "Liens &amp; Certificates"), (TX, "Liens &amp; Certificates")):
         page = html[html.index('id="pageList"'):html.index('id="pageMap"')]
         assert 'id="ledgerTabs"' in page and 'id="regionTabs"' not in page      # the state is the header's #stateSelect
         assert [m for m in re.findall(r'class="ledger-tab" data-ledger="([a-z]+)"', page)] == ["auction", "laft", "certificate"]
@@ -60,12 +60,12 @@ def test_n02_ledger_selector_lives_inside_the_list_page_and_names_all_three_ledg
 
 
 def test_n03_map_page_carries_state_ledger_county_context_and_selectors():
-    for html, cert_label in ((INDEX, "Liens &amp; Certificates"), (TX, "Redeemable Deeds")):
+    for html, cert_label in ((INDEX, "Liens &amp; Certificates"), (TX, "Liens &amp; Certificates")):
         page = html[html.index('id="pageMap"'):]
         assert 'id="mapCountySelect"' in page and 'id="mapLedgerPills"' in page
         assert 'id="mapStateSelect"' not in page and 'id="mapContextState"' not in page   # no competing state control / badge
         assert 'id="mapContextLedger"' not in page and 'id="mapContextCounty"' not in page  # Remediation: the toolbar controls are the one display
-        assert "All Ledgers</button>" in page and cert_label + "</button>" in page
+        assert "All lists</button>" in page and cert_label + "</button>" in page
         assert 'id="mapPageState"' not in page                       # the "Map · Florida" label is gone
     # The pills are exactly: the aggregation plus the three backend ledgers.
     assert re.findall(r'#mapLedgerPills|data-ledger="(all|auction|laft|certificate)"', INDEX[INDEX.index('id="mapLedgerPills"'):INDEX.index('id="mapWatchlistOnly"')]) == ["all", "auction", "laft", "certificate"]
@@ -167,6 +167,6 @@ def test_n09_watchlist_folds_the_same_parcel_across_ledgers_and_is_a_destination
 
 
 def test_n10_service_worker_bumped_and_root_mirror_matches_public():
-    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v249"') == 1
+    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v250"') == 1
     for f in ("app.js", "styles.css", "sw.js", "index.html", "tx.html", "explore.css"):
         assert (REPO / f).read_bytes() == (REPO / "public" / f).read_bytes(), f

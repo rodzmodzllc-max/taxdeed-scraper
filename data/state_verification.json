@@ -5,7 +5,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 0,
    "NOT_VERIFIED": 0,
-   "PASS": 6
+   "PASS": 5
   },
   "AL": {
    "BLOCKED": 0,
@@ -2632,13 +2632,6 @@
    "subject": "Failed to sell at auction; the taxing unit now holds it. Whether and how the uni"
   },
   {
-   "check": "copy_law_claims",
-   "detail": "discloses the claim is not verified: 34.21",
-   "state": "*",
-   "status": "PASS",
-   "subject": "A deed you already own, still subject to the former owner's right to redeem it f"
-  },
-  {
    "check": "zero_state_cases",
    "detail": "every zero case has customer copy: NOT_OFFERED, NO_CURRENT_INVENTORY, COUNTY_DEPENDENT, NOT_VERIFIED, NOT_IMPLEMENTED, SOURCE_RESTRICTED, SOURCE_FAILURE, WITHHELD",
    "state": "*",
@@ -2670,6 +2663,6 @@
   "FAIL": 0,
   "NOT_APPLICABLE": 23,
   "NOT_VERIFIED": 57,
-  "PASS": 302
+  "PASS": 301
  }
 }

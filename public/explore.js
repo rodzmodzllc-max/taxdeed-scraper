@@ -1997,7 +1997,7 @@ function updateSummary(byCounty) {
   if (note) {
     note.textContent = zoomCounty
       ? "Pins are the geocoded parcel locations we hold. Properties without coordinates are listed above but not pinned."
-      : "Bubbles are county totals of the records that match your filters, listings, auctions and liens together when All ledgers is selected. They are not exact parcel locations, and records without coordinates are counted here but not pinned.";
+      : "Bubbles are county totals of the records that match your filters, listings, auctions and liens together when All lists is selected. They are not exact parcel locations, and records without coordinates are counted here but not pinned.";
   }
   const hint = $("exploreMapHint");
   if (hint) {

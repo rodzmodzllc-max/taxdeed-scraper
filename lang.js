@@ -34,8 +34,23 @@
     return s.replace(/[@#]/g, function (c) { return c === "@" ? (held.dates[d++] || "") : (held.numbers[n] === undefined ? "" : held.numbers[n++]); }).replace(/№/g, "#");
   }
   function spanishDates(s) { return s.replace(DATE, function (m, mon, d, y) { return d + " " + MONTHS[mon] + (y ? " " + y : ""); }); }
+  // A place name is a name: the part of a pattern that stands right before
+  // "County" or "Parish" is copied, never looked up ("Clay" is not clay).
+  function placeGroups(src) {
+    var out = {}, open = [], n = 0;
+    for (var i = 0; i < src.length; i++) {
+      var c = src[i];
+      if (c === "\\") { i++; continue; }
+      if (c === "[") { while (src[++i] !== "]") if (src[i] === "\\") i++; continue; }
+      if (c === "(") open.push(src[i + 1] === "?" ? 0 : ++n);
+      else if (c === ")") { var g = open.pop(); if (g && /^ (?:\((?:\?:)?)?(?:County|Parish)\b/.test(src.slice(i + 1))) out[g] = true; }
+    }
+    return out;
+  }
   function exact(s) {
-    var held = { dates: [], numbers: [] }, key = keyOf(s, held), hit = strings.get(key);
+    var held = { dates: [], numbers: [] }, key = keyOf(s, held), hit = strings.get(s);   // "1 new": one has its own wording
+    if (hit !== undefined) return hit;
+    hit = strings.get(key);
     if (hit === undefined) {
       hit = lower.get(key.toLowerCase());
       if (hit !== undefined && key === key.toUpperCase() && /[A-Z]{3}/.test(key)) hit = hit.toUpperCase();
@@ -52,7 +67,7 @@
     }
     for (var i = 0; i < patterns.length; i++) {
       var p = patterns[i].re.exec(s);
-      if (p) return s.replace(patterns[i].re, function () { var a = arguments; return patterns[i].to.replace(/\$(\d)/g, function (_, n) { var v = a[n] || ""; return exact(v) || spanishDates(v); }); });
+      if (p) return s.replace(patterns[i].re, function () { var a = arguments; return patterns[i].to.replace(/\$(\d)/g, function (_, n) { var v = a[n] || ""; return patterns[i].place[n] ? v : exact(v) || spanishDates(v); }); });
     }
     if (DATE.test(s) && s.replace(DATE, "").replace(/[\s,–-]/g, "") === "") { DATE.lastIndex = 0; var h = { dates: [], numbers: [] }; return fill(keyOf(s, h), h); }
     DATE.lastIndex = 0;
@@ -134,7 +149,7 @@
   function start() {
     strings = new Map(Object.entries(window.TDW_ES.strings));
     lower = new Map(); strings.forEach(function (v, k) { lower.set(k.toLowerCase(), v); });
-    patterns = window.TDW_ES.patterns.map(function (p) { return { re: new RegExp("^" + p[0] + "$"), to: p[1] }; });
+    patterns = window.TDW_ES.patterns.map(function (p) { return { re: new RegExp("^" + p[0] + "$"), to: p[1], place: placeGroups(p[0]) }; });
     if (window.TDW_ES.terms) {
       termKeys = window.TDW_ES.terms.map(function (t) { return t[0]; });
       terms = new RegExp(window.TDW_ES.terms.map(function (t) { return "(" + t[1] + ")"; }).join("|"), "gi");

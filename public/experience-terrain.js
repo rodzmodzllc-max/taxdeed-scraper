@@ -682,7 +682,7 @@ function liensView(rows, api, enter) {
     <div class="xt-strata">${html}</div>
     <section class="xt-bedrock" aria-label="About these records">
       <div class="xt-ruleline"></div>
-      <span class="xt-lbl">Bedrock · what this ledger never shows</span>
+      <span class="xt-lbl">Bedrock · what this list never shows</span>
       <p>No accrued interest, value, returns or computed expiry. An expiry appears only when the source publishes it. A certificate that leaves a list is never called sold: redeemed, assigned or expired is shown only when the source says so.</p>
     </section>
   </div>`;

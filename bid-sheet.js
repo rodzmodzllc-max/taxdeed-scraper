@@ -116,12 +116,29 @@ export function buildIcs(events, now) {
 // Buyer's Guide questions worth putting to the office, per ledger. The
 // wording, and the answer where one was read from an official page, are the
 // guide's own.
+// The one lookup behind every "how do I register, what deposit, how do I pay"
+// answer in the app (2026-12-15): the property page, the Guided checklist, the
+// cards, the county page and this sheet all read it. A part is null when the
+// guide holds no VERIFIED answer, or when the dates it prints belong to
+// another year's sale.
+export function saleRules(model, county, saleDate) {
+  const rule = id => {
+    const a = model && model.answer({ id, topics: [] }, county);
+    if (!a || a.status !== "VERIFIED" || !a.answer) return null;
+    const years = a.answer.match(/\b20\d\d\b/g);
+    if (years && saleDate && !years.includes(String(saleDate).slice(0, 4))) return null;
+    return { text: a.answer, short: firstSentence(a.answer), scope: a.scope, url: a.source_url || "", title: a.source_title || "", readOn: a.verified_on || "" };
+  };
+  const reg = registrationFor(model, county, saleDate);
+  return { register: reg ? Object.assign(reg, { short: firstSentence(reg.text) }) : null, deposit: rule("deposit"), pay: rule("pay_after_win") };
+}
+
 export const OFFICE_QUESTIONS = {
   AUCTIONS: ["deposit", "extra_costs", "pay_after_win", "what_you_get", "redemption_after_sale", "liens_survive", "title", "occupied"],
   AVAILABLE: ["extra_costs", "pay", "what_you_get", "liens_survive", "title", "inspect", "refunds"],
   LIENS_CERTIFICATES: ["costs", "redemption_period", "if_not_redeemed", "expiry", "risks"]
 };
-async function guideModel(state, ledger) {
+export async function guideModel(state, ledger) {
   try { const d = await loadGuide(); return d && d.guide ? ledgerModel(d, state, ledger) : null; } catch { return null; }
 }
 
@@ -168,12 +185,6 @@ export function sheetHtml(ctx, model) {
     return tick("sheet.q_" + q.id, q.question, known ? `${a.scope === "county" ? "Published by the county" : "Statewide rule"}: ${firstSentence(a.answer)}` : "", known ? a.source_url : "", known ? a.source_title || "Official page" : "", true);
   }).join("");
 
-  // The record's own gap list does not know the Buyer's Guide. Where the guide
-  // holds the registration, deposit and payment answers, the sheet must not
-  // call those rules unverified.
-  const rulesKnown = reg && ["deposit", "pay_after_win"].every(id => { const a = model.answer({ id, topics: [] }, ctx.county); return a && a.status === "VERIFIED" && a.answer; });
-  const gaps = ctx.gaps.filter(g => !(rulesKnown && /^Registration, deposit and payment rules/.test(g)));
-
   return `<header class="bs-head"><p class="bs-kicker">${e(ctx.kind)} · ${e(ctx.place)}</p><h2 id="bsTitle">${e(ctx.heading)}</h2><p class="bs-prop">${e(ctx.title)}</p>
     ${ctx.warning ? `<p class="bs-warn">${e(ctx.warning)}</p>` : ""}
     <p class="bs-meta"><span data-bs-count></span><span data-bs-store></span></p></header>
@@ -184,7 +195,7 @@ export function sheetHtml(ctx, model) {
     ${section("records", "3. Search the records for liens", ctx.recordsHtml + list(tasks(risk(["liens", "title"]))))}
     ${section("map", "4. Flood zone, map and pictures", facts(ctx.map.map(([k, v]) => [k, e(v)])) + list(tasks(risk(["flood", "see", "parcel"]))) +
       (ctx.mapLinks.length ? `<ul class="bs-links">${ctx.mapLinks.map(([l, h]) => `<li>${link(h, l)}</li>`).join("")}</ul>` : ""))}
-    ${section("gaps", "5. What is not known", `<ul class="bs-gaps">${gaps.concat("TAXACQ does not track liens, judgments, foreclosure cases or code violations").map(g => `<li>${e(g)}</li>`).join("")}</ul>`)}
+    ${section("gaps", "5. What is not known", `<ul class="bs-gaps">${ctx.gaps.concat("TAXACQ does not track liens, judgments, foreclosure cases or code violations").map(g => `<li>${e(g)}</li>`).join("")}</ul>`)}
     ${section("office", "6. Ask the county office", officeHtml + list(tick("sheet.still", ctx.stillQuestion, "", "", "", true) + questions))}
     <footer class="bs-foot"><p><b>TAXACQ does not check title.</b> This sheet gathers what the official sources publish and what is still open. It is not a title search, legal advice or a recommendation to buy.</p>
     <p class="bs-printed">${e(ctx.printed)}</p></footer>`;

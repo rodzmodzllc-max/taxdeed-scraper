@@ -534,6 +534,12 @@ function stateUnit(ctx, code) {
   return (s && s.unit ? String(s.unit) : "County").toLowerCase();
 }
 
+// An unconfirmed kind of sale that an official page still describes (its local
+// name or its facts, with the page linked) is never told "we have not confirmed
+// this is offered" right under that page's own words (2026-12-15).
+function describedOfficially(x) {
+  return !!(x && x.local_name && (x.sources || []).some(s => /^https:\/\//.test(s.url || "")));
+}
 function ledgerCardHtml(data, ctx, st, ledger) {
   const e = ctx.esc;
   const name = stateName(ctx, st);
@@ -562,11 +568,15 @@ function ledgerCardHtml(data, ctx, st, ledger) {
       <p class="lp-other-h">See how the other kinds of sale work:</p>
       <p class="lp-other">${others.map(l => `<button type="button" class="lp-other-btn" data-learn-goto="${e(l)}">${e(WATCH_LABELS[l])}</button>`).join("")}</p>`;
   } else {
-    body = `<div class="lp-ledger-top"><p class="lp-badge lp-badge-unclear">Not verified yet for ${e(name)}</p></div>
+    const described = describedOfficially(x);
+    body = `<div class="lp-ledger-top"><p class="lp-badge lp-badge-unclear">${e(described ? `Not every rule confirmed yet for ${name}` : `Not verified yet for ${name}`)}</p>
+      ${described ? `<p class="lp-local"><span>Called here</span>: <b data-no-lang>${e(x.local_name)}</b></p>` : ""}</div>
       ${videoTileHtml(data, ctx, ledger, ledger)}
       ${x.summary ? `<p class="lp-sum" data-no-lang>${e(x.summary)}</p>` : ""}
       ${factsHtml(x, ctx)}
-      <p class="lp-unclear-note">We have not confirmed from an official source that this kind of sale is offered in this state. Check the Buyer's Guide and ask the county before you act.</p>
+      <p class="lp-unclear-note">${described
+        ? "The official page below describes this sale. We have not confirmed every rule, or that every county holds it. Check the Buyer's Guide and ask the county before you act."
+        : "We have not confirmed from an official source that this kind of sale is offered in this state. Check the Buyer's Guide and ask the county before you act."}</p>
       <p class="lp-guide-link"><a href="${e(ctx.stateGuideHref ? ctx.stateGuideHref(st, ledger) : "#/guide?ledger=" + ledger)}" data-learn-unclear-guide>Open the Buyer's Guide <span aria-hidden="true">→</span></a></p>`;
   }
   return `<article class="lp-ledger" data-ledger="${e(ledger)}" data-learn-ledger="${e(ledger)}" data-offered="${e(offered)}" data-eligibility="${e(eligibility)}" aria-labelledby="lpLedH-${e(ledger)}">

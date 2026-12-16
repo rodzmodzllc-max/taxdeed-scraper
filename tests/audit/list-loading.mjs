@@ -178,7 +178,7 @@ const setSelect = (pg, id, v) => pg.evaluate(([id, v]) => { const el = document.
   check('f88EmptyTextUsesLedgerName', !/No liens or certificates/.test(empty), empty);
   const strip = await txt(pg, '#main .ledger-status .ls-item:first-child');
   check('f88OfferedHereStatedOnce', !/not verified.*not verified/i.test(strip), strip);
-  check('f88TitleIsRedeemableDeeds', /^Redeemable Deeds in Texas/.test(title), title);
+  check('f88TitleIsOneName', /^Liens & Certificates in Texas/.test(title), title);
   await pg.context().close();
   const fl = await open('index.html#/certificates');
   check('f88FloridaKeepsCountyHeldCertificates', /County-held certificates/.test(await txt(fl, '#listSubtitle')), await txt(fl, '#listSubtitle'));
@@ -256,7 +256,7 @@ for (const look of ['classic', 'merged']) {
   await pg.waitForTimeout(500);
   const after = await pg.evaluate(() => ({ renders: window.__renders, dots: document.querySelectorAll('#saleStrip .ss-watch').length, panel: (document.querySelector('#saleStrip .ss-panel') || {}).textContent || '' }));
   check('reviewStripDotAfterWatchTap', !!chip && after.renders === 0 && after.dots === dots0 + 1, { info, dots0, after });
-  check('reviewStripWatchedFactAfterWatchTap', /1 watched/.test(after.panel), after.panel.replace(/\s+/g, ' ').slice(0, 200));
+  check('reviewStripWatchedFactAfterWatchTap', /1 saved/.test(after.panel), after.panel.replace(/\s+/g, ' ').slice(0, 200));
   // A second tap removes it again: the dot and the fact go.
   await pg.evaluate(pid => document.querySelector(`#main [data-action="bidlist"][data-pid="${pid}"]`).click(), info && info.pid);
   await pg.waitForTimeout(500);
