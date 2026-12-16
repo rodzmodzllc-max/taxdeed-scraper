@@ -21,7 +21,7 @@ for (const w of [1024, 1100, 1280, 1366, 1440, 1600]) for (const page of ['index
   check(`noLookOrGuideInHeader-${page}-${w}`, !r.box.some(x => /lookBtn|hdrGuideBtn/.test(x.id)), r.box);
   await pg.context().close();
 }
-for (const w of [390, 1366]) {
+for (const w of [320, 390, 1366]) {
   const pg = await open('index.html?profile=admin#/lands', w);
   await pg.click('#accountBtn');
   await pg.click('[data-qm-look="merged"]'); await pg.waitForTimeout(900);
