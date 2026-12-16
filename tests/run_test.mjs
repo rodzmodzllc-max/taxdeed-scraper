@@ -9019,7 +9019,7 @@ const EXPECTED = {
   signupDisabledMsg: 'New account registration is closed right now, so this account was not created. Please try again later or contact support.',
   signupDisabledNoSession: true,
   laBodyState: 'LA',
-  laTitle: 'Available — Adjudicated Property · TAXACQ — Louisiana',
+  laTitle: 'Available — Adjudicated and Redevelopment Property · TAXACQ — Louisiana',
   laStateSelect: { value: 'LA', options: ['FL', 'TX', 'LA', 'MI', 'WY', 'SC', 'CO', 'WI', 'MO', 'OK', 'PA', 'MN', 'TN', 'AZ', 'AL'] },
   xsPages: Object.fromEntries([['MI', 'Michigan'], ['WY', 'Wyoming'], ['SC', 'South Carolina'], ['CO', 'Colorado'], ['WI', 'Wisconsin'],
     ['MO', 'Missouri'], ['OK', 'Oklahoma'], ['PA', 'Pennsylvania'], ['MN', 'Minnesota'], ['TN', 'Tennessee']].map(([c, n]) => [c,
