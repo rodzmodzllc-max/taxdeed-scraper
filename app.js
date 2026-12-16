@@ -3189,11 +3189,10 @@ function hydrateVisuals(root) {
   });
 }
 // A video that fails in either pop-up player (the intro, Learn and the classes)
-// is tried again in the same window: directly once the newest service worker is
-// in charge, then from a copy the page fetches itself. Only when all of that
-// fails does the reader get plain words and the file itself.
-// 2026-12-16: an iPhone refused the file in the page (an older service worker
-// answered its byte-range requests) but played it in a tab of its own.
+// is fetched by the page and played from that copy, in the same window. Only
+// when that fails too does the reader get plain words and the file itself.
+// 2026-12-16: an iPhone refused the file in the page but played it in a tab of
+// its own.
 const PLAYER_FILE = { src: "", url: "" };   // the last file fetched this way, kept for a second look
 function playerNote(player, video, text, href) {
   let note = player.querySelector(".intro-player-failed");
@@ -3201,14 +3200,6 @@ function playerNote(player, video, text, href) {
   if (!note) { note = document.createElement("p"); note.className = "intro-player-failed"; note.setAttribute("role", "status"); video.after(note); }
   note.innerHTML = `<span>${text}</span>` + (href ? ` <a target="_blank" rel="noopener">Open the video on its own page</a>` : "");
   if (href) note.querySelector("a").href = href;
-}
-async function newestWorkerInCharge() {
-  const wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
-  const reg = await navigator.serviceWorker.getRegistration();
-  if (!reg) return;
-  const changed = new Promise(r => navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }));
-  await wait(reg.update().catch(() => {}), 4000);
-  if (reg.installing || reg.waiting) await wait(changed, 12000);
 }
 // What the browser said, for the server's request log only: the file, the error
 // and the step. No account, no id (2026-12-16).
@@ -3225,19 +3216,13 @@ document.addEventListener("error", async e => {
   const video = e.target, player = video instanceof HTMLVideoElement && video.closest(".intro-player");
   const src = player && video.getAttribute("src");
   if (!src) return;
-  const again = src === video.dataset.again, copy = src.startsWith("blob:");
-  const file = again || copy ? video.dataset.file : video.src;
-  reportVideoError(video, copy ? "copy" : again ? "again" : "direct");
+  const copy = src.startsWith("blob:"), file = copy ? video.dataset.file : video.src;
+  video.dataset.file = file;
+  reportVideoError(video, copy ? "copy" : "direct");
   if (copy) { playerNote(player, video, "This video did not play here.", file); return; }
   playerNote(player, video, "Loading the video…");
   const still = () => video.getAttribute("src") === src;   // another video may be opened meanwhile
-  const use = url => { video.dataset.file = file; video.src = url; if (player.open) { const p = video.play(); if (p && p.catch) p.catch(() => {}); } };
   try {
-    if (!again && navigator.serviceWorker && navigator.serviceWorker.controller) {
-      await newestWorkerInCharge().catch(() => {});
-      if (still()) { video.dataset.again = file + (file.includes("?") ? "&" : "?") + "again=1"; use(video.dataset.again); }
-      return;
-    }
     if (PLAYER_FILE.src !== file) {
       const r = await fetch(file);
       if (!r.ok) throw new Error(String(r.status));
@@ -3245,7 +3230,9 @@ document.addEventListener("error", async e => {
       if (PLAYER_FILE.url) URL.revokeObjectURL(PLAYER_FILE.url);
       PLAYER_FILE.src = file; PLAYER_FILE.url = URL.createObjectURL(new Blob([data], { type: "video/mp4" }));
     }
-    if (still()) use(PLAYER_FILE.url);
+    if (!still()) return;
+    video.src = PLAYER_FILE.url;
+    if (player.open) { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
   } catch { if (still()) playerNote(player, video, "This video did not play here.", file); }
 }, true);
 document.addEventListener("loadeddata", e => {
