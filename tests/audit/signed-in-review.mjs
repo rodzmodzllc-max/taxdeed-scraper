@@ -132,6 +132,20 @@ await p.context().close();
   await c.close();
 }
 
+// 07d: the buttons on a placard's front never squeeze its text (Michigan's card carries the most lines).
+for (const f of ['mi', 'index', 'sc']) {
+  const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+  p = await c.newPage();
+  await p.goto(BASE + f + '.html?look=merged#/auctions');
+  await p.waitForSelector('.xpt-placard .ctitle', { timeout: 15000 });
+  const r = await p.evaluate(() => {
+    const t = document.querySelector('.xpt-placard .ctitle'), face = t.parentElement, acts = document.querySelector('.front-acts').getBoundingClientRect().top;
+    return { cut: t.scrollHeight - t.clientHeight, over: Math.max(...[...face.children].filter(e => getComputedStyle(e).position !== 'absolute').map(e => e.getBoundingClientRect().bottom)) - acts };
+  });
+  ok('07d card text fits ' + f, r.cut <= 1 && r.over <= 0, r);
+  await c.close();
+}
+
 // 15: the welcome names a heading the Guided page has.
 const app = await (await fetch(BASE + 'app.js')).text();
 ok('15 the welcome names what is on the page', /\["Follow Your path to buy"/.test(app) && !/Follow How to acquire/.test(app));
