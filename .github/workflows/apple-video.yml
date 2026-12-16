@@ -1,0 +1,32 @@
+name: Videos in real Safari
+# macOS Safari and the iPhone simulator play the public videos of a deployed
+# address. Read-only, signed out. By hand, or when the player or its service
+# worker changes on a fix branch.
+on:
+  workflow_dispatch:
+    inputs:
+      base: { description: Address to test, default: "https://taxacq.com" }
+  push:
+    branches: [fix/apple-video]
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [mac, ios]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m venv v && v/bin/pip -q install selenium
+      - run: sudo safaridriver --enable
+      - if: matrix.kind == 'ios'
+        run: |
+          id=$(xcrun simctl list devices available | grep -m1 -o 'iPhone [^(]*([0-9A-F-]*)' | grep -o '[0-9A-F-]\{36\}')
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b | tail -1
+      - env:
+          KIND: ${{ matrix.kind }}
+          BASE: ${{ github.event.inputs.base || 'https://taxacq.com' }}
+        run: v/bin/python tests/browsers/apple_video.py "$KIND" "$BASE"
