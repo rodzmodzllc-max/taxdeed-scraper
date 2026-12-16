@@ -83,7 +83,7 @@ test("the weekly e-mail: counts as published, our own links only, the state we d
 test("every state: parish wording, sale days from today to 30 days, one property is singular", () => {
   const m = say([]);
   assert.equal(m.subject, "New this week: 212 properties in 2 states");
-  assert.match(m.text, /East Baton Rouge Parish: 3 available to buy/);
+  assert.match(m.text, /East Baton Rouge Parish: 3 on the adjudicated property list/);
   assert.match(m.text, /Thu, Dec 17: Bay County, Florida, 1 property listed\n/);
   assert.doesNotMatch(m.text, /Past|Later|Nothing new|county\.example/);
 });
