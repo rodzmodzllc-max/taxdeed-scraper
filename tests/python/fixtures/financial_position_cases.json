@@ -183,13 +183,6 @@
     },
     "taxes": [
      {
-      "key": "included_in_figure",
-      "label": "Already inside the listed figure",
-      "amount": null,
-      "status": "included",
-      "note": "Already inside the opening bid (F.S. 197.502(6)) and never added again"
-     },
-     {
       "key": "omitted_taxes",
       "label": "Taxes that came due after the listed figure was set",
       "amount": 2100.5,

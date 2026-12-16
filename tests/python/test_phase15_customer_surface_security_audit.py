@@ -172,7 +172,6 @@ CSV_HELPER_FUNCTIONS_NOT_DIRECT_COLUMN_READS = {
     "valueRatio",
     "fees",
     "buildingValue",
-    "accruedInterestEst",
     "tdaEligibleMs",
     "fallbackStreetviewUrl",
     "fallbackZillowUrl",

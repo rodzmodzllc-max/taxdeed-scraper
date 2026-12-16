@@ -341,7 +341,7 @@ def test_f02_app_reads_both_rpcs_feature_detects_and_never_guesses_a_withheld_st
     body = APP.split("function isPublishable(p)")[1].split("\n}")[0]
     assert 'p.publication_state !== "CUSTOMER_PUBLISHED") return false' in body and body.index("if (IS_ADMIN) return true") < body.index("publication_state")
     # the zero case exists in both vocabularies, last
-    assert SV.ZERO_CASES[-1] == "WITHHELD" and "WITHHELD: { label: \"Records withheld pending verification\"" in APP
+    assert SV.ZERO_CASES[-1] == "WITHHELD" and "WITHHELD: { label: \"Held back until checked\"" in APP
     assert "This is not proof that no properties exist" in APP.split("WITHHELD: {")[1].split("}")[0]
     assert "withheld pending verification" in APP
 

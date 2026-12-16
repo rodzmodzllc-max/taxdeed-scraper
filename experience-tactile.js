@@ -406,7 +406,7 @@ function auctionsHtml(rows, api) {
   return `<div class="xpt-rail"><span class="xpt-caps xpt-rail-label"><span class="xpt-mono">${groups.length}</span> sale ${groups.length === 1 ? "day" : "days"}</span><div class="xpt-days" role="group" aria-label="Sale days">${rail}</div></div>
     <div class="xpt-auction-body${lotsGrid ? "" : " xpt-one-lot"}">
       <div class="xpt-deck-col">${banner}${deck}
-        <p class="xpt-note">Tap a placard to flip it. Every figure sits under the source's own label.</p>
+        <p class="xpt-note">Open property shows the whole record. Tap the card to flip it for more facts. Every figure sits under the source's own label.</p>
       </div>
       ${lotsGrid}
     </div>`;
@@ -463,6 +463,8 @@ function placardHtml(p, idx, n, api, pf, countyInBanner) {
         ${(() => { const m = typeof api.mrvText === "function" ? api.mrvText(p) : ""; return m ? `<span class="xpt-mrv">${api.esc(m)}</span>` : ""; })()}
         ${footAll}
       </button>
+      <div class="front-acts"${flipped ? ' aria-hidden="true"' : ""}>${(h => flipped ? h.replace(/<button /g, '<button tabindex="-1" ') : h)(
+        `<button type="button" class="xpt-cta rust" data-xa="open" data-pid="${api.esc(id)}" data-k="fopen-${api.esc(id)}">Open property</button>${watchBtn(p, api, "xpt-watch").replace('data-k="w-', 'data-k="fw-')}`)}</div>
       <div class="face back xpt-obj"${flipped ? "" : ' aria-hidden="true"'}>
         <span class="band" aria-hidden="true"></span>
         <button type="button" class="back-head" data-xa="flip" data-pid="${api.esc(id)}" data-k="back-${api.esc(id)}" ${flipped ? "" : 'tabindex="-1"'} aria-label="Flip back to the front of lot ${idx + 1}">
@@ -551,7 +553,7 @@ function miniPlacardHtml(p, i, api, on) {
   return `<button type="button" class="xpt-mini xpt-obj${on ? " on" : ""}" data-xa="pick" data-pid="${api.esc(id)}" data-k="pick-${api.esc(id)}" style="--i:${Math.min(i, 16)}" aria-current="${on}"
       aria-label="${api.esc(`Lot ${i + 1}${size ? `, ${size}` : ""}. ${a.label}: ${a.text}. Show this placard on top of the deck.`)}">
     <span class="band" aria-hidden="true"></span>
-    <span class="mini-top"><span class="numeral-s">${i + 1}</span>${isW ? `<span class="rib" aria-label="On your watchlist"><svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span>` : ""}</span>
+    <span class="mini-top"><span class="numeral-s">${i + 1}</span>${isW ? `<span class="rib" aria-label="Saved"><svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span>` : ""}</span>
     <span class="mini-title${t.parcel ? " parcel" : ""}">${t.html}</span>
     ${size ? `<span class="mini-size">${api.esc(size)}</span>` : ""}
     <span class="mini-fig"><span class="xpt-caps">${api.esc(a.label)}</span><span class="${a.state === "not_published" ? "nf" : "f"}">${api.esc(a.text)}</span></span>
@@ -630,7 +632,7 @@ function folderHtml(p, i, api) {
     ? `<span class="xpt-chip vchip">${checkIcon()}${api.esc(a.label)}${a.steps.length ? ` · ${a.steps.length} step${a.steps.length === 1 ? "" : "s"}` : ""}</span>`
     : "";
   const face = `<span class="ftab ${tabCls}" style="left:${TAB_X[i % 3]}">${api.esc(tabText)}</span>
-      <span class="face-row" data-wk="fr-${api.esc(id)}"><span class="face-title${t.parcel ? " parcel" : ""}">${t.html}</span>${watched(p, api) ? `<span class="rib" aria-label="On your watchlist"><svg width="14" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span>` : ""}</span>
+      <span class="face-row" data-wk="fr-${api.esc(id)}"><span class="face-title${t.parcel ? " parcel" : ""}">${t.html}</span>${watched(p, api) ? `<span class="rib" aria-label="Saved"><svg width="14" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span>` : ""}</span>
       <span class="fline">${has ? `<span class="xpt-caps">${api.esc(amt.label)}</span><span class="val">${api.esc(fig)}</span>` : `<span class="xpt-caps">${api.esc(amt.label)}</span>${missing(fig, api)}`}</span>
       ${chip ? `<span class="face-chip">${chip}</span>` : ""}
       <span class="face-more">
@@ -1189,8 +1191,8 @@ function auctionPanelHtml(rows, api) {
       <div><dt>Sale process</dt><dd>${esc(plainProc(proc))}</dd></div>
     </dl>
     ${link ? `<p class="xps-how"><span class="xps-k">Where bidding happens</span>${link}</p>` : ""}
-    <button type="button" class="xps-open" data-xps-open="${esc(idOf(top))}">Open the top placard<span class="xps-open-t">${t.html}</span></button>
-    <p class="xps-hint">Or open any lot's record from its placard.</p>`;
+    <button type="button" class="xps-open" data-xps-open="${esc(idOf(top))}">Open this property<span class="xps-open-t">${t.html}</span></button>
+    <p class="xps-hint">Or pick any lot on the left to open it.</p>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest('#detailPanel .xp-panelsum[data-xp="' + NAME + '"] [data-xps-open]');

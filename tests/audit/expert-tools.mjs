@@ -93,7 +93,7 @@ const t = await pg.evaluate(() => {
 });
 const row = k => (t.rows.find(r => r[0] === k) || []);
 check('compareTableOpen', t.open && t.cols === 5 && t.focusIn, t);
-check('compareRowsPresent', ['Ledger', 'County, state', 'Parcel', 'Address', 'Amount', 'Sale date', 'County value', 'Size', 'Kind', 'How to buy', 'Source', 'Last read', 'Record'].every(k => row(k).length === 5), t.rows.map(r => r[0]));
+check('compareRowsPresent', ['List', 'County, state', 'Parcel', 'Address', 'Amount', 'Sale date', 'County value', 'Size', 'Kind', 'How to buy', 'Source', 'Last read', 'Record'].every(k => row(k).length === 5), t.rows.map(r => r[0]));
 check('compareAmountLabelled', /^\$5,000\.00Opening Bid$/.test(row('Amount')[1] || ''), row('Amount'));
 check('compareValueLabelled', /^\$90,000\.00.*County Just Value$/.test(row('County value')[1] || ''), row('County value'));
 check('compareCountyState', row('County, state')[1] === 'Alachua County, FL', row('County, state'));

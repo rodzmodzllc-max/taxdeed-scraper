@@ -333,7 +333,7 @@ function ledgerTabsHtml(order, ledger, ctx) {
   const e = ctx.esc;
   const idx = order.indexOf(ledger);
   const from = UI.lastLedger && order.includes(UI.lastLedger) ? order.indexOf(UI.lastLedger) : idx;
-  return `<div class="bg-seg" role="group" aria-label="Ledger" style="--bg-n:${order.length};--bg-i:${from}" data-bg-to="${idx}">
+  return `<div class="bg-seg" role="group" aria-label="List" style="--bg-n:${order.length};--bg-i:${from}" data-bg-to="${idx}">
     <span class="bg-seg-thumb" aria-hidden="true"></span>
     ${order.map(k => `<button type="button" class="bg-tab${k === ledger ? " on" : ""}" data-bg-ledger="${k}" data-tab-ledger="${k}" aria-pressed="${k === ledger}" aria-label="${e(LEDGER_NAMES[k])}"><span class="bg-tab-long">${e(LEDGER_NAMES[k])}</span><span class="bg-tab-short" aria-hidden="true">${e(LEDGER_SHORT[k])}</span></button>`).join("")}
   </div>`;

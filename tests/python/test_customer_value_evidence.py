@@ -185,7 +185,7 @@ def test_f01_cross_ledger_uses_deterministic_identity_and_current_previous_wordi
     assert "Previously listed" in block and "Currently listed" in block and "isGone(o)" in block
     assert not re.search(r"sold|redeem", block, re.I)
     xl = APP[APP.index("function crossLedgerSummary"):APP.index("// ==================== Available decision page")]
-    assert "relatedRecordsFor(p)" in xl and "why a record moved between ledgers is not recorded" in xl
+    assert "relatedRecordsFor(p)" in xl and "why a record moved between lists is not recorded" in xl
 
 
 def test_f02_decision_blocks_answer_the_questions_from_fields_and_never_infer_a_result():
@@ -209,7 +209,7 @@ def test_f02_decision_blocks_answer_the_questions_from_fields_and_never_infer_a_
 def test_f03_exports_are_customer_fields_only_per_ledger():
     cert = APP[APP.index("const certificateCols = ["):APP.index("const exportCols =")]
     headers = re.findall(r'^\s+\["([^"]+)",', cert, re.M)
-    assert "Certificate #" in headers and "Interest Rate (as published)" in headers and "Same Parcel In Other Ledgers" in headers
+    assert "Certificate #" in headers and "Interest Rate (as published)" in headers and "Same Parcel On Other Lists" in headers
     for forbidden in ("publication", "provenance", "basis", "harvester_source", "Lien Notes", "Opening Bid", "Fees"):
         assert not any(forbidden.lower() in h.lower() for h in headers), forbidden
     avail = APP[APP.index("const availableCols = ["):APP.index("  const cols = [")]
@@ -231,7 +231,7 @@ def test_k01_get_properties_contract_and_ledger_isolation_intact():
     assert "result_amount, result_date, result_party\n  from public.properties" in sql
     assert "023_available_commercial_release.sql" in [p.name for p in (REPO / "scripts/migrations").glob("02*.sql")]
     domains.assert_isolated()
-    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v249"') == 1
+    assert (REPO / "public/sw.js").read_text(encoding="utf-8").count('const CACHE = "tdw-shell-v250"') == 1
 
 
 def test_c03_publication_measurement_counts_a_typed_non_url_path_as_a_purchase_path():

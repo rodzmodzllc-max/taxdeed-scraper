@@ -48,6 +48,7 @@ const contrastOf = (pg, sel) => pg.evaluate(sel => {
 for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   const pg = await open('index.html?look=merged#/guide', vp);
   await pg.waitForSelector('.bg-seg-thumb', { timeout: 8000 }).catch(() => {});
+  await pg.waitForTimeout(700);   // the thumb slides into place (.28s)
   const r = await pg.evaluate(() => {
     const t = document.querySelector('.bg-seg-thumb'), on = document.querySelector('.bg-tab.on');
     if (!t || !on) return null;

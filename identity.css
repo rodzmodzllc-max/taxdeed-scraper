@@ -2551,3 +2551,28 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 /* The slogan leads the sign-in card where the green side panel, which carries it, is not shown. */
 .auth-hook{display:block;margin:0 0 .4rem;font:300 1.7rem/1.15 var(--font-display);color:var(--ink);letter-spacing:-.01em}
 @media (min-width:900px){.auth-hook{display:none}}
+
+/* 2026-12-15 review of the signed-in pages. */
+/* Long parcel numbers wrap in every title instead of running off a phone. */
+.detail-address,.detail-title,.tier-guided h2,.bs-prop,.bidlist-item,.qa-wl-text,.g-know span,.g-fact span,.g-task span,.mp-title,.peek-title{overflow-wrap:anywhere;min-width:0}
+/* The eyebrow on the dark progress bar: the brand sage is unreadable there. */
+.g-progress .g-eyebrow:not(#_):not(#_){color:#E4ECE3!important}
+.sale-rules{list-style:none;margin:.2rem 0;padding:0;display:grid;gap:.55rem}
+.sale-rules li{display:flex;flex-direction:column;gap:.1rem}
+.rule-src{display:block;font-size:.82rem;color:var(--ink-soft)}
+.rule-src a{overflow-wrap:anywhere}
+.g-fact .rule-src{flex-direction:row;display:block}
+
+/* Search in another state (2026-12-15): one row of state names under a search that found nothing here. */
+.gs-states{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.7rem .8rem;font-size:.82rem;color:var(--ink-soft)}
+.gs-states>span{flex-basis:100%}
+.gs-state-chip{min-height:36px;padding:.3rem .7rem;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.gs-state-chip:hover{background:var(--stone)}
+@media (pointer:coarse),(max-width:768px){.gs-state-chip{min-height:44px}}
+.place-help{max-width:34rem;margin:1rem auto 0;text-align:left}
+.place-help .gs-states{justify-content:center;text-align:center}
+/* The team note is a separate, closed block under the private one. */
+.notes-team{margin-top:.8rem}
+.notes-team>summary{cursor:pointer}
+.notes-team[open]>summary{margin-bottom:.5rem}
+@media (max-width:640px){.detail-address.long-id:not(#_):not(#_){font-size:1.45rem!important}}

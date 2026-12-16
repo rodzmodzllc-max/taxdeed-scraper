@@ -140,7 +140,7 @@ for (const w of [390, 1280]) {
     await p.waitForTimeout(300);
     const left = await english(p);
     check('no-english-' + n, left.length === 0, left);
-    if (n === 'texas-redeemable-deeds') check('redeemable-deeds-title', /Escrituras redimibles en\s+Texas/i.test(await p.evaluate(() => document.body.innerText)));
+    if (n === 'texas-redeemable-deeds') check('certificates-title', /Gravámenes y certificados en\s+Texas/i.test(await p.evaluate(() => document.body.innerText)));
     if (n === 'guided-auction') {
       const g = await p.evaluate(async () => {
         const t = [...document.querySelectorAll('.guided .g-term[data-term]')].map(x => x.dataset.term + ':' + x.textContent.toLowerCase());

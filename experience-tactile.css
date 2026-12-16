@@ -550,3 +550,15 @@ html[data-experience="tactile"] .xpt .xpt-peek .peek-go{flex:0 0 auto;display:in
 @container xpt (min-width:760px){
   html[data-experience="tactile"] .xpt .xpt-peek{display:none}
 }
+
+/* 2026-12-15: opening the record and Save are on the front of the placard, not
+   only behind a flip. The row turns with the card and is hidden on the back. */
+html[data-experience="tactile"] .xpt .xpt-deck{height:500px}
+html[data-experience="tactile"] .xpt .xpt-placard,html[data-experience="tactile"] .xpt .xpt-under{height:464px}
+html[data-experience="tactile"] .xpt .xpt-placard .face.front{padding-bottom:76px}
+html[data-experience="tactile"] .xpt .front-acts{position:absolute;left:18px;right:18px;bottom:14px;display:flex;gap:8px;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:2}
+html[data-experience="tactile"] .xpt .xpt-placard.flipped .front-acts{visibility:hidden;pointer-events:none}
+html[data-experience="tactile"] .xpt .front-acts .xpt-cta{flex:1}
+/* The picture gives way when a placard carries more lines; the text never does. */
+html[data-experience="tactile"] .xpt .xpt-placard .face.front>*{flex-shrink:0}
+html[data-experience="tactile"] .xpt .xpt-placard .face.front .plate{flex:1 1 124px;min-height:72px}
