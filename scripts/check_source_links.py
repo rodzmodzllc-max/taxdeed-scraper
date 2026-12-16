@@ -150,9 +150,17 @@ def mask_url(u: str) -> str:
     return f"{p.scheme}://{p.hostname or ''}{_DIGITS.sub('#', p.path)}{'?' + q if q else ''}"
 
 
+# The app opens the replacement instead (app.js APPRAISER_MOVED_HOSTS), so that is
+# the link to check. Pinned equal by tests/python/test_check_source_links.py.
+APPRAISER_MOVED_HOSTS = {"ira.property-appraiser.org": "https://search.property-appraiser.org/"}
+
+
 def add(refs: dict, url, where: str) -> None:
     if is_http(url):
-        refs[url.strip()].add(where)
+        u = url.strip()
+        if where == "properties.url_appraiser":
+            u = APPRAISER_MOVED_HOSTS.get(host_of(u), u)
+        refs[u].add(where)
 
 
 def urls_from_property_rows(rows: Iterable[dict], refs: dict) -> None:

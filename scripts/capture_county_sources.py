@@ -41,7 +41,7 @@ TARGETS = (
     ("TX Johnson constable sale", "tx_johnson_constable_sale",
      "https://www.johnsoncountytx.org/public-safety/constables/constable-sale"),
     ("TX Brazoria sheriff sale & tax resales", "tx_brazoria_tax_resale",
-     "https://www.brazoriacountytx.gov/departments/tax-office/property-taxes/sheriff-sale-tax-resales"),
+     "https://www.brazoriacountytx.gov/departments/tax_office/property_taxes/sheriff_sale_tax_resales.php"),
     ("TX Jefferson County site", "tx_jefferson_county_resale", "https://www.jeffersoncountytx.gov"),
     ("TX Jefferson Tax Office sale page", "tx_jefferson_sheriff_sale", "https://jeffcotax.com/property-tax/delinquent-tax-sale/"),
     ("TX Grayson struck-off portal", "tx_grayson_struck_off", "https://taxsearch.co.grayson.tx.us:8443/Sales/Struck-Off-Properties"),

@@ -14,6 +14,7 @@ Outputs (repository ROOT, like sitemap.xml / robots.txt - never mirrored from pu
   guides/<st>/over-the-counter.html one per state whose AVAILABLE eligibility is OFFERED or COUNTY_DEPENDENT
   guides/guides.css                 the shared stylesheet (TAXACQ palette)
   learn/index.html, learn/<id>.html the Learn lessons from public/learn.json (the app's #/learn stays)
+  es/index.html, es/guides/*, es/learn/index.html  Spanish versions of the main pages (scripts/public_pages_es.py)
   list-your-company.html            the company directory page; the form is unchanged (root-only since 2026-12-14)
   sitemap.xml                       the guide URLs between the "guides:start" / "guides:end" markers
 
@@ -40,6 +41,9 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import public_pages_es as ES  # noqa: E402
+
 GUIDE_JSON = REPO / "public" / "buyers-guide.json"
 OUT_DIR = REPO / "guides"
 SITEMAP = REPO / "sitemap.xml"
@@ -71,7 +75,7 @@ a:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
 .g-brand{font-family:Montserrat,sans-serif;font-weight:500;letter-spacing:.18em;color:var(--ivory);text-decoration:none}
 .g-brand small{display:block;font-size:.62rem;letter-spacing:.14em;font-weight:400;text-transform:uppercase;opacity:.8}
 .g-top-cta{color:var(--ivory);font-family:Montserrat,sans-serif;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
-.g-top-nav{display:flex;gap:1.2rem}
+.g-top-nav{display:flex;flex-wrap:wrap;gap:0 1.2rem}
 .g-top-nav a{display:inline-flex;align-items:center;min-height:44px}
 .g-main{padding-top:1.4rem;padding-bottom:3rem}
 .g-crumbs{font-size:.85rem;color:var(--ink-soft);margin:0 0 1rem}
@@ -154,6 +158,7 @@ text-decoration:none;color:var(--ink);font-size:.92rem;min-height:44px;line-heig
 .g-state{margin:1.6rem 0}
 .g-none{color:var(--ink-soft);font-size:.92rem}
 .g-after{scroll-margin-top:1rem}
+.g-es-note{font-size:.85rem;color:var(--ink-soft);border-left:3px solid var(--mist);padding-left:.8rem;max-width:70ch}
 .g-moved{font-size:.92rem;color:var(--ink-soft);margin:.5rem 0}
 .g-start{display:inline-flex;align-items:center;min-height:44px;padding:.5rem 1.1rem;border-radius:999px;background:var(--forest);
 color:var(--ivory);text-decoration:none;font-weight:500}
@@ -192,7 +197,7 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 @media (pointer:coarse){.g-foot .sf-col a{min-height:40px}}
 @media (max-width:899.98px){.sf-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem}
 .sf-brand{grid-column:1 / -1;max-width:none}.sf-legal{grid-column:1 / -1}
-.sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;column-gap:1.5rem}
+.sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
 .sf-states-row{display:block}.sf-states-row .sf-head{margin:0 0 .5rem}.sf-bottom{flex-direction:column}}
 /* Learn lessons, the tax lien states page and the company page (2026-12-14). */
 .l-kicker{margin:0 0 .3rem;font-family:Montserrat,sans-serif;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
@@ -303,6 +308,7 @@ def merged(state: dict, ledger: str, county: str | None) -> dict[str, tuple[dict
 def head(title: str, description: str, rel: str, jsonld: list[dict], toc_layout: bool = False,
          extra_head: str = "") -> str:
     main_cls = "g-main g-has-toc" if toc_layout else "g-main"
+    spanish_link = f' <a class="g-top-cta" lang="es" hreflang="es" href="{ES.ES_PAGES[rel]}">Español</a>' if rel in ES.ES_PAGES else ""
     ld = "\n".join(
         '<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
         + "</script>" for x in jsonld)
@@ -314,7 +320,7 @@ def head(title: str, description: str, rel: str, jsonld: list[dict], toc_layout:
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{esc(url_for(rel))}">
-<meta name="robots" content="index, follow">
+{ES.alternates(rel)}<meta name="robots" content="index, follow">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{esc(title)}">
@@ -335,7 +341,7 @@ def head(title: str, description: str, rel: str, jsonld: list[dict], toc_layout:
 <body>
 <header class="g-top"><div class="g-top-inner">
 <a class="g-brand" href="/">{BRAND}<small>Tax Acquisition Intelligence</small></a>
-<nav class="g-top-nav" aria-label="TAXACQ"><a class="g-top-cta" href="/listings/">Listings</a> <a class="g-top-cta" href="/guides/">County guides</a> <a class="g-top-cta" href="/learn/">Learn</a></nav>
+<nav class="g-top-nav" aria-label="TAXACQ"><a class="g-top-cta" href="/listings/">Listings</a> <a class="g-top-cta" href="/guides/">County guides</a> <a class="g-top-cta" href="/learn/">Learn</a>{spanish_link}</nav>
 </div></header>
 <main class="{main_cls}" id="main">
 """
@@ -384,7 +390,9 @@ def site_footer() -> str:
              + li("https://www.youtube.com/@taxacq", "Video tutorials", ' rel="noopener"') + li("/guides/start#states", "State-by-state rules"))
     company = li("mailto:info@taxacq.com", "Contact us") + li("/list-your-company", "List your company") + li("/guides/about", "About")
     legal = (li("/terms", "Terms") + li("/privacy", "Privacy") + li("/acceptable-use", "Acceptable Use")
-             + li("/source-disclaimer", "Source &amp; research disclaimer"))
+             + li("/source-disclaimer", "Source &amp; research disclaimer") + li("/data-sources", "Data sources")
+             + li("/education-disclaimer", "Education disclaimer") + li("/partner-disclosure", "Listings &amp; partners")
+             + li("/copyright", "Copyright") + li("/accessibility", "Accessibility"))
     states = "".join(li(h, esc(n)) for n, h in state_links())
     return f"""<footer class="g-foot site-footer" aria-label="Site"><div class="sf-wrap">
 <div class="sf-top">
@@ -988,6 +996,44 @@ def about_page(doc: dict) -> str:
                       *content, foot()])
 
 
+def home_page(doc: dict, plan: dict[str, list[str]], learn: dict) -> str:
+    """The text of the short public home at /es/. The English home is the app's own page, so this English wording is
+    only the source of the Spanish one (scripts/public_pages_es.py) and is never written as a page itself."""
+    rel = "/"
+    title = f"Tax deed auctions, tax liens and tax sale land lists — {BRAND}"
+    desc = ("Search tax sale property that counties and states publish: auctions, lists you can buy from without an "
+            "auction, and tax liens. Every record links to its official source.")
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": url_for(rel),
+          "inLanguage": "en-US", "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
+    states = "".join(f'<li><a href="/guides/{st.lower()}/">{esc(doc["states"][st]["name"])}</a></li>'
+                     for st in sorted(plan, key=lambda s: doc["states"][s]["name"]))
+    courses = "".join(f'<li><b>{esc(c["title"])}</b><span>{esc(c["summary"])}</span></li>' for c in learn["courses"])
+    body = [head(title, desc, rel, [ld]),
+            "<h1>Tax sale property, in one search</h1>",
+            '<p class="g-lead">Counties and states sell property, or the debt on it, when property taxes go unpaid. '
+            f"{BRAND} reads the lists those offices publish, puts them in one search, and links each one to its official "
+            "source with the date it was last read.</p>",
+            top_links("", ""),
+            "<h2>Three kinds of list</h2>",
+            '<ul class="l-more"><li><a href="/guides/start#kinds">Auctions</a>: the property is sold at a public sale.</li>'
+            '<li><a href="/learn/available-find">Available</a>: property an office offers without a new auction.</li>'
+            '<li><a href="/guides/lien-states">Liens and certificates</a>: you buy the tax debt, not the property.</li></ul>',
+            "<h2>Start here</h2>",
+            '<ul class="l-more"><li><a href="/guides/start">A beginner\'s guide in seven steps</a></li>'
+            '<li><a href="/guides/redemption">Can the old owner take it back? The rule in each state</a></li>'
+            '<li><a href="/guides/lien-states">Which states sell tax lien certificates?</a></li>'
+            '<li><a href="/guides/">All county guides</a></li></ul>',
+            "<h2>Free tutorials</h2>", f'<ul class="g-open">{courses}</ul>',
+            '<p><a href="/learn/">See all the lessons</a></p>',
+            "<h2>State guides</h2>", f'<ul class="g-list">{states}</ul>',
+            "<h2>Good to know</h2>",
+            "<ul><li>It is free during early access. No card is asked for.</li>"
+            f"<li>{BRAND} does not sell property and does not act for buyers. You buy from the office that runs the sale.</li>"
+            "<li>You can lose money at a tax sale. Check every fact with the official source before you pay.</li></ul>",
+            foot()]
+    return "\n".join(body)
+
+
 ALERT_PAGES = {
     "check-email": ("Check your e-mail", "We sent you one e-mail. Open it and press <b>Confirm my alert</b> - until then nothing more is sent. If it is not there in a few minutes, look in your spam folder."),
     "confirmed": ("Your alert is on", "You will get one e-mail the first time TAXACQ lists property for the place and list you chose. Every e-mail has an unsubscribe link."),
@@ -1030,6 +1076,7 @@ def alert_page(title: str, body: str) -> str:
 
 LEARN_JSON = REPO / "public" / "learn.json"
 LEDGERS_CSV = REPO / "data" / "state_ledgers.csv"
+ES_DIR = REPO / "es"                  # Spanish versions; root-only like guides/
 LEARN_DIR = REPO / "learn"            # /learn/ and /learn/<lesson-id>; root-only like guides/
 COMPANY_PAGE = REPO / "list-your-company.html"   # root-only since 2026-12-14 (was mirrored from public/)
 LEDGER_SLUGS = {"AVAILABLE": "lands", "AUCTIONS": "auctions", "LIENS_CERTIFICATES": "certificates"}  # the app's routes
@@ -1440,6 +1487,16 @@ def build() -> dict[Path, str]:
     files[COMPANY_PAGE] = company_page()
     for name, (t, b) in ALERT_PAGES.items():
         files[ALERT_DIR / f"{name}.html"] = alert_page(t, b)
+    es = ES.Spanish()
+    english = {"/": home_page(doc, plan, learn), "/guides/": files[OUT_DIR / "index.html"],
+               "/guides/start": files[OUT_DIR / "start.html"], "/guides/redemption": files[OUT_DIR / "redemption.html"],
+               "/guides/lien-states": files[OUT_DIR / "lien-states.html"], "/learn/": files[LEARN_DIR / "index.html"]}
+    for rel, to in ES.ES_PAGES.items():
+        name = to.strip("/") + ("/index.html" if to.endswith("/") else ".html")
+        files[REPO / name] = ES.spanish(es, english[rel], rel)
+    if es.missing:
+        raise SystemExit("no Spanish for these sentences - add them to data/public_pages_es.json:\n"
+                         + json.dumps(es.missing, ensure_ascii=False, indent=1))
     files[SITEMAP] = sitemap(SITEMAP.read_text(encoding="utf-8"),
                              guide_urls(plan, otc_states(doc, elig), [l["id"] for _, l in lessons]))
     return files
@@ -1455,6 +1512,7 @@ def guide_urls(plan: dict[str, list[str]], otc: list[str] = (), lessons: list[st
         urls += [url_for(f"/guides/{st.lower()}/{slug(c)}") for c in plan[st]]
     urls.append(url_for("/learn/"))
     urls += [url_for(f"/learn/{i}") for i in lessons]
+    urls += [url_for(to) for to in ES.ES_PAGES.values()]
     return urls
 
 
@@ -1472,7 +1530,7 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="fail if any output is out of date")
     args = ap.parse_args()
     files = build()
-    dirs = (OUT_DIR, LEARN_DIR)
+    dirs = (OUT_DIR, LEARN_DIR, ES_DIR)
     expected = {p for p in files if any(d in p.parents for d in dirs)}
     stale_extra = [p for d in dirs if d.exists() for p in d.rglob("*") if p.is_file() and p not in expected]
     if args.check:

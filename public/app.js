@@ -206,7 +206,10 @@ function guardOfficeLinks(root) {
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
 function customerPageUrl(u) {
-  const s = String(u || "").trim();
+  let s = String(u || "").trim();
+  // Texas sale lists stored before 2026-10-29 lack the file's ".pdf" and
+  // answer 404 without it (6 of 6 re-checked 2026-12-16 answer with it).
+  if (/^https:\/\/taxsalesib\.lgbs\.com\/\S*\/County_Sale_list_\w+$/.test(s)) s += ".pdf";
   return s && !isDataServiceUrl(s) ? officeEntryLink(s) : "";
 }
 // Operator diagnostics (raw pipeline codes, repository paths, migration
@@ -270,11 +273,18 @@ function customerInventoryBasis(v, p) {
 // Volusia and Osceola did not answer at all), otherwise the link stays http
 // and is labelled so.
 var APPRAISER_HTTPS_HOSTS = ["www.pa.marion.fl.us", "www.leepa.org", "www.ccappraiser.com", "search.pascopa.com", "gis.hcpafl.org", "www.polkflpa.gov", "www.sc-pa.com", "www.leonpa.org", "srcpa.gov", "www.bcpa.net"];
+// Osceola's old per-parcel host answers 404 for every parcel (checked
+// 2026-12-16). The office's own new search has no link to one parcel, so the
+// link opens that search and says to enter the parcel number.
+// scripts/check_source_links.py carries the same replacement (test-pinned).
+var APPRAISER_MOVED_HOSTS = { "ira.property-appraiser.org": "https://search.property-appraiser.org/" };
 function appraiserLink(p) {
   const raw = p && p.url_appraiser ? String(p.url_appraiser).trim() : "";
   if (!raw || !/^https?:\/\//i.test(raw)) return null;
   let u;
   try { u = new URL(raw); } catch { return null; }
+  const moved = APPRAISER_MOVED_HOSTS[u.hostname.toLowerCase()];
+  if (moved) return { url: moved, label: "Appraiser (search by parcel number)", secure: true };
   // Any identifier-looking parameter left empty means "no record selected".
   for (const [k, v] of u.searchParams) {
     if (/^(key|parcel|parcelid|parcel_id|acct|account|folio|strap|pin|id|prop|propid|parid)$/i.test(k) && !String(v).trim()) return null;
@@ -2090,7 +2100,7 @@ const LINK_ICON = {
   "Street View": "eye", "Google Maps search": "eye", "Appraiser": "building", "Zillow": "home", "Tax Collector": "dollar",
   "Auction": "gavel", "LAFT": "gavel", "Lands Available Listing": "gavel",
   "County Auction Site": "gavel", "County-Held Liens List": "clipboard", "Clerk Official Records": "doc",
-  "Clerk of Courts": "scale", "GIS Map": "map", "Appraiser (external, not https)": "building"
+  "Clerk of Courts": "scale", "GIS Map": "map", "Appraiser (external, not https)": "building", "Appraiser (search by parcel number)": "building"
 };
 const linkIcon = label => LINK_ICON[label] ? `<span class="link-icon">${svgIcon(LINK_ICON[label])}</span>` : "";
 
@@ -5060,7 +5070,21 @@ function renderSkeleton() {
   main.innerHTML = group.repeat(3);
 }
 
+// The map modules and the service worker are only of use after sign-in (2026-12-16). They used to load with the
+// sign-in form. Both map modules pick up what the app has already drawn (window.__tdwMapLastRender), so it does not
+// matter that they arrive after it. `var`: showApp() runs while this module is still loading.
+var REGISTER_SW, SIGNED_IN_FILES_ASKED;
+function loadSignedInFiles() {
+  if (SIGNED_IN_FILES_ASKED) return;
+  SIGNED_IN_FILES_ASKED = true;
+  for (const file of ["./explore.js", "./satellite-map.js"]) {
+    import(file).catch(() => import(file + "?retry=1")).catch(() => { /* the list works without the map */ });
+  }
+  if (REGISTER_SW) REGISTER_SW();
+}
+
 async function showApp() {
+  loadSignedInFiles();
   loadAvatar();   // your picture: never blocks the first paint
   if (gate) gate.hidden = true;
   if (pendingGate) pendingGate.hidden = true;
@@ -16643,8 +16667,15 @@ if ("serviceWorker" in navigator) {
   // after the window "load" event has already fired - a bare load listener
   // would then never run and the service worker would never register.
   const registerSw = () => navigator.serviceWorker.register("sw.js").catch(() => {});
-  if (document.readyState === "complete") registerSw();
-  else window.addEventListener("load", registerSw);
+  // 2026-12-16: installing the worker downloads the whole app (about 1.5 MB), so a visitor who is not signed in
+  // no longer starts it. showApp() does; a browser that already has the worker keeps getting its updates.
+  REGISTER_SW = () => {
+    REGISTER_SW = null;
+    if (document.readyState === "complete") registerSw();
+    else window.addEventListener("load", registerSw);
+  };
+  if (SIGNED_IN_FILES_ASKED) REGISTER_SW();
+  else navigator.serviceWorker.getRegistration().then(r => { if (r && REGISTER_SW) REGISTER_SW(); }).catch(() => {});
 }
 
 // ---- install button ----
@@ -24016,7 +24047,7 @@ function installSiteFooter() {
       <nav class="sf-col" aria-labelledby="sfHeadCompany"><p class="sf-head" id="sfHeadCompany">Company</p><ul>
         ${a("#/help?topic=contact", "Contact us", "sfContact")}${a("list-your-company.html", "List your company", "sfListCo")}${a("#/help?topic=about", "About", "sfAbout")}</ul></nav>
       <nav class="sf-col sf-legal" aria-labelledby="sfHeadLegal"><p class="sf-head" id="sfHeadLegal">Legal</p><ul>
-        ${a("terms.html", "Terms", "sfTerms")}${a("privacy.html", "Privacy", "sfPrivacy")}${a("acceptable-use.html", "Acceptable Use", "sfAup")}${a("source-disclaimer.html", "Source &amp; research disclaimer", "sfDisclaimer")}</ul></nav>
+        ${a("terms.html", "Terms", "sfTerms")}${a("privacy.html", "Privacy", "sfPrivacy")}${a("acceptable-use.html", "Acceptable Use", "sfAup")}${a("source-disclaimer.html", "Source &amp; research disclaimer", "sfDisclaimer")}${a("data-sources.html", "Data sources", "sfDataSources")}${a("education-disclaimer.html", "Education disclaimer", "sfEducation")}${a("partner-disclosure.html", "Listings &amp; partners", "sfPartners")}${a("copyright.html", "Copyright", "sfCopyright")}${a("accessibility.html", "Accessibility", "sfAccessibility")}</ul></nav>
     </div>
     <nav class="sf-states-row" aria-labelledby="sfHeadStates"><p class="sf-head" id="sfHeadStates">States</p>
       <ul class="sf-states"><li><a href="index.html">Florida</a></li><li><a href="tx.html">Texas</a></li><li><a href="la.html">Louisiana</a></li><li><a href="mi.html">Michigan</a></li><li><a href="sc.html">South Carolina</a></li><li><a href="co.html">Colorado</a></li><li><a href="wi.html">Wisconsin</a></li><li><a href="mo.html">Missouri</a></li><li><a href="ok.html">Oklahoma</a></li><li><a href="pa.html">Pennsylvania</a></li><li><a href="mn.html">Minnesota</a></li><li><a href="tn.html">Tennessee</a></li><li><a href="az.html">Arizona</a></li><li><a href="al.html">Alabama</a></li></ul></nav>

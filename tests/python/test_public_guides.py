@@ -140,7 +140,7 @@ def test_sitemap_lists_every_guide_and_nothing_noindexes_them():
     sitemap = (REPO / "sitemap.xml").read_text(encoding="utf-8")
     locs = re.findall(r"<loc>([^<]+)</loc>", sitemap)
     assert len(locs) == len(set(locs))
-    guide_locs = [u for u in locs if "/guides/" in u]
+    guide_locs = [u for u in locs if "taxacq.com/guides/" in u]   # /es/guides/: test_spanish_and_legal_pages.py
     assert len(guide_locs) == len(pages())
     for u in guide_locs:
         assert target(u.removeprefix("https://taxacq.com")).exists(), u

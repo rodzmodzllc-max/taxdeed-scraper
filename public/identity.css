@@ -2484,7 +2484,7 @@ button.help-contact-row:not(#_):hover,button.help-contact-row:not(#_):focus-visi
   .sf-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem}
   .sf-brand{grid-column:1 / -1;max-width:none}
   .sf-col.sf-legal{grid-column:1 / -1}
-  .sf-col.sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;column-gap:1.5rem}
+  .sf-col.sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
   .sf-states-row{display:block}
   .sf-states-row .sf-head{margin:0 0 .5rem}
   .sf-states{gap:0 1rem}

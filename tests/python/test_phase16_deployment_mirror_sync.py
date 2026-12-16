@@ -51,6 +51,7 @@ DEPLOYED_BUNDLE_FILES = (
     "privacy.html",
     "acceptable-use.html",
     "source-disclaimer.html",
+    "data-sources.html", "education-disclaimer.html", "partner-disclosure.html", "copyright.html", "accessibility.html",   # 2026-12-16
     "_headers",
     "admin.html",   # 2026-09-30 admin area (/admin) and its module
     "admin.js",

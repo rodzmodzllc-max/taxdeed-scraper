@@ -14,7 +14,7 @@ a:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
 .g-brand{font-family:Montserrat,sans-serif;font-weight:500;letter-spacing:.18em;color:var(--ivory);text-decoration:none}
 .g-brand small{display:block;font-size:.62rem;letter-spacing:.14em;font-weight:400;text-transform:uppercase;opacity:.8}
 .g-top-cta{color:var(--ivory);font-family:Montserrat,sans-serif;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
-.g-top-nav{display:flex;gap:1.2rem}
+.g-top-nav{display:flex;flex-wrap:wrap;gap:0 1.2rem}
 .g-top-nav a{display:inline-flex;align-items:center;min-height:44px}
 .g-main{padding-top:1.4rem;padding-bottom:3rem}
 .g-crumbs{font-size:.85rem;color:var(--ink-soft);margin:0 0 1rem}
@@ -97,6 +97,7 @@ text-decoration:none;color:var(--ink);font-size:.92rem;min-height:44px;line-heig
 .g-state{margin:1.6rem 0}
 .g-none{color:var(--ink-soft);font-size:.92rem}
 .g-after{scroll-margin-top:1rem}
+.g-es-note{font-size:.85rem;color:var(--ink-soft);border-left:3px solid var(--mist);padding-left:.8rem;max-width:70ch}
 .g-moved{font-size:.92rem;color:var(--ink-soft);margin:.5rem 0}
 .g-start{display:inline-flex;align-items:center;min-height:44px;padding:.5rem 1.1rem;border-radius:999px;background:var(--forest);
 color:var(--ivory);text-decoration:none;font-weight:500}
@@ -135,7 +136,7 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 @media (pointer:coarse){.g-foot .sf-col a{min-height:40px}}
 @media (max-width:899.98px){.sf-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem}
 .sf-brand{grid-column:1 / -1;max-width:none}.sf-legal{grid-column:1 / -1}
-.sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;column-gap:1.5rem}
+.sf-legal ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
 .sf-states-row{display:block}.sf-states-row .sf-head{margin:0 0 .5rem}.sf-bottom{flex-direction:column}}
 /* Learn lessons, the tax lien states page and the company page (2026-12-14). */
 .l-kicker{margin:0 0 .3rem;font-family:Montserrat,sans-serif;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
