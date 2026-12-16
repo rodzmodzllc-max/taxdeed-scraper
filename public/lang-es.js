@@ -2790,7 +2790,6 @@ strings: {
 "County procedures (verified)": "Procesos del condado (verificados)",
 "Open items": "Puntos pendientes",
 "Find what others overlook.": "Encuentre lo que otros pasan por alto.",
-"Find what others overlook. Tax sale property from public offices, in one search.": "Encuentre lo que otros pasan por alto. Propiedades en venta por impuestos, de oficinas públicas, en una sola búsqueda.",
 "Timeline": "Cronología",
 "Sale events": "Eventos de venta",
 "Want to know when something new is listed in": "¿Quiere saber cuando haya algo nuevo en",
@@ -2829,4 +2828,5 @@ strings: {
 "# new properties in # state since @.": "# propiedades nuevas en # estado desde el @.",
 "# new properties in # states since @.": "# propiedades nuevas en # estados desde el @.",
 "← Back to TAXACQ": "← Volver a TAXACQ",
+"See the property counties are selling for unpaid taxes in 14 states, check the official record, and follow each county's steps to buy it. Free during early access.": "Vea las propiedades que los condados venden por impuestos sin pagar en 14 estados, revise el registro oficial y siga los pasos de cada condado para comprarlas. Gratis durante el acceso anticipado.",
 }};

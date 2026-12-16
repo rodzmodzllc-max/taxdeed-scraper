@@ -27,7 +27,7 @@ def test_auth_gate_and_static_title_name_no_state():
         assert not STATES.search(gate), page
         assert '<p class="auth-tagline">Tax Acquisition Intelligence</p>' in gate, page
         assert "<h1>TAXACQ</h1>" in gate, page
-        assert "Tax sale property from public offices, in one search." in gate, page
+        assert "See the property counties are selling for unpaid taxes in 14 states, check the official record, and follow each county's steps to buy it. Free during early access." in gate, page
         title = re.search(r"<title>(.*?)</title>", html).group(1)
         # 2026-12-14: a state page's title names its own state (search results); the
         # sign-in card above still names none. The front page's title names no state.
@@ -58,3 +58,29 @@ def test_app_names_each_states_auction_by_its_own_state_and_never_says_unsupport
     # The one exception is the developer console warning for a <body data-state>
     # with no STATE_META row at all - an unregistered state, never shown to a customer.
     assert not [s for s in strings if re.search(r"unsupported|not supported", s, re.I) and "<body data-state=" not in s]
+
+
+def test_one_promise_about_access():
+    """Free during early access, no approval wait: no page says anything else in its source (2026-12-15)."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    import sys
+    sys.path.insert(0, str(root / "scripts"))
+    import build_public_listings_pages as pages
+    states = [s for s in json.loads((root / "public/buyers-guide.json").read_text(encoding="utf-8"))["states"] if s not in pages.NO_LISTINGS]
+    assert len(states) == 14                       # the number the sign-in page prints
+    for f in [*root.glob("public/*.html"), root / "guides/about.html"]:
+        if f.name != "admin.html":
+            t = f.read_text(encoding="utf-8")
+            assert "awaiting approval.<" not in t and "free for now" not in t and ">Choose your plan" not in t, f.name
+
+
+def test_no_empty_field_in_a_legal_page_source():
+    """What waits for the company or for paid plans sits in <template>; a reader of the source sees no blank (2026-12-15)."""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    for name in ("terms", "privacy", "acceptable-use", "source-disclaimer"):
+        t = re.sub(r"<template.*?</template>", "", (root / f"public/{name}.html").read_text(encoding="utf-8"), flags=re.S)
+        assert not re.search(r"<span data-legal=[^>]*></span>", t), name

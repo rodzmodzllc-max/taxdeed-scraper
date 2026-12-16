@@ -57,7 +57,7 @@ def test_state_pages_name_the_product_taxacq():
         assert '<span class="brand-name">TAXACQ</span>' in html, page
         assert '<meta name="apple-mobile-web-app-title" content="TAXACQ">' in html, page
         assert '<p class="auth-tagline">Tax Acquisition Intelligence</p>' in html, page
-        assert "Tax sale property from public offices, in one search." in html, page
+        assert "See the property counties are selling for unpaid taxes in 14 states, check the official record, and follow each county's steps to buy it. Free during early access." in html, page
         assert '<h3 id="whyHeading">Why TAXACQ</h3>' in html, page
 
 
