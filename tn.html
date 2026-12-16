@@ -77,7 +77,7 @@ existing markup; no id, class or data attribute changes meaning in it. -->
 <button type="button" class="lang-switch" data-lang-switch data-no-lang hidden></button>
 </div>
 <p class="auth-tagline">Tax Acquisition Intelligence</p>
-<p class="auth-subtagline">Find what others overlook. Tax sale property from public offices, in one search.</p>
+<p class="auth-subtagline"><b class="auth-hook">Find what others overlook.</b> See the property counties are selling for unpaid taxes in 14 states, check the official record, and follow each county's steps to buy it. Free during early access.</p>
 <div class="auth-strip" id="authStrip"><div class="auth-strip-view" aria-hidden="true"></div><p class="auth-strip-cap"><span>Real properties on public lists</span> <button type="button" class="auth-motion">Pause</button></p></div>
 <p class="auth-lead" id="authLead">Sign in to continue</p>
 <form id="authForm">
@@ -114,8 +114,8 @@ owner approves it, so there'd be nothing to show here anyway. -->
 <img class="brand-mark brand-mark-auth" src="icons/icon-192.png?v=3" width="72" height="72" alt="" aria-hidden="true">
 <h2 class="as-h1">TAXACQ</h2>
 </div>
-<p class="auth-lead">Account created — awaiting approval.</p>
-<p class="auth-tagline" style="margin-bottom:1.4rem">The owner has been notified. You'll get access to the ledgers once your account is approved - no need to sign up again.</p>
+<p class="auth-lead" id="pendingLead"></p>
+<p class="auth-tagline" id="pendingNote" style="margin-bottom:1.4rem"></p>
 <button class="auth-mode-toggle" id="pendingSignOutBtn" type="button" style="padding-top:0">Sign out</button>
 <p class="auth-legal-links"><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="acceptable-use.html">Acceptable Use</a> · <a href="source-disclaimer.html">Source &amp; research disclaimer</a></p>
 </div>
@@ -132,7 +132,7 @@ own page; access is granted only by the verified stripe-webhook. -->
 <img class="brand-mark brand-mark-auth" src="icons/icon-192.png?v=3" width="72" height="72" alt="" aria-hidden="true">
 <h2 class="as-h1">TAXACQ</h2>
 </div>
-<p class="auth-lead">Choose your plan</p>
+<p class="auth-lead" id="planLead"></p>
 <div id="planBody"></div>
 <button class="auth-mode-toggle" id="planSignOutBtn" type="button">Sign out</button>
 <p class="auth-legal-links"><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="acceptable-use.html">Acceptable Use</a> · <a href="source-disclaimer.html">Source &amp; research disclaimer</a></p>

@@ -4162,7 +4162,10 @@ function setAuthMode(mode) {
   // parts declared further down.
   // So does a link from one of our posts (?ref= / utm_source=, 2026-12-08): that
   // visitor is new far more often than not, and Sign in stays one tap away.
-  if (/[?&](?:signup=1(?:&|$)|ref=\w|utm_source=\w)/.test(location.search)) setTimeout(() => setAuthMode("signup"), 0);
+  // A browser nobody has signed in on opens on Create account too (config.js, 2026-12-15).
+  const known = () => { try { return localStorage.getItem("tdw_signed_in_before") === "1"; } catch { return true; } };
+  if (/[?&](?:signup=1(?:&|$)|ref=\w|utm_source=\w)/.test(location.search)
+    || ((window.TDW_CONFIG || {}).newVisitorSignup === true && !known() && !/type=|token_hash=|error/.test(location.hash + location.search))) setTimeout(() => setAuthMode("signup"), 0);
 }
 
 // Supabase Auth's raw sign-up errors are written for developers. The one a
@@ -5022,6 +5025,7 @@ sb.auth.onAuthStateChange((event, session) => {
     // is still unset - needs the full bootstrap; anything else just needs
     // ME kept current so refreshAccountBadge()/RLS-scoped queries still see
     // the right user.
+    try { localStorage.setItem("tdw_signed_in_before", "1"); } catch { /* private window */ }
     if (event === "SIGNED_IN" || !ME) { checkApprovalAndEnter(session); }
     else { ME = session.user; }
   }
@@ -22478,6 +22482,12 @@ function installSimpleMenu() {
   renderSavedPage();
 }
 installSimpleMenu();
+
+// The two screens for an account that is not open are written here, not in the page:
+// a reader of the page source took them for what every new visitor gets (2026-12-15).
+[["pendingLead", "Account created — awaiting approval."],
+  ["pendingNote", "The owner has been notified. You'll get access to the ledgers once your account is approved - no need to sign up again."],
+  ["planLead", "Choose your plan"]].forEach(([id, t]) => { const el = document.getElementById(id); if (el && !el.textContent) el.textContent = t; });
 
 // ---- Sign in / Create account at equal weight ----
 function installAuthModeTabs() {

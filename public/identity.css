@@ -2548,3 +2548,6 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .watch-here[hidden]{display:none}
 .watch-here .detail-btn,.watch-here .filter-chip-clear{min-height:44px}
 .watch-here .detail-btn:not(#_){padding:.6rem 1.3rem;width:auto}
+/* The slogan leads the sign-in card where the green side panel, which carries it, is not shown. */
+.auth-hook{display:block;margin:0 0 .4rem;font:300 1.7rem/1.15 var(--font-display);color:var(--ink);letter-spacing:-.01em}
+@media (min-width:900px){.auth-hook{display:none}}

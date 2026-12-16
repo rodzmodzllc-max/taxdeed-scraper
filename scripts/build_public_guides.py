@@ -715,6 +715,8 @@ def index_page(doc: dict, plan: dict[str, list[str]]) -> str:
             '<p class="g-lead">Who runs each tax sale, when and where it happens, how to register and pay, and what '
             "you get - answered from each office's own official pages, every answer linked and dated. Questions not "
             "yet confirmed are marked as such, never guessed.</p>",
+            '<p class="g-lead">A county guide explains how that county sells. It does not mean the county has property listed today: '
+            '<a href="/listings/">see which counties have listings now</a>.</p>',
             '<p><a class="g-start" href="/guides/start">New to tax sales? Start here</a></p>',
             '<p><a href="/guides/redemption">Can the old owner take it back? The rule in each state</a></p>',
             *blocks, cta("your county", None, "FL").replace("real your county listings", "real listings"), foot()]
@@ -970,7 +972,7 @@ def about_page(doc: dict) -> str:
         '<p class="g-lead">Find the property. Understand the record. Know how to acquire it.</p>',
         top_links("", ""),
         f"<p>{BRAND} is an independent, educational project. It reads the lists that county and state offices publish "
-        "about tax sales, links to each one and shows when it was last checked. It is free for now.</p>",
+        "about tax sales, links to each one and shows when it was last checked. It is free during early access: no card, no approval wait.</p>",
         f"<p>{BRAND} does not sell property, hold auctions or act for buyers, and it does not give legal, tax or "
         "investment advice. You buy from the office or the auction site that runs the sale.</p>",
         "<h2>Where the information comes from</h2>",
