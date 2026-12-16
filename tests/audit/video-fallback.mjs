@@ -21,6 +21,15 @@ try {
   check("plain words", /did not play here/.test(r.text), r.text);
   check("links to the file itself", /\/media\/does-not-exist\.mp4$/.test(r.href), r.href);
   check("said once, no sideways scroll", r.count === 1 && r.wide, JSON.stringify(r));
+  // Direct play refused (as on that iPhone), the file itself fine: it plays in the
+  // same window, in the intro, with no link to another tab.
+  await p.evaluate(() => { document.getElementById("introPlayer").close(); document.getElementById("introVideo").removeAttribute("src"); document.querySelector(".intro-player-failed")?.remove(); });
+  let refused = 0;
+  await p.route("**/media/*.mp4*", r => { if (r.request().resourceType() === "media") { refused++; return r.abort(); } return r.fulfill({ status: 200, contentType: "video/mp4", body: "copy" }); /* the tests server holds no videos */ });
+  await p.evaluate(() => { const v = document.getElementById("introVideo"); window.__err = 0; v.addEventListener("error", () => window.__err++); v.src = "/media/not-offered.mp4"; document.getElementById("introPlayer").showModal(); v.play().catch(() => {}); });
+  await p.waitForFunction(() => document.getElementById("introVideo").src.startsWith("blob:"), null, { timeout: 15000 }).catch(() => {});
+  const same = await p.evaluate(() => { const v = document.getElementById("introVideo"); return { src: v.src.slice(0, 5), file: v.dataset.file, open: document.getElementById("introPlayer").open }; });
+  check("a refused video plays from the page itself, same window", refused > 0 && same.src === "blob:" && same.open && /\/media\//.test(same.file), JSON.stringify({ refused, ...same }));
   // Footer links never sit on top of each other or run off the side (2026-12-16).
   await p.evaluate(() => document.getElementById("introPlayer").close());
   for (const w of [320, 360, 412, 600, 768, 1280]) {

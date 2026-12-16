@@ -3188,22 +3188,56 @@ function hydrateVisuals(root) {
     else loadBasemapGeom().then(() => renderMinimapInto(h));
   });
 }
-// A video that fails in either pop-up player (the intro, Learn and the classes):
-// one quiet second try, then plain words and the file itself, which every
-// phone can open on its own (2026-12-16, an iPhone showed only Safari's error).
-document.addEventListener("error", e => {
-  const video = e.target, player = video instanceof HTMLVideoElement && video.closest(".intro-player");
-  if (!player || !video.getAttribute("src")) return;
-  const src = video.getAttribute("src");
-  if (video.dataset.retried !== src) { video.dataset.retried = src; video.load(); const p = video.play(); if (p && p.catch) p.catch(() => {}); return; }
+// A video that fails in either pop-up player (the intro, Learn and the classes)
+// is fetched by the page and played from that copy, in the same window. Only
+// when that fails too does the reader get plain words and the file itself.
+// 2026-12-16: an iPhone refused the file in the page but played it in a tab of
+// its own.
+const PLAYER_FILE = { src: "", url: "" };   // the last file fetched this way, kept for a second look
+function playerNote(player, video, text, href) {
   let note = player.querySelector(".intro-player-failed");
+  if (!text) { if (note) note.remove(); return; }
   if (!note) { note = document.createElement("p"); note.className = "intro-player-failed"; note.setAttribute("role", "status"); video.after(note); }
-  note.innerHTML = `<span>This video did not play here.</span> <a target="_blank" rel="noopener">Open the video on its own page</a>`;
-  note.querySelector("a").href = video.src;
+  note.innerHTML = `<span>${text}</span>` + (href ? ` <a target="_blank" rel="noopener">Open the video on its own page</a>` : "");
+  if (href) note.querySelector("a").href = href;
+}
+// What the browser said, for the server's request log only: the file, the error
+// and the step. No account, no id (2026-12-16).
+function reportVideoError(video, step) {
+  try {
+    const err = video.error || {}, base = String((window.TDW_CONFIG || {}).supabaseUrl || "");
+    if (!base) return;
+    const q = new URLSearchParams({ step, code: String(err.code || 0), msg: String(err.message || "").slice(0, 160), file: new URL(video.dataset.file || video.src, location.href).pathname.split("/").pop(),
+      net: String(video.networkState), sw: String(!!(navigator.serviceWorker && navigator.serviceWorker.controller)) });
+    fetch(`${base}/storage/v1/object/public/public-listings/video-error?${q}`, { cache: "no-store" }).catch(() => {});
+  } catch { /* a report never gets in the way */ }
+}
+document.addEventListener("error", async e => {
+  const video = e.target, player = video instanceof HTMLVideoElement && video.closest(".intro-player");
+  const src = player && video.getAttribute("src");
+  if (!src) return;
+  const copy = src.startsWith("blob:"), file = copy ? video.dataset.file : video.src;
+  video.dataset.file = file;
+  reportVideoError(video, copy ? "copy" : "direct");
+  if (copy) { playerNote(player, video, "This video did not play here.", file); return; }
+  playerNote(player, video, "Loading the video…");
+  const still = () => video.getAttribute("src") === src;   // another video may be opened meanwhile
+  try {
+    if (PLAYER_FILE.src !== file) {
+      const r = await fetch(file);
+      if (!r.ok) throw new Error(String(r.status));
+      const data = await r.arrayBuffer();
+      if (PLAYER_FILE.url) URL.revokeObjectURL(PLAYER_FILE.url);
+      PLAYER_FILE.src = file; PLAYER_FILE.url = URL.createObjectURL(new Blob([data], { type: "video/mp4" }));
+    }
+    if (!still()) return;
+    video.src = PLAYER_FILE.url;
+    if (player.open) { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
+  } catch { if (still()) playerNote(player, video, "This video did not play here.", file); }
 }, true);
 document.addEventListener("loadeddata", e => {
   const player = e.target instanceof HTMLVideoElement && e.target.closest(".intro-player");
-  if (player) { delete e.target.dataset.retried; player.querySelector(".intro-player-failed")?.remove(); }
+  if (player) playerNote(player, e.target, "");
 }, true);
 // A static satellite image that fails (key revoked, provider down, offline)
 // steps down one rung to the county context instead of leaving a broken

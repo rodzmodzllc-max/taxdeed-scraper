@@ -485,6 +485,9 @@ async function playClassVideo(b, ctx, course) {
   const msg = b.parentElement.querySelector("[data-learn-video-msg]");
   if (!v || b.disabled) return;
   b.disabled = true; if (msg) msg.textContent = "Opening the video…";
+  // Inside the tap itself: an iPhone lets a video start by itself only when play() was asked for during the tap,
+  // and the private address below arrives a moment after it.
+  try { const pv = ensurePlayer().querySelector("video"); pv.removeAttribute("src"); pv.load(); const p = pv.play(); if (p && p.catch) p.catch(() => {}); } catch { /* the reader presses play */ }
   const r = typeof ctx.classVideoUrl === "function" ? await ctx.classVideoUrl(v) : null;
   b.disabled = false;
   if (!r || !r.url) { if (msg) msg.textContent = "The video could not be opened right now. Please try again."; return; }

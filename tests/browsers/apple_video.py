@@ -30,7 +30,15 @@ if KIND == "ios":
     o.set_capability("platformName", "iOS")
     o.set_capability("safari:useSimulator", True)
     o.set_capability("safari:deviceType", "iPhone")
-d = webdriver.Safari(options=o)
+for attempt in range(6):   # the simulator is sometimes not ready for Safari yet
+    try:
+        d = webdriver.Safari(options=o)
+        break
+    except Exception as e:
+        print("session", attempt, str(e)[:160], flush=True)
+        if attempt == 5:
+            raise
+        time.sleep(30)
 d.set_script_timeout(60)
 bad = 0
 try:
@@ -45,11 +53,24 @@ try:
             r = d.execute_async_script(PLAY, f)
             bad += r["why"] != "playing"
             print(visit, f, json.dumps(r), flush=True)
-    print("intro player", d.execute_async_script("""
-      const done = arguments[arguments.length-1], c = document.getElementById('introVideoCard');
-      if (!c || c.hidden) return done('no card');
-      c.click(); const v = document.getElementById('introVideo');
-      setTimeout(() => done(JSON.stringify({open: document.getElementById('introPlayer').open, error: v.error && v.error.code, ready: v.readyState, w: v.videoWidth})), 9000);"""))
+    # What a visitor does: tap the card, and the video moves in the same window.
+    # A real press (WebDriver click), because a script's click does not count as one.
+    d.get(BASE + "/"); time.sleep(6)
+    d.find_element("id", "introVideoCard").click()
+    for wait in (4, 8, 10):
+        time.sleep(wait)
+        tap = json.loads(d.execute_script("""const v = document.getElementById('introVideo');
+          return JSON.stringify({open: document.getElementById('introPlayer').open, src: (v.currentSrc||'').slice(0, 60), error: v.error && (v.error.code + ' ' + v.error.message), t: v.currentTime, paused: v.paused, ready: v.readyState, note: (document.querySelector('.intro-player-failed')||{}).innerText||null})"""))
+        print("tap", json.dumps(tap), flush=True)
+    print("intro player", json.dumps(tap))
+    bad += bool(tap.get("error") or tap.get("note") or not tap.get("t"))
+    # The player's backup: a copy the page fetched itself.
+    copy = d.execute_async_script("""
+      const done = arguments[arguments.length-1]; const v = document.createElement('video'); v.muted = true; v.playsInline = true; document.body.append(v);
+      fetch('/media/not-offered.mp4').then(r => r.arrayBuffer()).then(b => { v.src = URL.createObjectURL(new Blob([b], {type: 'video/mp4'})); v.play().catch(() => {}); })
+        .then(() => setTimeout(() => done({t: v.currentTime, error: v.error && v.error.code}), 6000)).catch(e => done({error: String(e)}));""")
+    print("fetched copy", json.dumps(copy))
+    bad += bool(copy.get("error") or not copy.get("t"))
 finally:
     d.quit()
 print("failed", bad)
