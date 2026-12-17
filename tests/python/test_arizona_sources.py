@@ -36,8 +36,8 @@ def _source(sid):
 def test_arizona_is_a_production_state_with_three_sources():
     assert "AZ" in states.PRODUCTION_STATES and states.is_activated("AZ")
     # + La Paz County's tax-deeded land (2026-12-10; tests/python/test_new_county_lists_2026_12_10_b.py).
-    assert {s.config.source_id for s in EX.SOURCES["AZ"]} - {"az_lapaz_tax_deeded_land"} == AZ_IDS == set(EX.AZ_SOURCE_IDS)
-    assert {s.kind for s in EX.SOURCES["AZ"]} == {"browser_csv", "pdf_table", "pdf_text_lines"}
+    assert {s.config.source_id for s in EX.SOURCES["AZ"]} - {"az_lapaz_tax_deeded_land", "az_greenlee_otc_liens"} == AZ_IDS == set(EX.AZ_SOURCE_IDS)
+    assert {s.kind for s in EX.SOURCES["AZ"]} == {"browser_csv", "pdf_table", "pdf_text_lines", "linked_document"}
 
 
 def test_state_cp_list_reads_certificates_never_the_owner():

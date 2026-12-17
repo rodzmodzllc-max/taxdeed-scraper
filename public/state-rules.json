@@ -951,6 +951,16 @@
     "LIENS_CERTIFICATES": {
      "coverage": [
       {
+       "county": "Greenlee",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "az_greenlee_otc_liens"
+        }
+       ]
+      },
+      {
        "county": "Maricopa",
        "procedures": [
         "state_cp_assignment"
@@ -969,7 +979,7 @@
      "eligibility_source_url": "https://treasurer.maricopa.gov/TaxLienInformation/",
      "eligibility_verified_on": "2026-11-30",
      "meaning": "A tax lien certificate the State holds after the lien sale found no buyer, sold by assignment. A certificate is a lien, not the property.",
-     "note": "Maricopa County Treasurer's available State CP (assignment) list (collected since 2026-11-30; owner-approved publication; legal review pending).",
+     "note": "Maricopa County Treasurer's available State CP (assignment) list (collected since 2026-11-30) and Greenlee County's over-the-counter tax lien listing (since 2026-12-16; owner-approved publication; legal review pending).",
      "office": "Maricopa County Treasurer",
      "status": "TRACKED"
     }
@@ -997,6 +1007,18 @@
   "CO": {
    "county_procedures": [
     {
+     "county": "Alamosa",
+     "evidence": "Alamosa County's 'County Held Tax Liens' page: investors can view the list and assign any county-held lien to themselves by paying the current tax lien amount, accrued interest and a Treasurer's fee; the list does not have amounts due",
+     "evidence_url": "https://www.alamosacounty.org/324/County-Held-Tax-Liens",
+     "instructions": "If you find a parcel you are interested in, please contact our office for an up to date total.",
+     "observed_on": "2026-12-16",
+     "office": "Alamosa County Treasurer & Public Trustee",
+     "path_type": "county_instructions",
+     "source_id": "co_alamosa_county_held_liens",
+     "source_title": "County Held Tax Liens | Alamosa County, CO",
+     "steps": "Find the lien on the county's list | Call the office for the current total | Pay the lien amount, accrued interest and the Treasurer's fee"
+    },
+    {
      "county": "Clear Creek",
      "evidence": "Clear Creek County's 'County held Tax Lien Certificates' page: purchase at the Clear Creek County Treasurer's Office; the linked list gives each certificate's purchase price for the month",
      "evidence_url": "https://clearcreekcounty.us/329/County-held-Tax-Lien-Certificates",
@@ -1019,6 +1041,30 @@
      "source_id": "co_douglas_county_held_liens",
      "source_title": "Request for Assignment of County-Held Tax Lien (Douglas County, CO)",
      "steps": "Complete the county's Request for Assignment of County-Held Tax Lien | All county-held liens on the parcel must be redeemed if the assignment is granted | Call the Douglas County Treasurer's office for the current payoff amount"
+    },
+    {
+     "county": "El Paso",
+     "evidence": "El Paso County's 'County Held Tax Liens' page: a buyer can request to purchase one of these liens by submitting a written request to the El Paso County Treasurer's Office; the linked list is updated as liens are assigned",
+     "evidence_url": "https://treasurer.elpasoco.com/county-held-tax-liens/",
+     "instructions": "You can request to purchase one of these liens by submitting a written request to the El Paso County Treasurer's Office.",
+     "observed_on": "2026-12-16",
+     "office": "El Paso County Treasurer",
+     "path_type": "county_instructions",
+     "source_id": "co_el_paso_county_held_liens",
+     "source_title": "El Paso County Held Tax Liens",
+     "steps": "Check the property in the Assessor's records | Send a written request to the Treasurer's Office | The Treasurer gives the total due"
+    },
+    {
+     "county": "Lake",
+     "evidence": "Lake County's 'County-Held Certificates' page: these liens are available to anyone other than county employees or their families; the buyer pays the county the value of the certificate and gives the exact name for the certificate and mailing information",
+     "evidence_url": "https://www.lakecountyco.com/361/County-Held-Certificates",
+     "instructions": "To purchase a county-held certificate, you must pay the county the value of the certificate.",
+     "observed_on": "2026-12-16",
+     "office": "Lake County Treasurer",
+     "path_type": "county_instructions",
+     "source_id": "co_lake_county_held_certificates",
+     "source_title": "County-Held Certificates | Lake County, CO",
+     "steps": "Research the parcel in the Assessor's records | Confirm the certificate's value with the Treasurer | Pay it and give the name and mailing details for the certificate"
     },
     {
      "county": "Morgan",
@@ -1225,6 +1271,132 @@
      "topic": "acquisition_procedure_liens_certificates",
      "verified_on": "2026-12-16",
      "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Alamosa",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: CO/co_alamosa_county_held_liens/Alamosa (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Alamosa County Treasurer & Public Trustee",
+     "related_sources": "co_alamosa_county_held_liens",
+     "scope": "county",
+     "source_title": "County Held Tax Liens | Alamosa County, CO",
+     "source_url": "https://www.alamosacounty.org/324/County-Held-Tax-Liens",
+     "state": "CO",
+     "statement": "Alamosa County's 'County Held Tax Liens' page: investors can view the list and assign any county-held lien to themselves by paying the current tax lien amount, accrued interest and a Treasurer's fee; the list does not have amounts due",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "El Paso",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: CO/co_el_paso_county_held_liens/El Paso (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "El Paso County Treasurer",
+     "related_sources": "co_el_paso_county_held_liens",
+     "scope": "county",
+     "source_title": "El Paso County Held Tax Liens",
+     "source_url": "https://treasurer.elpasoco.com/county-held-tax-liens/",
+     "state": "CO",
+     "statement": "El Paso County's 'County Held Tax Liens' page: a buyer can request to purchase one of these liens by submitting a written request to the El Paso County Treasurer's Office; the linked list is updated as liens are assigned",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Lake",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: CO/co_lake_county_held_certificates/Lake (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Lake County Treasurer",
+     "related_sources": "co_lake_county_held_certificates",
+     "scope": "county",
+     "source_title": "County-Held Certificates | Lake County, CO",
+     "source_url": "https://www.lakecountyco.com/361/County-Held-Certificates",
+     "state": "CO",
+     "statement": "Lake County's 'County-Held Certificates' page: these liens are available to anyone other than county employees or their families; the buyer pays the county the value of the certificate and gives the exact name for the certificate and mailing information",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Alamosa",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: CO/co_alamosa_county_held_liens/Alamosa (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "LIENS_CERTIFICATES",
+     "office": "Alamosa County Treasurer & Public Trustee",
+     "related_sources": "co_alamosa_county_held_liens",
+     "scope": "county",
+     "source_title": "County Held Tax Liens | Alamosa County, CO",
+     "source_url": "https://www.alamosacounty.org/324/County-Held-Tax-Liens",
+     "state": "CO",
+     "statement": "Alamosa County's 'County Held Tax Liens' page: investors can view the list and assign any county-held lien to themselves by paying the current tax lien amount, accrued interest and a Treasurer's fee; the list does not have amounts due",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_liens_certificates",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "El Paso",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: CO/co_el_paso_county_held_liens/El Paso (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "LIENS_CERTIFICATES",
+     "office": "El Paso County Treasurer",
+     "related_sources": "co_el_paso_county_held_liens",
+     "scope": "county",
+     "source_title": "El Paso County Held Tax Liens",
+     "source_url": "https://treasurer.elpasoco.com/county-held-tax-liens/",
+     "state": "CO",
+     "statement": "El Paso County's 'County Held Tax Liens' page: a buyer can request to purchase one of these liens by submitting a written request to the El Paso County Treasurer's Office; the linked list is updated as liens are assigned",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_liens_certificates",
+     "verified_on": "2026-12-16",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Lake",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: CO/co_lake_county_held_certificates/Lake (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "LIENS_CERTIFICATES",
+     "office": "Lake County Treasurer",
+     "related_sources": "co_lake_county_held_certificates",
+     "scope": "county",
+     "source_title": "County-Held Certificates | Lake County, CO",
+     "source_url": "https://www.lakecountyco.com/361/County-Held-Certificates",
+     "state": "CO",
+     "statement": "Lake County's 'County-Held Certificates' page: these liens are available to anyone other than county employees or their families; the buyer pays the county the value of the certificate and gives the exact name for the certificate and mailing information",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_liens_certificates",
+     "verified_on": "2026-12-16",
+     "version": "1"
     }
    ],
    "history": [],
@@ -1280,7 +1452,28 @@
     "AVAILABLE": {
      "coverage": [
       {
+       "county": "Alamosa",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": []
+      },
+      {
        "county": "Clear Creek",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": []
+      },
+      {
+       "county": "El Paso",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": []
+      },
+      {
+       "county": "Lake",
        "procedures": [
         "acquisition_procedure_available"
        ],
@@ -1302,6 +1495,29 @@
     },
     "LIENS_CERTIFICATES": {
      "coverage": [
+      {
+       "county": "Alamosa",
+       "procedures": [
+        "acquisition_procedure_liens_certificates"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "co_alamosa_county_held_liens"
+        }
+       ]
+      },
+      {
+       "county": "Arapahoe",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "co_arapahoe_county_held_liens"
+        }
+       ]
+      },
       {
        "county": "Clear Creek",
        "procedures": [
@@ -1326,6 +1542,32 @@
          "authority": "GOVERNMENT_DIRECT",
          "publication": "APPROVED",
          "source_id": "co_douglas_county_held_liens"
+        }
+       ]
+      },
+      {
+       "county": "El Paso",
+       "procedures": [
+        "acquisition_procedure_liens_certificates"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "co_el_paso_county_held_liens"
+        }
+       ]
+      },
+      {
+       "county": "Lake",
+       "procedures": [
+        "acquisition_procedure_liens_certificates"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "co_lake_county_held_certificates"
         }
        ]
       },
@@ -1361,7 +1603,7 @@
      "eligibility_source_url": "https://morgancounty.colorado.gov/county-held-tax-lien-sale-certificates",
      "eligibility_verified_on": "2026-09-30",
      "meaning": "County-held tax lien certificates offered for assignment by the treasurer; the lien, not the land.",
-     "note": "Morgan County certificates and the county-held liens of Douglas, Weld and Clear Creek counties (Weld and Clear Creek since 2026-12-16).",
+     "note": "Morgan County certificates and the county-held liens of Douglas, Weld, Clear Creek, El Paso, Arapahoe, Alamosa and Lake counties (all but Morgan and Douglas since 2026-12-16).",
      "office": "County Treasurer",
      "status": "TRACKED"
     }
@@ -3836,6 +4078,18 @@
      "steps": "Register at 5:00 p.m. on the day (the county suggests pre-registering online through its auctioneer's Government Auctions page) | Attend the auction in person on Thursday, October 22, 2026 at 6:00 p.m. at the Eaton County Governmental Complex | Bid in person, or have someone bid for you; no online or out-of-state bidders"
     },
     {
+     "county": "Lake",
+     "evidence": "Lake County Land Bank Authority's page: its property catalog, its application and the application instructions, with the coordinator's office hours and phone",
+     "evidence_url": "https://lakecountymi.gov/land-bank-authority/",
+     "instructions": "Land Bank Authority Application",
+     "observed_on": "2026-12-16",
+     "office": "Lake County Land Bank Authority",
+     "path_type": "county_instructions",
+     "source_id": "mi_lake_county_landbank",
+     "source_title": "Land Bank Authority - Lake County",
+     "steps": "Choose a parcel in the catalog | Complete the Land Bank Authority Application | The Land Bank decides"
+    },
+    {
      "county": "Lenawee",
      "evidence": "The Treasurer's 'Tax Sale' page: 'The 2026 Tax Scavanger Sale will be held online ... on October 6, 2026 at 10:00 AM'; registration on the auction website; 'All tax sales are a minimum bid auction'; payment terms and deadlines",
      "evidence_url": "https://www.lenawee.mi.us/712/Tax-Sale",
@@ -3923,6 +4177,27 @@
      "topic": "acquisition_procedure_available",
      "verified_on": "2026-10-26",
      "version": "2"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Lake",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: MI/mi_lake_county_landbank/Lake (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Lake County Land Bank Authority",
+     "related_sources": "mi_lake_county_landbank",
+     "scope": "county",
+     "source_title": "Land Bank Authority - Lake County",
+     "source_url": "https://lakecountymi.gov/land-bank-authority/",
+     "state": "MI",
+     "statement": "Lake County Land Bank Authority's page: its property catalog, its application and the application instructions, with the coordinator's office hours and phone",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
     }
    ],
    "history": [
@@ -4769,6 +5044,19 @@
        ]
       },
       {
+       "county": "Lake",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "mi_lake_county_landbank"
+        }
+       ]
+      },
+      {
        "county": "Monroe",
        "sources": [
         {
@@ -4862,7 +5150,7 @@
      "eligibility_source_url": "https://www.arcgis.com/home/item.html?id=848bc665295f4ca9b1e25068ffa88ab0",
      "eligibility_verified_on": "2026-10-02",
      "meaning": "Land bank inventory: publicly held parcels offered under the land bank's own programs.",
-     "note": "Detroit Land Bank, Oceana, Wayne, Saginaw and Calhoun county land bank inventories and Tax-Sale.info surplus catalogs (all approved for customer publication 2026-10-26; legal review pending). The Genesee County Land Bank is not collected (held: its site answers with intermittent server errors).",
+     "note": "Detroit Land Bank, Oceana, Wayne, Saginaw, Calhoun and Lake county land bank inventories and Tax-Sale.info surplus catalogs (all approved for customer publication 2026-10-26; legal review pending). The Genesee County Land Bank is not collected (held: its site answers with intermittent server errors).",
      "office": "Land bank authority (Detroit, Oceana County)",
      "status": "TRACKED"
     },
@@ -5134,6 +5422,18 @@
   "MO": {
    "county_procedures": [
     {
+     "county": "Jefferson",
+     "evidence": "Jefferson County's 'Trustee Property' page: properties owned in trust by the Delinquent Tax Trustee may be purchased from the County Trustee at any time of year; a bid of at least the taxes owed plus fees and costs can be finalized by the Trustee, a lower one may be rejected or go to the County Council",
+     "evidence_url": "https://www.jeffcomo.gov/213/Trustee-Property",
+     "instructions": "You should contact the Trustee for the total amount due by email",
+     "observed_on": "2026-12-16",
+     "office": "Jefferson County Delinquent Tax Trustee",
+     "path_type": "county_instructions",
+     "source_id": "mo_jefferson_county_trustee",
+     "source_title": "Trustee Property | Jefferson County, MO",
+     "steps": "Contact the Trustee for the total amount due | Send the Trustee Bid Form | At or above taxes, fees and costs the Trustee can finalize; a lower bid may go to the County Council | The county issues a Trustee's Deed with no guarantee of clear title"
+    },
+    {
      "county": "St. Louis City",
      "evidence": "The LRA's 'Offer to Purchase' page: 'All offers, excluding the Side Lot and Temporary Use Applications, must be submitted using the Offer Submission Form'; 'At this time, all offers must be submitted in-person to:' the LRA office; 'All offers are taken by appointment.' The City's 'Purchase City-Owned Property' page (the target of each property page's 'Purchase Property' button) sends LRA buyers to 'choose a program under which to purchase the property' and 'submit your offer to the LRA' (lrastl.org/offer-to-purchase)",
      "evidence_url": "https://www.lrastl.org/offer-to-purchase",
@@ -5186,6 +5486,27 @@
      "topic": "acquisition_procedure_available",
      "verified_on": "2026-10-26",
      "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Jefferson",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: MO/mo_jefferson_county_trustee/Jefferson (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Jefferson County Delinquent Tax Trustee",
+     "related_sources": "mo_jefferson_county_trustee",
+     "scope": "county",
+     "source_title": "Trustee Property | Jefferson County, MO",
+     "source_url": "https://www.jeffcomo.gov/213/Trustee-Property",
+     "state": "MO",
+     "statement": "Jefferson County's 'Trustee Property' page: properties owned in trust by the Delinquent Tax Trustee may be purchased from the County Trustee at any time of year; a bid of at least the taxes owed plus fees and costs can be finalized by the Trustee, a lower one may be rejected or go to the County Council",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
     }
    ],
    "history": [
@@ -5222,6 +5543,19 @@
        ]
       },
       {
+       "county": "Jefferson",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "mo_jefferson_county_trustee"
+        }
+       ]
+      },
+      {
        "county": "St. Louis City",
        "procedures": [
         "acquisition_procedure_available"
@@ -5240,7 +5574,7 @@
      "eligibility_source_url": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=30",
      "eligibility_verified_on": "2026-10-04",
      "meaning": "Land Reutilization Authority inventory: parcels held by the City of St. Louis's LRA, offered under its own Offer to Purchase process; Kansas City Land Bank inventory: parcels the Land Bank offers by application.",
-     "note": "St. Louis Land Reutilization Authority inventory and Kansas City Land Bank inventory (collected since 2026-10-26). Both sources are approved for customer publication by the owner's decision of 2026-10-26 (legal review pending).",
+     "note": "St. Louis Land Reutilization Authority inventory and Kansas City Land Bank inventory (collected since 2026-10-26) and the Jefferson County Trustee's property list (since 2026-12-16). All sources are approved for customer publication by the owner's decision of 2026-10-26 (legal review pending).",
      "office": "Land Reutilization Authority (City of St. Louis)",
      "status": "TRACKED"
     },
@@ -5460,6 +5794,18 @@
      "steps": "Call the Tax Claim Bureau to confirm the property is still on the list | Complete the Bid Form and the Bidder Verification form | Return them to the Tax Claim Bureau, which accepts or rejects the offer"
     },
     {
+     "county": "Dauphin",
+     "evidence": "Dauphin County's 'Repository Sale' page: bids are accepted Monday through Friday 9:00am to 3:00pm, in writing with payment, at a minimum of $2,000 per parcel plus fees; the county commissioners, then the school district and municipality, approve",
+     "evidence_url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale",
+     "instructions": "A bid must be presented in writing with payment to the Bureau",
+     "observed_on": "2026-12-16",
+     "office": "Dauphin County Tax Claim Bureau",
+     "path_type": "county_instructions",
+     "source_id": "pa_dauphin_repository",
+     "source_title": "Repository Sale | Dauphin County",
+     "steps": "For a Harrisburg property, check the city's bidder requirements first | Complete the county's forms | Present a written bid of at least $2,000 per parcel plus fees, with payment | The county commissioners, school district and municipality approve or refuse"
+    },
+    {
      "county": "Delaware",
      "evidence": "Delaware County's Repository Sales Information page and its 2026 instructions: all parcels on the Repository List are available for purchase, the bid starts at $1,000.00, the municipality where the property lies must give a consent letter first, and the application, consent letter, notarized affidavit and a money order go to the Tax Claim Bureau; Chester City has its own conditions",
      "evidence_url": "https://www.delcopa.gov/treasurer/repositorysale",
@@ -5655,6 +6001,27 @@
      "topic": "acquisition_procedure_available",
      "verified_on": "2026-12-16",
      "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Dauphin",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_dauphin_repository/Dauphin (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Dauphin County Tax Claim Bureau",
+     "related_sources": "pa_dauphin_repository",
+     "scope": "county",
+     "source_title": "Repository Sale | Dauphin County",
+     "source_url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale",
+     "state": "PA",
+     "statement": "Dauphin County's 'Repository Sale' page: bids are accepted Monday through Friday 9:00am to 3:00pm, in writing with payment, at a minimum of $2,000 per parcel plus fees; the county commissioners, then the school district and municipality, approve",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
     }
    ],
    "history": [],
@@ -5702,6 +6069,19 @@
          "authority": "GOVERNMENT_DIRECT",
          "publication": "APPROVED",
          "source_id": "pa_blair_repository"
+        }
+       ]
+      },
+      {
+       "county": "Dauphin",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "pa_dauphin_repository"
         }
        ]
       },
@@ -5794,7 +6174,7 @@
      "eligibility_source_url": "https://www.fayettecountypa.org/930/Repository-Sale",
      "eligibility_verified_on": "2026-10-04",
      "meaning": "Repository property: parcels unsold at the tax sales, offered by the Tax Claim Bureau by bid.",
-     "note": "Fayette, Erie, Schuylkill, Beaver, Blair, Delaware, Elk and Venango County repository lists, the Philadelphia Land Bank's available properties and City of Pittsburgh city-owned property, collected since 2026-10-26 (all approved for customer publication 2026-10-26; legal review pending; Erie and Schuylkill added 2026-12-10, Beaver, Blair, Delaware, Elk, Venango and Philadelphia 2026-12-16).",
+     "note": "Fayette, Erie, Schuylkill, Beaver, Blair, Dauphin, Delaware, Elk and Venango County repository lists, the Philadelphia Land Bank's available properties and City of Pittsburgh city-owned property, collected since 2026-10-26 (all approved for customer publication 2026-10-26; legal review pending; Erie and Schuylkill added 2026-12-10, Beaver, Blair, Dauphin, Delaware, Elk, Venango and Philadelphia 2026-12-16).",
      "office": "Tax Claim Bureau (Fayette County)",
      "status": "TRACKED"
     },
@@ -8958,6 +9338,18 @@
      "source_id": "wi_sauk_tax_foreclosure_otp",
      "source_title": "Sauk County Properties for Sale by Offer to Purchase | Sauk County, WI",
      "steps": "Verify the parcel is still available with the Sauk County Treasurer | Complete a separate Offer to Purchase form for each tax parcel, at or above the appraised value | Mail or deliver it with a money order or cashier's check for the full offer payable to 'Sauk County Treasurer', and a $30 money order or cashier's check payable to 'Register of Deeds' for recording | If approved, a Quit Claim Deed is recorded and forwarded to you"
+    },
+    {
+     "county": "Waukesha",
+     "evidence": "Waukesha County's list of county-owned property available for purchase: offers are a letter with the tax key number and the name(s) for the deed; offers over $10,000 include at least 10% as earnest money, offers under $10,000 include full payment; the Tax Deed Committee approves",
+     "evidence_url": "https://www.waukeshacounty.gov/Treasurer/",
+     "instructions": "Offers to purchase can be submitted in the form of a letter",
+     "observed_on": "2026-12-16",
+     "office": "Waukesha County Treasurer",
+     "path_type": "county_instructions",
+     "source_id": "wi_waukesha_county_owned",
+     "source_title": "County-Owned Property Available for Purchase in Waukesha County, Wisconsin",
+     "steps": "Write a letter of offer with the tax key number and the name(s) for the deed | Include 10% earnest money over $10,000, or full payment under $10,000 | The Tax Deed Committee approves | The county records a Quit Claim Deed"
     }
    ],
    "county_rules": [
@@ -9023,6 +9415,27 @@
      "topic": "acquisition_procedure_available",
      "verified_on": "2026-12-01",
      "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Waukesha",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: WI/wi_waukesha_county_owned/Waukesha (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Waukesha County Treasurer",
+     "related_sources": "wi_waukesha_county_owned",
+     "scope": "county",
+     "source_title": "County-Owned Property Available for Purchase in Waukesha County, Wisconsin",
+     "source_url": "https://www.waukeshacounty.gov/Treasurer/",
+     "state": "WI",
+     "statement": "Waukesha County's list of county-owned property available for purchase: offers are a letter with the tax key number and the name(s) for the deed; offers over $10,000 include at least 10% as earnest money, offers under $10,000 include full payment; the Tax Deed Committee approves",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-16",
+     "version": "1"
     }
    ],
    "history": [],
@@ -9079,6 +9492,19 @@
          "source_id": "wi_sauk_tax_foreclosure_otp"
         }
        ]
+      },
+      {
+       "county": "Waukesha",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "wi_waukesha_county_owned"
+        }
+       ]
       }
      ],
      "eligibility": "COUNTY_DEPENDENT",
@@ -9086,7 +9512,7 @@
      "eligibility_source_url": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase",
      "eligibility_verified_on": "2026-12-01",
      "meaning": "Tax-foreclosed land the county owns after an in rem judgment, offered for sale by offer to purchase once the sealed-bid sale has passed.",
-     "note": "Sauk County tax foreclosure property offered by Offer to Purchase (approved for customer publication by the owner's 2026-10-26 decision; legal review pending).",
+     "note": "Sauk County tax foreclosure property offered by Offer to Purchase and Waukesha County's county-owned property for sale (since 2026-12-16; approved for customer publication by the owner's 2026-10-26 decision; legal review pending).",
      "office": "County Treasurer",
      "status": "TRACKED"
     },
@@ -9390,7 +9816,7 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 0,
     "NOT_VERIFIED": 3,
-    "PASS": 21
+    "PASS": 22
    },
    "findings": [
     {
@@ -9463,21 +9889,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 1 source(s) (az_maricopa_state_cp_list) read 2026-11-30",
+     "detail": "COUNTY_DEPENDENT: 2 source(s) (az_greenlee_otc_liens, az_maricopa_state_cp_list) read 2026-11-30",
      "state": "AZ",
      "status": "PASS",
      "subject": "LIENS_CERTIFICATES"
     },
     {
      "check": "county_coverage",
-     "detail": "1 county: Maricopa",
+     "detail": "2 counties: Greenlee, Maricopa",
      "state": "AZ",
      "status": "PASS",
      "subject": "LIENS_CERTIFICATES"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: az_maricopa_state_cp_list",
+     "detail": "TRACKED: az_greenlee_otc_liens, az_maricopa_state_cp_list",
      "state": "AZ",
      "status": "PASS",
      "subject": "LIENS_CERTIFICATES"
@@ -9494,6 +9920,13 @@
      "detail": "every rule is at version 1",
      "state": "AZ",
      "status": "PASS"
+    },
+    {
+     "check": "source_classification",
+     "detail": "LIENS_CERTIFICATES",
+     "state": "AZ",
+     "status": "PASS",
+     "subject": "az_greenlee_otc_liens"
     },
     {
      "check": "source_classification",
@@ -9561,12 +9994,12 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 2,
     "NOT_VERIFIED": 3,
-    "PASS": 22
+    "PASS": 26
    },
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "9 rule(s) recorded",
+     "detail": "15 rule(s) recorded",
      "state": "CO",
      "status": "PASS"
     },
@@ -9613,7 +10046,7 @@
     },
     {
      "check": "county_coverage",
-     "detail": "2 counties fed; eligibility is NOT_VERIFIED",
+     "detail": "5 counties fed; eligibility is NOT_VERIFIED",
      "state": "CO",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -9634,21 +10067,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 4 source(s) (co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_morgan_county_held_certificates, co_weld_county_held_liens) read 2026-09-30",
+     "detail": "COUNTY_DEPENDENT: 8 source(s) (co_alamosa_county_held_liens, co_arapahoe_county_held_liens, co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_el_paso_county_held_liens, co_lake_county_held_certificates, co_morgan_county_held_certificates, co_weld_county_held_liens) read 2026-09-30",
      "state": "CO",
      "status": "PASS",
      "subject": "LIENS_CERTIFICATES"
     },
     {
      "check": "county_coverage",
-     "detail": "4 counties: Clear Creek, Douglas, Morgan, Weld",
+     "detail": "8 counties: Alamosa, Arapahoe, Clear Creek, Douglas, El Paso, Lake, Morgan, Weld",
      "state": "CO",
      "status": "PASS",
      "subject": "LIENS_CERTIFICATES"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_morgan_county_held_certificates, co_weld_county_held_liens",
+     "detail": "TRACKED: co_alamosa_county_held_liens, co_arapahoe_county_held_liens, co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_el_paso_county_held_liens, co_lake_county_held_certificates, co_morgan_county_held_certificates, co_weld_county_held_liens",
      "state": "CO",
      "status": "PASS",
      "subject": "LIENS_CERTIFICATES"
@@ -9671,6 +10104,20 @@
      "detail": "LIENS_CERTIFICATES",
      "state": "CO",
      "status": "PASS",
+     "subject": "co_alamosa_county_held_liens"
+    },
+    {
+     "check": "source_classification",
+     "detail": "LIENS_CERTIFICATES",
+     "state": "CO",
+     "status": "PASS",
+     "subject": "co_arapahoe_county_held_liens"
+    },
+    {
+     "check": "source_classification",
+     "detail": "LIENS_CERTIFICATES",
+     "state": "CO",
+     "status": "PASS",
      "subject": "co_clear_creek_county_held_liens"
     },
     {
@@ -9686,6 +10133,20 @@
      "state": "CO",
      "status": "PASS",
      "subject": "co_douglas_tax_sale_list"
+    },
+    {
+     "check": "source_classification",
+     "detail": "LIENS_CERTIFICATES",
+     "state": "CO",
+     "status": "PASS",
+     "subject": "co_el_paso_county_held_liens"
+    },
+    {
+     "check": "source_classification",
+     "detail": "LIENS_CERTIFICATES",
+     "state": "CO",
+     "status": "PASS",
+     "subject": "co_lake_county_held_certificates"
     },
     {
      "check": "source_classification",
@@ -10115,12 +10576,12 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 1,
     "NOT_VERIFIED": 4,
-    "PASS": 25
+    "PASS": 26
    },
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "5 rule(s) recorded",
+     "detail": "6 rule(s) recorded",
      "state": "MI",
      "status": "PASS"
     },
@@ -10160,21 +10621,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 7 source(s) (mi_calhoun_landbank, mi_detroit_landbank_lots, mi_detroit_landbank_programs, mi_oceana_landbank, mi_saginaw_landbank, mi_tax_sale_info_surplus, mi_wayne_county_landbank) read 2026-10-02",
+     "detail": "COUNTY_DEPENDENT: 8 source(s) (mi_calhoun_landbank, mi_detroit_landbank_lots, mi_detroit_landbank_programs, mi_lake_county_landbank, mi_oceana_landbank, mi_saginaw_landbank, mi_tax_sale_info_surplus, mi_wayne_county_landbank) read 2026-10-02",
      "state": "MI",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "11 counties: Arenac, Bay, Calhoun, Jackson, Monroe, Montcalm, Oceana, Otsego, Presque Isle, Saginaw, Wayne",
+     "detail": "12 counties: Arenac, Bay, Calhoun, Jackson, Lake, Monroe, Montcalm, Oceana, Otsego, Presque Isle, Saginaw, Wayne",
      "state": "MI",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: mi_calhoun_landbank, mi_detroit_landbank_lots, mi_detroit_landbank_programs, mi_oceana_landbank, mi_saginaw_landbank, mi_tax_sale_info_surplus, mi_wayne_county_landbank",
+     "detail": "TRACKED: mi_calhoun_landbank, mi_detroit_landbank_lots, mi_detroit_landbank_programs, mi_lake_county_landbank, mi_oceana_landbank, mi_saginaw_landbank, mi_tax_sale_info_surplus, mi_wayne_county_landbank",
      "state": "MI",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -10250,6 +10711,13 @@
     },
     {
      "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "MI",
+     "status": "PASS",
+     "subject": "mi_lake_county_landbank"
+    },
+    {
+     "check": "source_classification",
      "detail": "AUCTIONS",
      "state": "MI",
      "status": "PASS",
@@ -10292,13 +10760,13 @@
     },
     {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (7)",
+     "detail": "every AVAILABLE source has a terms row (8)",
      "state": "MI",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "2/14 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+     "detail": "3/15 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "MI",
      "status": "NOT_VERIFIED"
     },
@@ -10541,12 +11009,12 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 2,
     "NOT_VERIFIED": 5,
-    "PASS": 15
+    "PASS": 16
    },
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "3 rule(s) recorded",
+     "detail": "4 rule(s) recorded",
      "state": "MO",
      "status": "PASS"
     },
@@ -10586,21 +11054,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 2 source(s) (mo_kc_landbank, mo_stl_lra_inventory) read 2026-10-04",
+     "detail": "COUNTY_DEPENDENT: 3 source(s) (mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory) read 2026-10-04",
      "state": "MO",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "2 counties: Jackson, St. Louis City",
+     "detail": "3 counties: Jackson, Jefferson, St. Louis City",
      "state": "MO",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: mo_kc_landbank, mo_stl_lra_inventory",
+     "detail": "TRACKED: mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory",
      "state": "MO",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -10651,6 +11119,13 @@
      "detail": "AVAILABLE",
      "state": "MO",
      "status": "PASS",
+     "subject": "mo_jefferson_county_trustee"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "MO",
+     "status": "PASS",
      "subject": "mo_kc_landbank"
     },
     {
@@ -10662,13 +11137,13 @@
     },
     {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (2)",
+     "detail": "every AVAILABLE source has a terms row (3)",
      "state": "MO",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "1/2 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+     "detail": "2/3 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "MO",
      "status": "NOT_VERIFIED"
     },
@@ -10897,12 +11372,12 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 2,
     "NOT_VERIFIED": 5,
-    "PASS": 23
+    "PASS": 24
    },
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "8 rule(s) recorded",
+     "detail": "9 rule(s) recorded",
      "state": "PA",
      "status": "PASS"
     },
@@ -10942,21 +11417,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 10 source(s) (pa_beaver_repository, pa_blair_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository) read 2026-10-04",
+     "detail": "COUNTY_DEPENDENT: 11 source(s) (pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository) read 2026-10-04",
      "state": "PA",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "10 counties: Allegheny, Beaver, Blair, Delaware, Elk, Erie, Fayette, Philadelphia, Schuylkill, Venango",
+     "detail": "11 counties: Allegheny, Beaver, Blair, Dauphin, Delaware, Elk, Erie, Fayette, Philadelphia, Schuylkill, Venango",
      "state": "PA",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: pa_beaver_repository, pa_blair_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository",
+     "detail": "TRACKED: pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository",
      "state": "PA",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -11021,6 +11496,13 @@
      "detail": "AVAILABLE",
      "state": "PA",
      "status": "PASS",
+     "subject": "pa_dauphin_repository"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "PA",
+     "status": "PASS",
      "subject": "pa_delaware_repository"
     },
     {
@@ -11074,13 +11556,13 @@
     },
     {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (10)",
+     "detail": "every AVAILABLE source has a terms row (11)",
      "state": "PA",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "7/10 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+     "detail": "8/11 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "PA",
      "status": "NOT_VERIFIED"
     },
@@ -11671,12 +12153,12 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 1,
     "NOT_VERIFIED": 3,
-    "PASS": 19
+    "PASS": 20
    },
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "4 rule(s) recorded",
+     "detail": "5 rule(s) recorded",
      "state": "WI",
      "status": "PASS"
     },
@@ -11716,21 +12198,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 1 source(s) (wi_sauk_tax_foreclosure_otp) read 2026-12-01",
+     "detail": "COUNTY_DEPENDENT: 2 source(s) (wi_sauk_tax_foreclosure_otp, wi_waukesha_county_owned) read 2026-12-01",
      "state": "WI",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "1 county: Sauk",
+     "detail": "2 counties: Sauk, Waukesha",
      "state": "WI",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: wi_sauk_tax_foreclosure_otp",
+     "detail": "TRACKED: wi_sauk_tax_foreclosure_otp, wi_waukesha_county_owned",
      "state": "WI",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -11798,14 +12280,21 @@
      "subject": "wi_sauk_tax_foreclosure_otp"
     },
     {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "WI",
+     "status": "PASS",
+     "subject": "wi_waukesha_county_owned"
+    },
+    {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (1)",
+     "detail": "every AVAILABLE source has a terms row (2)",
      "state": "WI",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "1/1 AVAILABLE unit(s) with a verified official process",
+     "detail": "2/2 AVAILABLE unit(s) with a verified official process",
      "state": "WI",
      "status": "PASS"
     },

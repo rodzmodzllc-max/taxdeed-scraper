@@ -19,14 +19,14 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 0,
    "NOT_VERIFIED": 3,
-   "PASS": 21
+   "PASS": 22
   },
   "CO": {
    "BLOCKED": 0,
    "FAIL": 0,
    "NOT_APPLICABLE": 2,
    "NOT_VERIFIED": 3,
-   "PASS": 22
+   "PASS": 26
   },
   "FL": {
    "BLOCKED": 0,
@@ -47,7 +47,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 1,
    "NOT_VERIFIED": 4,
-   "PASS": 25
+   "PASS": 26
   },
   "MN": {
    "BLOCKED": 0,
@@ -61,7 +61,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 2,
    "NOT_VERIFIED": 5,
-   "PASS": 15
+   "PASS": 16
   },
   "OK": {
    "BLOCKED": 0,
@@ -75,7 +75,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 2,
    "NOT_VERIFIED": 5,
-   "PASS": 23
+   "PASS": 24
   },
   "SC": {
    "BLOCKED": 0,
@@ -103,7 +103,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 1,
    "NOT_VERIFIED": 3,
-   "PASS": 19
+   "PASS": 20
   },
   "WY": {
    "BLOCKED": 0,
@@ -323,21 +323,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 1 source(s) (az_maricopa_state_cp_list) read 2026-11-30",
+   "detail": "COUNTY_DEPENDENT: 2 source(s) (az_greenlee_otc_liens, az_maricopa_state_cp_list) read 2026-11-30",
    "state": "AZ",
    "status": "PASS",
    "subject": "LIENS_CERTIFICATES"
   },
   {
    "check": "county_coverage",
-   "detail": "1 county: Maricopa",
+   "detail": "2 counties: Greenlee, Maricopa",
    "state": "AZ",
    "status": "PASS",
    "subject": "LIENS_CERTIFICATES"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: az_maricopa_state_cp_list",
+   "detail": "TRACKED: az_greenlee_otc_liens, az_maricopa_state_cp_list",
    "state": "AZ",
    "status": "PASS",
    "subject": "LIENS_CERTIFICATES"
@@ -354,6 +354,13 @@
    "detail": "every rule is at version 1",
    "state": "AZ",
    "status": "PASS"
+  },
+  {
+   "check": "source_classification",
+   "detail": "LIENS_CERTIFICATES",
+   "state": "AZ",
+   "status": "PASS",
+   "subject": "az_greenlee_otc_liens"
   },
   {
    "check": "source_classification",
@@ -415,7 +422,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "9 rule(s) recorded",
+   "detail": "15 rule(s) recorded",
    "state": "CO",
    "status": "PASS"
   },
@@ -462,7 +469,7 @@
   },
   {
    "check": "county_coverage",
-   "detail": "2 counties fed; eligibility is NOT_VERIFIED",
+   "detail": "5 counties fed; eligibility is NOT_VERIFIED",
    "state": "CO",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -483,21 +490,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 4 source(s) (co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_morgan_county_held_certificates, co_weld_county_held_liens) read 2026-09-30",
+   "detail": "COUNTY_DEPENDENT: 8 source(s) (co_alamosa_county_held_liens, co_arapahoe_county_held_liens, co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_el_paso_county_held_liens, co_lake_county_held_certificates, co_morgan_county_held_certificates, co_weld_county_held_liens) read 2026-09-30",
    "state": "CO",
    "status": "PASS",
    "subject": "LIENS_CERTIFICATES"
   },
   {
    "check": "county_coverage",
-   "detail": "4 counties: Clear Creek, Douglas, Morgan, Weld",
+   "detail": "8 counties: Alamosa, Arapahoe, Clear Creek, Douglas, El Paso, Lake, Morgan, Weld",
    "state": "CO",
    "status": "PASS",
    "subject": "LIENS_CERTIFICATES"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_morgan_county_held_certificates, co_weld_county_held_liens",
+   "detail": "TRACKED: co_alamosa_county_held_liens, co_arapahoe_county_held_liens, co_clear_creek_county_held_liens, co_douglas_county_held_liens, co_el_paso_county_held_liens, co_lake_county_held_certificates, co_morgan_county_held_certificates, co_weld_county_held_liens",
    "state": "CO",
    "status": "PASS",
    "subject": "LIENS_CERTIFICATES"
@@ -520,6 +527,20 @@
    "detail": "LIENS_CERTIFICATES",
    "state": "CO",
    "status": "PASS",
+   "subject": "co_alamosa_county_held_liens"
+  },
+  {
+   "check": "source_classification",
+   "detail": "LIENS_CERTIFICATES",
+   "state": "CO",
+   "status": "PASS",
+   "subject": "co_arapahoe_county_held_liens"
+  },
+  {
+   "check": "source_classification",
+   "detail": "LIENS_CERTIFICATES",
+   "state": "CO",
+   "status": "PASS",
    "subject": "co_clear_creek_county_held_liens"
   },
   {
@@ -535,6 +556,20 @@
    "state": "CO",
    "status": "PASS",
    "subject": "co_douglas_tax_sale_list"
+  },
+  {
+   "check": "source_classification",
+   "detail": "LIENS_CERTIFICATES",
+   "state": "CO",
+   "status": "PASS",
+   "subject": "co_el_paso_county_held_liens"
+  },
+  {
+   "check": "source_classification",
+   "detail": "LIENS_CERTIFICATES",
+   "state": "CO",
+   "status": "PASS",
+   "subject": "co_lake_county_held_certificates"
   },
   {
    "check": "source_classification",
@@ -936,7 +971,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "5 rule(s) recorded",
+   "detail": "6 rule(s) recorded",
    "state": "MI",
    "status": "PASS"
   },
@@ -976,21 +1011,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 7 source(s) (mi_calhoun_landbank, mi_detroit_landbank_lots, mi_detroit_landbank_programs, mi_oceana_landbank, mi_saginaw_landbank, mi_tax_sale_info_surplus, mi_wayne_county_landbank) read 2026-10-02",
+   "detail": "COUNTY_DEPENDENT: 8 source(s) (mi_calhoun_landbank, mi_detroit_landbank_lots, mi_detroit_landbank_programs, mi_lake_county_landbank, mi_oceana_landbank, mi_saginaw_landbank, mi_tax_sale_info_surplus, mi_wayne_county_landbank) read 2026-10-02",
    "state": "MI",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "11 counties: Arenac, Bay, Calhoun, Jackson, Monroe, Montcalm, Oceana, Otsego, Presque Isle, Saginaw, Wayne",
+   "detail": "12 counties: Arenac, Bay, Calhoun, Jackson, Lake, Monroe, Montcalm, Oceana, Otsego, Presque Isle, Saginaw, Wayne",
    "state": "MI",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: mi_calhoun_landbank, mi_detroit_landbank_lots, mi_detroit_landbank_programs, mi_oceana_landbank, mi_saginaw_landbank, mi_tax_sale_info_surplus, mi_wayne_county_landbank",
+   "detail": "TRACKED: mi_calhoun_landbank, mi_detroit_landbank_lots, mi_detroit_landbank_programs, mi_lake_county_landbank, mi_oceana_landbank, mi_saginaw_landbank, mi_tax_sale_info_surplus, mi_wayne_county_landbank",
    "state": "MI",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1066,6 +1101,13 @@
   },
   {
    "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "MI",
+   "status": "PASS",
+   "subject": "mi_lake_county_landbank"
+  },
+  {
+   "check": "source_classification",
    "detail": "AUCTIONS",
    "state": "MI",
    "status": "PASS",
@@ -1108,13 +1150,13 @@
   },
   {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (7)",
+   "detail": "every AVAILABLE source has a terms row (8)",
    "state": "MI",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "2/14 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+   "detail": "3/15 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "MI",
    "status": "NOT_VERIFIED"
   },
@@ -1340,7 +1382,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "3 rule(s) recorded",
+   "detail": "4 rule(s) recorded",
    "state": "MO",
    "status": "PASS"
   },
@@ -1380,21 +1422,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 2 source(s) (mo_kc_landbank, mo_stl_lra_inventory) read 2026-10-04",
+   "detail": "COUNTY_DEPENDENT: 3 source(s) (mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory) read 2026-10-04",
    "state": "MO",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "2 counties: Jackson, St. Louis City",
+   "detail": "3 counties: Jackson, Jefferson, St. Louis City",
    "state": "MO",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: mo_kc_landbank, mo_stl_lra_inventory",
+   "detail": "TRACKED: mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory",
    "state": "MO",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1445,6 +1487,13 @@
    "detail": "AVAILABLE",
    "state": "MO",
    "status": "PASS",
+   "subject": "mo_jefferson_county_trustee"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "MO",
+   "status": "PASS",
    "subject": "mo_kc_landbank"
   },
   {
@@ -1456,13 +1505,13 @@
   },
   {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (2)",
+   "detail": "every AVAILABLE source has a terms row (3)",
    "state": "MO",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "1/2 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+   "detail": "2/3 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "MO",
    "status": "NOT_VERIFIED"
   },
@@ -1674,7 +1723,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "8 rule(s) recorded",
+   "detail": "9 rule(s) recorded",
    "state": "PA",
    "status": "PASS"
   },
@@ -1714,21 +1763,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 10 source(s) (pa_beaver_repository, pa_blair_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository) read 2026-10-04",
+   "detail": "COUNTY_DEPENDENT: 11 source(s) (pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository) read 2026-10-04",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "10 counties: Allegheny, Beaver, Blair, Delaware, Elk, Erie, Fayette, Philadelphia, Schuylkill, Venango",
+   "detail": "11 counties: Allegheny, Beaver, Blair, Dauphin, Delaware, Elk, Erie, Fayette, Philadelphia, Schuylkill, Venango",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: pa_beaver_repository, pa_blair_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository",
+   "detail": "TRACKED: pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1793,6 +1842,13 @@
    "detail": "AVAILABLE",
    "state": "PA",
    "status": "PASS",
+   "subject": "pa_dauphin_repository"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "PA",
+   "status": "PASS",
    "subject": "pa_delaware_repository"
   },
   {
@@ -1846,13 +1902,13 @@
   },
   {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (10)",
+   "detail": "every AVAILABLE source has a terms row (11)",
    "state": "PA",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "7/10 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+   "detail": "8/11 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "PA",
    "status": "NOT_VERIFIED"
   },
@@ -2404,7 +2460,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "4 rule(s) recorded",
+   "detail": "5 rule(s) recorded",
    "state": "WI",
    "status": "PASS"
   },
@@ -2444,21 +2500,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 1 source(s) (wi_sauk_tax_foreclosure_otp) read 2026-12-01",
+   "detail": "COUNTY_DEPENDENT: 2 source(s) (wi_sauk_tax_foreclosure_otp, wi_waukesha_county_owned) read 2026-12-01",
    "state": "WI",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "1 county: Sauk",
+   "detail": "2 counties: Sauk, Waukesha",
    "state": "WI",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: wi_sauk_tax_foreclosure_otp",
+   "detail": "TRACKED: wi_sauk_tax_foreclosure_otp, wi_waukesha_county_owned",
    "state": "WI",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -2526,14 +2582,21 @@
    "subject": "wi_sauk_tax_foreclosure_otp"
   },
   {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "WI",
+   "status": "PASS",
+   "subject": "wi_waukesha_county_owned"
+  },
+  {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (1)",
+   "detail": "every AVAILABLE source has a terms row (2)",
    "state": "WI",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "1/1 AVAILABLE unit(s) with a verified official process",
+   "detail": "2/2 AVAILABLE unit(s) with a verified official process",
    "state": "WI",
    "status": "PASS"
   },
@@ -2733,6 +2796,6 @@
   "FAIL": 0,
   "NOT_APPLICABLE": 22,
   "NOT_VERIFIED": 58,
-  "PASS": 311
+  "PASS": 320
  }
 }

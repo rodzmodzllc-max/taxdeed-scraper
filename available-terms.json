@@ -703,6 +703,45 @@
    "quote": "Forfeited Property Currently for Sale ... Purchase Price",
    "evidence": "https://www.polkcountymn.gov/190/Forfeited-Property-Currently-for-Sale (read 2026-12-16)",
    "observed_on": "2026-12-16"
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_dauphin_repository",
+   "basis": "BID_SUBMISSION",
+   "figure_note": "No per-parcel figure is published. The county states one minimum bid of $2,000.00 per parcel plus fees; the county commissioners, school district and municipality decide.",
+   "quote": "Minimum bid price - $2,000.00 PER PARCEL.",
+   "evidence": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale (read 2026-12-16)",
+   "observed_on": "2026-12-16"
+  },
+  {
+   "state": "MO",
+   "source_id": "mo_jefferson_county_trustee",
+   "basis": "BID_SUBMISSION",
+   "figure_label": "Taxes owed (Trustee list)",
+   "figure_note": "The taxes owed as the Trustee list states them, before fees and costs. A bid below the taxes owed plus fees may be rejected or sent to the County Council. Ask the Trustee for the total due.",
+   "quote": "The amount of taxes owed is listed for each property owned by the Trustee. There are additional fees, not included in these prices.",
+   "evidence": "https://www.jeffcomo.gov/213/Trustee-Property (read 2026-12-16)",
+   "observed_on": "2026-12-16"
+  },
+  {
+   "state": "MI",
+   "source_id": "mi_lake_county_landbank",
+   "basis": "OFFICIAL_PRICE",
+   "figure_label": "Price (Land Bank catalog)",
+   "figure_note": "The price in the Land Bank's own catalog. Buyers apply on the Land Bank's application; the Land Bank decides.",
+   "quote": "Land Bank Authority Application",
+   "evidence": "https://lakecountymi.gov/land-bank-authority/ and its 2027 catalog (PDF) (read 2026-12-16)",
+   "observed_on": "2026-12-16"
+  },
+  {
+   "state": "WI",
+   "source_id": "wi_waukesha_county_owned",
+   "basis": "MINIMUM_BID",
+   "figure_label": "Appraised value (lowest offer)",
+   "figure_note": "The county sells for no less than the appraised value listed. An appraisal more than three years old may be redone. The Tax Deed Committee approves each sale.",
+   "quote": "can be purchased for no less than the appraised value listed",
+   "evidence": "Waukesha County-Owned Property Available for Purchase (PDF linked from https://www.waukeshacounty.gov/Treasurer/) (read 2026-12-16)",
+   "observed_on": "2026-12-16"
   }
  ]
 }

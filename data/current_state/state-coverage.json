@@ -1627,14 +1627,32 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 1,
+      "approved_for_customers": 2,
       "counties": [
+       "Greenlee",
        "Maricopa"
       ],
-      "implemented": 1,
-      "known": 2,
-      "restricted": 1,
+      "implemented": 2,
+      "known": 3,
+      "restricted": 2,
       "rows": [
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://greenlee.az.gov/team/treasurer/",
+        "county": "Greenlee",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state AZ",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Greenlee County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "az_greenlee_otc_liens",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
         "approved_for_customers": false,
@@ -1670,7 +1688,7 @@
         "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 2
+      "with_evidence": 3
      },
      "tracked": "TRACKED",
      "withheld": null
@@ -1795,11 +1813,14 @@
      "records": null,
      "rules": {
       "by_status": {
-       "VERIFIED": 2
+       "VERIFIED": 5
       },
-      "count": 2,
+      "count": 5,
       "county_rules": [
+       "Alamosa",
        "Clear Creek",
+       "El Paso",
+       "Lake",
        "Weld"
       ],
       "unresolved": [],
@@ -1973,12 +1994,15 @@
      "rules": {
       "by_status": {
        "NOT_VERIFIED": 1,
-       "VERIFIED": 5
+       "VERIFIED": 8
       },
-      "count": 6,
+      "count": 9,
       "county_rules": [
+       "Alamosa",
        "Clear Creek",
        "Douglas",
+       "El Paso",
+       "Lake",
        "Morgan",
        "Weld"
       ],
@@ -1988,17 +2012,55 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 4,
+      "approved_for_customers": 8,
       "counties": [
+       "Alamosa",
+       "Arapahoe",
        "Clear Creek",
        "Douglas",
+       "El Paso",
+       "Lake",
        "Morgan",
        "Weld"
       ],
-      "implemented": 4,
-      "known": 4,
-      "restricted": 4,
+      "implemented": 8,
+      "known": 8,
+      "restricted": 8,
       "rows": [
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.alamosacounty.org/324/County-Held-Tax-Liens",
+        "county": "Alamosa",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state CO",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Alamosa County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "co_alamosa_county_held_liens",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.arapahoeco.gov/Your-County/County-Departments/Treasurer/Tax-Lien-Sale/Tax-Lien-Sale-Files",
+        "county": "Arapahoe",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state CO",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Arapahoe County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "co_arapahoe_county_held_liens",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
        {
         "amount_kind": "FIXED_PURCHASE_PRICE",
         "approved_for_customers": true,
@@ -2030,6 +2092,40 @@
         "publishing_unit_name": "Douglas County",
         "restrictions": "Creative Commons Attribution-ShareAlike 4.0 (stated on the dataset item) and the Douglas County Open Data Guidelines (no restrictions on use; the source must be identified). Attribute 'Douglas County, Colorado' and the licence wherever these rows are shown; adaptations of this data carry the same licence.",
         "source_id": "co_douglas_county_held_liens",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://treasurer.elpasoco.com/county-held-tax-liens/",
+        "county": "El Paso",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state CO",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "El Paso County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "co_el_paso_county_held_liens",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "FIXED_PURCHASE_PRICE",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.lakecountyco.com/361/County-Held-Certificates",
+        "county": "Lake",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state CO",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Lake County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "co_lake_county_held_certificates",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
@@ -2068,7 +2164,7 @@
         "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 4
+      "with_evidence": 8
      },
      "tracked": "TRACKED",
      "withheld": {
@@ -9026,11 +9122,12 @@
       "by_status": {
        "NEEDS_REVIEW": 2,
        "NOT_FOUND": 10,
-       "VERIFIED": 2
+       "VERIFIED": 3
       },
-      "units": 14,
+      "units": 15,
       "verified_units": [
        "Wayne (mi_detroit_landbank_lots)",
+       "Lake (mi_lake_county_landbank)",
        "Oceana (mi_oceana_landbank)"
       ]
      },
@@ -9207,22 +9304,24 @@
      },
      "rules": {
       "by_status": {
-       "VERIFIED": 2
+       "VERIFIED": 3
       },
-      "count": 2,
+      "count": 3,
       "county_rules": [
+       "Lake",
        "Wayne"
       ],
       "unresolved": [],
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 14,
+      "approved_for_customers": 15,
       "counties": [
        "Arenac",
        "Bay",
        "Calhoun",
        "Jackson",
+       "Lake",
        "Monroe",
        "Montcalm",
        "Oceana",
@@ -9231,9 +9330,9 @@
        "Saginaw",
        "Wayne"
       ],
-      "implemented": 14,
-      "known": 14,
-      "restricted": 14,
+      "implemented": 15,
+      "known": 15,
+      "restricted": 15,
       "rows": [
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
@@ -9300,6 +9399,23 @@
         "publishing_unit_name": "Jackson County",
         "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
         "source_id": "mi_tax_sale_info_surplus",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "FIXED_PURCHASE_PRICE",
+        "approved_for_customers": true,
+        "canonical_url": "https://lakecountymi.gov/land-bank-authority/",
+        "county": "Lake",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state MI",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Lake County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "mi_lake_county_landbank",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
@@ -9474,7 +9590,7 @@
         "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 14
+      "with_evidence": 15
      },
      "tracked": "TRACKED",
      "withheld": {
@@ -9984,10 +10100,11 @@
      "acquisition": {
       "by_status": {
        "NOT_FOUND": 1,
-       "VERIFIED": 1
+       "VERIFIED": 2
       },
-      "units": 2,
+      "units": 3,
       "verified_units": [
+       "Jefferson (mo_jefferson_county_trustee)",
        "St. Louis City (mo_stl_lra_inventory)"
       ]
      },
@@ -10118,10 +10235,11 @@
       "by_status": {
        "NOT_APPLICABLE": 1,
        "NOT_VERIFIED": 1,
-       "VERIFIED": 1
+       "VERIFIED": 2
       },
-      "count": 3,
+      "count": 4,
       "county_rules": [
+       "Jefferson",
        "St. Louis City"
       ],
       "unresolved": [
@@ -10131,14 +10249,15 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 2,
+      "approved_for_customers": 3,
       "counties": [
        "Jackson",
+       "Jefferson",
        "St. Louis City"
       ],
-      "implemented": 2,
-      "known": 2,
-      "restricted": 2,
+      "implemented": 3,
+      "known": 3,
+      "restricted": 3,
       "rows": [
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
@@ -10154,6 +10273,23 @@
         "publishing_unit_name": "Jackson County",
         "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
         "source_id": "mo_kc_landbank",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.jeffcomo.gov/213/Trustee-Property",
+        "county": "Jefferson",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state MO",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Jefferson County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "mo_jefferson_county_trustee",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
@@ -10175,7 +10311,7 @@
         "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 2
+      "with_evidence": 3
      },
      "tracked": "TRACKED",
      "withheld": {
@@ -10650,12 +10786,13 @@
       "by_status": {
        "NEEDS_REVIEW": 1,
        "NOT_FOUND": 2,
-       "VERIFIED": 7
+       "VERIFIED": 8
       },
-      "units": 10,
+      "units": 11,
       "verified_units": [
        "Beaver (pa_beaver_repository)",
        "Blair (pa_blair_repository)",
+       "Dauphin (pa_dauphin_repository)",
        "Delaware (pa_delaware_repository)",
        "Elk (pa_elk_repository)",
        "Fayette (pa_fayette_repository)",
@@ -10789,12 +10926,13 @@
      "rules": {
       "by_status": {
        "NOT_VERIFIED": 1,
-       "VERIFIED": 7
+       "VERIFIED": 8
       },
-      "count": 8,
+      "count": 9,
       "county_rules": [
        "Beaver",
        "Blair",
+       "Dauphin",
        "Delaware",
        "Elk",
        "Fayette",
@@ -10806,11 +10944,12 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 10,
+      "approved_for_customers": 11,
       "counties": [
        "Allegheny",
        "Beaver",
        "Blair",
+       "Dauphin",
        "Delaware",
        "Elk",
        "Erie",
@@ -10819,9 +10958,9 @@
        "Schuylkill",
        "Venango"
       ],
-      "implemented": 10,
-      "known": 10,
-      "restricted": 10,
+      "implemented": 11,
+      "known": 11,
+      "restricted": 11,
       "rows": [
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
@@ -10871,6 +11010,23 @@
         "publishing_unit_name": "Blair County",
         "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
         "source_id": "pa_blair_repository",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale",
+        "county": "Dauphin",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state PA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Dauphin County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "pa_dauphin_repository",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
@@ -10994,7 +11150,7 @@
         "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 10
+      "with_evidence": 11
      },
      "tracked": "TRACKED",
      "withheld": {
@@ -17234,11 +17390,12 @@
     "AVAILABLE": {
      "acquisition": {
       "by_status": {
-       "VERIFIED": 1
+       "VERIFIED": 2
       },
-      "units": 1,
+      "units": 2,
       "verified_units": [
-       "Sauk (wi_sauk_tax_foreclosure_otp)"
+       "Sauk (wi_sauk_tax_foreclosure_otp)",
+       "Waukesha (wi_waukesha_county_owned)"
       ]
      },
      "classification": "SOURCE_IMPLEMENTED_NEVER_READ",
@@ -17254,23 +17411,25 @@
      "records": null,
      "rules": {
       "by_status": {
-       "VERIFIED": 1
+       "VERIFIED": 2
       },
-      "count": 1,
+      "count": 2,
       "county_rules": [
-       "Sauk"
+       "Sauk",
+       "Waukesha"
       ],
       "unresolved": [],
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 1,
+      "approved_for_customers": 2,
       "counties": [
-       "Sauk"
+       "Sauk",
+       "Waukesha"
       ],
-      "implemented": 1,
-      "known": 1,
-      "restricted": 1,
+      "implemented": 2,
+      "known": 2,
+      "restricted": 2,
       "rows": [
        {
         "amount_kind": "NOT_PUBLISHED",
@@ -17288,9 +17447,26 @@
         "source_id": "wi_sauk_tax_foreclosure_otp",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "MINIMUM_PURCHASE_AMOUNT",
+        "approved_for_customers": true,
+        "canonical_url": "https://www.waukeshacounty.gov/Treasurer/",
+        "county": "Waukesha",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state WI",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-16",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Waukesha County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "wi_waukesha_county_owned",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 1
+      "with_evidence": 2
      },
      "tracked": "TRACKED",
      "withheld": null

@@ -299,13 +299,14 @@
     }
    ],
    "last_reads": {
-    "UNKNOWN": 14
+    "UNKNOWN": 15
    },
    "production_counties": [
     "Arenac",
     "Bay",
     "Calhoun",
     "Jackson",
+    "Lake",
     "Monroe",
     "Montcalm",
     "Oceana",
@@ -314,7 +315,7 @@
     "Saginaw",
     "Wayne"
    ],
-   "production_sources": 14,
+   "production_sources": 15,
    "rejected": [],
    "research": {
     "checked_on": "2026-10-02",
@@ -349,13 +350,14 @@
   {
    "candidates": [],
    "last_reads": {
-    "UNKNOWN": 2
+    "UNKNOWN": 3
    },
    "production_counties": [
     "Jackson",
+    "Jefferson",
     "St. Louis City"
    ],
-   "production_sources": 2,
+   "production_sources": 3,
    "rejected": [],
    "research": {},
    "state": "MO",
@@ -385,12 +387,13 @@
   {
    "candidates": [],
    "last_reads": {
-    "UNKNOWN": 10
+    "UNKNOWN": 11
    },
    "production_counties": [
     "Allegheny",
     "Beaver",
     "Blair",
+    "Dauphin",
     "Delaware",
     "Elk",
     "Erie",
@@ -399,7 +402,7 @@
     "Schuylkill",
     "Venango"
    ],
-   "production_sources": 10,
+   "production_sources": 11,
    "rejected": [],
    "research": {},
    "state": "PA",
@@ -867,12 +870,13 @@
     }
    ],
    "last_reads": {
-    "UNKNOWN": 1
+    "UNKNOWN": 2
    },
    "production_counties": [
-    "Sauk"
+    "Sauk",
+    "Waukesha"
    ],
-   "production_sources": 1,
+   "production_sources": 2,
    "rejected": [],
    "research": {
     "checked_on": "2026-10-02",

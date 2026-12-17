@@ -206,3 +206,13 @@ reports EMPTY (`past_cycle`) instead of an error, and stays an error when the li
 page no longer links a county-held list at all (reader correct: FAILED, nothing closed; ask the Tax Collector for the
 file). Escambia, Manatee and Union FL answer a Cloudflare 403 to a plain request too; never worked around. Charlotte FL
 reads normally again (4 rows on 2026-12-16).
+
+## County sweep, 2026-12-16
+
+Every county website in the fifteen states was read for sale lists (1,166 sites, 979 opened, robots.txt respected). Nine
+current buy-now lists were added the same day, each from the county's own page: county-held tax liens in El Paso (the
+file's own total is 171), Arapahoe (the 235 certificates printed with a PIN; 283 more carry none and are not read),
+Alamosa and Lake CO; Greenlee AZ over-the-counter liens; the Dauphin PA repository; the Jefferson MO Trustee list (rows
+filled green or blue have an approved bid and are not read); the Lake MI land bank catalog (lots only one neighbour may
+buy, NFS rows and unpriced rows are not read); Waukesha WI county-owned property. Left out on purpose: Butler PA (mostly coal
+rights), Wyoming PA (mobile homes), Routt CO (mineral interests), Yavapai AZ (list dated April 2025).
