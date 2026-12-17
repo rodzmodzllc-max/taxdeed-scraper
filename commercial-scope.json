@@ -1025,6 +1025,18 @@
    "reason": "Customer-published by the owner's 2026-10-26 decision (legal review pending); not in the paid beta."
   },
   {
+   "source_id": "pa_monroe_repository_auction",
+   "state": "PA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "pa_philadelphia_lama_available",
    "state": "PA",
    "publication_status": "APPROVED",

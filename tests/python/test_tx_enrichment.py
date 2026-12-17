@@ -359,7 +359,8 @@ def test_new_texas_evidence_rows_cite_the_capture():
 
 def test_ledger_scope_file_is_valid_and_complete():
     scope = PE.load_ledger_scope()
-    applicable = {(e.state, e.source_id, e.county) for e in PE.load_evidence() if e.applicable}
+    applicable = {(e.state, e.source_id, e.county) for p in (PE.EVIDENCE_PATH, PE.EVIDENCE_PATH.with_name("purchase_path_evidence_expansion.csv"))
+                  for e in PE.load_evidence(p) if e.applicable}
     assert set(scope) <= applicable
     assert {("TX",) + k for k in NEW_UNITS} <= set(scope)
     assert scope[("TX", "tx_lgbs", "Tarrant")] == {"AUCTIONS"}

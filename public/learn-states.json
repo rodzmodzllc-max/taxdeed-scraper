@@ -708,7 +708,7 @@
        "observed_on": "2026-12-09"
       }
      ],
-     "eligibility": "NOT_VERIFIED"
+     "eligibility": "COUNTY_DEPENDENT"
     },
     "LIENS_CERTIFICATES": {
      "local_name": "",

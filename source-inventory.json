@@ -11357,6 +11357,50 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Monroe",
+   "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Monroe County - pa_monroe_repository_auction; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "APPROVED",
+   "name": "parcels on the county's published tax / tax-deed sale list (AUCTIONS)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Monroe County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "PA:Monroe:pa_monroe_repository_auction",
+   "source_type": "DOCUMENT",
+   "state": "PA",
+   "url": "https://www.monroecountypa.gov/departments/tax-claim/resources/repository-sale"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-16",
+   "county": "Monroe",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-16",
+   "legacy_status": "",
+   "name": "Repository Tax Sale | Monroe County",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Monroe County Tax Claim Bureau",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:PA:Monroe:58",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://www.monroecountypa.gov/departments/tax-claim/resources/repository-sale"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
    "county": "Philadelphia",
    "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): City of Philadelphia / Philadelphia Land Bank - pa_philadelphia_lama_available; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
    "governance": "APPROVED",
@@ -17912,15 +17956,15 @@
    "sources": 10
   },
   "PA": {
-   "APPROVED": 24,
+   "APPROVED": 26,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
-    "DOCUMENT": 9,
+    "DOCUMENT": 10,
     "GIS": 2,
-    "GOVERNMENT": 13
+    "GOVERNMENT": 14
    },
-   "sources": 24
+   "sources": 26
   },
   "SC": {
    "APPROVED": 12,

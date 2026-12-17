@@ -73,9 +73,9 @@
   "PA": {
    "BLOCKED": 0,
    "FAIL": 0,
-   "NOT_APPLICABLE": 2,
-   "NOT_VERIFIED": 5,
-   "PASS": 24
+   "NOT_APPLICABLE": 1,
+   "NOT_VERIFIED": 4,
+   "PASS": 27
   },
   "SC": {
    "BLOCKED": 0,
@@ -1723,7 +1723,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "9 rule(s) recorded",
+   "detail": "10 rule(s) recorded",
    "state": "PA",
    "status": "PASS"
   },
@@ -1735,21 +1735,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "No Pennsylvania auction source is tracked and no statute has been read.",
+   "detail": "COUNTY_DEPENDENT: 1 source(s) (pa_monroe_repository_auction) read 2026-12-16",
    "state": "PA",
-   "status": "NOT_VERIFIED",
+   "status": "PASS",
    "subject": "AUCTIONS"
   },
   {
    "check": "county_coverage",
-   "detail": "no county source feeds this ledger",
+   "detail": "1 county: Monroe",
    "state": "PA",
-   "status": "NOT_APPLICABLE",
+   "status": "PASS",
    "subject": "AUCTIONS"
   },
   {
    "check": "ledger_tracking",
-   "detail": "NOT_TRACKED",
+   "detail": "TRACKED: pa_monroe_repository_auction",
    "state": "PA",
    "status": "PASS",
    "subject": "AUCTIONS"
@@ -1871,6 +1871,13 @@
    "state": "PA",
    "status": "PASS",
    "subject": "pa_fayette_repository"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AUCTIONS",
+   "state": "PA",
+   "status": "PASS",
+   "subject": "pa_monroe_repository_auction"
   },
   {
    "check": "source_classification",
@@ -2794,8 +2801,8 @@
  "summary": {
   "BLOCKED": 0,
   "FAIL": 0,
-  "NOT_APPLICABLE": 22,
-  "NOT_VERIFIED": 58,
-  "PASS": 320
+  "NOT_APPLICABLE": 21,
+  "NOT_VERIFIED": 57,
+  "PASS": 323
  }
 }

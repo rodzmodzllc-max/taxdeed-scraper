@@ -45,9 +45,9 @@ def test_registry_permissions_ledgers_and_no_redistribution():
     for cfg in EX.BIG_COUNTY_SOURCES:
         sid, row = cfg.source_id, reg[cfg.source_id]
         assert (row["verification_status"], row["governance_status"], row["publication_status"]) == ("PRODUCTION_VERIFIED", "APPROVED", "APPROVED")
-        want = Ledger.LIENS_CERTIFICATES if cfg.record_source == "certificate" else Ledger.AVAILABLE
+        want = Ledger.LIENS_CERTIFICATES if cfg.record_source == "certificate" else Ledger.AUCTIONS if cfg.record_source == "auction" else Ledger.AVAILABLE
         assert SOURCE_LEDGERS[sid] == frozenset({want})
-        assert cfg.record_source == "certificate" or sid in terms
+        assert cfg.record_source in ("certificate", "auction") or sid in terms
         for op in ("discover", "fetch", "parse", "store", "display", "link"):
             d = P.authorize(sid, op, state=cfg.state, county=cfg.county)
             assert d.allowed, (sid, op, d.reason_code)

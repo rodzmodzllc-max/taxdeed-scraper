@@ -1554,6 +1554,23 @@ PA_DAUPHIN_REPOSITORY = TabularConfig(
           "county commissioners, school district and municipality approve. For a Harrisburg property the county asks bidders to "
           "check the city's own requirements first. Rows the list marks 'Bid' are not shown.")
 
+# Monroe County (PA) Tax Claim Bureau - repository list (text PDF table: Parcel
+# id, Owner, Legal Description, Map #). The owner column is never mapped. The
+# county sells these only at its online auctions on the dates its page prints.
+PA_MONROE_REPOSITORY = TabularConfig(
+    source_id="pa_monroe_repository_auction", state="PA", county="Monroe",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="auction",
+    columns=ColumnMap(case_no=("Parcel id",), parcel=("Parcel id",), legal_desc=("Legal Description",)),
+    amount_kind=AmountKind.NOT_PUBLISHED, header_required=("Parcel id", "Owner", "Map #"),
+    id_pattern=r"\d{2}[.\-][\dA-Z][\dA-Z.\-]*",
+    list_url="https://www.monroecountypa.gov/departments/tax-claim/resources/repository-sale",
+    document_link_pattern=r"^Repository Listing as of", text_as_of_pattern=r"as of (\d{1,2}/\d{1,2}/\d{2,4})",
+    published_sale_date=("2027-02-10", "February - Wednesday 2/10/27"),
+    columns_verified=True, project_user_agent=True,
+    notes="Monroe County repository list: property left unsold by the upset and judicial sales, sold only at the county's online "
+          "auctions ('All Repository Sales will be conducted through Bid4Assets'; next sale February 10, 2027). 'The minimum bid "
+          "is $800.00 per parcel, plus filing fees.' Bidders register with the sale site and in person with the Tax Claim Bureau.")
+
 # Jefferson County (MO) Delinquent Tax Trustee - "TRUSTEE MASTER LIST" (PDF
 # table): PARCEL, YEAR, AMOUNT (taxes owed), SITUS, LEGAL. Rows with an approved
 # bid waiting on payment are marked by a green or blue fill and are not read.
@@ -1602,7 +1619,7 @@ WI_WAUKESHA_COUNTY_OWNED = TabularConfig(
 
 COUNTY_SWEEP_SOURCES = (CO_EL_PASO_COUNTY_HELD, CO_ARAPAHOE_COUNTY_HELD, CO_ALAMOSA_COUNTY_HELD, CO_LAKE_COUNTY_HELD,
                         AZ_GREENLEE_OTC_LIENS, PA_DAUPHIN_REPOSITORY, MO_JEFFERSON_TRUSTEE, MI_LAKE_LANDBANK,
-                        WI_WAUKESHA_COUNTY_OWNED)
+                        WI_WAUKESHA_COUNTY_OWNED, PA_MONROE_REPOSITORY)
 
 BIG_COUNTY_SOURCES = (LA_NORA_UNCOMMITTED, PA_PHILADELPHIA_LAMA, PA_BEAVER_REPOSITORY, PA_BLAIR_REPOSITORY,
                       PA_DELAWARE_REPOSITORY, PA_VENANGO_REPOSITORY, PA_ELK_REPOSITORY, CO_WELD_COUNTY_HELD,
@@ -1820,7 +1837,8 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("linked_document", PA_DELAWARE_REPOSITORY, PA_DELAWARE_REPOSITORY.list_url),
            ExpansionSource("linked_document", PA_VENANGO_REPOSITORY, PA_VENANGO_REPOSITORY.list_url),
            ExpansionSource("wp_posts", PA_ELK_REPOSITORY, PA_ELK_JSON),
-           ExpansionSource("linked_document", PA_DAUPHIN_REPOSITORY, PA_DAUPHIN_REPOSITORY.list_url)),
+           ExpansionSource("linked_document", PA_DAUPHIN_REPOSITORY, PA_DAUPHIN_REPOSITORY.list_url),
+           ExpansionSource("linked_document", PA_MONROE_REPOSITORY, PA_MONROE_REPOSITORY.list_url)),
     "MN": (ExpansionSource("arcgis", MN_RAMSEY_TAX_FORFEIT, MN_RAMSEY_TAX_FORFEIT.layer_url),
            ExpansionSource("arcgis", MN_HUBBARD_TFL_OTC, MN_HUBBARD_TFL_OTC.layer_url),
            ExpansionSource("arcgis", MN_STPAUL_HRA, MN_STPAUL_HRA.layer_url),
