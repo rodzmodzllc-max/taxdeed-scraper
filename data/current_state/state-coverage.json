@@ -9315,7 +9315,7 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 15,
+      "approved_for_customers": 7,
       "counties": [
        "Arenac",
        "Bay",
@@ -9336,7 +9336,7 @@
       "rows": [
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
-        "approved_for_customers": true,
+        "approved_for_customers": false,
         "canonical_url": "https://www.tax-sale.info/surplus",
         "county": "Arenac",
         "governance_status": "APPROVED",
@@ -9344,16 +9344,16 @@
         "has_evidence": true,
         "implemented": true,
         "last_checked": "2026-10-26",
-        "publication_status": "APPROVED",
+        "publication_status": "RESTRICTED",
         "publishing_unit_name": "Arenac County",
-        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "restrictions": "Title Check, LLC written reply (received 2026-12-16): its data is not given to third parties for redistribution. Owner decision 2026-12-16: not read and not shown until the county treasurer confirms its own list; link to the official site only.",
         "source_id": "mi_tax_sale_info_surplus",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
-        "approved_for_customers": true,
+        "approved_for_customers": false,
         "canonical_url": "https://www.tax-sale.info/surplus",
         "county": "Bay",
         "governance_status": "APPROVED",
@@ -9361,9 +9361,9 @@
         "has_evidence": true,
         "implemented": true,
         "last_checked": "2026-10-26",
-        "publication_status": "APPROVED",
+        "publication_status": "RESTRICTED",
         "publishing_unit_name": "Bay County",
-        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "restrictions": "Title Check, LLC written reply (received 2026-12-16): its data is not given to third parties for redistribution. Owner decision 2026-12-16: not read and not shown until the county treasurer confirms its own list; link to the official site only.",
         "source_id": "mi_tax_sale_info_surplus",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
@@ -9387,7 +9387,7 @@
        },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
-        "approved_for_customers": true,
+        "approved_for_customers": false,
         "canonical_url": "https://www.tax-sale.info/surplus",
         "county": "Jackson",
         "governance_status": "APPROVED",
@@ -9395,9 +9395,9 @@
         "has_evidence": true,
         "implemented": true,
         "last_checked": "2026-10-26",
-        "publication_status": "APPROVED",
+        "publication_status": "RESTRICTED",
         "publishing_unit_name": "Jackson County",
-        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "restrictions": "Title Check, LLC written reply (received 2026-12-16): its data is not given to third parties for redistribution. Owner decision 2026-12-16: not read and not shown until the county treasurer confirms its own list; link to the official site only.",
         "source_id": "mi_tax_sale_info_surplus",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
@@ -9421,7 +9421,7 @@
        },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
-        "approved_for_customers": true,
+        "approved_for_customers": false,
         "canonical_url": "https://www.tax-sale.info/surplus",
         "county": "Monroe",
         "governance_status": "APPROVED",
@@ -9429,16 +9429,16 @@
         "has_evidence": true,
         "implemented": true,
         "last_checked": "2026-10-26",
-        "publication_status": "APPROVED",
+        "publication_status": "RESTRICTED",
         "publishing_unit_name": "Monroe County",
-        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "restrictions": "Title Check, LLC written reply (received 2026-12-16): its data is not given to third parties for redistribution. Owner decision 2026-12-16: not read and not shown until the county treasurer confirms its own list; link to the official site only.",
         "source_id": "mi_tax_sale_info_surplus",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
-        "approved_for_customers": true,
+        "approved_for_customers": false,
         "canonical_url": "https://www.tax-sale.info/surplus",
         "county": "Montcalm",
         "governance_status": "APPROVED",
@@ -9446,9 +9446,9 @@
         "has_evidence": true,
         "implemented": true,
         "last_checked": "2026-10-26",
-        "publication_status": "APPROVED",
+        "publication_status": "RESTRICTED",
         "publishing_unit_name": "Montcalm County",
-        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "restrictions": "Title Check, LLC written reply (received 2026-12-16): its data is not given to third parties for redistribution. Owner decision 2026-12-16: not read and not shown until the county treasurer confirms its own list; link to the official site only.",
         "source_id": "mi_tax_sale_info_surplus",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
@@ -9472,7 +9472,7 @@
        },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
-        "approved_for_customers": true,
+        "approved_for_customers": false,
         "canonical_url": "https://www.tax-sale.info/surplus",
         "county": "Oceana",
         "governance_status": "APPROVED",
@@ -9480,16 +9480,16 @@
         "has_evidence": true,
         "implemented": true,
         "last_checked": "2026-10-26",
-        "publication_status": "APPROVED",
+        "publication_status": "RESTRICTED",
         "publishing_unit_name": "Oceana County",
-        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "restrictions": "Title Check, LLC written reply (received 2026-12-16): its data is not given to third parties for redistribution. Owner decision 2026-12-16: not read and not shown until the county treasurer confirms its own list; link to the official site only.",
         "source_id": "mi_tax_sale_info_surplus",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
-        "approved_for_customers": true,
+        "approved_for_customers": false,
         "canonical_url": "https://www.tax-sale.info/surplus",
         "county": "Otsego",
         "governance_status": "APPROVED",
@@ -9497,16 +9497,16 @@
         "has_evidence": true,
         "implemented": true,
         "last_checked": "2026-10-26",
-        "publication_status": "APPROVED",
+        "publication_status": "RESTRICTED",
         "publishing_unit_name": "Otsego County",
-        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "restrictions": "Title Check, LLC written reply (received 2026-12-16): its data is not given to third parties for redistribution. Owner decision 2026-12-16: not read and not shown until the county treasurer confirms its own list; link to the official site only.",
         "source_id": "mi_tax_sale_info_surplus",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
        },
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
-        "approved_for_customers": true,
+        "approved_for_customers": false,
         "canonical_url": "https://www.tax-sale.info/surplus",
         "county": "Presque Isle",
         "governance_status": "APPROVED",
@@ -9514,9 +9514,9 @@
         "has_evidence": true,
         "implemented": true,
         "last_checked": "2026-10-26",
-        "publication_status": "APPROVED",
+        "publication_status": "RESTRICTED",
         "publishing_unit_name": "Presque Isle County",
-        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "restrictions": "Title Check, LLC written reply (received 2026-12-16): its data is not given to third parties for redistribution. Owner decision 2026-12-16: not read and not shown until the county treasurer confirms its own list; link to the official site only.",
         "source_id": "mi_tax_sale_info_surplus",
         "update_frequency": "not published by the source (read on each run)",
         "verification_status": "PRODUCTION_VERIFIED"
@@ -9594,8 +9594,8 @@
      },
      "tracked": "TRACKED",
      "withheld": {
-      "basis": "every production source of the ledger is customer-approved",
-      "source_not_approved": 0
+      "basis": "the ledger mixes approved and unreviewed sources; the snapshot does not split rows by source",
+      "source_not_approved": null
      }
     },
     "LIENS_CERTIFICATES": {

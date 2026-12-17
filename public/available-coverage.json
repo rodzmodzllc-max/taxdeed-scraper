@@ -287,6 +287,42 @@
    "candidates": [
     {
      "access": "ACCESSIBLE",
+     "availability": "NOT_READ",
+     "county": "Arenac",
+     "governance": "REVIEW_REQUIRED",
+     "identifier_confirmed": false,
+     "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+     "publication_review": "",
+     "read_at": "",
+     "source_id": "MI:Arenac:mi_tax_sale_info_surplus",
+     "url": "https://www.tax-sale.info/surplus"
+    },
+    {
+     "access": "ACCESSIBLE",
+     "availability": "NOT_READ",
+     "county": "Bay",
+     "governance": "REVIEW_REQUIRED",
+     "identifier_confirmed": false,
+     "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+     "publication_review": "",
+     "read_at": "",
+     "source_id": "MI:Bay:mi_tax_sale_info_surplus",
+     "url": "https://www.tax-sale.info/surplus"
+    },
+    {
+     "access": "ACCESSIBLE",
+     "availability": "NOT_READ",
+     "county": "Jackson",
+     "governance": "REVIEW_REQUIRED",
+     "identifier_confirmed": false,
+     "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+     "publication_review": "",
+     "read_at": "",
+     "source_id": "MI:Jackson:mi_tax_sale_info_surplus",
+     "url": "https://www.tax-sale.info/surplus"
+    },
+    {
+     "access": "ACCESSIBLE",
      "availability": "CURRENT_INVENTORY",
      "county": "Lenawee",
      "governance": "REVIEW_REQUIRED",
@@ -296,26 +332,79 @@
      "read_at": "2026-10-02T13:00:41Z",
      "source_id": "mi_lenawee_landbank",
      "url": "https://www.lenawee.mi.us/850/Lenawee-County-Landbank-Authority"
+    },
+    {
+     "access": "ACCESSIBLE",
+     "availability": "NOT_READ",
+     "county": "Monroe",
+     "governance": "REVIEW_REQUIRED",
+     "identifier_confirmed": false,
+     "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+     "publication_review": "",
+     "read_at": "",
+     "source_id": "MI:Monroe:mi_tax_sale_info_surplus",
+     "url": "https://www.tax-sale.info/surplus"
+    },
+    {
+     "access": "ACCESSIBLE",
+     "availability": "NOT_READ",
+     "county": "Montcalm",
+     "governance": "REVIEW_REQUIRED",
+     "identifier_confirmed": false,
+     "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+     "publication_review": "",
+     "read_at": "",
+     "source_id": "MI:Montcalm:mi_tax_sale_info_surplus",
+     "url": "https://www.tax-sale.info/surplus"
+    },
+    {
+     "access": "ACCESSIBLE",
+     "availability": "NOT_READ",
+     "county": "Oceana",
+     "governance": "REVIEW_REQUIRED",
+     "identifier_confirmed": false,
+     "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+     "publication_review": "",
+     "read_at": "",
+     "source_id": "MI:Oceana:mi_tax_sale_info_surplus",
+     "url": "https://www.tax-sale.info/surplus"
+    },
+    {
+     "access": "ACCESSIBLE",
+     "availability": "NOT_READ",
+     "county": "Otsego",
+     "governance": "REVIEW_REQUIRED",
+     "identifier_confirmed": false,
+     "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+     "publication_review": "",
+     "read_at": "",
+     "source_id": "MI:Otsego:mi_tax_sale_info_surplus",
+     "url": "https://www.tax-sale.info/surplus"
+    },
+    {
+     "access": "ACCESSIBLE",
+     "availability": "NOT_READ",
+     "county": "Presque Isle",
+     "governance": "REVIEW_REQUIRED",
+     "identifier_confirmed": false,
+     "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+     "publication_review": "",
+     "read_at": "",
+     "source_id": "MI:Presque Isle:mi_tax_sale_info_surplus",
+     "url": "https://www.tax-sale.info/surplus"
     }
    ],
    "last_reads": {
-    "UNKNOWN": 15
+    "UNKNOWN": 7
    },
    "production_counties": [
-    "Arenac",
-    "Bay",
     "Calhoun",
-    "Jackson",
     "Lake",
-    "Monroe",
-    "Montcalm",
     "Oceana",
-    "Otsego",
-    "Presque Isle",
     "Saginaw",
     "Wayne"
    ],
-   "production_sources": 15,
+   "production_sources": 7,
    "rejected": [],
    "research": {
     "checked_on": "2026-10-02",

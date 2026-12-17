@@ -273,11 +273,12 @@ def test_g01_publication_decisions_per_source():
         assert pub.effective_publication(reg[sid]) == "APPROVED" and SP.publishable(reg[sid]), sid
         assert pub.publication_problems(reg[sid]) == [] and "legal review pending" in reg[sid].restrictions, sid
     # New-sources sprint (2026-10-26): the same owner decision ("Do not block vendors. Post their shit").
-    new = set(EX.NEW_SOURCE_IDS)
+    new = set(EX.NEW_SOURCE_IDS) - {"mi_tax_sale_info_surplus"}      # hidden by the owner 2026-12-16
+    assert pub.effective_publication(reg["mi_tax_sale_info_surplus"]) == "RESTRICTED"
     for sid in new:
         assert pub.effective_publication(reg[sid]) == "APPROVED" and SP.publishable(reg[sid]), sid
         assert pub.publication_problems(reg[sid]) == [] and "legal review pending" in reg[sid].restrictions, sid
-    assert set(EX.PUBLICATION) == approved | owner | new | set(EX.AZ_SOURCE_IDS) | set(EX.AL_SOURCE_IDS)   # + Arizona (2026-11-30), Alabama (2026-12-07)
+    assert set(EX.PUBLICATION) == approved | owner | new | {"mi_tax_sale_info_surplus"} | set(EX.AZ_SOURCE_IDS) | set(EX.AL_SOURCE_IDS)   # + Arizona (2026-11-30), Alabama (2026-12-07)
 
 
 def test_g02_unreviewed_sources_make_no_request_and_write_no_row():

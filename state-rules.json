@@ -5008,7 +5008,7 @@
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
-         "publication": "APPROVED",
+         "publication": "RESTRICTED",
          "source_id": "mi_tax_sale_info_surplus"
         }
        ]
@@ -5018,7 +5018,7 @@
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
-         "publication": "APPROVED",
+         "publication": "RESTRICTED",
          "source_id": "mi_tax_sale_info_surplus"
         }
        ]
@@ -5038,7 +5038,7 @@
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
-         "publication": "APPROVED",
+         "publication": "RESTRICTED",
          "source_id": "mi_tax_sale_info_surplus"
         }
        ]
@@ -5061,7 +5061,7 @@
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
-         "publication": "APPROVED",
+         "publication": "RESTRICTED",
          "source_id": "mi_tax_sale_info_surplus"
         }
        ]
@@ -5071,7 +5071,7 @@
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
-         "publication": "APPROVED",
+         "publication": "RESTRICTED",
          "source_id": "mi_tax_sale_info_surplus"
         }
        ]
@@ -5086,7 +5086,7 @@
         },
         {
          "authority": "VENDOR_AUCTION",
-         "publication": "APPROVED",
+         "publication": "RESTRICTED",
          "source_id": "mi_tax_sale_info_surplus"
         }
        ]
@@ -5096,7 +5096,7 @@
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
-         "publication": "APPROVED",
+         "publication": "RESTRICTED",
          "source_id": "mi_tax_sale_info_surplus"
         }
        ]
@@ -5106,7 +5106,7 @@
        "sources": [
         {
          "authority": "VENDOR_AUCTION",
-         "publication": "APPROVED",
+         "publication": "RESTRICTED",
          "source_id": "mi_tax_sale_info_surplus"
         }
        ]
