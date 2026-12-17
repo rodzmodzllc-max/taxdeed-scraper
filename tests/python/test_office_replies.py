@@ -327,3 +327,11 @@ def test_gulf_copyright_claim_is_pending_and_withholds_nothing():
     assert r.commercial_use == "PROHIBITED_WITHOUT_WRITTEN_AUTHORIZATION" and r.pending
     assert "copyrighted and requires permission" in r.restricts
     assert not O.prohibits_reuse("fl_laft_html", "FL", "Gulf")
+
+
+def test_title_check_surplus_rows_are_hidden_from_everyone_but_admins():
+    from harvesters.governance import publication as PUB  # noqa: PLC0415
+    # Owner decision 2026-12-16; the tester preview shows every row that is not BLOCKED.
+    decisions = {"mi_tax_sale_info_surplus": type("D", (), {"publication": "RESTRICTED"})()}
+    for county in ("Jackson", "Oceana"):
+        assert PUB.row_publication({"source_id": "mi_tax_sale_info_surplus", "state": "MI", "county": county}, decisions) == "BLOCKED"

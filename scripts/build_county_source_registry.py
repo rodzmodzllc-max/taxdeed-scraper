@@ -227,6 +227,10 @@ ORANGE_COMPTROLLER_2026_11_04 = ("Orange County Comptroller written reply (relay
                                  "until such an authorization is on file.")
 
 
+TITLE_CHECK_2026_12_16 = ("Title Check, LLC written reply (received 2026-12-16): its data is not given to third parties for "
+                          "redistribution. Owner decision 2026-12-16: not read and not shown until the county treasurer "
+                          "confirms its own list; link to the official site only.")
+
 OKALOOSA_CLERK_2026_11_23 = ("Okaloosa County Clerk written reply (received 2026-11-23): automated access to the Clerk's or its "
                              "providers' systems is not authorized. Owner decision 2026-12-07: not read and not shown; link to "
                              "the official pages only, until a written authorization is on file.")
@@ -690,6 +694,8 @@ def expansion_rows() -> list[dict]:
             ledger = {"auction": AUCTIONS, "certificate": LIENS, "laft": AVAILABLE}[cfg.record_source]
             arcgis = src.kind == "arcgis"
             publication, restrictions = EX.PUBLICATION[cfg.source_id]
+            if cfg.source_id == "mi_tax_sale_info_surplus":    # owner decision 2026-12-16: hidden
+                publication, restrictions = "RESTRICTED", TITLE_CHECK_2026_12_16
             five = cfg.source_id in EX.AVAILABLE_FIVE_SOURCE_IDS   # AVAILABLE expansion 2026-10-04
             tn = cfg.source_id in EX.TN_SOURCE_IDS                  # Tennessee 2026-10-08
             nsrc = cfg.source_id in EX.NEW_SOURCE_IDS               # new-sources sprint 2026-10-26 (owner decision)

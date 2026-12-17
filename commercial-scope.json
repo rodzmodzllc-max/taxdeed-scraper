@@ -647,8 +647,8 @@
   {
    "source_id": "mi_tax_sale_info_surplus",
    "state": "MI",
-   "publication_status": "APPROVED",
-   "commercial_scope": "CUSTOMER_APPROVED",
+   "publication_status": "RESTRICTED",
+   "commercial_scope": "UNREVIEWED",
    "collected": false,
    "paid_beta": false,
    "tester_preview": false,

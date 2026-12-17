@@ -189,6 +189,13 @@ def source_id_of(row: dict) -> str | None:
     return tag
 
 
+# Owner decisions to withhold a source from every view but the admin's, the
+# tester preview included. mi_tax_sale_info_surplus (2026-12-16): the vendor
+# refused reuse in writing; hidden until each county treasurer confirms its own
+# list. The rows stay stored.
+OWNER_WITHHELD = frozenset({"mi_tax_sale_info_surplus"})
+
+
 def row_publication(row: dict, decisions: dict[str, PublicationDecision]) -> str | None:
     """The publication status a properties row should carry, or None when
     its source cannot be named (left unclassified, never withheld silently
@@ -202,7 +209,7 @@ def row_publication(row: dict, decisions: dict[str, PublicationDecision]) -> str
     # included, which shows every row that is not BLOCKED. The row is not
     # deleted; admins still see it.
     from .office_replies import prohibits_reuse  # noqa: PLC0415
-    if prohibits_reuse(sid, row.get("state") or "", row.get("county")):
+    if sid in OWNER_WITHHELD or prohibits_reuse(sid, row.get("state") or "", row.get("county")):
         return "BLOCKED"
     return decisions[sid].publication
 

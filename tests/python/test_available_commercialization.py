@@ -66,6 +66,9 @@ def test_g01_committed_registry_publishes_only_the_grandfathered_production_sour
         elif r.state in EXPANSION_STATES and r.source_id in EX.SIX_STATE_SOURCE_IDS:
             # Six-state expansion (2026-09-30): a reviewed owner decision, not grandfathered.
             assert eff == "APPROVED" and r.is_production and "owner on 2026-09-30" in r.restrictions, (r.state, r.source_id)
+        elif r.source_id == "mi_tax_sale_info_surplus":
+            # Owner decision 2026-12-16: hidden until each county treasurer confirms its own list.
+            assert eff == "RESTRICTED" and "Title Check" in r.restrictions
         elif r.source_id in EX.OWNER_APPROVED_2026_10_26_SOURCE_IDS | EX.NEW_SOURCE_IDS:
             # Owner decision 2026-10-26 (docs/publish-all-sources.md): published now, legal review pending.
             assert eff == "APPROVED" and r.is_production and "Owner approved customer publication 2026-10-26" in r.restrictions, (r.state, r.source_id)
