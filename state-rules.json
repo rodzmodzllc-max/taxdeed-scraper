@@ -5842,6 +5842,18 @@
      "steps": "Complete one Repository Sale Sealed Bid Form per parcel, with the Affidavit of Bidder(s) | Enclose a money order, certified check, or cashier's check for the bid amount in an envelope marked 'Sealed Repository Bid' | Bids are opened on the first Tuesday of the month at 10:00 a.m.; the municipality and school district accept or reject the bid, and the bureau notifies by mail within 30-45 days"
     },
     {
+     "county": "Monroe",
+     "evidence": "Monroe County's 'Repository Tax Sale' page: every repository sale is an online auction; the 2027 sales are on February 10, April 14, June 9, August 11 and October 13; the minimum bid is $800.00 per parcel plus filing fees; bidders register and place a deposit with the sale site and then register in person with the Tax Claim Bureau ($25.00, not refundable)",
+     "evidence_url": "https://www.monroecountypa.gov/departments/tax-claim/resources/repository-sale",
+     "instructions": "The minimum bid is $800.00 per parcel, plus filing fees",
+     "observed_on": "2026-12-16",
+     "office": "Monroe County Tax Claim Bureau",
+     "path_type": "county_instructions",
+     "source_id": "pa_monroe_repository_auction",
+     "source_title": "Repository Tax Sale | Monroe County",
+     "steps": "For the February 10, 2027 sale: register and place the deposit with the county's online sale site, January 4 to 15, 2027 | Register in person with the Tax Claim Bureau, January 15 to 29, 2027, with valid identification | Pay the $25.00 registration fee by money order or cashier's check (not refundable) | Bid online on the sale day; no over-the-counter bids are taken"
+    },
+    {
      "county": "Venango",
      "evidence": "Venango County's 'Basic Information Regarding Tax Sales': unsold property goes on the Repository List and can be bid on at any time; the taxing authorities accept or reject the bid and have up to 60 days; the Bureau notifies the bidder by mail and payment is then due. The county posts a 'Repository for Unsold Properties' bid form",
      "evidence_url": "https://www.venangocountypa.gov/Documents/Departments/Tax%20Claim/Tax%20Claim%20Basic%20Information%20Regarding%20Tax%20Sales.pdf",
@@ -6022,17 +6034,55 @@
      "topic": "acquisition_procedure_available",
      "verified_on": "2026-12-16",
      "version": "1"
+    },
+    {
+     "changed_on": "2026-12-16",
+     "county": "Monroe",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_monroe_repository_auction/Monroe (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AUCTIONS",
+     "office": "Monroe County Tax Claim Bureau",
+     "related_sources": "pa_monroe_repository_auction",
+     "scope": "county",
+     "source_title": "Repository Tax Sale | Monroe County",
+     "source_url": "https://www.monroecountypa.gov/departments/tax-claim/resources/repository-sale",
+     "state": "PA",
+     "statement": "Monroe County's 'Repository Tax Sale' page: every repository sale is an online auction; the 2027 sales are on February 10, April 14, June 9, August 11 and October 13; the minimum bid is $800.00 per parcel plus filing fees; bidders register and place a deposit with the sale site and then register in person with the Tax Claim Bureau ($25.00, not refundable)",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_auctions",
+     "verified_on": "2026-12-16",
+     "version": "1"
     }
    ],
    "history": [],
    "ledgers": {
     "AUCTIONS": {
-     "coverage": [],
-     "eligibility": "NOT_VERIFIED",
-     "eligibility_basis": "No Pennsylvania auction source is tracked and no statute has been read.",
-     "meaning": "A county or city tax sale of the property (not tracked).",
-     "note": "No Pennsylvania auction source is tracked.",
-     "status": "NOT_TRACKED"
+     "coverage": [
+      {
+       "county": "Monroe",
+       "procedures": [
+        "acquisition_procedure_auctions"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "pa_monroe_repository_auction"
+        }
+       ]
+      }
+     ],
+     "eligibility": "COUNTY_DEPENDENT",
+     "eligibility_basis": "Monroe County's own page states that all its repository sales are online auctions and prints the 2027 sale dates (read live 2026-12-16). No statute has been read.",
+     "eligibility_source_url": "https://www.monroecountypa.gov/departments/tax-claim/resources/repository-sale",
+     "eligibility_verified_on": "2026-12-16",
+     "meaning": "A county tax sale or repository auction of the property (Monroe County's repository auctions are the ones tracked).",
+     "note": "Monroe County's repository list, sold at the county's online auctions (collected since 2026-12-16; owner-approved publication; legal review pending). Other counties' upset and judicial sales are not collected.",
+     "office": "County Tax Claim Bureau",
+     "status": "TRACKED"
     },
     "AVAILABLE": {
      "coverage": [
@@ -11370,14 +11420,14 @@
    "by_status": {
     "BLOCKED": 0,
     "FAIL": 0,
-    "NOT_APPLICABLE": 2,
-    "NOT_VERIFIED": 5,
-    "PASS": 24
+    "NOT_APPLICABLE": 1,
+    "NOT_VERIFIED": 4,
+    "PASS": 27
    },
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "9 rule(s) recorded",
+     "detail": "10 rule(s) recorded",
      "state": "PA",
      "status": "PASS"
     },
@@ -11389,21 +11439,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "No Pennsylvania auction source is tracked and no statute has been read.",
+     "detail": "COUNTY_DEPENDENT: 1 source(s) (pa_monroe_repository_auction) read 2026-12-16",
      "state": "PA",
-     "status": "NOT_VERIFIED",
+     "status": "PASS",
      "subject": "AUCTIONS"
     },
     {
      "check": "county_coverage",
-     "detail": "no county source feeds this ledger",
+     "detail": "1 county: Monroe",
      "state": "PA",
-     "status": "NOT_APPLICABLE",
+     "status": "PASS",
      "subject": "AUCTIONS"
     },
     {
      "check": "ledger_tracking",
-     "detail": "NOT_TRACKED",
+     "detail": "TRACKED: pa_monroe_repository_auction",
      "state": "PA",
      "status": "PASS",
      "subject": "AUCTIONS"
@@ -11525,6 +11575,13 @@
      "state": "PA",
      "status": "PASS",
      "subject": "pa_fayette_repository"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AUCTIONS",
+     "state": "PA",
+     "status": "PASS",
+     "subject": "pa_monroe_repository_auction"
     },
     {
      "check": "source_classification",

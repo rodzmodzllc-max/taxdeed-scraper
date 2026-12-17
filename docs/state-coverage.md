@@ -8,9 +8,9 @@ Built by `scripts/build_state_coverage.py` from the registry, the rules, the led
 | OFFERED_SOURCE_NOT_IMPLEMENTED | 1 |
 | OFFERED_VERIFIED_EMPTY | 1 |
 | RECORDS_WITHHELD_NO_PATH | 1 |
-| RULES_NOT_VERIFIED | 19 |
+| RULES_NOT_VERIFIED | 18 |
 | SOURCE_FAILED_OR_STALE | 4 |
-| SOURCE_IMPLEMENTED_NEVER_READ | 7 |
+| SOURCE_IMPLEMENTED_NEVER_READ | 8 |
 
 ## AL
 
@@ -135,10 +135,10 @@ OK - LIENS_CERTIFICATES: eligibility NOT_VERIFIED; no production source
 
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
-| AUCTIONS | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
+| AUCTIONS | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 1 / 1 / 1 | - | - | - | 0 of 0 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
 | AVAILABLE | COUNTY_DEPENDENT | CURRENT | 11 / 11 / 11 | 376 | 0 | 0 | 8 of 11 | Keep reading; raise field population where a verified official layer exists (see fields). |
 | LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
-PA - AUCTIONS: eligibility NOT_VERIFIED; no production source
+PA - AUCTIONS: no row and no read recorded in the snapshot
 
 PA - AVAILABLE field population (active rows, snapshot): amount 375/376; bid_amount_mismatch 0/376; coords 0/376; dup_parcel 0/376; flood_checked 0/376; laft_bid_without_amount 0/376; link_not_https 0/376; list_as_of 376/376; list_as_of_future 0/376; never_seen 0/376; parcel 376/376; parcel_no_digit 0/376; past_sale 0/376; path_typed 0/376; provenance 376/376; seen_gt36h 0/376; seen_order_bad 0/376; source_link 376/376
 PA - AVAILABLE: 376 active rows; 0 never stamped, 0 older than 36 h at the snapshot

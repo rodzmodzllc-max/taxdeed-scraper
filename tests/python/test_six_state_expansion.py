@@ -113,6 +113,7 @@ NEW_SOURCE_HOSTS = {   # new-sources sprint 2026-10-26 (owner decision; docs/new
     "co_lake_county_held_certificates": "https://www.lakecountyco.com/",
     "az_greenlee_otc_liens": "https://greenlee.az.gov/",
     "pa_dauphin_repository": "https://www.dauphincounty.gov/",
+    "pa_monroe_repository_auction": "https://www.monroecountypa.gov/",
     "mo_jefferson_county_trustee": "https://www.jeffcomo.gov/",
     "mi_lake_county_landbank": "https://lakecountymi.gov/",
     "wi_waukesha_county_owned": "https://www.waukeshacounty.gov/",

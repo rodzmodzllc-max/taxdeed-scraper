@@ -99,3 +99,12 @@ def test_a_coloured_row_is_marked_and_yellow_is_not(monkeypatch):
     monkeypatch.setattr(pdfplumber, "open", lambda *_: Pdf())
     cfg = CFG["mo_jefferson_county_trustee"]
     assert T.pdf_marked_ids(b"", cfg.id_pattern, cfg.offered_fills) == {"01000000000002", "01000000000003"}
+
+
+def test_monroe_keeps_every_parcel_its_sale_date_and_never_the_owner():
+    recs, _ = _table("pa_monroe_repository_auction", [
+        ["Parcel id", "Owner", "Legal Description", "Map #"], ["01.21.1.45", "SYNTHETIC PERSON", "", "00000000000000"],
+        ["05-4.1.14.12-9", "SYNTHETIC PERSON", "LOT 68", "00000000000001"]])
+    assert [(r.parcel, r.legal_desc, str(r.sale_date), r.amount) for r in recs] == [
+        ("01.21.1.45", None, "2027-02-10", None), ("05-4.1.14.12-9", "LOT 68", "2027-02-10", None)]
+    assert all(r.record_source == "auction" and r.owner_name is None for r in recs)

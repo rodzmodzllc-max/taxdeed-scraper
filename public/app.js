@@ -1498,9 +1498,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Oklahoma auction records are tracked. Oklahoma coverage is Oklahoma County Treasurer's county-owned property list (see Available)."
     },
     "PA": {
-      "sub": "No Pennsylvania auction source is tracked.",
-      "how": "Pennsylvania auction inventory is not harvested by this app.",
-      "empty": "No Pennsylvania auction records are tracked. Pennsylvania coverage is county repository lists and Philadelphia and Pittsburgh city property (see Available)."
+      "sub": "Property on Monroe County's repository list: left unsold by the county's upset and judicial tax sales and sold at its online auctions. Other Pennsylvania counties' upset and judicial sales are not collected here.",
+      "how": "Monroe County takes no over-the-counter bids. The county states a minimum bid of $800.00 per parcel plus filing fees. You register and place a deposit with the online sale site, then register in person with the Tax Claim Bureau ($25.00, not refundable), each within the dates the county prints for that sale.",
+      "empty": "No Pennsylvania auction records match. Pennsylvania auction coverage is Monroe County's repository auctions; county repository lists sold by bid are under Available."
     },
     "MN": {
       "sub": "Tax-forfeited parcels Wright County's own layer marks 'Open', Hennepin County's tax-forfeited land listed 'For Sale-Auction', and Itasca County's EMV auction listing, which each county offers at its online auction.",
@@ -4011,6 +4011,7 @@ const HARVESTER_SOURCE_NAMES = {
   co_lake_county_held_certificates: "Lake County Treasurer - county-held certificates (PDF)",
   az_greenlee_otc_liens: "Greenlee County Treasurer - over-the-counter tax lien listing (PDF)",
   pa_dauphin_repository: "Dauphin County Tax Claim Bureau - Repository List (PDF)",
+  pa_monroe_repository_auction: "Monroe County Tax Claim Bureau - Repository Listing (PDF)",
   mo_jefferson_county_trustee: "Jefferson County Delinquent Tax Trustee - Trustee Property List (PDF)",
   mi_lake_county_landbank: "Lake County Land Bank Authority - property catalog (PDF)",
   wi_waukesha_county_owned: "Waukesha County Treasurer - county-owned property for sale (PDF)",
@@ -16387,7 +16388,7 @@ const SOURCE_ID_LEDGERS = {
   pa_elk_repository: ["laft"], mn_polk_tax_forfeited: ["laft"],
   co_el_paso_county_held_liens: ["certificate"], co_arapahoe_county_held_liens: ["certificate"],
   co_alamosa_county_held_liens: ["certificate"], co_lake_county_held_certificates: ["certificate"],
-  az_greenlee_otc_liens: ["certificate"], pa_dauphin_repository: ["laft"], mo_jefferson_county_trustee: ["laft"],
+  az_greenlee_otc_liens: ["certificate"], pa_dauphin_repository: ["laft"], pa_monroe_repository_auction: ["auction"], mo_jefferson_county_trustee: ["laft"],
   mi_lake_county_landbank: ["laft"], wi_waukesha_county_owned: ["laft"],
   co_weld_county_held_liens: ["certificate"], co_clear_creek_county_held_liens: ["certificate"],
   az_lapaz_tax_deeded_land: ["laft"], pa_erie_repository: ["laft"], pa_schuylkill_repository: ["laft"],
@@ -21485,6 +21486,7 @@ var AUCTION_SALE_KINDS = {
   mi_eaton_treasurer_sale: { kind: "County treasurer's foreclosure sale", how: "Bid at the county treasurer's sale on the terms its sale page states." },
   mi_lenawee_tax_sale: { kind: "County treasurer's foreclosure sale", how: "Bid at the county treasurer's sale on the terms its sale page states." },
   mi_tax_sale_info_auction: { kind: "County treasurer's foreclosure auction", how: "Register and bid on the auction service the county treasurer uses (Tax-Sale.info), on the catalog's terms." },
+  pa_monroe_repository_auction: { kind: "County repository auction", how: "Bid at the county's online auction after registering with the sale site and, in person, with the county Tax Claim Bureau. The county states a minimum bid of $800.00 per parcel plus filing fees." },
   az_navajo_back_tax_auction: { kind: "County back-tax land auction", how: "Bid at the county's online auction on publicsurplus.com; the county states the minimum bid is the total amount due. All sales are final." },
   mn_wright_tax_forfeit: { kind: "County tax-forfeited land auction", how: "Bid at the county's online auction (its Public Surplus page); the starting price is the opening bid, not the final price." },
   mn_itasca_emv_auction: { kind: "County tax-forfeited land auction", how: "Bid at Itasca County's EMV auction (December 14, 2026 - January 12, 2027) on the terms in the county's brochure; the figure shown is the listing's EMV, the starting figure, not the final price." },
