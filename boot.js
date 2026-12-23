@@ -21,7 +21,22 @@
       return m ? m[1].toLowerCase() : "";
     };
     var ref = code("ref") || [code("utm_source"), code("utm_campaign")].filter(Boolean).join("-").slice(0, 40);
-    if (!ref || localStorage.getItem("tdw_ref_v1")) return;
+    if (!ref) return;
+    // 2026-12-23: count the visit itself, signed in or not (migration 069,
+    // supabase/functions/ref-visit). Only the ref, the page path and the time
+    // are stored; once per ref and page in this tab.
+    try {
+      var page = location.pathname || "/";
+      var seen = "tdw_ref_sent:" + ref + ":" + page;
+      // Only the live site counts: test servers and previews never write here.
+      var live = /^(www\.)?taxacq\.com$|^rodz-taxdeeds\.pages\.dev$/.test(location.hostname);
+      if (live && !sessionStorage.getItem(seen) && navigator.sendBeacon) {
+        var base = (window.TDW_CONFIG && window.TDW_CONFIG.supabaseUrl) || "https://cqnnnvpbocafuvpzfbzu.supabase.co";
+        var body = new Blob([JSON.stringify({ ref: ref, page: page })], { type: "text/plain" });
+        if (navigator.sendBeacon(base + "/functions/v1/ref-visit", body)) sessionStorage.setItem(seen, "1");
+      }
+    } catch (e) { /* storage or beacon unavailable */ }
+    if (localStorage.getItem("tdw_ref_v1")) return;
     localStorage.setItem("tdw_ref_v1", JSON.stringify({ ref: ref, at: new Date().toISOString() }));
   } catch (e) { /* private mode */ }
 })();
