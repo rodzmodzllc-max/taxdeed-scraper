@@ -5795,15 +5795,15 @@
     },
     {
      "county": "Dauphin",
-     "evidence": "Dauphin County's 'Repository Sale' page: bids are accepted Monday through Friday 9:00am to 3:00pm, in writing with payment, at a minimum of $2,000 per parcel plus fees; the county commissioners, then the school district and municipality, approve",
-     "evidence_url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale",
-     "instructions": "A bid must be presented in writing with payment to the Bureau",
-     "observed_on": "2026-12-16",
+     "evidence": "Dauphin County Tax Claim Bureau's Repository Guidelines/Procedures: all bids must be on Bureau-approved forms and completed in full; the minimum bid price is $2,000.00 per parcel; repository bids must be presented at the counter of the Tax Claim Bureau, 2 S. Second Street, Harrisburg, in person by the purchaser; fees are paid when the bid is submitted; the repository bidding procedure is a minimum six-to-nine-month process",
+     "evidence_url": "https://www.dauphincounty.gov/docs/default-source/tax-assessments/tax-claim/repository-guidelines6c9809b1-2960-4879-ae89-34b241bff18d.pdf?sfvrsn=a1554413_9",
+     "instructions": "All bids must be on Bureau-approved forms and be completed in full",
+     "observed_on": "2026-12-23",
      "office": "Dauphin County Tax Claim Bureau",
      "path_type": "county_instructions",
      "source_id": "pa_dauphin_repository",
-     "source_title": "Repository Sale | Dauphin County",
-     "steps": "For a Harrisburg property, check the city's bidder requirements first | Complete the county's forms | Present a written bid of at least $2,000 per parcel plus fees, with payment | The county commissioners, school district and municipality approve or refuse"
+     "source_title": "Dauphin County Tax Claim Bureau - Repository Guidelines/Procedures",
+     "steps": "For a Harrisburg property, complete the city's notice and property intention forms | Complete the Bureau's repository bid, certification and affidavit forms in full | Present the bid in person at the Tax Claim Bureau counter, 9 a.m. to 3 p.m., with the fees | The taxing districts approve or refuse; the process takes at least six to nine months"
     },
     {
      "county": "Delaware",
@@ -5828,6 +5828,18 @@
      "source_id": "pa_elk_repository",
      "source_title": "Repository Properties - Elk County",
      "steps": "Print the bidders form or pick one up at the Tax Claim Office | Bid at least $500.00 and, where there is a building, state whether you will rehabilitate or demolish it | The county, municipality and school district approve or deny the bid within 30 days | If approved, pay the total in the county's letter and sign the rehabilitation or demolition contract where one applies"
+    },
+    {
+     "county": "Erie",
+     "evidence": "Erie County Tax Claims Bureau's Repository Sale Information: minimum bid $250 (subject to change); purchaser is responsible for transfer fees and other cost; repository sales must be approved in advance by all three taxing authorities, a process that can take a few weeks to several months; all bidders must appear in person at the Tax Claim Bureau to submit a bid, providing valid photo identification and plans for improving and maintaining the property; all sales are final",
+     "evidence_url": "https://eriecountypa.gov/wp-content/uploads/2023/05/Repo-Sale-Narr-May23.pdf",
+     "instructions": "All Bidders must appear in person at the Erie County Tax Claim Bureau to submit a bid on any Repository listed property",
+     "observed_on": "2026-12-23",
+     "office": "Erie County Tax Claim Bureau",
+     "path_type": "county_instructions",
+     "source_id": "pa_erie_repository",
+     "source_title": "Erie County Tax Claims Bureau - Repository Sale Information",
+     "steps": "Call the Bureau to check the status of a listed property | Appear in person at the Tax Claim Bureau with valid photo identification and plans for improving and maintaining the property | Submit the bid | All three taxing authorities approve or refuse, which can take a few weeks to several months"
     },
     {
      "county": "Fayette",
@@ -5864,6 +5876,18 @@
      "source_id": "pa_monroe_repository_auction",
      "source_title": "Repository Tax Sale | Monroe County",
      "steps": "For the February 10, 2027 sale: register and place the deposit with the county's online sale site, January 4 to 15, 2027 | Register in person with the Tax Claim Bureau, January 15 to 29, 2027, with valid identification | Pay the $25.00 registration fee by money order or cashier's check (not refundable) | Bid online on the sale day; no over-the-counter bids are taken"
+    },
+    {
+     "county": "Schuylkill",
+     "evidence": "Schuylkill County Tax Claim Bureau's Repository page and its Repository Minimum Bid Sale Policy: properties unsold at the Judicial Sale are placed in the Repository and may be sold without notice; bids must be approved by all taxing districts in which the property is located (County, City, and School District); minimum bids for Repository Sales are set by the School Districts; bidders download a Registration Form and an Affidavit Form",
+     "evidence_url": "https://schuylkillcountytaxclaim.com/wp-content/uploads/2026/10/Minimum-Bids-for-Repository-Sales-as-of-10-1-26.pdf",
+     "instructions": "Bids must be approved by all taxing districts in which the property is located (County, City, and School District.)",
+     "observed_on": "2026-12-23",
+     "office": "Schuylkill County Tax Claim Bureau",
+     "path_type": "county_instructions",
+     "source_id": "pa_schuylkill_repository",
+     "source_title": "Schuylkill County Tax Claim Bureau - Repository Minimum Bid Sale Policy",
+     "steps": "Download and complete the Registration Form and the Affidavit Form | Submit the bid to the Tax Claim Bureau at no less than the school district minimum | The county, city and school district approve or refuse"
     },
     {
      "county": "Venango",
@@ -6027,7 +6051,7 @@
      "version": "1"
     },
     {
-     "changed_on": "2026-12-16",
+     "changed_on": "2026-12-23",
      "county": "Dauphin",
      "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
      "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_dauphin_repository/Dauphin (county_instructions; review_state verified)",
@@ -6037,15 +6061,15 @@
      "office": "Dauphin County Tax Claim Bureau",
      "related_sources": "pa_dauphin_repository",
      "scope": "county",
-     "source_title": "Repository Sale | Dauphin County",
-     "source_url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale",
+     "source_title": "Dauphin County Tax Claim Bureau - Repository Guidelines/Procedures",
+     "source_url": "https://www.dauphincounty.gov/docs/default-source/tax-assessments/tax-claim/repository-guidelines6c9809b1-2960-4879-ae89-34b241bff18d.pdf?sfvrsn=a1554413_9",
      "state": "PA",
-     "statement": "Dauphin County's 'Repository Sale' page: bids are accepted Monday through Friday 9:00am to 3:00pm, in writing with payment, at a minimum of $2,000 per parcel plus fees; the county commissioners, then the school district and municipality, approve",
+     "statement": "Dauphin County Tax Claim Bureau's Repository Guidelines/Procedures: all bids must be on Bureau-approved forms and completed in full; the minimum bid price is $2,000.00 per parcel; repository bids must be presented at the counter of the Tax Claim Bureau, 2 S. Second Street, Harrisburg, in person by the purchaser; fees are paid when the bid is submitted; the repository bidding procedure is a minimum six-to-nine-month process",
      "status": "VERIFIED",
      "test_ref": "tests/python/test_gap_closure.py",
      "topic": "acquisition_procedure_available",
-     "verified_on": "2026-12-16",
-     "version": "1"
+     "verified_on": "2026-12-23",
+     "version": "2"
     },
     {
      "changed_on": "2026-12-16",
@@ -6088,9 +6112,62 @@
      "topic": "acquisition_procedure_available",
      "verified_on": "2026-12-22",
      "version": "1"
+    },
+    {
+     "changed_on": "2026-12-23",
+     "county": "Erie",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_erie_repository/Erie (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Erie County Tax Claim Bureau",
+     "related_sources": "pa_erie_repository",
+     "scope": "county",
+     "source_title": "Erie County Tax Claims Bureau - Repository Sale Information",
+     "source_url": "https://eriecountypa.gov/wp-content/uploads/2023/05/Repo-Sale-Narr-May23.pdf",
+     "state": "PA",
+     "statement": "Erie County Tax Claims Bureau's Repository Sale Information: minimum bid $250 (subject to change); purchaser is responsible for transfer fees and other cost; repository sales must be approved in advance by all three taxing authorities, a process that can take a few weeks to several months; all bidders must appear in person at the Tax Claim Bureau to submit a bid, providing valid photo identification and plans for improving and maintaining the property; all sales are final",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-23",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-23",
+     "county": "Schuylkill",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_schuylkill_repository/Schuylkill (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Schuylkill County Tax Claim Bureau",
+     "related_sources": "pa_schuylkill_repository",
+     "scope": "county",
+     "source_title": "Schuylkill County Tax Claim Bureau - Repository Minimum Bid Sale Policy",
+     "source_url": "https://schuylkillcountytaxclaim.com/wp-content/uploads/2026/10/Minimum-Bids-for-Repository-Sales-as-of-10-1-26.pdf",
+     "state": "PA",
+     "statement": "Schuylkill County Tax Claim Bureau's Repository page and its Repository Minimum Bid Sale Policy: properties unsold at the Judicial Sale are placed in the Repository and may be sold without notice; bids must be approved by all taxing districts in which the property is located (County, City, and School District); minimum bids for Repository Sales are set by the School Districts; bidders download a Registration Form and an Affidavit Form",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-23",
+     "version": "1"
     }
    ],
-   "history": [],
+   "history": [
+    {
+     "affects": "data/purchase_path_evidence_expansion.csv and the county guide; updated",
+     "change": "Superseded 2026-12-23: the rule cited the county's Repository Sale page, which is also the list page (the harvest refuses a list page as the way to buy); it now rests on the Tax Claim Bureau's Repository Guidelines/Procedures PDF",
+     "changed_on": "2026-12-23",
+     "county": "Dauphin",
+     "prior_statement": "Dauphin County's 'Repository Sale' page: bids are accepted Monday through Friday 9:00am to 3:00pm, in writing with payment, at a minimum of $2,000 per parcel plus fees; the county commissioners, then the school district and municipality, approve",
+     "prior_status": "VERIFIED",
+     "topic": "acquisition_procedure_available",
+     "version": "1"
+    }
+   ],
    "ledgers": {
     "AUCTIONS": {
      "coverage": [
@@ -6196,6 +6273,9 @@
       },
       {
        "county": "Erie",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
        "sources": [
         {
          "authority": "GOVERNMENT_DIRECT",
@@ -6243,6 +6323,9 @@
       },
       {
        "county": "Schuylkill",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
        "sources": [
         {
          "authority": "GOVERNMENT_DIRECT",
@@ -11473,7 +11556,7 @@
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "11 rule(s) recorded",
+     "detail": "13 rule(s) recorded",
      "state": "PA",
      "status": "PASS"
     },
@@ -11569,7 +11652,7 @@
     },
     {
      "check": "rule_history",
-     "detail": "every rule is at version 1",
+     "detail": "1 rule(s) with a recorded prior version",
      "state": "PA",
      "status": "PASS"
     },
@@ -11672,7 +11755,7 @@
     },
     {
      "check": "acquisition_path",
-     "detail": "9/12 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+     "detail": "11/12 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "PA",
      "status": "NOT_VERIFIED"
     },

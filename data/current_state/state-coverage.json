@@ -10809,8 +10809,7 @@
      "acquisition": {
       "by_status": {
        "NEEDS_REVIEW": 1,
-       "NOT_FOUND": 2,
-       "VERIFIED": 9
+       "VERIFIED": 11
       },
       "units": 12,
       "verified_units": [
@@ -10819,9 +10818,11 @@
        "Dauphin (pa_dauphin_repository)",
        "Delaware (pa_delaware_repository)",
        "Elk (pa_elk_repository)",
+       "Erie (pa_erie_repository)",
        "Fayette (pa_fayette_repository)",
        "Mercer (pa_mercer_repository)",
        "Philadelphia (pa_philadelphia_lama_available)",
+       "Schuylkill (pa_schuylkill_repository)",
        "Venango (pa_venango_repository)"
       ]
      },
@@ -10951,17 +10952,19 @@
      "rules": {
       "by_status": {
        "NOT_VERIFIED": 1,
-       "VERIFIED": 9
+       "VERIFIED": 11
       },
-      "count": 10,
+      "count": 12,
       "county_rules": [
        "Beaver",
        "Blair",
        "Dauphin",
        "Delaware",
        "Elk",
+       "Erie",
        "Fayette",
        "Mercer",
+       "Schuylkill",
        "Venango"
       ],
       "unresolved": [

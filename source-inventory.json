@@ -11084,14 +11084,14 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "verified capture, observed 2026-12-16",
+   "access_note": "verified capture, observed 2026-12-23",
    "county": "Dauphin",
-   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "evidence": "Read 2026-12-23 from the office's own Repository Guidelines PDF and Necessary Forms page (plain HTTPS request, no form submitted); quotes checked against the document text.",
    "governance": "APPROVED",
    "governance_reason": "",
-   "last_checked": "2026-12-16",
+   "last_checked": "2026-12-23",
    "legacy_status": "",
-   "name": "Repository Sale | Dauphin County",
+   "name": "Dauphin County Tax Claim Bureau - Repository Guidelines/Procedures",
    "next_action": "",
    "origin": "evidence",
    "publisher": "Dauphin County Tax Claim Bureau",
@@ -11102,7 +11102,7 @@
    "source_id": "evidence:PA:Dauphin:54",
    "source_type": "GOVERNMENT",
    "state": "PA",
-   "url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale"
+   "url": "https://www.dauphincounty.gov/docs/default-source/tax-assessments/tax-claim/repository-guidelines6c9809b1-2960-4879-ae89-34b241bff18d.pdf?sfvrsn=a1554413_9"
   },
   {
    "access": "ACCESSIBLE",
@@ -11219,6 +11219,28 @@
    "source_type": "DOCUMENT",
    "state": "PA",
    "url": "https://eriecountypa.gov/departments/tax-claim-and-revenue/tax-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-23",
+   "county": "Erie",
+   "evidence": "Read 2026-12-23 from the office's own Tax Sales page and its 'Repository Sale Information' PDF (plain HTTPS request, no form submitted); quotes checked against the document text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-23",
+   "legacy_status": "",
+   "name": "Erie County Tax Claims Bureau - Repository Sale Information",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Erie County Tax Claim Bureau",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:PA:Erie:60",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://eriecountypa.gov/wp-content/uploads/2023/05/Repo-Sale-Narr-May23.pdf"
   },
   {
    "access": "ACCESSIBLE",
@@ -11492,6 +11514,28 @@
    "source_type": "DOCUMENT",
    "state": "PA",
    "url": "https://schuylkillcountytaxclaim.com/repository/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-23",
+   "county": "Schuylkill",
+   "evidence": "Read 2026-12-23 from the bureau's own Repository page (run by Elite Revenue Solutions as agent for the bureau) and its Minimum Bid Sale Policy PDF (plain HTTPS request, no form submitted); quotes checked against the text. The Registration F",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-23",
+   "legacy_status": "",
+   "name": "Schuylkill County Tax Claim Bureau - Repository Minimum Bid Sale Policy",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Schuylkill County Tax Claim Bureau",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:PA:Schuylkill:61",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://schuylkillcountytaxclaim.com/wp-content/uploads/2026/10/Minimum-Bids-for-Repository-Sales-as-of-10-1-26.pdf"
   },
   {
    "access": "ACCESSIBLE",
@@ -18002,15 +18046,15 @@
    "sources": 10
   },
   "PA": {
-   "APPROVED": 28,
+   "APPROVED": 30,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "DOCUMENT": 11,
     "GIS": 2,
-    "GOVERNMENT": 15
+    "GOVERNMENT": 17
    },
-   "sources": 28
+   "sources": 30
   },
   "SC": {
    "APPROVED": 12,

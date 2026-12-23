@@ -71,3 +71,20 @@ def test_mercer_acquisition_path_is_not_the_list_page():
     assert path.path_type == "county_instructions"
     assert path.url not in (CFG.list_url, "https://www.mercercountypa.gov/tax/Repository.List.pdf")
     assert path.steps and path.phone and path.application_url
+
+
+@pytest.mark.parametrize("source_name", ["PA_DAUPHIN_REPOSITORY", "PA_ERIE_REPOSITORY", "PA_SCHUYLKILL_REPOSITORY"])
+def test_pa_repository_paths_point_at_the_bureaus_terms(source_name):
+    """2026-12-23: Dauphin's row named its list page (refused, 256 rows without a way to buy); Erie and Schuylkill had no
+    row. Each now cites the bureau's own repository guidelines / sale information / minimum bid policy."""
+    import purchase_path_engine as PE
+    from harvesters.otc.adapters import expansion as X
+
+    cfg = getattr(X, source_name)
+    ev = PE.load_evidence(str(ROOT / "data" / "purchase_path_evidence_expansion.csv"))
+    path, reasons = PE.resolve({}, state="PA", source_id=cfg.source_id, county=cfg.county, evidence=ev,
+                               list_url=cfg.list_url, document_url=getattr(cfg, "document_url", "") or "")
+    assert path is not None, reasons
+    assert path.path_type == "county_instructions"
+    assert path.url not in (cfg.list_url, getattr(cfg, "document_url", ""))
+    assert path.steps and path.application_url
