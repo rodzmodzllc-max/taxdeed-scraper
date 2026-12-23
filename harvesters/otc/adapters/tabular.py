@@ -210,6 +210,13 @@ class TabularConfig:
     # column, in order. A None label is a column never read - the owner's name
     # is cut away by position before any text of it is kept.
     pdf_columns: tuple[tuple[str | None, float], ...] = ()
+    # A fixed-pitch (Courier) report, document_format "pdf_fixed_pitch" (Mercer
+    # PA, 2026-12-22): (label, first character column) per column, in order. A
+    # record is a line whose own text matches `fixed_pitch_record` (from its
+    # start); continuation lines are never rows. A None label is a column never
+    # read - the owner's name is cut away by character position.
+    fixed_pitch_columns: tuple[tuple[str | None, int], ...] = ()
+    fixed_pitch_record: str | None = None
     # The county page and its file are requested as taxdeed-scraper/1.0 (every
     # source added since 2026-12-16), not with browser headers.
     project_user_agent: bool = False
@@ -662,6 +669,47 @@ def pdf_column_rows(data: bytes, columns: tuple[tuple[str | None, float], ...]) 
     import pdfplumber  # noqa: PLC0415 - only the PDF sources need it
     with pdfplumber.open(io.BytesIO(data)) as pdf:
         return column_rows([page.extract_words() for page in pdf.pages], columns)
+
+
+def fixed_pitch_lines(data: bytes) -> list[str]:
+    """Every text line of a fixed-pitch PDF report, each character at its own
+    column (x0 / the font's one character width). A page whose characters do
+    not share one width is not a fixed-pitch report: ValueError."""
+    import pdfplumber  # noqa: PLC0415 - only the PDF sources need it
+    out: list[str] = []
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        for page in pdf.pages:
+            chars = [c for c in page.chars if c["text"].strip()]
+            widths = {round(c["width"], 2) for c in chars}
+            if not chars:
+                raise ValueError("no text on the page (a scanned list)")
+            if len(widths) != 1:
+                raise ValueError("the list is not a fixed-pitch report")
+            pitch = widths.pop()
+            lines: dict[int, dict[int, str]] = {}
+            for c in chars:
+                lines.setdefault(round(c["top"]), {})[int(round(c["x0"] / pitch))] = c["text"]
+            for top in sorted(lines):
+                cols = lines[top]
+                out.append("".join(cols.get(i, " ") for i in range(max(cols) + 1)))
+    return out
+
+
+def fixed_pitch_rows(lines: list[str], columns: tuple[tuple[str | None, int], ...], record: str) -> list[list[str]]:
+    """Rows of a fixed-pitch report: one row per line matching `record` from its
+    start, cut at the configured character columns; unnamed columns are
+    dropped before any of their text is kept. No record line = ValueError."""
+    named = [i for i, (label, _) in enumerate(columns) if label]
+    rows: list[list[str]] = [[columns[i][0] for i in named]]
+    rx = re.compile(record)
+    for line in lines:
+        if not rx.match(line):
+            continue
+        bounds = [start for _, start in columns] + [None]
+        rows.append([re.sub(r"\s+", " ", line[bounds[i]:bounds[i + 1]]).strip() for i in named])
+    if len(rows) == 1:
+        raise ValueError("no record line in the report")
+    return rows
 
 
 def xls_rows(data: bytes) -> list[list[str]]:

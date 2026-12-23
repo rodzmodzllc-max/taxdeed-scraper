@@ -2,7 +2,7 @@
 
 Generated from public/acquisition-evidence.json, data/current_state/state-coverage.json, data/acquisition_candidate_pages.csv and the registry. Counts only.
 
-- Acquisition-path units: 289 total, 181 unresolved (NEEDS_REVIEW 12, NOT_FOUND 163, UNAVAILABLE 6, VERIFIED 108).
+- Acquisition-path units: 290 total, 181 unresolved (NEEDS_REVIEW 12, NOT_FOUND 163, UNAVAILABLE 6, VERIFIED 109).
 - State x ledger units: 45 total (CURRENT 12, OFFERED_SOURCE_NOT_IMPLEMENTED 1, OFFERED_VERIFIED_EMPTY 1, RECORDS_WITHHELD_NO_PATH 1, RULES_NOT_VERIFIED 18, SOURCE_FAILED_OR_STALE 4, SOURCE_IMPLEMENTED_NEVER_READ 8).
 - Queue: 214 entries - by category A 2, B 4, C 40, D 7, E 2, F 159; completable now from the repository: 2.
 

@@ -5842,6 +5842,18 @@
      "steps": "Complete one Repository Sale Sealed Bid Form per parcel, with the Affidavit of Bidder(s) | Enclose a money order, certified check, or cashier's check for the bid amount in an envelope marked 'Sealed Repository Bid' | Bids are opened on the first Tuesday of the month at 10:00 a.m.; the municipality and school district accept or reject the bid, and the bureau notifies by mail within 30-45 days"
     },
     {
+     "county": "Mercer",
+     "evidence": "Mercer County Tax Claim Bureau's 'Repository Sale' section and its Repository Terms and Conditions: a property offered at a judicial sale that does not sell is placed in Repository and may be sold at any time with an approved bid; all repository properties are sold for no less than $1,200.00; the bidder files a Bid Form, the Terms and Conditions form and a Bidder Certification form for each property, then a $100.00 deposit; each taxing district has sixty days to approve",
+     "evidence_url": "https://www.mercercountypa.gov/tax/Forms/REPOSITORY.TERMS.AND.CONDITIONS.pdf",
+     "instructions": "A Bid Form, Repository Terms and Conditions Form along with a Bidder Certification Form must be completed in full and executed by the Bidder",
+     "observed_on": "2026-12-22",
+     "office": "Mercer County Tax Claim Bureau",
+     "path_type": "county_instructions",
+     "source_id": "pa_mercer_repository",
+     "source_title": "Mercer County Tax Claim Bureau - Repository Terms and Conditions",
+     "steps": "Complete a Bid Form, the Repository Terms and Conditions form and a Bidder Certification form for each property | Return them to the Tax Claim Bureau | Pay the $100.00 deposit after the bureau's letter of fees | Each taxing district has sixty days to approve or object | Pay the Statement of Costs within twenty days"
+    },
+    {
      "county": "Monroe",
      "evidence": "Monroe County's 'Repository Tax Sale' page: every repository sale is an online auction; the 2027 sales are on February 10, April 14, June 9, August 11 and October 13; the minimum bid is $800.00 per parcel plus filing fees; bidders register and place a deposit with the sale site and then register in person with the Tax Claim Bureau ($25.00, not refundable)",
      "evidence_url": "https://www.monroecountypa.gov/departments/tax-claim/resources/repository-sale",
@@ -6055,6 +6067,27 @@
      "topic": "acquisition_procedure_auctions",
      "verified_on": "2026-12-16",
      "version": "1"
+    },
+    {
+     "changed_on": "2026-12-22",
+     "county": "Mercer",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_mercer_repository/Mercer (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AVAILABLE",
+     "office": "Mercer County Tax Claim Bureau",
+     "related_sources": "pa_mercer_repository",
+     "scope": "county",
+     "source_title": "Mercer County Tax Claim Bureau - Repository Terms and Conditions",
+     "source_url": "https://www.mercercountypa.gov/tax/Forms/REPOSITORY.TERMS.AND.CONDITIONS.pdf",
+     "state": "PA",
+     "statement": "Mercer County Tax Claim Bureau's 'Repository Sale' section and its Repository Terms and Conditions: a property offered at a judicial sale that does not sell is placed in Repository and may be sold at any time with an approved bid; all repository properties are sold for no less than $1,200.00; the bidder files a Bid Form, the Terms and Conditions form and a Bidder Certification form for each property, then a $100.00 deposit; each taxing district has sixty days to approve",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_available",
+     "verified_on": "2026-12-22",
+     "version": "1"
     }
    ],
    "history": [],
@@ -6186,6 +6219,19 @@
        ]
       },
       {
+       "county": "Mercer",
+       "procedures": [
+        "acquisition_procedure_available"
+       ],
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "pa_mercer_repository"
+        }
+       ]
+      },
+      {
        "county": "Philadelphia",
        "sources": [
         {
@@ -6224,7 +6270,7 @@
      "eligibility_source_url": "https://www.fayettecountypa.org/930/Repository-Sale",
      "eligibility_verified_on": "2026-10-04",
      "meaning": "Repository property: parcels unsold at the tax sales, offered by the Tax Claim Bureau by bid.",
-     "note": "Fayette, Erie, Schuylkill, Beaver, Blair, Dauphin, Delaware, Elk and Venango County repository lists, the Philadelphia Land Bank's available properties and City of Pittsburgh city-owned property, collected since 2026-10-26 (all approved for customer publication 2026-10-26; legal review pending; Erie and Schuylkill added 2026-12-10, Beaver, Blair, Dauphin, Delaware, Elk, Venango and Philadelphia 2026-12-16).",
+     "note": "Fayette, Erie, Schuylkill, Beaver, Blair, Dauphin, Delaware, Elk, Venango and Mercer County repository lists, the Philadelphia Land Bank's available properties and City of Pittsburgh city-owned property, collected since 2026-10-26 (all approved for customer publication 2026-10-26; legal review pending; Erie and Schuylkill added 2026-12-10, Beaver, Blair, Dauphin, Delaware, Elk, Venango and Philadelphia 2026-12-16, Mercer 2026-12-22).",
      "office": "Tax Claim Bureau (Fayette County)",
      "status": "TRACKED"
     },
@@ -11422,12 +11468,12 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 1,
     "NOT_VERIFIED": 4,
-    "PASS": 27
+    "PASS": 28
    },
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "10 rule(s) recorded",
+     "detail": "11 rule(s) recorded",
      "state": "PA",
      "status": "PASS"
     },
@@ -11467,21 +11513,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 11 source(s) (pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository) read 2026-10-04",
+     "detail": "COUNTY_DEPENDENT: 12 source(s) (pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_mercer_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository) read 2026-10-04",
      "state": "PA",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "11 counties: Allegheny, Beaver, Blair, Dauphin, Delaware, Elk, Erie, Fayette, Philadelphia, Schuylkill, Venango",
+     "detail": "12 counties: Allegheny, Beaver, Blair, Dauphin, Delaware, Elk, Erie, Fayette, Mercer, Philadelphia, Schuylkill, Venango",
      "state": "PA",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository",
+     "detail": "TRACKED: pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_mercer_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository",
      "state": "PA",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -11578,6 +11624,13 @@
     },
     {
      "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "PA",
+     "status": "PASS",
+     "subject": "pa_mercer_repository"
+    },
+    {
+     "check": "source_classification",
      "detail": "AUCTIONS",
      "state": "PA",
      "status": "PASS",
@@ -11613,13 +11666,13 @@
     },
     {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (11)",
+     "detail": "every AVAILABLE source has a terms row (12)",
      "state": "PA",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "8/11 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+     "detail": "9/12 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "PA",
      "status": "NOT_VERIFIED"
     },

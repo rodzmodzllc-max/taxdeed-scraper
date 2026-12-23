@@ -11357,6 +11357,52 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
+   "county": "Mercer",
+   "evidence": "LIVE CAPTURE 2026-12-22 (live read 2026-12-22 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-22)): Mercer County - pa_mercer_repository; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-22",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Mercer County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "PA:Mercer:pa_mercer_repository",
+   "source_type": "DOCUMENT",
+   "state": "PA",
+   "url": "https://www.mercercountypa.gov/tax/Sales.htm"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "verified capture, observed 2026-12-22",
+   "county": "Mercer",
+   "evidence": "Read 2026-12-22 from the office's own page and documents (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-22",
+   "legacy_status": "",
+   "name": "Mercer County Tax Claim Bureau - Repository Terms and Conditions",
+   "next_action": "",
+   "origin": "evidence",
+   "publisher": "Mercer County Tax Claim Bureau",
+   "roles": [
+    "acquisition",
+    "source_date"
+   ],
+   "source_id": "evidence:PA:Mercer:59",
+   "source_type": "GOVERNMENT",
+   "state": "PA",
+   "url": "https://www.mercercountypa.gov/tax/Forms/REPOSITORY.TERMS.AND.CONDITIONS.pdf"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state PA; last completeness UNKNOWN",
    "county": "Monroe",
    "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Monroe County - pa_monroe_repository_auction; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
    "governance": "APPROVED",
@@ -17956,15 +18002,15 @@
    "sources": 10
   },
   "PA": {
-   "APPROVED": 26,
+   "APPROVED": 28,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
-    "DOCUMENT": 10,
+    "DOCUMENT": 11,
     "GIS": 2,
-    "GOVERNMENT": 14
+    "GOVERNMENT": 15
    },
-   "sources": 26
+   "sources": 28
   },
   "SC": {
    "APPROVED": 12,

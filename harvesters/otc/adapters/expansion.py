@@ -1571,6 +1571,29 @@ PA_MONROE_REPOSITORY = TabularConfig(
           "auctions ('All Repository Sales will be conducted through Bid4Assets'; next sale February 10, 2027). 'The minimum bid "
           "is $800.00 per parcel, plus filing fees.' Bidders register with the sale site and in person with the Tax Claim Bureau.")
 
+# Mercer County (PA) Tax Claim Bureau - "Claim List by Status: REPOSITORY" (a
+# fixed-pitch Courier report, Repository.List.pdf): DIST, CTL NO, NAME (never
+# read - cut away by character position), PROPERTY DESC 1/SITUS, MAP NUMBER,
+# CLM BAL (the delinquent claim, not a price), MO/YR. A map number with a ".00"
+# unit suffix is a mobile home on a leased lot: no land is sold - not read.
+PA_MERCER_REPOSITORY = TabularConfig(
+    source_id="pa_mercer_repository", state="PA", county="Mercer",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("MAP NUMBER",), parcel=("MAP NUMBER",), address=("PROPERTY DESC 1/SITUS",)),
+    amount_kind=AmountKind.NOT_PUBLISHED, header_required=("CTL NO", "PROPERTY DESC 1/SITUS", "MAP NUMBER"),
+    id_pattern=r"\d{1,2} (?:\d{3} \d{3}(?: \d{3}(?: \.\d{2} \d{3})?)?|[A-Z] \d{1,3}[A-Z]?(?: \d{1,3})?)",
+    exclude_rows=(("parcel", r"\s\.\d{2}\s"),),
+    document_format="pdf_fixed_pitch",
+    fixed_pitch_columns=(("DIST", 0), ("CTL NO", 4), (None, 12), ("PROPERTY DESC 1/SITUS", 43), ("MAP NUMBER", 69),
+                         ("CLM BAL", 107), ("MO/YR", 118)),
+    fixed_pitch_record=r" {0,3}\d{1,2} +\d{3,7} ",
+    list_url="https://www.mercercountypa.gov/tax/Sales.htm",
+    document_link_pattern=r"^Repository List \|", text_as_of_pattern=r"^\d{14} (\d{2}-\d{2}-\d{4})",
+    columns_verified=True, project_user_agent=True,
+    notes="Mercer County repository list: property offered at a judicial sale that did not sell, 'sold at any time with an "
+          "approved bid'. 'All Repository Properties will be sold for no less than $1,200.00.' The first bidder is the "
+          "primary bidder; each taxing district has 60 days to approve. The claim balance the list prints is not a price.")
+
 # Jefferson County (MO) Delinquent Tax Trustee - "TRUSTEE MASTER LIST" (PDF
 # table): PARCEL, YEAR, AMOUNT (taxes owed), SITUS, LEGAL. Rows with an approved
 # bid waiting on payment are marked by a green or blue fill and are not read.
@@ -1629,9 +1652,16 @@ SOURCE_READ_DAYS.update({sid: BIG_COUNTY_READ for sid in BIG_COUNTY_SOURCE_IDS})
 SOURCE_READ_EVIDENCE.update({sid: (f"live read {BIG_COUNTY_READ} of the publisher's own page and file "
                                    "(docs/new-sources-2026-10-26.md, section 2026-12-16)",) for sid in BIG_COUNTY_SOURCE_IDS})
 
+# County list retry (2026-12-22): lists found earlier and read live on 2026-12-22.
+LIST_RETRY_READ = "2026-12-22"
+LIST_RETRY_SOURCES = (PA_MERCER_REPOSITORY,)
+SOURCE_READ_DAYS.update({c.source_id: LIST_RETRY_READ for c in LIST_RETRY_SOURCES})
+SOURCE_READ_EVIDENCE.update({c.source_id: (f"live read {LIST_RETRY_READ} of the publisher's own page and file "
+                                           "(docs/new-sources-2026-10-26.md, section 2026-12-22)",) for c in LIST_RETRY_SOURCES})
+
 # Owner decision 2026-10-26: every new source of the new-sources sprint (collected and customer-published).
 NEW_SOURCE_IDS = frozenset(c.source_id for c in NEW_EPP_SOURCES + NEW_TABLE_SOURCES + MI_TSI_AUCTIONS + MI_TSI_SURPLUS + OKTR_COUNTY_OWNED
-                           + BIG_COUNTY_SOURCES)
+                           + BIG_COUNTY_SOURCES + LIST_RETRY_SOURCES)
 
 
 
@@ -1838,7 +1868,8 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("linked_document", PA_VENANGO_REPOSITORY, PA_VENANGO_REPOSITORY.list_url),
            ExpansionSource("wp_posts", PA_ELK_REPOSITORY, PA_ELK_JSON),
            ExpansionSource("linked_document", PA_DAUPHIN_REPOSITORY, PA_DAUPHIN_REPOSITORY.list_url),
-           ExpansionSource("linked_document", PA_MONROE_REPOSITORY, PA_MONROE_REPOSITORY.list_url)),
+           ExpansionSource("linked_document", PA_MONROE_REPOSITORY, PA_MONROE_REPOSITORY.list_url),
+           ExpansionSource("linked_document", PA_MERCER_REPOSITORY, PA_MERCER_REPOSITORY.list_url)),
     "MN": (ExpansionSource("arcgis", MN_RAMSEY_TAX_FORFEIT, MN_RAMSEY_TAX_FORFEIT.layer_url),
            ExpansionSource("arcgis", MN_HUBBARD_TFL_OTC, MN_HUBBARD_TFL_OTC.layer_url),
            ExpansionSource("arcgis", MN_STPAUL_HRA, MN_STPAUL_HRA.layer_url),

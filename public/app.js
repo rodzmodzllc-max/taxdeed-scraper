@@ -1560,9 +1560,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Oklahoma county-owned property matches. Oklahoma coverage is the county-owned lists of Oklahoma County and of the Pittsburg, Garvin, Le Flore, Ottawa, Caddo, Mayes and Rogers county treasurers."
     },
     "PA": {
-      "sub": "Properties on the Fayette, Erie, Schuylkill, Beaver, Blair, Dauphin, Delaware, Elk and Venango County Tax Claim Bureaus' repository lists (rows a list marks as bid on, pending or closed to bids are not shown, nor mobile homes or buildings without land), Philadelphia property the Land Bank's map marks available, and City of Pittsburgh city-owned property its portal marks 'Available for Sale'.",
-      "how": "Repository properties are sold by bid, and a sale needs the taxing bodies' consent. Fayette opens sealed bids on the first Tuesday of each month (figure shown: its 'Min. Bid'); Erie takes bids in person with one $250.00 minimum for the whole list; Schuylkill's figure is its listing's opening bid; Beaver's is its list's total cost; Delaware states one starting bid of $1,000.00, Dauphin one minimum of $2,000.00 per parcel and Elk one minimum of $500.00 for their whole lists. Blair and Venango print no figure per parcel. In Philadelphia you apply to the Land Bank, which publishes no price on its map. Confirm with the Tax Claim Bureau that a property is still on the repository before bidding.",
-      "empty": "No Pennsylvania available properties match. Pennsylvania coverage is the Fayette, Erie, Schuylkill, Beaver, Blair, Dauphin, Delaware, Elk and Venango County repository lists, the Philadelphia Land Bank's available properties and the City of Pittsburgh's city-owned property portal."
+      "sub": "Properties on the Fayette, Erie, Schuylkill, Beaver, Blair, Dauphin, Delaware, Elk, Venango and Mercer County Tax Claim Bureaus' repository lists (rows a list marks as bid on, pending or closed to bids are not shown, nor mobile homes or buildings without land), Philadelphia property the Land Bank's map marks available, and City of Pittsburgh city-owned property its portal marks 'Available for Sale'.",
+      "how": "Repository properties are sold by bid, and a sale needs the taxing bodies' consent. Fayette opens sealed bids on the first Tuesday of each month (figure shown: its 'Min. Bid'); Erie takes bids in person with one $250.00 minimum for the whole list; Schuylkill's figure is its listing's opening bid; Beaver's is its list's total cost; Delaware states one starting bid of $1,000.00, Dauphin one minimum of $2,000.00 per parcel, Mercer one minimum of $1,200.00 and Elk one minimum of $500.00 for their whole lists. Blair and Venango print no figure per parcel. In Philadelphia you apply to the Land Bank, which publishes no price on its map. Confirm with the Tax Claim Bureau that a property is still on the repository before bidding.",
+      "empty": "No Pennsylvania available properties match. Pennsylvania coverage is the Fayette, Erie, Schuylkill, Beaver, Blair, Dauphin, Delaware, Elk, Venango and Mercer County repository lists, the Philadelphia Land Bank's available properties and the City of Pittsburgh's city-owned property portal."
     },
     "MN": {
       "sub": "Tax-forfeited parcels Ramsey County's own layer marks 'Available for purchase' and Hubbard County's marks 'OTC' (over the counter), the over-the-counter lists of St. Louis, Itasca and Crow Wing counties, Polk County's forfeited property for sale, and land the Saint Paul HRA marks available on the open market. Parcels sold at auction or already purchased are not shown.",
@@ -1717,6 +1717,7 @@ var AVAILABLE_PROGRAMS = {
   pa_beaver_repository: "Repository (unsold at tax sale)",
   pa_blair_repository: "Repository (unsold at tax sale)",
   pa_dauphin_repository: "Repository (unsold at tax sale)",
+  pa_mercer_repository: "Repository (unsold at tax sale)",
   mo_jefferson_county_trustee: "Delinquent Tax Trustee property",
   mi_lake_county_landbank: "Land bank property",
   wi_waukesha_county_owned: "County-owned property for sale",
@@ -4012,6 +4013,7 @@ const HARVESTER_SOURCE_NAMES = {
   az_greenlee_otc_liens: "Greenlee County Treasurer - over-the-counter tax lien listing (PDF)",
   pa_dauphin_repository: "Dauphin County Tax Claim Bureau - Repository List (PDF)",
   pa_monroe_repository_auction: "Monroe County Tax Claim Bureau - Repository Listing (PDF)",
+  pa_mercer_repository: "Mercer County Tax Claim Bureau - Repository List (PDF)",
   mo_jefferson_county_trustee: "Jefferson County Delinquent Tax Trustee - Trustee Property List (PDF)",
   mi_lake_county_landbank: "Lake County Land Bank Authority - property catalog (PDF)",
   wi_waukesha_county_owned: "Waukesha County Treasurer - county-owned property for sale (PDF)",
@@ -16388,7 +16390,7 @@ const SOURCE_ID_LEDGERS = {
   pa_elk_repository: ["laft"], mn_polk_tax_forfeited: ["laft"],
   co_el_paso_county_held_liens: ["certificate"], co_arapahoe_county_held_liens: ["certificate"],
   co_alamosa_county_held_liens: ["certificate"], co_lake_county_held_certificates: ["certificate"],
-  az_greenlee_otc_liens: ["certificate"], pa_dauphin_repository: ["laft"], pa_monroe_repository_auction: ["auction"], mo_jefferson_county_trustee: ["laft"],
+  az_greenlee_otc_liens: ["certificate"], pa_dauphin_repository: ["laft"], pa_monroe_repository_auction: ["auction"], pa_mercer_repository: ["laft"], mo_jefferson_county_trustee: ["laft"],
   mi_lake_county_landbank: ["laft"], wi_waukesha_county_owned: ["laft"],
   co_weld_county_held_liens: ["certificate"], co_clear_creek_county_held_liens: ["certificate"],
   az_lapaz_tax_deeded_land: ["laft"], pa_erie_repository: ["laft"], pa_schuylkill_repository: ["laft"],

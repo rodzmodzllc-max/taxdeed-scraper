@@ -115,6 +115,7 @@ _AUTHORITY = {
     "pa_elk_repository": ("other_government", "Elk County Tax Claim Bureau"),
     "pa_dauphin_repository": ("other_government", "Dauphin County Tax Claim Bureau"),
     "pa_monroe_repository_auction": ("other_government", "Monroe County Tax Claim Bureau"),
+    "pa_mercer_repository": ("other_government", "Mercer County Tax Claim Bureau"),
     "mo_jefferson_county_trustee": ("other_government", "Jefferson County Delinquent Tax Trustee"),
     "mi_lake_county_landbank": ("county_land_bank", "Lake County Land Bank Authority"),
     "wi_waukesha_county_owned": ("county_treasurer", "Waukesha County Treasurer"),

@@ -1219,6 +1219,43 @@
   },
   {
    "state": "PA",
+   "source_id": "pa_mercer_repository",
+   "county": "Mercer",
+   "path_type": "county_instructions",
+   "process_url": "https://www.mercercountypa.gov/tax/Sales.htm",
+   "purchase_evidence_url": "https://www.mercercountypa.gov/tax/Forms/REPOSITORY.TERMS.AND.CONDITIONS.pdf",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Mercer County Tax Claim Bureau - Repository Terms and Conditions",
+   "purchase_instructions": "A Bid Form, Repository Terms and Conditions Form along with a Bidder Certification Form must be completed in full and executed by the Bidder",
+   "purchase_path_observed_on": "2026-12-22",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "application",
+     "instructions",
+     "phone",
+     "mail",
+     "in_person"
+    ],
+    "office": "Mercer County Tax Claim Bureau",
+    "address": "125 S. Diamond St., Suite 3, Mercer, PA 16137",
+    "phone": "(724) 662-3800",
+    "mailing_address": "125 S. Diamond St., Suite 3, Mercer, PA 16137",
+    "application_url": "https://www.mercercountypa.gov/tax/Forms/REPOSITORY.SALE.BID.FORM.pdf",
+    "payment": "$1,200.00 minimum bid; $100.00 deposit applied to the price; balance by cash, money order or certified bank check within 20 days",
+    "steps": [
+     "Complete a Bid Form, the Repository Terms and Conditions form and a Bidder Certification form for each property",
+     "Return them to the Tax Claim Bureau",
+     "Pay the $100.00 deposit after the bureau's letter of fees",
+     "Each taxing district has sixty days to approve or object",
+     "Pay the Statement of Costs within twenty days"
+    ],
+    "evidence_url": "https://www.mercercountypa.gov/tax/Forms/REPOSITORY.TERMS.AND.CONDITIONS.pdf",
+    "observed_on": "2026-12-22"
+   }
+  },
+  {
+   "state": "PA",
    "source_id": "pa_philadelphia_lama_available",
    "county": "Philadelphia",
    "path_type": "county_instructions",
@@ -3855,6 +3892,19 @@
    "authority_type": "county_tax_collector",
    "authority": "Fayette County Tax Claim Bureau",
    "path_type": "application_download",
+   "scope": "source"
+  },
+  {
+   "state": "PA",
+   "source_id": "pa_mercer_repository",
+   "county": "Mercer",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Mercer County Tax Claim Bureau - Repository Terms and Conditions",
+   "attempted_on": "2026-12-22",
+   "authority_type": "other_government",
+   "authority": "Mercer County Tax Claim Bureau",
+   "path_type": "county_instructions",
    "scope": "source"
   },
   {

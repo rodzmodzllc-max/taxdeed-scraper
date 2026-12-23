@@ -75,7 +75,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 1,
    "NOT_VERIFIED": 4,
-   "PASS": 27
+   "PASS": 28
   },
   "SC": {
    "BLOCKED": 0,
@@ -1723,7 +1723,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "10 rule(s) recorded",
+   "detail": "11 rule(s) recorded",
    "state": "PA",
    "status": "PASS"
   },
@@ -1763,21 +1763,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 11 source(s) (pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository) read 2026-10-04",
+   "detail": "COUNTY_DEPENDENT: 12 source(s) (pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_mercer_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository) read 2026-10-04",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "11 counties: Allegheny, Beaver, Blair, Dauphin, Delaware, Elk, Erie, Fayette, Philadelphia, Schuylkill, Venango",
+   "detail": "12 counties: Allegheny, Beaver, Blair, Dauphin, Delaware, Elk, Erie, Fayette, Mercer, Philadelphia, Schuylkill, Venango",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository",
+   "detail": "TRACKED: pa_beaver_repository, pa_blair_repository, pa_dauphin_repository, pa_delaware_repository, pa_elk_repository, pa_erie_repository, pa_fayette_repository, pa_mercer_repository, pa_philadelphia_lama_available, pa_pittsburgh_city_property, pa_schuylkill_repository, pa_venango_repository",
    "state": "PA",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1874,6 +1874,13 @@
   },
   {
    "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "PA",
+   "status": "PASS",
+   "subject": "pa_mercer_repository"
+  },
+  {
+   "check": "source_classification",
    "detail": "AUCTIONS",
    "state": "PA",
    "status": "PASS",
@@ -1909,13 +1916,13 @@
   },
   {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (11)",
+   "detail": "every AVAILABLE source has a terms row (12)",
    "state": "PA",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "8/11 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+   "detail": "9/12 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "PA",
    "status": "NOT_VERIFIED"
   },
@@ -2803,6 +2810,6 @@
   "FAIL": 0,
   "NOT_APPLICABLE": 21,
   "NOT_VERIFIED": 57,
-  "PASS": 323
+  "PASS": 324
  }
 }

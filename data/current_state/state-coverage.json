@@ -10810,9 +10810,9 @@
       "by_status": {
        "NEEDS_REVIEW": 1,
        "NOT_FOUND": 2,
-       "VERIFIED": 8
+       "VERIFIED": 9
       },
-      "units": 11,
+      "units": 12,
       "verified_units": [
        "Beaver (pa_beaver_repository)",
        "Blair (pa_blair_repository)",
@@ -10820,6 +10820,7 @@
        "Delaware (pa_delaware_repository)",
        "Elk (pa_elk_repository)",
        "Fayette (pa_fayette_repository)",
+       "Mercer (pa_mercer_repository)",
        "Philadelphia (pa_philadelphia_lama_available)",
        "Venango (pa_venango_repository)"
       ]
@@ -10950,9 +10951,9 @@
      "rules": {
       "by_status": {
        "NOT_VERIFIED": 1,
-       "VERIFIED": 8
+       "VERIFIED": 9
       },
-      "count": 9,
+      "count": 10,
       "county_rules": [
        "Beaver",
        "Blair",
@@ -10960,6 +10961,7 @@
        "Delaware",
        "Elk",
        "Fayette",
+       "Mercer",
        "Venango"
       ],
       "unresolved": [
@@ -10968,7 +10970,7 @@
       "verified_law": []
      },
      "sources": {
-      "approved_for_customers": 11,
+      "approved_for_customers": 12,
       "counties": [
        "Allegheny",
        "Beaver",
@@ -10978,13 +10980,14 @@
        "Elk",
        "Erie",
        "Fayette",
+       "Mercer",
        "Philadelphia",
        "Schuylkill",
        "Venango"
       ],
-      "implemented": 11,
-      "known": 11,
-      "restricted": 11,
+      "implemented": 12,
+      "known": 12,
+      "restricted": 12,
       "rows": [
        {
         "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
@@ -11125,6 +11128,23 @@
        {
         "amount_kind": "NOT_PUBLISHED",
         "approved_for_customers": true,
+        "canonical_url": "https://www.mercercountypa.gov/tax/Sales.htm",
+        "county": "Mercer",
+        "governance_status": "APPROVED",
+        "harvester": "harvest_expansion.py --state PA",
+        "has_evidence": true,
+        "implemented": true,
+        "last_checked": "2026-12-22",
+        "publication_status": "APPROVED",
+        "publishing_unit_name": "Mercer County",
+        "restrictions": "Owner approved customer publication 2026-10-26; legal review pending. The source publishes no explicit reuse licence; this is the owner's internal risk acceptance, not the source's permission. Show only what the source publishes; no inferred results.",
+        "source_id": "pa_mercer_repository",
+        "update_frequency": "not published by the source (read on each run)",
+        "verification_status": "PRODUCTION_VERIFIED"
+       },
+       {
+        "amount_kind": "NOT_PUBLISHED",
+        "approved_for_customers": true,
         "canonical_url": "https://phillylandbank.org/view-properties-map/",
         "county": "Philadelphia",
         "governance_status": "APPROVED",
@@ -11174,7 +11194,7 @@
         "verification_status": "PRODUCTION_VERIFIED"
        }
       ],
-      "with_evidence": 11
+      "with_evidence": 12
      },
      "tracked": "TRACKED",
      "withheld": {
