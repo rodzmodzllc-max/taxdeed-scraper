@@ -56,3 +56,18 @@ def test_mercer_is_an_available_source_in_the_pa_run():
     assert any(s.config is CFG and s.kind == "linked_document" for s in EX.SOURCES["PA"])
     assert T.text_as_of("\n".join(LINES), CFG).isoformat() == "2026-12-09"
     assert CFG in EX.LIST_RETRY_SOURCES and "pa_mercer_repository" in EX.NEW_SOURCE_IDS
+
+
+def test_mercer_acquisition_path_is_not_the_list_page():
+    """The harvest refuses a path link equal to the source's list page or document (2026-12-23: Mercer's row named
+    Sales.htm, its list page, so all 48 rows read 'acquisition path not yet verified'). Its path is the county's own
+    Repository Terms and Conditions."""
+    import purchase_path_engine as PE
+
+    ev = PE.load_evidence(str(ROOT / "data" / "purchase_path_evidence_expansion.csv"))
+    path, reasons = PE.resolve({}, state="PA", source_id=CFG.source_id, county="Mercer", evidence=ev,
+                               list_url=CFG.list_url, document_url="https://www.mercercountypa.gov/tax/Repository.List.pdf")
+    assert path is not None, reasons
+    assert path.path_type == "county_instructions"
+    assert path.url not in (CFG.list_url, "https://www.mercercountypa.gov/tax/Repository.List.pdf")
+    assert path.steps and path.phone and path.application_url
