@@ -359,6 +359,12 @@ def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: 
             adapter.unread_rows += len(missed)
         elif cfg.document_format == "xls":
             rows = xls_rows(data)
+        elif cfg.document_format == "pdf_fixed_pitch":
+            from harvesters.otc.adapters.tabular import fixed_pitch_lines, fixed_pitch_rows  # noqa: PLC0415
+            lines = fixed_pitch_lines(data)
+            if any(not any(label in line for line in lines) for label in cfg.header_required):
+                raise ValueError("the report's column labels are missing")
+            rows = fixed_pitch_rows(lines, cfg.fixed_pitch_columns, cfg.fixed_pitch_record)
         else:
             rows = pdf_table_rows(data)
         recs = adapter.parse_rows(rows, retrieved_at=retrieved_at, document_name=name)

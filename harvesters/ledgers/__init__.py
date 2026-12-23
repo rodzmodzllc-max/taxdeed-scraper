@@ -200,6 +200,7 @@ SOURCE_LEDGERS: dict[str, frozenset[Ledger]] = {
     "az_greenlee_otc_liens": frozenset({Ledger.LIENS_CERTIFICATES}),
     "pa_dauphin_repository": frozenset({Ledger.AVAILABLE}),
     "pa_monroe_repository_auction": frozenset({Ledger.AUCTIONS}),
+    "pa_mercer_repository": frozenset({Ledger.AVAILABLE}),
     "mo_jefferson_county_trustee": frozenset({Ledger.AVAILABLE}),
     "mi_lake_county_landbank": frozenset({Ledger.AVAILABLE}),
     "wi_waukesha_county_owned": frozenset({Ledger.AVAILABLE}),

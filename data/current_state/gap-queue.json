@@ -12,9 +12,9 @@
    "NEEDS_REVIEW": 12,
    "NOT_FOUND": 163,
    "UNAVAILABLE": 6,
-   "VERIFIED": 108
+   "VERIFIED": 109
   },
-  "acquisition_units": 289,
+  "acquisition_units": 290,
   "acquisition_unresolved": 181,
   "state_ledger_by_classification": {
    "CURRENT": 12,

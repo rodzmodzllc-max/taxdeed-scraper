@@ -216,3 +216,18 @@ Alamosa and Lake CO; Greenlee AZ over-the-counter liens; the Dauphin PA reposito
 filled green or blue have an approved bid and are not read); the Lake MI land bank catalog (lots only one neighbour may
 buy, NFS rows and unpriced rows are not read); Waukesha WI county-owned property. Left out on purpose: Butler PA (mostly coal
 rights), Wyoming PA (mobile homes), Routt CO (mineral interests), Yavapai AZ (list dated April 2025).
+
+## County list retry, 2026-12-22
+
+Candidates left after the 187-county retry, each checked live on 2026-12-22 (plain HTTPS, robots.txt respected):
+
+- **Added: Mercer County, PA** (`pa_mercer_repository`, Available). The Tax Claim Bureau's "Repository List" (a
+  fixed-pitch report, printed 12-09-2026, 49 parcels; a mobile home on a leased lot is not read). Read with the new
+  `pdf_fixed_pitch` document format: each character sits at its own column, so the owner column is cut away by position.
+  No per-parcel price: the bureau's terms say all repository properties are sold for no less than $1,200.00.
+- **Not added:** Bexar TX (the resale list is a scanned page with machine-read text that gets account numbers wrong);
+  York PA (the repository notice is a scanned image; the bureau sells the current list for $50 - the owner's call);
+  Yuma AZ (the county's documents now return 404; the 2027 sale's list is not posted); Kandiyohi MN (the page lists no
+  parcels); Douglas MN and Miller MO (robots.txt closes the list files to automated reads); Clearfield PA (the tax sale
+  list link returns 404; no repository list); Union PA (only the past September 2026 upset list); Escambia AL (the
+  State's own list of its tax-delinquent land in the county is already read through `al_ador_transcripts`).

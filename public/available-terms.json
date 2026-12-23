@@ -714,6 +714,15 @@
    "observed_on": "2026-12-16"
   },
   {
+   "state": "PA",
+   "source_id": "pa_mercer_repository",
+   "basis": "BID_SUBMISSION",
+   "figure_note": "No per-parcel figure is published. The county states that all repository properties are sold for no less than $1,200.00; each taxing district approves or objects within sixty days.",
+   "quote": "All Repository Properties will be sold for no less than $1,200.00.",
+   "evidence": "https://www.mercercountypa.gov/tax/Forms/REPOSITORY.TERMS.AND.CONDITIONS.pdf (read 2026-12-22)",
+   "observed_on": "2026-12-22"
+  },
+  {
    "state": "MO",
    "source_id": "mo_jefferson_county_trustee",
    "basis": "BID_SUBMISSION",

@@ -476,7 +476,7 @@
   {
    "candidates": [],
    "last_reads": {
-    "UNKNOWN": 11
+    "UNKNOWN": 12
    },
    "production_counties": [
     "Allegheny",
@@ -487,11 +487,12 @@
     "Elk",
     "Erie",
     "Fayette",
+    "Mercer",
     "Philadelphia",
     "Schuylkill",
     "Venango"
    ],
-   "production_sources": 11,
+   "production_sources": 12,
    "rejected": [],
    "research": {},
    "state": "PA",
