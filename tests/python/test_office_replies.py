@@ -335,3 +335,21 @@ def test_title_check_surplus_rows_are_hidden_from_everyone_but_admins():
     decisions = {"mi_tax_sale_info_surplus": type("D", (), {"publication": "RESTRICTED"})()}
     for county in ("Jackson", "Oceana"):
         assert PUB.row_publication({"source_id": "mi_tax_sale_info_surplus", "state": "MI", "county": county}, decisions) == "BLOCKED"
+
+
+def test_huerfano_refusal_keeps_every_huerfano_source_out():
+    """Huerfano County CO refused republication of its list updates (reply received 2026-12-17). No registry row,
+    expansion source or permission record may read Huerfano without a written authorization on file."""
+    import csv as _csv
+    from pathlib import Path as _P
+    from harvesters.governance import office_replies as OR
+    from harvesters.otc.adapters import expansion as EX
+
+    root = _P(__file__).resolve().parents[2]
+    rep = [r for r in OR.load() if r.state == "CO" and r.county == "Huerfano"]
+    assert rep and rep[0].commercial_use == "PROHIBITED_WITHOUT_WRITTEN_AUTHORIZATION" and not rep[0].authorization_id
+    with open(root / "data" / "county_source_registry.csv", encoding="utf-8") as f:
+        assert not [r for r in _csv.DictReader(f) if r.get("state") == "CO" and r.get("county") == "Huerfano"]
+    assert not [s for s in EX.SOURCES.get("CO", ()) if "huerfano" in (s.config.source_id + " " + (s.url or "")).lower()]
+    with open(root / "data" / "source_permissions.csv", encoding="utf-8") as f:
+        assert not [r for r in _csv.DictReader(f) if "huerfano" in " ".join(r.values()).lower()]
