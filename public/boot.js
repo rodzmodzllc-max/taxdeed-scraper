@@ -21,7 +21,30 @@
       return m ? m[1].toLowerCase() : "";
     };
     var ref = code("ref") || [code("utm_source"), code("utm_campaign")].filter(Boolean).join("-").slice(0, 40);
-    if (!ref || localStorage.getItem("tdw_ref_v1")) return;
+    if (!ref) return;
+    // 2026-12-23: count the visit itself, signed in or not (migrations 069 and
+    // 070: the record_ref_visit function, called with the public key). Only the
+    // ref, the page path and the time are stored; once per ref and page in this tab.
+    try {
+      var page = location.pathname || "/";
+      var seen = "tdw_ref_sent:" + ref + ":" + page;
+      // Only the live site counts: test servers and previews never write here.
+      var live = /^(www\.)?taxacq\.com$|^rodz-taxdeeds\.pages\.dev$/.test(location.hostname);
+      if (live && !sessionStorage.getItem(seen) && window.fetch) {
+        var cfg = window.TDW_CONFIG || {};
+        var base = cfg.supabaseUrl || "https://cqnnnvpbocafuvpzfbzu.supabase.co";
+        // The publishable key is public by design (row-level security decides
+        // everything); the guide and listings pages do not load config.js.
+        var key = cfg.supabasePublishableKey || "sb_publishable_rk5440vza8jwE04v0Rn08w_vltFMEyQ";
+        sessionStorage.setItem(seen, "1");
+        fetch(base + "/rest/v1/rpc/record_ref_visit", {
+          method: "POST", keepalive: true, credentials: "omit",
+          headers: { "apikey": key, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_ref: ref, p_page: page })
+        }).catch(function () { /* network */ });
+      }
+    } catch (e) { /* storage or beacon unavailable */ }
+    if (localStorage.getItem("tdw_ref_v1")) return;
     localStorage.setItem("tdw_ref_v1", JSON.stringify({ ref: ref, at: new Date().toISOString() }));
   } catch (e) { /* private mode */ }
 })();
