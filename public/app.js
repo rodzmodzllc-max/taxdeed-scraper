@@ -4453,7 +4453,7 @@ if (authForm) {
         if (signInError) {
           setAuthMode("signin");
           const em = document.getElementById("email"); if (em) em.value = email;
-          if (authMsg) { authMsg.className = "auth-msg"; authMsg.textContent = "Account created. Sign in with your email and password - TAXACQ is free during early access."; }
+          if (authMsg) { authMsg.className = "auth-msg"; authMsg.textContent = "Account created. Sign in with your email and password - TAXACQ is free to use today."; }
         }
         // On success onAuthStateChange takes over and opens the 7-day trial (041).
         return;
@@ -4477,7 +4477,7 @@ if (authForm) {
         setAuthMode("signin");
         if (authMsg) {
           authMsg.className = "auth-msg";
-          authMsg.textContent = "Account created — check your email to confirm it, then sign in. TAXACQ is free during early access.";
+          authMsg.textContent = "Account created — check your email to confirm it, then sign in. TAXACQ is free to use today.";
         }
       }
       return;
@@ -4660,7 +4660,7 @@ function renderOAuthButtons() {
   block.id = "oauthBlock";
   block.innerHTML = '<div class="oauth-buttons">' + providers.map(p =>
     `<button type="button" class="oauth-btn" data-oauth="${p}">${OAUTH_PROVIDERS[p].icon}<span>Continue with ${OAUTH_PROVIDERS[p].label}</span></button>`).join("") +
-    '</div><p class="oauth-note">Free during early access - no approval wait, no card, whichever way you sign up.</p>' +
+    '</div><p class="oauth-note">Free to use today - no approval wait, no card, whichever way you sign up.</p>' +
     '<p class="oauth-or"><span>or use your email</span></p>';
   form.parentNode.insertBefore(block, form);
   block.addEventListener("click", e => {
@@ -4977,7 +4977,7 @@ var BILLING_INTENT = (function () {
 })();
 const BILLING_STATE_LABELS = {
   admin_override: "Administrator",
-  open_access: "Free early access",
+  open_access: "Free to use today",
   tester_beta: "Member",
   manual_customer: "Customer - access granted by an administrator",
   active: "Active",
@@ -16741,7 +16741,7 @@ function renderBillingModal() {
   const accessLabel = ACCESS.state === "tester_beta" && ME_IS_TESTER ? "Tester" : (BILLING_STATE_LABELS[ACCESS.state] || ACCESS.state || "Unknown");
   row("Access", `<b>${esc(accessLabel)}</b>`);
   if (ACCESS.source === "legacy") {
-    row("Why", esc(ACCESS.role === "admin" ? "Administrator account." : ACCESS.state === "open_access" ? "Free during early access - no approval or card needed." : ACCESS.role === "trial" ? `Free ${TRIAL_DAYS}-day Guided trial - ${trialDaysLeft()} day${trialDaysLeft() === 1 ? "" : "s"} left.` : "Approved by an administrator."));
+    row("Why", esc(ACCESS.role === "admin" ? "Administrator account." : ACCESS.state === "open_access" ? "Free to use today - no approval or card needed." : ACCESS.role === "trial" ? `Free ${TRIAL_DAYS}-day Guided trial - ${trialDaysLeft()} day${trialDaysLeft() === 1 ? "" : "s"} left.` : "Approved by an administrator."));
     row("Billing", "Not set up for this deployment yet - access comes from an administrator's approval.");
   } else {
     row("Why", esc((e && e.reason) || ""));
@@ -22987,7 +22987,7 @@ function installAuthModeTabs() {
   note.id = "authSignupNote";
   note.className = "auth-signup-note";
   note.hidden = true;
-  note.innerHTML = "<b>Free during early access, no approval wait.</b> No card needed.";
+  note.innerHTML = "<b>Free to use today, no approval wait.</b> No card needed.";
   lead.after(note);
   tabs.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-auth-tab]");
@@ -23079,6 +23079,31 @@ function installSignupPreview() {
   seen.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
 }
 installSignupPreview();
+
+// Home page hero counters (2026-12-24). stats-v1.json is written from the database by
+// scripts/publish_public_listings.py after the harvests; no number is typed into a page.
+// The list stays hidden when the file is missing, unreadable or older than three days.
+function installHomeStats() {
+  const box = document.getElementById("authStats");
+  if (!box || !gate) return;
+  const load = async () => {
+    let d;
+    try {
+      const r = await fetch(String(window.TDW_CONFIG.supabaseUrl).replace(/\/+$/, "") + "/storage/v1/object/public/public-listings/stats-v1.json");
+      if (!r.ok) return;
+      d = await r.json();
+    } catch { return; }
+    if (!d || !(Date.now() - Date.parse(d.generated_at) < 3 * 864e5)) return;
+    const cells = [...box.querySelectorAll("[data-stat]")];
+    if (!cells.every(b => Number.isFinite(Number(d[b.dataset.stat])) && Number(d[b.dataset.stat]) > 0)) return;
+    cells.forEach(b => { b.textContent = Number(d[b.dataset.stat]).toLocaleString("en-US"); });
+    box.hidden = false;
+  };
+  if (!gate.hidden) { load(); return; }
+  const seen = new MutationObserver(() => { if (!gate.hidden) { seen.disconnect(); load(); } });
+  seen.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
+}
+installHomeStats();
 window.__tdwTiers = () => ({ account: accountTier(), selectable: tiersSelectable(), page: pageTier(), role: ACCESS && ACCESS.role });
 
 

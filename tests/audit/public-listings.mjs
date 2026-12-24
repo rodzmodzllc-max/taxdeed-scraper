@@ -135,7 +135,8 @@ check('soldFailureSaysSo', (await (await open('listings/florida-sold-prices.html
 {
   const pg = await open('index.html?authtest=1&signup=1', { wait: 2500 });
   check('signupOpensCreateForm', await pg.locator('#signInBtn').innerText().then(t => /create account/i.test(t)) && await pg.locator('#passwordConfirm').isVisible());
-  check('noListingsLinkOnSignIn', await pg.locator('#authGate a[href*="/listings"]').count() === 0);
+  // 2026-12-24: the home page hero's "Search properties" button is in the gate, hidden while the visitor is creating an account.
+  check('noListingsLinkOnSignIn', await pg.locator('#authGate a[href*="/listings"]:visible').count() === 0);
 }
 // The moving preview on the sign-in page (2026-12-08): real priced examples, never an address.
 {

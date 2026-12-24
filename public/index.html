@@ -24,7 +24,7 @@
      and for search engines; the canonical URL is this page on the product domain.
      The generated state pages get their own state name and URL from
      scripts/build_state_page.py. -->
-<meta name="description" content="Search tax sale property in 14 states: county tax deed auctions, land sold without an auction, and tax liens. Free during early access. Every listing links to its official source.">
+<meta name="description" content="Search tax sale property in 14 states: county tax deed auctions, land sold without an auction, and tax liens. Free to use today. Every listing links to its official source.">
 <link rel="canonical" href="https://taxacq.com/">
 <link rel="alternate" hreflang="en" href="https://taxacq.com/">
 <link rel="alternate" hreflang="es" href="https://taxacq.com/es/">
@@ -32,14 +32,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TAXACQ">
 <meta property="og:title" content="Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ">
-<meta property="og:description" content="Search tax sale property in 14 states: county tax deed auctions, land sold without an auction, and tax liens. Free during early access. Every listing links to its official source.">
+<meta property="og:description" content="Search tax sale property in 14 states: county tax deed auctions, land sold without an auction, and tax liens. Free to use today. Every listing links to its official source.">
 <meta property="og:url" content="https://taxacq.com/">
 <meta property="og:image" content="https://taxacq.com/icons/share-1200x628.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="628">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Tax Deed Auctions, Tax Liens &amp; Tax Sale Land Lists — TAXACQ">
-<meta name="twitter:description" content="Search tax sale property in 14 states: county tax deed auctions, land sold without an auction, and tax liens. Free during early access. Every listing links to its official source.">
+<meta name="twitter:description" content="Search tax sale property in 14 states: county tax deed auctions, land sold without an auction, and tax liens. Free to use today. Every listing links to its official source.">
 <meta name="twitter:image" content="https://taxacq.com/icons/icon-512.png">
 <!-- Structured data (2026-12-14): the site and the organisation by their public name only.
      No company legal name: the company is not formed yet. A data block, never run as script. -->
@@ -85,7 +85,7 @@ existing markup; no id, class or data attribute changes meaning in it. -->
 <aside class="auth-visual" aria-hidden="true">
 <div class="auth-preview" aria-hidden="true"></div>
 <div class="auth-visual-foot">
-<p class="auth-visual-quote">County tax sale lists, in one search.</p>
+<p class="auth-visual-quote">Every county tax sale list, verified, in one search.</p>
 <p class="auth-preview-note" hidden></p>
 </div>
 </aside>
@@ -96,7 +96,13 @@ existing markup; no id, class or data attribute changes meaning in it. -->
 <button type="button" class="lang-switch" data-lang-switch data-no-lang hidden></button>
 </div>
 <p class="auth-tagline">Tax Acquisition Intelligence</p>
-<p class="auth-subtagline"><b class="auth-hook">County tax sale lists, in one search.</b> Search tax sale auctions, property you can buy straight from the county, and tax liens in 14 states. Check the official record and follow each county's steps to buy. Free during early access.</p>
+<p class="auth-subtagline"><b class="auth-hook">Every county tax sale list, verified, in one search.</b> Search tax sale auctions, property you can buy straight from the county, and tax liens. Check the official record and follow each county's steps to buy. Free to use today.</p>
+<!-- Home page hero (2026-12-24): three live counts from stats-v1.json, which
+scripts/publish_public_listings.py writes from the database twice a day. app.js
+installHomeStats() fills them; the list stays hidden when the file is missing or
+older than three days, so no number is ever typed into this page. -->
+<ul class="auth-stats" id="authStats" aria-label="TAXACQ today" hidden><li><b data-stat="properties"></b><span>properties</span></li><li><b data-stat="counties"></b><span>counties</span></li><li><b data-stat="with_path"></b><span>with a verified way to buy</span></li></ul>
+<p class="auth-cta"><a class="auth-cta-btn" href="/listings/">Search properties</a><a class="auth-cta-btn auth-cta-alt" href="/guides/start">New to tax sales? Start here</a></p>
 <!-- The intro video (2026-12-10): one card that opens a pop-up player. Hidden
 until FEATURES.introVideoUrl in app.js names a same-origin file (the CSP allows
 media from 'self' only), so there is never a dead link. The legal links that sat
