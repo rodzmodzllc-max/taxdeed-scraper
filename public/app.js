@@ -17391,7 +17391,11 @@ function renderMapPage() {
     cardStamp, watchBtn: p => bidListBtnHtml(p, "card"), isWatched: id => BIDLIST.has(id), unitWord: UNIT_WORD, unitLabel: unitLabelOf,
     // 2026-11-10 (3D / GIS map): satellite-map.js reads the validated parcel
     // boundary through this, so a selected property shows its outline.
-    boundaryFor };
+    boundaryFor,
+    // 2026-12-24: which rows carry a stored outline (the state's outline ids,
+    // read once per load), so a zoomed-in county outlines the properties in
+    // view without asking for the ones that have none.
+    hasBoundary: id => !!BOUNDARY_IDS && BOUNDARY_IDS.has(String(id)) };
   window.__tdwMapLastRender = rendered;
   window.dispatchEvent(new CustomEvent("tdw:maprendered", { detail: rendered }));
 }

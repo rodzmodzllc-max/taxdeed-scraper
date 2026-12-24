@@ -138,3 +138,22 @@ def prepare(raw_geometry) -> dict:
         return {"ok": False, "reason": "simplification_" + v2["reason"]}
     return {"ok": True, "geometry": simple, "sha256": content_sha256(simple),
             "vertices_in": vertex_count(mp), "vertices_out": vertex_count(simple)}
+
+
+def multipolygon_from_rings(rings) -> dict | None:
+    """GeoJSON MultiPolygon from a shapefile polygon's rings (already in
+    lon/lat): each clockwise ring starts a polygon and the counter-clockwise
+    rings after it are its holes - the shapefile convention, the same grouping
+    harvesters/boundary/shapefile.py uses. None when there is no ring. Nothing
+    is repaired here: prepare() refuses an invalid result with its reason."""
+    polygons: list = []
+    for ring in rings or []:
+        pts = [[float(p[0]), float(p[1])] for p in ring]
+        if len(pts) >= 3 and pts[0] != pts[-1]:
+            pts.append(list(pts[0]))
+        area = _ring_area(pts) if len(pts) >= 4 else 0.0
+        if area <= 0 or not polygons:
+            polygons.append([pts])
+        else:
+            polygons[-1].append(pts)
+    return {"type": "MultiPolygon", "coordinates": polygons} if polygons else None

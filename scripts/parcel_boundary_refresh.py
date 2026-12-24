@@ -241,7 +241,18 @@ def layer_read(src, records: list[dict], *, opener=urllib.request.urlopen, sleep
     features: list[dict] = []
     for county, crow in sorted(by_county.items()):
         raw: list[dict] = []
-        for where in enrichment_parcels.query_where_clauses(cfg, county, [r["_parcel"] for r in crow]):
+        if cfg.transport == "county_file":
+            # One published zip per county (TxGIO StratMap): only the
+            # requested identifiers are kept; the polygon comes with them when
+            # the file's .prj is geographic WGS 84 (county_file.py).
+            got = county_file_read(cfg, county, {r["_bkey"].split("#", 1)[1] for r in crow},
+                                   opener=opener, sleep=sleep, retries=retries)
+            if got is None:
+                counts["COUNTY_FILE_FAILED"] = counts.get("COUNTY_FILE_FAILED", 0) + 1
+                return "INCOMPLETE", [], counts
+            raw = got
+        for where in ([] if cfg.transport == "county_file"
+                      else enrichment_parcels.query_where_clauses(cfg, county, [r["_parcel"] for r in crow])):
             if cfg.transport == "socrata":
                 gf = cfg.geometry_field
                 qs = urllib.parse.urlencode({"$where": where, "$select": ",".join([":id", *cfg.id_fields(), gf]),
@@ -274,7 +285,7 @@ def layer_read(src, records: list[dict], *, opener=urllib.request.urlopen, sleep
                      "_fid": (f.get("properties") or {}).get(oid)} for f in body.get("features") or []]
         # The enrichment's own index: identifier attribute(s), identifier rule
         # and county value exactly as the attribute join uses them.
-        idx = enrichment_parcels.index_features(cfg, raw)
+        idx = enrichment_parcels.index_features(cfg, raw, county if cfg.county_id else None)
         wanted = {r["_bkey"] for r in crow}
         for (ck, key), fts in idx.items():
             bkey = f"{ck}#{key}"
@@ -287,6 +298,44 @@ def layer_read(src, records: list[dict], *, opener=urllib.request.urlopen, sleep
             for ft in fts:
                 features.append({"properties": {"_bkey": bkey, "_fid": ft.get("_fid")}, "geometry": ft.get("geometry")})
     return "COMPLETE", features, counts
+
+
+COUNTY_FILE_TIMEOUT = 600
+
+
+def county_file_read(cfg, county: str, keys: set, *, opener=urllib.request.urlopen, sleep=time.sleep,
+                     retries: int = LAYER_RETRIES) -> list[dict] | None:
+    """The features of one county file for `keys`, each with `_fid` (the
+    county and the record's position in its file) and a GeoJSON geometry, or
+    None when the download or the read failed (a failed read is never an
+    empty one)."""
+    import tempfile  # noqa: PLC0415
+    from harvesters.boundary import geometry as boundary_geometry  # noqa: PLC0415
+    from harvesters.enrichment import county_file as CF  # noqa: PLC0415
+
+    url = cfg.file_url(county)
+
+    def ask():
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "county.zip")
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with opener(req, timeout=COUNTY_FILE_TIMEOUT) as resp, open(path, "wb") as fh:
+                while True:
+                    chunk = resp.read(1 << 20)
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+            return CF.read_county_zip(path, cfg, county, keys)
+    fts = _with_retry(ask, retries=retries, sleep=sleep)
+    if fts is None:
+        return None
+    out = []
+    for ft in fts:
+        rings = (ft.get("geometry") or {}).get("rings")
+        out.append({"attributes": ft.get("attributes") or {},
+                    "geometry": boundary_geometry.multipolygon_from_rings(rings) if rings else None,
+                    "_fid": f"{county}:{ft.get('_row')}"})
+    return out
 
 
 def run_layer(src, *, apply: bool, db, read=layer_read, out=print) -> int:

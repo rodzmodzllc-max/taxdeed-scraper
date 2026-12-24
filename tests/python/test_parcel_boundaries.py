@@ -38,7 +38,8 @@ M058 = (REPO / "scripts/migrations/058_parcel_boundary_sources_all_states.sql").
 M059 = (REPO / "scripts/migrations/059_parcel_boundary_outline_sources.sql").read_text(encoding="utf-8")
 M061 = (REPO / "scripts/migrations/061_parcel_boundary_outline_sources_tx.sql").read_text(encoding="utf-8")
 # 034 as deployed, the 035 upgrade, the 057 and 058 layer sources, the 059 outline-only layer sources
-M_BOUNDARY = M034 + "\n" + M035 + "\n" + M057 + "\n" + M058 + "\n" + M059 + "\n" + M061
+M073 = (REPO / "scripts/migrations/073_parcel_boundary_source_tx_stratmap.sql").read_text(encoding="utf-8")
+M_BOUNDARY = M034 + "\n" + M035 + "\n" + M057 + "\n" + M058 + "\n" + M059 + "\n" + M061 + "\n" + M073
 
 
 def poly(x, y, h=0.0003, extra=True):

@@ -15,6 +15,9 @@
 //                            fill (ledger colour, 0.18), a light halo and a
 //                            line. The parcel is never extruded: no source
 //                            publishes a height for it (see parcelLayerSpecs).
+//  - pickViewOutlines / setViewParcelLayers / removeViewParcelLayers
+//                            the outlines of the properties in view on a
+//                            zoomed-in county (thin, ledger colour, capped).
 //  - cameraForBbox(bbox, view) the camera (centre, zoom, pitch, bearing,
 //                            padding) that frames a parcel's bounding box in
 //                            the part of the stage the peek card leaves clear.
@@ -234,6 +237,64 @@ export function parcelLayerSpecs(color) {
     { id: PARCEL_LAYER_IDS[2], type: "line", source: PARCEL_SOURCE_ID, layout: { "line-join": "round" }, paint: { "line-color": c, "line-width": 2.5 } }
   ];
 }
+// ---------------------------------------------------------------------------
+// Outlines of the properties in view (2026-12-24, owner: "outlines on all
+// properties"). On a zoomed-in county, the properties whose own point is in
+// the viewport AND that carry a stored outline (the state's outline ids,
+// app.js BOUNDARY_IDS) get their outline drawn - the nearest to the middle of
+// the view first, at most VIEW_OUTLINE_CAP, and only from VIEW_OUTLINE_MIN_ZOOM
+// (256px-tile zoom; below it a lot is a pixel or two). Each outline is one
+// the server returned and parcel-boundary.js validated, exactly like the
+// selected property's; a property without one keeps its pin only. Never a
+// box around a pin.
+// ---------------------------------------------------------------------------
+export const VIEW_OUTLINE_MIN_ZOOM = 13;
+export const VIEW_OUTLINE_CAP = 40;
+export const VIEW_PARCEL_SOURCE_ID = "tdw-view-parcels";
+export const VIEW_PARCEL_LAYER_IDS = ["tdw-view-parcel-fill", "tdw-view-parcel-line"];
+export const VIEW_PARCEL_FILL_OPACITY = 0.1;
+// list: rows ({ id, latitude, longitude }); bounds: { s, w, n, e };
+// opts.hasOutline(id) -> boolean; opts.exclude: the selected id (it has its
+// own, stronger outline); opts.cap. -> the rows to outline, nearest first.
+export function pickViewOutlines(list, bounds, opts) {
+  const o = opts || {};
+  const cap = isNum(o.cap) ? o.cap : VIEW_OUTLINE_CAP;
+  const has = typeof o.hasOutline === "function" ? o.hasOutline : () => false;
+  if (!Array.isArray(list) || !bounds || !(cap > 0)) return [];
+  const cx = (bounds.w + bounds.e) / 2, cy = (bounds.s + bounds.n) / 2;
+  const out = [];
+  list.forEach(p => {
+    if (!p || p.id === undefined || p.id === null) return;
+    const id = String(p.id);
+    if (o.exclude !== undefined && o.exclude !== null && id === String(o.exclude)) return;
+    if (p.latitude === null || p.latitude === undefined || p.longitude === null || p.longitude === undefined) return;
+    const lat = Number(p.latitude), lng = Number(p.longitude);
+    if (!isNum(lat) || !isNum(lng)) return;
+    if (lat < bounds.s || lat > bounds.n || lng < bounds.w || lng > bounds.e) return;
+    if (!has(id)) return;
+    out.push({ p, d: (lat - cy) * (lat - cy) + (lng - cx) * (lng - cx), id });
+  });
+  out.sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return out.slice(0, cap).map(x => x.p);
+}
+// entries: [{ boundary (validated), ledger }] -> one Feature per property,
+// coloured by its ledger. Properties carry the colour only.
+export function viewOutlineFeatureCollection(entries) {
+  const features = [];
+  (entries || []).forEach(en => {
+    const polygons = en && en.boundary && Array.isArray(en.boundary.polygons) ? en.boundary.polygons : [];
+    if (!polygons.length) return;
+    features.push({ type: "Feature", properties: { color: ledgerColor(en.ledger) }, geometry: { type: "MultiPolygon", coordinates: polygons } });
+  });
+  return { type: "FeatureCollection", features };
+}
+// Flat, thinner than the selected parcel's, coloured per feature.
+export function viewParcelLayerSpecs() {
+  return [
+    { id: VIEW_PARCEL_LAYER_IDS[0], type: "fill", source: VIEW_PARCEL_SOURCE_ID, paint: { "fill-color": ["get", "color"], "fill-opacity": VIEW_PARCEL_FILL_OPACITY } },
+    { id: VIEW_PARCEL_LAYER_IDS[1], type: "line", source: VIEW_PARCEL_SOURCE_ID, layout: { "line-join": "round" }, paint: { "line-color": ["get", "color"], "line-width": 1.6 } }
+  ];
+}
 // Extrusion of the STYLE's own building layer (OpenMapTiles schema:
 // render_height / render_min_height). Never the parcel source.
 export function buildingExtrusionSpec(styleLayer) {
@@ -329,6 +390,34 @@ export function addParcelLayers(map, boundary, opts) {
     return true;
   } catch {
     return false;
+  }
+}
+
+export function removeViewParcelLayers(map) {
+  if (!map || !map.getStyle) return;
+  try {
+    VIEW_PARCEL_LAYER_IDS.forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
+    if (map.getSource(VIEW_PARCEL_SOURCE_ID)) map.removeSource(VIEW_PARCEL_SOURCE_ID);
+  } catch { /* style mid-swap: nothing to remove */ }
+}
+// Draws (or replaces) the in-view outlines under the selected parcel's
+// layers. No entry with a polygon removes them. -> number of outlines drawn.
+export function setViewParcelLayers(map, entries) {
+  if (!map || !map.getStyle) return 0;
+  const fc = viewOutlineFeatureCollection(entries);
+  if (!fc.features.length) { removeViewParcelLayers(map); return 0; }
+  try {
+    const src = map.getSource(VIEW_PARCEL_SOURCE_ID);
+    if (src && typeof src.setData === "function") src.setData(fc);
+    else {
+      if (src) removeViewParcelLayers(map);
+      map.addSource(VIEW_PARCEL_SOURCE_ID, { type: "geojson", data: fc });
+    }
+    const before = PARCEL_LAYER_IDS.find(id => map.getLayer(id));
+    viewParcelLayerSpecs().forEach(spec => { if (!map.getLayer(spec.id)) map.addLayer(spec, before); });
+    return fc.features.length;
+  } catch {
+    return 0;
   }
 }
 

@@ -62,7 +62,9 @@ def test_register_records_both_sources_with_conditions():
     # Since 2026-12-09 the register also holds the owner-accepted parcel
     # layers (basis OWNER_INTERIM_ACCEPTANCE, test_parcel_boundary_layers.py).
     assert {FL, UT} <= set(reg)
-    assert {sid for sid, a in reg.items() if a.basis != "OWNER_INTERIM_ACCEPTANCE"} == {FL, UT}
+    # TxGIO StratMap (2026-12-24) is a published CC0 licence for Texas outlines
+    # (test_parcel_outlines_texas.py).
+    assert {sid for sid, a in reg.items() if a.basis != "OWNER_INTERIM_ACCEPTANCE"} == {FL, UT, "tx_txgio_stratmap_parcels"}
     for a in (reg[FL], reg[UT]):
         assert a.status == "APPROVED_WITH_CONDITIONS"
         assert a.dataset_scope and a.excluded_scope and a.permitted_activities and a.conditions
