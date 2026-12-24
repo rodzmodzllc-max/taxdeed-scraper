@@ -85,3 +85,13 @@ def test_admin_funnel_card_reads_the_function():
     html = (REPO / "public/admin.html").read_text(encoding="utf-8")
     assert 'sb.rpc("admin_ref_funnel", { p_weeks: weeks })' in admin and "refreshFunnel()," in admin
     assert 'id="funnel" data-tab="business"' in html and 'funnel: "business"' in admin
+
+
+def test_no_public_page_or_builder_says_early_access():
+    import subprocess
+    out = subprocess.run(["git", "grep", "-il", "-e", "early access", "-e", "acceso anticipado", "--",
+                          "guides", "es", "learn", "listings", "alerts", "public", "scripts", "data", "index.html",
+                          ":!public/sw.js"], cwd=REPO, capture_output=True, text=True).stdout.split()
+    assert out == [], out
+    page = (REPO / "guides/index.html").read_text(encoding="utf-8")
+    assert "TAXACQ is free to use today - no approval wait, no card." in page
