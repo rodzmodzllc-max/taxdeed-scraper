@@ -587,6 +587,7 @@ function wire(root, ctx) {
     b.setAttribute("aria-expanded", String(open)); panel.hidden = !open;
     if (!open && SPEAKING && li.contains(SPEAKING)) stopSpeech();
     if (typeof ctx.onLesson === "function") ctx.onLesson(open ? li.dataset.learnLesson : null);
+    if (open && typeof ctx.track === "function") ctx.track("lesson_started", li.dataset.learnLesson);
   }));
   root.querySelectorAll("[data-learn-done]").forEach(b => b.addEventListener("click", () => {
     const li = b.closest("[data-learn-lesson]"), id = li.dataset.learnLesson;
@@ -594,6 +595,7 @@ function wire(root, ctx) {
     const now = !set.has(id);
     if (now) set.add(id); else set.delete(id);
     saveDone(set);
+    if (now && typeof ctx.track === "function") ctx.track("lesson_finished", id);
     li.classList.toggle("lp-done", now);
     if (now) li.dataset.done = "1"; else delete li.dataset.done;
     li.querySelector(".lp-done-mark").hidden = !now;

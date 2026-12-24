@@ -31,3 +31,38 @@ def test_every_why_sentence_has_spanish():
     for head, body in re.findall(r"<li><b>(.*?)</b> (.*?)</li>", _why()):
         for s in (head, body):
             assert f'"{s.replace(chr(34), chr(92) + chr(34))}":' in LANG_ES, s
+
+
+M071 = (REPO / "scripts/migrations/071_marketing_funnel.sql").read_text(encoding="utf-8")
+APP = (REPO / "public/app.js").read_text(encoding="utf-8")
+LEARN = (REPO / "public/learn.js").read_text(encoding="utf-8")
+
+
+def test_071_first_touch_ref_is_written_once_by_the_owner_only():
+    assert "add column if not exists first_ref text" in M071 and "profiles_first_ref_check" in M071
+    fn = M071[M071.index("create or replace function public.set_my_first_ref"):M071.index("revoke all on function public.set_my_first_ref")]
+    assert "security definer" in fn and "set search_path = public" in fn
+    assert "where p.id = v_uid" in fn and "p.first_ref is null" in fn and "interval '2 days'" in fn
+    assert "grant execute on function public.set_my_first_ref(text) to authenticated, service_role;" in M071
+    assert "revoke all on function public.set_my_first_ref(text) from public, anon;" in M071
+
+
+def test_071_signup_opens_store_a_ref_and_a_time_only_and_admins_read_them():
+    table = M071[M071.index("create table if not exists public.signup_form_opens"):M071.index("alter table public.signup_form_opens")]
+    assert set(re.findall(r"^\s+([a-z_]+) ", table, re.M)) == {"id", "ref", "created_at"}
+    assert "revoke all on table public.signup_form_opens from public, anon, authenticated;" in M071
+    assert "using ((select public.is_admin()))" in M071
+    assert "grant execute on function public.record_signup_open(text) to anon, authenticated, service_role;" in M071
+
+
+def test_071_keeps_every_event_of_044_and_adds_the_two_lesson_events():
+    m044 = (REPO / "scripts/migrations/044_product_events_link_opened.sql").read_text(encoding="utf-8")
+    old = set(re.findall(r"'([a-z_]+)'", re.search(r"check \(event in \((.*?)\)\);", m044, re.S).group(1)))
+    new = set(re.findall(r"'([a-z_]+)'", re.search(r"check \(event in \((.*?)\)\);", M071, re.S).group(1)))
+    assert new == old | {"lesson_started", "lesson_finished"}
+
+
+def test_the_app_sends_the_ref_once_and_learn_reports_lessons():
+    assert 'sb.rpc("set_my_first_ref", { p_ref: ref })' in APP and '"tdw_first_ref_sent:" + ME.id' in APP
+    assert 'sb.rpc("record_signup_open", { p_ref: firstTouchRef() })' in APP and "if (signUp) recordSignupOpen();" in APP
+    assert 'ctx.track("lesson_started", li.dataset.learnLesson)' in LEARN and 'ctx.track("lesson_finished", id)' in LEARN
