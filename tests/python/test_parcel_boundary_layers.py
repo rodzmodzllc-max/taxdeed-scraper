@@ -41,7 +41,10 @@ LAYERS = {s.source_id: s for s in S.LAYER_SOURCES}
 # published CC0 licence, not the owner's interim acceptance - its records,
 # register row and migration (073) are checked in test_parcel_outlines_texas.py.
 STRATMAP = "tx_txgio_stratmap_parcels"
-INTERIM_LAYERS = {k: v for k, v in LAYERS.items() if k != STRATMAP}
+# The Pennsylvania PASDA layers (2026-12-24) rest on the publisher's own terms
+# too; checked in test_parcel_outlines_pa_pasda.py.
+PUBLISHED_TERMS_LAYERS = {STRATMAP, *ES.OUTLINE_SOURCE_IDS_2026_12_24_PA}
+INTERIM_LAYERS = {k: v for k, v in LAYERS.items() if k not in PUBLISHED_TERMS_LAYERS}
 M057 = (REPO / "scripts/migrations/057_parcel_boundary_layer_sources.sql").read_text(encoding="utf-8")
 M058 = (REPO / "scripts/migrations/058_parcel_boundary_sources_all_states.sql").read_text(encoding="utf-8")
 # The layers PR 365 added (057) and the ones "Outlines in all states" added (058).
@@ -524,7 +527,8 @@ def test_workflow_is_manual_dry_run_by_default_with_a_weekly_schedule():
 def test_the_new_states_layers_are_scoped_to_their_counties_with_listings():
     assert LAYERS["tn_shelby_assessor_parcels"].counties == ("Shelby",)
     assert LAYERS["sc_york_county_parcels"].counties == ("York",)
-    assert LAYERS["mn_mngeo_open_parcels"].counties == ("Ramsey", "Wright")
+    # 2026-12-24: St. Louis, Crow Wing and Itasca (opt-in counties of the same compilation, exact PIN shape).
+    assert LAYERS["mn_mngeo_open_parcels"].counties == ("Ramsey", "Wright", "St. Louis", "Crow Wing", "Itasca")
     assert LAYERS["mn_hubbard_county_parcels"].counties == ("Hubbard",)
     assert {s.counties for s in LAYERS.values() if s.state == "AL"} >= {("Jefferson",), ("Shelby",), ("Russell",)}
     assert LAYERS["tn_shelby_assessor_parcels"].enrichment.legacy_tls_renegotiation

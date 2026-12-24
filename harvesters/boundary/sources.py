@@ -173,6 +173,10 @@ LAYER_SOURCE_IDS: dict[str, tuple | None] = {
     # OUTLINE_SOURCE_IDS_2026_12_09 - no attribute column, no '*' permission).
     **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_09},
     **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_09_TX},
+    # Pennsylvania gaps (owner, 2026-12-24: outlines on all properties):
+    # county parcel layers on PASDA whose published terms set no access or
+    # reuse constraint (enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_24_PA).
+    **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_24_PA},
     # Texas gaps (owner, 2026-12-24: "We need outlines on texas now"): TxGIO
     # StratMap Land Parcels, published under CC0 1.0 (data/source_approvals.csv),
     # read one county file at a time. Only the counties no appraisal-district

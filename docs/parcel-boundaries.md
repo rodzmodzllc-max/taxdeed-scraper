@@ -367,3 +367,37 @@ counties had none.
   At most 40 outlines, nearest the middle first, with at most 4 reads in flight through the same boundary reader and cache as the
   selected outline.
 - The statewide view draws none. Every source drawn is credited once in the stage's credit line.
+
+## Pennsylvania gaps from PASDA, and the MnGeo opt-in counties (2026-12-24, migration 074)
+
+Owner, 2026-12-24: outlines on all properties. Standing rule: free official sources whose terms allow reuse are added without
+asking; sources whose terms are silent, forbid reuse or cost money are skipped and listed.
+
+**Six PASDA county layers as outline-only sources** (`harvesters/enrichment/sources.py` `OUTLINE_SOURCE_IDS_2026_12_24_PA`):
+
+| Source id | County | Layer (PASDA MapServer) | Identifier | PASDA metadata terms |
+|---|---|---|---|---|
+| `pa_philadelphia_pwd_parcels` | Philadelphia | CityPhillyWater/5 (PWD Parcels 2025) | `BRT_ID`, exact | Access 'None', Use 'None' |
+| `pa_blair_pasda_parcels` | Blair | BlairCounty/2 (Parcels 202606) | `PAR_NUM`, exact | Access 'None'; no-warranty disclaimer |
+| `pa_dauphin_pasda_parcels` | Dauphin | DauphinCounty/0 (Parcels 202205) | `PID`, exact | Access 'None'; "for reference use only" |
+| `pa_erie_pasda_parcels` | Erie | ErieCountyParcels/0 (Parcels 202612) | `TaxPin`, alnum (asked as 14 digits) | Access 'None'; informational-use disclaimer |
+| `pa_mercer_pasda_parcels` | Mercer | MercerCounty/0 (Tax Parcels 202603) | `Parcel_Id`, exact | Access 'None'; informational-use disclaimer |
+| `pa_venango_pasda_parcels` | Venango | VenangoCounty/1 (Parcels 202306) | `ParcelNumb`, exact | Access 'None', Use 'None' |
+
+- Basis: the publisher's own terms (`PUBLISHED_LICENSE` in `data/source_approvals.csv`, fetch / store / display records for
+  `parcel_boundary_geometry` in `data/source_permissions.csv`, effective 2026-12-24, re-check by 2027-12-24). None of them names a
+  licence; each sets no access or reuse constraint. The register says so in `evidence_limitation`.
+- Each identifier's shape was compared value-free with our active rows' parcel shapes (no parcel number is written down).
+- Credit "<county> (via PASDA)", the change notice, and the disclaimer "Outline is approximate, not a survey ...".
+- PASDA's other Philadelphia parcel layer (DOR Parcels) is restricted to City employees and is not used.
+- Migration `074_parcel_boundary_sources_pa_pasda.sql`: six additive `parcel_boundary_sources` rows, `on conflict do nothing`.
+
+**MnGeo opt-in compilation** (`mn_mngeo_open_parcels`, already approved): scope widened from Ramsey and Wright to St. Louis,
+Crow Wing and Itasca, whose `county_pin` the layer writes exactly as our rows write the parcel. Hennepin is in the layer but writes
+its PIN without dashes, so it is not added under the exact rule.
+
+**Skipped** (terms silent, restricted or paid): Beaver County PA (county GIS data sold under a licence that bars duplication; the
+public InfoAtlas parcel service states no terms), Schuylkill (no public layer; data by request), Delaware County PA (public
+service states no terms), Monroe PA (PASDA's layer carries only the 14-digit PIN, not the tax code our rows hold), Arapahoe CO
+(no open layer with the 9-digit AIN; the state composite holds only the 12-digit PIN), Oklahoma counties outside Oklahoma County
+(no official open layer found; OWRB's floodplain service states no terms).

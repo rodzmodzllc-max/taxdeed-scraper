@@ -10307,9 +10307,9 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "columns verified live; Fields read live 2026-12-09 (county_pin = the county's own PIN, co_name the county; polygon; 2,714,537 features). All 34 Ramsey and 31 Wright listings read: every one matched exactly one feature.",
-   "county": "Ramsey,Wright",
-   "evidence": "Fields read live 2026-12-09 (county_pin = the county's own PIN, co_name the county; polygon; 2,714,537 features). All 34 Ramsey and 31 Wright listings read: every one matched exactly one feature.",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (county_pin = the county's own PIN, co_name the county; polygon; 2,714,537 features). All 34 Ramsey and 31 Wright listings read: every one matched exactly one feature. 2026-12-24: co_name 'St. Louis' (186,323 features), 'Crow Wing' (75,417) and 'Itasca' (80,693) read live; the county_pin shape equals our rows' parcel shape in each.",
+   "county": "Ramsey,Wright,St. Louis,Crow Wing,Itasca",
+   "evidence": "Fields read live 2026-12-09 (county_pin = the county's own PIN, co_name the county; polygon; 2,714,537 features). All 34 Ramsey and 31 Wright listings read: every one matched exactly one feature. 2026-12-24: co_name 'St. Louis' (186,323 features), 'Crow Wing' (75,417) and 'Itasca' (80,693) read live; the county_pin shape equals our rows' parcel shape in each.",
    "governance": "APPROVED",
    "governance_reason": "",
    "last_checked": "",
@@ -11038,6 +11038,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-24: polygon layer, 66,128 features; PAR_NUM written NN.NN-NN..-NNN.NN-NNN, the shape of 86 of our 96 active Blair rows (the others carry a letter in the block, which the layer also writes).",
+   "county": "Blair",
+   "evidence": "Read 2026-12-24: polygon layer, 66,128 features; PAR_NUM written NN.NN-NN..-NNN.NN-NNN, the shape of 86 of our 96 active Blair rows (the others carry a letter in the block, which the layer also writes).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Blair County Parcels 202606 (PASDA BlairCounty MapServer layer 2)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Blair County, PA (GIS Department / Assessment Office, published on PASDA)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "pa_blair_pasda_parcels",
+   "source_type": "GIS",
+   "state": "PA",
+   "url": "https://mapservices.pasda.psu.edu/server/rest/services/pasda/BlairCounty/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "verified capture, observed 2026-12-16",
    "county": "Blair",
    "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
@@ -11081,6 +11102,27 @@
    "source_type": "DOCUMENT",
    "state": "PA",
    "url": "https://www.dauphincounty.gov/government/support-services/property-taxes/tax-claim/repository-sale"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-24: polygon layer (a May 2022 snapshot), 116,764 features; PID written NN-NNN-NNN, the shape of 241 of our 256 active Dauphin rows. Only PID and the feature id are read (the layer's owner columns never are).",
+   "county": "Dauphin",
+   "evidence": "Read 2026-12-24: polygon layer (a May 2022 snapshot), 116,764 features; PID written NN-NNN-NNN, the shape of 241 of our 256 active Dauphin rows. Only PID and the feature id are read (the layer's owner columns never are).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "DauphinCountyParcels202205 (PASDA DauphinCounty MapServer layer 0)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Dauphin County, PA (Information Technology / Tax Assessment, published on PASDA)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "pa_dauphin_pasda_parcels",
+   "source_type": "GIS",
+   "state": "PA",
+   "url": "https://mapservices.pasda.psu.edu/server/rest/services/pasda/DauphinCounty/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -11219,6 +11261,27 @@
    "source_type": "DOCUMENT",
    "state": "PA",
    "url": "https://eriecountypa.gov/departments/tax-claim-and-revenue/tax-sales/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-24: polygon layer, 112,686 features; TaxPin is 14 digits, our 160 active Erie rows write the same 14 digits as NN-NNN-NNN.N-NNN.NN, so both sides are compared without separators (alnum) and the layer is asked for the 14 digits.",
+   "county": "Erie",
+   "evidence": "Read 2026-12-24: polygon layer, 112,686 features; TaxPin is 14 digits, our 160 active Erie rows write the same 14 digits as NN-NNN-NNN.N-NNN.NN, so both sides are compared without separators (alnum) and the layer is asked for the 14 digits.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Erie County Parcels 202612 (PASDA ErieCountyParcels MapServer layer 0)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Erie County, PA (published on PASDA)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "pa_erie_pasda_parcels",
+   "source_type": "GIS",
+   "state": "PA",
+   "url": "https://mapservices.pasda.psu.edu/server/rest/services/pasda/ErieCountyParcels/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -11402,6 +11465,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-24: polygon layer, 58,006 features; Parcel_Id written NN NNN NNN (or NN NNN NNN NNN), the shape of 29 of our 48 active Mercer rows.",
+   "county": "Mercer",
+   "evidence": "Read 2026-12-24: polygon layer, 58,006 features; Parcel_Id written NN NNN NNN (or NN NNN NNN NNN), the shape of 29 of our 48 active Mercer rows.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Mercer County Tax Parcels 202603 (PASDA MercerCounty MapServer layer 0)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Mercer County, PA (GIS, published on PASDA)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "pa_mercer_pasda_parcels",
+   "source_type": "GIS",
+   "state": "PA",
+   "url": "https://mapservices.pasda.psu.edu/server/rest/services/pasda/MercerCounty/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "verified capture, observed 2026-12-22",
    "county": "Mercer",
    "evidence": "Read 2026-12-22 from the office's own page and documents (plain HTTPS request, no form submitted); quotes checked against the page's text.",
@@ -11465,6 +11549,27 @@
    "source_type": "GOVERNMENT",
    "state": "PA",
    "url": "https://www.monroecountypa.gov/departments/tax-claim/resources/repository-sale"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-24: polygon layer, 547,105 features; BRT_ID is the 9-digit OPA / BRT account, the same 9-digit shape as 1,730 of our 1,767 active Philadelphia rows. PASDA's other Philadelphia parcel layer (DOR Parcels) is restricted to City employees and is not used.",
+   "county": "Philadelphia",
+   "evidence": "Read 2026-12-24: polygon layer, 547,105 features; BRT_ID is the 9-digit OPA / BRT account, the same 9-digit shape as 1,730 of our 1,767 active Philadelphia rows. PASDA's other Philadelphia parcel layer (DOR Parcels) is restricted to City employees and is not used.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Philly Water PWD PARCELS 2025 (PASDA CityPhillyWater MapServer layer 5)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "City of Philadelphia (Water Department parcels, Department of Records)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "pa_philadelphia_pwd_parcels",
+   "source_type": "GIS",
+   "state": "PA",
+   "url": "https://mapservices.pasda.psu.edu/server/rest/services/pasda/CityPhillyWater/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -11582,6 +11687,27 @@
    "source_type": "DOCUMENT",
    "state": "PA",
    "url": "https://www.venangocountypa.gov/Documents/Departments/Tax%20Claim/Tax%20Claim%20Basic%20Information%20Regarding%20Tax%20Sales.pdf"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-24: polygon layer (a June 2023 snapshot), 38,479 features; ParcelNumb written NN,NNN.-NNN..-NNN, the shape of 313 of our 318 active Venango rows.",
+   "county": "Venango",
+   "evidence": "Read 2026-12-24: polygon layer (a June 2023 snapshot), 38,479 features; ParcelNumb written NN,NNN.-NNN..-NNN, the shape of 313 of our 318 active Venango rows.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Venango Parcels 202306 (PASDA VenangoCounty MapServer layer 1)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Venango County, PA (GIS, published on PASDA)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "pa_venango_pasda_parcels",
+   "source_type": "GIS",
+   "state": "PA",
+   "url": "https://mapservices.pasda.psu.edu/server/rest/services/pasda/VenangoCounty/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -18046,15 +18172,15 @@
    "sources": 10
   },
   "PA": {
-   "APPROVED": 30,
+   "APPROVED": 36,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "DOCUMENT": 11,
-    "GIS": 2,
+    "GIS": 8,
     "GOVERNMENT": 17
    },
-   "sources": 30
+   "sources": 36
   },
   "SC": {
    "APPROVED": 12,

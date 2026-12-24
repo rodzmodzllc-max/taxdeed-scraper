@@ -5,6 +5,8 @@
 # 2026-12-09: "Yes outlines on all properties" - shown while the product is
 # free (interim permission records, excluded from the paid tier, expire
 # 2027-04-12).
+# Since 2026-12-24 also six PASDA county layers in PA (migration 074) and the
+# MnGeo opt-in counties St. Louis, Crow Wing and Itasca.
 # Since 2026-12-24 (owner: "We need outlines on texas now") also TxGIO
 # StratMap Land Parcels (CC0 1.0) for the Texas counties no appraisal-district
 # layer covers: one county zip per county with listings, downloaded from
