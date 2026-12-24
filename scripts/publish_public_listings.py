@@ -95,6 +95,8 @@ HALF_SHARE = 0.5
 # The under-half page only (owner, 2026-12-24: the page the ads point to; one example per state left it with one card):
 # up to 3 properties of a state there. Every other page keeps PER_STATE.
 HALF_PER_STATE = 3
+# The listings index and a state's page: up to 2 more cards of a state, so a building and a share of value show (extras()).
+MAX_EXTRAS = 2
 HALF_MIN_VALUE = 1000                # a placeholder roll value under $1,000 would make anything look "under half"
 # An amount of unstated kind is never compared with a value (the app's spreadApplies() rule).
 HALF_UNCOMPARABLE = frozenset({"Published amount"})
@@ -448,12 +450,30 @@ def build_sold(rows: list[dict], now: str) -> dict:
     return out
 
 
+def extras(cards: list[dict], public: list[dict]) -> list[dict]:
+    """For the listings index and the state's own page only (owner, 2026-12-24): a card with a building on record and a
+    card with a share of the county's value, when the state has them and its one example shows neither. At most
+    MAX_EXTRAS; never the example itself. Every other page keeps the one example."""
+    out: list[dict] = []
+    for fits, key in ((lambda c: c.get("building"), lambda c: ("pct" not in c, c.get("pct", 0))),
+                      (lambda c: "pct" in c, lambda c: (0, c["pct"]))):
+        if any(fits(c) for c in public + out):
+            continue
+        left = sorted((c for c in cards if fits(c) and not any(c is p for p in public)), key=key)
+        if left and len(out) < MAX_EXTRAS:
+            out.append(left[0])
+    return out
+
+
 def build(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
     out = {"generated_at": now, "states": {}}
     for st, rows in rows_by_state.items():
+        cards = candidates(rows, today)
+        public = sample(cards)
         out["states"][st] = {"available": sum(r["source"] == "laft" for r in rows),
                              "auctions": sum(r["source"] == "auction" for r in rows),
-                             "listings": [public_card(c) for c in sample(candidates(rows, today))]}
+                             "listings": [public_card(c) for c in public],
+                             "extras": [public_card(c) for c in extras(cards, public)]}
     return out
 
 

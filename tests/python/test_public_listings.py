@@ -377,3 +377,21 @@ def test_sample_pages_are_minimal():
         assert t.count("See every property free") == 1 and "?signup=1&amp;ref=listings" in t[t.index('<div class="l-cta">'):], p
     js = (REPO / "listings/listings.js").read_text(encoding="utf-8")
     assert "var SHOW = 4;" in js and "Address, parcel, map outline and county link: free with an account" in js
+
+
+def test_index_and_state_pages_get_a_building_and_a_share_when_the_state_has_them():
+    """Owner, 2026-12-24: the index and a state's page show a card with a building and one with a share of the county's
+    value when the data has them, even as a second card of a state. The low-amount pages keep the one example."""
+    rows = {"FL": [low(i, 300 + i, county=f"C{i % 4}") for i in range(20)]                       # the low example
+            + [row(100, purchase_amount=9000, county="Built", market=60000, year_built=1990)]     # building, 15%
+            + [row(101, purchase_amount=9000, county="Cheap", market=900000)]}                    # 1%
+    v1 = pub.build(rows, TODAY, "n")
+    fl = v1["states"]["FL"]
+    assert len(fl["listings"]) == 1 and "building" not in fl["listings"][0] and "pct" not in fl["listings"][0]
+    assert [c["county"] for c in fl["extras"]] == ["Built"] and fl["extras"][0]["pct"] == 15     # one card covers both
+    assert all(set(c) <= PUBLIC for c in fl["extras"]) and "TEST DR" not in json.dumps(v1)
+    plain = pub.build({"OK": [low(i, 300, state="OK") for i in range(5)]}, TODAY, "n")
+    assert plain["states"]["OK"]["extras"] == []                                                  # nothing to add
+    under = pub.build_under(rows, TODAY, "n")
+    assert all(c["county"] not in ("Built", "Cheap") for g in under["caps"]["5000"].values() for c in g["listings"])
+

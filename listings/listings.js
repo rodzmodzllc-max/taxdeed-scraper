@@ -99,11 +99,19 @@
   function pick(pool, max, perState) {
     var out = [], used = {}, cap = 1;
     function add(c) { if (c && out.length < max && (used[c.state] || 0) < cap && out.indexOf(c) < 0) { out.push(c); used[c.state] = (used[c.state] || 0) + 1; } }
-    function best(fits, by) { return pool.filter(function (c) { return fits(c) && !used[c.state]; }).sort(by)[0]; }
-    add(best(function (c) { return c.building; }, function (x, y) { return (x.pct || 999) - (y.pct || 999); }));
-    add(best(function (c) { return c.pct; }, function (x, y) { return x.pct - y.pct; }));
+    function best(fits, by) { return pool.filter(function (c) { return fits(c) && (used[c.state] || 0) < cap && out.indexOf(c) < 0; }).sort(by)[0]; }
+    function has(fits) { return out.some(fits); }
+    // A building on record and a share of the county's value are always shown when the file has them, even as a
+    // second card of a state; a new state is preferred.
+    [[function (c) { return c.building; }, function (x, y) { return (x.pct || 999) - (y.pct || 999); }],
+      [function (c) { return c.pct; }, function (x, y) { return x.pct - y.pct; }]].forEach(function (g) {
+      if (has(g[0])) return;
+      cap = 1; var c = best(g[0], g[1]);
+      if (!c) { cap = 2; c = best(g[0], g[1]); }
+      cap = 2; add(c); cap = 1;
+    });
     add(best(function (c) { return c.amount; }, function (x, y) { return x.amount - y.amount; }));
-    var rest = pool.slice().sort(function (x, y) { return (!!y.photo - !!x.photo) || (!!y.amount - !!x.amount) || daily(x.state + x.county + x.amount) - daily(y.state + y.county + y.amount); });
+    var rest = pool.slice().sort(function (x, y) { return (!!x.extra - !!y.extra) || (!!y.photo - !!x.photo) || (!!y.amount - !!x.amount) || daily(x.state + x.county + x.amount) - daily(y.state + y.county + y.amount); });
     rest.forEach(add);
     for (cap = 2; cap <= (perState || 1); cap++) rest.forEach(add);
     return out;
@@ -263,15 +271,17 @@
   function draw(doc) {
     if (view) return view === "sold" ? drawSold(doc) : view === "calendar" ? drawCalendar(doc) : view === "new" ? drawNew(doc) : view === "half" ? drawHalf(doc) : drawUnder(doc);
     if (state) {
-      var s = doc.states[state] || {}, list = one(open(s.listings)).map(function (c) { return Object.assign({ state: state }, c); });
+      var s = doc.states[state] || {}, list = one(open(s.listings)).concat(open(s.extras || [])).slice(0, 3)
+        .map(function (c) { return Object.assign({ state: state }, c); });
       if (!list.length) return message("No current " + NAMES[state] + " listings to show right now. New lists are checked every day.");
       setLead(totals(s) + " in " + NAMES[state] + ".");
       return show(list);
     }
     var pool = [];
     Object.keys(NAMES).forEach(function (st) {
-      var s = doc.states[st], c = s && one(open(s.listings))[0];
-      if (c) pool.push(Object.assign({ state: st }, c));
+      var s = doc.states[st];
+      if (s) one(open(s.listings)).concat(open(s.extras || []).map(function (c) { return Object.assign({ extra: true }, c); }))
+        .forEach(function (c) { pool.push(Object.assign({ state: st }, c)); });
     });
     var list = pick(pool, SHOW);
     if (!list.length) return message("No listings to show right now. New lists are checked every day.");
