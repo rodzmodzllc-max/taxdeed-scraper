@@ -3582,6 +3582,29 @@ function spreadApplies(p) {
   if (p.source === "laft") return ["price", "base", "partial", "vendor", "estimate", "official_current"].includes(amountInfo(p).state);
   return false;
 }
+// The opening amount as a share of the county's own value (marketing plan, 2026-12-24):
+// "Opening amount: 42% of the county's value". Only where spreadApplies() already allows
+// value arithmetic (a real bid or a price, a county value on file), never on a county
+// value under $1,000 (a placeholder roll figure would print thousands of percent). The
+// value is named as its source names it (valueLabel: just value, fair market value,
+// assessed...). An auction says bidding starts there; a county price says costs may be added.
+const OPENING_PCT_MIN_VALUE = 1000;
+function openingPctInfo(p) {
+  if (!spreadApplies(p) || marketOf(p) < OPENING_PCT_MIN_VALUE) return null;
+  const raw = Number(p.bid) / marketOf(p) * 100;
+  const pct = raw < 1 ? "under 1" : String(Math.round(raw));
+  const auction = p.source === "auction";
+  return {
+    pct: raw, text: `${auction ? "Opening amount" : amountInfo(p).label}: ${pct}% of the county's value`,
+    label: valueLabel(p), value: fmtShort(marketOf(p)),
+    note: auction ? "Bidding starts here; the final price is set at the sale." : "The amount the county publishes; fees and recording costs may be added.",
+  };
+}
+function openingPctHtml(p) {
+  const o = openingPctInfo(p);
+  if (!o) return "";
+  return `<div class="opening-pct" data-opening-pct="${Math.round(o.pct)}"><b>${esc(o.text)}</b><span class="op-value"><span>${esc(o.label)}</span> <span>${esc(o.value)}</span></span><span class="op-note">${esc(o.note)}</span></div>`;
+}
 const bidDisplay = p => (hasPublishedBid(p) ? fmtMoney(p.bid) : "Not published");
 // Phase 65 / 71: the deed/LAFT CARD always shows the bid as a whole dollar,
 // rounded to the nearest dollar ("$324,265", never "$324,264.72") - on a
@@ -12474,6 +12497,7 @@ function detailHtml(p) {
     ${financialPositionHtml(p)}
     ${p.source === "auction" ? auctionLinkHtml(p, "detail-cta") : ""}
     ${detailStatusHtml(p)}
+    ${openingPctHtml(p)}
     ${mrvHtml(p, "detail-mrv")}
     ${sourceLineHtml(p)}
     ${whySeeingHtml(p)}
@@ -21991,6 +22015,7 @@ function guidedDetailHtml(p) {
     <div class="prop-top-actions" style="margin:.2rem 0 .5rem">${bidListBtnHtml(p, false)}</div>
     ${bidSheetActionsHtml(p)}
     <section class="g-three" aria-label="Three things to know"><span class="g-eyebrow">Three things to know</span>${three}</section>
+    ${openingPctHtml(p)}
     ${mrvHtml(p, "detail-mrv")}
     <div class="guided" data-guided-pid="${esc(p.id)}">${guidedBodyHtml(p)}</div>
     ${ctaHtml}

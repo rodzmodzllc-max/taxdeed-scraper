@@ -2601,3 +2601,9 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .landing-why-list li{counter-increment:why;position:relative;padding:.2rem 0 .2rem 2.3rem;font-size:.92rem;line-height:1.5;color:var(--ink-soft)}
 .landing-why-list li::before{content:counter(why);position:absolute;left:0;top:.15rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--forest);color:var(--paper-white);font:600 .8rem/1.6rem var(--font-sans);text-align:center}
 .landing-why-list b{display:block;color:var(--ink);font-weight:600;margin-bottom:.15rem}
+
+/* Opening amount as a share of the county's value (2026-12-24), on the full record and the Guided page. */
+.opening-pct{border-left:3px solid var(--forest);background:var(--paper-white);padding:.6rem .8rem;margin:.4rem 0 .9rem;border-radius:0 var(--radius) var(--radius) 0}
+.opening-pct b{display:block;font:500 1.05rem/1.3 var(--font-display);color:var(--ink)}
+.opening-pct .op-value{display:block;font-size:.82rem;color:var(--ink-soft);margin-top:.15rem}
+.opening-pct .op-note{display:block;font-size:.82rem;color:var(--ink-soft)}
