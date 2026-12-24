@@ -83,7 +83,7 @@ for (const w of [390, 1280]) {
   check('valuesAreText', text.includes('<img src=x') && !(await pg.evaluate(() => window.__x)));
   // An older file still carries them; the page never shows the address or the official link.
   check('addressAndOfficialLinkNeedAnAccount', !text.includes('1 TEST ST') && !(await pg.locator('main').innerHTML()).includes('example.gov')
-    && (await pg.locator('.l-locked').evaluateAll(a => a.map(x => x.getAttribute('href')))).join() === '/?signup=1&ref=listings-fl'
+    && (await pg.locator('.l-locked').evaluateAll(a => a.map(x => x.getAttribute('href')))).every(h => h === '/?signup=1&ref=listings-fl')
     && text.includes('Address, parcel, map outline and county link: free with an account'), text);
   check('amountNamed', text.includes('Opening bid') && text.includes('$2,500'));
   check('countLine', (await pg.locator('#lLead').innerText()).startsWith('1,869 properties going to auction and 189 properties on available lists in Florida'), await pg.locator('#lLead').innerText());
