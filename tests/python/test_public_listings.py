@@ -295,11 +295,12 @@ def test_the_sign_in_page_reads_the_counters_and_types_no_number():
         html = (REPO / "public" / page).read_text(encoding="utf-8")
         box = re.search(r'<ul class="auth-stats" id="authStats"[^>]*hidden>(.*?)</ul>', html, re.S)
         assert box and not re.search(r"\d", re.sub(r"<[^>]+>", "", box.group(1))), page
-        assert '<a class="auth-cta-btn" href="/listings/">Search properties</a>' in html, page
-        assert 'href="/guides/start">New to tax sales? Start here</a>' in html, page
+        # Owner, 2026-12-24: no "Search properties" button before an account exists.
+        assert "auth-cta-btn" not in html and "Search properties</a>" not in html, page
         assert "Every county tax sale list, verified, in one search." in html and "early access" not in html, page
     app = (REPO / "public/app.js").read_text(encoding="utf-8")
-    assert "public-listings/stats-v1.json" in app and "function installHomeStats()" in app
+    # Owner, 2026-12-24: signed-out visitors see no properties and no live counts.
+    assert not re.search(r"^installHomeStats\(\);", app, re.M) and not re.search(r"^installSignupPreview\(\);", app, re.M)
 
 
 def test_under_half_counts_comparable_amounts_and_never_publishes_the_value():

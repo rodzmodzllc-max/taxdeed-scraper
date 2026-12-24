@@ -102,7 +102,6 @@ scripts/publish_public_listings.py writes from the database twice a day. app.js
 installHomeStats() fills them; the list stays hidden when the file is missing or
 older than three days, so no number is ever typed into this page. -->
 <ul class="auth-stats" id="authStats" aria-label="TAXACQ today" hidden><li><b data-stat="properties"></b><span>properties</span></li><li><b data-stat="counties"></b><span>counties</span></li><li><b data-stat="with_path"></b><span>with a verified way to buy</span></li></ul>
-<p class="auth-cta"><a class="auth-cta-btn" href="/listings/">Search properties</a><a class="auth-cta-btn auth-cta-alt" href="/guides/start">New to tax sales? Start here</a></p>
 <!-- The intro video (2026-12-10): one card that opens a pop-up player. Hidden
 until FEATURES.introVideoUrl in app.js names a same-origin file (the CSP allows
 media from 'self' only), so there is never a dead link. The legal links that sat

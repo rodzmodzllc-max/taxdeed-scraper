@@ -23106,7 +23106,9 @@ function installSignupPreview() {
   const seen = new MutationObserver(() => { if (!gate.hidden) { seen.disconnect(); load(); } });
   seen.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
 }
-installSignupPreview();
+// Owner, 2026-12-24: signed-out visitors see no properties and no live counts on the
+// sign-in page. Nothing here is called; the strip stays hidden.
+{ const s0 = document.getElementById("authStrip"); if (s0) s0.hidden = true; }
 
 // Home page hero counters (2026-12-24). stats-v1.json is written from the database by
 // scripts/publish_public_listings.py after the harvests; no number is typed into a page.
@@ -23131,7 +23133,7 @@ function installHomeStats() {
   const seen = new MutationObserver(() => { if (!gate.hidden) { seen.disconnect(); load(); } });
   seen.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
 }
-installHomeStats();
+// Owner, 2026-12-24: not shown while signed out (see above).
 window.__tdwTiers = () => ({ account: accountTier(), selectable: tiersSelectable(), page: pageTier(), role: ACCESS && ACCESS.role });
 
 
