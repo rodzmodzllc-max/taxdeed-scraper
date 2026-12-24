@@ -59,3 +59,4 @@
 .l-new span,.l-new .l-in{color:var(--ink-soft);font-size:.95rem}
 .l-new em{flex-basis:100%;font-style:normal;color:var(--ink-soft);font-size:.88rem}
 .l-all{min-height:44px;margin:.6rem 0 0;padding:.5rem 1rem;border:1px solid var(--forest);border-radius:4px;background:none;color:var(--forest);font:inherit;font-weight:600;cursor:pointer}
+.l-share{margin:.1rem 0 .3rem;font-size:.85rem;font-weight:600;color:var(--forest,#1F3A2E)}

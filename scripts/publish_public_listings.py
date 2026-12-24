@@ -28,6 +28,9 @@ Four files, so a page still open on an older one keeps working:
   stats-v1.json  the home page counters (2026-12-24): properties, counties and states a customer can see today, how many
                  of them have a verified way to buy, and how many official county sources were read in the last 3 days.
                  Counts only. See stats_query() / build_stats().
+  half-v1.json   "under half the county's value" (2026-12-24): how many listings have an opening amount or price under
+                 half the county's own value (never a county value under $1,000), and which of the v1.json properties do,
+                 each with its share as a whole percent. The county value itself is never published. See build_half().
 Logs carry counts only.
 """
 from __future__ import annotations
@@ -61,7 +64,7 @@ SAMPLE_EXCLUDED = frozenset({"tx_mvba", "tx_pbfcm", "tx_govease", "tx_lgbs", "tx
 COLUMNS = ("id", "state", "county", "source", "source_id", "address", "bid", "min_bid", "purchase_amount",
            "purchase_amount_kind", "prop_type", "land_use", "acreage", "sale_date", "homestead", "url_auction",
            "purchase_url", "list_url", "document_url", "last_seen_at", "list_as_of", "inventory_type",
-           "photo_url", "photo_source", "photo_captured_year", "purchase_path_type")
+           "photo_url", "photo_source", "photo_captured_year", "purchase_path_type", "assessed")
 # Read only to leave out small strips and easements (remnant_rule.py); never put on a card.
 REMNANT_COLUMNS = ("legal_desc", "dor_use_code", "lot_sqft", "year_built", "living_area", "bedrooms",
                    "improvement_value", "market", "land_value")
@@ -86,6 +89,11 @@ SOLD_OBJECT = "fl-sold-prices-v1.json"
 CALENDAR_OBJECT = "calendar-v1.json"
 NEW_OBJECT = "new-v1.json"
 STATS_OBJECT = "stats-v1.json"
+HALF_OBJECT = "half-v1.json"
+HALF_SHARE = 0.5
+HALF_MIN_VALUE = 1000                # a placeholder roll value under $1,000 would make anything look "under half"
+# An amount of unstated kind is never compared with a value (the app's spreadApplies() rule).
+HALF_UNCOMPARABLE = frozenset({"Published amount"})
 STATS_SOURCE_DAYS = 3                # "checked daily": a source counts when it was read successfully this recently
 NEW_DAYS = 7
 MIN_SALES = 10                      # a county with fewer sales gets its count only, no statistic
@@ -182,9 +190,10 @@ def is_bid(c: dict) -> bool:
     return c["ledger"] == "auction" or c["amount_label"] in NOT_A_PRICE
 
 
-def candidates(rows: list[dict], today: datetime.date) -> list[dict]:
+def candidates(rows: list[dict], today: datetime.date, with_rows: bool = False) -> list:
     """Every card that may be shown, best first: each county's fullest record, then each county's second...
-    The tie-break changes weekly, so the page rotates without flickering between two runs of one week."""
+    The tie-break changes weekly, so the page rotates without flickering between two runs of one week.
+    with_rows: (card, row) pairs, for a count that needs a column the card never carries (build_half)."""
     week = "{}-{}".format(*today.isocalendar()[:2])
     soonest = (today + datetime.timedelta(days=2)).isoformat()
     counties: dict[tuple, list] = defaultdict(list)
@@ -195,13 +204,13 @@ def candidates(rows: list[dict], today: datetime.date) -> list[dict]:
         full = (4 * bool(re.match(r"[1-9]\d* ", c["address"])) + 3 * ("amount" in c) + 2 * ("photo" in c)
                 + ("acres" in c))
         tie = hashlib.sha256(f"{week}:{r['id']}".encode()).hexdigest()
-        counties[c["ledger"], c["county"]].append((-full, tie, c))
+        counties[c["ledger"], c["county"]].append((-full, tie, c, r))
     ranked = []
     for cards in counties.values():
         cards.sort(key=lambda x: x[:2])
         ranked += [(i, *card) for i, card in enumerate(cards)]
     ranked.sort(key=lambda x: x[:3])
-    return [x[3] for x in ranked]
+    return [(x[3], x[4]) for x in ranked] if with_rows else [x[3] for x in ranked]
 
 
 def sample(cards: list[dict], n: int = PER_STATE) -> list[dict]:
@@ -254,6 +263,34 @@ def build_under(rows_by_state: dict[str, list[dict]], today: datetime.date, now:
     for groups in out["caps"].values():
         for g in groups.values():
             g["counties"] = len(g["counties"])
+    return out
+
+
+def county_value(r: dict) -> float:
+    """The county's own value, as the app reads it (marketOf): market, else assessed."""
+    return float(r.get("market") or 0) or float(r.get("assessed") or 0)
+
+
+def build_half(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
+    """How many listings open (or are priced) at under half the county's own value, and which of the state samples do.
+    Counted over the same cards as every other public page; the share is a whole percent, the value is never sent."""
+    out = {"generated_at": now, "share": HALF_SHARE, "min_value": HALF_MIN_VALUE, "total": 0, "listings": []}
+    counties, states = set(), set()
+    for st, rows in rows_by_state.items():
+        pairs = candidates(rows, today, with_rows=True)
+        public = sample([c for c, _ in pairs])
+        for c, r in pairs:
+            value = county_value(r)
+            if "amount" not in c or c["amount_label"] in HALF_UNCOMPARABLE or value < HALF_MIN_VALUE:
+                continue
+            if c["amount"] >= HALF_SHARE * value:
+                continue
+            out["total"] += 1
+            counties.add((st, c["county"]))
+            states.add(st)
+            if any(c is p for p in public):
+                out["listings"].append({"state": st, **public_card(c), "pct": max(1, round(100 * c["amount"] / value))})
+    out["counties"], out["states"] = len(counties), len(states)
     return out
 
 
@@ -392,6 +429,13 @@ def main(argv: list[str] | None = None) -> int:
         files[UNDER_OBJECT] = under
     else:
         print(f"::error::too few low-amount listings; {UNDER_OBJECT} is left as it was")
+    half = build_half(rows, now.date(), stamp)
+    print(f"under half the county value: {half['total']} in {half['counties']} counties, {len(half['listings'])} shown")
+    if half["total"] >= 10:
+        files[HALF_OBJECT] = half
+    else:                                # a broken read never replaces the last good file
+        ok = False
+        print(f"::error::too few listings under half the county value; {HALF_OBJECT} is left as it was")
     cal = build_calendar(rows, now.date(), stamp)
     print(f"calendar: {len(cal['sales'])} sale days in {len({(s['state'], s['county']) for s in cal['sales']})} counties")
     if cal["sales"]:

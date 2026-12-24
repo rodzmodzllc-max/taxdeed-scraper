@@ -8,7 +8,7 @@
   var box = document.getElementById("listings"), count = document.getElementById("lCount");
   if (!box) return;
   var state = box.dataset.state, view = box.dataset.view, cap = box.dataset.cap;
-  if (view) SRC = SRC.replace("v1.json", { sold: "fl-sold-prices-v1.json", calendar: "calendar-v1.json", new: "new-v1.json" }[view] || "under-v1.json");
+  if (view) SRC = SRC.replace("v1.json", { sold: "fl-sold-prices-v1.json", calendar: "calendar-v1.json", new: "new-v1.json", half: "half-v1.json" }[view] || "under-v1.json");
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -126,6 +126,28 @@
     box.replaceChildren.apply(box, out);
   }
 
+  // Under half the county's value (2026-12-24): the count, and the sample properties that match, each with its share.
+  function drawHalf(doc) {
+    var age = ageDays(doc.generated_at);
+    if (!(age < 7)) return message("This list has not been updated since " + (day(doc.generated_at) || "an unknown date") + ", so it is not shown. A free account shows what is listed now.");
+    var per = {}, list = open(doc.listings).filter(function (c) { per[c.state] = (per[c.state] || 0) + 1; return per[c.state] <= 1; });
+    if (!doc.total) return message("No listings under half the county's value right now. New lists are checked every day.");
+    count.textContent = plural(doc.total, "property opens", "properties open") + " at under half the county's own value, in " +
+      plural(doc.counties, "county", "counties") + ", counted " + day(doc.generated_at) + "." +
+      (list.length < doc.total ? " This is a sample of " + list.length + "." : "") +
+      (age > 2 ? " The list is older than usual, so some may be gone." : "");
+    if (list.length < doc.total) seeRest("/", "half");
+    count.hidden = false;
+    if (!list.length) return box.replaceChildren();
+    var ul = el("ul", "l-grid");
+    list.forEach(function (c) {
+      var li = card(c, c.state);
+      li.querySelector(".l-amount").after(el("p", "l-share", (c.ledger === "auction" ? "Opening amount: " : "") + c.pct + "% of the county's value"));
+      ul.append(li);
+    });
+    box.replaceChildren(ul);
+  }
+
   // Florida opening bid and sold price: medians per county, never one sale.
   function drawSold(doc) {
     if (!doc.counties.length) return message("There are not enough sales to show yet.");
@@ -231,7 +253,7 @@
   }
 
   function draw(doc) {
-    if (view) return view === "sold" ? drawSold(doc) : view === "calendar" ? drawCalendar(doc) : view === "new" ? drawNew(doc) : drawUnder(doc);
+    if (view) return view === "sold" ? drawSold(doc) : view === "calendar" ? drawCalendar(doc) : view === "new" ? drawNew(doc) : view === "half" ? drawHalf(doc) : drawUnder(doc);
     if (state) {
       var s = doc.states[state] || {}, list = one(open(s.listings));
       if (!list.length) return message("No current " + NAMES[state] + " listings to show right now. New lists are checked every day.");
