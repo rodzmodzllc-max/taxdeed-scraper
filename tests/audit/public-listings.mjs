@@ -40,7 +40,7 @@ const NEW = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString()
   PA: { total: 538, members_only: 0, counties: [{ county: 'Erie', available: 538, auctions: 0, added: true }] } } });
 // Under half the county's value (2026-12-24): a count and the matching sample, each with its share; never the value itself.
 const HALF = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString(), share: 0.5, min_value: 1000, total: 3193, counties: 61, states: 9,
-  listings: [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900, pct: 9 }), L({ state: 'FL', county: 'Second FL' }), L({ state: 'TX', county: '<img src=x onerror=window.__x=1>', pct: 40, amount_label: 'Purchase price' })] });
+  listings: [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900, pct: 9 }), L({ state: 'FL', county: 'Second FL' }), L({ state: 'FL', county: 'Third FL', pct: 30 }), L({ state: 'TX', county: '<img src=x onerror=window.__x=1>', pct: 40, amount_label: 'Purchase price' })] });
 const errors = [];
 const open = async (path, opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: opts.w || 1280, height: 850 } });
@@ -139,8 +139,10 @@ for (const w of [390, 1280]) {
   const pg = await open('listings/under-half.html', { w });
   const t = await pg.locator('main').innerText();
   check('halfCount-' + w, /3,193 properties open at under half the county's own value, in 61 counties/.test(t), t.slice(0, 400));
-  check('halfOnePerState-' + w, await pg.locator('#listings .l-card').count() === 2);
-  check('halfShare-' + w, (await pg.locator('#listings .l-share').allInnerTexts()).join('|') === "9% of the county's value|40% of the county's value");
+  // Up to 3 of a state on this page only (owner, 2026-12-24), a new state first; a match without a share is never shown.
+  check('halfFillsFromOneState-' + w, await pg.locator('#listings .l-card').count() === 3);
+  check('halfShare-' + w, (await pg.locator('#listings .l-share').allInnerTexts()).join('|') === "9% of the county's value|40% of the county's value|30% of the county's value",
+    await pg.locator('#listings .l-share').allInnerTexts());
   check('halfNoSampleOfZero-' + w, !/sample of/i.test(t));
   check('halfSaysWhereBiddingStarts-' + w, t.includes('The opening amount is where bidding starts; the final price is set at the sale.'));
   check('halfIsText-' + w, !(await pg.evaluate(() => window.__x)) && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

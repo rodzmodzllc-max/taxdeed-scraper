@@ -330,7 +330,16 @@ def test_every_counted_page_has_a_sample():
     rows = {"FL": fl, "TX": tx}
     under, half = pub.build_under(rows, TODAY, "n"), pub.build_half(rows, TODAY, "n")
     assert half["total"] == 32 and half["listings"]
-    assert {c["state"] for c in half["listings"]} == {"FL"}
+    # The under-half page alone may show up to 3 of a state (owner, 2026-12-24): Florida's own example first, then
+    # a new county each time; Texas's Harris row is under half even though Texas's one example (Bexar) is not.
+    fl_half = [c for c in half["listings"] if c["state"] == "FL"]
+    assert [c["county"] for c in fl_half][0] == "Small" and len(fl_half) == pub.HALF_PER_STATE == 3
+    assert {c["county"] for c in fl_half} == {"Small", "Big"}
+    assert [c["county"] for c in half["listings"] if c["state"] == "TX"] == ["Harris"]
+    assert all(set(c) <= PUBLIC | {"state", "pct"} for c in half["listings"])
+    # Every other page keeps one per state.
+    assert all(len([c for g in under["caps"][str(cap)].values() for c in g["listings"] if c["state"] == st]) <= pub.PER_STATE
+               for cap in pub.CAPS for st in ("FL", "TX"))
     assert not pub.empty_samples(under, half)
     assert pub.empty_samples(under, {**half, "listings": []}) == ["/listings/under-half"]
     for cap in pub.CAPS:

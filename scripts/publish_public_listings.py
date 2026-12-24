@@ -92,6 +92,9 @@ NEW_OBJECT = "new-v1.json"
 STATS_OBJECT = "stats-v1.json"
 HALF_OBJECT = "half-v1.json"
 HALF_SHARE = 0.5
+# The under-half page only (owner, 2026-12-24: the page the ads point to; one example per state left it with one card):
+# up to 3 properties of a state there. Every other page keeps PER_STATE.
+HALF_PER_STATE = 3
 HALF_MIN_VALUE = 1000                # a placeholder roll value under $1,000 would make anything look "under half"
 # An amount of unstated kind is never compared with a value (the app's spreadApplies() rule).
 HALF_UNCOMPARABLE = frozenset({"Published amount"})
@@ -312,21 +315,27 @@ def has_building(r: dict) -> bool:
 
 
 def build_half(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
-    """How many listings open (or are priced) at under half the county's own value, and which of the state samples do.
+    """How many listings open (or are priced) at under half the county's own value, and up to HALF_PER_STATE of each state.
     Counted over the same cards as every other public page; the share is a whole percent, the value is never sent."""
     out = {"generated_at": now, "share": HALF_SHARE, "min_value": HALF_MIN_VALUE, "total": 0, "listings": []}
     counties, states = set(), set()
     for st, rows in rows_by_state.items():
         cards = candidates(rows, today)
         public = sample(cards)
-        for c in cards:
-            if "_half_pct" not in c:
-                continue
+        half = [c for c in cards if "_half_pct" in c]
+        # The state's own example first, then other matches, a new county each time while there is one (candidates()
+        # ranks each county's best card before any county's second).
+        shown = [c for c in half if any(c is p for p in public)]
+        for c in half:
+            if len(shown) >= HALF_PER_STATE:
+                break
+            if not any(c is s for s in shown):
+                shown.append(c)
+        for c in half:
             out["total"] += 1
             counties.add((st, c["county"]))
             states.add(st)
-            if any(c is p for p in public):
-                out["listings"].append({"state": st, **public_card(c), "pct": c["_half_pct"]})
+        out["listings"] += [{"state": st, **public_card(c), "pct": c["_half_pct"]} for c in shown]
     out["counties"], out["states"] = len(counties), len(states)
     return out
 

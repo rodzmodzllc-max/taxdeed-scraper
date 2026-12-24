@@ -95,15 +95,17 @@
     for (var i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
     return h >>> 0;
   }
-  function pick(pool, max) {
-    var out = [], used = {};
-    function add(c) { if (c && out.length < max && !used[c.state] && out.indexOf(c) < 0) { out.push(c); used[c.state] = 1; } }
+  // perState: how many of one state may be shown (the under-half page allows 3; a new state is still preferred).
+  function pick(pool, max, perState) {
+    var out = [], used = {}, cap = 1;
+    function add(c) { if (c && out.length < max && (used[c.state] || 0) < cap && out.indexOf(c) < 0) { out.push(c); used[c.state] = (used[c.state] || 0) + 1; } }
     function best(fits, by) { return pool.filter(function (c) { return fits(c) && !used[c.state]; }).sort(by)[0]; }
     add(best(function (c) { return c.building; }, function (x, y) { return (x.pct || 999) - (y.pct || 999); }));
     add(best(function (c) { return c.pct; }, function (x, y) { return x.pct - y.pct; }));
     add(best(function (c) { return c.amount; }, function (x, y) { return x.amount - y.amount; }));
-    pool.slice().sort(function (x, y) { return (!!y.photo - !!x.photo) || (!!y.amount - !!x.amount) || daily(x.state + x.county) - daily(y.state + y.county); })
-      .forEach(add);
+    var rest = pool.slice().sort(function (x, y) { return (!!y.photo - !!x.photo) || (!!y.amount - !!x.amount) || daily(x.state + x.county + x.amount) - daily(y.state + y.county + y.amount); });
+    rest.forEach(add);
+    for (cap = 2; cap <= (perState || 1); cap++) rest.forEach(add);
     return out;
   }
   // The published file holds one property per state; this also covers an older file.
@@ -147,7 +149,7 @@
   function drawHalf(doc) {
     var age = ageDays(doc.generated_at);
     if (!(age < 7)) return message("This list has not been updated since " + (day(doc.generated_at) || "an unknown date") + ", so it is not shown. A free account shows what is listed now.");
-    var list = pick(open(doc.listings).filter(function (c) { return c.pct; }), SHOW);
+    var list = pick(open(doc.listings).filter(function (c) { return c.pct; }), SHOW, 3);
     if (!doc.total || !list.length) return message("No listings under half the county's value to show right now. New lists are checked every day.");
     setLead(plural(doc.total, "property opens", "properties open") + " at under half the county's own value, in " +
       plural(doc.counties, "county", "counties") + "." + (age > 2 ? " The list is older than usual, so some may be gone." : ""));
