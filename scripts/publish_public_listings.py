@@ -61,7 +61,7 @@ SAMPLE_EXCLUDED = frozenset({"tx_mvba", "tx_pbfcm", "tx_govease", "tx_lgbs", "tx
 COLUMNS = ("id", "state", "county", "source", "source_id", "address", "bid", "min_bid", "purchase_amount",
            "purchase_amount_kind", "prop_type", "land_use", "acreage", "sale_date", "homestead", "url_auction",
            "purchase_url", "list_url", "document_url", "last_seen_at", "list_as_of", "inventory_type",
-           "photo_url", "photo_source", "photo_captured_year")
+           "photo_url", "photo_source", "photo_captured_year", "purchase_path_type")
 # Read only to leave out small strips and easements (remnant_rule.py); never put on a card.
 REMNANT_COLUMNS = ("legal_desc", "dor_use_code", "lot_sqft", "year_built", "living_area", "bedrooms",
                    "improvement_value", "market", "land_value")
@@ -313,30 +313,19 @@ def build_new(rows_by_state: dict[str, list[dict]], today: datetime.date, now: s
     return {"generated_at": now, "since": since, "states": states}
 
 
-def stats_query(today: datetime.date) -> dict:
-    """Every ledger a customer can see: the app's own publication rule; Available rows their source confirmed in the
-    last 7 days, auctions not yet held, certificates as listed. Detroit is left out: customers see only a subset."""
-    week = (today - datetime.timedelta(days=7)).isoformat()
-    return {
-        "select": "id,state,county,source,purchase_path_type,acreage," + ",".join(REMNANT_COLUMNS), "status": "in.(active,available)", "delisted_at": "is.null",
-        "and": (f"(or(publication_status.is.null,publication_status.in.(APPROVED,APPROVED_GRANDFATHERED)),"
-                f"or(source_id.is.null,source_id.not.in.({','.join(NOT_READ)})),"
-                f"or(and(source.eq.laft,last_seen_at.gte.{week}),"
-                f"and(source.eq.auction,sale_date.gte.{today.isoformat()}),source.eq.certificate))"),
-    }
-
-
 def sources_query(today: datetime.date) -> dict:
     since = (today - datetime.timedelta(days=STATS_SOURCE_DAYS)).isoformat()
     return {"select": "id,source_id,county", "verification_status": "eq.PRODUCTION_VERIFIED",
             "publication_status": "in.(APPROVED,APPROVED_GRANDFATHERED)", "last_success_at": f"gte.{since}"}
 
 
-def build_stats(rows: list[dict], sources: list[dict], now: str) -> dict:
-    """The three home page counters and the sources line. A row counts once; a county is a (state, county) pair."""
-    rows = [r for r in rows if r.get("state") and r.get("county") and not remnant_rule.is_remnant(r)]
+def build_stats(rows_by_state: dict[str, list[dict]], sources: list[dict], now: str) -> dict:
+    """The three home page counters and the sources line, counted over exactly the rows the listings page counts
+    (read_rows: the same query, the same strips and easements left out), so every number on the site agrees:
+    `properties` is the sum of every state's available + auctions in v1.json. A county is a (state, county) pair."""
+    rows = [r for rs in rows_by_state.values() for r in rs if r["source"] in ("laft", "auction")]
     return {"generated_at": now, "properties": len(rows),
-            "counties": len({(r["state"], r["county"]) for r in rows}),
+            "counties": len({(r["state"], r["county"]) for r in rows if r.get("county")}),
             "states": len({r["state"] for r in rows}),
             "with_path": sum(bool(r.get("purchase_path_type")) for r in rows),
             "sources": len({(s.get("source_id"), s.get("county")) for s in sources}),
@@ -413,8 +402,7 @@ def main(argv: list[str] | None = None) -> int:
     new = build_new(rows, now.date(), stamp)
     print(f"new in {NEW_DAYS} days: " + ", ".join(f"{st} {s['total']}" for st, s in new["states"].items()))
     files[NEW_OBJECT] = new              # an empty week is a true answer, not an error
-    stats = build_stats(rest_pages.read_all(base, "properties", headers, stats_query(now.date()), patient=True),
-                        rest_pages.read_all(base, "county_source_registry", headers, sources_query(now.date()), patient=True),
+    stats = build_stats(rows, rest_pages.read_all(base, "county_source_registry", headers, sources_query(now.date()), patient=True),
                         stamp)
     print("home counters: " + ", ".join(f"{k} {stats[k]}" for k in ("properties", "counties", "states", "with_path", "sources")))
     if stats["properties"] >= 1000 and stats["counties"] >= 10:
