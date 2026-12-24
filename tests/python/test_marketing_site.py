@@ -66,3 +66,22 @@ def test_the_app_sends_the_ref_once_and_learn_reports_lessons():
     assert 'sb.rpc("set_my_first_ref", { p_ref: ref })' in APP and '"tdw_first_ref_sent:" + ME.id' in APP
     assert 'sb.rpc("record_signup_open", { p_ref: firstTouchRef() })' in APP and "if (signUp) recordSignupOpen();" in APP
     assert 'ctx.track("lesson_started", li.dataset.learnLesson)' in LEARN and 'ctx.track("lesson_finished", id)' in LEARN
+
+
+M072 = (REPO / "scripts/migrations/072_admin_ref_funnel.sql").read_text(encoding="utf-8")
+
+
+def test_072_funnel_is_admin_only_and_counts_never_lists_people():
+    fn = M072[M072.index("create or replace function public.admin_ref_funnel"):]
+    assert fn.index("if not coalesce(public.is_admin(), false) then") < fn.index("return query")
+    assert "security definer" in fn and "set search_path = public" in fn
+    assert "returns table (week date, ref text, visits bigint, signup_opens bigint, accounts bigint, searched bigint, alert_set bigint)" in fn
+    assert "revoke all on function public.admin_ref_funnel(integer) from public, anon;" in M072
+    assert "email" not in fn.lower()
+
+
+def test_admin_funnel_card_reads_the_function():
+    admin = (REPO / "public/admin.js").read_text(encoding="utf-8")
+    html = (REPO / "public/admin.html").read_text(encoding="utf-8")
+    assert 'sb.rpc("admin_ref_funnel", { p_weeks: weeks })' in admin and "refreshFunnel()," in admin
+    assert 'id="funnel" data-tab="business"' in html and 'funnel: "business"' in admin

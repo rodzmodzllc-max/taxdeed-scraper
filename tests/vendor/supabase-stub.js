@@ -1479,6 +1479,18 @@ export function createClient() {
       // none = zero rows; unauth = not display-permitted; invalid = an open
       // ring; nolicencelink = a licence named without its link; error = a
       // read failure. ?boundarydelay=ms delays the answer.
+      // Marketing funnel (migrations 071 / 072). ?funnel=1 "applies" them: FIXTURE rows
+      // for two weeks and three refs. Without it the function is missing (PGRST202).
+      if (fnName === "admin_ref_funnel") {
+        if (new URLSearchParams(location.search).get("funnel") !== "1") return { data: null, error: { message: "Could not find the function public.admin_ref_funnel(p_weeks) in the schema cache", code: "PGRST202" } };
+        if (!stubCallerIsAdmin()) return { data: null, error: { message: "admins only", code: "42501" } };
+        return { data: [
+          { week: "2026-12-21", ref: "fb-reel3", visits: 40, signup_opens: 9, accounts: 4, searched: 3, alert_set: 2 },
+          { week: "2026-12-21", ref: "(none)", visits: 0, signup_opens: 3, accounts: 2, searched: 1, alert_set: 0 },
+          { week: "2026-12-14", ref: "fb-reel3", visits: 12, signup_opens: 2, accounts: 1, searched: 1, alert_set: 1 },
+          { week: "2026-12-14", ref: "yt-reel1", visits: 30, signup_opens: 5, accounts: 3, searched: 2, alert_set: 1 },
+        ], error: null };
+      }
       if (fnName === "admin_coverage") {
         if (!STUB_OUTREACH) return { data: null, error: { message: "Could not find the function public.admin_coverage in the schema cache", code: "PGRST202" } };
         if (!stubCallerIsAdmin()) return { data: null, error: { message: "admin only", code: "42501" } };

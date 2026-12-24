@@ -113,7 +113,7 @@ function loadTab(tab) {
 // old in-page anchors still work: #pending -> People, #freshness -> Health.
 // 2026-12-01: Overview is the first tab and the default (owner: "I can't really
 // see what's going on").
-const TAB_OF_HASH = { overview: "overview", business: "business", jobs: "business", coverage: "business", outreach: "business", flags: "business", growth: "business", usage: "usage", people: "people", pending: "people", attention: "attention",
+const TAB_OF_HASH = { overview: "overview", business: "business", jobs: "business", coverage: "business", outreach: "business", flags: "business", growth: "business", funnel: "business", usage: "usage", people: "people", pending: "people", attention: "attention",
   sources: "sources", health: "health", freshness: "health", inventory: "inventory" };
 const DEFAULT_TAB = "overview";
 function showTab(tab, push) {
@@ -2208,6 +2208,38 @@ async function refreshGrowth() {
   status.textContent = "Approve or decline companies in Needs attention.";
 }
 
+// ---- Where sign-ups come from (2026-12-24, migration 072) ---------------------------------
+// admin_ref_funnel(weeks): one row per week and first-touch ref. Totals per ref first (the
+// question the weekly review asks: which channel brings accounts that set an alert), then
+// the weeks. '(none)' is an account or a sign-up form opened with no ref.
+var FUNNEL_COLS = [["visits", "Visits"], ["signup_opens", "Opened sign-up"], ["accounts", "Accounts"], ["searched", "Searched"], ["alert_set", "Set an alert"]];
+async function refreshFunnel() {
+  const status = document.getElementById("adminFunnelStatus"), list = document.getElementById("adminFunnelList");
+  const sel = document.getElementById("adminFunnelWeeks");
+  if (!status || !list) return;
+  if (sel && !sel.dataset.wired) { sel.dataset.wired = "1"; sel.addEventListener("change", () => refreshFunnel()); }
+  status.textContent = "Counting";
+  const weeks = Number(sel && sel.value) || 12;
+  const r = await sb.rpc("admin_ref_funnel", { p_weeks: weeks }).then(x => x, e => ({ error: e }));
+  if (r.error) {
+    const missing = r.error.code === "PGRST202" || /schema cache|does not exist|Could not find/i.test(r.error.message || "");
+    status.textContent = missing ? "Not set up yet: migrations 071 and 072 are not applied." : "Could not be read: " + (r.error.message || r.error.code);
+    list.innerHTML = "";
+    return;
+  }
+  const rows = (r.data || []).map(x => Object.assign({}, x, ...FUNNEL_COLS.map(([k]) => ({ [k]: Number(x[k]) || 0 }))));
+  if (!rows.length) { status.textContent = `Nothing recorded in the last ${weeks} weeks.`; list.innerHTML = ""; return; }
+  const byRef = new Map();
+  rows.forEach(x => { const t = byRef.get(x.ref) || { ref: x.ref }; FUNNEL_COLS.forEach(([k]) => { t[k] = (t[k] || 0) + x[k]; }); byRef.set(x.ref, t); });
+  const totals = [...byRef.values()].sort((a, b) => b.accounts - a.accounts || b.visits - a.visits || String(a.ref).localeCompare(String(b.ref)));
+  const head = `<tr><th>Ref</th>${FUNNEL_COLS.map(([, t]) => `<th>${esc(t)}</th>`).join("")}</tr>`;
+  const line = x => FUNNEL_COLS.map(([k]) => `<td>${x[k].toLocaleString("en-US")}</td>`).join("");
+  const weeksHtml = [...new Set(rows.map(x => x.week))].map(w => `<tbody class="funnel-week"><tr><th colspan="${FUNNEL_COLS.length + 1}">Week of ${esc(String(w))}</th></tr>${rows.filter(x => x.week === w).map(x => `<tr><td>${esc(x.ref)}</td>${line(x)}</tr>`).join("")}</tbody>`).join("");
+  list.innerHTML = `<h3 class="admin-label">By ref, last ${weeks} weeks</h3><table class="admin-usage-table admin-funnel-table"><thead>${head}</thead><tbody>${totals.map(x => `<tr><td>${esc(x.ref)}</td>${line(x)}</tr>`).join("")}</tbody></table>`
+    + `<h3 class="admin-label">By week</h3><table class="admin-usage-table admin-funnel-table"><thead>${head}</thead>${weeksHtml}</table>`;
+  status.textContent = `${totals.length} ref${totals.length === 1 ? "" : "s"} in the last ${weeks} weeks.`;
+}
+
 async function refreshBusiness() {
   const jobsBtn = document.getElementById("adminJobsRefresh");
   if (jobsBtn && !jobsBtn.dataset.wired) {
@@ -2220,6 +2252,7 @@ async function refreshBusiness() {
       .then(() => refreshFlags()),
     refreshOutreach(),
     refreshGrowth(),
+    refreshFunnel(),
   ]);
 }
 

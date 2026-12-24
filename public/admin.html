@@ -135,6 +135,15 @@ row-level security) whether the signed-in account is an admin. Anyone else
     <p class="admin-note" id="adminGrowthStatus" role="status" aria-live="polite">Counting</p>
     <ul class="ua-list" id="adminGrowthList"></ul>
   </section>
+  <!-- Marketing funnel (2026-12-24, migrations 071 / 072): per week and first-touch ref, visits ->
+       sign-up form opened -> accounts -> searched -> set an alert. Read from admin_ref_funnel(). -->
+  <section class="admin-card admin-business" id="funnel" data-tab="business" aria-labelledby="adminFunnelLabel">
+    <h2 class="admin-label" id="adminFunnelLabel">Where sign-ups come from</h2>
+    <p class="admin-note">Each link we post carries a ref tag. Visits and sign-up form opens count in the week they happened; accounts, searches and alerts in the week the account was created.</p>
+    <label class="admin-note">Weeks <select id="adminFunnelWeeks"><option value="4">4</option><option value="12" selected>12</option><option value="26">26</option></select></label>
+    <p class="admin-note" id="adminFunnelStatus" role="status" aria-live="polite">Counting</p>
+    <div id="adminFunnelList"></div>
+  </section>
   <!-- Users & usage (2026-11-25): who uses the product and how - sessions,
        return visits, property views, searches and outside links opened, per
        account and per day, read from public.product_events (admin read RLS).
