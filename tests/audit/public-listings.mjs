@@ -40,7 +40,7 @@ const NEW = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString()
   PA: { total: 538, members_only: 0, counties: [{ county: 'Erie', available: 538, auctions: 0, added: true }] } } });
 // Under half the county's value (2026-12-24): a count and the matching sample, each with its share; never the value itself.
 const HALF = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString(), share: 0.5, min_value: 1000, total: 3193, counties: 61, states: 9,
-  listings: [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900, pct: 9 }), L({ state: 'FL', county: 'Second FL' }), L({ state: 'FL', county: 'Third FL', pct: 30 }), L({ state: 'TX', county: '<img src=x onerror=window.__x=1>', pct: 40, amount_label: 'Purchase price' })] });
+  listings: [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900, pct: 9 }), L({ state: 'FL', county: 'Second FL' }), L({ state: 'FL', county: 'Third FL', pct: 30, amount_label: 'Minimum purchase amount', building: true }), L({ state: 'TX', county: '<img src=x onerror=window.__x=1>', pct: 40, amount_label: 'Purchase price' })] });
 const errors = [];
 const open = async (path, opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: opts.w || 1280, height: 850 } });
@@ -197,6 +197,10 @@ for (const [path, w] of [['listings/index.html', 1280], ['listings/under-half.ht
   const es = await open('listings/index.html?lang=es', { wait: 1500 });
   const t = await es.locator('.l-teaser').innerText();
   check('teaserInSpanish', t.includes('Vea todas las propiedades gratis') || t.includes('VEA TODAS LAS PROPIEDADES GRATIS'), t.slice(0, 600));
+  const hs = await open('listings/under-half.html?lang=es', { wait: 1500 });
+  const ht = await hs.locator('#listings').innerText();
+  check('halfLabelsInSpanish', /Importe mínimo de compra/.test(ht) && /Precio de compra/.test(ht) && /del valor del condado/.test(ht)
+    && !/Minimum purchase amount|Opening bid|Purchase price|Building on record|of the county's value|Available now|Auction ·/.test(ht), ht.slice(0, 800));
   check('teaserLockedInSpanish', t.includes('gratis con una cuenta') && !/free with an account|See every property|Available now/i.test(t), t.slice(0, 600));
 }
 check('noPageErrors', errors.length === 0, errors);
