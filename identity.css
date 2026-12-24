@@ -2607,3 +2607,12 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .opening-pct b{display:block;font:500 1.05rem/1.3 var(--font-display);color:var(--ink)}
 .opening-pct .op-value{display:block;font-size:.82rem;color:var(--ink-soft);margin-top:.15rem}
 .opening-pct .op-note{display:block;font-size:.82rem;color:var(--ink-soft)}
+
+/* Buy from the county (2026-12-24): who issues the deed and what can follow the sale, quoted from the state's rules. */
+.deed-facts-lead{margin:.2rem 0 .6rem;color:var(--ink-soft);font-size:.9rem}
+.deed-facts{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.deed-facts li{border-left:2px solid var(--mist);padding:.1rem 0 .1rem .75rem}
+.deed-facts b{display:block;color:var(--ink);font-weight:600;margin-bottom:.15rem}
+.deed-facts li>span{display:block;font-size:.9rem;line-height:1.5}
+.deed-facts .rule-src{display:block;font-size:.78rem;color:var(--ink-soft);margin-top:.2rem}
+.deed-facts-note{margin:.7rem 0 0;font-size:.78rem;color:var(--ink-soft)}

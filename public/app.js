@@ -7731,6 +7731,61 @@ function redrawSaleRules() {
   if (document.documentElement.dataset.experienceReady && window.__tdwLastRender && state.ledger === "auction")
     window.dispatchEvent(new CustomEvent("tdw:rendered", { detail: window.__tdwLastRender }));
 }
+// "Buy from the county" (marketing plan, 2026-12-24): who issues the deed and what can
+// happen after the sale, for a tax deed sale or a county-held property only - never a
+// lien sale or a deed option, never a certificate. Every line is a VERIFIED Buyer's
+// Guide answer for the property's state (a county answer replaces the statewide one),
+// with its source; a question without a verified answer is left out, and the section
+// is not drawn at all when none is verified. No advice is added to the quoted rules.
+var DEED_FACTS = { lib: null, models: new Map(), pending: new Map(), failed: false };
+var DEED_FACT_QUESTIONS = {
+  AUCTIONS: [["what_you_get", "Who issues the deed"], ["deed_when", "When the deed is issued"],
+    ["redemption_after_sale", "Can the owner still redeem it?"], ["title", "Title after the sale"]],
+  AVAILABLE: [["what_you_get", "What the county gives the buyer"], ["title", "Title after the sale"]],
+};
+function deedFactsLedger(p) {
+  if (!p) return null;
+  if (p.source === "laft") return "AVAILABLE";
+  if (p.source !== "auction") return null;
+  const k = saleKindOf(p);
+  return k && (k.lien || k.option) ? null : "AUCTIONS";
+}
+function deedFactsFor(p) {
+  const ledger = deedFactsLedger(p);
+  if (!ledger || DEED_FACTS.failed || !guideAccess()) return null;
+  const key = regionOf(p) + ":" + ledger;
+  if (!DEED_FACTS.models.has(key)) { loadDeedFacts(regionOf(p), ledger); return undefined; }
+  const model = DEED_FACTS.models.get(key);
+  if (!model) return null;
+  return DEED_FACT_QUESTIONS[ledger].map(([id, title]) => {
+    const r = model.answer({ id, topics: [] }, p.county);
+    return r && r.status === "VERIFIED" && r.answer
+      ? { id, title, text: r.answer, scope: r.scope, url: r.source_url || "", source: r.source_title || "", readOn: r.verified_on || "" } : null;
+  }).filter(Boolean);
+}
+function loadDeedFacts(st, ledger) {
+  const key = st + ":" + ledger;
+  if (DEED_FACTS.models.has(key) || DEED_FACTS.pending.has(key)) return;
+  const req = import("./bid-sheet.js").then(m => { DEED_FACTS.lib = m; return m.guideModel(st, ledger); })
+    .then(model => { DEED_FACTS.models.set(key, model || null); })
+    .catch(() => { DEED_FACTS.failed = true; })
+    .finally(() => {
+      DEED_FACTS.pending.delete(key);
+      const inner = document.getElementById("detailModalInner"), modal = document.getElementById("detailModal");
+      const open = modal && !modal.hidden && inner ? ALL.find(p => String(p.id) === inner.dataset.pid) : null;
+      if (open) refreshOpenDetail(open.id);
+      if (selectedPid && shellPage === "list") refreshDetailPanel(selectedPid);
+    });
+  DEED_FACTS.pending.set(key, req);
+}
+function buyFromCountyHtml(p) {
+  const facts = deedFactsFor(p);
+  if (!facts || !facts.length) return "";
+  const rows = facts.map(f => `<li data-deed-fact="${esc(f.id)}"><b>${esc(f.title)}</b><span>${esc(f.text)}</span>${saleRuleSourceHtml({ scope: f.scope, readOn: f.readOn, url: f.url, title: f.source })}</li>`).join("");
+  return detailSectionHtml("Buy from the county", `<p class="deed-facts-lead">${p.source === "auction"
+    ? "In a tax deed sale the county sells the property and issues the deed. What the state's own rules say:"
+    : "The county sells a property it holds. What the state's own rules say:"}</p><ul class="deed-facts">${rows}</ul><p class="deed-facts-note">Quoted from the official sources linked above. Not legal advice; ask the office or an attorney about a specific property.</p>`, "deed-facts-section", "deedfacts");
+}
 function saleRulesOf(p) { return p && p.source === "auction" ? saleRulesFor(regionOf(p), p.county, p.sale_date) : null; }
 // The gap line names only the parts that really are unverified.
 function saleRulesGap(p) {
@@ -12528,6 +12583,7 @@ function detailHtml(p) {
     ${regionOf(p) === "TX" && classificationBadgeHtml(p) ? `<div class="prop-classification-line" style="margin:.2rem 0 .5rem">${classificationBadgeHtml(p)}</div>` : ""}
     ${availableDecisionHtml(p)}
     ${auctionDecisionHtml(p)}
+    ${buyFromCountyHtml(p)}
     ${titleLiensHtml(p)}
     ${closingHelpHtml(p)}
     <!--RESEARCH-->
@@ -22053,6 +22109,7 @@ function guidedDetailHtml(p) {
     ${openingPctHtml(p, true)}
     ${mrvHtml(p, "detail-mrv")}
     <div class="guided" data-guided-pid="${esc(p.id)}">${guidedBodyHtml(p)}</div>
+    ${buyFromCountyHtml(p)}
     ${ctaHtml}
     ${closingHelpHtml(p)}
     ${guidedFullRecordHtml()}
