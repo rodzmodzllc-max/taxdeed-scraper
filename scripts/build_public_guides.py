@@ -593,7 +593,7 @@ def cta(state_name: str, place: str | None, st: str, county: str = "", rel: str 
     form = notify_form(st, county, where, rel) if rel else ""
     return f"""<section class="g-cta" aria-labelledby="g-cta-h">
 <h2 id="g-cta-h">See what is listed in {esc(where)}</h2>
-<p>TAXACQ shows each listing with its official source, when that source was last read, and the office's own process for acquiring it. TAXACQ is free during early access - no approval wait, no card.</p>
+<p>TAXACQ shows each listing with its official source, when that source was last read, and the office's own process for acquiring it. TAXACQ is free to use today - no approval wait, no card.</p>
 <a class="g-primary" href="{esc(app_page(st))}?signup=1">Create a free account</a>
 <a class="g-secondary" href="/listings/{st.lower() if state_name != "your county" else ""}">See what is listed in {esc(state_name)} now</a>
 {form}</section>
@@ -980,7 +980,7 @@ def about_page(doc: dict) -> str:
         '<p class="g-lead">Find the property. Understand the record. Know how to acquire it.</p>',
         top_links("", ""),
         f"<p>{BRAND} is an independent, educational project. It reads the lists that county and state offices publish "
-        "about tax sales, links to each one and shows when it was last checked. It is free during early access: no card, no approval wait.</p>",
+        "about tax sales, links to each one and shows when it was last checked. It is free to use today: no card, no approval wait.</p>",
         f"<p>{BRAND} does not sell property, hold auctions or act for buyers, and it does not give legal, tax or "
         "investment advice. You buy from the office or the auction site that runs the sale.</p>",
         "<h2>Where the information comes from</h2>",
@@ -1027,7 +1027,7 @@ def home_page(doc: dict, plan: dict[str, list[str]], learn: dict) -> str:
             '<p><a href="/learn/">See all the lessons</a></p>',
             "<h2>State guides</h2>", f'<ul class="g-list">{states}</ul>',
             "<h2>Good to know</h2>",
-            "<ul><li>It is free during early access. No card is asked for.</li>"
+            "<ul><li>It is free to use today. No card is asked for.</li>"
             f"<li>{BRAND} does not sell property and does not act for buyers. You buy from the office that runs the sale.</li>"
             "<li>You can lose money at a tax sale. Check every fact with the official source before you pay.</li></ul>",
             foot()]
