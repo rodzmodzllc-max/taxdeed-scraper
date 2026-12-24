@@ -316,3 +316,26 @@ def test_under_half_counts_comparable_amounts_and_never_publishes_the_value():
     assert all(set(c) <= PUBLIC | {"state", "pct"} for c in h["listings"])
     assert not any(k in c for c in h["listings"] for k in ("market", "assessed", "value", "address", "url"))
     assert {c["pct"] for c in h["listings"]} <= {40, 15, 2}
+
+
+def test_every_counted_page_has_a_sample():
+    """2026-12-24: /listings/under-half said "1,503 properties" and "a sample of 0": the one example per state was a
+    low amount that was not under half. The example is now a low amount that is also under half when one exists."""
+    fl = ([auction(i, 3000, county=f"C{i % 5}") for i in range(40)]                     # low, no county value
+          + [auction(100 + i, 20000, county="Big", market=90000) for i in range(30)]    # under half, not low
+          + [auction(200, 900, county="Small", market=10000)])                          # low and under half
+    tx = ([auction(300 + i, 800, state="TX", county="Bexar") for i in range(10)]
+          + [auction(400, 4000, state="TX", county="Harris", market=50000)])
+    rows = {"FL": fl, "TX": tx}
+    under, half = pub.build_under(rows, TODAY, "n"), pub.build_half(rows, TODAY, "n")
+    assert half["total"] == 32 and half["listings"]
+    assert {c["state"] for c in half["listings"]} == {"FL"}
+    assert not pub.empty_samples(under, half)
+    assert pub.empty_samples(under, {**half, "listings": []}) == ["/listings/under-half"]
+    for cap in pub.CAPS:
+        assert any(g["listings"] for g in under["caps"][str(cap)].values()), cap
+
+
+def test_the_half_page_never_says_a_sample_of_zero():
+    js = (REPO / "listings/listings.js").read_text(encoding="utf-8")
+    assert '(list.length && list.length < doc.total ? " This is a sample of "' in js
