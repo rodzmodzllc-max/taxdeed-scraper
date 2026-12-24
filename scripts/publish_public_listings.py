@@ -65,7 +65,8 @@ COLUMNS = ("id", "state", "county", "source", "source_id", "address", "bid", "mi
            "purchase_amount_kind", "prop_type", "land_use", "acreage", "sale_date", "homestead", "url_auction",
            "purchase_url", "list_url", "document_url", "last_seen_at", "list_as_of", "inventory_type",
            "photo_url", "photo_source", "photo_captured_year", "purchase_path_type", "assessed")
-# Read only to leave out small strips and easements (remnant_rule.py); never put on a card.
+# Read to leave out small strips and easements (remnant_rule.py); only a yes/no "building on record" and a whole
+# percent of the county's value ever reach a card (has_building(), value_pct()), never a figure from these columns.
 REMNANT_COLUMNS = ("legal_desc", "dor_use_code", "lot_sqft", "year_built", "living_area", "bedrooms",
                    "improvement_value", "market", "land_value")
 # Read only to count what is new (build_new); never put on a card.
@@ -178,6 +179,11 @@ def listing(r: dict) -> dict | None:
     pct = half_pct(r, out)
     if pct is not None:
         out["_half_pct"] = pct          # private: build_half() and sample() only; public_card() drops it
+    share = value_pct(r, out)
+    if share is not None:
+        out["pct"] = share              # the amount as a whole percent of the county's value; the value is never sent
+    if has_building(r):
+        out["building"] = True          # the tax roll records a building (teaser cards, 2026-12-24)
     if https(r.get("photo_url")) and r.get("photo_source") == "usda_naip":
         out["photo"] = r["photo_url"]
         if r.get("photo_captured_year"):
@@ -286,6 +292,23 @@ def half_pct(r: dict, card: dict) -> int | None:
     if value < HALF_MIN_VALUE or card["amount"] >= HALF_SHARE * value:
         return None
     return max(1, round(100 * card["amount"] / value))
+
+
+def value_pct(r: dict, card: dict) -> int | None:
+    """The card's amount as a whole percent of the county's own value, when it is below that value; else None.
+    Same comparability rules as half_pct(): never for an amount of unstated kind or a county value under HALF_MIN_VALUE."""
+    if "amount" not in card or card["amount_label"] in HALF_UNCOMPARABLE:
+        return None
+    value = county_value(r)
+    if value < HALF_MIN_VALUE or card["amount"] >= value:
+        return None
+    return max(1, round(100 * card["amount"] / value))
+
+
+def has_building(r: dict) -> bool:
+    """The tax roll records a building: a year built, a living area, bedrooms, or an improvement value of $1,000+."""
+    return (any(float(r.get(k) or 0) > 0 for k in ("year_built", "living_area", "bedrooms"))
+            or float(r.get("improvement_value") or 0) >= 1000)
 
 
 def build_half(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
