@@ -449,6 +449,14 @@ index.html's copy of this block for the full note. -->
 </div>
 </div>
 </div>
+<!-- Owner, 2026-12-24: what is on the land and whether a road reaches it. Auctions and
+Available (hidden on Liens & Certificates). Every choice reads the county record; a
+property the record says nothing about never matches a choice. -->
+<div class="filters-row" id="propertyKindRow">
+<div class="field"><span class="field-label">What is on it</span><select id="propertyKindFilter" aria-label="What is on it"><option value="any">Any</option><option value="building">Already has a building</option><option value="buildable">Buildable land</option><option value="land">Land only</option></select></div>
+<label class="tog"><input type="checkbox" id="accessibleOnly"> <span>Accessible: has a street address</span></label>
+<p class="field-hint" id="propertyKindHint">Buildable land: no building on the county record, not a strip, easement or common area, and not in FEMA's high-risk flood zone. It is not a zoning or permit check; ask the county before you buy.</p>
+</div>
 <!-- id is here so applyLedgerChrome() in app.js can hide this on the
 Certificates page - a certificate is a lien, it has no assessed
 value, and passes() already ignores the filter there. -->

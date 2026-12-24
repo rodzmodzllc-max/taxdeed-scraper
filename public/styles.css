@@ -2607,3 +2607,6 @@ html:has(#filtersPanel.open .flt-retired) #filterChips:not(#_){display:none}
 .biz-outreach-table td,.biz-outreach-table th{text-align:left!important}
 .biz-outreach-form{border:1px solid var(--card-line);border-radius:8px;padding:.6rem;margin:.6rem 0}
 .biz-outreach-form input,.biz-outreach-form select{font:inherit}
+
+/* Owner, 2026-12-24: the note under "What is on it" in Filters. */
+#propertyKindRow .field-hint{flex-basis:100%;margin:.3rem 0 0;font-size:.8rem;line-height:1.35;color:var(--ink-soft)}

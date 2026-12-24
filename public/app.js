@@ -1768,7 +1768,7 @@ const datedListText = p => `Adjudicated · list as of ${p.list_as_of ? fmtDate(p
 const state = {
   bidMin: null, bidMax: null, hasPrice: false, assessedMin: null,
   sortBy: "county", sortSecondary: "", favoritesOnly: false, topPicksOnly: false, soonOnly: false,
-  hideOldListings: false, showRemnants: false, hideBareLandOnly: false,
+  hideOldListings: false, showRemnants: false, hideBareLandOnly: false, propertyKind: "any", accessibleOnly: false,
   // Available-ledger filters (2026-09-30): each reads a field the rows carry.
   availPath: "any", availAmountKind: "any", availStatus: "any", acreageMin: null, availSeenRecently: false,
   // Available commercial release (2026-09-30): land use (FDOR tax-roll
@@ -6483,7 +6483,28 @@ function passes(p) {
   if (p.source === "laft") {
     if (state.hideBareLandOnly && isBareLand(p)) return false;
   }
+  // What is on the land, and a road to it (owner, 2026-12-24). Auctions and Available.
+  if (p.source !== "certificate") {
+    if (state.propertyKind !== "any" && propertyKindOf(p) !== state.propertyKind && !(state.propertyKind === "land" && propertyKindOf(p) === "buildable")) return false;
+    if (state.accessibleOnly && !hasStreetAddress(p)) return false;
+  }
   return true;
+}
+// "building" (the county record shows one), "buildable" (vacant land that is not a
+// strip, easement or common area and not in FEMA's high-risk flood zone), "land"
+// (vacant, but one of those applies) or "" (the record does not say). Function
+// declarations: render() can reach passes() during module start-up (TDZ).
+function propertyKindOf(p) {
+  const home = cardHomeType(p);
+  if (remnantHasBuilding(p) || Number(p.num_buildings) > 0 || home) return "building";
+  const bv = (Number(p.market) > 0 && p.land_value !== null && p.land_value !== undefined && p.land_value !== "" && Number(p.market) >= Number(p.land_value)) ? Number(p.market) - Number(p.land_value) : null;
+  if (!(home === "" || (bv !== null && bv <= 100))) return "";
+  return isRemnant(p) || p.flood_sfha === true ? "land" : "buildable";
+}
+// A street address the county lists: a house number and a street. Not a survey of legal access.
+function hasStreetAddress(p) {
+  const a = String(p.address || "").trim();
+  return /^\d+[a-z]?(-\d+)?\s+\S+/i.test(a) && !/^0+\s/.test(a);
 }
 
 // Two notes, never mixed up (2026-12-15): the private one comes first and is
@@ -14656,6 +14677,7 @@ function updateBadge() {
   if (state.sortBy !== "county") n++;
   if (state.sortSecondary) n++;
   if (state.favoritesOnly || state.topPicksOnly || state.soonOnly || state.hideOldListings || state.hideBareLandOnly) n++;
+  if (state.propertyKind !== "any" || state.accessibleOnly) n++;
   if (state.statusView !== "live") n++;
   if (PROPERTIES_LOADED && state.counties.size < ALL_COUNTIES.length) n++;
   if (state.types.size !== TYPE_ORDER.length) n++;
@@ -14972,6 +14994,8 @@ function applyLedgerChrome() {
   if (junkRow) junkRow.hidden = key !== "laft";
   const availRow = document.getElementById("availableFilters");
   if (availRow) availRow.hidden = key !== "laft";
+  const kindRow = document.getElementById("propertyKindRow");
+  if (kindRow) kindRow.hidden = key === "certificate";
   if (key === "laft") buildAvailLandUseSelect();
   // Acquisition method reads the verified Available record (passes() returns
   // false for every other ledger), so it is shown on Available only, and a
@@ -15688,6 +15712,8 @@ bindSelect("availPathFilter", "availPath");
 bindSelect("availAmountKindFilter", "availAmountKind");
 bindSelect("availStatusFilter", "availStatus");
 bindSelect("availLandUseFilter", "availLandUse");
+bindSelect("propertyKindFilter", "propertyKind");
+bindCheckbox("accessibleOnly", "accessibleOnly");
 bindCheckbox("availGeocoded", "availGeocoded");
 bindCheckbox("availValues", "availValues");
 // The land-use filter lists only values Available rows actually carry
@@ -15766,7 +15792,8 @@ function resetListFilters() {
   state.bidMin = null; state.bidMax = null; state.hasPrice = false; state.assessedMin = null;
   state.sortBy = "county"; state.sortSecondary = ""; state.favoritesOnly = false; state.topPicksOnly = false;
   state.soonOnly = false; state.hideOldListings = false; state.includeQT = false; state.maxBidPct = 40;
-  state.hideBareLandOnly = false;
+  state.hideBareLandOnly = false; state.propertyKind = "any"; state.accessibleOnly = false;
+  { const k = document.getElementById("propertyKindFilter"); if (k) k.value = "any"; const a = document.getElementById("accessibleOnly"); if (a) a.checked = false; }
   if (state.showRemnants) { state.showRemnants = false; applyLedgerRows(); }
   state.statusView = "live"; state.search = "";
   state.counties = new Set(ALL_COUNTIES); state.types = new Set(TYPE_ORDER); state.liens = new Set(LIEN_ORDER);
@@ -20173,7 +20200,8 @@ function controlLabel(el) {
 function chipControlIds() {
   return ["hasPriceOnly", "favOnly", "topOnly", "soonOnly", "hideOldOnly", "archiveToggle", "showRemnantsOnly", "hideBareLandOnly",
   "assessedMin", "availPathFilter", "availAmountKindFilter", "availStatusFilter", "acreageMin", "availSeenRecently", "availLandUseFilter",
-  "availGeocoded", "availValues", "taxableMin", "imageryFilter", "acqStateFilter", "acqModeFilter", "watchStatusFilter", "freshDaysFilter", "sourceFilter", "saleFromFilter", "saleToFilter"];
+  "availGeocoded", "availValues", "taxableMin", "imageryFilter", "acqStateFilter", "acqModeFilter", "watchStatusFilter", "freshDaysFilter", "sourceFilter", "saleFromFilter", "saleToFilter",
+  "propertyKindFilter", "accessibleOnly"];
 }
 function filterChipList() {
   const chips = [];
