@@ -36,6 +36,7 @@ await pg.close();
 pg = await open('#/auctions/p1', 'beginner');
 r = await read(pg);
 check('guidedPageShowsTheShare', r && r.head === "Opening amount: 6% of the county's value", r);
+check('guidedPageUsesThePlainValueName', r && /^County value \(2025\) \$90/.test(r.value), r);
 await pg.close();
 
 // A certificate is a lien, not a property price: never a share of the value.
