@@ -1467,6 +1467,8 @@ export function createClient() {
     // found" shape (PGRST202) so app.js's own missingFn fallback-detection
     // logic can be exercised too if a future test needs it.
     async rpc(fnName, args) {
+      // Every RPC name and its arguments (2026-12-24), for checks of calls that write nothing in the stub.
+      (window.__stubRpcCalls = window.__stubRpcCalls || []).push({ fn: fnName, args: args || null });
       // Parcel boundary (2026-10-20, migration 034 get_property_boundary).
       // Deterministic FIXTURE geometry built around the row's own point,
       // labelled as a fixture - never parcel data. Modes via ?boundary=:

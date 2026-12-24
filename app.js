@@ -4258,9 +4258,29 @@ const SIGNUP_PROFILE_FIELDS = [firstNameEl, lastNameEl];
 // data. Every table is still gated by Supabase Row Level Security, which
 // this toggle has no say over.
 let authMode = "signin";
+// The first-touch ref boot.js kept for this browser (?ref= on the first visit), or null.
+function firstTouchRef() {
+  try { const r = JSON.parse(localStorage.getItem("tdw_ref_v1") || "null"); return r && /^[a-z0-9_-]{1,40}$/.test(r.ref) ? r.ref : null; } catch { return null; }
+}
+// "Sign-up form opened" (2026-12-24, migration 071): once per tab, with the first-touch ref
+// when there is one. A signed-out visitor may call it; it stores the ref and a time, nothing else.
+function recordSignupOpen() {
+  try { if (sessionStorage.getItem("tdw_signup_open_sent")) return; sessionStorage.setItem("tdw_signup_open_sent", "1"); } catch { return; }
+  try { const q = sb.rpc("record_signup_open", { p_ref: firstTouchRef() }); if (q && typeof q.then === "function") q.then(() => {}, () => {}); } catch { /* before 071: nothing to record */ }
+}
+// The first-touch ref saved on the account (migration 071): once per account in this browser.
+// The server keeps only the first one, and only in the account's first two days.
+function saveFirstTouchRef() {
+  const ref = firstTouchRef();
+  if (!ref || !ME || !ME.id) return;
+  const key = "tdw_first_ref_sent:" + ME.id;
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch { return; }
+  try { const q = sb.rpc("set_my_first_ref", { p_ref: ref }); if (q && typeof q.then === "function") q.then(() => {}, () => {}); } catch { /* before 071 */ }
+}
 function setAuthMode(mode) {
   authMode = mode;
   const signUp = mode === "signup";
+  if (signUp) recordSignupOpen();
   if (authLead) authLead.textContent = signUp ? "Create an account" : "Sign in to continue";
   const btn = document.getElementById("signInBtn");
   if (btn) btn.textContent = signUp ? "Create account" : "Sign in";
@@ -9353,6 +9373,8 @@ function renderLearnPage() {
       return (other ? STATE_META[st].page + (location.search || "") : "") + "#/guide?" + q.toString();
     },
     onLesson: id => { LEARN_PAGE.lesson = id || null; syncPageHash(); },
+    // Lesson started / finished (2026-12-24, migration 071): the lesson id only.
+    track: (event, lesson) => { if ((event === "lesson_started" || event === "lesson_finished") && /^[a-z0-9_-]{1,60}$/i.test(String(lesson || ""))) track(event, { lesson: String(lesson) }); },
     // Locked classes (2026-12-14, migration 064): the server decides who reads a class.
     learnAccess, requestLearnAccess, loadLearnClass,
     // Videos, quizzes and the certificate (2026-12-16, migration 068).
@@ -18995,8 +19017,8 @@ async function loadMonitoring() {
   // session_start per page load.
   if (!MONITOR.sessionTracked) {
     MONITOR.sessionTracked = true;
-    let cameFrom = null;
-    try { const r = JSON.parse(localStorage.getItem("tdw_ref_v1") || "null"); cameFrom = r && /^[a-z0-9_-]{1,40}$/.test(r.ref) ? r.ref : null; } catch { cameFrom = null; }
+    const cameFrom = firstTouchRef();
+    saveFirstTouchRef();
     track("session_start", Object.assign({ returning, watched: ids.length, saved_searches: MONITOR.savedSearches.length }, cameFrom ? { ref: cameFrom } : {}));
     let sw = null;
     try { sw = JSON.parse(sessionStorage.getItem("tdw_state_switch") || "null"); sessionStorage.removeItem("tdw_state_switch"); } catch { sw = null; }
