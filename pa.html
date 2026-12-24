@@ -66,7 +66,7 @@ existing markup; no id, class or data attribute changes meaning in it. -->
 <aside class="auth-visual" aria-hidden="true">
 <div class="auth-preview" aria-hidden="true"></div>
 <div class="auth-visual-foot">
-<p class="auth-visual-quote">County tax sale lists, in one search.</p>
+<p class="auth-visual-quote">Every county tax sale list, verified, in one search.</p>
 <p class="auth-preview-note" hidden></p>
 </div>
 </aside>
@@ -77,7 +77,13 @@ existing markup; no id, class or data attribute changes meaning in it. -->
 <button type="button" class="lang-switch" data-lang-switch data-no-lang hidden></button>
 </div>
 <p class="auth-tagline">Tax Acquisition Intelligence</p>
-<p class="auth-subtagline"><b class="auth-hook">County tax sale lists, in one search.</b> Search tax sale auctions, property you can buy straight from the county, and tax liens in 14 states. Check the official record and follow each county's steps to buy. Free during early access.</p>
+<p class="auth-subtagline"><b class="auth-hook">Every county tax sale list, verified, in one search.</b> Search tax sale auctions, property you can buy straight from the county, and tax liens. Check the official record and follow each county's steps to buy. Free to use today.</p>
+<!-- Home page hero (2026-12-24): three live counts from stats-v1.json, which
+scripts/publish_public_listings.py writes from the database twice a day. app.js
+installHomeStats() fills them; the list stays hidden when the file is missing or
+older than three days, so no number is ever typed into this page. -->
+<ul class="auth-stats" id="authStats" aria-label="TAXACQ today" hidden><li><b data-stat="properties"></b><span>properties</span></li><li><b data-stat="counties"></b><span>counties</span></li><li><b data-stat="with_path"></b><span>with a verified way to buy</span></li></ul>
+<p class="auth-cta"><a class="auth-cta-btn" href="/listings/">Search properties</a><a class="auth-cta-btn auth-cta-alt" href="/guides/start">New to tax sales? Start here</a></p>
 <div class="auth-strip" id="authStrip"><div class="auth-strip-view" aria-hidden="true"></div><p class="auth-strip-cap"><span>Real properties on public lists</span> <button type="button" class="auth-motion">Pause</button></p></div>
 <p class="auth-lead" id="authLead">Sign in to continue</p>
 <form id="authForm">

@@ -25,6 +25,9 @@ Four files, so a page still open on an older one keeps working:
                  see SOLD_PRICES_PUBLIC.
   new-v1.json    what is new in the last 7 days: counts per state and county. No property.
   calendar-v1.json  upcoming sale days: state, county, date, how many properties and the sale's official page. No property.
+  stats-v1.json  the home page counters (2026-12-24): properties, counties and states a customer can see today, how many
+                 of them have a verified way to buy, and how many official county sources were read in the last 3 days.
+                 Counts only. See stats_query() / build_stats().
 Logs carry counts only.
 """
 from __future__ import annotations
@@ -82,6 +85,8 @@ SOLD_PRICES_PUBLIC = True
 SOLD_OBJECT = "fl-sold-prices-v1.json"
 CALENDAR_OBJECT = "calendar-v1.json"
 NEW_OBJECT = "new-v1.json"
+STATS_OBJECT = "stats-v1.json"
+STATS_SOURCE_DAYS = 3                # "checked daily": a source counts when it was read successfully this recently
 NEW_DAYS = 7
 MIN_SALES = 10                      # a county with fewer sales gets its count only, no statistic
 
@@ -308,6 +313,36 @@ def build_new(rows_by_state: dict[str, list[dict]], today: datetime.date, now: s
     return {"generated_at": now, "since": since, "states": states}
 
 
+def stats_query(today: datetime.date) -> dict:
+    """Every ledger a customer can see: the app's own publication rule; Available rows their source confirmed in the
+    last 7 days, auctions not yet held, certificates as listed. Detroit is left out: customers see only a subset."""
+    week = (today - datetime.timedelta(days=7)).isoformat()
+    return {
+        "select": "id,state,county,source,purchase_path_type,acreage," + ",".join(REMNANT_COLUMNS), "status": "in.(active,available)", "delisted_at": "is.null",
+        "and": (f"(or(publication_status.is.null,publication_status.in.(APPROVED,APPROVED_GRANDFATHERED)),"
+                f"or(source_id.is.null,source_id.not.in.({','.join(NOT_READ)})),"
+                f"or(and(source.eq.laft,last_seen_at.gte.{week}),"
+                f"and(source.eq.auction,sale_date.gte.{today.isoformat()}),source.eq.certificate))"),
+    }
+
+
+def sources_query(today: datetime.date) -> dict:
+    since = (today - datetime.timedelta(days=STATS_SOURCE_DAYS)).isoformat()
+    return {"select": "id,source_id,county", "verification_status": "eq.PRODUCTION_VERIFIED",
+            "publication_status": "in.(APPROVED,APPROVED_GRANDFATHERED)", "last_success_at": f"gte.{since}"}
+
+
+def build_stats(rows: list[dict], sources: list[dict], now: str) -> dict:
+    """The three home page counters and the sources line. A row counts once; a county is a (state, county) pair."""
+    rows = [r for r in rows if r.get("state") and r.get("county") and not remnant_rule.is_remnant(r)]
+    return {"generated_at": now, "properties": len(rows),
+            "counties": len({(r["state"], r["county"]) for r in rows}),
+            "states": len({r["state"] for r in rows}),
+            "with_path": sum(bool(r.get("purchase_path_type")) for r in rows),
+            "sources": len({(s.get("source_id"), s.get("county")) for s in sources}),
+            "source_days": STATS_SOURCE_DAYS}
+
+
 def sold_query() -> dict:
     """Only a sale the auction site itself reported as sold, with both figures. No case, parcel, link or buyer is read."""
     return {"select": "id,county,scheduled_sale_date,opening_bid,winning_bid", "state": "eq.FL", "source": "eq.auction",
@@ -378,6 +413,15 @@ def main(argv: list[str] | None = None) -> int:
     new = build_new(rows, now.date(), stamp)
     print(f"new in {NEW_DAYS} days: " + ", ".join(f"{st} {s['total']}" for st, s in new["states"].items()))
     files[NEW_OBJECT] = new              # an empty week is a true answer, not an error
+    stats = build_stats(rest_pages.read_all(base, "properties", headers, stats_query(now.date()), patient=True),
+                        rest_pages.read_all(base, "county_source_registry", headers, sources_query(now.date()), patient=True),
+                        stamp)
+    print("home counters: " + ", ".join(f"{k} {stats[k]}" for k in ("properties", "counties", "states", "with_path", "sources")))
+    if stats["properties"] >= 1000 and stats["counties"] >= 10:
+        files[STATS_OBJECT] = stats
+    else:                                # a broken read never replaces the last good counters
+        ok = False
+        print(f"::error::too few properties for the home counters; {STATS_OBJECT} is left as it was")
     if SOLD_PRICES_PUBLIC:
         sold = build_sold(rest_pages.read_all(base, "auction_events", headers, sold_query(), patient=True), stamp)
         print(f"FL sold prices: {sold['sales']} sales, {len(sold['counties'])} counties with statistics")

@@ -2463,7 +2463,7 @@ await fpFailPage.close();
     const reset = await gateText(bp);
     results.brandGate[file] = {
       tagline: ((await bp.locator('#authGate .auth-tagline').first().textContent()) || '').trim(),
-      sub: /follow each county's steps to buy\. Free during early access\./.test(login),
+      sub: /follow each county's steps to buy\. Free to use today\./.test(login),
       loginNoState: !STATE_WORDS.test(login),
       signupNoState: !STATE_WORDS.test(signup),
       resetNoState: !STATE_WORDS.test(reset),

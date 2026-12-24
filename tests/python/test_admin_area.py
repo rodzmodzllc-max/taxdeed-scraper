@@ -228,7 +228,7 @@ def test_s03_signups_disabled_error_gets_a_clear_message():
     assert "function signUpErrorText(error)" in APP_JS
     assert "/signups? not allowed/i.test(msg)" in APP_JS
     assert 'authMsg.textContent = signUpErrorText(error);' in APP_JS
-    assert "then sign in. TAXACQ is free during early access." in APP_JS   # 043 (free period)
+    assert "then sign in. TAXACQ is free to use today." in APP_JS   # 043 (free period)
     # A new account without approval sees the pending screen, never the app.
     # Paid beta (2026-10-05): the same rule, now beside the server's entitlement.
     # Without one (migration 027 not applied), an unapproved account is never

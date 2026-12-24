@@ -18,7 +18,7 @@ for (const w of [390, 1366]) {
   const pg = await open('?stubauth=1', w);
   check('newVisitorCreates-' + w, await mode(pg) === 'signup', await mode(pg));
   const r = await pg.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, slogan: [...document.querySelectorAll('.auth-hook,.auth-visual-quote')].filter(e => e.offsetParent).length, gate: document.getElementById('authGate').innerText }));
-  check('oneSloganOnePromise-' + w, r.over <= 0 && r.slogan === 1 && /Free during early access/.test(r.gate) && !/awaiting/i.test(r.gate), r);
+  check('oneSloganOnePromise-' + w, r.over <= 0 && r.slogan === 1 && /Free to use today/.test(r.gate) && !/awaiting/i.test(r.gate), r);
   if (process.env.SHOT) await pg.screenshot({ path: `${process.env.SHOT}/first-${w}.png` });
   await pg.click('[data-auth-tab="signin"]'); check('canSwitchToSignIn-' + w, await mode(pg) === 'signin');
   await pg.context().close();

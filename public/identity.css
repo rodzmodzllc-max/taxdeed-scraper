@@ -2581,3 +2581,14 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .notes-team>summary{cursor:pointer}
 .notes-team[open]>summary{margin-bottom:.5rem}
 @media (max-width:640px){.detail-address.long-id:not(#_):not(#_){font-size:1.45rem!important}}
+
+/* Home page hero (2026-12-24): three live counts and two ways in, under the promise. */
+.auth-stats{list-style:none;margin:-.8rem 0 1.1rem;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.auth-stats[hidden]{display:none}
+.auth-stats li{border:1px solid var(--mist);border-radius:var(--radius);padding:.55rem .6rem;background:var(--paper-white,#fff)}
+.auth-stats b{display:block;font:500 1.25rem/1.1 var(--font-display);color:var(--forest);font-variant-numeric:tabular-nums}
+.auth-stats span{display:block;font-size:.72rem;line-height:1.3;color:var(--ink-soft);margin-top:.2rem}
+.auth-cta{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.4rem}
+.auth-cta-btn{flex:1 1 12rem;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.5rem 1rem;border-radius:var(--radius);background:var(--forest);color:var(--paper-white,#fff);font-weight:600;font-size:.85rem;text-decoration:none;text-align:center}
+.auth-cta-btn:hover,.auth-cta-btn:focus-visible{filter:brightness(1.1)}
+.auth-cta-alt{background:transparent;color:var(--forest);border:1px solid var(--forest)}

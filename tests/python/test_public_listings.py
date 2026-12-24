@@ -233,6 +233,11 @@ def test_a_run_uploads_each_good_file_and_never_reads_sales_while_they_are_off(m
 
     def read(base, table, headers, q, **kw):
         tables.append(table)
+        if table == "county_source_registry":
+            return [{"id": i, "source_id": f"s{i % 7}", "county": f"C{i}"} for i in range(40)]
+        if "state" not in q:                     # the home page counters read every state at once
+            return [{"id": i, "state": "FL", "county": f"C{i % 30}", "source": "laft", "purchase_path_type": "x" if i % 2 else None}
+                    for i in range(1200)]
         st = q["state"][3:]
         return [low(f"{st}{i}", 500, state=st, county=f"C{i % 5}") for i in range(20)] + [{**auction("a" + st, 9000), "state": st, "sale_date": "2099-01-05", "last_seen_at": "2099-01-01"}]
     monkeypatch.setenv("SUPABASE_URL", "https://x.invalid")
@@ -241,7 +246,10 @@ def test_a_run_uploads_each_good_file_and_never_reads_sales_while_they_are_off(m
     monkeypatch.setattr(pub, "upload", lambda base, headers, name, doc: sent.update({name: doc}) or 200)
     assert pub.main(["--dry-run"]) == 0 and not sent
     assert pub.main([]) == 0
-    assert set(sent) == {"v1.json", "under-v1.json", "calendar-v1.json", "new-v1.json"} and set(tables) == {"properties"}
+    assert set(sent) == {"v1.json", "under-v1.json", "calendar-v1.json", "new-v1.json", "stats-v1.json"}
+    assert set(tables) == {"properties", "county_source_registry"}
+    assert {k: sent["stats-v1.json"][k] for k in ("properties", "counties", "states", "with_path", "sources")} == {
+        "properties": 1200, "counties": 30, "states": 1, "with_path": 600, "sources": 40}
     assert set(sent["v1.json"]) == {"generated_at", "states"}                   # the first file keeps its shape
     assert max(len(json.dumps(d)) for d in sent.values()) < 1048576             # the bucket's size limit
     sent.clear()
@@ -264,3 +272,32 @@ def test_low_amount_pages_say_what_the_amount_is_not():
 def test_the_bucket_is_written_by_the_service_role_only():
     sql = (REPO / "scripts/migrations/050_public_listings_bucket.sql").read_text(encoding="utf-8")
     assert "create policy" not in sql.lower() and "'public-listings'" in sql
+
+
+def test_home_counters_count_each_row_once_and_leave_out_strips_and_easements():
+    """The sign-in page's three counters (2026-12-24) come from this file, never from typed numbers."""
+    rows = [{"id": 1, "state": "FL", "county": "Leon", "source": "laft", "purchase_path_type": "county_instructions"},
+            {"id": 2, "state": "FL", "county": "Leon", "source": "auction", "purchase_path_type": None},
+            {"id": 3, "state": "TX", "county": "Leon", "source": "certificate", "purchase_path_type": None},
+            {"id": 4, "state": "FL", "county": "Bay", "source": "laft", "purchase_path_type": None,
+             "legal_desc": "EASEMENT FOR DRAINAGE", "lot_sqft": 300},
+            {"id": 5, "state": "FL", "county": None, "source": "laft"}]
+    s = pub.build_stats(rows, [{"source_id": "a", "county": "Leon"}, {"source_id": "a", "county": "Leon"},
+                               {"source_id": "a", "county": "Bay"}], "2026-12-24T00:00:00+00:00")
+    assert (s["properties"], s["counties"], s["states"], s["with_path"], s["sources"]) == (3, 2, 2, 1, 2)
+    q = pub.stats_query(TODAY)
+    assert "source.eq.certificate" in q["and"] and "last_seen_at.gte.2026-11-30" in q["and"]
+    assert "APPROVED_GRANDFATHERED" in q["and"] and "mi_detroit_landbank_lots" in q["and"]
+    assert q["select"].split(",")[0] == "id" and "owner_name" not in q["select"] and "address" not in q["select"]
+
+
+def test_the_sign_in_page_reads_the_counters_and_types_no_number():
+    for page in ("index.html", "tx.html", "la.html", "mi.html"):
+        html = (REPO / "public" / page).read_text(encoding="utf-8")
+        box = re.search(r'<ul class="auth-stats" id="authStats"[^>]*hidden>(.*?)</ul>', html, re.S)
+        assert box and not re.search(r"\d", re.sub(r"<[^>]+>", "", box.group(1))), page
+        assert '<a class="auth-cta-btn" href="/listings/">Search properties</a>' in html, page
+        assert 'href="/guides/start">New to tax sales? Start here</a>' in html, page
+        assert "Every county tax sale list, verified, in one search." in html and "early access" not in html, page
+    app = (REPO / "public/app.js").read_text(encoding="utf-8")
+    assert "public-listings/stats-v1.json" in app and "function installHomeStats()" in app
