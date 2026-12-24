@@ -98,7 +98,7 @@ def test_pages_are_current_and_hold_no_property_data():
     for p in (REPO / "listings").glob("*.html"):
         t = p.read_text(encoding="utf-8")
         assert 'src="/boot.js"' in t and "?signup=1&amp;ref=listings" in t and "<script>" not in t
-        t = re.sub(r"\$(?:1,000|5,000) or less|under \$100\b", "", t)       # the page names, not a property's amount
+        t = re.sub(r"\$(?:1,000|5,000) or less|under \$100\b|county value under \$1,000", "", t)   # page names and rules, not a property's amount
         assert not re.search(r"\$\d", t), p
     assert not list((REPO / "listings").glob("*.json"))     # the sample lives in Storage, never in git
 
@@ -236,15 +236,17 @@ def test_a_run_uploads_each_good_file_and_never_reads_sales_while_they_are_off(m
         if table == "county_source_registry":
             return [{"id": i, "source_id": f"s{i % 7}", "county": f"C{i}"} for i in range(40)]
         st = q["state"][3:]
-        return [{**low(f"{st}{i}", 500, state=st, county=f"C{i % 5}"), "purchase_path_type": "x" if i % 2 else None}
-                for i in range(80)] + [{**auction("a" + st, 9000), "state": st, "sale_date": "2099-01-05", "last_seen_at": "2099-01-01"}]
+        return ([{**low(f"{st}{i}", 500, state=st, county=f"C{i % 5}"), "purchase_path_type": "x" if i % 2 else None}
+                 for i in range(80)]
+                + [auction(f"h{st}{i}", 900, state=st, county=f"C{i % 5}", market=20000, sale_date="2099-01-05") for i in range(3)]
+                + [{**auction("a" + st, 9000), "state": st, "sale_date": "2099-01-05", "last_seen_at": "2099-01-01"}])
     monkeypatch.setenv("SUPABASE_URL", "https://x.invalid")
     monkeypatch.setenv("SUPABASE_SERVICE_KEY", "test")
     monkeypatch.setattr(pub.rest_pages, "read_all", read)
     monkeypatch.setattr(pub, "upload", lambda base, headers, name, doc: sent.update({name: doc}) or 200)
     assert pub.main(["--dry-run"]) == 0 and not sent
     assert pub.main([]) == 0
-    assert set(sent) == {"v1.json", "under-v1.json", "calendar-v1.json", "new-v1.json", "stats-v1.json"}
+    assert set(sent) == {"v1.json", "under-v1.json", "calendar-v1.json", "new-v1.json", "stats-v1.json", "half-v1.json"}
     assert set(tables) == {"properties", "county_source_registry"}
     states = sent["v1.json"]["states"]
     assert {k: sent["stats-v1.json"][k] for k in ("properties", "counties", "states", "with_path", "sources")} == {
@@ -298,3 +300,19 @@ def test_the_sign_in_page_reads_the_counters_and_types_no_number():
         assert "Every county tax sale list, verified, in one search." in html and "early access" not in html, page
     app = (REPO / "public/app.js").read_text(encoding="utf-8")
     assert "public-listings/stats-v1.json" in app and "function installHomeStats()" in app
+
+
+def test_under_half_counts_comparable_amounts_and_never_publishes_the_value():
+    """half-v1.json (2026-12-24): an opening amount or price under half the county's own value."""
+    rows = {"FL": [auction(1, 4000, market=10000),            # 40%: counted
+                   auction(2, 5000, market=10000),            # exactly half: not under
+                   auction(3, 400, market=900),               # county value under $1,000: left out
+                   auction(4, 300, assessed=2000),            # no market, assessed is the county value: 15%
+                   low(5, 200, market=10000),                 # an amount of unstated kind is never compared
+                   auction(6, 900)],                          # no county value: left out
+            "TX": [auction(7, 1000, state="TX", county="Bexar", market=50000)]}
+    h = pub.build_half(rows, TODAY, "2026-12-24T00:00:00+00:00")
+    assert (h["total"], h["counties"], h["states"]) == (3, 2, 2)
+    assert all(set(c) <= PUBLIC | {"state", "pct"} for c in h["listings"])
+    assert not any(k in c for c in h["listings"] for k in ("market", "assessed", "value", "address", "url"))
+    assert {c["pct"] for c in h["listings"]} <= {40, 15, 2}

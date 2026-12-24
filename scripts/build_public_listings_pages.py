@@ -27,6 +27,7 @@ DISCLAIMER_NOTE = ("Examples from current lists, not a recommendation. Amounts a
 SOLD_SLUG = "florida-sold-prices"
 CALENDAR_SLUG = "sale-calendar"
 NEW_SLUG = "new-this-week"
+HALF_SLUG = "under-half"
 
 
 def slug(cap: int) -> str:
@@ -45,7 +46,8 @@ def doc_head(title: str, desc: str, rel: str, trail: list[tuple[str, str]]) -> s
 
 def other_pages(skip: str = "") -> str:
     """The links to the pages that are not a state's."""
-    pages = [(NEW_SLUG, "New this week"), (CALENDAR_SLUG, "Upcoming sale dates")] + [(slug(c), f"Listed at ${c:,} or less") for c in pub.CAPS]
+    pages = ([(NEW_SLUG, "New this week"), (CALENDAR_SLUG, "Upcoming sale dates"), (HALF_SLUG, "Under half the county's value")]
+             + [(slug(c), f"Listed at ${c:,} or less") for c in pub.CAPS])
     if pub.SOLD_PRICES_PUBLIC:
         pages.append((SOLD_SLUG, "Florida: opening bid and sold price"))
     items = "".join(f'<li><a href="/listings/{s}">{g.esc(t)}</a></li>' for s, t in pages if s != skip)
@@ -78,6 +80,28 @@ def under_page(cap: int) -> str:
 {signup("This page is a sample. A free account opens the rest, with the address, the official page and the steps to buy. No card, no approval wait.", "See the whole list", f"under-{cap}")}
 <p class="g-note"><a href="/listings/">Listings by state</a></p>
 <p class="g-disclaimer">{g.esc(DISCLAIMER_NOTE)} Left out of this page and its counts: homestead properties, amounts under ${pub.MIN_AMOUNT}, and some lists shown only to signed-in members.</p>
+{g.foot()}"""
+
+
+def half_page() -> str:
+    """Under half the county's value (2026-12-24): the live count and the sample, read from half-v1.json."""
+    rel = f"/listings/{HALF_SLUG}"
+    h1 = "Tax-sale properties under half the county's value"
+    trail = [("Listings", "/listings/"), ("Under half the county's value", rel)]
+    desc = ("How many tax-sale and county-held properties open at under half of the county's own value, counted every "
+            "day from the official lists, with examples.")
+    return f"""{doc_head(f"{h1} — {g.BRAND}", desc, rel, trail)}{g.crumbs([trail[0], (trail[1][0], "")])}<h1>{g.esc(h1)}</h1>
+<p class="g-lead">The opening amount or the county's price, next to the county's own value for the same property. Counted from the official county lists every day.</p>
+<div class="l-know"><p><strong>The opening amount is where bidding starts; the final price is set at the sale.</strong> At an auction a property can sell for much more.</p>
+<p><strong>The county's value is the tax roll's figure</strong>, named on each property the way the county names it. It is not an appraisal, and a county value under ${pub.HALF_MIN_VALUE:,} is left out.</p>
+<p><strong>The published amount may not be the full cost.</strong> Fees, taxes and recording costs may be added. Ask the office for the total before you pay anything.</p></div>
+<p class="l-count" id="lCount" hidden></p>
+{other_pages(HALF_SLUG)}
+<div id="listings" data-view="half" aria-live="polite"><p class="g-none">Loading listings…</p></div>
+<noscript><p>This page needs JavaScript to show the listings. The <a href="/guides/">county guides</a> work without it.</p></noscript>
+{signup("This page is a sample. A free account opens the rest, with the address, the official page, the county's value and the steps to buy. No card, no approval wait.", "See every one", "half")}
+<p class="g-note"><a href="/listings/">Listings by state</a></p>
+<p class="g-disclaimer">{g.esc(DISCLAIMER_NOTE)} Left out of this page and its counts: homestead properties, amounts under ${pub.MIN_AMOUNT}, amounts whose kind the source does not state, and some lists shown only to signed-in members.</p>
 {g.foot()}"""
 
 
@@ -189,8 +213,9 @@ def build() -> dict[Path, str]:
     files |= {OUT / f"{slug(cap)}.html": under_page(cap) for cap in pub.CAPS}
     files[OUT / f"{CALENDAR_SLUG}.html"] = calendar_page()
     files[OUT / f"{NEW_SLUG}.html"] = new_page()
+    files[OUT / f"{HALF_SLUG}.html"] = half_page()
     urls = ["/listings/"] + [f"/listings/{st.lower()}" for st in sorted(doc["states"]) if st not in NO_LISTINGS]
-    urls += [f"/listings/{slug(cap)}" for cap in pub.CAPS] + [f"/listings/{CALENDAR_SLUG}", f"/listings/{NEW_SLUG}"]
+    urls += [f"/listings/{slug(cap)}" for cap in pub.CAPS] + [f"/listings/{CALENDAR_SLUG}", f"/listings/{NEW_SLUG}", f"/listings/{HALF_SLUG}"]
     if pub.SOLD_PRICES_PUBLIC:
         files[OUT / f"{SOLD_SLUG}.html"] = sold_page()
         urls.append(f"/listings/{SOLD_SLUG}")

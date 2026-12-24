@@ -38,13 +38,16 @@ const CAL = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString()
 const NEW = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString(), since: day(-7), states: {
   TX: { total: 60, members_only: 40, counties: [...Array(10)].map((_, i) => ({ county: i ? 'County' + i : '<img src=x onerror=window.__x=1>', available: 1, auctions: 1 })) },
   PA: { total: 538, members_only: 0, counties: [{ county: 'Erie', available: 538, auctions: 0, added: true }] } } });
+// Under half the county's value (2026-12-24): a count and the matching sample, each with its share; never the value itself.
+const HALF = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString(), share: 0.5, min_value: 1000, total: 3193, counties: 61, states: 9,
+  listings: [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900, pct: 9 }), L({ state: 'FL', county: 'Second FL' }), L({ state: 'TX', county: '<img src=x onerror=window.__x=1>', pct: 40, amount_label: 'Purchase price' })] });
 const errors = [];
 const open = async (path, opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: opts.w || 1280, height: 850 } });
   const pg = await ctx.newPage();
   pg.on('pageerror', e => errors.push(path + ': ' + e.message));
   await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.request().url().includes('/public-listings/')
-    ? (opts.down ? r.abort() : r.fulfill({ json: r.request().url().includes('/new-v1.json') ? NEW(opts.age || 0) : r.request().url().includes('/calendar-v1.json') ? CAL(opts.age || 0) : r.request().url().includes('/under-v1.json') ? UNDER(opts.age || 0) : r.request().url().includes('/fl-sold-prices-v1.json') ? SOLD : DOC, headers: { 'access-control-allow-origin': '*' } })) : r.abort());
+    ? (opts.down ? r.abort() : r.fulfill({ json: r.request().url().includes('/new-v1.json') ? NEW(opts.age || 0) : r.request().url().includes('/calendar-v1.json') ? CAL(opts.age || 0) : r.request().url().includes('/under-v1.json') ? UNDER(opts.age || 0) : r.request().url().includes('/half-v1.json') ? HALF(opts.age || 0) : r.request().url().includes('/fl-sold-prices-v1.json') ? SOLD : DOC, headers: { 'access-control-allow-origin': '*' } })) : r.abort());
   await pg.route('**/listings/florida-sold-prices.html', r => r.fulfill({ contentType: 'text/html', body: soldHtml }));
   await pg.goto(root + path, { waitUntil: 'load' });
   await pg.waitForTimeout(opts.wait || 600);
@@ -127,6 +130,17 @@ check('calendarFailureSaysSo', (await (await open('listings/sale-calendar.html',
 check('underOldSaysSo', (await (await open('listings/1000-or-less.html', { age: 3 })).locator('#lCount').innerText()).includes('older than usual'));
 check('underTooOldNotShown', (await (await open('listings/1000-or-less.html', { age: 8 })).locator('#listings').innerText()).startsWith('This list has not been updated since'));
 check('underFailureSaysSo', (await (await open('listings/1000-or-less.html', { down: true })).locator('#listings').innerText()).startsWith('The listings could not be loaded'));
+for (const w of [390, 1280]) {
+  const pg = await open('listings/under-half.html', { w });
+  const t = await pg.locator('main').innerText();
+  check('halfCount-' + w, /3,193 properties open at under half the county's own value, in 61 counties/.test(t), t.slice(0, 400));
+  check('halfOnePerState-' + w, await pg.locator('#listings .l-card').count() === 2);
+  check('halfShare-' + w, (await pg.locator('#listings .l-share').allInnerTexts()).join('|') === "Opening amount: 9% of the county's value|40% of the county's value");
+  check('halfSaysWhereBiddingStarts-' + w, t.includes('The opening amount is where bidding starts; the final price is set at the sale.'));
+  check('halfIsText-' + w, !(await pg.evaluate(() => window.__x)) && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+check('halfTooOldNotShown', (await (await open('listings/under-half.html', { age: 8 })).locator('#listings').innerText()).startsWith('This list has not been updated since'));
+check('halfFailureSaysSo', (await (await open('listings/under-half.html', { down: true })).locator('#listings').innerText()).startsWith('The listings could not be loaded'));
 check('soldFailureSaysSo', (await (await open('listings/florida-sold-prices.html', { down: true })).locator('#listings').innerText()).startsWith('The figures could not be loaded'));
 {
   const pg = await open('guides/index.html?ref=fb-reel4');
