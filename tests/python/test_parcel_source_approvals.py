@@ -64,7 +64,11 @@ def test_register_records_both_sources_with_conditions():
     assert {FL, UT} <= set(reg)
     # TxGIO StratMap (2026-12-24) is a published CC0 licence for Texas outlines
     # (test_parcel_outlines_texas.py).
-    assert {sid for sid, a in reg.items() if a.basis != "OWNER_INTERIM_ACCEPTANCE"} == {FL, UT, "tx_txgio_stratmap_parcels"}
+    assert {sid for sid, a in reg.items() if a.basis != "OWNER_INTERIM_ACCEPTANCE"} == {FL, UT, "tx_txgio_stratmap_parcels",
+                                                                                   # 2026-12-24: PASDA county layers (PA)
+                                                                                   "pa_philadelphia_pwd_parcels", "pa_blair_pasda_parcels",
+                                                                                   "pa_dauphin_pasda_parcels", "pa_erie_pasda_parcels",
+                                                                                   "pa_mercer_pasda_parcels", "pa_venango_pasda_parcels"}
     for a in (reg[FL], reg[UT]):
         assert a.status == "APPROVED_WITH_CONDITIONS"
         assert a.dataset_scope and a.excluded_scope and a.permitted_activities and a.conditions

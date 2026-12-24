@@ -685,10 +685,19 @@ MN_MNGEO_OPEN_PARCELS = register(ParcelSourceConfig(
     id_field="county_pin", id_rule="exact", field_map={},
     licence="Item licence field: 'Please view MnGeo's data disclaimer'; no reuse licence text read. "
             + OWNER_2026_12_09_ALL_STATES,
-    publication_status="APPROVED", columns_verified=True, batch_size=100, counties=("Ramsey", "Wright"),
+    publication_status="APPROVED", columns_verified=True, batch_size=100,
+    # 2026-12-24 (owner: outlines on all properties): St. Louis, Crow Wing and
+    # Itasca are opt-in counties of the same compilation, and their county_pin
+    # is written exactly as our rows write the parcel (read live: St. Louis
+    # NNN-NNNN-NNNNN, Crow Wing 8 digits, Itasca NN-NNN-NNNN). Hennepin is in
+    # the layer too, but writes its PIN without the dashes our rows carry, so
+    # it is not added here (no reformatting under the exact rule).
+    counties=("Ramsey", "Wright", "St. Louis", "Crow Wing", "Itasca"),
     county_field="co_name",
     notes="Fields read live 2026-12-09 (county_pin = the county's own PIN, co_name the county; polygon; 2,714,537 "
-          "features). All 34 Ramsey and 31 Wright listings read: every one matched exactly one feature.",
+          "features). All 34 Ramsey and 31 Wright listings read: every one matched exactly one feature. 2026-12-24: "
+          "co_name 'St. Louis' (186,323 features), 'Crow Wing' (75,417) and 'Itasca' (80,693) read live; the "
+          "county_pin shape equals our rows' parcel shape in each.",
 ))
 
 MN_HUBBARD_COUNTY_PARCELS = register(ParcelSourceConfig(
@@ -1606,6 +1615,90 @@ TX_ECTOR_CAD = _tx_outline_layer(
     "Read 2026-12-09: strap is the 15-digit geo id written NNNNN.NNNNN.NNNNN, one feature each (12 of 12 sampled).",
     licence="No licence text; an item for the same layer says the appraisal district maintains the data.",
     query_spelling="dot_5_5_5")
+
+# ---------------------------------------------------------------------------
+# Outline gaps in Pennsylvania (owner, 2026-12-24: outlines on all properties;
+# standing rule: free official sources whose terms allow reuse are added
+# without asking). County parcel layers published on PASDA, Pennsylvania's
+# official public-access geospatial clearinghouse (Penn State), each with
+# PASDA metadata "Access_Constraints: None" and use constraints that are
+# either "None" or only a no-warranty / informational-use disclaimer (no
+# restriction on reuse). Outline-only, exactly like the 2026-12-09 layers:
+# no column mapped, no centroid, no '*' permission record; matched on the
+# county's own parcel number, one feature per record or nothing. Each layer's
+# geometry type, identifier field and identifier shape were read live on
+# 2026-12-24 (value-free: the shape of our own active rows' parcel numbers
+# equals the layer's, counts in each notes).
+# ---------------------------------------------------------------------------
+PASDA_2026_12_24 = ("Published on PASDA (Pennsylvania Spatial Data Access, Penn State), the Commonwealth's official "
+                    "public-access geospatial data clearinghouse; read 2026-12-24 for parcel outlines only (exact "
+                    "identifier match) under the owner's standing rule for free official sources whose terms allow "
+                    "reuse.")
+PASDA_MAP = "https://mapservices.pasda.psu.edu/server/rest/services/pasda/"
+
+
+def _pasda_outline_layer(source_id, county, agency, dataset, layer_path, id_field, id_rule, id_query, terms, notes):
+    return register(ParcelSourceConfig(
+        source_id=source_id, state="PA", agency=agency, dataset=dataset,
+        landing_url=(PASDA_MAP + layer_path).rsplit("/", 1)[0], layer_url=PASDA_MAP + layer_path,
+        id_field=id_field, id_rule=id_rule, id_query=id_query, row_id_column="parcel",
+        field_map={}, licence=terms + " " + PASDA_2026_12_24,
+        publication_status="APPROVED", counties=(county,), centroid=False, columns_verified=True, fill_blank_only=True,
+        batch_size=50, notes=notes))
+
+
+PA_PHILADELPHIA_PWD_PARCELS = _pasda_outline_layer(
+    "pa_philadelphia_pwd_parcels", "Philadelphia", "City of Philadelphia (Water Department parcels, Department of Records)",
+    "Philly Water PWD PARCELS 2025 (PASDA CityPhillyWater MapServer layer 5)", "CityPhillyWater/MapServer/5",
+    "BRT_ID", "exact", "string",
+    "PASDA metadata PhillyWater_PWD_PARCELS2025: Access_Constraints 'None', Use_Constraints 'None'.",
+    "Read 2026-12-24: polygon layer, 547,105 features; BRT_ID is the 9-digit OPA / BRT account, the same 9-digit "
+    "shape as 1,730 of our 1,767 active Philadelphia rows. PASDA's other Philadelphia parcel layer (DOR Parcels) is "
+    "restricted to City employees and is not used.")
+PA_BLAIR_PARCELS = _pasda_outline_layer(
+    "pa_blair_pasda_parcels", "Blair", "Blair County, PA (GIS Department / Assessment Office, published on PASDA)",
+    "Blair County Parcels 202606 (PASDA BlairCounty MapServer layer 2)", "BlairCounty/MapServer/2",
+    "PAR_NUM", "exact", "string",
+    "PASDA metadata BlairCounty_Parcels202606: Access_Constraints 'None'; Use_Constraints a no-warranty, "
+    "informational-use disclaimer ('boundaries ... are approximate'), no reuse restriction.",
+    "Read 2026-12-24: polygon layer, 66,128 features; PAR_NUM written NN.NN-NN..-NNN.NN-NNN, the shape of 86 of our "
+    "96 active Blair rows (the others carry a letter in the block, which the layer also writes).")
+PA_DAUPHIN_PARCELS = _pasda_outline_layer(
+    "pa_dauphin_pasda_parcels", "Dauphin", "Dauphin County, PA (Information Technology / Tax Assessment, published on PASDA)",
+    "DauphinCountyParcels202205 (PASDA DauphinCounty MapServer layer 0)", "DauphinCounty/MapServer/0",
+    "PID", "exact", "string",
+    "PASDA metadata DauphinCountyParcels202205: Access_Constraints 'None'; Use_Constraints 'For reference use only' "
+    "with a no-warranty disclaimer, no reuse restriction.",
+    "Read 2026-12-24: polygon layer (a May 2022 snapshot), 116,764 features; PID written NN-NNN-NNN, the shape of 241 "
+    "of our 256 active Dauphin rows. Only PID and the feature id are read (the layer's owner columns never are).")
+PA_ERIE_PARCELS = _pasda_outline_layer(
+    "pa_erie_pasda_parcels", "Erie", "Erie County, PA (published on PASDA)",
+    "Erie County Parcels 202612 (PASDA ErieCountyParcels MapServer layer 0)", "ErieCountyParcels/MapServer/0",
+    "TaxPin", "alnum", "normalized",
+    "PASDA metadata ErieCountyParcels202612: Access_Constraints 'None'; Use_Constraints an informational-purposes, "
+    "no-warranty disclaimer, no reuse restriction.",
+    "Read 2026-12-24: polygon layer, 112,686 features; TaxPin is 14 digits, our 160 active Erie rows write the same 14 "
+    "digits as NN-NNN-NNN.N-NNN.NN, so both sides are compared without separators (alnum) and the layer is asked for "
+    "the 14 digits.")
+PA_MERCER_PARCELS = _pasda_outline_layer(
+    "pa_mercer_pasda_parcels", "Mercer", "Mercer County, PA (GIS, published on PASDA)",
+    "Mercer County Tax Parcels 202603 (PASDA MercerCounty MapServer layer 0)", "MercerCounty/MapServer/0",
+    "Parcel_Id", "exact", "string",
+    "PASDA metadata MercerCounty_TaxParcels202603: Access_Constraints 'None'; Use_Constraints an informational-purposes, "
+    "no-warranty disclaimer, no reuse restriction.",
+    "Read 2026-12-24: polygon layer, 58,006 features; Parcel_Id written NN NNN NNN (or NN NNN NNN NNN), the shape of 29 "
+    "of our 48 active Mercer rows.")
+PA_VENANGO_PARCELS = _pasda_outline_layer(
+    "pa_venango_pasda_parcels", "Venango", "Venango County, PA (GIS, published on PASDA)",
+    "Venango Parcels 202306 (PASDA VenangoCounty MapServer layer 1)", "VenangoCounty/MapServer/1",
+    "ParcelNumb", "exact", "string",
+    "PASDA metadata VenangoParcels202306: Access_Constraints 'None', Use_Constraints 'None'.",
+    "Read 2026-12-24: polygon layer (a June 2023 snapshot), 38,479 features; ParcelNumb written NN,NNN.-NNN..-NNN, the "
+    "shape of 313 of our 318 active Venango rows.")
+
+OUTLINE_SOURCE_IDS_2026_12_24_PA = (
+    "pa_philadelphia_pwd_parcels", "pa_blair_pasda_parcels", "pa_dauphin_pasda_parcels", "pa_erie_pasda_parcels",
+    "pa_mercer_pasda_parcels", "pa_venango_pasda_parcels")
 
 OUTLINE_SOURCE_IDS_2026_12_09 = (
     "pa_allegheny_county_parcels", "mo_kcmo_parcels", "mi_saginaw_county_parcels", "mi_battle_creek_parcels",
