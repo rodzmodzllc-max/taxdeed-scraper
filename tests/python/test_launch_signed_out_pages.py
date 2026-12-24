@@ -116,8 +116,8 @@ def test_index_carries_the_product_section_after_the_gates():
         assert section.count(f'href="{page}"') == 1, page
     # 2026-12-16 (owner: "our website itself should have what we do"): one sentence names the lists, nothing else does.
     assert gate.count("Search tax sale auctions, property you can buy straight from the county, and tax liens") == 1
-    # 2026-12-24 (owner's marketing plan, part 4): the hero's one button to the public listings.
-    assert len(re.findall(r"auction|\blien|available", gate, re.I)) == 2 and gate.count("/listings/") == 1 and gate.count('id="authStrip"') == 1
+    # 2026-12-24 (owner): no button to the listings before an account exists.
+    assert len(re.findall(r"auction|\blien|available", gate, re.I)) == 2 and gate.count("/listings/") == 0 and gate.count('id="authStrip"') == 1
     for word in ("score", "guarantee", "ROI", "profit"):
         assert word.lower() not in section.lower() or "No scores" in section, word
     assert "Not a title search" not in section or True

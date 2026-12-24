@@ -164,25 +164,11 @@ check('soldFailureSaysSo', (await (await open('listings/florida-sold-prices.html
     await pg.goto(root + page + '?authtest=1', { waitUntil: 'load' }); await pg.waitForTimeout(1500);
     return pg;
   };
-  for (const page of ['index.html', 'tx.html', 'la.html']) {
-    const pg = await signIn(390, '', page), text = await pg.locator('#authStrip').innerText();
-    check('previewOnPhone ' + page, await pg.locator('#authStrip .ap-card').count() === 10 && await pg.locator('#authStrip').isVisible(), text);
-    check('previewHasNoAddress ' + page, !/TEST ST|example\.gov|Dated|Passed/.test(await pg.locator('#authGate').innerHTML()) && !(await pg.evaluate(() => window.__x)));
-    check('previewNoSidewaysScroll ' + page, await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  }
-  const pg = await signIn(390);
-  const x = () => pg.evaluate(() => document.querySelector('#authStrip .ap-track').getBoundingClientRect().x);
-  const a1 = await x(); await pg.waitForTimeout(400); check('previewMoves', await x() < a1);
-  await pg.click('#authStrip .auth-motion'); const a2 = await x(); await pg.waitForTimeout(400);
-  const a3 = await x(), word = await pg.locator('#authStrip .auth-motion').innerText();
-  check('previewPauses', Math.abs(a3 - a2) < 1 && word === 'Play', [a2, a3, word]);
-  const wide = await signIn(1280);
-  check('previewOnDesktop', await wide.locator('.auth-preview .ap-col').count() === 3 && /Real properties/i.test(await wide.locator('.auth-preview-note').innerText()) && !(await wide.locator('#authStrip').isVisible()));
-  for (const how of ['down', 'old']) {
-    const ph = await signIn(390, how), dk = await signIn(1280, how);
-    // 2026-12-14: no drawn sample in the static page - without fresh data nothing is drawn.
-    check('previewGone ' + how, !(await ph.locator('#authStrip').isVisible()) && await dk.locator('.auth-preview .ap-card, .auth-preview-card').count() === 0
-      && !(await dk.locator('.auth-preview-note').isVisible()) && !/Sample|Example|Illustrative/.test(await dk.locator('#authGate').innerText()));
+  // Owner, 2026-12-24: signed-out visitors see no properties - even with a fresh file.
+  for (const page of ['index.html', 'tx.html', 'la.html']) for (const w of [390, 1280]) {
+    const pg = await signIn(w, '', page);
+    check('previewNeverShown ' + page + ' ' + w, !(await pg.locator('#authStrip').isVisible()) && await pg.locator('#authGate .ap-card').count() === 0
+      && !(await pg.locator('.auth-preview-note').isVisible()) && !(await pg.locator('#authStats').isVisible()));
   }
 }
 check('noPageErrors', errors.length === 0, errors);
