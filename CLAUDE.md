@@ -3644,6 +3644,14 @@ Full description: `docs/parcel-source-approvals.md`. Stable facts:
   future path must use: `apply_refresh`, `match_geometries` (exact identifier; UNMATCHED / AMBIGUOUS never
   associated), `simplify_ring`, `plan_geometry_refresh` (failed read changes nothing; nothing deleted).
 
+## Parcel outlines: Texas gaps + outlines in view (2026-12-24, migration 073 NOT applied)
+
+- `tx_txgio_stratmap_parcels` (TxGIO StratMap, CC0 1.0) is now an outline source, but only for the Texas counties no CAD layer
+  outlines. One county zip per county, joined by the measured `TX_STRATMAP_COUNTY_ID` rule; an ambiguous key writes nothing. It needs
+  `073_parcel_boundary_source_tx_stratmap.sql`. Credit: "Texas Geographic Information Office (TxGIO) StratMap, from the county appraisal district".
+- Google / MapTiler draw the outlines of up to 40 properties in view on a zoomed-in county (zoom 13 and closer), thin, in the ledger colour.
+- `sw.js` -> `tdw-shell-v271`. Details: `docs/parcel-boundaries.md`, last section.
+
 ## Parcel boundaries from the approved sources (2026-10-20; 034 LIVE in production, 035 NOT applied)
 
 Full description: `docs/parcel-boundaries.md`. Stable facts:

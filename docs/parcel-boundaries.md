@@ -328,3 +328,42 @@ case numbers (counts in each config's notes). Not added: Montgomery and Leon
 (no public layer carries our identifier), Jasper (its geo id is
 zero-padded to a fixed width with trailing blanks, so an exact query cannot
 reach it).
+
+## Texas gaps from TxGIO StratMap, and outlines of every property in view (2026-12-24)
+
+The product owner, 2026-12-24: "Also need outlines on all properties", then "We need outlines on texas now".
+
+**Production before this change (read-only, counts only, 2026-12-24):** 82,679 outlines stored (52 MB). In Texas, 3,586 of 5,186 active
+published rows had one, from 31 appraisal-district layers. Montgomery (288 rows), Jasper (163), Leon (84) and about 80 smaller
+counties had none.
+
+**TxGIO StratMap Land Parcels as an outline source** (`tx_txgio_stratmap_parcels`):
+- Licence: TxGIO's own catalogue record (`api.tnris.org/api/v1/collections/?search=land%20parcels`, read 2026-12-24) gives every
+  Land Parcels collection, 2019-2026, licence "Creative Commons Zero v1.0 Universal". TWDB's site policy adds "freely grants
+  permission to copy and distribute its materials" and asks for acknowledgment. Recorded as `PUBLISHED_LICENSE`
+  (`data/source_approvals.csv`, and `data/source_permissions.csv` fetch / store / display for `parcel_boundary_geometry`). The
+  attribute (`'*'`) records are unchanged.
+- Credit on every outline: "Texas Geographic Information Office (TxGIO) StratMap, from the county appraisal district". The
+  disclaimer says the outline is approximate, not a survey (TxGIO: not survey grade). Every outline, from any source, already shows
+  "Outline is for orientation; it is not a survey and does not show ownership or title."
+- Scope: only the StratMap counties with a measured identifier rule (`TX_STRATMAP_COUNTY_ID`) that NO Texas appraisal-district
+  outline layer covers (`harvesters/boundary/sources.py` `_tx_gap_counties`, 81 counties today). The CAD layers stay first, and a
+  stored outline from another source is never replaced.
+- Read: one zip per county with listings, from TxGIO's S3 bucket (`scripts/parcel_boundary_refresh.py` `county_file_read`). Only
+  the requested identifiers are kept. The polygon is used only when the file's `.prj` is geographic WGS 84, so nothing is drawn
+  otherwise. The feature id is `<county>:<record position>`. A failed download makes the whole source INCOMPLETE, so nothing of
+  it is written.
+- Join: the row's `case_no` (the CAD account, for the row sources in `TX_CAD_ACCOUNT_ROW_SOURCES`), normalised by the county's
+  measured rule (`numeric` / `alnum`). Two records for one key are ambiguous and write nothing.
+- Storage: `scripts/migrations/073_parcel_boundary_source_tx_stratmap.sql` (NOT applied) adds the `parcel_boundary_sources` row.
+  Without it the refresh refuses the source before any download.
+- Runs: the weekly `parcel-boundaries-layers.yml` (timeout raised to 240 minutes), or a manual dispatch with
+  `source=tx_txgio_stratmap_parcels`.
+
+**Outlines of the properties in view** (`public/satellite-map.js`, `public/map-3d.js`):
+- On a zoomed-in county on Google or MapTiler, every property in view whose id is in the state's outline ids (`hasBoundary` on the
+  `tdw:maprendered` payload) gets its outline. They are thin and in the ledger colour, under the selected parcel's outline.
+- Rules (`pickViewOutlines`): the property's own point must be in the viewport. The view must be at zoom 13 or closer (256px tiles).
+  At most 40 outlines, nearest the middle first, with at most 4 reads in flight through the same boundary reader and cache as the
+  selected outline.
+- The statewide view draws none. Every source drawn is credited once in the stage's credit line.

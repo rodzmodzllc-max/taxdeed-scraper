@@ -173,6 +173,12 @@ LAYER_SOURCE_IDS: dict[str, tuple | None] = {
     # OUTLINE_SOURCE_IDS_2026_12_09 - no attribute column, no '*' permission).
     **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_09},
     **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_09_TX},
+    # Texas gaps (owner, 2026-12-24: "We need outlines on texas now"): TxGIO
+    # StratMap Land Parcels, published under CC0 1.0 (data/source_approvals.csv),
+    # read one county file at a time. Only the counties no appraisal-district
+    # layer above outlines: the CAD layers stay first where they match
+    # (TX_STRATMAP_OUTLINE_COUNTIES, computed below).
+    "tx_txgio_stratmap_parcels": "TX_GAPS",
 }
 
 # Owner display approvals for a layer whose ATTRIBUTE publication stays
@@ -187,6 +193,12 @@ OWNER_DISPLAY_APPROVED: dict[str, str] = {
 }
 
 
+# The StratMap file carries the parcel polygon only when its .prj is
+# geographic WGS 84 (harvesters/enrichment/county_file.py); any other
+# projection gives no geometry, so nothing is drawn for that county.
+COUNTY_FILE_OUTLINE_SOURCES = frozenset({"tx_txgio_stratmap_parcels"})
+
+
 def layer_qualifies(cfg) -> str:
     """'' when an enrichment layer may be a boundary source, else why not."""
     if cfg.publication_status not in APPROVED_PUBLICATION and cfg.source_id not in OWNER_DISPLAY_APPROVED:
@@ -197,6 +209,8 @@ def layer_qualifies(cfg) -> str:
         return ""
     if cfg.transport == "socrata" and cfg.geometry_field:
         return ""
+    if cfg.transport == "county_file" and cfg.source_id in COUNTY_FILE_OUTLINE_SOURCES:
+        return ""
     return "NO_POLYGON_READ_PATH"
 
 
@@ -206,13 +220,28 @@ def _from_layer(cfg, counties) -> BoundarySource:
         permission_dataset=LAYER_DATASET, counties=tuple(counties if counties is not None else cfg.counties),
         layer_url=cfg.layer_url, feature_key_field="_bkey", feature_id_field="_fid",
         record_key="_bkey", id_rule="exact", join_configured=True,
-        location="socrata" if cfg.transport == "socrata" else "arcgis", enrichment=cfg)
+        location={"socrata": "socrata", "county_file": "county_file"}.get(cfg.transport, "arcgis"), enrichment=cfg)
+
+
+def _tx_gap_counties(by_id) -> tuple[str, ...]:
+    """StratMap's measured counties minus every county a Texas
+    appraisal-district outline layer covers."""
+    covered: set[str] = set()
+    for sid, counties in LAYER_SOURCE_IDS.items():
+        cfg = by_id.get(sid)
+        if cfg is None or cfg.state != "TX" or counties == "TX_GAPS" or layer_qualifies(cfg):
+            continue
+        covered.update(counties if counties is not None else cfg.counties)
+    stratmap = by_id.get("tx_txgio_stratmap_parcels")
+    return tuple(sorted(c for c in (stratmap.counties if stratmap else ()) if c not in covered))
 
 
 def _layer_sources() -> list[BoundarySource]:
     by_id = {c.source_id: c for c in enrichment_sources.all_sources()}
     out = []
     for sid, counties in LAYER_SOURCE_IDS.items():
+        if counties == "TX_GAPS":
+            counties = _tx_gap_counties(by_id)
         cfg = by_id.get(sid)
         if cfg is not None and not layer_qualifies(cfg):
             out.append(_from_layer(cfg, counties))
@@ -250,7 +279,7 @@ def readiness(src: BoundarySource, *, today=None) -> dict:
             reasons.append(f"{op.upper()}_{d.reason_code}")
     if not src.join_configured:
         reasons.append(src.not_configured_reason.split(":", 1)[0] or "JOIN_NOT_CONFIGURED")
-    if src.location != "files" and not src.layer_url:
+    if src.location not in ("files", "county_file") and not src.layer_url:
         reasons.append("NO_SOURCE_LOCATION_CONFIGURED")
     display = authorize(src, "display", today=today)
     return {"source_id": src.source_id, "runnable": not reasons, "reasons": reasons,

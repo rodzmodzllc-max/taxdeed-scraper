@@ -235,7 +235,7 @@ function setStyle(style) {
     renderMaptiler({ move: true });
   }
   syncImageryToggle();
-  renderParcelCredit(drawnParcel.boundary && (style === "maptiler" || style === "google") ? drawnParcel.boundary : null);
+  renderParcelCredit();
 }
 
 function setupMessage(canvasId, html) {
@@ -542,6 +542,7 @@ async function renderGoogle(opts) {
 
   googleState.lastZoomedCounty = null;
   googleState.zoomList = null;
+  clearViewOutlines("google");
   if (STATEWIDE_VIEW[PAGE_STATE]) {
     const v = STATEWIDE_VIEW[PAGE_STATE];
     const c = map.getCenter();
@@ -598,6 +599,7 @@ function drawGoogleZoomed() {
     googleState.markers.push(new AdvancedMarkerElement({ map, position, content: el, zIndex: isSel ? 1000 : undefined }));
   });
   markClusterStats(GOOGLE_CANVAS_ID, items);
+  updateViewOutlines("google", list, bounds, map.getZoom() || 10);
   markSelection("google");
 }
 
@@ -721,6 +723,7 @@ async function renderMaptiler(opts) {
 
   maptilerState.lastZoomedCounty = null;
   maptilerState.zoomList = null;
+  clearViewOutlines("maptiler");
   if (STATEWIDE_VIEW[PAGE_STATE]) {
     const v = STATEWIDE_VIEW[PAGE_STATE];
     const c = map.getCenter();
@@ -784,6 +787,8 @@ function drawMaptilerZoomed() {
   });
   markClusterStats(MAPTILER_CANVAS_ID, items);
   markSelection("maptiler");
+  // MapLibre zoom is in 512px tiles: +1 for the 256px threshold.
+  updateViewOutlines("maptiler", list, bounds, (map.getZoom() || 10) + 1);
 }
 
 // ============================================================================
@@ -915,7 +920,7 @@ function clearParcel() {
   drawnParcel = { pid: null, boundary: null, ledger: null };
   if (maptilerState.map && M3) M3.removeParcelLayers(maptilerState.map);
   if (googleState.map && googleState.map.data) googleState.map.data.forEach(f => googleState.map.data.remove(f));
-  renderParcelCredit(null);
+  renderParcelCredit();
 }
 async function loadParcel(pid, focus) {
   const gen = ++parcelGen;
@@ -964,15 +969,31 @@ function drawParcelOnMaps() {
       data.setStyle({ fillColor: color, fillOpacity: M3.PARCEL_FILL_OPACITY, strokeColor: color, strokeWeight: 2.5, clickable: false });
     }
   }
-  renderParcelCredit(b && (activeStyle === "maptiler" || activeStyle === "google") ? b : null);
+  renderParcelCredit();
 }
 // The outline's credit (source, licence, change notice, freshness,
 // disclaimer, metadata) whenever a basemap draws it: one line on the stage,
-// the full credit one tap away - the same pattern as the List cards.
-function renderParcelCredit(b) {
+// the full credit one tap away - the same pattern as the List cards. With
+// the in-view outlines (2026-12-24) every source drawn is credited once:
+// the selected parcel's first, then the others in the order drawn.
+function creditedBoundaries() {
+  if (activeStyle !== "maptiler" && activeStyle !== "google") return [];
+  const out = [];
+  if (drawnParcel.boundary) out.push(drawnParcel.boundary);
+  viewOutlines[activeStyle].drawn.forEach(en => out.push(en.boundary));
+  const seen = new Set();
+  return out.filter(b => {
+    const key = b && b.attribution ? String(b.attribution.credit || "") : "";
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+function renderParcelCredit() {
   const stage = document.querySelector("#mapStage .explore-map-stage");
   let el = $("mapParcelCredit");
-  const html = b && M3 ? M3.boundaryCreditHtml(b.attribution) : "";
+  const list = M3 ? creditedBoundaries() : [];
+  const html = list.map(b => M3.boundaryCreditHtml(b.attribution)).filter(Boolean).join("");
   if (!html) { if (el) el.remove(); return; }
   if (!el && stage) {
     el = document.createElement("details");
@@ -981,7 +1002,97 @@ function renderParcelCredit(b) {
     stage.appendChild(el);
   }
   if (!el) return;
-  el.innerHTML = `<summary>Parcel outline: ${String(b.attribution.credit).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))}</summary>${html}`;
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const head = list.length === 1 ? "Parcel outline: " : "Parcel outlines: ";
+  el.innerHTML = `<summary>${head}${list.map(b => esc(b.attribution.credit)).join(" · ")}</summary>${html}`;
+}
+
+// ============================================================================
+// OUTLINES OF THE PROPERTIES IN VIEW (2026-12-24, owner: "outlines on all
+// properties")
+// ============================================================================
+// On a zoomed-in county, Google and MapTiler also draw the outline of every
+// property in view that has one stored (app.js's outline ids, `hasBoundary`
+// on the tdw:maprendered payload): thin, in the property's ledger colour,
+// under the selected parcel's own outline. Rules (map-3d.js
+// pickViewOutlines): the property's own point must be in the viewport; the
+// nearest VIEW_OUTLINE_CAP to the middle of the view; from
+// VIEW_OUTLINE_MIN_ZOOM. Each outline comes through the same boundary reader
+// (and cache) as the selected one, at most VIEW_OUTLINE_IN_FLIGHT reads at a
+// time; a property without an outline keeps its pin only, as before. The
+// statewide view draws none.
+// ============================================================================
+const VIEW_OUTLINE_IN_FLIGHT = 4;
+const viewOutlines = {
+  google: { gen: 0, drawn: [] },
+  maptiler: { gen: 0, drawn: [] }
+};
+function outlineIdsKnown() {
+  return !!(lastRender && typeof lastRender.hasBoundary === "function");
+}
+function clearViewOutlines(provider) {
+  const v = viewOutlines[provider];
+  v.gen++;
+  const had = v.drawn.length > 0;
+  v.drawn = [];
+  paintViewOutlines(provider);
+  if (had) renderParcelCredit();
+}
+function paintViewOutlines(provider) {
+  const v = viewOutlines[provider];
+  if (provider === "maptiler") {
+    const map = maptilerState.map;
+    if (!map || maptilerState.loadState !== "ready" || !M3) return;
+    if (v.drawn.length) M3.setViewParcelLayers(map, v.drawn);
+    else M3.removeViewParcelLayers(map);
+    return;
+  }
+  const map = googleState.map;
+  if (!map || googleState.loadState !== "ready" || !(window.google && google.maps && google.maps.Data)) return;
+  if (!googleState.viewData) {
+    if (!v.drawn.length) return;
+    googleState.viewData = new google.maps.Data({ map });
+    googleState.viewData.setStyle(f => ({ fillColor: f.getProperty("color"), fillOpacity: M3 ? M3.VIEW_PARCEL_FILL_OPACITY : 0.1,
+      strokeColor: f.getProperty("color"), strokeWeight: 1.6, clickable: false, zIndex: 1 }));
+  }
+  const data = googleState.viewData;
+  data.forEach(f => data.remove(f));
+  if (v.drawn.length && M3) data.addGeoJson(M3.viewOutlineFeatureCollection(v.drawn));
+}
+// list: the zoomed county's rows; bounds { s, w, n, e }; zoom in 256px tiles.
+async function updateViewOutlines(provider, list, bounds, zoom) {
+  const v = viewOutlines[provider];
+  if (!M3) { try { await m3d(); } catch { return; } }
+  const fetcher = boundaryFetcher();
+  if (!fetcher || !outlineIdsKnown() || !bounds || !(zoom >= M3.VIEW_OUTLINE_MIN_ZOOM)) { clearViewOutlines(provider); return; }
+  const gen = ++v.gen;
+  const picks = M3.pickViewOutlines(list, bounds, { hasOutline: id => !!lastRender.hasBoundary(id), exclude: selection.pid });
+  const settle = () => {
+    if (gen !== v.gen || activeStyle !== provider) return false;
+    v.drawn = picks.map(p => ({ p, boundary: parcelCache.get(String(p.id)) })).filter(en => en.boundary)
+      .map(en => ({ pid: String(en.p.id), boundary: en.boundary, ledger: en.p.source }));
+    paintViewOutlines(provider);
+    renderParcelCredit();
+    return true;
+  };
+  if (!settle()) return;
+  const todo = picks.filter(p => !parcelCache.has(String(p.id)));
+  let next = 0;
+  const worker = async () => {
+    while (next < todo.length) {
+      if (gen !== v.gen) return;
+      const p = todo[next++];
+      const pid = String(p.id);
+      if (parcelCache.has(pid)) continue;
+      let res = null;
+      try { res = await fetcher(pid, p); } catch { res = null; }
+      // A read error is not kept, so a later view asks again.
+      if (res && res.status !== "error") parcelCache.set(pid, res.status === "available" && res.boundary ? res.boundary : null);
+    }
+  };
+  if (!todo.length) return;
+  await Promise.all(Array.from({ length: Math.min(VIEW_OUTLINE_IN_FLIGHT, todo.length) }, worker));
+  settle();
 }
 function maptilerFrame(boundary, focus) {
   const map = maptilerState.map;
@@ -1079,6 +1190,9 @@ async function restoreMaptilerOverlays() {
   const map = maptilerState.map;
   if (!map) return;
   depthResult = depthOn ? M3.applyDepth(map, true, { key: maptilerKey() }) : { terrain: false, buildings: false };
+  // A style swap drops every source: the in-view outlines go back first, so
+  // the selected parcel's layers land on top of them.
+  paintViewOutlines("maptiler");
   drawParcelOnMaps();
   syncDepthToggle();
 }

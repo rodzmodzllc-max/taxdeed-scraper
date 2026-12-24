@@ -241,7 +241,9 @@ const FAKE_GL = () => {
   const cleared = await pg.evaluate(() => { const m = window.__gl.maps[0]; return { ids: m.layers.map(l => l.id), pitch: m.pitch, bearing: m.bearing, credit: !!document.getElementById('mapParcelCredit') }; });
   check('clearRemovesParcelLayers', !cleared.ids.some(id => id.startsWith('tdw-parcel')), cleared.ids);
   check('clearEasesBackFlat', cleared.pitch === 0 && cleared.bearing === 0, cleared);
-  check('clearRemovesCredit', !cleared.credit, cleared);
+  // The selected parcel's credit goes with it; while the camera is still in
+  // close, the outlines of the properties in view (2026-12-24) keep theirs.
+  check('clearRemovesCredit', cleared.credit === cleared.ids.includes('tdw-view-parcel-line'), cleared);
   // Statewide stays flat.
   await pg.selectOption('#mapCountySelect', 'ALL');
   await pg.waitForTimeout(500);

@@ -82,7 +82,9 @@ def read_county_zip(zip_path, cfg: ParcelSourceConfig, county: str, keys: Iterab
                 if not any(normalize_id(attrs.get(f), rule) in wanted for f in fields_):
                     continue
                 attrs = {k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in attrs.items()}
-                ft = {"attributes": attrs}
+                # The record's position in the county file: the feature id an
+                # outline keeps as provenance (the file has no object id).
+                ft = {"attributes": attrs, "_row": i}
                 if geo:
                     ft["geometry"] = {"rings": shape_rings(reader.shape(i))}
                 out.append(ft)

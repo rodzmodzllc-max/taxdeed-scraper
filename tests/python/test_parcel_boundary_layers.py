@@ -37,6 +37,11 @@ TODAY = date(2026, 12, 10)
 EXPIRES = "2027-04-12"
 DS = S.LAYER_DATASET
 LAYERS = {s.source_id: s for s in S.LAYER_SOURCES}
+# TxGIO StratMap (2026-12-24, owner: "We need outlines on texas now"): a
+# published CC0 licence, not the owner's interim acceptance - its records,
+# register row and migration (073) are checked in test_parcel_outlines_texas.py.
+STRATMAP = "tx_txgio_stratmap_parcels"
+INTERIM_LAYERS = {k: v for k, v in LAYERS.items() if k != STRATMAP}
 M057 = (REPO / "scripts/migrations/057_parcel_boundary_layer_sources.sql").read_text(encoding="utf-8")
 M058 = (REPO / "scripts/migrations/058_parcel_boundary_sources_all_states.sql").read_text(encoding="utf-8")
 # The layers PR 365 added (057) and the ones "Outlines in all states" added (058).
@@ -69,10 +74,12 @@ def test_only_approved_verified_polygon_layers_qualify():
         assert cfg.publication_status == "APPROVED" or sid in S.OWNER_DISPLAY_APPROVED, sid
     # Point layers, tables, UNREVIEWED layers and per-county files never are.
     for sid in ("sc_horry_address_points", "co_douglas_property_locations", "co_douglas_property_improvements",
-                "tx_jim_wells_cad_parcels", "tx_txgio_stratmap_parcels", "la_ebr_tax_roll"):
+                "tx_jim_wells_cad_parcels", "la_ebr_tax_roll"):
         assert sid not in S.SOURCES, sid
     assert S.layer_qualifies(by_id["tx_jim_wells_cad_parcels"]) == "PUBLICATION_NOT_APPROVED"
-    assert S.layer_qualifies(by_id["tx_txgio_stratmap_parcels"]) == "NO_POLYGON_READ_PATH"
+    # The one per-county file source with a polygon read path (2026-12-24).
+    assert S.layer_qualifies(by_id["tx_txgio_stratmap_parcels"]) == ""
+    assert S.COUNTY_FILE_OUTLINE_SOURCES == frozenset({STRATMAP})
 
 
 def test_wisconsin_v12_outlines_are_owner_approved_but_its_attributes_stay_unreviewed():
@@ -98,7 +105,7 @@ def test_the_join_is_the_enrichment_layers_own():
 # --- permission ----------------------------------------------------------------
 
 def test_each_layer_has_exactly_fetch_store_display_records_for_its_geometry():
-    for sid, src in LAYERS.items():
+    for sid, src in INTERIM_LAYERS.items():
         rows = [r for r in PERM_ROWS if r["source_id"] == sid and r["dataset"] == DS]
         assert sorted(r["operation"] for r in rows) == ["display", "fetch", "store"], sid
         for r in rows:
@@ -110,7 +117,7 @@ def test_each_layer_has_exactly_fetch_store_display_records_for_its_geometry():
 
 
 def test_each_layer_is_runnable_and_displayable_until_the_interim_expires():
-    for src in LAYERS.values():
+    for src in INTERIM_LAYERS.values():
         r = S.readiness(src, today=TODAY)
         assert r["runnable"] and r["display_allowed"], (src.source_id, r)
         assert r["display_reason"] == "ALLOWED_INTERIM"
@@ -121,7 +128,7 @@ def test_each_layer_is_runnable_and_displayable_until_the_interim_expires():
 def test_the_geometry_records_never_change_the_attribute_decisions():
     # A parcel layer's '*' fetch record (the attribute enrichment's) still
     # decides when no dataset is named; the geometry records only when it is.
-    for sid, src in LAYERS.items():
+    for sid, src in INTERIM_LAYERS.items():
         attr = P.authorize(sid, "fetch", state=src.state, today=TODAY)
         geo = P.authorize(sid, "fetch", state=src.state, dataset=DS, today=TODAY)
         assert geo.allowed and attr.record_line != geo.record_line
@@ -172,7 +179,7 @@ def test_a_named_dataset_record_beats_star_but_never_a_star_block():
 
 def test_register_rows_say_what_they_are():
     reg = A.load()
-    for sid, src in LAYERS.items():
+    for sid, src in INTERIM_LAYERS.items():
         a = reg[sid]
         assert a.basis == "OWNER_INTERIM_ACCEPTANCE" and a.status == "APPROVED_WITH_CONDITIONS"
         assert a.decided_on == "2026-12-09" and a.evidence_supplied_on == "2026-12-09"
@@ -192,7 +199,7 @@ def test_register_rows_say_what_they_are():
 def test_migrations_057_058_059_and_061_seed_every_layer_from_the_register_and_are_additive(name):
     reg = A.load()
     sql = {"057": M057, "058": M058, "059": M059, "061": M061}[name]
-    ids = {"057": set(LAYERS) - ALL_STATES_IDS - OUTLINE_ONLY, "058": ALL_STATES_IDS, "059": OUTLINE_059,
+    ids = {"057": set(INTERIM_LAYERS) - ALL_STATES_IDS - OUTLINE_ONLY, "058": ALL_STATES_IDS, "059": OUTLINE_059,
            "061": OUTLINE_061}[name]
     assert ids
     for sid in ids:
@@ -494,7 +501,8 @@ def test_without_the_057_source_row_nothing_is_read_or_written():
 
 def test_running_every_layer_never_lets_one_failure_stop_the_others():
     db, lines = FakeDb([]), []
-    assert R.run_layers(apply=False, db=db, out=lines.append, today=TODAY) == 0
+    # The day after StratMap's records take effect (2026-12-24), every source runs.
+    assert R.run_layers(apply=False, db=db, out=lines.append, today=date(2026, 12, 24)) == 0
     assert sum("no active property" in l for l in lines) == len(LAYERS)
 
 
