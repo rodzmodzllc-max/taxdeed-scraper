@@ -48,7 +48,7 @@ reported unresolved, never guessed.
 |---|---|---|
 | Adjudicated Property (dataset) | `https://data.brla.gov/Housing-and-Development/Adjudicated-Property/a4h4-zi7e` | "a list of properties that have been adjudicated due to delinquent property taxes"; "if no one buys the property at the tax sale, the property will then be adjudicated to the Parish of East Baton Rouge in compliance with the laws of the State of Louisiana". |
 | Dataset columns | same, `/data` | TAX YEAR, PROPERTY NUMBER, TAXPAYER NAME, TAXPAYER ADDRESS, TAXPAYER CITY STATE ZIP, PHYSICAL ADDRESS, SUBDIVISION NAME, BLOCK/SQUARE NO, LOT NO, WARD, LEGAL DESCRIPTION, FAIR MARKET VALUE, TOTAL ASSESSED VALUE, COUNCIL DISTRICT, ZIP CODE, GEOLOCATION. |
-| CSV download | `https://data.brla.gov/api/views/a4h4-zi7e/rows.csv?accessType=DOWNLOAD` | The machine-readable file (JSON / XML / RDF also offered). |
+| CSV download | `https://data.brla.gov/api/v3/views/a4h4-zi7e/export.csv` | The machine-readable file (JSON / XML / RDF also offered). |
 | Adjudicated Property Map | `https://data.brla.gov/Housing-and-Development/Adjudicated-Property-Map/c7mi-6t2x` | Interactive map of the same parcels. |
 | EBRGIS Adjudicated Property | `https://gisdata.brla.gov/datasets/adjudicated-property` | Parcel polygons, "last updated on September 07, 2026". |
 

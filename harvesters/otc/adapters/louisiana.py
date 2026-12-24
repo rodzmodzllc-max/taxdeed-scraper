@@ -73,7 +73,7 @@ EVIDENCE_DATE = "2026-09-30"
 EBR_HOST = "data.brla.gov"
 EBR_DATASET_ID = "a4h4-zi7e"
 EBR_DATASET_URL = "https://data.brla.gov/Housing-and-Development/Adjudicated-Property/a4h4-zi7e"
-EBR_CSV_URL = "https://data.brla.gov/api/views/a4h4-zi7e/rows.csv?accessType=DOWNLOAD"
+EBR_CSV_URL = "https://data.brla.gov/api/v3/views/a4h4-zi7e/export.csv"
 EBR_METADATA_URL = "https://data.brla.gov/api/views/a4h4-zi7e.json"
 APPROVED_LICENSE_ID = "PUBLIC_DOMAIN"   # the licence the owner's publication decision was taken on
 EBR_MAP_URL = "https://data.brla.gov/Housing-and-Development/Adjudicated-Property-Map/c7mi-6t2x"
@@ -92,7 +92,7 @@ INDEXED_COLUMNS = ("TAX YEAR", "PROPERTY NUMBER", "TAXPAYER NAME", "TAXPAYER ADD
 # Property page links its ArcGIS twin as "Adjudicated Property Listing (GIS)".
 EBR_PARCEL_DATASET_ID = "shrr-fsqq"
 EBR_PARCEL_DATASET_URL = "https://data.brla.gov/d/shrr-fsqq"
-EBR_PARCEL_CSV_URL = "https://data.brla.gov/api/views/shrr-fsqq/rows.csv?accessType=DOWNLOAD"
+EBR_PARCEL_CSV_URL = "https://data.brla.gov/api/v3/views/shrr-fsqq/export.csv"
 EBR_PARCEL_METADATA_URL = "https://data.brla.gov/api/views/shrr-fsqq.json"
 EBR_PARCEL_HEADER = ("ASSESSMENT NO.", "OWNER NAME", "OWNER ADDRESS", "OWNER CITY STATE ZIP", "PHYSICAL ADDRESS", "SUBDIVISION",
                      "WARD SECTION", "LOT", "BLOCK", "LEGAL DESCRIPTION", "FLOOD ZONE", "SALE YEAR", "STATUS",
