@@ -35,6 +35,18 @@ from . import geometry
 from .sources import BoundarySource, attribution
 
 MULTI_PARCEL_SEPARATORS = re.compile(r"[,;|&/]|\s+AND\s+", re.I)
+# A source whose parcel number itself contains a comma (2026-12-24: Venango
+# County PA writes its parcel number NN,NNN.-NNN..-NNN, the comma part of the
+# one number). For these sources only, a comma is not a separator; every other
+# separator still refuses the feature, and every other source keeps the full
+# rule.
+COMMA_IN_PARCEL_NUMBER_SOURCES = frozenset({"pa_venango_pasda_parcels"})
+_SEPARATORS_WITHOUT_COMMA = re.compile(r"[;|&/]|\s+AND\s+", re.I)
+
+
+def multi_parcel_separators(source_id: str) -> re.Pattern:
+    """The separators that mark a feature naming several parcels, for this source."""
+    return _SEPARATORS_WITHOUT_COMMA if source_id in COMMA_IN_PARCEL_NUMBER_SOURCES else MULTI_PARCEL_SEPARATORS
 
 
 def _key(src: BoundarySource):
@@ -55,10 +67,11 @@ def prepare_features(raw_features: list[dict], src: BoundarySource) -> tuple[lis
     refused: Counter = Counter()
     invalid_keys: set[str] = set()
     norm = _key(src)
+    separators = multi_parcel_separators(src.source_id)
     for f in raw_features:
         attrs = dict(f.get("properties") or f.get("attributes") or {})
         raw_key = attrs.get(src.feature_key_field)
-        if raw_key is not None and MULTI_PARCEL_SEPARATORS.search(str(raw_key)):
+        if raw_key is not None and separators.search(str(raw_key)):
             refused["MULTI_PARCEL_FEATURE"] += 1
             continue
         fid = attrs.get(src.feature_id_field) if src.feature_id_field else None

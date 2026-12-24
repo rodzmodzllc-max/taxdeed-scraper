@@ -390,6 +390,7 @@ asking; sources whose terms are silent, forbid reuse or cost money are skipped a
 - Each identifier's shape was compared value-free with our active rows' parcel shapes (no parcel number is written down).
 - Credit "<county> (via PASDA)", the change notice, and the disclaimer "Outline is approximate, not a survey ...".
 - PASDA's other Philadelphia parcel layer (DOR Parcels) is restricted to City employees and is not used.
+- Venango writes its parcel number NN,NNN.-NNN..-NNN: the comma is part of the one number. For `pa_venango_pasda_parcels` only (`harvesters/boundary/plan.py` `COMMA_IN_PARCEL_NUMBER_SOURCES`), a comma is not read as a multi-parcel separator; `;`, `|`, `&`, `/` and `AND` still refuse the feature, and every other source keeps the full rule.
 - Migration `074_parcel_boundary_sources_pa_pasda.sql`: six additive `parcel_boundary_sources` rows, `on conflict do nothing`.
 
 **MnGeo opt-in compilation** (`mn_mngeo_open_parcels`, already approved): scope widened from Ramsey and Wright to St. Louis,

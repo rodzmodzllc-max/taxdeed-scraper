@@ -287,11 +287,12 @@ def layer_read(src, records: list[dict], *, opener=urllib.request.urlopen, sleep
         # and county value exactly as the attribute join uses them.
         idx = enrichment_parcels.index_features(cfg, raw, county if cfg.county_id else None)
         wanted = {r["_bkey"] for r in crow}
+        separators = boundary_plan.multi_parcel_separators(cfg.source_id)
         for (ck, key), fts in idx.items():
             bkey = f"{ck}#{key}"
             if bkey not in wanted:
                 continue
-            if any(boundary_plan.MULTI_PARCEL_SEPARATORS.search(str(ft["attributes"].get(ft["_matched_field"]) or ""))
+            if any(separators.search(str(ft["attributes"].get(ft["_matched_field"]) or ""))
                    for ft in fts):
                 counts["MULTI_PARCEL_FEATURE"] = counts.get("MULTI_PARCEL_FEATURE", 0) + len(fts)
                 continue
