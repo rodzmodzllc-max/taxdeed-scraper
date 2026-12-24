@@ -2592,3 +2592,5 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .auth-cta-btn{flex:1 1 12rem;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.5rem 1rem;border-radius:var(--radius);background:var(--forest);color:var(--paper-white,#fff);font-weight:600;font-size:.85rem;text-decoration:none;text-align:center}
 .auth-cta-btn:hover,.auth-cta-btn:focus-visible{filter:brightness(1.1)}
 .auth-cta-alt{background:transparent;color:var(--forest);border:1px solid var(--forest)}
+
+#authGate.auth-signup .auth-cta{display:none}
