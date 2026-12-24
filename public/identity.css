@@ -2594,3 +2594,10 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .auth-cta-alt{background:transparent;color:var(--forest);border:1px solid var(--forest)}
 
 #authGate.auth-signup .auth-cta{display:none}
+/* Why TAXACQ on the signed-out home page (2026-12-24): seven short points above the footer. */
+.landing-why{max-width:68rem;margin:0 auto;padding:2.6rem 1.25rem 2.4rem}
+.landing-why h2{font:300 1.9rem/1.15 var(--font-display);color:var(--ink);margin:0 0 1.2rem;letter-spacing:-.01em}
+.landing-why-list{list-style:none;counter-reset:why;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.9rem 1.6rem}
+.landing-why-list li{counter-increment:why;position:relative;padding:.2rem 0 .2rem 2.3rem;font-size:.92rem;line-height:1.5;color:var(--ink-soft)}
+.landing-why-list li::before{content:counter(why);position:absolute;left:0;top:.15rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--forest);color:var(--paper-white);font:600 .8rem/1.6rem var(--font-sans);text-align:center}
+.landing-why-list b{display:block;color:var(--ink);font-weight:600;margin-bottom:.15rem}
