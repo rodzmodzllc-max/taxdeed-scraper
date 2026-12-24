@@ -134,7 +134,7 @@
     if (!doc.total) return message("No listings under half the county's value right now. New lists are checked every day.");
     count.textContent = plural(doc.total, "property opens", "properties open") + " at under half the county's own value, in " +
       plural(doc.counties, "county", "counties") + ", counted " + day(doc.generated_at) + "." +
-      (list.length < doc.total ? " This is a sample of " + list.length + "." : "") +
+      (list.length && list.length < doc.total ? " This is a sample of " + list.length + "." : "") +
       (age > 2 ? " The list is older than usual, so some may be gone." : "");
     if (list.length < doc.total) seeRest("/", "half");
     count.hidden = false;

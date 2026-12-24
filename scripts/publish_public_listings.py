@@ -175,6 +175,9 @@ def listing(r: dict) -> dict | None:
         out["list_as_of"] = str(r["list_as_of"])[:10]
     if r.get("inventory_type") == "ADJUDICATED_PROPERTY":
         out["dated_list"] = True            # never called available now (owner, 2026-09-30)
+    pct = half_pct(r, out)
+    if pct is not None:
+        out["_half_pct"] = pct          # private: build_half() and sample() only; public_card() drops it
     if https(r.get("photo_url")) and r.get("photo_source") == "usda_naip":
         out["photo"] = r["photo_url"]
         if r.get("photo_captured_year"):
@@ -183,7 +186,7 @@ def listing(r: dict) -> dict | None:
 
 
 def public_card(c: dict) -> dict:
-    return {k: v for k, v in c.items() if k not in MEMBERS_ONLY}
+    return {k: v for k, v in c.items() if k not in MEMBERS_ONLY and not k.startswith("_")}
 
 
 def is_bid(c: dict) -> bool:
@@ -229,8 +232,11 @@ def sample(cards: list[dict], n: int = PER_STATE) -> list[dict]:
             picked.append(best)
         return best is not None
 
-    any(take(lambda c: "amount" in c and c["amount"] <= cap and is_bid(c) == bid)
-        for bid in (False, True) for cap in CAPS)
+    # The lowest cap first, and within it a card that is also under half the county's value when there is one, so
+    # the one example also serves /listings/under-half (2026-12-24: 1,503 counted there, sample of 0).
+    any(take(lambda c: "amount" in c and c["amount"] <= cap and is_bid(c) == bid and (half <= ("_half_pct" in c)))
+        for cap in CAPS for half in (True, False) for bid in (False, True))
+    take(lambda c: "_half_pct" in c)
     for ledger in ("auction", "available"):
         if not any(p["ledger"] == ledger for p in picked):
             take(lambda c: c["ledger"] == ledger)
@@ -271,27 +277,43 @@ def county_value(r: dict) -> float:
     return float(r.get("market") or 0) or float(r.get("assessed") or 0)
 
 
+def half_pct(r: dict, card: dict) -> int | None:
+    """The card's amount as a whole percent of the county's own value, when it is under half; else None.
+    Never for a county value under HALF_MIN_VALUE or an amount whose kind cannot be compared."""
+    if "amount" not in card or card["amount_label"] in HALF_UNCOMPARABLE:
+        return None
+    value = county_value(r)
+    if value < HALF_MIN_VALUE or card["amount"] >= HALF_SHARE * value:
+        return None
+    return max(1, round(100 * card["amount"] / value))
+
+
 def build_half(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
     """How many listings open (or are priced) at under half the county's own value, and which of the state samples do.
     Counted over the same cards as every other public page; the share is a whole percent, the value is never sent."""
     out = {"generated_at": now, "share": HALF_SHARE, "min_value": HALF_MIN_VALUE, "total": 0, "listings": []}
     counties, states = set(), set()
     for st, rows in rows_by_state.items():
-        pairs = candidates(rows, today, with_rows=True)
-        public = sample([c for c, _ in pairs])
-        for c, r in pairs:
-            value = county_value(r)
-            if "amount" not in c or c["amount_label"] in HALF_UNCOMPARABLE or value < HALF_MIN_VALUE:
-                continue
-            if c["amount"] >= HALF_SHARE * value:
+        cards = candidates(rows, today)
+        public = sample(cards)
+        for c in cards:
+            if "_half_pct" not in c:
                 continue
             out["total"] += 1
             counties.add((st, c["county"]))
             states.add(st)
             if any(c is p for p in public):
-                out["listings"].append({"state": st, **public_card(c), "pct": max(1, round(100 * c["amount"] / value))})
+                out["listings"].append({"state": st, **public_card(c), "pct": c["_half_pct"]})
     out["counties"], out["states"] = len(counties), len(states)
     return out
+
+
+def empty_samples(under: dict, half: dict) -> list[str]:
+    """Pages whose headline counts properties but which have none to show: the run fails so it is seen
+    (2026-12-24: /listings/under-half said 1,503 and "a sample of 0")."""
+    out = [f"/listings/{cap}-or-less" for cap, groups in under["caps"].items()
+           if sum(g["total"] for g in groups.values()) and not any(g["listings"] for g in groups.values())]
+    return out + (["/listings/under-half"] if half["total"] and not half["listings"] else [])
 
 
 def build_calendar(rows_by_state: dict[str, list[dict]], today: datetime.date, now: str) -> dict:
@@ -436,6 +458,9 @@ def main(argv: list[str] | None = None) -> int:
     else:                                # a broken read never replaces the last good file
         ok = False
         print(f"::error::too few listings under half the county value; {HALF_OBJECT} is left as it was")
+    for page in empty_samples(under, half):
+        ok = False
+        print(f"::error::{page} counts properties but has none to show")
     cal = build_calendar(rows, now.date(), stamp)
     print(f"calendar: {len(cal['sales'])} sale days in {len({(s['state'], s['county']) for s in cal['sales']})} counties")
     if cal["sales"]:
