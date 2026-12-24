@@ -40,7 +40,7 @@ const NEW = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString()
   PA: { total: 538, members_only: 0, counties: [{ county: 'Erie', available: 538, auctions: 0, added: true }] } } });
 // Under half the county's value (2026-12-24): a count and the matching sample, each with its share; never the value itself.
 const HALF = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString(), share: 0.5, min_value: 1000, total: 3193, counties: 61, states: 9,
-  listings: [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900, pct: 9 }), L({ state: 'FL', county: 'Second FL' }), L({ state: 'FL', county: 'Third FL', pct: 30, amount_label: 'Minimum purchase amount', building: true }), L({ state: 'TX', county: '<img src=x onerror=window.__x=1>', pct: 40, amount_label: 'Purchase price' })] });
+  listings: [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900, pct: 9 }), L({ state: 'FL', county: 'Second FL' }), L({ state: 'FL', county: 'Third FL', pct: 30, amount_label: 'Minimum purchase amount' }), L({ state: 'TX', county: '<img src=x onerror=window.__x=1>', pct: 40, amount_label: 'Purchase price' })] });
 const errors = [];
 const open = async (path, opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: opts.w || 1280, height: 850 } });
