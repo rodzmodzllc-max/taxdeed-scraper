@@ -35,41 +35,76 @@
     return parts.join(" and ");
   }
 
-  // One example per state, without its address or official page (owner, 2026-12-08):
-  // a free account opens those. `s`, the state's totals, is given on the page of all states.
-  function card(c, st, s) {
+  // The teaser card (owner, 2026-12-24: "very minimal ... make them want to go into it and sign up"): where it is,
+  // what is on it, the amount and its share of the county's value, and when. The address, parcel number, map outline
+  // and county link are what a free account opens; the public file never carries them.
+  var LOCK = "M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z";
+  function lockIcon() {
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("width", "14"); svg.setAttribute("height", "14");
+    svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false"); svg.setAttribute("class", "l-lock-i");
+    path.setAttribute("d", LOCK); svg.append(path);
+    return svg;
+  }
+  function titleCase(s) { return /[a-z]/.test(s) ? s : s.toLowerCase().replace(/(^|[\s/-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function onIt(c) {
+    var parts = [];
+    if (c.building) parts.push("Building on record");
+    else if (c.kind) parts.push(titleCase(c.kind));
+    if (c.acres) parts.push(c.acres + (c.acres === 1 ? " acre" : " acres"));
+    return parts.join(" · ");
+  }
+  function card(c, st) {
     var li = el("li", "l-card");
     li.dataset.ledger = c.ledger;
     if (https(c.photo)) {
       var fig = el("figure", "l-photo"), img = el("img");
       img.loading = "lazy"; img.alt = "Aerial view of the property's location"; img.src = c.photo;
-      img.addEventListener("error", function () { fig.remove(); });
+      img.addEventListener("error", function () { fig.remove(); li.classList.add("l-nophoto"); });
       fig.append(img, el("figcaption", "", "Aerial: USDA" + (c.photo_year ? ", " + c.photo_year : "")));
       li.append(fig);
-    }
+    } else li.classList.add("l-nophoto");
     var b = el("div", "l-body");
-    b.append(el("p", "l-kind", c.ledger === "auction" ? "Auction on " + day(c.sale_date)
-      : c.dated_list ? "On the adjudicated property list" : "Available without an auction"));
-    if (s) b.prepend(el("h2", "", NAMES[st]), el("p", "l-total", totals(s)));
-    b.append(el(s ? "p" : "h3", s ? "l-place" : "", place(c.county, st)));
+    b.append(el("p", "l-kind", c.ledger === "auction" ? "Auction · " + day(c.sale_date)
+      : c.dated_list ? "On the adjudicated property list" : "Available now, no auction"));
+    b.append(el("h3", "l-place", place(c.county, st)));
+    var what = onIt(c);
+    if (what) b.append(el("p", "l-facts", what));
     var a = el("p", "l-amount");
-    if (c.amount) a.append(el("span", "", c.amount_label), document.createTextNode(money(c.amount)));
-    else { a.classList.add("l-none"); a.textContent = "No price published. Ask the office."; }
+    if (c.amount) a.append(el("span", "", c.amount_label), el("strong", "", money(c.amount)));
+    else { a.classList.add("l-none"); a.textContent = "No price published"; }
     b.append(a);
-    var facts = [c.kind, c.acres ? c.acres + (c.acres === 1 ? " acre" : " acres") : ""].filter(Boolean);
-    if (facts.length) b.append(el("p", "l-facts", facts.join(" · ")));
-    var read = [c.list_as_of ? "List dated " + day(c.list_as_of) : "", c.read_on ? "Checked " + day(c.read_on) : ""].filter(Boolean);
-    if (read.length) b.append(el("p", "l-read", read.join(" · ")));
-    var more = signup(s ? "See all in " + NAMES[st] : "See the address and official page", appPage(st), st.toLowerCase());
-    more.className = "l-link";
-    b.append(more);
+    if (c.pct) b.append(el("p", "l-share", c.pct + "% of the county's value"));
+    var lock = el("a", "l-locked");
+    lock.href = signupHref(appPage(st), st.toLowerCase());
+    lock.append(lockIcon(), el("span", "", "Address, parcel, map outline and county link: free with an account"));
+    b.append(lock);
     li.append(b);
     return li;
   }
-  function grid(list, st) {
+  function grid(list) {
     var ul = el("ul", "l-grid");
-    list.forEach(function (c) { ul.append(card(c, st)); });
+    list.forEach(function (c) { ul.append(card(c, c.state)); });
     return ul;
+  }
+  var SHOW = 4;      // one row on a desktop, so the button stays in view
+  // 3 to 6 cards (4), different on purpose: one with a building, the lowest share of the county's value, the lowest amount,
+  // then the rest in an order that changes every day. Never more than one property of a state.
+  function daily(s) {
+    var h = 2166136261, key = new Date().toISOString().slice(0, 10) + s;
+    for (var i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function pick(pool, max) {
+    var out = [], used = {};
+    function add(c) { if (c && out.length < max && !used[c.state] && out.indexOf(c) < 0) { out.push(c); used[c.state] = 1; } }
+    function best(fits, by) { return pool.filter(function (c) { return fits(c) && !used[c.state]; }).sort(by)[0]; }
+    add(best(function (c) { return c.building; }, function (x, y) { return (x.pct || 999) - (y.pct || 999); }));
+    add(best(function (c) { return c.pct; }, function (x, y) { return x.pct - y.pct; }));
+    add(best(function (c) { return c.amount; }, function (x, y) { return x.amount - y.amount; }));
+    pool.slice().sort(function (x, y) { return (!!y.photo - !!x.photo) || (!!y.amount - !!x.amount) || daily(x.state + x.county) - daily(y.state + y.county); })
+      .forEach(add);
+    return out;
   }
   // The published file holds one property per state; this also covers an older file.
   function one(list) {
@@ -90,62 +125,33 @@
     return sec;
   }
 
-  // The way to the whole list, beside the count and not only under the cards.
-  function signup(text, page, ref) {
-    var a = el("a", "", text);
-    a.href = page + "?signup=1&ref=listings" + (ref ? "-" + ref : "");
-    return a;
-  }
-  function seeRest(page, ref) { count.append(" ", signup("Sign up free to see the rest", page, ref)); }
+  function signupHref(page, ref) { return page + "?signup=1&ref=listings" + (ref ? "-" + ref : ""); }
   function appPage(st) { return st === "FL" ? "/" : "/" + st.toLowerCase(); }
+  var lead = document.getElementById("lLead");
+  function setLead(text) { if (lead && text) lead.textContent = text; }
+  function show(list) { box.replaceChildren(grid(list)); }
 
-  // "Listed at $1,000 / $5,000 or less". Opening bids are never mixed with prices.
+  // "Listed at $1,000 / $5,000 or less". Each card names its amount the way the source does: an opening bid is never a price.
   function drawUnder(doc) {
     var d = doc.caps[cap], age = ageDays(doc.generated_at), under = money(Number(cap)) + " or less";
     // The rows are only good for a week after their source confirmed them.
     if (!(age < 7)) return message("This list has not been updated since " + (day(doc.generated_at) || "an unknown date") + ", so it is not shown. A free account shows what is listed now.");
-    var out = [], shown = [], per = {};
-    [["amounts", "Published prices and amounts", "The amount under the name its source gives it. The total to pay may be higher."],
-      ["bids", "Opening bids and minimums", "Where bidding or an offer starts. Not a price: a property can sell for much more."]].forEach(function (g) {
-      var list = open(d[g[0]].listings).filter(function (c) { per[c.state] = (per[c.state] || 0) + 1; return per[c.state] <= 1; }), sec;
-      if (!list.length) return;
-      sec = section(g[1], plural(d[g[0]].total, "match", "matches") + " in " + plural(d[g[0]].counties, "county", "counties") + ". " + (list.length < d[g[0]].total ? "Showing " + list.length + ". " : "") + g[2]);
-      var ul = el("ul", "l-grid");
-      list.forEach(function (c) { ul.append(card(c, c.state)); });
-      sec.append(ul);
-      out.push(sec);
-      shown = shown.concat(list);
-    });
-    if (!out.length) return message("No listings at " + under + " to show right now. New lists are checked every day.");
-    var total = d.amounts.total + d.bids.total, states = new Set(shown.map(function (c) { return c.state; })).size;
-    count.textContent = plural(total, "listing matches", "listings match") + " " + under + ", counted " + day(doc.generated_at) + ". " +
-      (shown.length < total ? "This is a sample of " + shown.length + " from " + plural(states, "state", "states") + "." : "All of them are on this page.") +
-      (age > 2 ? " The list is older than usual, so some may be gone." : "");
-    if (shown.length < total) seeRest("/", "under-" + cap);
-    count.hidden = false;
-    box.replaceChildren.apply(box, out);
+    var total = d.amounts.total + d.bids.total, list = pick(open(d.amounts.listings.concat(d.bids.listings)), SHOW);
+    if (!total || !list.length) return message("No listings at " + under + " to show right now. New lists are checked every day.");
+    setLead(plural(total, "property", "properties") + " listed at " + under + " right now." +
+      (age > 2 ? " The list is older than usual, so some may be gone." : ""));
+    show(list);
   }
 
-  // Under half the county's value (2026-12-24): the count, and the sample properties that match, each with its share.
+  // Under half the county's value (2026-12-24): the count, and sample properties that match, each with its share.
   function drawHalf(doc) {
     var age = ageDays(doc.generated_at);
     if (!(age < 7)) return message("This list has not been updated since " + (day(doc.generated_at) || "an unknown date") + ", so it is not shown. A free account shows what is listed now.");
-    var per = {}, list = open(doc.listings).filter(function (c) { per[c.state] = (per[c.state] || 0) + 1; return per[c.state] <= 1; });
-    if (!doc.total) return message("No listings under half the county's value right now. New lists are checked every day.");
-    count.textContent = plural(doc.total, "property opens", "properties open") + " at under half the county's own value, in " +
-      plural(doc.counties, "county", "counties") + ", counted " + day(doc.generated_at) + "." +
-      (list.length < doc.total ? " This is a sample of " + list.length + "." : "") +
-      (age > 2 ? " The list is older than usual, so some may be gone." : "");
-    if (list.length < doc.total) seeRest("/", "half");
-    count.hidden = false;
-    if (!list.length) return box.replaceChildren();
-    var ul = el("ul", "l-grid");
-    list.forEach(function (c) {
-      var li = card(c, c.state);
-      li.querySelector(".l-amount").after(el("p", "l-share", (c.ledger === "auction" ? "Opening amount: " : "") + c.pct + "% of the county's value"));
-      ul.append(li);
-    });
-    box.replaceChildren(ul);
+    var list = pick(open(doc.listings).filter(function (c) { return c.pct; }), SHOW);
+    if (!doc.total || !list.length) return message("No listings under half the county's value to show right now. New lists are checked every day.");
+    setLead(plural(doc.total, "property opens", "properties open") + " at under half the county's own value, in " +
+      plural(doc.counties, "county", "counties") + "." + (age > 2 ? " The list is older than usual, so some may be gone." : ""));
+    show(list);
   }
 
   // Florida opening bid and sold price: medians per county, never one sale.
@@ -255,27 +261,32 @@
   function draw(doc) {
     if (view) return view === "sold" ? drawSold(doc) : view === "calendar" ? drawCalendar(doc) : view === "new" ? drawNew(doc) : view === "half" ? drawHalf(doc) : drawUnder(doc);
     if (state) {
-      var s = doc.states[state] || {}, list = one(open(s.listings));
+      var s = doc.states[state] || {}, list = one(open(s.listings)).map(function (c) { return Object.assign({ state: state }, c); });
       if (!list.length) return message("No current " + NAMES[state] + " listings to show right now. New lists are checked every day.");
-      count.textContent = totals(s) + " in " + NAMES[state] + "." + (list.length < s.available + s.auctions ? " Here is one of them." : "");
-      if (list.length < s.available + s.auctions) seeRest(appPage(state), state.toLowerCase());
-      count.hidden = false;
-      return box.replaceChildren(grid(list, state));
+      setLead(totals(s) + " in " + NAMES[state] + ".");
+      return show(list);
     }
-    var all = 0, out = [];
-    // Florida and Texas first: the most lists, and where most links point.
-    ["FL", "TX"].concat(Object.keys(NAMES).filter(function (k) { return k !== "FL" && k !== "TX"; })).forEach(function (st) {
-      var s = doc.states[st], list = s ? open(s.listings) : [];
-      if (!list.length) return;
-      all += s.available + s.auctions;
-      out.push(card(one(list)[0], st, s));
+    var pool = [];
+    Object.keys(NAMES).forEach(function (st) {
+      var s = doc.states[st], c = s && one(open(s.listings))[0];
+      if (c) pool.push(Object.assign({ state: st }, c));
     });
-    if (!out.length) return message("No listings to show right now. New lists are checked every day.");
-    count.textContent = num(all) + " properties on the lists TAXACQ follows, in " + out.length + " states.";
-    count.hidden = false;
-    var ul = el("ul", "l-grid");
-    ul.append.apply(ul, out);
-    box.replaceChildren(ul);
+    var list = pick(pool, SHOW);
+    if (!list.length) return message("No listings to show right now. New lists are checked every day.");
+    show(list);
+  }
+
+  // The lines under the button, from the home page counters (stats-v1.json). Hidden when they cannot be read.
+  var why = document.getElementById("lWhy");
+  if (why) {
+    fetch(SRC.replace(/[^/]+$/, "stats-v1.json")).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (s) {
+      if (!(s.properties > 0 && s.counties > 0 && s.states > 0) || !(ageDays(s.generated_at) < 7)) return;
+      document.getElementById("lWhyCounties").textContent = "From the public lists of " + num(s.counties) + " counties";
+      document.getElementById("lWhyAll").textContent = num(s.properties) + " properties in " + num(s.states) + " states, free to search";
+      document.getElementById("lWhyAll").hidden = !state && !view;      // the index's lead already says it
+      if (!state && !view) setLead(num(s.properties) + " properties in " + num(s.states) + " states, from the official public lists. Free to search.");
+      why.hidden = false;
+    }).catch(function () {});
   }
 
   fetch(SRC).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(draw)

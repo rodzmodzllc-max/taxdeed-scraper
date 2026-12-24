@@ -13,7 +13,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import publish_public_listings as pub  # noqa: E402
 
 TODAY = datetime.date(2026, 12, 7)
-ALLOWED = {"ledger", "county", "address", "url", "amount", "amount_label", "sale_date", "kind", "acres", "read_on",
+ALLOWED = {"ledger", "county", "address", "url", "amount", "amount_label", "sale_date", "kind", "acres", "read_on", "pct", "building",
            "list_as_of", "dated_list", "photo", "photo_year"}
 PUBLIC = ALLOWED - {"address", "url"}
 
@@ -266,7 +266,7 @@ def test_low_amount_pages_say_what_the_amount_is_not():
     sitemap = (REPO / "sitemap.xml").read_text(encoding="utf-8")
     for cap in pub.CAPS:
         t = (REPO / f"listings/{cap}-or-less.html").read_text(encoding="utf-8")
-        assert "may not be the full cost" in t and "An opening bid is not a price" in t and "This page is a sample" in t
+        assert "may not be the full cost" in t and "An opening bid is not a price" in t and "See every property free" in t
         assert f'data-cap="{cap}"' in t and "cloudflareinsights" in t and f"ref=listings-under-{cap}" in t
         assert f"/listings/{cap}-or-less" in index and f"https://taxacq.com/listings/{cap}-or-less<" in sitemap
 
@@ -317,3 +317,54 @@ def test_under_half_counts_comparable_amounts_and_never_publishes_the_value():
     assert all(set(c) <= PUBLIC | {"state", "pct"} for c in h["listings"])
     assert not any(k in c for c in h["listings"] for k in ("market", "assessed", "value", "address", "url"))
     assert {c["pct"] for c in h["listings"]} <= {40, 15, 2}
+
+
+def test_every_counted_page_has_a_sample():
+    """2026-12-24: /listings/under-half said "1,503 properties" and "a sample of 0": the one example per state was a
+    low amount that was not under half. The example is now a low amount that is also under half when one exists."""
+    fl = ([auction(i, 3000, county=f"C{i % 5}") for i in range(40)]                     # low, no county value
+          + [auction(100 + i, 20000, county="Big", market=90000) for i in range(30)]    # under half, not low
+          + [auction(200, 900, county="Small", market=10000)])                          # low and under half
+    tx = ([auction(300 + i, 800, state="TX", county="Bexar") for i in range(10)]
+          + [auction(400, 4000, state="TX", county="Harris", market=50000)])
+    rows = {"FL": fl, "TX": tx}
+    under, half = pub.build_under(rows, TODAY, "n"), pub.build_half(rows, TODAY, "n")
+    assert half["total"] == 32 and half["listings"]
+    assert {c["state"] for c in half["listings"]} == {"FL"}
+    assert not pub.empty_samples(under, half)
+    assert pub.empty_samples(under, {**half, "listings": []}) == ["/listings/under-half"]
+    for cap in pub.CAPS:
+        assert any(g["listings"] for g in under["caps"][str(cap)].values()), cap
+
+
+def test_the_half_page_never_says_a_sample_of_zero():
+    """The teaser pages (2026-12-24) say no "sample of N" at all: a page with nothing to show says so instead."""
+    js = (REPO / "listings/listings.js").read_text(encoding="utf-8")
+    assert "This is a sample of" not in js
+    assert 'if (!doc.total || !list.length) return message("No listings under half' in js
+
+
+def test_cards_carry_the_share_of_value_and_a_building_but_never_the_figures_behind_them():
+    """Teaser cards (owner, 2026-12-24): the amount as a whole percent of the county's value, and whether the roll
+    records a building. Never the value, the year built, the living area or the improvement value."""
+    c = pub.listing(row(market=50000, year_built=1978, living_area=1200, improvement_value=40000))
+    assert c["pct"] == 20 and c["building"] is True
+    shown = {str(v) for v in pub.public_card(c).values()}
+    assert not {"50000", "1978", "1200", "40000"} & shown
+    assert "pct" not in pub.listing(row(market=5000))                      # amount above the value: no share
+    assert "pct" not in pub.listing(row(market=500))                       # a county value under $1,000 is left out
+    assert "pct" not in pub.listing(row(market=50000, purchase_amount_kind="PUBLISHED_AMOUNT_KIND_UNSPECIFIED"))
+    assert "building" not in pub.listing(row(improvement_value=500))       # a shed-sized value is not a building
+
+
+def test_sample_pages_are_minimal():
+    """Owner, 2026-12-24: a headline, one line, a few cards and one sign-up button; nothing else above the button."""
+    for p in (REPO / "listings").glob("*.html"):
+        if p.stem in ("sale-calendar", "new-this-week", "florida-sold-prices"):
+            continue
+        t = p.read_text(encoding="utf-8")
+        top = t[t.index('<div class="l-teaser">'):t.index('<div class="l-cta">')]
+        assert top.count("<h1>") == 1 and top.count("<p ") == 2 and "<nav" not in top and "l-know" not in t, p
+        assert t.count("See every property free") == 1 and "?signup=1&amp;ref=listings" in t[t.index('<div class="l-cta">'):], p
+    js = (REPO / "listings/listings.js").read_text(encoding="utf-8")
+    assert "var SHOW = 4;" in js and "Address, parcel, map outline and county link: free with an account" in js

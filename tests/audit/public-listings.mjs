@@ -81,25 +81,28 @@ for (const w of [390, 1280]) {
   check('valuesAreText', text.includes('<img src=x') && !(await pg.evaluate(() => window.__x)));
   // An older file still carries them; the page never shows the address or the official link.
   check('addressAndOfficialLinkNeedAnAccount', !text.includes('1 TEST ST') && !(await pg.locator('main').innerHTML()).includes('example.gov')
-    && (await pg.locator('.l-link').evaluateAll(a => a.map(x => x.getAttribute('href')))).join() === '/?signup=1&ref=listings-fl', text);
+    && (await pg.locator('.l-locked').evaluateAll(a => a.map(x => x.getAttribute('href')))).join() === '/?signup=1&ref=listings-fl'
+    && text.includes('Address, parcel, map outline and county link: free with an account'), text);
   check('amountNamed', text.includes('Opening bid') && text.includes('$2,500'));
-  check('countLine', (await pg.locator('#lCount').innerText()).startsWith('1,869 properties going to auction and 189 properties on available lists in Florida'), await pg.locator('#lCount').innerText());
+  check('countLine', (await pg.locator('#lLead').innerText()).startsWith('1,869 properties going to auction and 189 properties on available lists in Florida'), await pg.locator('#lLead').innerText());
 }
 {
   const pg = await open('listings/index.html?utm_source=Facebook&utm_medium=organic&utm_campaign=dec26_dyk1', { w: 375 });
-  check('indexStates', (await pg.locator('.l-card h2').allInnerTexts()).join() === 'Florida,Louisiana,Michigan', await pg.locator('.l-card h2').allInnerTexts());
-  check('parishAndNoPrice', /East Baton Rouge Parish, LA[\s\S]*No price published/.test(await pg.locator('#listings').innerText()));
-  check('datedListNotCalledAvailable', (await pg.locator('.l-card').nth(1).innerText()).includes('4,520 properties on the adjudicated property list'));
+  const places = (await pg.locator('.l-card .l-place').allInnerTexts()).map(x => x.slice(-2)).sort().join();
+  check('indexStates', places === 'FL,LA,MI', places);
+  const la = await pg.locator('.l-card', { hasText: 'East Baton Rouge' }).innerText();
+  check('parishAndNoPrice', /East Baton Rouge Parish, LA[\s\S]*No price published/.test(la), la);
+  check('datedListNotCalledAvailable', la.includes('On the adjudicated property list') && !la.includes('Available now'), la);
   check('noSidewaysScroll', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   check('utmKept', (await pg.evaluate(() => JSON.parse(localStorage.getItem('tdw_ref_v1')).ref)) === 'facebook-dec26_dyk1');
 }
 {
   // An older file with 12 for a state still shows 1, and the way to the rest is an account.
   const pg = await open('listings/mi.html');
-  check('onePerState', await pg.locator('.l-card').count() === 1 && (await pg.locator('#lCount').innerText()).includes('Here is one of them'), await pg.locator('#lCount').innerText());
+  check('onePerState', await pg.locator('.l-card').count() === 1 && (await pg.locator('#lLead').innerText()).includes('in Michigan'), await pg.locator('#lLead').innerText());
   const ix = await open('listings/index.html');
   check('onePerStateOnIndex', await ix.locator('.l-card').count() === 3);
-  check('restNeedsAnAccount', (await ix.locator('.l-link').evaluateAll(a => a.map(x => x.getAttribute('href')))).join() === '/?signup=1&ref=listings-fl,/la?signup=1&ref=listings-la,/mi?signup=1&ref=listings-mi');
+  check('restNeedsAnAccount', (await ix.locator('.l-locked').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort().join() === '/?signup=1&ref=listings-fl,/la?signup=1&ref=listings-la,/mi?signup=1&ref=listings-mi');
   const un = await open('listings/5000-or-less.html');
   check('onePerStateUnder', await un.locator('.l-card').count() === 1, await un.locator('.l-card').count());
 }
@@ -107,10 +110,12 @@ check('emptyStateSaysSo', (await (await open('listings/wy.html')).locator('#list
 check('failureSaysSo', (await (await open('listings/tx.html', { down: true })).locator('#listings').innerText()).startsWith('The listings could not be loaded'));
 for (const w of [1280, 390]) {
   const pg = await open('listings/1000-or-less.html', { w });
-  const count = await pg.locator('#lCount').innerText(), secs = await pg.locator('.l-state').allInnerTexts();
-  check('underCount' + w, count.startsWith('47 listings match $1,000 or less, counted ') && count.includes('a sample of 2 from 2 states') && count.includes('Sign up free'), count);
-  check('underBidsApart' + w, secs.length === 2 && secs[0].includes('$245') && !secs[0].includes('Opening bid') && secs[1].includes('Opening bid') && secs[1].includes('Not a price'), secs);
-  check('underPassedHidden' + w, !secs.join().includes('PASSED SALE'));
+  const count = await pg.locator('#lLead').innerText(), cards = await pg.locator('.l-card').allInnerTexts();
+  check('underCount' + w, count === '47 properties listed at $1,000 or less right now.', count);
+  const ok = cards.find(c => c.includes('$245')) || '', bid = cards.find(c => c.includes('$900')) || '';
+  check('underBidsNamed' + w, cards.length === 2 && ok.includes('Published amount') && !ok.includes('Opening bid') && bid.includes('Opening bid')
+    && (await pg.locator('main').innerText()).includes('An opening bid is not a price'), cards);
+  check('underPassedHidden' + w, !cards.join().includes('PASSED SALE'));
   check('underNoSidewaysScroll' + w, await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const s = await open('listings/florida-sold-prices.html', { w });
   const t = await s.locator('main').innerText();
@@ -127,7 +132,7 @@ for (const w of [1280, 390]) {
 }
 check('calendarTooOldNotShown', (await (await open('listings/sale-calendar.html', { age: 8 })).locator('#listings').innerText()).startsWith('These dates have not been updated since'));
 check('calendarFailureSaysSo', (await (await open('listings/sale-calendar.html', { down: true })).locator('#listings').innerText()).startsWith('The sale dates could not be loaded'));
-check('underOldSaysSo', (await (await open('listings/1000-or-less.html', { age: 3 })).locator('#lCount').innerText()).includes('older than usual'));
+check('underOldSaysSo', (await (await open('listings/1000-or-less.html', { age: 3 })).locator('#lLead').innerText()).includes('older than usual'));
 check('underTooOldNotShown', (await (await open('listings/1000-or-less.html', { age: 8 })).locator('#listings').innerText()).startsWith('This list has not been updated since'));
 check('underFailureSaysSo', (await (await open('listings/1000-or-less.html', { down: true })).locator('#listings').innerText()).startsWith('The listings could not be loaded'));
 for (const w of [390, 1280]) {
@@ -135,7 +140,8 @@ for (const w of [390, 1280]) {
   const t = await pg.locator('main').innerText();
   check('halfCount-' + w, /3,193 properties open at under half the county's own value, in 61 counties/.test(t), t.slice(0, 400));
   check('halfOnePerState-' + w, await pg.locator('#listings .l-card').count() === 2);
-  check('halfShare-' + w, (await pg.locator('#listings .l-share').allInnerTexts()).join('|') === "Opening amount: 9% of the county's value|40% of the county's value");
+  check('halfShare-' + w, (await pg.locator('#listings .l-share').allInnerTexts()).join('|') === "9% of the county's value|40% of the county's value");
+  check('halfNoSampleOfZero-' + w, !/sample of/i.test(t));
   check('halfSaysWhereBiddingStarts-' + w, t.includes('The opening amount is where bidding starts; the final price is set at the sale.'));
   check('halfIsText-' + w, !(await pg.evaluate(() => window.__x)) && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
@@ -170,6 +176,23 @@ check('soldFailureSaysSo', (await (await open('listings/florida-sold-prices.html
     check('previewNeverShown ' + page + ' ' + w, !(await pg.locator('#authStrip').isVisible()) && await pg.locator('#authGate .ap-card').count() === 0
       && !(await pg.locator('.auth-preview-note').isVisible()) && !(await pg.locator('#authStats').isVisible()));
   }
+}
+// The minimal sample pages (owner, 2026-12-24): a few cards, then one sign-up button that is in view without scrolling
+// on a desktop and stays in view on a phone; an ad's ref is kept as the visitor's source.
+for (const [path, w] of [['listings/index.html', 1280], ['listings/under-half.html', 1280], ['listings/fl.html', 1280], ['listings/index.html', 375], ['listings/under-half.html', 375]]) {
+  const pg = await open(path, { w });
+  const btn = pg.locator('.l-cta .l-big'), box = await btn.boundingBox();
+  check(`teaserButtonInView ${path} ${w}`, await btn.count() === 1 && box && box.y + box.height <= 850 && box.y >= 0, box);
+  check(`teaserFewCards ${path} ${w}`, (await pg.locator('.l-card').count()) <= 6 && await pg.locator('main table, main select, main input').count() === 0);
+}
+{
+  const pg = await open('listings/under-half.html?ref=fb-halfad');
+  check('adRefKept', (await pg.evaluate(() => JSON.parse(localStorage.getItem('tdw_ref_v1')).ref)) === 'fb-halfad'
+    && (await pg.locator('.l-cta .l-big').getAttribute('href')) === '/?signup=1&ref=listings-half');
+  const es = await open('listings/index.html?lang=es', { wait: 1500 });
+  const t = await es.locator('.l-teaser').innerText();
+  check('teaserInSpanish', t.includes('Vea todas las propiedades gratis') || t.includes('VEA TODAS LAS PROPIEDADES GRATIS'), t.slice(0, 600));
+  check('teaserLockedInSpanish', t.includes('gratis con una cuenta') && !/free with an account|See every property|Available now/i.test(t), t.slice(0, 600));
 }
 check('noPageErrors', errors.length === 0, errors);
 await b.close();

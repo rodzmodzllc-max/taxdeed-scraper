@@ -63,46 +63,74 @@ def signup(text: str, heading: str, ref: str) -> str:
 </section>"""
 
 
+LOCK = ('<svg class="l-lock-i" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">'
+        '<path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>')
+
+
+def teaser(*, title: str, desc: str, rel: str, trail: list[tuple[str, str]], h1: str, lead: str, data: str,
+           signup_url: str, signin_url: str = "/", note: str = "", below: str = "") -> str:
+    """Every sample page (owner, 2026-12-24: "very minimal ... make them want to go into it and sign up"): a headline, one
+    line, 3 to 6 sample cards, one sign-up button. The address, parcel, map outline and county link stay behind the
+    account. Everything else (other lists, the fine print) sits below the button."""
+    return f"""{doc_head(title, desc, rel, trail)}<div class="l-teaser">
+<h1>{g.esc(h1)}</h1>
+<p class="g-lead l-lead" id="lLead">{g.esc(lead)}</p>
+<div id="listings" {data} aria-live="polite"><p class="g-none">Loading listings…</p></div>
+<noscript><p>This page needs JavaScript to show the listings. The <a href="/guides/">county guides</a> work without it.</p></noscript>
+<div class="l-cta"><a class="l-big" href="{signup_url}">See every property free</a></div>
+<p class="l-cta-note">A free account opens the address, parcel number, map outline and county link of every property. <a href="{signin_url}">Sign in</a></p>
+<ul class="l-why" id="lWhy" hidden><li id="lWhyCounties"></li><li>Lists checked every day</li><li id="lWhyAll"></li></ul>
+<p class="l-count" id="lCount" hidden></p>
+</div>
+{below}<p class="g-disclaimer">{g.esc(DISCLAIMER_NOTE)}{(" " + g.esc(note)) if note else ""}</p>
+{g.foot()}"""
+
+
+def browse(states: dict[str, str], skip: str = "") -> str:
+    """Below the button: the other sample pages, one short line each."""
+    menu = "".join(f'<li><a href="/listings/{k.lower()}">{g.esc(n)}</a></li>' for k, n in states.items()
+                   if k not in NO_LISTINGS and k != skip)
+    return (f'<nav class="l-browse" aria-label="Listings by state"><p class="l-browse-h">By state</p><ul>{menu}</ul></nav>\n'
+            + other_pages(skip).replace('<nav aria-label="More lists"><ul class="g-list">',
+                                        '<nav class="l-browse" aria-label="More lists"><p class="l-browse-h">More lists</p><ul>') + "\n")
+
+
+def state_names() -> dict[str, str]:
+    doc = json.loads(g.GUIDE_JSON.read_text(encoding="utf-8"))
+    return {k: doc["states"][k]["name"] for k in sorted(doc["states"], key=lambda s: doc["states"][s]["name"])}
+
+
 def under_page(cap: int) -> str:
     money, rel = f"${cap:,}", f"/listings/{slug(cap)}"
-    h1 = f"Tax-sale properties listed at {money} or less"
-    trail = [("Listings", "/listings/"), (f"{money} or less", rel)]
+    h1 = f"Tax-sale property listed at {money} or less"
     desc = (f"How many tax-sale and land bank properties have a published amount of {money} or less, with examples. "
             "Opening bids are kept apart from prices.")
-    return f"""{doc_head(f"{h1} — {g.BRAND}", desc, rel, trail)}{g.crumbs([trail[0], (trail[1][0], "")])}<h1>{g.esc(h1)}</h1>
-<p class="g-lead">From county, land bank and state lists. A free account opens the address and the official page of each one.</p>
-<div class="l-know"><p><strong>The published amount may not be the full cost.</strong> Fees, taxes and recording costs may be added. Ask the office for the total before you pay anything.</p>
-<p><strong>An opening bid is not a price.</strong> It is where bidding starts, and a property can sell for much more. Opening bids are in their own section below.</p></div>
-<p class="l-count" id="lCount" hidden></p>
-{other_pages(slug(cap))}
-<div id="listings" data-view="under" data-cap="{cap}" aria-live="polite"><p class="g-none">Loading listings…</p></div>
-<noscript><p>This page needs JavaScript to show the listings. The <a href="/guides/">county guides</a> work without it.</p></noscript>
-{signup("This page is a sample. A free account opens the rest, with the address, the official page and the steps to buy. No card, no approval wait.", "See the whole list", f"under-{cap}")}
-<p class="g-note"><a href="/listings/">Listings by state</a></p>
-<p class="g-disclaimer">{g.esc(DISCLAIMER_NOTE)} Left out of this page and its counts: homestead properties, amounts under ${pub.MIN_AMOUNT}, and some lists shown only to signed-in members.</p>
-{g.foot()}"""
+    return teaser(title=f"Tax-sale properties listed at {money} or less — {g.BRAND}", desc=desc, rel=rel,
+                  trail=[("Listings", "/listings/"), (f"{money} or less", rel)], h1=h1,
+                  lead=f"Published amounts of {money} or less, from county, land bank and state lists.",
+                  data=f'data-view="under" data-cap="{cap}"', signup_url=f"/?signup=1&amp;ref=listings-under-{cap}",
+                  below=browse(state_names()).replace(f'<li><a href="/listings/{slug(cap)}">{g.esc("Listed at " + money + " or less")}</a></li>', ""),
+                  note=("The published amount may not be the full cost: fees, taxes and recording costs may be added. "
+                        "An opening bid is not a price: it is where bidding starts, and a property can sell for much more. "
+                        f"Left out: homestead properties, amounts under ${pub.MIN_AMOUNT}, and some lists shown only to signed-in members."))
 
 
 def half_page() -> str:
     """Under half the county's value (2026-12-24): the live count and the sample, read from half-v1.json."""
     rel = f"/listings/{HALF_SLUG}"
-    h1 = "Tax-sale properties under half the county's value"
-    trail = [("Listings", "/listings/"), ("Under half the county's value", rel)]
     desc = ("How many tax-sale and county-held properties open at under half of the county's own value, counted every "
             "day from the official lists, with examples.")
-    return f"""{doc_head(f"{h1} — {g.BRAND}", desc, rel, trail)}{g.crumbs([trail[0], (trail[1][0], "")])}<h1>{g.esc(h1)}</h1>
-<p class="g-lead">The opening amount or the county's price, next to the county's own value for the same property. Counted from the official county lists every day.</p>
-<div class="l-know"><p><strong>The opening amount is where bidding starts; the final price is set at the sale.</strong> At an auction a property can sell for much more.</p>
-<p><strong>The county's value is the tax roll's figure</strong>, named on each property the way the county names it. It is not an appraisal, and a county value under ${pub.HALF_MIN_VALUE:,} is left out.</p>
-<p><strong>The published amount may not be the full cost.</strong> Fees, taxes and recording costs may be added. Ask the office for the total before you pay anything.</p></div>
-<p class="l-count" id="lCount" hidden></p>
-{other_pages(HALF_SLUG)}
-<div id="listings" data-view="half" aria-live="polite"><p class="g-none">Loading listings…</p></div>
-<noscript><p>This page needs JavaScript to show the listings. The <a href="/guides/">county guides</a> work without it.</p></noscript>
-{signup("This page is a sample. A free account opens the rest, with the address, the official page, the county's value and the steps to buy. No card, no approval wait.", "See every one", "half")}
-<p class="g-note"><a href="/listings/">Listings by state</a></p>
-<p class="g-disclaimer">{g.esc(DISCLAIMER_NOTE)} Left out of this page and its counts: homestead properties, amounts under ${pub.MIN_AMOUNT}, amounts whose kind the source does not state, and some lists shown only to signed-in members.</p>
-{g.foot()}"""
+    return teaser(title=f"Tax-sale properties under half the county's value — {g.BRAND}", desc=desc, rel=rel,
+                  trail=[("Listings", "/listings/"), ("Under half the county's value", rel)],
+                  h1="Opening at under half the county's value",
+                  lead="Properties whose opening amount or price is under half of the county's own value.",
+                  data='data-view="half"', signup_url="/?signup=1&amp;ref=listings-half",
+                  below=browse(state_names(), HALF_SLUG),
+                  note=("The opening amount is where bidding starts; the final price is set at the sale. The county's "
+                        f"value is the tax roll's figure, not an appraisal, and a county value under ${pub.HALF_MIN_VALUE:,} "
+                        "is left out. The published amount may not be the full cost. Left out: homestead properties, "
+                        f"amounts under ${pub.MIN_AMOUNT}, amounts whose kind the source does not state, and some lists "
+                        "shown only to signed-in members."))
 
 
 def calendar_page() -> str:
@@ -179,31 +207,17 @@ def page(doc: dict, st: str | None) -> str:
     title = (f"{name} tax-sale property listings — {g.BRAND}" if st
              else f"Real tax-sale property listings, by state — {g.BRAND}")
     desc = (f"How many {name} tax-sale properties are listed now, with a real example. A free account opens the full list."
-            if st else "How many tax-sale properties are listed now in each state, with a real example. A free account opens the full lists.")
+            if st else "How many tax-sale properties are listed now in each state, with real examples. A free account opens the full lists.")
     trail = [("Listings", "/listings/")] + ([(name, rel)] if st else [])
-    head = doc_head(title, desc, rel, trail)
-    here = ' aria-current="page"'
-    menu = "".join(f'<li><a href="/listings/{k.lower()}"{here if k == st else ""}>{g.esc(n)}</a></li>'
-                   for k, n in states.items() if k not in NO_LISTINGS)
     signup_url = g.app_page(st or "FL") + "?signup=1&amp;ref=listings" + (f"-{st.lower()}" if st else "")
-    where = name or "every state"
-    h1 = f"{name} tax-sale listings" if st else "Real tax-sale listings, right now"
-    guide = (f'<p class="g-note">New to this? <a href="/guides/{st.lower()}/">How to buy tax-sale property in {g.esc(name)}</a></p>'
+    guide = (f'<p class="g-note">New to this? <a href="/guides/{st.lower()}/">How to buy tax-sale property in {g.esc(name)}</a></p>\n'
              if st else "")
-    return f"""{head}{g.crumbs(trail[:-1] + [(trail[-1][0], "")]) if st else ""}<h1>{g.esc(h1)}</h1>
-<p class="g-lead">{"One real example" if st else "One real example from each state"}. A free account opens every property, with its address and official page.</p>
-<p class="l-count" id="lCount" hidden></p>
-<nav aria-label="Listings by state"><ul class="g-list">{menu}</ul></nav>{"" if st else chr(10) + other_pages()}
-<div id="listings" data-state="{st or ""}" aria-live="polite"><p class="g-none">Loading listings…</p></div>
-<noscript><p>This page needs JavaScript to show the listings. The <a href="/guides/">county guides</a> work without it.</p></noscript>
-<section class="g-cta" aria-labelledby="g-cta-h">
-<h2 id="g-cta-h">See the full list for {g.esc(where)}</h2>
-<p>Search, a map, a watchlist and the steps to buy. No card, no approval wait.</p>
-<a class="g-primary" href="{signup_url}">Create a free account</a>
-<a class="g-secondary" href="{g.app_page(st or "FL")}">Sign in</a>
-</section>
-{guide}<p class="g-disclaimer">{g.esc(DISCLAIMER_NOTE)}</p>
-{g.foot()}"""
+    return teaser(title=title, desc=desc, rel=rel, trail=trail,
+                  h1=f"{name} tax-sale property" if st else "Tax-sale property, straight from the county",
+                  lead=(f"Auctions and county-held land in {name}, from the official public lists." if st
+                        else "Auctions and county-held land from official public lists, in one free search."),
+                  data=f'data-state="{st or ""}"', signup_url=signup_url, signin_url=g.app_page(st or "FL"),
+                  below=guide + browse(states, st or ""))
 
 
 def build() -> dict[Path, str]:
