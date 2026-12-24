@@ -27,7 +27,8 @@ for (const vp of [{ width: 360, height: 740 }, { width: 1280, height: 900 }]) {
   check(t + 'sort-available', (await sorts(pg)).join() === 'county,bidAsc,bidDesc', await sorts(pg));
   await pg.click('#filtersToggle'); await pg.waitForTimeout(300);
   let v = await visible(pg);
-  check(t + 'available-few-filters', v.length <= 6 && v.includes('bidMinInput') && v.includes('bidMaxInput') && v.includes('acreageMin') && v.includes('acqStateFilter') && !v.includes('saleFromFilter'), v);
+  // 2026-12-24: "What is on it" and "Accessible" were added on purpose (+2 each).
+  check(t + 'available-few-filters', v.length <= 8 && v.includes('propertyKindFilter') && v.includes('accessibleOnly') && v.includes('bidMinInput') && v.includes('bidMaxInput') && v.includes('acreageMin') && v.includes('acqStateFilter') && !v.includes('saleFromFilter'), v);
   check(t + 'filters-no-overflow', await overflow(pg) <= 1, await overflow(pg));
   // The handles sit on the line (they hung below it), and both can be dragged.
   const drag = async (id, from, to) => {
@@ -75,7 +76,7 @@ for (const vp of [{ width: 360, height: 740 }, { width: 1280, height: 900 }]) {
   const n1 = await pg.evaluate(() => window.__tdwLastRender.rows.length), chip = await pg.evaluate(() => document.getElementById('filterChips').textContent);
   await pg.click('#filtersResetAll'); await pg.waitForTimeout(500);
   check(t + 'has-a-price', n1 < n0 && n1 > 0 && /Has a price/.test(chip) && !(await pg.isChecked('#hasPriceOnly')) && await pg.evaluate(() => window.__tdwLastRender.rows.length) === n0, { n0, n1, chip });
-  check(t + 'auction-filters', v.includes('saleFromFilter') && v.includes('soonOnly') && !v.includes('acqStateFilter') && v.length <= 8, v);
+  check(t + 'auction-filters', v.includes('saleFromFilter') && v.includes('soonOnly') && v.includes('propertyKindFilter') && v.includes('accessibleOnly') && !v.includes('acqStateFilter') && v.length <= 10, v);
   await pg.context().close();
 
   // A lien costs far less than a property, so its handles stand on smaller amounts.
