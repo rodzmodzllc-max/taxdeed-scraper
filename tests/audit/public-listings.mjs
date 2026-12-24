@@ -15,7 +15,7 @@ const check = (name, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + name +
 const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const L = (o = {}) => ({ ledger: 'available', county: 'Leon', address: '1 TEST ST', url: 'https://example.gov/a', amount: 2500, amount_label: 'Opening bid', read_on: day(-1), ...o });
 const DOC = { generated_at: new Date().toISOString(), states: {
-  FL: { available: 189, auctions: 1869, listings: [L({ ledger: 'auction', sale_date: day(-3), county: 'PASSED SALE' }), L({ county: '<img src=x onerror=window.__x=1>' })] },
+  FL: { available: 189, auctions: 1869, listings: [L({ ledger: 'auction', sale_date: day(-3), county: 'PASSED SALE' }), L({ county: '<img src=x onerror=window.__x=1>' })], extras: [L({ county: 'Built FL', building: true, pct: 12, kind: 'Single Family' })] },
   LA: { available: 4520, auctions: 0, listings: [L({ county: 'East Baton Rouge', dated_list: true, amount: undefined, list_as_of: '2026-05-06' })] },
   MI: { available: 400, auctions: 30, listings: [...Array(6)].map((_, i) => L({ ledger: 'auction', sale_date: day(9), address: 'A' + i })).concat([...Array(6)].map((_, i) => L({ address: 'B' + i }))) },
   WY: { available: 0, auctions: 0, listings: [] } } };
@@ -40,7 +40,7 @@ const NEW = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString()
   PA: { total: 538, members_only: 0, counties: [{ county: 'Erie', available: 538, auctions: 0, added: true }] } } });
 // Under half the county's value (2026-12-24): a count and the matching sample, each with its share; never the value itself.
 const HALF = n => ({ generated_at: new Date(Date.now() - n * 864e5).toISOString(), share: 0.5, min_value: 1000, total: 3193, counties: 61, states: 9,
-  listings: [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900, pct: 9 }), L({ state: 'FL', county: 'Second FL' }), L({ state: 'TX', county: '<img src=x onerror=window.__x=1>', pct: 40, amount_label: 'Purchase price' })] });
+  listings: [L({ state: 'FL', ledger: 'auction', sale_date: day(9), amount: 900, pct: 9 }), L({ state: 'FL', county: 'Second FL' }), L({ state: 'FL', county: 'Third FL', pct: 30 }), L({ state: 'TX', county: '<img src=x onerror=window.__x=1>', pct: 40, amount_label: 'Purchase price' })] });
 const errors = [];
 const open = async (path, opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: opts.w || 1280, height: 850 } });
@@ -76,12 +76,14 @@ for (const w of [390, 1280]) {
 {
   const pg = await open('listings/fl.html');
   const text = await pg.locator('#listings').innerText();
-  check('cardsDrawn', await pg.locator('.l-card').count() === 1, await pg.locator('.l-card').count());
+  // The state's example, plus a card with a building and a share of the county's value (owner, 2026-12-24).
+  check('cardsDrawn', await pg.locator('.l-card').count() === 2, await pg.locator('.l-card').count());
+  check('stateShowsBuildingAndShare', /Building on record[\s\S]*12% of the county's value/.test(await pg.locator('.l-card', { hasText: 'Built FL' }).innerText()));
   check('passedSaleHidden', !text.includes('PASSED SALE'));
   check('valuesAreText', text.includes('<img src=x') && !(await pg.evaluate(() => window.__x)));
   // An older file still carries them; the page never shows the address or the official link.
   check('addressAndOfficialLinkNeedAnAccount', !text.includes('1 TEST ST') && !(await pg.locator('main').innerHTML()).includes('example.gov')
-    && (await pg.locator('.l-locked').evaluateAll(a => a.map(x => x.getAttribute('href')))).join() === '/?signup=1&ref=listings-fl'
+    && (await pg.locator('.l-locked').evaluateAll(a => a.map(x => x.getAttribute('href')))).every(h => h === '/?signup=1&ref=listings-fl')
     && text.includes('Address, parcel, map outline and county link: free with an account'), text);
   check('amountNamed', text.includes('Opening bid') && text.includes('$2,500'));
   check('countLine', (await pg.locator('#lLead').innerText()).startsWith('1,869 properties going to auction and 189 properties on available lists in Florida'), await pg.locator('#lLead').innerText());
@@ -90,6 +92,7 @@ for (const w of [390, 1280]) {
   const pg = await open('listings/index.html?utm_source=Facebook&utm_medium=organic&utm_campaign=dec26_dyk1', { w: 375 });
   const places = (await pg.locator('.l-card .l-place').allInnerTexts()).map(x => x.slice(-2)).sort().join();
   check('indexStates', places === 'FL,LA,MI', places);
+  check('indexShowsBuildingAndShare', await pg.locator('.l-card', { hasText: 'Building on record' }).count() === 1 && await pg.locator('.l-card .l-share').count() >= 1);
   const la = await pg.locator('.l-card', { hasText: 'East Baton Rouge' }).innerText();
   check('parishAndNoPrice', /East Baton Rouge Parish, LA[\s\S]*No price published/.test(la), la);
   check('datedListNotCalledAvailable', la.includes('On the adjudicated property list') && !la.includes('Available now'), la);
@@ -139,8 +142,10 @@ for (const w of [390, 1280]) {
   const pg = await open('listings/under-half.html', { w });
   const t = await pg.locator('main').innerText();
   check('halfCount-' + w, /3,193 properties open at under half the county's own value, in 61 counties/.test(t), t.slice(0, 400));
-  check('halfOnePerState-' + w, await pg.locator('#listings .l-card').count() === 2);
-  check('halfShare-' + w, (await pg.locator('#listings .l-share').allInnerTexts()).join('|') === "9% of the county's value|40% of the county's value");
+  // Up to 3 of a state on this page only (owner, 2026-12-24), a new state first; a match without a share is never shown.
+  check('halfFillsFromOneState-' + w, await pg.locator('#listings .l-card').count() === 3);
+  check('halfShare-' + w, (await pg.locator('#listings .l-share').allInnerTexts()).join('|') === "9% of the county's value|40% of the county's value|30% of the county's value",
+    await pg.locator('#listings .l-share').allInnerTexts());
   check('halfNoSampleOfZero-' + w, !/sample of/i.test(t));
   check('halfSaysWhereBiddingStarts-' + w, t.includes('The opening amount is where bidding starts; the final price is set at the sale.'));
   check('halfIsText-' + w, !(await pg.evaluate(() => window.__x)) && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
