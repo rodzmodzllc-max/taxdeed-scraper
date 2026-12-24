@@ -3595,7 +3595,7 @@ function openingPctInfo(p) {
   const pct = raw < 1 ? "under 1" : String(Math.round(raw));
   const auction = p.source === "auction";
   return {
-    pct: raw, text: `${auction ? "Opening amount" : amountInfo(p).label}: ${pct}% of the county's value`,
+    pct: raw, what: auction ? "Opening amount" : amountInfo(p).label, share: `${pct}% of the county's value`,
     label: valueLabel(p), value: fmtShort(marketOf(p)),
     note: auction ? "Bidding starts here; the final price is set at the sale." : "The amount the county publishes; fees and recording costs may be added.",
   };
@@ -3606,7 +3606,7 @@ function openingPctHtml(p, plain) {
   const o = openingPctInfo(p);
   if (!o) return "";
   const label = plain ? plainValueLabel(o.label).label : o.label;
-  return `<div class="opening-pct" data-opening-pct="${Math.round(o.pct)}"><b>${esc(o.text)}</b><span class="op-value"><span>${esc(label)}</span> <span>${esc(o.value)}</span></span><span class="op-note">${esc(o.note)}</span></div>`;
+  return `<div class="opening-pct" data-opening-pct="${Math.round(o.pct)}"><b><span>${esc(o.what)}</span>: <span>${esc(o.share)}</span></b><span class="op-value"><span>${esc(label)}</span> <span>${esc(o.value)}</span></span><span class="op-note">${esc(o.note)}</span></div>`;
 }
 const bidDisplay = p => (hasPublishedBid(p) ? fmtMoney(p.bid) : "Not published");
 // Phase 65 / 71: the deed/LAFT CARD always shows the bid as a whole dollar,
