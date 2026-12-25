@@ -140,3 +140,74 @@ def test_mngeo_now_reaches_the_opt_in_counties_with_listings_but_not_hennepin():
     assert src.enrichment.id_rule == "exact" and src.enrichment.county_field == "co_name"
     where = EP.query_where_clauses(src.enrichment, "St. Louis", ["123-4567-89012"])
     assert where == ["UPPER(co_name) = 'ST. LOUIS' AND (county_pin IN ('123-4567-89012'))"]
+
+
+# --- Venango writes a comma inside its one parcel number (2026-12-24) ----------------
+
+import json  # noqa: E402
+
+import parcel_boundary_refresh as R  # noqa: E402
+from harvesters.boundary import plan as PL  # noqa: E402
+
+_META = {"geometryType": "esriGeometryPolygon", "objectIdField": "OBJECTID", "supportedQueryFormats": "JSON, geoJSON"}
+
+
+class _Resp:
+    def __init__(self, body):
+        self.body = json.dumps(body).encode()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        return self.body
+
+
+def _sq(x, y, h=0.0003):
+    return {"type": "Polygon", "coordinates": [[[x, y], [x + h, y], [x + h, y + h], [x, y + h], [x, y]]]}
+
+
+def _opener(features):
+    def opener(req, timeout):
+        if req.full_url.endswith("?f=json"):
+            return _Resp(_META)
+        return _Resp({"type": "FeatureCollection", "features": features})
+    return opener
+
+
+def _read_and_plan(sid, county, field, parcel, layer_value):
+    src = S.SOURCES[sid]
+    rows = [{"id": "p1", "state": "PA", "county": county, "parcel": parcel}]
+    recs, _ = R.layer_records(src, rows)
+    status, feats, counts = R.layer_read(src, recs, sleep=lambda s: None, opener=_opener(
+        [{"type": "Feature", "properties": {field: layer_value, "OBJECTID": 7}, "geometry": _sq(-79.8, 41.4)}]))
+    plan = PL.plan_refresh(recs, feats, {}, src, read_status=status, observed_at="2026-12-24T00:00:00Z")
+    return status, counts, plan
+
+
+def test_venango_treats_the_comma_as_part_of_its_one_parcel_number():
+    number = "12,345.-678..-901"          # synthetic, in Venango's own shape
+    status, counts, plan = _read_and_plan("pa_venango_pasda_parcels", "Venango", "ParcelNumb", number, number)
+    assert status == "COMPLETE" and "MULTI_PARCEL_FEATURE" not in counts
+    assert [r["property_id"] for r in plan["rows"]] == ["p1"]
+    assert plan["rows"][0]["source_feature_id"] == "7"
+
+
+def test_venango_still_refuses_every_other_separator():
+    number = "12,345.-678..-901"
+    for joined in (number + " / 12,345.-678..-902", number + "; 12,345.-678..-902", number + " AND 9"):
+        assert PL.multi_parcel_separators("pa_venango_pasda_parcels").search(joined), joined
+
+
+def test_every_other_source_keeps_the_comma_as_a_multi_parcel_separator():
+    assert PL.COMMA_IN_PARCEL_NUMBER_SOURCES == frozenset({"pa_venango_pasda_parcels"})
+    for sid in S.SOURCES:
+        if sid != "pa_venango_pasda_parcels":
+            assert PL.multi_parcel_separators(sid) is PL.MULTI_PARCEL_SEPARATORS, sid
+    # The same comma-carrying number on Blair's layer (even matching the row exactly) is refused, never attached.
+    number = "12,345.-678..-901"
+    status, counts, plan = _read_and_plan("pa_blair_pasda_parcels", "Blair", "PAR_NUM", number, number)
+    assert status == "COMPLETE" and counts.get("MULTI_PARCEL_FEATURE") == 1 and plan["rows"] == []
