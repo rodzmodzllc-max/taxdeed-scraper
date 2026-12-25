@@ -105,6 +105,19 @@ def test_parcel_duplicate_hard_for_available_info_for_certificates():
     assert rep["hard_breaks"] == []
 
 
+def test_philadelphia_lots_under_one_account_are_reported_only():
+    lots = [row(1, state="PA", source_id="pa_philadelphia_lama_available", parcel="881234567", case_no="001S01-0001"),
+            row(2, state="PA", source_id="pa_philadelphia_lama_available", parcel="881234567", case_no="001S01-0002")]
+    rep = W.evaluate(lots, [], None, NOW)
+    assert rep["duplicates"]["dup_parcel_hard"] == {}
+    assert rep["duplicates"]["available_account_several_lots"] == {"PA|AVAILABLE|pa_philadelphia_lama_available": 1}
+    assert rep["hard_breaks"] == []
+    assert "one tax account, several listed lots (info): 1" in W.render(rep)
+    twins = [row(1, state="PA", source_id="pa_philadelphia_lama_available", parcel="881234567", case_no="X"),
+             row(2, state="PA", source_id="pa_philadelphia_lama_available", parcel="881234567", case_no="X")]
+    assert W.evaluate(twins, [], None, NOW)["hard_breaks"]
+
+
 def test_texas_cause_number_is_not_a_parcel_identity():
     # one tax-suit cause covers several CAD accounts: not a duplicate
     rows = [row(1, state="TX", source_id="tx_lgbs", parcel="CAUSE-1", case_no="ACC1"),

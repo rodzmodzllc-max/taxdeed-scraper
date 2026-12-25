@@ -37,6 +37,9 @@ Whole-population checks:
                           reported only: an auction parcel the source itself
                           lists today under several case numbers (2026-12-07:
                           Seminole FL, two cases, both read in the same run).
+                          Same for SEVERAL_LOTS_PER_ACCOUNT_SOURCE_IDS (Philadelphia
+                          Land Bank: several lots, each with its own map number,
+                          under one OPA account, all read in the same run).
                           A twin the latest read did not list stays HARD
   past_dated_auctions     active auction rows more than PAST_GRACE_DAYS past
                           their sale date; HARD above PAST_AUCTION_MAX.
@@ -102,6 +105,11 @@ FAILING_HOURS = 48
 # Available lists whose rows are certificates, not parcels: Alabama numbers every
 # tax sale certificate it holds (C/S#) and can hold several on one parcel.
 CERTIFICATE_LIST_SOURCE_IDS = frozenset({"al_ador_transcripts"})
+# Available lists whose rows are lots, not tax accounts: the Philadelphia Land
+# Bank layer lists each lot under its own registry map number and address, and
+# the City can file several adjoining lots under one OPA account (2026-12-22:
+# 8 accounts, each lot with its own map number and address, all read in one run).
+SEVERAL_LOTS_PER_ACCOUNT_SOURCE_IDS = frozenset({"pa_philadelphia_lama_available"})
 SAME_READ_HOURS = 6     # two rows last seen this close together were read by the same run
 BAD_STATUSES = frozenset({"FAILED", "INCOMPLETE"})
 
@@ -219,6 +227,7 @@ def duplicates(rows) -> dict:
     parcel_info = defaultdict(int)
     parcel_cases = defaultdict(int)
     parcel_state_certs = defaultdict(int)
+    parcel_lots = defaultdict(int)
     for (ledger, src, key), group in parcel_groups.items():
         if len(group) > 1:
             name = f"{key[0]}|{ledger}|{src}"
@@ -228,13 +237,16 @@ def duplicates(rows) -> dict:
                 parcel_cases[name] += 1
             elif src in CERTIFICATE_LIST_SOURCE_IDS and listed_as_separate_cases(group):
                 parcel_state_certs[name] += 1
+            elif src in SEVERAL_LOTS_PER_ACCOUNT_SOURCE_IDS and listed_as_separate_cases(group):
+                parcel_lots[name] += 1
             else:
                 parcel_hard[name] += 1
     return {"dup_case_same_source": dict(same), "dup_case_cross_ledger": dict(cross_ledger),
             "dup_case_cross_source": dict(cross),
             "dup_parcel_hard": dict(parcel_hard), "dup_parcel_certificates": dict(parcel_info),
             "auction_parcel_several_cases": dict(parcel_cases),
-            "available_parcel_several_certificates": dict(parcel_state_certs)}
+            "available_parcel_several_certificates": dict(parcel_state_certs),
+            "available_account_several_lots": dict(parcel_lots)}
 
 
 def past_dated_auctions(rows, now: datetime, grace_days: int = PAST_GRACE_DAYS, *, listed_after_due: bool = False) -> dict:
@@ -380,6 +392,8 @@ def render(report: dict) -> str:
                          ("one auction parcel under several case numbers (info)", report["duplicates"]["auction_parcel_several_cases"]),
                          ("one Available parcel under several State certificates (info)",
                           report["duplicates"]["available_parcel_several_certificates"]),
+                         ("one tax account, several listed lots (info)",
+                          report["duplicates"].get("available_account_several_lots", {})),
                          ("auctions past their sale date", report["past_dated_auctions"]),
                          ("past the bid deadline, still offered by the county (info)", report["listed_after_bid_due"]),
                          ("registry units FAILED / INCOMPLETE >= 48 h (info)", report["failing_units"]),
