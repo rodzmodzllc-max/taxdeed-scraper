@@ -204,6 +204,10 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 .l-steps li,.l-lessons li{margin:.35rem 0}
 .l-lessons a{display:inline-flex;align-items:center;min-height:40px}
 .l-course{margin:1.6rem 0}
+.l-reels{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
+.l-reels li{border:1px solid var(--mist);border-radius:6px;padding:.7rem 1rem;background:var(--white)}
+.l-reels a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}
+.l-reels span{display:block;font-size:.92rem;color:var(--ink-soft,#56695E)}
 .l-myth{background:var(--white);border:1px solid var(--mist);border-radius:6px;padding:.7rem 1rem;margin:.6rem 0}
 .l-myth p{margin:.25rem 0}
 .l-myth span{display:inline-block;min-width:3.2rem;font-family:Montserrat,sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
@@ -326,8 +330,15 @@ def head(title: str, description: str, rel: str, jsonld: list[dict], toc_layout:
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(url_for(rel))}">
-<meta property="og:image" content="{SITE}/icons/icon-512.png?v=3">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{SITE}/icons/share-1200x628.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta property="og:image:alt" content="TAXACQ - Tax Acquisition Intelligence">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(description)}">
+<meta name="twitter:image" content="{SITE}/icons/share-1200x628.png">
 <meta name="theme-color" content="#F8F8F5">
 <link rel="icon" href="/icons/icon-192.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -362,6 +373,31 @@ def page_ld(kind: str, title: str, description: str, rel: str, modified: str) ->
     return {"@context": "https://schema.org", "@type": kind, "headline" if kind == "Article" else "name": title,
             "description": description, "url": url_for(rel), "dateModified": modified, "inLanguage": "en-US",
             "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
+
+
+def faq_ld(doc: dict, state: dict, county: str | None, rel: str) -> dict | None:
+    """FAQPage for the VERIFIED answers a guide page shows (each is on the page, with its question as a heading).
+    A question asked in two ledgers keeps both answers, its ledger named in front; None when nothing is verified."""
+    entities, seen = [], set()
+    for L in journey(doc)["ledger_order"]:
+        ans = merged(state, L, county)
+        for q in doc["questions"][L]:
+            if q["id"] in ans and verified(ans[q["id"]][0]):
+                a = ans[q["id"]][0]["answer"].strip()
+                key = (q["question"], a)
+                if not a or key in seen:
+                    continue
+                seen.add(key)
+                entities.append({"@type": "Question", "name": f'{doc["ledgers"][L]}: {q["question"]}',
+                                 "acceptedAnswer": {"@type": "Answer", "text": a}})
+    if not entities:
+        return None
+    return {"@context": "https://schema.org", "@type": "FAQPage", "url": url_for(rel), "inLanguage": "en-US",
+            "mainEntity": entities}
+
+
+# The lastmod of each guide page: the newest verified date it shows (set while the pages are built, read by sitemap()).
+LASTMOD: dict[str, str] = {}
 
 
 DISCLAIMER = ("TAXACQ is not affiliated with any county, parish, state office or auction platform. The official "
@@ -653,7 +689,10 @@ def county_page(doc: dict, st: str, state: dict, county: str) -> str:
             f"{state['unit'].lower()}'s own official pages, each linked and dated.")
     trail = [("Guides", "/guides/"), (state["name"], f"/guides/{st.lower()}/"), (place, rel)]
     modified = max(dates) if dates else doc["generated_at"]
-    body = [head(title, desc, rel, [page_ld("Article", title, desc, rel, modified), breadcrumb_ld(trail)], True),
+    LASTMOD[url_for(rel)] = modified[:10]
+    faq = faq_ld(doc, state, county, rel)
+    body = [head(title, desc, rel, [page_ld("Article", title, desc, rel, modified), breadcrumb_ld(trail)]
+                 + ([faq] if faq else []), True),
             '<div class="g-layout"><div class="g-content">',
             crumbs(trail[:-1] + [(place, "")]),
             f"<h1>How to buy tax-sale property in {esc(full)}</h1>",
@@ -688,7 +727,10 @@ def state_page(doc: dict, st: str, state: dict, counties: list[str]) -> str:
              f"{esc(unit.lower())} guide says otherwise.</p>\n" + "\n".join(with_cta(sections, the_cta))) if sections \
         else the_cta
     modified = max(dates) if dates else doc["generated_at"]
-    layout = [head(title, desc, rel, [page_ld("WebPage", title, desc, rel, modified), breadcrumb_ld(trail)], bool(items))]
+    LASTMOD[url_for(rel)] = modified[:10]
+    faq = faq_ld(doc, state, None, rel)
+    layout = [head(title, desc, rel, [page_ld("WebPage", title, desc, rel, modified), breadcrumb_ld(trail)]
+                   + ([faq] if faq else []), bool(items))]
     if items:
         layout += ['<div class="g-layout"><div class="g-content">']
     body = layout + [crumbs([("Guides", "/guides/"), (state["name"], "")]),
@@ -1209,6 +1251,36 @@ def lesson_page(doc: dict, learn: dict, course: dict, lesson: dict, prev: tuple 
     return "\n".join(b for b in body if b)
 
 
+# TAXACQ's own short videos on YouTube (@taxacq): id, title as published, upload time as YouTube states it (read
+# 2026-12-26 from each video's page). Shown on /learn/ as links (no embed: nothing loads from YouTube until a click)
+# and described as VideoObject. Add a reel here only after it is public on the channel.
+REELS = (
+    ("h9S8zXZqRBg", "\u201cI'll never own property\u201d \u2014 not true", "2026-12-25T17:09:59-08:00",
+     "County tax sale lists, in one search: what tax-sale property is and where the lists come from."),
+    ("TussWVsxsPc", "Imagine your name on your own piece of land", "2026-12-25T19:08:08-08:00",
+     "A short look at buying land the county sells for unpaid taxes."),
+    ("dMpTbWraaPI", "Ready for the rush? County tax auctions", "2026-12-25T19:09:12-08:00",
+     "County tax auctions: real properties and real bidding, and where to find the auction dates."),
+    ("x1D-zTLPgmY", "How do people get property from the county?", "2026-12-25T19:10:25-08:00",
+     "The three ways the county sells tax-sale property: auctions, lists you buy from directly, and liens."),
+)
+
+
+def reels_ld() -> list[dict]:
+    return [{"@context": "https://schema.org", "@type": "VideoObject", "name": t, "description": d,
+             "uploadDate": up, "thumbnailUrl": [f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"],
+             "contentUrl": f"https://www.youtube.com/shorts/{vid}", "embedUrl": f"https://www.youtube.com/embed/{vid}",
+             "inLanguage": "en-US", "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
+            for vid, t, up, d in REELS]
+
+
+def reels_section() -> str:
+    lis = "".join(f'<li><a href="https://www.youtube.com/shorts/{vid}" rel="noopener">{esc(t)}</a>'
+                  f'<span>{esc(d)}</span></li>' for vid, t, _, d in REELS)
+    return (f'<h2>Short videos</h2>\n<p>Under a minute each, on our YouTube channel.</p>\n'
+            f'<ul class="l-reels">{lis}</ul>')
+
+
 def learn_index(learn: dict) -> str:
     """/learn/: the four free tutorials with links to their lessons, then the paid classes' catalog - title and one
     line only (2026-12-14, owner: the classes' lessons are not public; they live in the database)."""
@@ -1226,13 +1298,13 @@ def learn_index(learn: dict) -> str:
                    for x in learn.get("paid", []))
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc,
           "url": url_for(rel), "inLanguage": "en-US", "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
-    body = [head(title, desc, rel, [ld, breadcrumb_ld(trail)]),
+    body = [head(title, desc, rel, [ld, breadcrumb_ld(trail), *reels_ld()]),
             crumbs([("Learn", "")]),
             "<h1>Learn how tax sales work</h1>",
             '<p class="g-lead">Four free tutorials in plain words: one for each kind of tax sale, and one on using TAXACQ. '
             'For what your own state and county publish, each lesson links to the <a href="/guides/">county guides</a>.</p>',
             top_links("", ""),
-            '<h2>Free tutorials</h2>', *courses,
+            '<h2>Free tutorials</h2>', *courses, reels_section(),
             (f'<h2>Classes</h2>\n<p>Our full classes are locked for now. Signed-in members can ask for access on the '
              f'Learn page in the app.</p>\n<ul class="l-soon">{paid}</ul>') if paid else "",
             '<p><a class="g-start" href="/#/learn">Open Learn in the app</a></p>',
@@ -1518,7 +1590,8 @@ def guide_urls(plan: dict[str, list[str]], otc: list[str] = (), lessons: list[st
 
 def sitemap(text: str, urls: list[str]) -> str:
     block = START + "\n" + "".join(
-        f"  <url><loc>{esc(u)}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>\n" for u in urls
+        f"  <url><loc>{esc(u)}</loc>" + (f"<lastmod>{LASTMOD[u]}</lastmod>" if u in LASTMOD else "")
+        + "<changefreq>monthly</changefreq><priority>0.6</priority></url>\n" for u in urls
     ) + "  " + END
     if START in text:
         return re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _m: block, text, flags=re.S)

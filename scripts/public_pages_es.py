@@ -218,6 +218,8 @@ def spanish(es: Spanish, page: str, rel: str) -> str:
     text = "".join(out)
     text = re.sub(r"<!--keep(\d+)-->", lambda m: _held(es, held[int(m[1])], where), text)
     text = text.replace('<html lang="en">', '<html lang="es">', 1)
+    text = text.replace('<meta property="og:locale" content="en_US">',
+                        '<meta property="og:locale" content="es_US">\n<meta property="og:locale:alternate" content="en_US">', 1)
     text = text.replace(f'<link rel="canonical" href="{SITE}{rel}">', f'<link rel="canonical" href="{SITE}{where}">', 1)
     text = text.replace(f'<meta property="og:url" content="{SITE}{rel}">', f'<meta property="og:url" content="{SITE}{where}">', 1)
     text = text.replace(f'<a class="g-top-cta" lang="es" hreflang="es" href="{where}">Español</a>',

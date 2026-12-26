@@ -5227,6 +5227,7 @@ sb.auth.onAuthStateChange((event, session) => {
 
 (async () => {
   const { data } = await sb.auth.getSession();
+  if (gate) gate.removeAttribute("data-early");   // boot.js may have shown the card already; app.js has it now
   if (data.session) { checkApprovalAndEnter(data.session); }
   else if (gate) {
     gate.hidden = false;

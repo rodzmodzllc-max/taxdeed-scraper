@@ -68,7 +68,8 @@
     var found = false;
     for (var i = 0; i < IDS.length; i++) {
       var el = document.getElementById(IDS[i]);
-      if (el) { found = true; if (!el.hidden) return true; }
+      // A sign-in card shown early (below) is not app.js having started.
+      if (el) { found = true; if (!el.hidden && !el.hasAttribute("data-early")) return true; }
     }
     return !found;
   }
@@ -220,4 +221,40 @@
     var d = s && s.parentElement;
     if (d && d.tagName === "DETAILS" && d.firstElementChild === s && !d.open) d.classList.add("dd-anim");
   }, true);
+})();
+
+// Sign-in card without waiting for app.js (2026-12-26, search visibility). The page ships the card hidden and app.js
+// (about 500 KB, a deferred module) reveals it once Supabase has said there is no session, so a first-time visitor -
+// and a search engine - saw a blank page for seconds (Lighthouse on taxacq.com: the card's headline was the largest
+// paint, 11.8 s). When this tab holds no Supabase session and the address carries no sign-in callback, nothing can
+// change the answer: show the card as soon as the parser reaches it, marked data-early. app.js takes it from there (it
+// hides the card for a session and clears the mark), and the startup watchdog above ignores a card only this showed.
+// The browser's own submission of the sign-in form is always stopped (app.js handles the form itself), so a password
+// can never be sent in the address before app.js has loaded.
+(function () {
+  try {
+    document.addEventListener("submit", function (e) {
+      if (e.target && e.target.id === "authForm") e.preventDefault();
+    }, true);
+    var where = location.search + location.hash;
+    if (/access_token|refresh_token|token_hash|[?&#]code=|[?&#]error|type=recovery|provider_token/.test(where)) return;
+    for (var i = 0; i < sessionStorage.length; i++) {
+      if (/^sb-.*-auth-token/.test(sessionStorage.key(i) || "")) return;
+    }
+  } catch (e) { return; }
+  var done = false;
+  function reveal() {
+    if (done) return true;
+    var gate = document.getElementById("authGate");
+    if (!gate) return false;
+    done = true;
+    if (gate.hidden) { gate.setAttribute("data-early", ""); gate.hidden = false; }
+    return true;
+  }
+  if (reveal()) return;
+  try {
+    var mo = new MutationObserver(function () { if (reveal()) mo.disconnect(); });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener("DOMContentLoaded", function () { mo.disconnect(); reveal(); });
+  } catch (e) { /* the normal path still shows the card */ }
 })();

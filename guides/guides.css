@@ -143,6 +143,10 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 .l-steps li,.l-lessons li{margin:.35rem 0}
 .l-lessons a{display:inline-flex;align-items:center;min-height:40px}
 .l-course{margin:1.6rem 0}
+.l-reels{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
+.l-reels li{border:1px solid var(--mist);border-radius:6px;padding:.7rem 1rem;background:var(--white)}
+.l-reels a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}
+.l-reels span{display:block;font-size:.92rem;color:var(--ink-soft,#56695E)}
 .l-myth{background:var(--white);border:1px solid var(--mist);border-radius:6px;padding:.7rem 1rem;margin:.6rem 0}
 .l-myth p{margin:.25rem 0}
 .l-myth span{display:inline-block;min-width:3.2rem;font-family:Montserrat,sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
