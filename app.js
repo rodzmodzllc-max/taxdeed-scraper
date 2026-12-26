@@ -2547,7 +2547,7 @@ function locationPanelHtml(p, cls, omitCounty) {
   return `<div class="${cls} no-photo loc-panel" data-imagery="location_panel">` +
     `<span class="loc-thumb minimap minimap-county" data-county="${esc(p.county)}" data-frame="state" aria-hidden="true"></span>` +
     `<span class="loc-text"><span class="loc-main">${omitCounty ? "Location" : esc(unitLabelOf(p.county))}</span>` +
-    (link ? `<a class="loc-link" href="${esc(link.url)}" target="_blank" rel="noopener">${esc(link.label)} <span aria-hidden="true">↗</span></a>${link.note ? `<span class="loc-note">${esc(link.note)}</span>` : ""}` : "") +
+    (link ? `<a class="loc-link" href="${esc(link.url)}" target="_blank" rel="noopener">${esc(link.label)}&nbsp;<span aria-hidden="true">↗</span></a>${link.note ? `<span class="loc-note">${esc(link.note)}</span>` : ""}` : "") +
     `</span></div>`;
 }
 
@@ -20838,12 +20838,17 @@ function countyNowUpdate() {
   const b = COUNTY_BAR;
   if (!b.el || !b.el.isConnected || b.names.length < 2 || Date.now() < b.lockUntil) return;
   const line = countyNowLine();
-  let idx = 0;
-  b.names.forEach((nm, k) => { const h = b.heads.get(nm); if (h && h.isConnected && h.getClientRects().length && h.getBoundingClientRect().top <= line) idx = k; });
+  // Counties with few cards share a row (2026-12-25): a head on the same row as
+  // an earlier one never takes over, so the first county of a row is the one named.
+  // A county the reader picked keeps the bar while its row is the one in view.
+  const tops = b.names.map(nm => { const h = b.heads.get(nm); return h && h.isConnected && h.getClientRects().length ? h.getBoundingClientRect().top : null; });
+  let idx = 0, rowTop = -Infinity;
+  tops.forEach((t, k) => { if (t !== null && t <= line && t > rowTop + 2) { idx = k; rowTop = t; } });
   const doc = document.documentElement;
   if (window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.scrollHeight - 4) {
-    b.names.forEach((nm, k) => { const h = b.heads.get(nm); if (h && h.isConnected && h.getClientRects().length && h.getBoundingClientRect().top < window.innerHeight - 40) idx = Math.max(idx, k); });
+    tops.forEach((t, k) => { if (t !== null && t < window.innerHeight - 40 && t > rowTop + 2) { idx = Math.max(idx, k); rowTop = t; } });
   }
+  if (rowTop > -Infinity && tops[b.idx] !== null && tops[b.idx] !== undefined && Math.abs(tops[b.idx] - rowTop) <= 2) idx = b.idx;
   if (idx !== b.idx || countyNowDocked() !== !!b.docked) { b.idx = idx; countyNowPaint(); }
 }
 function countyNowSetList(open) {
