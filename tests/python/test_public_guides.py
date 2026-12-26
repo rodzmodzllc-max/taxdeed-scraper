@@ -132,7 +132,7 @@ def test_unit_words_and_ledger_names():
         if "/guides/fl/" not in str(p).replace("\\", "/") and p != GUIDES / "index.html":
             assert "Lands Available" not in p.read_text(encoding="utf-8"), p
     # Titles carry the searched terms (2026-11-21); the H1 keeps the plain question.
-    assert "Alachua County, FL Tax Deed Sales, Lands Available &amp; Tax Certificates: How to Buy — TAXACQ" in \
+    assert "Alachua County, FL Tax Deed Sales &amp; Lands Available: How to Buy — TAXACQ" in \
         (GUIDES / "fl/alachua.html").read_text(encoding="utf-8")
 
 
