@@ -20838,12 +20838,17 @@ function countyNowUpdate() {
   const b = COUNTY_BAR;
   if (!b.el || !b.el.isConnected || b.names.length < 2 || Date.now() < b.lockUntil) return;
   const line = countyNowLine();
-  let idx = 0;
-  b.names.forEach((nm, k) => { const h = b.heads.get(nm); if (h && h.isConnected && h.getClientRects().length && h.getBoundingClientRect().top <= line) idx = k; });
+  // Counties with few cards share a row (2026-12-25): a head on the same row as
+  // an earlier one never takes over, so the first county of a row is the one named.
+  // A county the reader picked keeps the bar while its row is the one in view.
+  const tops = b.names.map(nm => { const h = b.heads.get(nm); return h && h.isConnected && h.getClientRects().length ? h.getBoundingClientRect().top : null; });
+  let idx = 0, rowTop = -Infinity;
+  tops.forEach((t, k) => { if (t !== null && t <= line && t > rowTop + 2) { idx = k; rowTop = t; } });
   const doc = document.documentElement;
   if (window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.scrollHeight - 4) {
-    b.names.forEach((nm, k) => { const h = b.heads.get(nm); if (h && h.isConnected && h.getClientRects().length && h.getBoundingClientRect().top < window.innerHeight - 40) idx = Math.max(idx, k); });
+    tops.forEach((t, k) => { if (t !== null && t < window.innerHeight - 40 && t > rowTop + 2) { idx = Math.max(idx, k); rowTop = t; } });
   }
+  if (rowTop > -Infinity && tops[b.idx] !== null && tops[b.idx] !== undefined && Math.abs(tops[b.idx] - rowTop) <= 2) idx = b.idx;
   if (idx !== b.idx || countyNowDocked() !== !!b.docked) { b.idx = idx; countyNowPaint(); }
 }
 function countyNowSetList(open) {
@@ -23553,7 +23558,7 @@ function installFewFilters() {
   panel.querySelectorAll(".filters-section-title").forEach(t => { if (enText(t).trim() === "More filters") t.textContent = `Kind and ${UNIT_WORD.toLowerCase()}`; });
   const type = panel.querySelector("#typeDropdown > summary"), cty = panel.querySelector("#countyDropdown > summary");
   if (type) type.firstChild.textContent = "Kind of property ";
-  if (cty) cty.firstChild.textContent = `More than one ${UNIT_WORD.toLowerCase()} `;
+  if (cty) cty.firstChild.textContent = `Pick ${UNIT_WORD.toLowerCase() === "parish" ? "parishes" : "counties"} `;
   // Export and Table are not filters: they go last.
   const view = document.getElementById("filtersViewSection");
   if (view) panel.appendChild(view);

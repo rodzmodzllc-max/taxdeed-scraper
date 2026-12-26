@@ -562,3 +562,5 @@ html[data-experience="tactile"] .xpt .front-acts .xpt-cta{flex:1}
 /* The picture gives way when a placard carries more lines; the text never does. */
 html[data-experience="tactile"] .xpt .xpt-placard .face.front>*{flex-shrink:0}
 html[data-experience="tactile"] .xpt .xpt-placard .face.front .plate{flex:1 1 124px;min-height:72px}
+/* Clean-up 2026-12-25: the sale-day band is a rounded panel of its own, not a strip cut off flat at the bottom. */
+html[data-experience="tactile"] .xpt.xpt-auction > .xpt-rail:first-child{border-radius:24px;margin-bottom:10px;padding-bottom:6px}

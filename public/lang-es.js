@@ -599,6 +599,8 @@ strings: {
 "None": "Ninguno",
 "Lien notes from our own research": "Notas de gravámenes de nuestra propia investigación",
 "More than one county": "Más de un condado",
+"Pick counties": "Elegir condados",
+"Pick parishes": "Elegir parroquias",
 "View & export": "Ver y exportar",
 "Table": "Tabla",
 "Export CSV": "Exportar CSV",

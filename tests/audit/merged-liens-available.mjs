@@ -133,7 +133,7 @@ for (const vp of [{ width: 1366, height: 900 }, { width: 390, height: 844 }]) {
 // picture height stays bounded.
 for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }, { width: 1455, height: 900 }, { width: 1420, height: 900 }]) {
   const pg = await open(BASE_URL + '?look=merged#/lands', vp, laftRows());
-  const r = await pg.evaluate(() => { const rail = document.querySelector('#xpStage .xt-rail:not(.xt-rail-lazy)'); const cs = getComputedStyle(rail); const vis = rail.querySelector('.xt-acard-vis'); const card = rail.querySelector('.xt-acard');
+  const r = await pg.evaluate(() => { const rail = [...document.querySelectorAll('#xpStage .xt-rail:not(.xt-rail-lazy)')].find(x => x.querySelectorAll('.xt-acard').length >= 4) || document.querySelector('#xpStage .xt-rail:not(.xt-rail-lazy)'); const cs = getComputedStyle(rail); const vis = rail.querySelector('.xt-acard-vis'); const card = rail.querySelector('.xt-acard');
     return { display: cs.display, cols: cs.gridTemplateColumns.split(' ').length, sw: rail.scrollWidth, cw: rail.clientWidth, visH: vis.getBoundingClientRect().height, cardW: card.getBoundingClientRect().width, h: rail.getBoundingClientRect().height }; });
   check(`F65/F49 county cards are a grid with no sideways scroll at ${vp.width}`, r.display === 'grid' && r.sw <= r.cw + 1 && (vp.width < 500 ? r.cols === 1 : r.cols >= 3), r);
   check(`F65/F49 card picture height bounded at ${vp.width}`, r.visH <= 260 && r.cardW <= r.cw, r);

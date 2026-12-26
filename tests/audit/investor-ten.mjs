@@ -52,7 +52,7 @@ const noSideways = pg => pg.evaluate(() => ({ doc: document.documentElement.scro
   const { ctx, pg } = await open('lands', DESK);
   const g = await pg.evaluate(() => {
     const rails = [...document.querySelectorAll('#xpStage .xt-rail:not(.xt-rail-lazy)')];
-    const r0 = rails[0], cards = [...r0.querySelectorAll('.xt-acard')];
+    const r0 = rails.find(r => r.querySelectorAll('.xt-acard').length >= 4) || rails[0], cards = [...r0.querySelectorAll('.xt-acard')];
     const tops = new Set(cards.slice(0, 4).map(c => Math.round(c.getBoundingClientRect().top)));
     return { rails: rails.length, sideways: rails.filter(r => r.scrollWidth > r.clientWidth + 1).length, cols: getComputedStyle(r0).gridTemplateColumns.split(' ').length,
       firstRowSame: tops.size === 1, overflowX: getComputedStyle(r0).overflowX };
@@ -76,7 +76,7 @@ const noSideways = pg => pg.evaluate(() => ({ doc: document.documentElement.scro
 }
 for (const [vp, want] of [[TAB, 2], [PHONE, 1]]) {
   const { ctx, pg } = await open('lands', vp);
-  const g = await pg.evaluate(() => { const r = document.querySelector('#xpStage .xt-rail:not(.xt-rail-lazy)'); return { cols: getComputedStyle(r).gridTemplateColumns.split(' ').length, sw: r.scrollWidth, cw: r.clientWidth, doc: document.documentElement.scrollWidth, vw: innerWidth }; });
+  const g = await pg.evaluate(() => { const r = [...document.querySelectorAll('#xpStage .xt-rail:not(.xt-rail-lazy)')].find(x => x.querySelectorAll('.xt-acard').length >= 4) || document.querySelector('#xpStage .xt-rail:not(.xt-rail-lazy)'); return { cols: getComputedStyle(r).gridTemplateColumns.split(' ').length, sw: r.scrollWidth, cw: r.clientWidth, doc: document.documentElement.scrollWidth, vw: innerWidth }; });
   check(`gridColumns_${vp.width}`, g.cols === want && g.sw <= g.cw + 1 && g.doc <= g.vw, g);
   await ctx.close();
 }

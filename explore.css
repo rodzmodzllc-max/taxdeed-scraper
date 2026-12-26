@@ -1267,3 +1267,9 @@ color:#fff;cursor:pointer;margin-top:.3rem;letter-spacing:.01em}
 .bubble-leaders .bubble-leader{stroke:var(--ink-soft,#56695E);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:.75}
 .bubble-leaders .bubble-anchor{fill:var(--ink-soft,#56695E);opacity:.8}
 .cluster-bubble[data-nudged] circle:not(.bubble-hit){transform-box:fill-box;transform-origin:center}
+/* Phone clean-up (2026-12-25): the four list buttons share the row evenly instead of
+   scrolling off the right edge ("Lien…" was cut off); a long name wraps to two lines. */
+@media (max-width:640px){
+  .map-ledger-pills:not(#_){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .map-ledger-pills:not(#_) button{white-space:normal;justify-content:center;text-align:center;line-height:1.15;padding:.35rem .3rem;min-width:0}
+}
