@@ -2619,3 +2619,9 @@ html:has(#filtersPanel.open .flt-retired) #filterChips:not(#_){display:none}
 /* Every tick box in Filters is the same full-width row (2026-12-25). */
 .filters-panel label.tog:not(#_){width:100%;max-width:none;box-sizing:border-box;align-self:stretch;flex:0 0 auto}
 .filters-panel .price-range-controls:not(#_){max-width:none}
+/* Desktop record pass (2026-12-25): the two-column record gets more room on a large
+   screen, so its right column is less cramped. */
+@media (min-width:1360px){
+  #detailModal.detail-modal-wide .detail-modal-inner.detail-wide:not(#_){max-width:1240px!important}
+  .detail-wide > .detail-cols:not(#_){gap:0 2.4rem}
+}
