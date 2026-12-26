@@ -471,7 +471,7 @@ function availableView(rows, api, enter) {
     const rail = lim > 0
       ? `<div class="xt-rail" data-xt-keep="rail-${api.esc(g.county)}" role="list">${storyCardsHtml(g, api, lim)}</div>`
       : `<div class="xt-rail xt-rail-lazy" data-xt-keep="rail-${api.esc(g.county)}" data-xt-lazy="${api.esc(g.county)}" role="list" aria-busy="true"></div>`;
-    return `<section class="xt-story" id="xtStory${si}" style="--s:${Math.min(si, 6)}" aria-label="${api.esc(name)}">
+    return `<section class="xt-story" id="xtStory${si}" data-n="${Math.min(g.rows.length, 4)}" style="--s:${Math.min(si, 6)}" aria-label="${api.esc(name)}">
       <div class="xt-story-head xt-glass" data-county-head="${api.esc(g.county)}">
         <svg class="xt-story-contour" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
           <path class="xt-draw" pathLength="1" d="M-10 130 C 80 90, 160 150, 260 100 S 380 40, 420 70"/>

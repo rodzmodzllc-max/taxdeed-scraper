@@ -23553,7 +23553,7 @@ function installFewFilters() {
   panel.querySelectorAll(".filters-section-title").forEach(t => { if (enText(t).trim() === "More filters") t.textContent = `Kind and ${UNIT_WORD.toLowerCase()}`; });
   const type = panel.querySelector("#typeDropdown > summary"), cty = panel.querySelector("#countyDropdown > summary");
   if (type) type.firstChild.textContent = "Kind of property ";
-  if (cty) cty.firstChild.textContent = `More than one ${UNIT_WORD.toLowerCase()} `;
+  if (cty) cty.firstChild.textContent = `Pick ${UNIT_WORD.toLowerCase() === "parish" ? "parishes" : "counties"} `;
   // Export and Table are not filters: they go last.
   const view = document.getElementById("filtersViewSection");
   if (view) panel.appendChild(view);

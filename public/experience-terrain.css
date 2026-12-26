@@ -576,3 +576,30 @@ html[data-experience="terrain"] .county-now .cnb-list{border-radius:0 0 14px 14p
 .xp-terrain .xt-val-info .ib-btn{position:relative;width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;border:1px solid #B9C7BB;background:#FDFDFB;color:#3E5743;font:italic 700 11px/1 Georgia,serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .xp-terrain .xt-val-info .ib-btn::before{content:"";position:absolute;inset:-12px}
 .xp-terrain .xt-val-info .ib-pop{left:0;right:auto;width:min(260px,calc(100vw - 72px));font-size:12px;line-height:16px;text-transform:none;letter-spacing:0;font-weight:400}
+
+/* ==================== Small counties share a row (2026-12-25) ====================
+   Owner: "There's a lot of dead space to the right". A county with one or two
+   properties used to take a whole row for one card. The counties now sit in
+   the same column grid as the cards: each spans as many columns as it has
+   cards (up to the row), so small counties sit side by side, in list order. */
+.xp-terrain .xt-stories{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.xp-terrain .xt-story{--span:1;grid-column:span var(--span);min-width:0}
+.xp-terrain .xt-stories .xt-story .xt-rail{grid-template-columns:repeat(var(--span),minmax(0,1fr))}
+@container xt (min-width:600px){
+  .xp-terrain .xt-stories{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xp-terrain .xt-story:not([data-n="1"]){--span:2}
+}
+@container xt (min-width:900px){
+  .xp-terrain .xt-stories{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .xp-terrain .xt-story[data-n="3"],.xp-terrain .xt-story[data-n="4"]{--span:3}
+}
+@container xt (min-width:1160px){
+  .xp-terrain .xt-stories{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .xp-terrain .xt-story[data-n="4"]{--span:4}
+}
+.xp-terrain .xt-story[data-n="1"] .xt-story-head,.xp-terrain .xt-story[data-n="2"] .xt-story-head{flex-wrap:wrap;row-gap:2px}
+/* Compare is a quiet link under the two buttons, not a third box on its own row (2026-12-25). */
+.xp-terrain .xt-actions .cmp-btn{order:9;flex:0 0 100%;min-height:0;padding:2px 2px 0;justify-content:flex-start;background:none;border:0;box-shadow:none;
+  font:500 13px/18px var(--font-sans);color:var(--gray,#56695E);text-decoration:underline;text-underline-offset:3px}
+.xp-terrain .xt-actions .cmp-btn:hover{color:var(--ink)}
+.xp-terrain .xt-actions .cmp-btn.on{background:none;color:var(--forest,#1F3A2E);font-weight:600}

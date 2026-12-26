@@ -2461,7 +2461,7 @@ tr.acct-tester{opacity:.55}
   html[data-look="merged"] .masthead > .ledger-tabs{flex-basis:100%}
 
   html[data-look="merged"] .auctions-body{grid-template-columns:minmax(0,1fr)!important}
-  html[data-look="merged"] .auctions-body>.filters-panel{grid-column:1!important;grid-row:1!important;position:static!important;max-height:70vh;margin:0 0 .6rem}
+  html[data-look="merged"] .auctions-body>.filters-panel{grid-column:1!important;grid-row:1!important;position:static!important;max-height:none;overflow:visible;margin:0 0 .6rem}
   html[data-look="merged"] .auctions-body>.filters-panel:not(.open){display:none!important}
   html[data-look="merged"] .quick-controls .filters-toggle{display:inline-flex!important}
   html[data-look="merged"] .auctions-body>.detail-panel{grid-column:1!important;grid-row:2!important;display:block;position:static;max-height:none;overflow:visible;
@@ -2610,3 +2610,12 @@ html:has(#filtersPanel.open .flt-retired) #filterChips:not(#_){display:none}
 
 /* Owner, 2026-12-24: the note under "What is on it" in Filters. */
 #propertyKindRow .field-hint{flex-basis:100%;margin:.3rem 0 0;font-size:.8rem;line-height:1.35;color:var(--ink-soft)}
+
+/* Filters panel tidy-up (2026-12-25): Table and Export are two plain buttons, not full-width bars. */
+@media (min-width:1024px){
+  .filters-panel .filters-view-row:not(#_){display:flex;flex-direction:row;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:flex-start}
+  .filters-panel .filters-view-row > button:not(#_){width:auto;flex:0 0 auto;min-height:40px;padding:0 1.1rem;margin:0}
+}
+/* Every tick box in Filters is the same full-width row (2026-12-25). */
+.filters-panel label.tog:not(#_){width:100%;max-width:none;box-sizing:border-box;align-self:stretch;flex:0 0 auto}
+.filters-panel .price-range-controls:not(#_){max-width:none}

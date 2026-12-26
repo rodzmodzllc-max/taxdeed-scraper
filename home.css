@@ -224,7 +224,8 @@ html[data-shell="v3"] .hdr-guide:not(#_){white-space:nowrap}
 }
 /* The List toolbar: one unframed row. */
 html[data-shell="v3"] #quickControls.qc-v3:not(#_){background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
-@media (min-width:1440px){ html[data-shell="v3"] #quickControls .filters-toggle:not(#_){display:none!important} }
+/* Classic shows the filters as a column from 1440px, so it needs no button there; Merged keeps them behind the button at every width. */
+@media (min-width:1440px){ html[data-shell="v3"]:not([data-look="merged"]) #quickControls .filters-toggle:not(#_){display:none!important} }
 
 /* ---------- County index and county page ---------- */
 .cty-status-chip{display:inline-block;font-size:.7rem;font-weight:600;padding:.08rem .5rem;border:1px solid var(--rule);border-radius:999px;color:var(--ink-soft);white-space:nowrap}

@@ -2616,3 +2616,5 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .deed-facts li>span{display:block;font-size:.9rem;line-height:1.5}
 .deed-facts .rule-src{display:block;font-size:.78rem;color:var(--ink-soft);margin-top:.2rem}
 .deed-facts-note{margin:.7rem 0 0;font-size:.78rem;color:var(--ink-soft)}
+/* The ↗ follows the words of a location link instead of sitting apart at the right edge (2026-12-25). */
+.loc-panel .loc-link:not(#_){display:inline-block;min-height:0;padding:.55rem 0;line-height:1.35}
