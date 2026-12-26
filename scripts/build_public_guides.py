@@ -37,6 +37,7 @@ import datetime
 import html
 import json
 import re
+import urllib.parse
 import sys
 from pathlib import Path
 
@@ -204,6 +205,9 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 .l-steps li,.l-lessons li{margin:.35rem 0}
 .l-lessons a{display:inline-flex;align-items:center;min-height:40px}
 .l-course{margin:1.6rem 0}
+.g-share{font-size:.92rem;color:var(--ink-soft,#56695E);margin:.4rem 0 1rem}
+.g-share a{display:inline-flex;align-items:center;min-height:40px;margin-right:.6rem}
+.g-go .g-free{font-weight:600}
 .l-reels{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
 .l-reels li{border:1px solid var(--mist);border-radius:6px;padding:.7rem 1rem;background:var(--white)}
 .l-reels a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}
@@ -630,10 +634,24 @@ def cta(state_name: str, place: str | None, st: str, county: str = "", rel: str 
     return f"""<section class="g-cta" aria-labelledby="g-cta-h">
 <h2 id="g-cta-h">See what is listed in {esc(where)}</h2>
 <p>TAXACQ shows each listing with its official source, when that source was last read, and the office's own process for acquiring it. TAXACQ is free to use today - no approval wait, no card.</p>
-<a class="g-primary" href="{esc(app_page(st))}?signup=1">Create a free account</a>
+<a class="g-primary" href="{esc(app_page(st))}?signup=1">Search free</a>
 <a class="g-secondary" href="/listings/{st.lower() if state_name != "your county" else ""}">See what is listed in {esc(state_name)} now</a>
 {form}</section>
 """
+
+
+def share_links(rel: str, title: str) -> str:
+    """Plain share links (2026-12-26, owner: "get this out everywhere"): no script and nothing from the networks loads
+    until a click; each opens the network's own share page with this page's address."""
+    u = urllib.parse.quote(url_for(rel), safe="")
+    t = urllib.parse.quote(title, safe="")
+    links = (("Facebook", f"https://www.facebook.com/sharer/sharer.php?u={u}"),
+             ("X", f"https://x.com/intent/post?url={u}&text={t}"),
+             ("LinkedIn", f"https://www.linkedin.com/sharing/share-offsite/?url={u}"),
+             ("WhatsApp", f"https://wa.me/?text={t}%20{u}"),
+             ("Email", f"mailto:?subject={t}&body={u}"))
+    a = " ".join(f'<a href="{esc(h)}" rel="noopener" target="_blank">{n}</a>' for n, h in links)
+    return f'<p class="g-share" aria-label="Share this guide">Share this guide: {a}</p>\n'
 
 
 # A state whose only list is between sales gets no listings button (tests: NO_LISTINGS in test_launch_signed_out_pages.py).
@@ -644,7 +662,8 @@ def top_links(st: str, state_name: str) -> str:
     """Listings and sign-up above the fold (2026-12-08): our posts link to a guide, and on a phone the call to action
     was 6 to 13 screens down."""
     see = "" if st in NO_LISTINGS else         f'<a class="g-start" href="/listings/{st.lower()}">See {esc(state_name + " " if state_name else "current ")}listings</a> '
-    return f'<p class="g-go">{see}<a href="{esc(app_page(st or "FL"))}?signup=1">Create a free account</a></p>'
+    return (f'<p class="g-go"><a class="g-start g-free" href="{esc(app_page(st or "FL"))}?signup=1">Search free</a> '
+            f'{see}</p>')
 
 
 # ------------------------------------------------------------------ pages
@@ -700,6 +719,7 @@ def county_page(doc: dict, st: str, state: dict, county: str) -> str:
             f"sale or list, when and where, and what a buyer must do. Every answer below was read on an official "
             f"page and links to it. Questions not yet confirmed are listed as such.</p>",
             top_links(st, state["name"]),
+            share_links(rel, f"How to buy tax-sale property in {full}"),
             toc(doc, items),
             f'<p class="g-moved">Already bid or bought? <a href="/guides/{st.lower()}/#after-you-win">After you win in '
             f'{esc(state["name"])}</a>: the deed, redemption, title, liens and possession.</p>',
@@ -738,6 +758,7 @@ def state_page(doc: dict, st: str, state: dict, counties: list[str]) -> str:
                      f'<p class="g-lead">Statewide rules and {esc(unit.lower())}-by-{esc(unit.lower())} guides, built only '
                      f"from official pages that were read and dated.</p>",
                      top_links(st, state["name"]),
+                     share_links(rel, f"How to buy tax-sale property in {state['name']}"),
                      toc(doc, items, True) if items else "",
                      county_block, after, rules] + (["</div></div>"] if items else []) + [foot()]
     return "\n".join(body)
@@ -1263,6 +1284,16 @@ REELS = (
      "County tax auctions: real properties and real bidding, and where to find the auction dates."),
     ("x1D-zTLPgmY", "How do people get property from the county?", "2026-12-25T19:10:25-08:00",
      "The three ways the county sells tax-sale property: auctions, lists you buy from directly, and liens."),
+    ("zALz25IrgIA", "No idea how tax sales work? Learn step by step", "2026-12-26T00:00:36-08:00",
+     "Where to start if tax sales are new to you: the free lessons, one step at a time."),
+    ("FIC1zcMQyhY", "3, 2, YES! Winning a county tax auction", "2026-12-26T00:23:56-08:00",
+     "The rush of a county tax auction, and where to find every county's sale dates."),
+    ("fCTa-bksnLY", "Imagine your own land: county land lists", "2026-12-26T00:25:06-08:00",
+     "Land the county sells from its own lists, and where those lists are published."),
+    ("fOp4Qt3AXfg", "Tax deed vs tax lien? Learn it step by step", "2026-12-26T00:26:50-08:00",
+     "The difference between buying a tax deed and buying a tax lien certificate."),
+    ("6H3UIyTJzZI", "Ready for the rush? County tax auctions", "2026-12-26T00:28:30-08:00",
+     "County tax auctions: real properties, real bidding, and every county's auction dates in one search."),
 )
 
 

@@ -143,6 +143,9 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 .l-steps li,.l-lessons li{margin:.35rem 0}
 .l-lessons a{display:inline-flex;align-items:center;min-height:40px}
 .l-course{margin:1.6rem 0}
+.g-share{font-size:.92rem;color:var(--ink-soft,#56695E);margin:.4rem 0 1rem}
+.g-share a{display:inline-flex;align-items:center;min-height:40px;margin-right:.6rem}
+.g-go .g-free{font-weight:600}
 .l-reels{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
 .l-reels li{border:1px solid var(--mist);border-radius:6px;padding:.7rem 1rem;background:var(--white)}
 .l-reels a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}
