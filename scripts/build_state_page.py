@@ -64,6 +64,12 @@ def page_meta(state: str, page: str) -> list[tuple[str, str]]:
         (f'<meta name="twitter:description" content="{tx}">', f'<meta name="twitter:description" content="{me}">'),
         (f'<link rel="canonical" href="{SITE}/tx">', f'<link rel="canonical" href="{SITE}/{page}">'),
         (f'<meta property="og:url" content="{SITE}/tx">', f'<meta property="og:url" content="{SITE}/{page}">'),
+        # The page's structured data (2026-12-26): a WebPage about the state, and its breadcrumb.
+        (f'"@id":"{SITE}/tx#webpage","name":"{tt}","url":"{SITE}/tx"',
+         f'"@id":"{SITE}/{page}#webpage","name":"{mt}","url":"{SITE}/{page}"'),
+        ('"about":{"@type":"State","name":"Texas"}', f'"about":{{"@type":"State","name":"{state}"}}'),
+        (f'{{"@type":"ListItem","position":2,"name":"Texas","item":"{SITE}/tx"}}',
+         f'{{"@type":"ListItem","position":2,"name":"{state}","item":"{SITE}/{page}"}}'),
     ]
 
 PAGES = {
