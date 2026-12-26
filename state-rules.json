@@ -5776,10 +5776,10 @@
      "instructions": "Applications Available at the Beaver County Assessment Office ... The minimum bid acceptable to the Tax Claim Bureau will be the record costs as they appear on the dockets of each individual parcel in the Repository of unsold properties; this does not constitute market value.",
      "observed_on": "2026-12-16",
      "office": "Beaver County Assessment Office / Tax Claim Bureau",
-     "path_type": "county_instructions",
+     "path_type": "in_person",
      "source_id": "pa_beaver_repository",
      "source_title": "Beaver County - Sale of Property From The Repository",
-     "steps": "Get the application from the Beaver County Assessment Office | Bid at least the record costs on the parcel's docket | The affected taxing authorities must consent in writing before the sale"
+     "steps": "Get the application from the Beaver County Assessment Office | Bid at least the record costs on the parcel's docket | The affected taxing authorities must consent in writing before the sale | Submit the consent forms with a Repository Settlement Statement and remit the bid and all costs in cash | The Tax Claim Bureau issues a certificate of purchase and prepares the deed"
     },
     {
      "county": "Blair",
@@ -5949,7 +5949,7 @@
      "changed_on": "2026-12-16",
      "county": "Beaver",
      "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
-     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_beaver_repository/Beaver (county_instructions; review_state verified)",
+     "evidence": "data/purchase_path_evidence_expansion.csv: PA/pa_beaver_repository/Beaver (in_person; review_state verified)",
      "implementation_status": "IMPLEMENTED",
      "kind": "PROCEDURE",
      "ledger": "AVAILABLE",

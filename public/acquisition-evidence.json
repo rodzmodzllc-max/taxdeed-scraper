@@ -1042,23 +1042,25 @@
    "state": "PA",
    "source_id": "pa_beaver_repository",
    "county": "Beaver",
-   "path_type": "county_instructions",
-   "process_url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository",
+   "path_type": "in_person",
    "purchase_evidence_url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository",
    "purchase_evidence_type": "county_page",
    "purchase_evidence_title": "Beaver County - Sale of Property From The Repository",
    "purchase_instructions": "Applications Available at the Beaver County Assessment Office ... The minimum bid acceptable to the Tax Claim Bureau will be the record costs as they appear on the dockets of each individual parcel in the Repository of unsold properties; this does not constitute market value.",
    "purchase_path_observed_on": "2026-12-16",
    "acquisition": {
-    "mode": "multi_step",
+    "mode": "in_person",
     "channels": [
-     "instructions"
+     "in_person"
     ],
     "office": "Beaver County Assessment Office / Tax Claim Bureau",
+    "payment": "The bid and all costs, in cash only (the county's page)",
     "steps": [
      "Get the application from the Beaver County Assessment Office",
      "Bid at least the record costs on the parcel's docket",
-     "The affected taxing authorities must consent in writing before the sale"
+     "The affected taxing authorities must consent in writing before the sale",
+     "Submit the consent forms with a Repository Settlement Statement and remit the bid and all costs in cash",
+     "The Tax Claim Bureau issues a certificate of purchase and prepares the deed"
     ],
     "evidence_url": "https://www.beavercountypa.gov/departments/assessment-office/sale-of-property-from-the-repository",
     "observed_on": "2026-12-16"
@@ -3884,7 +3886,7 @@
    "attempted_on": "2026-12-16",
    "authority_type": "other_government",
    "authority": "Beaver County Tax Claim Bureau",
-   "path_type": "county_instructions",
+   "path_type": "in_person",
    "scope": "source"
   },
   {
