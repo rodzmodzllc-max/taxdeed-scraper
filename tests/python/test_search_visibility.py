@@ -77,7 +77,7 @@ def test_guide_urls_carry_a_lastmod():
 def test_learn_lists_the_reels_as_videos():
     s = (REPO / "learn/index.html").read_text(encoding="utf-8")
     vids = [b for b in ld_blocks(s) if b.get("@type") == "VideoObject"]
-    assert len(vids) == 4
+    assert len(vids) == 9 and len({v['contentUrl'] for v in vids}) == 9
     for v in vids:
         vid = v["contentUrl"].rsplit("/", 1)[1]
         assert f'href="https://www.youtube.com/shorts/{vid}"' in s
@@ -96,3 +96,18 @@ def test_state_pages_describe_their_own_state(code, name):
     assert page["url"] == f"https://taxacq.com/{code}" and page["about"]["name"] == name
     crumbs = next(b for b in ld_blocks(s) if b.get("@type") == "BreadcrumbList")
     assert crumbs["itemListElement"][-1]["item"] == f"https://taxacq.com/{code}"
+
+
+def test_county_and_state_guides_offer_search_free_and_share_links():
+    for rel in ("guides/fl/pasco.html", "guides/fl/index.html"):
+        s = (REPO / rel).read_text(encoding="utf-8")
+        go = s[s.index('<p class="g-go">'):]
+        go = go[:go.index("</p>")]
+        assert ">Search free</a>" in go and "?signup=1" in go
+        share = s[s.index('<p class="g-share"'):]
+        share = share[:share.index("</p>")]
+        url = "https%3A%2F%2Ftaxacq.com%2F" + rel.replace("index.html", "").replace(".html", "").replace("/", "%2F")
+        for host in ("facebook.com/sharer", "x.com/intent/post", "linkedin.com/sharing", "wa.me/", "mailto:"):
+            assert host in share
+        assert url in share
+        assert "<script" not in share
