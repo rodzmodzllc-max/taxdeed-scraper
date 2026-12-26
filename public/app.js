@@ -2547,7 +2547,7 @@ function locationPanelHtml(p, cls, omitCounty) {
   return `<div class="${cls} no-photo loc-panel" data-imagery="location_panel">` +
     `<span class="loc-thumb minimap minimap-county" data-county="${esc(p.county)}" data-frame="state" aria-hidden="true"></span>` +
     `<span class="loc-text"><span class="loc-main">${omitCounty ? "Location" : esc(unitLabelOf(p.county))}</span>` +
-    (link ? `<a class="loc-link" href="${esc(link.url)}" target="_blank" rel="noopener">${esc(link.label)}&nbsp;<span aria-hidden="true">↗</span></a>${link.note ? `<span class="loc-note">${esc(link.note)}</span>` : ""}` : "") +
+    (link ? `<a class="loc-link" href="${esc(link.url)}" target="_blank" rel="noopener">${esc(link.label)} <span aria-hidden="true">↗</span></a>${link.note ? `<span class="loc-note">${esc(link.note)}</span>` : ""}` : "") +
     `</span></div>`;
 }
 
