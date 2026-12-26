@@ -77,7 +77,7 @@ def test_guide_urls_carry_a_lastmod():
 def test_learn_lists_the_reels_as_videos():
     s = (REPO / "learn/index.html").read_text(encoding="utf-8")
     vids = [b for b in ld_blocks(s) if b.get("@type") == "VideoObject"]
-    assert len(vids) == 9 and len({v['contentUrl'] for v in vids}) == 9
+    assert len(vids) == 10 and len({v['contentUrl'] for v in vids}) == 10
     for v in vids:
         vid = v["contentUrl"].rsplit("/", 1)[1]
         assert f'href="https://www.youtube.com/shorts/{vid}"' in s
@@ -111,3 +111,10 @@ def test_county_and_state_guides_offer_search_free_and_share_links():
             assert host in share
         assert url in share
         assert "<script" not in share
+
+
+def test_guide_article_carries_author_image_and_a_zoned_date():
+    s = (REPO / "guides/fl/pasco.html").read_text(encoding="utf-8")
+    art = next(b for b in ld_blocks(s) if b.get("@type") == "Article")
+    assert art["author"]["name"] == "TAXACQ" and art["image"].endswith("share-1200x628.png")
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T00:00:00\+00:00", art["dateModified"])

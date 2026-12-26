@@ -374,9 +374,12 @@ def breadcrumb_ld(items: list[tuple[str, str]]) -> dict:
 
 
 def page_ld(kind: str, title: str, description: str, rel: str, modified: str) -> dict:
+    """The page's own structured data. Google's Rich Results Test (2026-12-26) asked for an author, an image and a
+    dateModified with a time zone: the date is the newest verified date the page shows, at midnight UTC."""
+    org = {"@type": "Organization", "name": BRAND, "url": SITE + "/"}
     return {"@context": "https://schema.org", "@type": kind, "headline" if kind == "Article" else "name": title,
-            "description": description, "url": url_for(rel), "dateModified": modified, "inLanguage": "en-US",
-            "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
+            "description": description, "url": url_for(rel), "dateModified": f"{modified[:10]}T00:00:00+00:00",
+            "inLanguage": "en-US", "image": SITE + "/icons/share-1200x628.png", "author": org, "publisher": org}
 
 
 def faq_ld(doc: dict, state: dict, county: str | None, rel: str) -> dict | None:
@@ -1284,6 +1287,8 @@ REELS = (
      "County tax auctions: real properties and real bidding, and where to find the auction dates."),
     ("x1D-zTLPgmY", "How do people get property from the county?", "2026-12-25T19:10:25-08:00",
      "The three ways the county sells tax-sale property: auctions, lists you buy from directly, and liens."),
+    ("2_ltXPTJpdo", "10 seconds left on a county tax auction", "2026-12-25T23:59:35-08:00",
+     "The last seconds of a county tax auction, and where to find the next sale dates."),
     ("zALz25IrgIA", "No idea how tax sales work? Learn step by step", "2026-12-26T00:00:36-08:00",
      "Where to start if tax sales are new to you: the free lessons, one step at a time."),
     ("FIC1zcMQyhY", "3, 2, YES! Winning a county tax auction", "2026-12-26T00:23:56-08:00",
