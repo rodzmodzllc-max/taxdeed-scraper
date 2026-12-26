@@ -160,7 +160,7 @@ for (const route of ['auctions', 'certificates']) {
       title: inner.querySelector('.detail-address').textContent.trim(), published: (inner.querySelector('.detail-addr-published') || {}).textContent || '',
       stamp: (inner.querySelector('.detail-first .pc-stamp') || {}).textContent || '', float: inner.querySelector('.detail-float') ? inner.querySelector('.detail-float').checkVisibility() : null };
   });
-  check('recordOpensWideOnDesktop', r.open && r.w >= 1000 && r.w <= 1110 && !r.panelRecord, r);
+  check('recordOpensWideOnDesktop', r.open && r.w >= 1000 && r.w <= 1250 && !r.panelRecord, r);
   check('recordTwoColumns', r.sideBySide && r.leftHas && r.leftHas.every(Boolean) && r.rightSections >= 2, r);
   check('recordTitleNeverLegal', !/BEG|FT S/.test(r.title) && r.published.includes(LEGAL), { title: r.title, published: r.published });
   // Owner, 2026-11-30: a how-to-buy stamp only with the property's own link on

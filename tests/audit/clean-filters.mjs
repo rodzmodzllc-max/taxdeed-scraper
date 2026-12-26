@@ -53,6 +53,29 @@ for (const w of [1440, 1920]) {
   });
   check('mapListButtonsFitPhone', r);
 }
+// Desktop record: the status band's top row is three even cells; the record panel is wider on a large screen.
+{
+  const pg = await open('index.html#/lands/p3', 1440, 900);
+  await pg.waitForSelector('.dossier-status');
+  const r = await pg.evaluate(() => {
+    const d = document.querySelector('.dossier-status'), cells = [...d.children].filter(c => !c.classList.contains('dossier-research') && c.offsetParent).slice(0, 3);
+    const w = cells.map(c => Math.round(c.getBoundingClientRect().width)), total = Math.round(d.getBoundingClientRect().width);
+    const inner = document.querySelector('#detailModal .detail-modal-inner');
+    return { w, total, modal: Math.round(inner.getBoundingClientRect().width) };
+  });
+  check('statusBandFillsItsRow', r.w.length === 3 && r.w.reduce((a, b) => a + b, 0) >= r.total - 4, r);
+  check('wideRecordIsWider', r.modal > 1150, r);
+}
+// Narrow phones: the ↗ of a location link is never alone on its last line.
+for (const w of [320, 360]) {
+  const pg = await open('index.html#/lands/p3', w, 844);
+  const r = await pg.evaluate(() => [...document.querySelectorAll('.loc-link')].filter(a => a.offsetParent).map(a => {
+    const s = a.querySelector('span[aria-hidden]'), rg = document.createRange(); rg.selectNodeContents(a.firstChild);
+    const rs = [...rg.getClientRects()], last = rs[rs.length - 1];
+    return Math.abs(s.getBoundingClientRect().top - last.top) <= 4;
+  }));
+  check('locationArrowStaysWithWords-' + w, r.length > 0 && r.every(Boolean), r);
+}
 check('noPageErrors', errors.length === 0, errors);
 await b.close();
 console.log(fail ? `${fail} failed` : 'all passed');
