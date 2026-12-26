@@ -26,7 +26,9 @@ const errors = [];
   const took = await pg.waitForFunction(() => !document.getElementById('authGate').hasAttribute('data-early'), null, { timeout: 30000 }).then(() => true, () => false);
   check('appJsTakesTheCardOver', took, null);
   await pg.waitForTimeout(1000);
-  check('cardStillShownAfterAppJs', await pg.isVisible('#authGate'), null);
+  // app.js decides from here: the sign-in card, the pending screen or the app (the test fixture may sign in).
+  const screens = await pg.evaluate(() => ['authGate', 'pendingGate', 'app'].filter(id => { const e = document.getElementById(id); return e && !e.hidden; }));
+  check('appJsShowsOneScreen', screens.length === 1, screens);
   check('noBootFailurePanel', !(await pg.$('#bootFailure')), null);
   await ctx.close();
 }
