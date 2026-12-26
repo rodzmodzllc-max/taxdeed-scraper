@@ -207,6 +207,9 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 .l-course{margin:1.6rem 0}
 .g-share{font-size:.92rem;color:var(--ink-soft,#56695E);margin:.4rem 0 1rem}
 .g-share a{display:inline-flex;align-items:center;min-height:40px;margin-right:.6rem}
+.g-learn{font-size:.92rem;color:var(--ink-soft,#56695E);margin:.6rem 0 1.4rem}
+.g-learn a{display:inline-flex;align-items:center;min-height:40px}
+.g-near{margin-top:2rem}
 .g-go .g-free{font-weight:600}
 .l-reels{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
 .l-reels li{border:1px solid var(--mist);border-radius:6px;padding:.7rem 1rem;background:var(--white)}
@@ -700,15 +703,75 @@ def search_terms(st: str, ledgers: list[str]) -> str:
     return terms[0] if len(terms) == 1 else ", ".join(terms[:-1]) + " & " + terms[-1]
 
 
-def county_page(doc: dict, st: str, state: dict, county: str) -> str:
+# Short words for what a guide answers, for the meta description (2026-12-26, SEO): only questions the page answers
+# with a VERIFIED answer are named, so the description never promises what the page does not hold.
+DESC_TOPICS = (("office", "who runs each sale"), ("schedule", "sale dates"), ("where_when", "online or in person"),
+               ("register", "registration"), ("deposit", "deposits"), ("opening_bid", "the opening bid"),
+               ("pay_after_win", "payment"), ("redemption_after_sale", "redemption"), ("how_to_buy", "how to buy"),
+               ("price", "the price"), ("what_you_get", "what you get"))
+
+
+def answered_topics(doc: dict, state: dict, county: str | None, ledgers: list[str], limit: int = 4) -> list[str]:
+    seen: list[str] = []
+    for L in ledgers:
+        ans = merged(state, L, county)
+        for qid, word in DESC_TOPICS:
+            if qid in ans and verified(ans[qid][0]) and word not in seen:
+                seen.append(word)
+    return seen[:limit]
+
+
+def short_terms(st: str, ledgers: list[str]) -> str:
+    """At most two search terms, so the title fits a results page (~65 characters before the brand)."""
+    terms = search_terms(st, ledgers).replace(" & ", ", ").split(", ")
+    return terms[0] if len(terms) == 1 else f"{terms[0]} & {terms[1]}"
+
+
+CENTROIDS = REPO / "public" / "county-centroids.json"
+
+
+def nearby_counties(st: str, county: str, counties: list[str], n: int = 6) -> list[str]:
+    """The n closest counties of the same state that have a guide, by the centroids the map uses."""
+    try:
+        pts = json.loads(CENTROIDS.read_text(encoding="utf-8")).get(st, {})
+    except (OSError, ValueError):
+        return []
+    here = pts.get(county)
+    if not here:
+        return []
+    def d(c: str) -> float:
+        q = pts[c]
+        return (q["lat"] - here["lat"]) ** 2 + (q["lng"] - here["lng"]) ** 2
+    return sorted((c for c in counties if c != county and c in pts), key=d)[:n]
+
+
+def learn_links(learn: dict | None, ledger: str) -> str:
+    """The free Learn lessons for one ledger, as a short line under its section."""
+    if not learn:
+        return ""
+    ls = [(c, l) for c in learn["courses"] if c.get("ledger") == ledger for l in c["lessons"]]
+    if not ls:
+        return ""
+    a = " · ".join(f'<a href="/learn/{esc(l["id"])}">{esc(l["title"])}</a>' for _, l in ls)
+    return f'<p class="g-learn">Free {esc(ls[0][0]["title"])} lessons: {a}</p>'
+
+
+def county_page(doc: dict, st: str, state: dict, county: str, counties: list[str] = (),
+                learn: dict | None = None) -> str:
     place = place_name(county, state["unit"])
     full = f"{place}, {st}"
     rel = f"/guides/{st.lower()}/{slug(county)}"
     sections, dates, items = ledger_blocks(doc, state, county)
-    title = f"{full} {search_terms(st, [L for L, _ in items])}: How to Buy — {BRAND}"
-    ledgers = [doc["ledgers"][L] for L, _ in items]
-    desc = (f"How tax-sale property is bought in {full}: {', '.join(ledgers)}. Answers from the "
-            f"{state['unit'].lower()}'s own official pages, each linked and dated.")
+    keys = [L for L, _ in items]
+    terms = short_terms(st, keys)
+    title = f"{full} {terms}: How to Buy — {BRAND}"
+    topics = answered_topics(doc, state, county, keys)
+    n_ans = sum(a for _, (a, _t) in items)
+    last = max(dates) if dates else ""
+    desc = (f"{full} {terms.lower()}: "
+            + (", ".join(topics[:-1]) + " and " + topics[-1] if len(topics) > 1 else (topics[0] if topics else "how to buy"))
+            + f". {n_ans} answers from official {state['unit'].lower()} and state pages, each linked"
+            + (f", checked {fmt_date(last)}." if last else "."))
     trail = [("Guides", "/guides/"), (state["name"], f"/guides/{st.lower()}/"), (place, rel)]
     modified = max(dates) if dates else doc["generated_at"]
     LASTMOD[url_for(rel)] = modified[:10]
@@ -717,8 +780,8 @@ def county_page(doc: dict, st: str, state: dict, county: str) -> str:
                  + ([faq] if faq else []), True),
             '<div class="g-layout"><div class="g-content">',
             crumbs(trail[:-1] + [(place, "")]),
-            f"<h1>How to buy tax-sale property in {esc(full)}</h1>",
-            f'<p class="g-lead">What the {esc(place)} offices publish about buying tax-sale property: who runs each '
+            f"<h1>{esc(full)} {esc(terms)}: How to Buy</h1>",
+            f'<p class="g-lead">How to buy tax-sale property in {esc(full)}. What the {esc(place)} offices publish about buying tax-sale property: who runs each '
             f"sale or list, when and where, and what a buyer must do. Every answer below was read on an official "
             f"page and links to it. Questions not yet confirmed are listed as such.</p>",
             top_links(st, state["name"]),
@@ -726,8 +789,19 @@ def county_page(doc: dict, st: str, state: dict, county: str) -> str:
             toc(doc, items),
             f'<p class="g-moved">Already bid or bought? <a href="/guides/{st.lower()}/#after-you-win">After you win in '
             f'{esc(state["name"])}</a>: the deed, redemption, title, liens and possession.</p>',
-            *with_cta(sections, cta(state["name"], place, st, county, rel)), "</div></div>", foot()]
+            *with_cta([sec + learn_links(learn, L) for sec, (L, _) in zip(sections, items)],
+                      cta(state["name"], place, st, county, rel)),
+            nearby_html(st, state, county, counties), "</div></div>", foot()]
     return "\n".join(body)
+
+
+def nearby_html(st: str, state: dict, county: str, counties: list[str]) -> str:
+    near = nearby_counties(st, county, list(counties))
+    links = "".join(f'<li><a href="/guides/{st.lower()}/{slug(c)}">{esc(place_name(c, state["unit"]))}</a></li>'
+                    for c in near)
+    more = f'<p><a href="/guides/{st.lower()}/">All {esc(state["name"])} guides</a></p>'
+    return (f'<section class="g-near" aria-labelledby="g-near-h"><h2 id="g-near-h">Nearby {esc(state["unit"].lower())} '
+            f'guides</h2>\n<ul class="g-list">{links}</ul>{more}</section>') if near else more
 
 
 def state_page(doc: dict, st: str, state: dict, counties: list[str]) -> str:
@@ -1575,11 +1649,13 @@ def build() -> dict[Path, str]:
                               OUT_DIR / "start.html": start_page(doc),
                               OUT_DIR / "redemption.html": redemption_page(doc),
                               OUT_DIR / "about.html": about_page(doc)}
+    learn_doc = json.loads(LEARN_JSON.read_text(encoding="utf-8"))
     for st, counties in plan.items():
         state = doc["states"][st]
         files[OUT_DIR / st.lower() / "index.html"] = state_page(doc, st, state, counties)
         for c in counties:
-            files[OUT_DIR / st.lower() / f"{slug(c)}.html"] = county_page(doc, st, state, c)
+            files[OUT_DIR / st.lower() / f"{slug(c)}.html"] = county_page(
+                doc, st, state, c, counties, learn_doc)
     elig = eligibility()
     files[OUT_DIR / "lien-states.html"] = lien_states_page(doc, elig)
     for st in otc_states(doc, elig):
