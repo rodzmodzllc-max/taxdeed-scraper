@@ -10994,7 +10994,7 @@
    "access": "ACCESSIBLE",
    "access_note": "verified capture, observed 2026-12-16",
    "county": "Beaver",
-   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
+   "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text. 2026-12-25: re-read live; the page is also the source's list page, so the path carries no link (in_per",
    "governance": "APPROVED",
    "governance_reason": "",
    "last_checked": "2026-12-16",
