@@ -123,6 +123,9 @@ class FakeTable:
         if p.get("limit") == "0":
             return []                                 # column probes: every migration is applied
         rows = sorted(self._filtered(params), key=lambda r: r["id"])
+        order = p.get("order", "id.asc").split(",")[0].split(".")[0]
+        if order != "id":
+            rows.sort(key=lambda r: str(r.get(order)))
         if "limit" in p:
             rows = rows[: int(p["limit"])]
         sel = p.get("select", "*")

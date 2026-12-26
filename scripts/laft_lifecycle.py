@@ -942,6 +942,30 @@ def in_list(values: list[str]) -> str:
     return "(" + ",".join('"' + str(v).replace('"', '\\"') + '"' for v in values) + ")"
 
 
+def active_counties(api: Api, state: str) -> list[str]:
+    """Every county holding an active laft row of this state, one name per request.
+
+    Each request asks for the first county name after the last one found
+    (`county=gt.<last>&order=county.asc&limit=1`), which the unique index on
+    (state, source, county, case_no) answers in well under a millisecond. The
+    earlier read - every active row's county, keyset by id - could use only the
+    (state, id) index and walked the whole state: 4 s for Florida's 8,557 rows
+    on a quiet database, and past the statement time limit (HTTP 500) under the
+    harvest's own write load, which stopped this step on 2026-12-22, 12-23 and
+    12-25. A county list is all this read needs.
+    """
+    found: list[str] = []
+    while True:
+        after = f"&county=gt.{urllib.parse.quote(found[-1], safe='')}" if found else ""
+        chunk = api.get(f"state=eq.{state}&source=eq.{SOURCE}&status=eq.active{after}&select=county&order=county.asc&limit=1")
+        if not chunk or chunk[0].get("county") in (None, ""):
+            return found
+        name = str(chunk[0]["county"])
+        if name in found:
+            return found                      # a server that ignored the filter: stop, never loop
+        found.append(name)
+
+
 def fetch_state_rows(api: Api, state: str, counties: list[str], extra_columns=()) -> list[dict]:
     """The state's laft rows for these counties: identity + status for the
     lifecycle plan, plus the source-field columns (and field_provenance) the
@@ -1162,7 +1186,7 @@ def main(argv=None) -> int:
         extra = tuple(dict.fromkeys(extra + PAYLOAD_COLUMNS))
     # Every county on record, not only this run's: a county missing from the
     # status file entirely (NOT_RUN) still keeps and receives its evidence.
-    counties_all = sorted(set(counties) | {str(r.get("county")) for r in api.get_all(f"state=eq.{state}&source=eq.{SOURCE}&status=eq.active&select=county")})
+    counties_all = sorted(set(counties) | set(active_counties(api, state)))
     db_rows = fetch_state_rows(api, state, counties_all, extra) if counties_all else []
     plan = plan_lifecycle(gates, observed, db_rows)
     if not have_017:
