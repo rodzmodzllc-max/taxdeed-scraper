@@ -11530,6 +11530,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-27 (OBJECTID, MAPNUMBER, Shape_Area / Shape_Length, geometry): 98,649 polygons, MAPNUMBER 14 digits (390 of 400 sampled; the rest add a unit letter). Coordinates and lot size only.",
+   "county": "Monroe",
+   "evidence": "Fields read live 2026-12-27 (OBJECTID, MAPNUMBER, Shape_Area / Shape_Length, geometry): 98,649 polygons, MAPNUMBER 14 digits (390 of 400 sampled; the rest add a unit letter). Coordinates and lot size only.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Monroe County Parcels 202203 (PASDA MonroeCounty MapServer layer 1)",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "Monroe County, PA (published on PASDA, Penn State)",
+   "roles": [
+    "coordinates",
+    "identity"
+   ],
+   "source_id": "pa_monroe_pasda_parcels",
+   "source_type": "GIS",
+   "state": "PA",
+   "url": "https://www.pasda.psu.edu/download/monroecounty"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "verified capture, observed 2026-12-16",
    "county": "Monroe",
    "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
@@ -18172,15 +18194,15 @@
    "sources": 10
   },
   "PA": {
-   "APPROVED": 36,
+   "APPROVED": 37,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "DOCUMENT": 11,
-    "GIS": 8,
+    "GIS": 9,
     "GOVERNMENT": 17
    },
-   "sources": 36
+   "sources": 37
   },
   "SC": {
    "APPROVED": 12,
