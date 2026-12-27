@@ -2299,13 +2299,10 @@ function staticImageUrl(p, cfg) {
   const c = cfg || window.TDW_CONFIG || {};
   if (!(hasNum(p.latitude) && hasNum(p.longitude))) return null;
   const lat = Number(p.latitude).toFixed(6), lng = Number(p.longitude).toFixed(6);
-  const mt = typeof c.maptilerKey === "string" ? c.maptilerKey.trim() : "";
-  if (mt) {
-    return {
-      provider: "maptiler", label: "Satellite · MapTiler",
-      url: `https://api.maptiler.com/maps/hybrid/static/${lng},${lat},${STATIC_IMG_ZOOM}/${STATIC_IMG_W}x${STATIC_IMG_H}.png?markers=${lng},${lat},red&key=${encodeURIComponent(mt)}`
-    };
-  }
+  // 2026-12-27: no MapTiler Static Maps still. The key's plan does not include
+  // the endpoint: it answers HTTP 403 with a 512 px "Invalid key" PNG, which a
+  // browser shows as a picture (onerror never fires). Satellite thumbnails come
+  // from the MapTiler satellite TILES instead (satelliteThumbHtml below).
   // Google is admin-only for now (owner 2026-11-03: customers see MapTiler
   // until the Google key's permits are changed after launch).
   const g = typeof c.googleMapsApiKey === "string" && window.__tdwIsAdmin === true ? c.googleMapsApiKey.trim() : "";
@@ -2437,6 +2434,99 @@ function naipExportUrl(lat, lng, size) {
 function naipFailedSet() { return window.__tdwNaipFailed || (window.__tdwNaipFailed = new Set()); }
 function naipKey(lat, lng) { return Number(lat).toFixed(6) + "," + Number(lng).toFixed(6); }
 function naipLiveEnabled() { const c = window.TDW_CONFIG || {}; return c.naipLiveImagery !== false; }
+
+// ---- One thumbnail for the deal sheet and the research lists (2026-12-27) ----
+// The ladder: the stored photo, then a satellite mosaic of the MapTiler
+// satellite TILES the maps already use (centred on the record's point), then
+// the live USDA aerial, then "No photo on file". A rung that fails moves to the
+// next: an image error, an image whose natural width is not the one asked for,
+// or - for the tiles, whose error picture has the same 512 px size as a real
+// tile - one tile probed per session with fetch() that is not a 200 JPEG.
+var THUMB_TILE_Z = 17;
+var THUMB_TILES_OK = null;          // null = not probed yet, true / false after the probe
+var THUMB_TILES_PROBE = null;
+function thumbMaptilerKey() { const c = window.TDW_CONFIG || {}; return typeof c.maptilerKey === "string" ? c.maptilerKey.trim() : ""; }
+function thumbTileXY(lat, lon, z) {
+  const n = Math.pow(2, z), r = lat * Math.PI / 180;
+  return { x: (lon + 180) / 360 * n, y: (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n, n };
+}
+function thumbTileUrl(z, x, y) { return `https://api.maptiler.com/tiles/satellite-v2/${z}/${x}/${y}.jpg?key=${encodeURIComponent(thumbMaptilerKey())}`; }
+function satelliteThumbHtml(lat, lon) {
+  const z = THUMB_TILE_Z, t = thumbTileXY(lat, lon, z), tx = Math.floor(t.x), ty = Math.floor(t.y), S = 256;
+  const xs = t.x - tx < 0.5 ? [-2, -1, 0, 1] : [-1, 0, 1, 2];
+  let imgs = "";
+  for (const dy of [-1, 0, 1]) for (const dx of xs) {
+    const cx = ((tx + dx) % t.n + t.n) % t.n, cy = ty + dy;
+    if (cy < 0 || cy >= t.n) continue;
+    imgs += `<img data-thumb-tile src="${esc(thumbTileUrl(z, cx, cy))}" alt="" decoding="async" loading="lazy" style="left:${((tx + dx - t.x) * S).toFixed(1)}px;top:${((cy - t.y) * S).toFixed(1)}px">`;
+  }
+  return `<div class="thumb-tiles" aria-hidden="true">${imgs}</div><span class="thumb-pin" aria-hidden="true"></span>`;
+}
+function thumbRungs(p) {
+  const out = [];
+  if (p && typeof p.photo_url === "string" && /^https:\/\//i.test(p.photo_url.trim())) out.push({ kind: "photo", url: p.photo_url.trim(), label: "" });
+  if (p && hasNum(p.latitude) && hasNum(p.longitude)) {
+    const lat = Number(p.latitude), lon = Number(p.longitude);
+    if (thumbMaptilerKey() && THUMB_TILES_OK !== false) out.push({ kind: "tiles", lat, lon, label: "Satellite · © MapTiler" });
+    if (naipLiveEnabled()) out.push({ kind: "naip", url: naipExportUrl(lat, lon, [800, 600]), w: 800, label: "Aerial · USDA" });
+  }
+  return out;
+}
+function thumbRungHtml(r, alt) {
+  const cap = r.label ? `<figcaption>${esc(r.label)}</figcaption>` : "";
+  if (r.kind === "tiles") return satelliteThumbHtml(r.lat, r.lon) + cap;
+  return `<img data-thumb-img src="${esc(r.url)}"${r.w ? ` data-expect-w="${r.w}"` : ""} alt="${esc(alt || "")}" decoding="async" loading="lazy">` + cap;
+}
+// `cls` sizes the box (the caller's own class); the box keeps its size whatever rung shows.
+function thumbHtml(p, cls, alt) {
+  const rungs = thumbRungs(p);
+  if (!rungs.length) return `<div class="tdw-thumb tdw-thumb-none ${esc(cls || "")}">No photo on file</div>`;
+  const [first, ...rest] = rungs;
+  return `<figure class="tdw-thumb ${esc(cls || "")}" data-thumb-kind="${first.kind}" data-thumb-alt="${esc(alt || "")}" data-thumb-rungs="${esc(JSON.stringify(rest))}">${thumbRungHtml(first, alt)}</figure>`;
+}
+function thumbAdvance(fig) {
+  if (!fig || !fig.isConnected || fig.dataset.thumbBusy === "1") return;
+  let rest = [];
+  try { rest = JSON.parse(fig.getAttribute("data-thumb-rungs") || "[]"); } catch { rest = []; }
+  const next = rest.find(r => r && !(r.kind === "tiles" && THUMB_TILES_OK === false));
+  if (!next) {
+    const none = document.createElement("div");
+    none.className = fig.className.replace(/\btdw-thumb\b/, "tdw-thumb tdw-thumb-none");
+    none.textContent = "No photo on file";
+    fig.replaceWith(none);
+    return;
+  }
+  fig.dataset.thumbBusy = "1";
+  fig.setAttribute("data-thumb-rungs", JSON.stringify(rest.slice(rest.indexOf(next) + 1)));
+  fig.dataset.thumbKind = next.kind;
+  fig.innerHTML = thumbRungHtml(next, fig.dataset.thumbAlt || "");
+  delete fig.dataset.thumbBusy;
+  if (next.kind === "tiles") thumbHydrate(fig.parentNode || document);
+}
+// One fetch per session decides whether the tile rung is usable at all.
+function thumbProbeTiles() {
+  if (THUMB_TILES_PROBE) return THUMB_TILES_PROBE;
+  THUMB_TILES_PROBE = fetch(thumbTileUrl(THUMB_TILE_Z, 35795, 54834), { mode: "cors", credentials: "omit" })
+    .then(r => r.ok && /image\/jpe?g/i.test(r.headers.get("content-type") || ""))
+    .catch(() => false)
+    .then(ok => { THUMB_TILES_OK = ok; return ok; });
+  return THUMB_TILES_PROBE;
+}
+function thumbHydrate(root) {
+  const scope = root && root.querySelectorAll ? root : document;
+  if (!scope.querySelector('.tdw-thumb[data-thumb-kind="tiles"]')) return;
+  thumbProbeTiles().then(ok => { if (!ok) document.querySelectorAll('.tdw-thumb[data-thumb-kind="tiles"]').forEach(thumbAdvance); });
+}
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (img && img.tagName === "IMG" && (img.hasAttribute("data-thumb-img") || img.hasAttribute("data-thumb-tile"))) thumbAdvance(img.closest(".tdw-thumb"));
+}, true);
+document.addEventListener("load", e => {
+  const img = e.target;
+  if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-thumb-img")) return;
+  const want = Number(img.getAttribute("data-expect-w") || 0);
+  if (want && img.naturalWidth && img.naturalWidth !== want) thumbAdvance(img.closest(".tdw-thumb"));
+}, true);
 // What a record shows (harvesters/imagery.imagery_state): stored / live /
 // checked_no_image / no_coordinates.
 function imageryState(p) {
@@ -9507,6 +9597,9 @@ function renderDealsPage() {
   const byId = id => ALL.find(p => p && String(p.id) === id) || DEALS_EXTRA.get(id);
   const ctx = {
     sb, isAdmin: IS_ADMIN, propertyById: byId,
+    // The shared thumbnail (photo, satellite tiles, USDA aerial, "No photo on file").
+    thumbHtml: (p, alt) => thumbHtml(p, "dl-photo", alt), thumbHydrate,
+    focusItem: (() => { const f = DEALS_FOCUS_ITEM; DEALS_FOCUS_ITEM = null; return f; })(),
     // The pictures a card without a stored photo tries, in order: the satellite still the property
     // cards use (staticImageUrl: MapTiler), then the live USDA aerial (NAIP export - the service
     // answered 504 on 2026-12-27, so it is the backup, not the first try).
@@ -9534,6 +9627,7 @@ function renderDealsPage() {
   });
 }
 var DEALS_EXTRA = new Map();
+var DEALS_FOCUS_ITEM = null;            // a research item "Open full research" asked for (2026-12-27)
 var DEALS_COLUMNS = "id,state,county,address,latitude,longitude,bid,sale_date,flood_zone,url_auction,url_appraiser,photo_url,bedrooms,bathrooms,living_area,year_built,assessed,market,owner_name";
 function renderDealsEntry() {
   const home = document.getElementById("pageDashboard");
@@ -9894,16 +9988,85 @@ function ensureResearchSection() {
   else (document.getElementById("app") || document.body).appendChild(sec);
   return sec;
 }
+// ---- Research lists across states (2026-12-27) ----
+// A list item names a property id in any state. Items of another state than
+// this page (or not loaded here) are read by id straight from `properties`,
+// in batches, under the same row-level security as every read - never shown
+// as "not in this state's records".
+var RESEARCH_EXTRA = new Map();
+var RESEARCH_TRIED = new Set();
+var RESEARCH_COLUMNS = "id,source,state,county,case_no,parcel,address,bid,min_bid,assessed,market,status,prop_type,sale_date," +
+  "url_appraiser,url_auction,updated_at,gone_since,interest_rate,certificate_no,latitude,longitude,year_built,living_area,lot_sqft," +
+  "acreage,land_use,ledger_type,harvester_source,source_id,photo_url,photo_source,flood_zone,inventory_type,list_url,document_url," +
+  "purchase_url,purchase_url_kind,purchase_amount,purchase_amount_kind,last_seen_at,delisted_at,list_as_of,otc_provenance," +
+  "inventory_status,publication_status,purchase_path_type,purchase_path_scope,result_amount,result_date,bedrooms,bathrooms";
+function researchProp(it) {
+  const id = String(it.property_id);
+  return ALL.find(x => String(x.id) === id) || RESEARCH_EXTRA.get(id) || null;
+}
+async function loadResearchProps(items) {
+  const ids = Array.from(new Set(items.map(i => String(i.property_id)))).filter(id => !RESEARCH_TRIED.has(id) && !ALL.some(x => String(x.id) === id));
+  if (!ids.length) return false;
+  ids.forEach(id => RESEARCH_TRIED.add(id));
+  let got = false;
+  for (let i = 0; i < ids.length; i += 100) {
+    try {
+      const r = await sb.from("properties").select(RESEARCH_COLUMNS).in("id", ids.slice(i, i + 100));
+      if (r.error) throw r.error;
+      (r.data || []).forEach(p => { RESEARCH_EXTRA.set(String(p.id), p); got = true; });
+    } catch (e) {
+      (window.__tdwBootErrors = window.__tdwBootErrors || []).push("research props: " + (e && e.message));
+    }
+  }
+  return got;
+}
+function rsMoney(n) { return "$" + Math.round(Number(n)).toLocaleString("en-US"); }
+function researchStateName(p) { return p && STATE_META[p.state] ? STATE_META[p.state].name : (p && p.state) || ""; }
+function researchTitle(p) {
+  return p ? (realAddress(p) || (parcelOf(p) ? "Parcel " + parcelOf(p) : "Case " + (p.case_no || "?"))) : "Not on file - the record may have left its source's list";
+}
+function researchPriceText(p) {
+  if (!p) return "";
+  if (p.source === "auction") {
+    const b = hasNum(p.bid) && Number(p.bid) > 0 ? Number(p.bid) : (hasNum(p.min_bid) && Number(p.min_bid) > 0 ? Number(p.min_bid) : null);
+    return b !== null ? `${auctionBidLabel(p)} ${rsMoney(b)}` : "";
+  }
+  if (p.source === "certificate") return hasNum(p.bid) && Number(p.bid) > 0 ? `Certificate ${rsMoney(Number(p.bid))}` : "";
+  const a = amountInfo(p);
+  if (a && hasNum(a.value)) return `${a.label} ${rsMoney(a.value)}`;
+  if (a && a.figure) return `${a.label || "Amount"} ${rsMoney(a.figure)}`;
+  return a && a.display ? a.display : "";
+}
+function researchSaleText(p) {
+  if (!p || !p.sale_date) return "";
+  return "Sale " + fmtDate(String(p.sale_date).slice(0, 10));
+}
+var RESEARCH_VERDICTS = { go: "Go", check: "Check", skip: "Skip" };
+// The owner's own research notes on the item (verdict, summary; the Zillow figure only to an administrator).
+function researchNotesHtml(it) {
+  const d = it && it.diligence && typeof it.diligence === "object" ? it.diligence : {};
+  const v = RESEARCH_VERDICTS[d.verdict] ? `<span class="rs-verdict" data-verdict="${esc(d.verdict)}">${esc(RESEARCH_VERDICTS[d.verdict])}</span>` : "";
+  const z = d.zillow && typeof d.zillow === "object" && hasNum(d.zillow.zestimate) ? Number(d.zillow.zestimate) : (hasNum(d.zestimate) ? Number(d.zestimate) : null);
+  const zl = IS_ADMIN && z !== null ? `<span class="rs-zest">Zillow ${rsMoney(z)}</span>` : "";
+  const sum = typeof d.summary === "string" && d.summary.trim() ? `<p class="rs-summary">${esc(d.summary.trim().length > 220 ? d.summary.trim().slice(0, 220) + "…" : d.summary.trim())}</p>` : "";
+  const full = IS_ADMIN ? `<button type="button" class="link-btn rs-full" data-action="researchfull" data-item="${esc(it.id)}">Open full research</button>` : "";
+  return v || zl || sum || full ? `<div class="rs-notes">${v}${zl}${full}${sum}</div>` : "";
+}
+function researchOpenBtn(p, it, inner) {
+  return `<button type="button" class="link-btn rs-open" data-action="researchopen" data-pid="${esc(it.property_id)}">${inner}</button>`;
+}
 function researchRowHtml(it) {
-  const p = ALL.find(x => String(x.id) === String(it.property_id)) || null;
+  const p = researchProp(it);
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = p && p.source === "auction" && p.sale_date && String(p.sale_date).slice(0, 10) >= today ? fmtDate(String(p.sale_date).slice(0, 10)) : "";
-  const title = p ? (realAddress(p) || (parcelOf(p) ? "Parcel " + parcelOf(p) : "Case " + (p.case_no || "?"))) : "Property not in this state's loaded records";
+  const title = researchTitle(p);
   return `<tr class="research-row" data-research-item="${esc(it.id)}" data-pid="${esc(it.property_id)}" data-state="${esc(it.research_state)}">
-    <td data-label="Property">${p ? `<button type="button" class="link-btn" data-action="researchopen" data-pid="${esc(p.id)}">${esc(title)}</button>` : `<span class="muted">${esc(title)}</span>`}</td>
-    <td data-label="${esc(UNIT_WORD)}">${p ? `<button type="button" class="link-btn" data-action="countypage" data-county="${esc(p.county)}" data-state="${esc(regionOf(p))}">${esc(p.county)}</button>` : ""}</td>
+    <td data-label="" class="rs-thumb-cell">${p ? researchOpenBtn(p, it, thumbHtml(p, "rs-thumb", "Picture of " + title)) : ""}</td>
+    <td data-label="Property">${p ? researchOpenBtn(p, it, esc(title)) : `<span class="muted">${esc(title)}</span>`}${p ? `<span class="kv-sub">${esc(researchStateName(p))}</span>` : ""}${researchNotesHtml(it)}</td>
+    <td data-label="${esc(UNIT_WORD)}">${p ? (p.state === PAGE_STATE ? `<button type="button" class="link-btn" data-action="countypage" data-county="${esc(p.county)}" data-state="${esc(regionOf(p))}">${esc(p.county)}</button>` : esc(p.county || "")) : ""}</td>
     <td data-label="List">${p ? `<span class="cty-dot" data-ledger="${esc(p.source)}"></span>${esc(ledgerNavName(p.source))}` : ""}</td>
     <td data-label="Official status" data-official-status>${esc(officialStatusText(p))}</td>
+    <td data-label="Price / bid">${esc(researchPriceText(p)) || '<span class="muted">-</span>'}</td>
     <td data-label="Upcoming">${upcoming ? esc(upcoming) : '<span class="muted">-</span>'}</td>
     <td data-label="Acquisition path">${esc(researchAcqStatus(p))}</td>
     <td data-label="Due diligence" data-diligence-summary>${typeof diligenceSummaryHtml === "function" ? diligenceSummaryHtml(p, it) : '<span class="muted">-</span>'}</td>
@@ -9912,6 +10075,28 @@ function researchRowHtml(it) {
     <td data-label="Your note" class="rs-yours">${it.note ? esc(it.note.length > 80 ? it.note.slice(0, 80) + "…" : it.note) : '<span class="muted">-</span>'}</td>
     <td data-label=""><button type="button" class="link-btn" data-action="researchremove" data-item="${esc(it.id)}">Remove</button></td>
   </tr>`;
+}
+function researchCardHtml(it) {
+  const p = researchProp(it);
+  const title = researchTitle(p);
+  const facts = p ? [researchStateName(p) && (p.county ? `${p.county}, ${researchStateName(p)}` : researchStateName(p)), ledgerNavName(p.source)].filter(Boolean).join(" · ") : "";
+  return `<article class="research-card research-row" data-research-item="${esc(it.id)}" data-pid="${esc(it.property_id)}" data-state="${esc(it.research_state)}">
+    ${p ? researchOpenBtn(p, it, thumbHtml(p, "rs-card-thumb", "Picture of " + title)) : `<div class="tdw-thumb tdw-thumb-none rs-card-thumb">Not on file</div>`}
+    <div class="rs-card-body">
+      <h3 class="rs-card-title">${p ? researchOpenBtn(p, it, esc(title)) : `<span class="muted">${esc(title)}</span>`}</h3>
+      ${facts ? `<p class="rs-card-facts"><span class="cty-dot" data-ledger="${esc(p.source)}"></span>${esc(facts)}</p>` : ""}
+      <p class="rs-card-status" data-official-status>${esc(officialStatusText(p))}</p>
+      ${p && (researchPriceText(p) || researchSaleText(p)) ? `<p class="rs-card-money">${esc([researchPriceText(p), researchSaleText(p)].filter(Boolean).join(" · "))}</p>` : ""}
+      ${researchNotesHtml(it)}
+      <div class="rs-card-yours">${researchStateSelectHtml(it)}${it.note ? `<p class="rs-card-note">${esc(it.note.length > 120 ? it.note.slice(0, 120) + "…" : it.note)}</p>` : ""}
+        <button type="button" class="link-btn" data-action="researchremove" data-item="${esc(it.id)}">Remove</button></div>
+    </div>
+  </article>`;
+}
+var RESEARCH_VIEW_KEY = "tdw_research_view_v1";
+function researchView() {
+  try { const v = localStorage.getItem(RESEARCH_VIEW_KEY); if (v === "cards" || v === "table") return v; } catch { /* private mode */ }
+  try { return window.matchMedia("(max-width: 768px)").matches ? "cards" : "table"; } catch { return "table"; }
 }
 // Where each saved property stands in YOUR workflow: one step per research
 // state with its count; a step filters the table. A count, never a score.
@@ -9935,6 +10120,9 @@ async function renderResearchPage() {
   const sec = ensureResearchSection();
   if (!RESEARCH.loaded) { sec.innerHTML = `<p class="muted">Loading your research…</p>`; mountSavedTabs(sec, "research"); }
   await loadResearch();
+  if (RESEARCH.items.some(i => !researchProp(i) && !RESEARCH_TRIED.has(String(i.property_id)))) {
+    loadResearchProps(RESEARCH.items).then(got => { const sec2 = document.getElementById("pageResearch"); if (got && sec2 && !sec2.hidden) renderResearchPage(); });
+  }
   const lid = RESEARCH_PAGE.listId;
   const fs = RESEARCH.filterState;
   const inList = RESEARCH.items.filter(i => lid === "all" || i.list_id === lid);
@@ -9955,11 +10143,14 @@ async function renderResearchPage() {
       <label class="research-filter"${RESEARCH.lists.length ? "" : " hidden"}><span>Research state</span><select id="researchStateFilter"><option value="all">All (${inList.length})</option>${RESEARCH_STATES.map(s => `<option value="${s}"${fs === s ? " selected" : ""}>${esc(RESEARCH_STATE_LABELS[s])} (${byState[s] || 0})</option>`).join("")}</select></label>
     </div>
     ${RESEARCH.items.length ? researchPipelineHtml(inList, byState, fs) : ""}
-    ${shown.length ? `<div class="cty-table-wrap"><table class="cty-table research-table"><thead><tr class="rs-groups"><th colspan="7" scope="colgroup">From the records</th><th colspan="4" scope="colgroup" class="rs-yours rs-first">Your workflow</th></tr><tr><th>Property</th><th>${esc(UNIT_WORD)}</th><th>List</th><th>Official status</th><th>Upcoming</th><th>Acquisition path</th><th>Due diligence</th><th class="rs-yours rs-first">Your research state</th><th class="rs-yours">Saved</th><th class="rs-yours">Your note</th><th class="rs-yours"></th></tr></thead><tbody>${shown.map(researchRowHtml).join("")}</tbody></table></div>`
+    ${shown.length ? `<div class="research-view" role="group" aria-label="View"><button type="button" class="research-view-btn${researchView() === "cards" ? " on" : ""}" data-action="researchview" data-view="cards" aria-pressed="${researchView() === "cards"}">Cards</button><button type="button" class="research-view-btn${researchView() === "table" ? " on" : ""}" data-action="researchview" data-view="table" aria-pressed="${researchView() === "table"}">Table</button></div>` : ""}
+    ${shown.length ? (researchView() === "cards" ? `<div class="research-cards">${shown.map(researchCardHtml).join("")}</div>`
+      : `<div class="cty-table-wrap"><table class="cty-table research-table"><thead><tr class="rs-groups"><th colspan="9" scope="colgroup">From the records</th><th colspan="4" scope="colgroup" class="rs-yours rs-first">Your workflow</th></tr><tr><th><span class="sr-only">Picture</span></th><th>Property</th><th>${esc(UNIT_WORD)}</th><th>List</th><th>Official status</th><th>Price / bid</th><th>Upcoming</th><th>Acquisition path</th><th>Due diligence</th><th class="rs-yours rs-first">Your research state</th><th class="rs-yours">Saved</th><th class="rs-yours">Your note</th><th class="rs-yours"></th></tr></thead><tbody>${shown.map(researchRowHtml).join("")}</tbody></table></div>`)
       : RESEARCH.items.length ? `<p class="muted research-empty">Nothing in this view.</p>` : researchEmptyHtml()}
     <p class="dossier-note">Official status is read from the source's records. Your research state is your own workflow label - it is never written to the property and never changes what the county publishes.</p>
   </div>`;
   mountSavedTabs(sec, "research");
+  thumbHydrate(sec);
   const f = sec.querySelector("#researchStateFilter");
   if (f) f.addEventListener("change", () => { RESEARCH.filterState = f.value; renderResearchPage(); });
 }
@@ -13712,8 +13903,26 @@ document.addEventListener("click", async e => {
     return;
   }
   if (action === "researchopen") {
-    const p = ALL.find(x => String(x.id) === String(pid));
-    if (p) openDetail(p);
+    const here = ALL.find(x => String(x.id) === String(pid));
+    if (here) { openDetail(here); return; }
+    const p = RESEARCH_EXTRA.get(String(pid));
+    if (!p) return;
+    // Another state's record opens on that state's own page (its records, its
+    // rules); the page's deep link reopens it once its records load.
+    const led = LEDGERS[p.source];
+    if (p.state && p.state !== PAGE_STATE && STATE_META[p.state] && led) { location.href = STATE_META[p.state].page + (location.search || "") + "#/" + led.slug + "/" + p.id; return; }
+    openDetail(p);                              // this state, not in the loaded ledgers (e.g. left its list)
+    return;
+  }
+  if (action === "researchview") {
+    try { localStorage.setItem(RESEARCH_VIEW_KEY, btn.dataset.view === "cards" ? "cards" : "table"); } catch { /* private mode */ }
+    renderResearchPage();
+    return;
+  }
+  if (action === "researchfull") {
+    if (!IS_ADMIN) return;
+    DEALS_FOCUS_ITEM = btn.dataset.item || null;
+    openDealsPage();
     return;
   }
   // County Intelligence page (2026-10-06).

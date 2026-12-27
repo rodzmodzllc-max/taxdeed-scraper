@@ -102,35 +102,64 @@ const sheet = pg => pg.evaluate(() => {
   check('customerRouteRefused', (await sheet(pg2)) === null && !(await pg2.evaluate(() => /Foreclosure & Probate|FIXTURE Estate/.test(document.body.innerText))), await pg2.evaluate(() => location.hash));
   await pg2.close();
 }
-// 5. Picture ladder for a card with no stored photo: the MapTiler satellite still the property cards use,
-// then the USDA aerial, then the plain note (each step on a failed image). The key is a FIXTURE value.
-const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-async function picPage(serve) {
+// 5. Picture ladder for a card with no stored photo (2026-12-27): a mosaic of the MapTiler satellite TILES
+// centred on the point (never the Static Maps still - it answers 403 with an "Invalid key" picture), then
+// the USDA aerial (only an image of the size asked for counts), then the plain note. FIXTURE key.
+import zlib from 'zlib';
+function crc32(buf) { let c, crc = 0xffffffff; for (const byte of buf) { c = (crc ^ byte) & 0xff; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crc = (crc >>> 8) ^ c; } return (crc ^ 0xffffffff) >>> 0; }
+function pngOf(w, h) {
+  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td)); return Buffer.concat([len, td, crc]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 0; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+  const raw = Buffer.alloc((w + 1) * h, 0x80); for (let y = 0; y < h; y++) raw[y * (w + 1)] = 0;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+const TILE = pngOf(512, 512), AERIAL = pngOf(800, 600), TINY = pngOf(1, 1);
+async function picPage(opts) {
   const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
   pg.on('pageerror', e => errors.push('pictures: ' + e.message));
   await pg.route(/config\.js(\?|$)/, async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()) + '\nwindow.TDW_CONFIG.naipLiveImagery = true; window.TDW_CONFIG.maptilerKey = "FIXTUREKEY";\n' }); });
-  await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => (serve.some(h => r.request().url().includes(h)) ? r.fulfill({ status: 200, contentType: 'image/png', body: png }) : r.abort()));
+  await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => {
+    const u = r.request().url();
+    if (u.includes('api.maptiler.com/tiles/') && opts.tiles === 'ok') return r.fulfill({ status: 200, contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' }, body: TILE });
+    if (u.includes('api.maptiler.com/tiles/') && opts.tiles === 'invalidkey') return r.fulfill({ status: 403, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: TILE });
+    if (u.includes('imagery.nationalmap.gov') && opts.naip) return r.fulfill({ status: 200, contentType: 'image/png', body: opts.naip });
+    if (u.includes('/maps/hybrid/static/')) errors.push('pictures: the Static Maps endpoint was asked for');
+    return r.abort();
+  });
   await pg.goto(root + 'index.html?profile=admin&deals=1#/admin/deals', { waitUntil: 'networkidle' });
   await pg.waitForTimeout(2500);
   await pg.click('[data-dl-tab="dl-a"]');
-  await pg.waitForTimeout(500);
+  await pg.waitForTimeout(1500);
   return pg;
 }
-const pic = pg => pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p5"]'); const i = c && c.querySelector('img[data-dl-img="aerial"]'); return i ? { src: i.src, cap: c.querySelector('.dl-aerial figcaption').textContent, ok: i.complete && i.naturalWidth > 0 } : (c && /No photo on file/.test(c.innerText) ? 'note' : null); });
+const pic = pg => pg.evaluate(() => {
+  const c = document.querySelector('.dl-card[data-dl-pid="p5"]');
+  const f = c && c.querySelector('.tdw-thumb');
+  if (!f) return null;
+  if (f.classList.contains('tdw-thumb-none')) return 'note';
+  const cap = f.querySelector('figcaption');
+  const img = f.querySelector('img[data-thumb-img]');
+  return { kind: f.dataset.thumbKind, tiles: f.querySelectorAll('img[data-thumb-tile]').length, cap: cap && cap.textContent, src: img && img.src, ok: img ? img.complete && img.naturalWidth === 800 : null };
+});
 {
-  const pg = await picPage(['api.maptiler.com', 'imagery.nationalmap.gov']);
+  const pg = await picPage({ tiles: 'ok', naip: AERIAL });
   const a = await pic(pg);
-  check('satelliteStillFirst', !!a && /api\.maptiler\.com/.test(a.src) && a.cap === 'Satellite · MapTiler' && a.ok, a);
+  check('satelliteTilesFirst', !!a && a.kind === 'tiles' && a.tiles >= 9 && a.cap === 'Satellite · © MapTiler', a);
   await pg.close();
 }
 {
-  const pg = await picPage(['imagery.nationalmap.gov']);
+  const pg = await picPage({ tiles: 'invalidkey', naip: AERIAL });
   const a = await pic(pg);
-  check('usdaAerialWhenSatelliteFails', !!a && /imagery\.nationalmap\.gov/.test(a.src) && a.cap === 'Aerial · USDA' && a.ok, a);
+  check('usdaAerialWhenTilesAnswerInvalidKey', !!a && a.kind === 'naip' && /imagery\.nationalmap\.gov/.test(a.src || '') && a.cap === 'Aerial · USDA' && a.ok, a);
   await pg.close();
 }
 {
-  const pg = await picPage([]);
+  const pg = await picPage({ tiles: 'invalidkey', naip: TINY });
+  check('noteWhenAerialIsNotTheSizeAskedFor', (await pic(pg)) === 'note', await pic(pg));
+  await pg.close();
+}
+{
+  const pg = await picPage({});
   check('noteWhenEveryPictureFails', (await pic(pg)) === 'note', await pic(pg));
   await pg.close();
 }

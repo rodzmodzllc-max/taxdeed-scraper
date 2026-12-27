@@ -72,3 +72,4 @@
 :root[data-theme="dark"] .dl-kind{color:#B9D3BF}
 :root[data-theme="dark"] .dl-lead,:root[data-theme="dark"] .dl-how{color:#F8F8F5}
 :root[data-theme="dark"] .dl-count{background:rgba(216,222,214,.1)}
+.dl-card.dl-focus{outline:2px solid #1F3A2E;outline-offset:2px}
