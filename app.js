@@ -10020,6 +10020,11 @@ async function openDeepLinkedById(pid) {
   const loaded = ALL.find(x => String(x.id) === String(pid));
   if (BACK_LAYERS.some(l => l.name === "detail")) return true;
   RESEARCH_EXTRA.set(String(pid), row);
+  // The entry the link landed on becomes the bare ledger list, as setLedger()
+  // would have made it, so Back from the record lands on the list (openDetail
+  // pushes its own entry carrying the id).
+  const led = LEDGERS[row.source] || LEDGERS[state.ledger];
+  try { if (led) history.replaceState(history.state, "", "#/" + led.slug); } catch { /* file:// etc */ }
   openDetail(loaded || row);
   return true;
 }
