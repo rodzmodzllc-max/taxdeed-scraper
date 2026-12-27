@@ -42,15 +42,18 @@ from typing import Any, Callable, Iterable
 from urllib.parse import urlencode
 
 __all__ = ["ID_RULES", "QUERY_SPELLINGS", "ParcelSourceConfig", "MatchResult", "Coverage", "normalize_id", "enrichment_allowed",
-           "query_urls", "post_form", "socrata_features", "index_features", "match_rows", "plan_update", "polygon_centroid", "polygon_area_sqft",
+           "query_urls", "post_form", "socrata_features", "carto_features", "index_features", "match_rows", "plan_update", "polygon_centroid", "polygon_area_sqft",
            "LAYER_URL_RE", "DERIVED_AREA_NOTE"]
 
 LAYER_URL_RE = re.compile(r"^https://[^?#\s]+/(FeatureServer|MapServer)/\d+$")
 # A Socrata (SODA) dataset resource: https://<host>/resource/<4x4>.json
+# 2026-12-27: a Carto SQL API endpoint (City of Philadelphia's open data, phl.carto.com).
+CARTO_URL_RE = re.compile(r"^https://[a-z0-9-]+\.carto\.com/api/v2/sql$")
+SQL_NAME_RE = re.compile(r"^[a-z_][a-z0-9_]*$")
 SODA_URL_RE = re.compile(r"^https://[^/?#\s]+/resource/[a-z0-9]{4}-[a-z0-9]{4}\.json$")
 # "county_file": one published file per county (a zipped shapefile); the
 # runner reads its attribute table and keeps only the requested identifiers.
-TRANSPORTS = ("arcgis", "socrata", "county_file")
+TRANSPORTS = ("arcgis", "socrata", "county_file", "carto")
 # A county file URL: https only, with a {fips} placeholder for the county.
 FILE_TEMPLATE_RE = re.compile(r"^https://[^?#\s]+\{fips\}[^?#\s]*\.zip$")
 
@@ -303,6 +306,8 @@ class ParcelSourceConfig:
     # OpenSSL 3 refuses by default (Shelby County TN's assessor server). Only
     # the renegotiation option is relaxed; certificates are still verified.
     legacy_tls_renegotiation: bool = False
+    # carto transport: the table the SQL API reads (one plain lower-case name).
+    carto_table: str = ""
 
     def __post_init__(self) -> None:
         if self.transport not in TRANSPORTS:
@@ -311,6 +316,15 @@ class ParcelSourceConfig:
             raise ValueError(f"{self.source_id}: layer_url must be https://.../FeatureServer|MapServer/<n>")
         if self.transport == "socrata" and not SODA_URL_RE.match(self.layer_url):
             raise ValueError(f"{self.source_id}: a socrata source's layer_url must be https://<host>/resource/<id>.json")
+        if self.transport == "carto":
+            if not CARTO_URL_RE.match(self.layer_url):
+                raise ValueError(f"{self.source_id}: a carto source's layer_url must be https://<account>.carto.com/api/v2/sql")
+            if not SQL_NAME_RE.match(self.carto_table or ""):
+                raise ValueError(f"{self.source_id}: a carto source needs carto_table (a plain lower-case table name)")
+            if self.centroid or self.derived_lot_area or self.county_field:
+                raise ValueError(f"{self.source_id}: a carto source reads attributes only, of one county")
+        elif self.carto_table:
+            raise ValueError(f"{self.source_id}: carto_table is read only by the carto transport")
         if self.transport == "county_file":
             if not FILE_TEMPLATE_RE.match(self.file_url_template):
                 raise ValueError(f"{self.source_id}: a county_file source needs an https .zip file_url_template with {{fips}}")
@@ -501,6 +515,12 @@ def query_urls(cfg: ParcelSourceConfig, county: str, raw_ids: Iterable[str]) -> 
         if cfg.transport == "socrata":
             urls.append(cfg.layer_url + "?" + urlencode({"$where": where, "$select": ",".join(cfg.out_fields()), "$limit": 5000}))
             continue
+        if cfg.transport == "carto":
+            names = sorted(cfg.out_fields())
+            if not all(SQL_NAME_RE.match(n) for n in names):
+                raise ValueError(f"{cfg.source_id}: a carto column is not a plain name")
+            urls.append(cfg.layer_url + "?" + urlencode({"q": f"SELECT {','.join(names)} FROM {cfg.carto_table} WHERE {where}"}))
+            continue
         params = {"where": where, "outFields": ",".join(cfg.out_fields()),
                   "returnGeometry": "true" if (cfg.centroid or cfg.derived_lot_area) else "false",
                   "outSR": "4326", "f": "json"}
@@ -552,6 +572,15 @@ def post_form(url: str) -> tuple[str, bytes] | None:
     if not sep or not base.endswith("/query") or "$where" in query:
         return None
     return base, query.encode("ascii")
+
+
+def carto_features(data) -> list[dict] | None:
+    """A Carto SQL API answer ({"rows": [...]}) as ArcGIS-shaped features
+    (attributes only); None for anything else - a failed read."""
+    rows = data.get("rows") if isinstance(data, dict) and "error" not in data else None
+    if not isinstance(rows, list):
+        return None
+    return [{"attributes": dict(r)} for r in rows if isinstance(r, dict)]
 
 
 def socrata_features(cfg: ParcelSourceConfig, records) -> list[dict]:

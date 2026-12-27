@@ -11574,6 +11574,29 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Fields read live 2026-12-27: 39 of 40 sampled Land Bank / LAMA parcels matched parcel_number exactly; market_value and total_area on 39, year built / living area / bedrooms on 2 (vacant lots), both year-built values marked as estimates and so not written.",
+   "county": "Philadelphia",
+   "evidence": "Fields read live 2026-12-27: 39 of 40 sampled Land Bank / LAMA parcels matched parcel_number exactly; market_value and total_area on 39, year built / living area / bedrooms on 2 (vacant lots), both year-built values marked as estimates and so not written.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Philadelphia Properties and Current Assessments (opa_properties_public, Carto SQL API)",
+   "next_action": "",
+   "origin": "parcel_config",
+   "publisher": "City of Philadelphia, Office of Property Assessment",
+   "roles": [
+    "assessment",
+    "identity",
+    "land_use"
+   ],
+   "source_id": "pa_philadelphia_opa_properties",
+   "source_type": "GIS",
+   "state": "PA",
+   "url": "https://opendataphilly.org/datasets/philadelphia-properties-and-assessment-history"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "columns verified live; Read 2026-12-24: polygon layer, 547,105 features; BRT_ID is the 9-digit OPA / BRT account, the same 9-digit shape as 1,730 of our 1,767 active Philadelphia rows. PASDA's other Philadelphia parcel layer (DOR Parcels) is restricted to City employees and is not used.",
    "county": "Philadelphia",
    "evidence": "Read 2026-12-24: polygon layer, 547,105 features; BRT_ID is the 9-digit OPA / BRT account, the same 9-digit shape as 1,730 of our 1,767 active Philadelphia rows. PASDA's other Philadelphia parcel layer (DOR Parcels) is restricted to City employees and is not used.",
@@ -18194,15 +18217,15 @@
    "sources": 10
   },
   "PA": {
-   "APPROVED": 37,
+   "APPROVED": 38,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "DOCUMENT": 11,
-    "GIS": 9,
+    "GIS": 10,
     "GOVERNMENT": 17
    },
-   "sources": 37
+   "sources": 38
   },
   "SC": {
    "APPROVED": 12,
