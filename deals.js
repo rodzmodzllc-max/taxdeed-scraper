@@ -54,7 +54,9 @@ export function dealOf(item, p, listKind) {
   const d = obj(item.diligence);
   // Older items carry a top-level zestimate only: it stands in for the Zillow block.
   const z = Object.keys(obj(d.zillow)).length ? obj(d.zillow) : (num(d.zestimate) !== null ? { zestimate: d.zestimate } : {}), pr = obj(d.pricing), sale = obj(d.sale), links = obj(d.links);
-  const lat = num(p.latitude), lon = num(p.longitude);
+  // The record's point, else one the owner recorded in the diligence.
+  const lat = num(p.latitude) ?? num(d.latitude) ?? num(d.lat) ?? num(obj(d.location).lat);
+  const lon = num(p.longitude) ?? num(d.longitude) ?? num(d.lon) ?? num(d.lng) ?? num(obj(d.location).lon) ?? num(obj(d.location).lng);
   const bid = num(pr.opening_bid) ?? num(p.bid);
   const countyValue = num(pr.county_value) ?? num(p.market) ?? num(p.assessed);
   const zest = num(z.zestimate);
@@ -97,11 +99,20 @@ export function sortDeals(deals, how) {
 
 // A stored photo, else the USDA aerial the property cards use, else a plain note. A picture that
 // fails to load is replaced by the note (see bind()).
+// The card's coordinates (the record's, else the diligence's) go to the picture ladder.
+function picturesFor(x) {
+  if (!S.ctx || typeof S.ctx.pictures !== "function" || x.lat === null || x.lon === null) return [];
+  return (S.ctx.pictures({ latitude: x.lat, longitude: x.lon }) || []).filter(pc => pc && url(pc.url));
+}
+function aerialHtml(x, pics, i) {
+  const pc = pics[i];
+  return `<figure class="dl-photo dl-aerial" data-dl-pics="${esc(JSON.stringify(pics.slice(i + 1)))}"><img data-dl-img="aerial" src="${esc(url(pc.url))}" alt="Aerial view of ${esc(x.address)}" loading="lazy"><figcaption>${esc(pc.label || "Aerial")}</figcaption></figure>`;
+}
 function photoHtml(x) {
   const src = url(x.p.photo_url);
-  if (src) return `<img class="dl-photo" data-dl-img="photo" src="${esc(src)}" alt="Photo of ${esc(x.address)}" loading="lazy">`;
-  const air = S.ctx && typeof S.ctx.aerialUrl === "function" ? url(S.ctx.aerialUrl(x.p)) : "";
-  if (air) return `<figure class="dl-photo dl-aerial"><img data-dl-img="aerial" src="${esc(air)}" alt="Aerial view of ${esc(x.address)}" loading="lazy"><figcaption>Aerial · USDA</figcaption></figure>`;
+  const pics = picturesFor(x);
+  if (src) return `<figure class="dl-photo dl-aerial" data-dl-pics="${esc(JSON.stringify(pics))}"><img data-dl-img="photo" src="${esc(src)}" alt="Photo of ${esc(x.address)}" loading="lazy"></figure>`;
+  if (pics.length) return aerialHtml(x, pics, 0);
   return `<div class="dl-photo dl-nophoto">No photo on file</div>`;
 }
 function mapHtml(x) {
@@ -213,6 +224,19 @@ function bind() {
     const img = e.target;
     if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-dl-img")) return;
     const box = img.closest(".dl-aerial") || img;
+    // The next picture in the ladder, else the plain note.
+    let rest = [];
+    try { rest = JSON.parse(box.getAttribute("data-dl-pics") || "[]"); } catch { rest = []; }
+    const next = rest.find(pc => pc && url(pc.url));
+    if (next) {
+      img.src = url(next.url);
+      let cap = box.querySelector("figcaption");
+      if (!cap) { cap = document.createElement("figcaption"); box.appendChild(cap); }
+      cap.textContent = next.label || "Aerial";
+      img.setAttribute("data-dl-img", "aerial");
+      box.setAttribute("data-dl-pics", JSON.stringify(rest.slice(rest.indexOf(next) + 1)));
+      return;
+    }
     const note = document.createElement("div");
     note.className = "dl-photo dl-nophoto";
     note.textContent = "No photo on file";

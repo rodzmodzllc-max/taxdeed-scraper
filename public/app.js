@@ -9487,8 +9487,17 @@ function renderDealsPage() {
   const byId = id => ALL.find(p => p && String(p.id) === id) || DEALS_EXTRA.get(id);
   const ctx = {
     sb, isAdmin: IS_ADMIN, propertyById: byId,
-    // The same USDA aerial the property cards fall back to (live NAIP export, centred on the record).
-    aerialUrl: p => (p && naipLiveEnabled() && hasNum(p.latitude) && hasNum(p.longitude) ? naipExportUrl(p.latitude, p.longitude, [800, 600]) : ""),
+    // The pictures a card without a stored photo tries, in order: the satellite still the property
+    // cards use (staticImageUrl: MapTiler), then the live USDA aerial (NAIP export - the service
+    // answered 504 on 2026-12-27, so it is the backup, not the first try).
+    pictures: p => {
+      if (!p || !hasNum(p.latitude) || !hasNum(p.longitude)) return [];
+      const out = [];
+      const s = staticImageUrl(p);
+      if (s && s.url) out.push({ url: s.url, label: s.label });
+      if (naipLiveEnabled()) out.push({ url: naipExportUrl(p.latitude, p.longitude, [800, 600]), label: "Aerial · USDA" });
+      return out;
+    },
     fetchProperties: async ids => {
       for (let i = 0; i < ids.length; i += 100) {
         // The administrator's own list items in another state than this page: read by id, the
