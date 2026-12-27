@@ -56,3 +56,33 @@ def test_refill_reads_enriched_rows_that_still_hold_a_placeholder(monkeypatch):
     out = E.fetch_erased_rows(50)
     assert [r["id"] for r in out.get("Charlotte", [])] == [1]
     assert any("address.ilike.Parcel *" in (p.get("or") or "") for p in calls)
+
+
+# 2026-12-27 (gap list item 3): a listing address with no house number
+# ("MAIN ST, TOWN, FL 32000") keeps its ZIP digits, so is_junk_address()
+# kept it; the roll's situs line with a house number now replaces it.
+
+def test_a_street_without_a_house_number_is_replaced_by_the_rolls_numbered_situs():
+    row = {"address": "FIXTURE ST, TOWN, FL 32000"}
+    f = E.build_update_fields(row, {"PHY_ADDR1": "12 FIXTURE ST", "PHY_CITY": "TOWN", "PHY_ZIPCD": "32000"}, None)
+    assert f.get("address") == "12 FIXTURE ST, TOWN, FL 32000"
+    f = E.build_update_fields(row, {"PHY_ADDR1": "FIXTURE ST", "PHY_CITY": "TOWN"}, None)
+    assert "address" not in f                                    # the roll has no number either: keep the listing
+    f = E.build_update_fields({"address": "9 OTHER RD, TOWN, FL"}, {"PHY_ADDR1": "12 FIXTURE ST", "PHY_CITY": "TOWN"}, None)
+    assert "address" not in f                                    # a numbered address is never replaced
+
+
+def test_refill_also_reads_enriched_rows_without_a_house_number(monkeypatch):
+    class Resp:
+        def __init__(self, rows): self.rows = rows
+        def raise_for_status(self): pass
+        def json(self): return self.rows
+
+    def fake_get(url, headers=None, params=None, timeout=None):
+        if params.get("address") == "not.match.^ *[0-9]":
+            return Resp([{"id": 3, "county": "Lee", "parcel": "1", "address": "FIXTURE ST, TOWN, FL 33900"},
+                         {"id": 4, "county": "Lee", "parcel": "2", "address": "4 FIXTURE ST"}])
+        return Resp([])
+
+    monkeypatch.setattr(E.requests, "get", fake_get)
+    assert [r["id"] for r in E.fetch_erased_rows(50).get("Lee", [])] == [3]

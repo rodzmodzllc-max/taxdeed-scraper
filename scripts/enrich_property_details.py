@@ -848,6 +848,21 @@ def is_junk_address(address):
     return not any(ch.isdigit() for ch in upper)
 
 
+_HOUSE_NUMBER_RX = re.compile(r"\s*[1-9]\d*[A-Z]?\s")
+
+
+def lacks_house_number(address):
+    """2026-12-27 (gap list item 3): the street part of an address (before its
+    first comma) does not start with a house number - "MAIN ST, TOWN, FL 32000".
+    is_junk_address() sees the ZIP code's digits and keeps such an address."""
+    street = str(address or "").split(",")[0]
+    return bool(street.strip()) and not _HOUSE_NUMBER_RX.match(street.upper() + " ")
+
+
+def has_house_number(address):
+    return bool(_HOUSE_NUMBER_RX.match(str(address or "").upper() + " "))
+
+
 def is_junk_fdor_address(phy_addr1, phy_city):
     if not phy_addr1 or is_junk_address(phy_addr1):
         return True
@@ -1025,6 +1040,25 @@ def fetch_erased_rows(limit):
     resp.raise_for_status()
     for r in resp.json():
         if r.get("id") in seen or not r.get("county") or not is_junk_address(r.get("address")):
+            continue
+        seen.add(r.get("id"))
+        out.setdefault(r["county"], []).append(r)
+    # Rows matched once whose listing address has no house number (2026-12-27):
+    # the roll's own situs line, when it has one, replaces it on this pass.
+    params = {
+        "select": select,
+        "state": f"eq.{ENRICH_STATE}",
+        "status": "eq.active",
+        "fdor_enriched_at": "not.is.null",
+        "address": "not.match.^ *[0-9]",
+        "and": "(parcel.not.is.null,parcel.neq.\"\")",
+        "order": "id.asc",
+        "limit": str(limit),
+    }
+    resp = requests.get(f"{SUPABASE_URL}/rest/v1/properties", headers=HEADERS, params=params, timeout=30)
+    resp.raise_for_status()
+    for r in resp.json():
+        if r.get("id") in seen or not r.get("county") or not lacks_house_number(r.get("address")):
             continue
         seen.add(r.get("id"))
         out.setdefault(r["county"], []).append(r)
@@ -1639,9 +1673,9 @@ def build_update_fields(row, attrs, centroid):
             fields["latitude"] = lat
             fields["longitude"] = lon
 
-    if is_junk_address(row.get("address")) and not is_junk_fdor_address(
-        attrs.get("PHY_ADDR1"), attrs.get("PHY_CITY")
-    ):
+    if (is_junk_address(row.get("address")) or (lacks_house_number(row.get("address"))
+                                                and has_house_number(attrs.get("PHY_ADDR1")))) \
+            and not is_junk_fdor_address(attrs.get("PHY_ADDR1"), attrs.get("PHY_CITY")):
         zip_part = f" {_text(attrs.get('PHY_ZIPCD')) or ''}".rstrip()
         if not zip_part.strip(" 0"):
             zip_part = ""                 # the roll's 0 means no ZIP code
