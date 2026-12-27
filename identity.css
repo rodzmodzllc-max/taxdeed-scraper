@@ -2625,3 +2625,33 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 @media (min-width:769px){
   .dossier-status:has(> .dossier-research:last-child):not(#_){grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Area value and plain card lines (2026-12-26): Zillow ZIP-level value with its credit; how to buy, flood, owner type. */
+.card-area,.xt-area,.xpt-area,.detail-area{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .4rem;margin:.35rem 0 .2rem;padding:.4rem .6rem;border-radius:8px;border:1px solid rgba(78,107,84,.25);color:#202925;font-size:.88rem}
+.card-area .area-label,.xt-area .area-label,.xpt-area .area-label,.detail-area .area-label{font-family:var(--font-display,inherit);font-weight:600;letter-spacing:.08em;font-size:.72rem;text-transform:uppercase;color:#1F3A2E}
+.card-area .area-val,.xt-area .area-val,.xpt-area .area-val,.detail-area .area-val{font-weight:600}
+.card-area .area-sub,.xt-area .area-sub,.xpt-area .area-sub,.detail-area .area-sub{color:#4C685A;font-size:.8rem}
+.card-area .area-cmp,.xt-area .area-cmp,.xpt-area .area-cmp,.detail-area .area-cmp{flex-basis:100%;color:#202925}
+.card-area .area-credit,.xt-area .area-credit,.xpt-area .area-credit,.detail-area .area-credit{flex-basis:100%;color:#4C685A;font-size:.74rem}
+.card-plain,.xt-plain{display:flex;flex-direction:column;gap:.15rem;margin:.35rem 0;font-size:.86rem}
+.card-plain>span,.xt-plain>span{display:flex;gap:.4rem;align-items:baseline}
+.card-plain b,.xt-plain b{font-family:var(--font-display,inherit);font-weight:600;letter-spacing:.06em;font-size:.7rem;text-transform:uppercase;color:#4C685A;min-width:6.5rem}
+.card-plain .warn,.xt-plain .warn{color:#9A3412;font-weight:600}
+.card-plain .muted,.xt-plain .muted{color:#56695E}
+:root[data-theme="dark"] .card-area,:root[data-theme="dark"] .xt-area,:root[data-theme="dark"] .xpt-area,:root[data-theme="dark"] .detail-area{color:#F8F8F5;border-color:rgba(216,222,214,.25)}
+:root[data-theme="dark"] .card-area .area-sub,:root[data-theme="dark"] .card-area .area-credit,:root[data-theme="dark"] .xt-area .area-sub,:root[data-theme="dark"] .xt-area .area-credit,:root[data-theme="dark"] .detail-area .area-sub,:root[data-theme="dark"] .detail-area .area-credit,:root[data-theme="dark"] .xpt-area .area-sub,:root[data-theme="dark"] .xpt-area .area-credit{color:#D8DED6}
+:root[data-theme="dark"] .card-plain b{color:#D8DED6}
+:root[data-theme="dark"] .card-area .area-label,:root[data-theme="dark"] .xt-area .area-label,:root[data-theme="dark"] .xpt-area .area-label,:root[data-theme="dark"] .detail-area .area-label{color:#D8DED6}
+:root[data-theme="dark"] .card-plain .warn{color:#FDBA74}
+/* In the Merged looks the card keeps its own palette in both themes: take its variables. */
+.xp-terrain .xt-plain b:not(#_){color:var(--gray)}
+.xp-terrain .xt-plain span:not(#_){color:var(--ink)}
+.xp-terrain .xt-plain .muted:not(#_){color:var(--gray)}
+.xp-terrain .xt-area:not(#_),.xp-terrain .xt-area .area-val:not(#_),.xp-terrain .xt-area .area-cmp:not(#_){color:var(--ink);border-color:var(--hair)}
+.xp-terrain .xt-area .area-label:not(#_){color:var(--sage-deep)}
+.xp-terrain .xt-area .area-sub:not(#_),.xp-terrain .xt-area .area-credit:not(#_){color:var(--gray)}
+.xp-terrain .xt-plain .warn:not(#_){color:#9A3412}
+.xpt .xpt-area:not(#_),.xpt .xpt-area .area-val:not(#_),.xpt .xpt-area .area-cmp:not(#_){color:var(--ink);border-color:var(--hair)}
+.xpt .xpt-area .area-label:not(#_){color:var(--copper-deep)}
+.xpt .xpt-area .area-sub:not(#_),.xpt .xpt-area .area-credit:not(#_){color:var(--gray)}
+.card-area[hidden],.xt-area[hidden],.xpt-area[hidden],.detail-area[hidden]{display:none!important}
