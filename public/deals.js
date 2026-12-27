@@ -14,12 +14,18 @@
 // The lists shown, by exact name, in tab order (owner 2026-12-26). `names` holds a list's current
 // name and the name it had before (the two foreclosure lists were renamed the same day). `kind` is
 // the item's kind when its own diligence does not name one.
+// The three "Marc - Top picks - " lists are matched by name prefix and come first (owner 2026-12-27).
 export const DEAL_LISTS = [
-  { tab: "Probate", names: ["Marc - Florida probate (estate-owned) tax sales"], kind: "probate" },
+  { tab: "Available", prefix: "Marc - Top picks - Available", kind: "available" },
+  { tab: "Auctions", prefix: "Marc - Top picks - Auctions", kind: "auction" },
+  { tab: "Liens & certificates", prefix: "Marc - Top picks - Liens", kind: "lien" },
   { tab: "Foreclosure - Florida", names: ["Marc - Foreclosure - Florida bigger properties under $50K", "Marc - Florida bigger properties under $50K"], kind: "foreclosure" },
   { tab: "Foreclosure - Texas", names: ["Marc - Foreclosure - Texas best buys", "Marc - Texas best buys"], kind: "foreclosure" },
+  { tab: "Probate", names: ["Marc - Florida probate (estate-owned) tax sales"], kind: "probate" },
 ];
-const SORTS = { sale: "Soonest sale", spread: "Biggest spread", bid: "Lowest bid" };
+const KIND_LABELS = { available: "Available", auction: "Auction", lien: "Lien", foreclosure: "Foreclosure", probate: "Probate" };
+const listIs = (l, name) => typeof name === "string" && (l.prefix ? name.startsWith(l.prefix) : (l.names || []).includes(name));
+const SORTS = { sale: "Soonest sale", spread: "Biggest spread", bid: "Lowest price" };
 const VERDICTS = { go: "Go", check: "Check", skip: "Skip" };
 const S = { lists: [], items: [], tab: null, sort: "sale", verdict: "all", kind: "all", root: null, ctx: null };
 
@@ -31,7 +37,7 @@ const obj = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const isoDay = v => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : "");
 
 export function listConfig(name) {
-  return DEAL_LISTS.find(l => l.names.includes(name)) || null;
+  return DEAL_LISTS.find(l => listIs(l, name)) || null;
 }
 
 function daysLeft(day) {
@@ -66,7 +72,9 @@ export function dealOf(item, p, listKind) {
   return {
     id: String(item.property_id), item, p, d,
     verdict: VERDICTS[d.verdict] ? d.verdict : "",
-    kind: d.kind === "probate" || d.kind === "foreclosure" ? d.kind : (listKind || ""),
+    kind: KIND_LABELS[d.kind] ? d.kind : (listKind || ""),
+    price: num(pr.price), certCost: num(pr.certificate_cost),
+    cost: bid ?? num(pr.price) ?? num(pr.certificate_cost),
     zillow: z,
     address: p.address || "Address not on file",
     county: p.county || "", state: p.state || "",
@@ -83,6 +91,8 @@ export function dealOf(item, p, listKind) {
       records: url(links.official_records) || url(obj(d.liens).official_records),
       probate: url(links.probate_search),
       zillow: url(links.zillow) || url(z.url),
+      buy: url(obj(d.buy).url),
+      buy2: url(links.buy) && url(links.buy) !== url(obj(d.buy).url) ? url(links.buy) : "",
     },
   };
 }
@@ -92,7 +102,7 @@ export function sortDeals(deals, how) {
   const key = {
     sale: x => (x.days === null || x.days < 0 ? big : x.days),
     spread: x => (x.spread === null ? big : -x.spread),
-    bid: x => (x.bid === null ? big : x.bid),
+    bid: x => (x.cost === null ? big : x.cost),
   }[how] || (() => 0);
   return deals.slice().sort((a, b) => key(a) - key(b) || a.address.localeCompare(b.address));
 }
@@ -120,7 +130,7 @@ function mapHtml(x) {
   return `<iframe class="dl-map" title="Map of ${esc(x.address)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${x.lat},${x.lon}&amp;z=18&amp;output=embed"></iframe>`;
 }
 function buttonsHtml(x) {
-  const b = [["street", "Street View"], ["maps", "Google Maps"], ["appraiser", "County appraiser"], ["auction", "Auction"], ["clerk", "Clerk / probate search"], ["probate", "Probate search"], ["records", "Official records"], ["zillow", "Zillow"]];
+  const b = [["buy", "Buy / county list"], ["buy2", "Buy"], ["street", "Street View"], ["maps", "Google Maps"], ["appraiser", "County appraiser"], ["auction", "Auction"], ["clerk", "Clerk / probate search"], ["probate", "Probate search"], ["records", "Official records"], ["zillow", "Zillow"]];
   const out = b.filter(([k]) => x.links[k]).map(([k, label]) => `<a class="dl-btn" data-dl-link="${k}" href="${esc(x.links[k])}" target="_blank" rel="noopener">${label}</a>`);
   return out.length ? `<div class="dl-btns">${out.join("")}</div>` : "";
 }
@@ -130,8 +140,15 @@ function row(label, value, cls) {
 function pricingHtml(x) {
   const z = x.zillow;
   const range = num(z.low) !== null && num(z.high) !== null ? ` <small>(${esc(money(z.low))} – ${esc(money(z.high))})</small>` : "";
+  const pr = obj(x.d.pricing);
+  const pct = v => (num(v) !== null ? esc(num(v) + "%") : "");
   const rows = [
     row("Opening bid", esc(money(x.bid))),
+    row(pr.price_kind ? "Price (" + String(pr.price_kind) + ")" : "Price", esc(money(x.price))),
+    row("Certificate cost", esc(money(x.certCost))),
+    row("Lien to value", pct(pr.lien_to_value_pct)),
+    row("Interest rate", pct(pr.interest_rate)),
+    row("Max return", num(pr.max_return) !== null ? (String(pr.max_return).includes("%") ? esc(pr.max_return) : esc(money(pr.max_return))) : (typeof pr.max_return === "string" ? esc(pr.max_return) : "")),
     x.zest !== null ? row("Zillow estimate", esc(money(x.zest)) + range) : "",
     row("County value", esc(money(x.countyValue))),
     row("Bid as % of Zestimate", x.pct !== null ? esc(x.pct + "%") : ""),
@@ -147,10 +164,16 @@ function compsHtml(x) {
   const body = comps.map(c => `<tr>${cell(c.address)}${cell([c.beds != null ? c.beds + " bd" : "", c.baths != null ? c.baths + " ba" : "", num(c.sqft) !== null ? Number(c.sqft).toLocaleString("en-US") + " sq ft" : ""].filter(Boolean).join(" · "))}${cell(money(c.sold_price))}${cell(c.sold_ago)}${cell(money(c.zestimate))}${cell(c.note)}</tr>`).join("");
   return `<section class="dl-block"><h3>Comps</h3><div class="dl-tablewrap"><table class="dl-comps"><thead><tr><th>Address</th><th>Size</th><th>Sold</th><th>When</th><th>Zestimate</th><th>Note</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
 }
+function certificateHtml(x) {
+  const c = obj(x.d.lien_terms);
+  const rows = [row("Certificate", esc(c.certificate_no || "")), row("Tax year", esc(c.tax_year || "")), row("Issued", esc(c.issued || "")), row("Expires", esc(c.expires || "")),
+    row("Redemption ends", esc(c.redemption_ends || "")), row("Redemption period", num(c.redemption_months) !== null ? esc(num(c.redemption_months) + " months") : "")].join("");
+  return rows ? `<section class="dl-block" data-dl-block="certificate"><h3>Certificate</h3>${rows}</section>` : "";
+}
 function liensHtml(x) {
   const l = obj(x.d.liens);
   if (!Object.keys(l).length) return "";
-  if (l.status !== "checked") return `<section class="dl-block"><h3>Liens &amp; mortgages</h3><p class="dl-muted" data-dl-liens="not_checked">Not checked yet</p></section>`;
+  if (l.status !== "checked") return `<section class="dl-block"><h3>Liens &amp; mortgages</h3><p class="dl-muted" data-dl-liens="not_checked">Not checked yet</p>${l.summary ? `<p>${esc(l.summary)}</p>` : ""}</section>`;
   const items = Array.isArray(l.items) ? l.items.filter(i => i && typeof i === "object") : [];
   const list = items.map(i => `<li><b>${esc(i.type || "Item")}</b>${i.holder ? " · " + esc(i.holder) : ""}${num(i.amount) !== null ? " · " + esc(money(i.amount)) : ""}${i.recorded ? " · recorded " + esc(i.recorded) : ""}${i.note ? `<br><small>${esc(i.note)}</small>` : ""}</li>`).join("");
   return `<section class="dl-block"><h3>Liens &amp; mortgages</h3>${l.summary ? `<p>${esc(l.summary)}</p>` : ""}${list ? `<ul class="dl-liens">${list}</ul>` : (l.summary ? "" : `<p class="dl-muted">None found</p>`)}${url(l.tax_deed_file) ? `<p class="dl-src"><a href="${esc(url(l.tax_deed_file))}" target="_blank" rel="noopener">Tax deed file</a></p>` : (typeof l.tax_deed_file === "string" && l.tax_deed_file ? `<p class="dl-src">Tax deed file: ${esc(l.tax_deed_file)}</p>` : "")}${l.source ? `<p class="dl-src">Source: ${esc(l.source)}</p>` : ""}</section>`;
@@ -160,6 +183,7 @@ function probateHtml(x) {
   const owner = pb.owner_of_record || x.p.owner_name || "";
   const rows = [row("Owner of record", esc(owner)), row("Case", esc(pb.case_no || "")), row("Court", esc(pb.court || "")), row("Status", esc(pb.status || ""))].join("");
   if (!rows && !pb.note) return "";
+  if (x.kind !== "probate" && x.kind !== "foreclosure" && !Object.keys(pb).length) return `<section class="dl-block"><h3>Owner</h3>${rows}</section>`;
   return `<section class="dl-block"><h3>${x.kind === "foreclosure" ? "Owner &amp; case" : "Probate"}</h3>${rows}${pb.note ? `<p>${esc(pb.note)}</p>` : ""}</section>`;
 }
 function factsHtml(x) {
@@ -173,12 +197,14 @@ function cardHtml(x) {
   const note = x.item.note ? `<section class="dl-block"><h3>Notes</h3><p class="dl-note">${esc(x.item.note)}</p></section>` : "";
   return `<article class="dl-card" data-dl-pid="${esc(x.id)}" data-dl-verdict="${esc(x.verdict || "none")}">
     <header class="dl-head">
-      <div><h2 class="dl-addr">${esc(x.address)}</h2><p class="dl-place">${esc([x.county ? x.county + " County" : "", x.state].filter(Boolean).join(", "))}${x.kind ? ` · <span class="dl-kind">${x.kind === "probate" ? "Probate" : "Foreclosure"}</span>` : ""}</p></div>
+      <div><h2 class="dl-addr">${esc(x.address)}</h2><p class="dl-place">${esc([x.county ? x.county + " County" : "", x.state].filter(Boolean).join(", "))}${x.kind ? ` · <span class="dl-kind">${KIND_LABELS[x.kind]}</span>` : ""}</p></div>
       ${x.verdict ? `<span class="dl-verdict dl-v-${x.verdict}">${VERDICTS[x.verdict]}</span>` : ""}
     </header>
+    ${typeof x.d.summary === "string" && x.d.summary ? `<p class="dl-lead">${esc(x.d.summary)}</p>` : ""}
+    ${obj(x.d.buy).how ? `<p class="dl-how"><b>How to buy:</b> ${esc(obj(x.d.buy).how)}</p>` : ""}
     <div class="dl-media">${photoHtml(x)}${mapHtml(x)}</div>
     ${buttonsHtml(x)}
-    <div class="dl-grid">${pricingHtml(x)}${factsHtml(x)}${probateHtml(x)}${liensHtml(x)}</div>
+    <div class="dl-grid">${pricingHtml(x)}${certificateHtml(x)}${factsHtml(x)}${probateHtml(x)}${liensHtml(x)}</div>
     ${compsHtml(x)}
     ${note}
   </article>`;
@@ -211,7 +237,7 @@ function draw() {
     <div class="dl-tools">
       <label>Sort <select id="dlSort">${opt(SORTS, S.sort)}</select></label>
       <label>Verdict <select id="dlVerdict">${opt({ all: "All", go: "Go", check: "Check", skip: "Skip", none: "No verdict" }, S.verdict)}</select></label>
-      <label>Type <select id="dlKind">${opt({ all: "All", probate: "Probate", foreclosure: "Foreclosure" }, S.kind)}</select></label>
+      <label>Type <select id="dlKind">${opt(Object.assign({ all: "All" }, KIND_LABELS), S.kind)}</select></label>
     </div>
     <div class="dl-cards">${shown.length ? shown.map(cardHtml).join("") : `<p class="dl-muted">${all.length ? "Nothing matches these filters." : "No properties in this list yet."}</p>`}</div>
   </div>`;
@@ -273,7 +299,7 @@ export async function render(root, ctx) {
   root.innerHTML = `<div class="dl-page"><p class="dl-muted">Loading the list…</p></div>`;
   const ls = await ctx.sb.from("research_lists").select("id,name,created_at");
   if (ls.error) { root.innerHTML = `<div class="dl-page"><p class="dl-muted">The research lists could not be read right now.</p></div>`; return { shown: true, error: true }; }
-  const order = n => DEAL_LISTS.findIndex(l => l.names.includes(n));
+  const order = n => DEAL_LISTS.findIndex(l => listIs(l, n));
   S.lists = (ls.data || []).filter(l => listConfig(l.name)).sort((a, b) => order(a.name) - order(b.name) || String(a.created_at || "").localeCompare(String(b.created_at || "")));
   S.items = [];
   if (S.lists.length) {
@@ -285,7 +311,7 @@ export async function render(root, ctx) {
   }
   if (!S.lists.some(l => l.id === S.tab)) S.tab = S.lists.length ? S.lists[0].id : null;
   if (!S.lists.length) {
-    root.innerHTML = `<div class="dl-page" data-no-lang><p class="dl-eyebrow">Admin only</p><h1 class="dl-title">Foreclosure &amp; Probate list</h1><p class="dl-muted">None of these research lists is on this account yet: ${DEAL_LISTS.map(l => `"${esc(l.names[0])}"`).join(", ")}.</p></div>`;
+    root.innerHTML = `<div class="dl-page" data-no-lang><p class="dl-eyebrow">Admin only</p><h1 class="dl-title">Foreclosure &amp; Probate list</h1><p class="dl-muted">None of these research lists is on this account yet: ${DEAL_LISTS.map(l => `"${esc(l.prefix ? l.prefix + "…" : l.names[0])}"`).join(", ")}.</p></div>`;
     return { shown: true, lists: 0 };
   }
   bind();

@@ -37,7 +37,18 @@ const sheet = pg => pg.evaluate(() => {
   const t = await sheet(pg);
   check('sheetTitle', !!t && /Foreclosure & Probate list/.test(t), t && t.slice(0, 200));
   const tabs = await pg.evaluate(() => [...document.querySelectorAll('[data-dl-tab]')].map(e => e.firstChild.textContent.trim()));
-  check('tabsAreTheThreeNamedLists', JSON.stringify(tabs) === JSON.stringify(['Probate', 'Foreclosure - Florida', 'Foreclosure - Texas']), tabs);
+  check('tabsInOwnerOrder', JSON.stringify(tabs) === JSON.stringify(['Available', 'Auctions', 'Liens & certificates', 'Foreclosure - Florida', 'Foreclosure - Texas', 'Probate']), tabs);
+  const av = await pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p3"]'); return c ? { text: c.innerText, buy: (c.querySelector('[data-dl-link="buy"]') || {}).href, buy2: (c.querySelector('[data-dl-link="buy2"]') || {}).href } : null; });
+  check('availableFirstTab', !!av && /FIXTURE lead sentence for an available lot\./.test(av.text) && /How to buy: FIXTURE apply to the county clerk/.test(av.text) && /Price \(county list price\)\s*\$2,000/.test(av.text), av && av.text);
+  check('buyButtons', !!av && /example\.com\/buy$/.test(av.buy || '') && /example\.com\/buy2$/.test(av.buy2 || ''), av);
+  await pg.click('[data-dl-tab="dl-li"]');
+  const li = await pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p5"]'); return c ? c.innerText : null; });
+  check('lienPricing', !!li && /Certificate cost\s*\$1,234/.test(li) && /Lien to value\s*3\.5%/.test(li) && /Interest rate\s*18%/.test(li) && /Max return\s*\$222/.test(li), li);
+  check('certificateBox', !!li && /Certificate\s*FIX-CERT-9/.test(li) && /Redemption period\s*24 months/.test(li) && /Expires\s*2032-06-01/.test(li), li);
+  check('notCheckedKeepsSummary', !!li && /Not checked yet/.test(li) && /FIXTURE not checked but summarised\./.test(li), li);
+  await pg.click('[data-dl-tab="dl-au"]');
+  check('emptyAuctionsTab', /No properties in this list yet\./.test(await sheet(pg)), null);
+  await pg.click('[data-dl-tab="dl-a"]');
   const counts = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-dl-count]')].map(e => [e.dataset.dlCount, e.querySelector('b').textContent])));
   check('verdictCounts', counts.go === '1' && counts.check === '1' && counts.skip === '1', counts);
   const card = await pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p5"]'); return c ? { text: c.innerText, map: (c.querySelector('iframe.dl-map') || {}).src || null, links: Object.fromEntries([...c.querySelectorAll('[data-dl-link]')].map(a => [a.dataset.dlLink, a.href])) } : null; });
@@ -101,6 +112,8 @@ async function picPage(serve) {
   await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => (serve.some(h => r.request().url().includes(h)) ? r.fulfill({ status: 200, contentType: 'image/png', body: png }) : r.abort()));
   await pg.goto(root + 'index.html?profile=admin&deals=1#/admin/deals', { waitUntil: 'networkidle' });
   await pg.waitForTimeout(2500);
+  await pg.click('[data-dl-tab="dl-a"]');
+  await pg.waitForTimeout(500);
   return pg;
 }
 const pic = pg => pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p5"]'); const i = c && c.querySelector('img[data-dl-img="aerial"]'); return i ? { src: i.src, cap: c.querySelector('.dl-aerial figcaption').textContent, ok: i.complete && i.naturalWidth > 0 } : (c && /No photo on file/.test(c.innerText) ? 'note' : null); });

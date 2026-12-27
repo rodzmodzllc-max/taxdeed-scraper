@@ -26,6 +26,8 @@
 .dl-v-go{background:#DCEFE0;color:#1F5A32}
 .dl-v-check{background:#FCEFD3;color:#7A4E00}
 .dl-v-skip{background:#F6DCD5;color:#8A2D17}
+.dl-lead{margin:.6rem 0 0;font-size:1rem;line-height:1.45;color:var(--ink,#202925)}
+.dl-how{margin:.4rem 0 0;font-size:.93rem;color:#2F4A3D}
 .dl-media{display:grid;grid-template-columns:1fr;gap:.6rem;margin:.8rem 0}
 .dl-photo,.dl-map{width:100%;aspect-ratio:4/3;border:0;border-radius:10px;object-fit:cover;background:#EEF1EC}
 .dl-aerial{position:relative;margin:0;overflow:hidden}
@@ -68,4 +70,5 @@
 :root[data-theme="dark"] .dl-title,:root[data-theme="dark"] .dl-addr,:root[data-theme="dark"] .dl-row b{color:#F8F8F5}
 :root[data-theme="dark"] .dl-muted,:root[data-theme="dark"] .dl-place,:root[data-theme="dark"] .dl-row span,:root[data-theme="dark"] .dl-eyebrow,:root[data-theme="dark"] .dl-block h3,:root[data-theme="dark"] .dl-tools label{color:#C5CEC5}
 :root[data-theme="dark"] .dl-kind{color:#B9D3BF}
+:root[data-theme="dark"] .dl-lead,:root[data-theme="dark"] .dl-how{color:#F8F8F5}
 :root[data-theme="dark"] .dl-count{background:rgba(216,222,214,.1)}
