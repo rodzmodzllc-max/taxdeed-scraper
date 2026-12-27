@@ -282,6 +282,11 @@
   Cache-Control: no-cache, private
 /buyers-guide.css
   Cache-Control: no-cache, private
+# Admin deal sheet (2026-12-26), loaded on demand.
+/deals.js
+  Cache-Control: no-cache, private
+/deals.css
+  Cache-Control: no-cache, private
 # Learn page (2026-12-09), loaded on demand like the Buyer's Guide.
 /learn.js
   Cache-Control: no-cache, private

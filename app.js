@@ -9475,7 +9475,9 @@ function renderDealsPage() {
     sb, isAdmin: IS_ADMIN, propertyById: byId,
     fetchProperties: async ids => {
       for (let i = 0; i < ids.length; i += 100) {
-        const r = await sb.from("properties").select("*").in("id", ids.slice(i, i + 100));
+        // The administrator's own list items in another state than this page: read by id, the
+        // columns the deal card shows only, under the same row-level security as every read.
+        const r = await sb.from("properties").select(DEALS_COLUMNS).in("id", ids.slice(i, i + 100));
         if (r.error) throw r.error;
         (r.data || []).forEach(p => DEALS_EXTRA.set(String(p.id), p));
       }
@@ -9487,6 +9489,7 @@ function renderDealsPage() {
   });
 }
 var DEALS_EXTRA = new Map();
+var DEALS_COLUMNS = "id,state,county,address,latitude,longitude,bid,sale_date,flood_zone,url_auction,url_appraiser,photo_url,bedrooms,bathrooms,living_area,year_built,assessed,market,owner_name";
 function renderDealsEntry() {
   const home = document.getElementById("pageDashboard");
   if (!home) return;
