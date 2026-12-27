@@ -28,6 +28,9 @@
 .dl-v-skip{background:#F6DCD5;color:#8A2D17}
 .dl-media{display:grid;grid-template-columns:1fr;gap:.6rem;margin:.8rem 0}
 .dl-photo,.dl-map{width:100%;aspect-ratio:4/3;border:0;border-radius:10px;object-fit:cover;background:#EEF1EC}
+.dl-aerial{position:relative;margin:0;overflow:hidden}
+.dl-aerial img{width:100%;height:100%;object-fit:cover;display:block}
+.dl-aerial figcaption{position:absolute;left:.4rem;bottom:.4rem;padding:.1rem .45rem;border-radius:6px;background:rgba(32,41,37,.7);color:#F8F8F5;font-size:.75rem}
 .dl-nophoto,.dl-nomap{display:flex;align-items:center;justify-content:center;color:#56695E;font-size:.9rem}
 .dl-btns{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-bottom:.8rem}
 .dl-btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:.5rem;border-radius:10px;background:var(--forest,#1F3A2E);color:#F8F8F5;text-decoration:none;font-weight:600;font-size:.92rem}

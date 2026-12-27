@@ -91,6 +91,39 @@ const sheet = pg => pg.evaluate(() => {
   check('customerRouteRefused', (await sheet(pg2)) === null && !(await pg2.evaluate(() => /Foreclosure & Probate|FIXTURE Estate/.test(document.body.innerText))), await pg2.evaluate(() => location.hash));
   await pg2.close();
 }
+// 5. Picture: no stored photo -> the USDA aerial the property cards use; a failed image -> the plain note.
+{
+  const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  pg.on('pageerror', e => errors.push('aerial: ' + e.message));
+  await pg.route(/config\.js(\?|$)/, async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()) + '\nwindow.TDW_CONFIG.naipLiveImagery = true;\n' }); });
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await pg.route(/imagery\.nationalmap\.gov/, r => r.fulfill({ status: 200, contentType: 'image/png', body: png }));
+  await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1|imagery\.nationalmap\.gov)/, r => r.abort());
+  await pg.goto(root + 'index.html?profile=admin&deals=1#/admin/deals', { waitUntil: 'networkidle' });
+  await pg.waitForTimeout(2500);
+  const a = await pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p5"]'); const i = c && c.querySelector('img[data-dl-img="aerial"]'); return i ? { src: i.src, cap: c.querySelector('.dl-aerial figcaption').textContent, ok: i.complete && i.naturalWidth > 0 } : null; });
+  check('aerialWhenNoPhoto', !!a && /imagery\.nationalmap\.gov/.test(a.src) && a.cap === 'Aerial · USDA' && a.ok, a);
+  await pg.close();
+  const pg2 = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  await pg2.route(/config\.js(\?|$)/, async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()) + '\nwindow.TDW_CONFIG.naipLiveImagery = true;\n' }); });
+  await pg2.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+  await pg2.goto(root + 'index.html?profile=admin&deals=1#/admin/deals', { waitUntil: 'networkidle' });
+  await pg2.waitForTimeout(2500);
+  check('failedAerialShowsNote', await pg2.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p5"]'); return !!c && !c.querySelector('img[data-dl-img]') && /No photo on file/.test(c.innerText); }), null);
+  await pg2.close();
+}
+// 6. Back from a Google sign-in: the provider returns to the bare page; the route asked for comes back.
+{
+  const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  pg.on('pageerror', e => errors.push('return: ' + e.message));
+  await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+  await pg.addInitScript(() => { try { if (!sessionStorage.getItem('t-seeded')) { sessionStorage.setItem('t-seeded', '1'); sessionStorage.setItem('tdw_return_hash', '#/admin/deals'); } } catch { /* a frame without storage */ } });
+  await pg.goto(root + 'index.html?profile=admin&deals=1', { waitUntil: 'networkidle' });
+  await pg.waitForTimeout(2500);
+  check('oauthReturnRestoresRoute', (await pg.evaluate(() => location.hash)) === '#/admin/deals' && !!(await sheet(pg)), await pg.evaluate(() => location.hash));
+  check('returnHashUsedOnce', await pg.evaluate(() => sessionStorage.getItem('tdw_return_hash') === null), null);
+  await pg.close();
+}
 check('noPageErrors', errors.length === 0, errors);
 await b.close();
 process.exit(fail ? 1 : 0);
