@@ -840,7 +840,9 @@ if (RESEARCH_DB && new URLSearchParams(location.search).get("deals") === "1") {
     item("di-7", "dl-li", "p5", "", { verdict: "check", kind: "lien", summary: "FIXTURE lien summary.",
       pricing: { certificate_cost: 1234, lien_to_value_pct: 3.5, interest_rate: 18, max_return: 222 },
       lien_terms: { certificate_no: "FIX-CERT-9", tax_year: "2024", issued: "2025-06-01", expires: "2032-06-01", redemption_ends: "2027-06-01", redemption_months: 24 },
-      liens: { status: "not_checked", summary: "FIXTURE not checked but summarised." } }));
+      liens: { status: "not_checked", summary: "FIXTURE not checked but summarised." } }),
+    // Another state's property in the same list (2026-12-27): read by id, whatever state the page shows.
+    item("di-8", "dl-av", "ptx2", "FIXTURE Texas note.", { verdict: "check", kind: "available", summary: "FIXTURE Texas summary.", zillow: { zestimate: 88000 } }));
 }
 const RESEARCH_TABLES = new Set(["research_lists", "research_items"]);
 const RESEARCH_STATE_CHECK = ["DISCOVERED", "RESEARCHING", "DUE_DILIGENCE", "ACQUISITION_READY", "PASSED", "ACQUIRED"];

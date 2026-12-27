@@ -2646,3 +2646,39 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .xp-terrain .xt-plain span:not(#_){color:var(--ink)}
 .xp-terrain .xt-plain .muted:not(#_){color:var(--gray)}
 .xp-terrain .xt-plain .warn:not(#_){color:#9A3412}
+
+/* 18. Shared thumbnail (2026-12-27): deal sheet and research lists.
+   Stored photo, satellite tile mosaic centred on the point, USDA aerial, or a note. */
+.tdw-thumb{position:relative;margin:0;overflow:hidden;background:#E4E9E2;border-radius:10px}
+.tdw-thumb > img[data-thumb-img]{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tdw-thumb .thumb-tiles{position:absolute;left:50%;top:50%;width:0;height:0}
+.tdw-thumb .thumb-tiles img{position:absolute;width:256px;height:256px;max-width:none;display:block}
+.tdw-thumb .thumb-pin{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#C0392B;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.tdw-thumb figcaption{position:absolute;left:.4rem;bottom:.4rem;padding:.1rem .45rem;border-radius:6px;background:rgba(32,41,37,.72);color:#F8F8F5;font-size:.72rem;line-height:1.3}
+.tdw-thumb-none{display:flex;align-items:center;justify-content:center;color:#56695E;font-size:.85rem;text-align:center}
+
+/* Research lists (2026-12-27): picture in every row, a card view (default on phones). */
+.research-view{display:inline-flex;gap:0;margin:.4rem 0 .6rem;border:1px solid var(--mist,#D8DED6);border-radius:999px;overflow:hidden}
+.research-view-btn{border:0;background:transparent;padding:.35rem .9rem;font:inherit;cursor:pointer;color:inherit;min-height:36px}
+.research-view-btn.on{background:#1F3A2E;color:#F8F8F5}
+.rs-thumb-cell{width:112px}
+.rs-thumb{width:104px;height:72px}
+.rs-open{display:block;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.rs-open:hover .rs-card-title,.rs-card-title .rs-open:hover,td .rs-open:hover{text-decoration:underline}
+.rs-notes{display:flex;flex-wrap:wrap;gap:.35rem .5rem;align-items:center;margin-top:.3rem}
+.rs-verdict{font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:.1rem .45rem;border-radius:6px;background:#E4E9E2;color:#1F3A2E}
+.rs-verdict[data-verdict="go"]{background:#DDEBDD;color:#1F5130}
+.rs-verdict[data-verdict="check"]{background:#F3E8CF;color:#6B4E12}
+.rs-verdict[data-verdict="skip"]{background:#F1DCD6;color:#7A2E1F}
+.rs-zest{font-size:.78rem;color:#56695E}
+.rs-summary{flex-basis:100%;margin:.1rem 0 0;font-size:.82rem;color:#56695E;line-height:1.4}
+.research-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.research-card{display:flex;flex-direction:column;border:1px solid var(--mist,#D8DED6);border-radius:12px;overflow:hidden;background:#fff;min-width:0}
+.rs-card-thumb{width:100%;aspect-ratio:16/10;border-radius:0}
+.rs-card-body{padding:.75rem .85rem .85rem;display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.rs-card-title{margin:0;font-size:1rem;line-height:1.3}
+.rs-card-facts,.rs-card-status,.rs-card-money,.rs-card-note{margin:0;font-size:.85rem;color:#56695E;overflow-wrap:anywhere}
+.rs-card-money{color:#202925;font-weight:600}
+.rs-card-yours{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.35rem;padding-top:.5rem;border-top:1px solid var(--mist,#D8DED6)}
+html[data-theme="dark"] .research-card{background:#1B2520}
+@media (max-width:768px){.research-cards{grid-template-columns:1fr}}

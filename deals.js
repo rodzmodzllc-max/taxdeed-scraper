@@ -119,6 +119,10 @@ function aerialHtml(x, pics, i) {
   return `<figure class="dl-photo dl-aerial" data-dl-pics="${esc(JSON.stringify(pics.slice(i + 1)))}"><img data-dl-img="aerial" src="${esc(url(pc.url))}" alt="Aerial view of ${esc(x.address)}" loading="lazy"><figcaption>${esc(pc.label || "Aerial")}</figcaption></figure>`;
 }
 function photoHtml(x) {
+  // 2026-12-27: the app's shared thumbnail (stored photo, satellite tiles, USDA aerial, then the note).
+  if (S.ctx && typeof S.ctx.thumbHtml === "function") {
+    return S.ctx.thumbHtml({ photo_url: x.p.photo_url, latitude: x.lat, longitude: x.lon }, `Picture of ${x.address}`);
+  }
   const src = url(x.p.photo_url);
   const pics = picturesFor(x);
   if (src) return `<figure class="dl-photo dl-aerial" data-dl-pics="${esc(JSON.stringify(pics))}"><img data-dl-img="photo" src="${esc(src)}" alt="Photo of ${esc(x.address)}" loading="lazy"></figure>`;
@@ -195,7 +199,7 @@ function factsHtml(x) {
 }
 function cardHtml(x) {
   const note = x.item.note ? `<section class="dl-block"><h3>Notes</h3><p class="dl-note">${esc(x.item.note)}</p></section>` : "";
-  return `<article class="dl-card" data-dl-pid="${esc(x.id)}" data-dl-verdict="${esc(x.verdict || "none")}">
+  return `<article class="dl-card" data-dl-pid="${esc(x.id)}" data-dl-item="${esc(x.item.id)}" data-dl-verdict="${esc(x.verdict || "none")}">
     <header class="dl-head">
       <div><h2 class="dl-addr">${esc(x.address)}</h2><p class="dl-place">${esc([x.county ? x.county + " County" : "", x.state].filter(Boolean).join(", "))}${x.kind ? ` · <span class="dl-kind">${KIND_LABELS[x.kind]}</span>` : ""}</p></div>
       ${x.verdict ? `<span class="dl-verdict dl-v-${x.verdict}">${VERDICTS[x.verdict]}</span>` : ""}
@@ -241,6 +245,7 @@ function draw() {
     </div>
     <div class="dl-cards">${shown.length ? shown.map(cardHtml).join("") : `<p class="dl-muted">${all.length ? "Nothing matches these filters." : "No properties in this list yet."}</p>`}</div>
   </div>`;
+  if (S.ctx && typeof S.ctx.thumbHydrate === "function") S.ctx.thumbHydrate(S.root);
 }
 
 function bind() {
@@ -309,6 +314,9 @@ export async function render(root, ctx) {
     const missing = Array.from(new Set(S.items.map(i => String(i.property_id)).filter(id => !ctx.propertyById(id))));
     if (missing.length && ctx.fetchProperties) { try { await ctx.fetchProperties(missing); } catch { /* cards show what the item holds */ } }
   }
+  // "Open full research" from a research list (2026-12-27): open the tab holding that item.
+  const focus = ctx.focusItem ? S.items.find(i => String(i.id) === String(ctx.focusItem)) : null;
+  if (focus) { S.tab = focus.list_id; S.verdict = "all"; S.kind = "all"; }
   if (!S.lists.some(l => l.id === S.tab)) S.tab = S.lists.length ? S.lists[0].id : null;
   if (!S.lists.length) {
     root.innerHTML = `<div class="dl-page" data-no-lang><p class="dl-eyebrow">Admin only</p><h1 class="dl-title">Foreclosure &amp; Probate list</h1><p class="dl-muted">None of these research lists is on this account yet: ${DEAL_LISTS.map(l => `"${esc(l.prefix ? l.prefix + "…" : l.names[0])}"`).join(", ")}.</p></div>`;
@@ -316,5 +324,9 @@ export async function render(root, ctx) {
   }
   bind();
   draw();
+  if (focus) {
+    const card = root.querySelector(`[data-dl-item="${CSS.escape(String(focus.id))}"]`);
+    if (card) { card.classList.add("dl-focus"); card.scrollIntoView({ block: "start" }); }
+  }
   return { shown: true, lists: S.lists.length, items: S.items.length };
 }
