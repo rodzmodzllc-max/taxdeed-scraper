@@ -2909,15 +2909,16 @@ function mrvHtml(p, cls) {
   return `<div class="${cls || "card-mrv"}" data-mrv="${m.value}"><span class="mrv-label">MRV</span> <span class="mrv-val">${esc(mrvMoney(m.value))}</span>`
     + ` <span class="mrv-sub">median of ${m.n}</span> ${infoBubbleHtml("i", esc(mrvNoteText(m)), { dataAttr: 'aria-label="What the MRV is"' })}</div>`;
 }
-// ==================== Area value and plain card lines (2026-12-26) ====================
-// Owner (Marc, 2026-12-26): cards compare the price with the typical home value of the ZIP the
-// property sits in. The figure is Zillow's ZIP-level Home Value Index (public.zip_home_values),
-// matched to a record through public.property_zip (the address's own ZIP, else the nearest ZIP
-// centroid to its coordinates). Aggregate data only: no per-property Zestimate is ever shown,
-// and every row that shows the figure carries the credit "Data Provided by Zillow Group" (no logo,
-// nothing implying a partnership). The comparison is one neutral sentence, never a verdict.
-// Nothing shows until both tables hold a row for the record; a failed read switches the feature
-// off for the session. var / function declarations (TDZ: render() runs during module init).
+// ==================== ZIP value on the property record, plain card lines (2026-12-26) ====================
+// Owner (Marc, 2026-12-26): the opened property record shows one short row, "ZIP value $X", the
+// typical home value of the ZIP the property sits in - Zillow's ZIP-level Home Value Index
+// (public.zip_home_values), matched to a record through public.property_zip (the address's own
+// ZIP, else the nearest ZIP centroid to its coordinates). Under it only the credit Zillow's terms
+// require, "Data Provided by Zillow Group" (no logo, nothing implying a partnership). Owner, same
+// day: the list cards show nothing about ZIP value (the first wording was too much), and the row
+// carries no percentage, no index name and no disclaimer. Aggregate data only: no per-property
+// Zestimate is ever shown. Nothing shows until both tables hold a row for the record; a failed
+// read switches the feature off for the session. var / function declarations (TDZ).
 var AREA_ROWS = new Map(), AREA_VALUES = new Map(), AREA_PENDING = new Set(), AREA_OFF = false, AREA_TIMER = null, AREA_OBSERVER = null;
 var AREA_CREDIT = "Data Provided by Zillow Group";
 function areaValueHtml(p, cls) {
@@ -2929,41 +2930,13 @@ function areaValueHtml(p, cls) {
   if (known === null) return "";
   if (known) return areaFilledHtml(p, known, cls);
   scheduleAreaRead();
-  return `<div class="${cls || "card-area"}" data-area-pid="${esc(id)}" hidden></div>`;
-}
-function areaMonth(iso) {
-  const d = iso ? new Date(String(iso).slice(0, 10) + "T12:00:00Z") : null;
-  return d && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : "";
-}
-// The price a card shows, when it is a real amount: a published opening / minimum bid, or an
-// Available row's stated price. Never an estimate, never a certificate amount.
-function areaPriceOf(p) {
-  if (p.source === "auction" && typeof isBidAmount === "function" && isBidAmount(p) && hasNum(p.bid) && p.bid > 0) {
-    return { label: auctionBidLabel(p), value: Number(p.bid) };
-  }
-  if (p.source === "laft") {
-    const a = amountInfo(p);
-    if (a && hasNum(a.value) && a.value > 0 && /^(official_current|price|base|program_price|partial|vendor)$/.test(a.state || "")) return { label: a.label, value: Number(a.value) };
-  }
-  return null;
-}
-function areaCompareText(p, v) {
-  const price = areaPriceOf(p);
-  if (!price || !(v.zhvi > 0)) return "";
-  const pct = price.value / v.zhvi * 100;
-  const shown = pct < 1 ? "<1" : pct < 10 ? pct.toFixed(1).replace(/\.0$/, "") : String(Math.round(pct));
-  return `${price.label} is ${shown}% of the area's typical home value.`;
+  return `<div class="${cls || "detail-area"}" data-area-pid="${esc(id)}" hidden></div>`;
 }
 function areaFilledHtml(p, v, cls) {
-  const month = areaMonth(v.zhvi_as_of);
-  const cmp = areaCompareText(p, v);
-  const near = v.method === "nearest_centroid" ? ` <span class="area-sub">(nearest ZIP to the property's location)</span>` : "";
   // The credit stays in English in every language (data-no-lang): it is the attribution Zillow asks for.
-  return `<div class="${cls || "card-area"}" data-area="${esc(v.zip)}"><span class="area-label">Area value</span> `
-    + `<span class="area-val">Typical home value in ZIP ${esc(v.zip)}: ${esc(fmtMoney(v.zhvi).replace(/\.00$/, ""))}</span>`
-    + ` <span class="area-sub">(Zillow Home Value Index${month ? ", " + esc(month) : ""})</span>${near}`
-    + (cmp ? `<span class="area-cmp">${esc(cmp)}</span>` : "")
-    + `<small class="area-credit"><span data-no-lang>${AREA_CREDIT}.</span> <span>A ZIP-wide typical value for all homes, not a value of this property.</span></small></div>`;
+  return `<div class="${cls || "detail-area"}" data-area="${esc(v.zip)}"><span class="area-label">ZIP value</span> `
+    + `<span class="area-val">${esc(fmtMoney(v.zhvi).replace(/\.00$/, ""))}</span>`
+    + `<small class="area-credit" data-no-lang>${AREA_CREDIT}</small></div>`;
 }
 function scheduleAreaRead() {
   if (AREA_TIMER || AREA_OFF) return;
@@ -7267,7 +7240,6 @@ function card(p, showCounty, ctx) {
       </div>
       <div class="card-price">${ledger === "laft" ? availableHeadlineHtml(p) : `<div class="card-stat-label">${auctionBidLabel(p, true)}</div><div class="card-stat-val bid${bidPublished ? "" : " unpublished"}"${bidPublished ? ` title="${esc(`Exact amount ${fmtMoney(p.bid)}. Cards round to whole dollars.`)}"` : ""}>${bidPublished ? bidDisplayCard(p) : "Not published"}</div>`}</div>
       ${mrvHtml(p)}
-      ${areaValueHtml(p)}
       ${cardLotLineHtml(p)}
       ${cardPlainLinesHtml(p)}
       <div class="pc-actions">${primary}${bidListBtnHtml(p, "card")}${compareBtnHtml(p, "icon-btn")}${secondary}</div>
@@ -20889,7 +20861,7 @@ function experienceApi() {
     cardLotSize: cardLotSizeText,
     cardHomeLine: cardHomeLine,
     // MRV (2026-11-25): the card line with its (i), and a plain-text form for faces that are buttons.
-    mrvHtml, areaValueHtml, cardPlainLinesHtml, mrvText: p => { const m = mrvOf(p); return m ? `MRV ${mrvMoney(m.value)} · median of ${m.n}` : ""; },
+    mrvHtml, cardPlainLinesHtml, mrvText: p => { const m = mrvOf(p); return m ? `MRV ${mrvMoney(m.value)} · median of ${m.n}` : ""; },
     listCardCtx: () => LIST_CARD_CTX,
     isWatched: id => BIDLIST.has(id),
     // Expert toolkit (2026-12-14): the Compare tick beside every Watch button.

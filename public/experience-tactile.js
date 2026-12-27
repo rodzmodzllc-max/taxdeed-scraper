@@ -465,7 +465,6 @@ function placardHtml(p, idx, n, api, pf, countyInBanner) {
       </button>
       <div class="front-acts"${flipped ? ' aria-hidden="true"' : ""}>${(h => flipped ? h.replace(/<button /g, '<button tabindex="-1" ') : h)(
         `<button type="button" class="xpt-cta rust" data-xa="open" data-pid="${api.esc(id)}" data-k="fopen-${api.esc(id)}">Open property</button>${watchBtn(p, api, "xpt-watch").replace('data-k="w-', 'data-k="fw-')}`)}</div>
-      ${typeof api.areaValueHtml === "function" && !flipped ? api.areaValueHtml(p, "xpt-area") : ""}
       <div class="face back xpt-obj"${flipped ? "" : ' aria-hidden="true"'}>
         <span class="band" aria-hidden="true"></span>
         <button type="button" class="back-head" data-xa="flip" data-pid="${api.esc(id)}" data-k="back-${api.esc(id)}" ${flipped ? "" : 'tabindex="-1"'} aria-label="Flip back to the front of lot ${idx + 1}">

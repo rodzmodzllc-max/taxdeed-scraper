@@ -4,9 +4,6 @@
 // they stay in English. `patterns` are whole-text rules for names ($1, $2).
 window.TDW_ES = {
 patterns: [
-  ["\\(Zillow Home Value Index, (\\w{3}) (\\d{4})\\)", "(Índice de Valor de Vivienda de Zillow, $1 $2)"],
-  ["\\(Zillow Home Value Index\\)", "(Índice de Valor de Vivienda de Zillow)"],
-  ["(.+) is (<?[\\d.]+)% of the area's typical home value\\.", "$1: $2 % del valor típico de vivienda de la zona."],
   ["High flood risk: FEMA zone (\\w+) \\(special flood hazard area\\)", "Riesgo alto de inundación: zona $1 de FEMA (zona especial de riesgo de inundación)"],
   ["Moderate-to-low flood risk: FEMA zone (\\w+)", "Riesgo de inundación moderado a bajo: zona $1 de FEMA"],
   ["FEMA flood zone (\\w+)", "Zona de inundación $1 de FEMA"],
@@ -1004,10 +1001,7 @@ strings: {
 "Bid at the tax sale": "Oferte en la venta fiscal",
 "Bid at the tax-deed auction": "Oferte en la subasta de escrituras fiscales",
 "Bid at the treasurer's deed option auction": "Oferte en la subasta de opción de escritura del tesorero",
-"Area value": "Valor de la zona",
-"Typical home value in ZIP #: $#": "Valor típico de vivienda en el código postal #: $#",
-"(nearest ZIP to the property's location)": "(código postal más cercano a la ubicación de la propiedad)",
-"A ZIP-wide typical value for all homes, not a value of this property.": "Un valor típico de todas las viviendas del código postal, no un valor de esta propiedad.",
+"ZIP value": "Valor del código postal",
 "Flood": "Inundación",
 "Owner type": "Tipo de propietario",
 "Flood risk: not mapped by FEMA": "Riesgo de inundación: sin mapa de FEMA",
