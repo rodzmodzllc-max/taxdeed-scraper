@@ -12427,9 +12427,9 @@
      "rules": {
       "by_status": {
        "NOT_VERIFIED": 2,
-       "VERIFIED": 10
+       "VERIFIED": 11
       },
-      "count": 12,
+      "count": 13,
       "county_rules": [
        "Fort Bend",
        "Galveston",

@@ -2259,7 +2259,7 @@
   },
   {
    "check": "rules_valid",
-   "detail": "15 rule(s) recorded",
+   "detail": "16 rule(s) recorded",
    "state": "TX",
    "status": "PASS"
   },
