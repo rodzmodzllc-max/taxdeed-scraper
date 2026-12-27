@@ -732,6 +732,28 @@ PA_FAYETTE_PARCELS = register(ParcelSourceConfig(
           "Coordinates only.",
 ))
 
+# Pennsylvania - Monroe County parcels on PASDA (Penn State), "Monroe County
+# Parcels 202203" (2026-12-27). The layer publishes MAPNUMBER (the county's
+# 14-digit PIN) and the outline only - no address, value or use; Monroe sells
+# its assessment data, so those stay empty. The repository-auction list prints
+# the same PIN as "Map #" (80 of 80 sampled rows, 14 digits). Coordinates are
+# the outline's centroid; the lot size is the outline's own area, labelled as
+# derived.
+PA_MONROE_PARCELS = register(ParcelSourceConfig(
+    source_id="pa_monroe_pasda_parcels", state="PA",
+    agency="Monroe County, PA (published on PASDA, Penn State)",
+    dataset="Monroe County Parcels 202203 (PASDA MonroeCounty MapServer layer 1)",
+    landing_url="https://www.pasda.psu.edu/download/monroecounty",
+    layer_url="https://mapservices.pasda.psu.edu/server/rest/services/pasda/MonroeCounty/MapServer/1",
+    id_field="MAPNUMBER", id_rule="exact", field_map={},
+    licence="PASDA metadata MonroeCounty_Parcels202203: Access_Constraints 'None', Use_Constraints 'None'; originator "
+            "Monroe County, Pennsylvania. Read 2026-12-27.",
+    publication_status="APPROVED", centroid=True, columns_verified=True, batch_size=25, derived_lot_area=True,
+    counties=("Monroe",),
+    notes="Fields read live 2026-12-27 (OBJECTID, MAPNUMBER, Shape_Area / Shape_Length, geometry): 98,649 polygons, "
+          "MAPNUMBER 14 digits (390 of 400 sampled; the rest add a unit letter). Coordinates and lot size only.",
+))
+
 # South Carolina - Horry County open-data "Parcels" (gisportal.horrycounty.org
 # OpenData). PIN is numeric on the layer and the FLC list's 11-digit PIN
 # (12 of 20 sampled matched; the unmatched ones are 998... mobile-home

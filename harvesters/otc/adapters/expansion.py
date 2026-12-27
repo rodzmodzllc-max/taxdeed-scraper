@@ -1560,7 +1560,10 @@ PA_DAUPHIN_REPOSITORY = TabularConfig(
 PA_MONROE_REPOSITORY = TabularConfig(
     source_id="pa_monroe_repository_auction", state="PA", county="Monroe",
     source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="auction",
-    columns=ColumnMap(case_no=("Parcel id",), parcel=("Parcel id",), legal_desc=("Legal Description",)),
+    # 2026-12-27: the parcel number is the list's "Map #" - Monroe County's 14-digit PIN, the identifier
+    # of the county's parcel map (PASDA MonroeCounty layer 1 MAPNUMBER) - so the row joins to it. The
+    # tax code ("Parcel id") stays the row's identity (case_no), unchanged.
+    columns=ColumnMap(case_no=("Parcel id",), parcel=("Map #",), legal_desc=("Legal Description",)),
     amount_kind=AmountKind.NOT_PUBLISHED, header_required=("Parcel id", "Owner", "Map #"),
     id_pattern=r"\d{2}[.\-][\dA-Z][\dA-Z.\-]*",
     list_url="https://www.monroecountypa.gov/departments/tax-claim/resources/repository-sale",

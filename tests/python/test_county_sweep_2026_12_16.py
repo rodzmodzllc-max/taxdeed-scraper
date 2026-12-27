@@ -105,6 +105,7 @@ def test_monroe_keeps_every_parcel_its_sale_date_and_never_the_owner():
     recs, _ = _table("pa_monroe_repository_auction", [
         ["Parcel id", "Owner", "Legal Description", "Map #"], ["01.21.1.45", "SYNTHETIC PERSON", "", "00000000000000"],
         ["05-4.1.14.12-9", "SYNTHETIC PERSON", "LOT 68", "00000000000001"]])
-    assert [(r.parcel, r.legal_desc, str(r.sale_date), r.amount) for r in recs] == [
-        ("01.21.1.45", None, "2027-02-10", None), ("05-4.1.14.12-9", "LOT 68", "2027-02-10", None)]
+    # 2026-12-27: the parcel is the list's Map # (the county PIN, joinable to its parcel map); the tax code stays case_no.
+    assert [(r.case_no, r.parcel, r.legal_desc, str(r.sale_date), r.amount) for r in recs] == [
+        ("01.21.1.45", "00000000000000", None, "2027-02-10", None), ("05-4.1.14.12-9", "00000000000001", "LOT 68", "2027-02-10", None)]
     assert all(r.record_source == "auction" and r.owner_name is None for r in recs)
