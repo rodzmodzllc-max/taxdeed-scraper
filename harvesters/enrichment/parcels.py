@@ -801,6 +801,24 @@ def composite_value(column: str, parts, attrs: dict):
     return " ".join(out) or None
 
 
+# 2026-12-27 (Texas data quality): a market value far above the same feature's own land + improvement values is
+# not this parcel's value - StratMap carried 2,087,858 on an Orange County account whose land and improvements
+# sum to about 33,000 (a total over several accounts). Such a market value is never written, and one this same
+# source wrote earlier is cleared by the caller (prov[REJECTED_KEY] names the column and why).
+MARKET_PARTS_RATIO = 3
+REJECTED_KEY = "__rejected__"
+
+
+def market_not_the_parcels(fields: dict) -> str | None:
+    m, land, impr = fields.get("market"), fields.get("land_value"), fields.get("improvement_value")
+    if m is None or land is None or impr is None:
+        return None
+    parts = float(land) + float(impr)
+    if parts > 0 and float(m) > MARKET_PARTS_RATIO * parts:
+        return f"market value over {MARKET_PARTS_RATIO}x the same record's land + improvement values"
+    return None
+
+
 def plan_update(cfg: ParcelSourceConfig, row: dict, match: MatchResult, *, recorded_at: str) -> tuple[dict, dict]:
     """(fields to write, provenance entries) for one MATCHED row. Only
     blank columns (or columns whose stored value has no stronger
@@ -822,6 +840,11 @@ def plan_update(cfg: ParcelSourceConfig, row: dict, match: MatchResult, *, recor
     for column, (lo, hi) in BED_BATH_RANGE.items():
         if column in fields and not lo <= fields[column] <= hi:
             del fields[column]
+    rejected = {}
+    market_problem = market_not_the_parcels(fields)
+    if market_problem:
+        del fields["market"]
+        rejected["market"] = market_problem
     for column, (attr, cond, accepted) in cfg.conditional_map.items():
         if str(attrs.get(cond) or "").strip().upper() not in {str(a).upper() for a in accepted}:
             continue
@@ -881,6 +904,8 @@ def plan_update(cfg: ParcelSourceConfig, row: dict, match: MatchResult, *, recor
         if column == "lot_sqft" and cfg.derived_lot_area:
             entry["derived"] = DERIVED_AREA_NOTE
         prov[column] = entry
+    if rejected:
+        prov[REJECTED_KEY] = rejected
     return fields, prov
 
 
