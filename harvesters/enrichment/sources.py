@@ -437,10 +437,11 @@ AL_ROWS = ("al_ador_transcripts",)
 
 
 def _al_layer(source_id: str, county: str, agency: str, dataset: str, landing_url: str, layer_url: str, id_field: str,
-              licence: str, notes: str, row_id_rule: str = "al_ador_ppin", **extra) -> ParcelSourceConfig:
+              licence: str, notes: str, row_id_rule: str = "al_ador_ppin", field_map: dict | None = None,
+              **extra) -> ParcelSourceConfig:
     return register(ParcelSourceConfig(
         source_id=source_id, state="AL", agency=agency, dataset=dataset, landing_url=landing_url, layer_url=layer_url,
-        id_field=id_field, id_rule="digits", row_id_rule=row_id_rule, id_query="normalized", field_map={},
+        id_field=id_field, id_rule="digits", row_id_rule=row_id_rule, id_query="normalized", field_map=field_map or {},
         licence=licence + " " + OWNER_2026_12_09_AL, publication_status="APPROVED", centroid=True,
         columns_verified=True, batch_size=100, counties=(county,), row_source_ids=AL_ROWS, notes=notes, **extra))
 
@@ -455,7 +456,11 @@ AL_JEFFERSON_PARCELS = _al_layer(
             "licence or use terms published on the service.",
     notes="Fields read live 2026-12-09 (PID = the 16-digit parcel number, polygon; 410,194 features). Samples of 24 and "
           "200 Jefferson listings (Birmingham and Bessemer divisions): 22 of 24 and 189 of 200 matched exactly one "
-          "feature; 3 of 200 hit two features (AMBIGUOUS, nothing written); 2 of 200 carry a placeholder number (no key).")
+          "feature; 3 of 200 hit two features (AMBIGUOUS, nothing written); 2 of 200 carry a placeholder number (no key). "
+          "2026-12-27 (gap list item 6): also the Tax Assessor's situs address (ADDR_APR), assessed value (AssdValue) and "
+          "acreage (ACRES_APR); an address without a house number is not stored.",
+    field_map={"address": "ADDR_APR", "assessed": "AssdValue", "acreage": "ACRES_APR"},
+    no_value_patterns={"address": (r"[^0-9]*$", r"0+\s.*")})
 
 AL_MONTGOMERY_PARCELS = _al_layer(
     "al_montgomery_county_parcels", "Montgomery",
@@ -466,7 +471,11 @@ AL_MONTGOMERY_PARCELS = _al_layer(
     licence="Service copyright and description blank; no licence or use terms published.",
     notes="Fields read live 2026-12-09 (PID = the 16-digit parcel number, ParcelNo the spaced form, polygon; 106,251 "
           "features across the county's municipality codes). Sample of 22 Montgomery listings: 21 matched exactly one "
-          "feature; 1 carries a 17-digit number (no key).")
+          "feature; 1 carries a 17-digit number (no key). 2026-12-27 (gap list item 6): also the situs address "
+          "(PropertyAddr1) and the land, improvement and total values; an address without a house number is not stored.",
+    field_map={"address": "PropertyAddr1", "land_value": "TotalLandValue", "improvement_value": "TotalImpValue",
+               "market": "TotalValue"},
+    no_value_patterns={"address": (r"[^0-9]*$", r"0+\s.*")})
 
 AL_MOBILE_PARCELS = _al_layer(
     "al_mobile_revenue_parcels", "Mobile",

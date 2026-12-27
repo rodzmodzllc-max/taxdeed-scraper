@@ -72,7 +72,13 @@ def test_width_rules_rewrite_only_a_sixteen_digit_number(value, rule, key):
 @pytest.mark.parametrize("cfg", AL, ids=lambda c: c.source_id)
 def test_each_layer_is_cleared_and_scoped_like_maricopa(cfg):
     assert cfg.centroid and cfg.columns_verified and cfg.publication_status == "APPROVED"
-    assert cfg.field_map == {} and cfg.row_source_ids == ("al_ador_transcripts",)
+    # 2026-12-27 (gap list item 6): Jefferson and Montgomery also give the situs address and values;
+    # never an owner or mailing column, and never Mobile (its licence: only to place listings).
+    VALUES = {"al_jefferson_county_parcels": {"address": "ADDR_APR", "assessed": "AssdValue", "acreage": "ACRES_APR"},
+              "al_montgomery_county_parcels": {"address": "PropertyAddr1", "land_value": "TotalLandValue",
+                                               "improvement_value": "TotalImpValue", "market": "TotalValue"}}
+    assert cfg.field_map == VALUES.get(cfg.source_id, {}) and cfg.row_source_ids == ("al_ador_transcripts",)
+    assert not any(k in a.lower() for a in cfg.field_map.values() for k in ("owner", "mail", "name"))
     width = {"ppin_r1_spaced": "al_ppin_r1", "ppin_q2_spaced": "al_ppin_q2"}
     assert cfg.row_id_rule == width.get(cfg.query_spelling, "al_ador_ppin")
     assert cfg.id_rule == "digits" and cfg.id_query == "normalized" and cfg.query_spelling in STORED
