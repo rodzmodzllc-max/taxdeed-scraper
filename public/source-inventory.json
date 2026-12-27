@@ -1121,9 +1121,9 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "columns verified live; Fields read live 2026-12-09 (PID = the 16-digit parcel number, polygon; 410,194 features). Samples of 24 and 200 Jefferson listings (Birmingham and Bessemer divisions): 22 of 24 and 189 of 200 matched exactly one feature; 3 of 200 hit two features (AMBIGUOUS, nothing written); 2 of 200 carry a placeholder number (no key).",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PID = the 16-digit parcel number, polygon; 410,194 features). Samples of 24 and 200 Jefferson listings (Birmingham and Bessemer divisions): 22 of 24 and 189 of 200 matched exactly one feature; 3 of 200 hit two features (AMBIGUOUS, nothing written); 2 of 200 carry a placeholder number (no key). 2026-12-27 (gap list item 6): also the Tax Assessor's situs address (ADDR_APR), assessed value (AssdValue) and acreage (ACRES_APR); an address without a house number is not stored.",
    "county": "Jefferson",
-   "evidence": "Fields read live 2026-12-09 (PID = the 16-digit parcel number, polygon; 410,194 features). Samples of 24 and 200 Jefferson listings (Birmingham and Bessemer divisions): 22 of 24 and 189 of 200 matched exactly one feature; 3 of 200 hit two features (AMBIGUOUS, nothing written); 2 of 200 carry a placeholder number (no key).",
+   "evidence": "Fields read live 2026-12-09 (PID = the 16-digit parcel number, polygon; 410,194 features). Samples of 24 and 200 Jefferson listings (Birmingham and Bessemer divisions): 22 of 24 and 189 of 200 matched exactly one feature; 3 of 200 hit two features (AMBIGUOUS, nothing written); 2 of 200 carry a placeholder number (no key). 2026-12-27 (gap list item 6): also the Tax Assessor's situs address (ADDR_APR), assessed value (AssdValue) and acreage (ACRES_APR); an address without a house number is not stored.",
    "governance": "APPROVED",
    "governance_reason": "",
    "last_checked": "",
@@ -1133,6 +1133,8 @@
    "origin": "parcel_config",
    "publisher": "Jefferson County Commission, Alabama (Information Technology Services - GIS Division)",
    "roles": [
+    "acreage",
+    "assessment",
     "coordinates",
     "identity"
    ],
@@ -1559,9 +1561,9 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "columns verified live; Fields read live 2026-12-09 (PID = the 16-digit parcel number, ParcelNo the spaced form, polygon; 106,251 features across the county's municipality codes). Sample of 22 Montgomery listings: 21 matched exactly one feature; 1 carries a 17-digit number (no key).",
+   "access_note": "columns verified live; Fields read live 2026-12-09 (PID = the 16-digit parcel number, ParcelNo the spaced form, polygon; 106,251 features across the county's municipality codes). Sample of 22 Montgomery listings: 21 matched exactly one feature; 1 carries a 17-digit number (no key). 2026-12-27 (gap list item 6): also the situs address (PropertyAddr1) and the land, improvement and total values; an address without a house number is not stored.",
    "county": "Montgomery",
-   "evidence": "Fields read live 2026-12-09 (PID = the 16-digit parcel number, ParcelNo the spaced form, polygon; 106,251 features across the county's municipality codes). Sample of 22 Montgomery listings: 21 matched exactly one feature; 1 carries a 17-digit number (no key).",
+   "evidence": "Fields read live 2026-12-09 (PID = the 16-digit parcel number, ParcelNo the spaced form, polygon; 106,251 features across the county's municipality codes). Sample of 22 Montgomery listings: 21 matched exactly one feature; 1 carries a 17-digit number (no key). 2026-12-27 (gap list item 6): also the situs address (PropertyAddr1) and the land, improvement and total values; an address without a house number is not stored.",
    "governance": "APPROVED",
    "governance_reason": "",
    "last_checked": "",
@@ -1571,6 +1573,7 @@
    "origin": "parcel_config",
    "publisher": "City of Montgomery, Alabama GIS (county-wide tax parcels, every municipality code)",
    "roles": [
+    "assessment",
     "coordinates",
     "identity"
    ],
