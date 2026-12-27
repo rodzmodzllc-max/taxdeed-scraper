@@ -6769,6 +6769,18 @@
      "observed_on": "2026-10-27",
      "office": "Harris County Tax Office - Special Tax Services",
      "path_type": "county_instructions",
+     "source_id": "tx_hctax",
+     "source_title": "Harris County Tax Office - Harris County Tax Sales",
+     "steps": "Register as a bidder with the Harris County Tax Office (online, by mail or in person at the Tax Sale); registration is renewed annually | You must not owe delinquent taxes on any property in Harris County | Bid at the monthly Tax Sale (first Tuesday) - properties are offered as Executions, Tax Sales and Tax Resales | Pay in full immediately after the sale in cash or certified funds; the deed is issued within 4-6 weeks"
+    },
+    {
+     "county": "Harris",
+     "evidence": "Harris County Tax Office 'Harris County Tax Sales': the monthly public auction has three types of sales - Execution Sale, Tax Sales and Tax Resales; registration is required and must be renewed annually; property is sold to the highest bidder and full payment is required immediately after the sale",
+     "evidence_url": "https://www.hctax.net/Property/TaxSales",
+     "instructions": "The Harris County Delinquent Tax Sale is the monthly public auction of real estate for past due property taxes. There are three types of sales: 1) Execution Sale, 2) Tax Sales, and 3) Tax Resales. Registration is required to participate in the Harris County Tax Sale and must be renewed annually. Bidders may pre-register online, by mail or in person at the Tax Sale. Bidders must have valid identification and must not owe any delinquent taxes on any property in Harris County. Property is sold to the highest bidder and full payment for the purchase is required immediately after the sale. Only cash and certified funds are accepted as payment. A receipt for the purchase payment is issued on the day of the sale and the deed is issued within 4-6 weeks.",
+     "observed_on": "2026-10-27",
+     "office": "Harris County Tax Office - Special Tax Services",
+     "path_type": "county_instructions",
      "source_id": "tx_lgbs",
      "source_title": "Harris County Tax Office - Harris County Tax Sales",
      "steps": "Register as a bidder with the Harris County Tax Office (online, by mail or in person at the Tax Sale); registration is renewed annually | You must not owe delinquent taxes on any property in Harris County | Bid at the monthly Tax Sale (first Tuesday) - properties are offered as Executions, Tax Sales and Tax Resales | Pay in full immediately after the sale in cash or certified funds; the deed is issued within 4-6 weeks"
@@ -7049,6 +7061,27 @@
      "source_url": "https://www.tarrantcountytx.gov/en/constables/constable-3/delinquent-tax-sales.html",
      "state": "TX",
      "statement": "Tarrant County Constable Precinct 3 'Delinquent Tax Sales': bidders must register before 10 a.m.; payments are only accepted as cashier checks and money orders; purchasers have up to one hour after the sale to bring certified funds",
+     "status": "VERIFIED",
+     "test_ref": "tests/python/test_gap_closure.py",
+     "topic": "acquisition_procedure_auctions",
+     "verified_on": "2026-10-27",
+     "version": "1"
+    },
+    {
+     "changed_on": "2026-12-27",
+     "county": "Harris",
+     "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
+     "evidence": "data/purchase_path_evidence.csv: TX/tx_hctax/Harris (county_instructions; review_state verified)",
+     "implementation_status": "IMPLEMENTED",
+     "kind": "PROCEDURE",
+     "ledger": "AUCTIONS",
+     "office": "Harris County Tax Office - Special Tax Services",
+     "related_sources": "tx_hctax",
+     "scope": "county",
+     "source_title": "Harris County Tax Office - Harris County Tax Sales",
+     "source_url": "https://www.hctax.net/Property/TaxSales",
+     "state": "TX",
+     "statement": "Harris County Tax Office 'Harris County Tax Sales': the monthly public auction has three types of sales - Execution Sale, Tax Sales and Tax Resales; registration is required and must be renewed annually; property is sold to the highest bidder and full payment is required immediately after the sale",
      "status": "VERIFIED",
      "test_ref": "tests/python/test_gap_closure.py",
      "topic": "acquisition_procedure_auctions",
@@ -7567,7 +7600,8 @@
        "county": "Harris",
        "procedures": [
         "tax_sale_list_source",
-        "acquisition_procedure_auctions_available"
+        "acquisition_procedure_auctions_available",
+        "acquisition_procedure_auctions"
        ],
        "sources": [
         {
@@ -12125,7 +12159,7 @@
    "findings": [
     {
      "check": "rules_valid",
-     "detail": "15 rule(s) recorded",
+     "detail": "16 rule(s) recorded",
      "state": "TX",
      "status": "PASS"
     },
