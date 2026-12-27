@@ -5565,6 +5565,10 @@ async function showApp() {
   // before setLedger() below replaces the hash with the bare "#/slug" (losing
   // the id), and used once ALL is loaded further down.
   const deepLinkedPid = pidFromHash();
+  // 2026-12-27: the deep-linked row is read by id right away, in parallel with the
+  // state's load, and opened as soon as it arrives - a large state's first page
+  // can take minutes, and a research-list item from another state never waits.
+  const deepLinkedOpen = deepLinkedPid != null && !(PROPERTIES_LOADED && LOADED_FOR !== null && !!ME && LOADED_FOR === ME.id) ? openDeepLinkedById(deepLinkedPid) : null;
   // #/governance (admin-only view): captured before setLedger() rewrites the hash.
   const wantsGovernance = isGovernanceHash();
   if (isAlertsHash()) OPEN_ALERTS.wanted = true;      // a push notification's link
@@ -5668,15 +5672,18 @@ async function showApp() {
     // background ledger - try once more when every ledger is in. Audit F102:
     // an id no ledger has (a record that left the list, or a bad link) says
     // so instead of silently landing on the bare list.
-    else if (PROPERTIES_DONE) PROPERTIES_DONE.then(() => {
+    // 2026-12-27: a large state loads for minutes; a deep link (a research list's
+    // item from another state, a shared link) never waits for that. The one row
+    // is read by id under the same row-level security; the full load is only the
+    // fallback when that read finds nothing.
+    else (deepLinkedOpen || openDeepLinkedById(deepLinkedPid)).then(found => { if (!found && PROPERTIES_DONE) PROPERTIES_DONE.then(() => {
       const q = ALL.find(x => String(x.id) === deepLinkedPid);
       if (q && pidFromHash() == null) openDetail(q);
       // Never call a failed load "no longer listed": the record's ledger may
       // simply not have loaded (the same rule as ledgerZeroState()).
       else if (!q && (LOAD_ISSUES.length || LEDGER_ORDER.some(k => LEDGER_LOAD[k] !== "done"))) showErrorToast("This record could not be opened - some " + STATE_INFO.name + " records did not load. Reload to try again.");
       else if (!q) showErrorToast("This record is no longer listed - the link named a property that is not in " + STATE_INFO.name + "'s current records.");
-    });
-    else showErrorToast("This record is no longer listed - the link named a property that is not in " + STATE_INFO.name + "'s current records.");
+    }); else if (!found) showErrorToast("This record is no longer listed - the link named a property that is not in " + STATE_INFO.name + "'s current records."); });
   }
 }
 
@@ -10000,6 +10007,27 @@ var RESEARCH_COLUMNS = "id,source,state,county,case_no,parcel,address,bid,min_bi
   "acreage,land_use,ledger_type,harvester_source,source_id,photo_url,photo_source,flood_zone,inventory_type,list_url,document_url," +
   "purchase_url,purchase_url_kind,purchase_amount,purchase_amount_kind,last_seen_at,delisted_at,list_as_of,otc_provenance," +
   "inventory_status,publication_status,purchase_path_type,purchase_path_scope,result_amount,result_date,bedrooms,bathrooms";
+// A deep link's row, read by id (the research-list column set) and opened at
+// once - unless something else was opened meanwhile. Resolves true when it opened.
+async function openDeepLinkedById(pid) {
+  if (!sb || pid == null) return false;
+  let row = null;
+  try {
+    const { data, error } = await sb.from("properties").select(RESEARCH_COLUMNS).eq("id", pid).limit(1);
+    if (!error && Array.isArray(data) && data.length) row = data[0];
+  } catch { /* network: the full load is the fallback */ }
+  if (!row) return false;
+  const loaded = ALL.find(x => String(x.id) === String(pid));
+  if (BACK_LAYERS.some(l => l.name === "detail")) return true;
+  RESEARCH_EXTRA.set(String(pid), row);
+  // The entry the link landed on becomes the bare ledger list, as setLedger()
+  // would have made it, so Back from the record lands on the list (openDetail
+  // pushes its own entry carrying the id).
+  const led = LEDGERS[row.source] || LEDGERS[state.ledger];
+  try { if (led) history.replaceState(history.state, "", "#/" + led.slug); } catch { /* file:// etc */ }
+  openDetail(loaded || row);
+  return true;
+}
 function researchProp(it) {
   const id = String(it.property_id);
   return ALL.find(x => String(x.id) === id) || RESEARCH_EXTRA.get(id) || null;
