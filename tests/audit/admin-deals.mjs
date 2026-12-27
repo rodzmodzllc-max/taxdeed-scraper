@@ -1,0 +1,86 @@
+// Foreclosure & Probate deal sheet (owner, 2026-12-26): an administrator's own page (#/admin/deals),
+// reached from a button at the bottom of Home and a link on the admin page. Tabs are the research lists
+// whose names start with "Marc - Florida probate" or "Marc - Foreclosure"; each item is a deal card
+// (photo, keyless Google Maps embed, Street View / Maps / appraiser / auction / clerk / Zillow buttons,
+// pricing, comps, liens, probate, flood, road, sale countdown, notes). Customers see neither the button
+// nor the route. Stub: ?deals=1 seeds FIXTURE lists and diligence; nothing here is a real property.
+import { chromium } from 'playwright';
+import fs from 'fs';
+const BASE = process.env.BASE_URL || 'http://localhost:8934/index.html';
+const root = BASE.replace(/[^/]*$/, '');
+const exe = '/opt/pw-browsers/chromium';
+const b = await chromium.launch(fs.existsSync(exe) ? { executablePath: exe } : {});
+let fail = 0;
+const check = (name, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : ' -> ' + JSON.stringify(got))); if (!ok) fail++; };
+const errors = [];
+async function open(path, vp) {
+  const pg = await b.newPage({ viewport: vp || { width: 1280, height: 900 } });
+  pg.on('pageerror', e => errors.push(path + ': ' + e.message));
+  await pg.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+  await pg.goto(root + path, { waitUntil: 'networkidle' });
+  await pg.waitForTimeout(2500);
+  return pg;
+}
+const sheet = pg => pg.evaluate(() => {
+  const sec = document.getElementById('pageDeals');
+  return sec && !sec.hidden ? sec.innerText : null;
+});
+
+// 1. Admin: the button sits at the bottom of Home and opens the sheet.
+{
+  const pg = await open('index.html?profile=admin&deals=1#/dashboard');
+  const last = await pg.evaluate(() => { const h = document.getElementById('pageDashboard'); const k = h && [...h.children].filter(c => !c.hidden).pop(); return k ? k.id : null; });
+  check('adminHomeButtonIsLast', last === 'dealsEntry', last);
+  await pg.click('#dealsEntry [data-action="opendeals"]');
+  await pg.waitForTimeout(1200);
+  check('buttonOpensRoute', (await pg.evaluate(() => location.hash)) === '#/admin/deals', await pg.evaluate(() => location.hash));
+  const t = await sheet(pg);
+  check('sheetTitle', !!t && /Foreclosure & Probate list/.test(t), t && t.slice(0, 200));
+  const tabs = await pg.evaluate(() => [...document.querySelectorAll('[data-dl-tab]')].map(e => e.textContent.trim()));
+  check('tabsOnlyMatchingLists', tabs.length === 2 && tabs[0].startsWith('Marc - Florida probate') && tabs[1].startsWith('Marc - Foreclosure') && !tabs.some(x => /drive-bys/.test(x)), tabs);
+  const counts = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-dl-count]')].map(e => [e.dataset.dlCount, e.querySelector('b').textContent])));
+  check('verdictCounts', counts.go === '1' && counts.check === '1' && counts.skip === '1', counts);
+  const card = await pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p5"]'); return c ? { text: c.innerText, map: (c.querySelector('iframe.dl-map') || {}).src || null, links: Object.fromEntries([...c.querySelectorAll('[data-dl-link]')].map(a => [a.dataset.dlLink, a.href])) } : null; });
+  check('cardHasMapEmbed', !!card && /^https:\/\/www\.google\.com\/maps\?q=26\.9342,-82\.0454&z=18&output=embed$/.test(card.map), card && card.map);
+  check('cardButtons', !!card && /map_action=pano&viewpoint=26\.9342,-82\.0454/.test(card.links.street || '') && !!card.links.maps && !!card.links.appraiser && !!card.links.auction && !!card.links.clerk && !!card.links.zillow, card && card.links);
+  check('cardPricing', !!card && /Opening bid\s*\$8,000/.test(card.text) && /Zillow estimate\s*\$200,000 \(\$180,000 – \$220,000\)/.test(card.text) && /Bid as % of Zestimate\s*4%/.test(card.text) && /Spread\s*\$192,000/.test(card.text) && /Rent estimate\s*\$1,600 \/ mo/.test(card.text) && /County value\s*\$95,000/.test(card.text), card && card.text);
+  check('cardComps', !!card && /FIXTURE 1 Comp Rd/.test(card.text) && /\$195,000/.test(card.text), null);
+  check('cardLiensNotChecked', !!card && /Not checked yet/.test(card.text), null);
+  check('cardProbate', !!card && /Owner of record\s*FIXTURE Estate of A Person/.test(card.text) && /FIX-PR-1/.test(card.text), null);
+  check('cardFloodRoadSale', !!card && /Zone X · Minimal/.test(card.text) && /Paved county road/.test(card.text) && /\d+ days? left/.test(card.text), null);
+  check('cardNotes', !!card && /FIXTURE note: roof looks newer\./.test(card.text), null);
+  const liens = await pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p12"]'); return c ? c.innerText : null; });
+  check('checkedLiensListed', !!liens && /FIXTURE one mortgage/.test(liens) && /Mortgage · FIXTURE Bank · \$40,000/.test(liens), liens);
+  // Sort by biggest spread: p5 ($192,000) before p12 ($49,000).
+  await pg.selectOption('#dlSort', 'spread');
+  const order = await pg.evaluate(() => [...document.querySelectorAll('.dl-card')].map(c => c.dataset.dlPid));
+  check('sortBySpread', order[0] === 'p5' && order[1] === 'p12', order);
+  await pg.selectOption('#dlVerdict', 'skip');
+  check('filterVerdict', (await pg.evaluate(() => [...document.querySelectorAll('.dl-card')].map(c => c.dataset.dlPid))).join() === 'p12', null);
+  await pg.selectOption('#dlVerdict', 'all');
+  await pg.click('[data-dl-tab="dl-b"]');
+  const fc = await pg.evaluate(() => [...document.querySelectorAll('.dl-card')].map(c => c.innerText));
+  check('foreclosureTab', fc.length === 1 && /Foreclosure/.test(fc[0]), fc.length);
+  await pg.close();
+}
+// 2. Phone: buttons stay large, nothing wider than the screen.
+{
+  const pg = await open('index.html?profile=admin&deals=1#/admin/deals', { width: 390, height: 844 });
+  check('phoneOpensSheet', !!(await sheet(pg)), null);
+  const m = await pg.evaluate(() => ({ over: document.documentElement.scrollWidth > window.innerWidth + 1, h: Math.min(...[...document.querySelectorAll('.dl-btn')].map(a => a.getBoundingClientRect().height)) }));
+  check('phoneNoOverflow', !m.over, m);
+  check('phoneButtonsTall', m.h >= 44, m);
+  await pg.close();
+}
+// 3. A customer: no button, and the route lands on Home with nothing drawn.
+{
+  const pg = await open('index.html?deals=1#/dashboard');
+  check('customerNoButton', !(await pg.evaluate(() => !!document.getElementById('dealsEntry'))), null);
+  await pg.close();
+  const pg2 = await open('index.html?deals=1#/admin/deals');
+  check('customerRouteRefused', (await sheet(pg2)) === null && !(await pg2.evaluate(() => /Foreclosure & Probate|FIXTURE Estate/.test(document.body.innerText))), await pg2.evaluate(() => location.hash));
+  await pg2.close();
+}
+check('noPageErrors', errors.length === 0, errors);
+await b.close();
+process.exit(fail ? 1 : 0);

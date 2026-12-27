@@ -58,6 +58,7 @@ DEPLOYED_BUNDLE_FILES = (
     "app.js",
     # 2026-10-20 parcel boundaries from the approved parcel-geometry sources.
     "parcel-boundary.js",
+    "deals.js", "deals.css",   # 2026-12-26 admin-only Foreclosure & Probate deal sheet (lazy-loaded)
     # 2026-11-10 shared MapLibre / Google loaders, the 3D parcel camera, the
     # property mini-map and admin Street View (lazy-imported, no <script> tag).
     "map-3d.js",
@@ -186,3 +187,9 @@ def test_public_icons_directory_matches_root_icons_directory():
         assert (root_icons / name).read_bytes() == (public_icons / name).read_bytes(), (
             f"icons/{name} differs between root and public/"
         )
+
+
+def test_admin_page_links_the_deal_sheet():
+    """2026-12-26: the admin page's tools link the administrator's deal sheet route."""
+    html = (REPO_ROOT / "public" / "admin.html").read_text(encoding="utf-8")
+    assert 'id="adminDealsLink" href="index.html#/admin/deals"' in html

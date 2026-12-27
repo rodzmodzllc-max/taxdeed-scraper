@@ -5508,6 +5508,7 @@ async function showApp() {
   if (route && route.page === "map") { applyMapParams(route.params); showPage("map"); }
   else if (route && route.page === "county") { if (route.county) openCountyPage(route.county, PAGE_STATE); else openCountyIndex(); }
   else if (route && route.page === "research") openResearchPage();
+  else if (route && route.page === "deals") openDealsPage();
   else if (route && route.page === "rules") openRulesPage(route.county);
   else if (route && route.page === "guide") openGuidePage(route.county, route.guideLedger, route.guideStep);
   else if (route && route.page === "learn") openLearnPage(route.lesson, route.learnState);
@@ -9443,6 +9444,61 @@ function renderGuidePage() {
     (window.__tdwBootErrors = window.__tdwBootErrors || []).push("buyers-guide: " + (err && err.message));
     sec.innerHTML = `<div class="bg-page"><p class="muted">The Buyer's Guide could not be loaded right now.</p></div>`;
   });
+}
+
+// ==================== Foreclosure & Probate deal sheet (#/admin/deals, 2026-12-26) ====================
+// Owner (2026-12-26): a private deal sheet for the administrator's own research
+// lists whose names start with "Marc - Florida probate" or "Marc - Foreclosure"
+// (deals.js / deals.css, loaded on first open). Reads go through the research RLS
+// (the signed-in account's own rows only). The entry button sits at the bottom of
+// Home and the route opens for administrators only; customers see neither.
+// var / function declarations: showPage() can run during init (TDZ).
+function ensureDealsSection() {
+  let sec = document.getElementById("pageDeals");
+  if (sec) return sec;
+  const map = document.getElementById("pageMap");
+  sec = document.createElement("section");
+  sec.className = "page deals-page";
+  sec.id = "pageDeals";
+  sec.hidden = true;
+  sec.setAttribute("aria-label", "Foreclosure & Probate list");
+  if (map && map.parentNode) map.parentNode.insertBefore(sec, map.nextSibling);
+  else (document.getElementById("app") || document.body).appendChild(sec);
+  return sec;
+}
+function openDealsPage() { showPage(IS_ADMIN ? "deals" : "dashboard"); }
+function renderDealsPage() {
+  const sec = ensureDealsSection();
+  if (!IS_ADMIN) { sec.innerHTML = ""; return; }
+  const byId = id => ALL.find(p => p && String(p.id) === id) || DEALS_EXTRA.get(id);
+  const ctx = {
+    sb, isAdmin: IS_ADMIN, propertyById: byId,
+    fetchProperties: async ids => {
+      for (let i = 0; i < ids.length; i += 100) {
+        const r = await sb.from("properties").select("*").in("id", ids.slice(i, i + 100));
+        if (r.error) throw r.error;
+        (r.data || []).forEach(p => DEALS_EXTRA.set(String(p.id), p));
+      }
+    },
+  };
+  import("./deals.js").then(m => m.render(sec, ctx)).then(r => { window.__tdwDealsLast = r || null; }).catch(err => {
+    (window.__tdwBootErrors = window.__tdwBootErrors || []).push("deals: " + (err && err.message));
+    sec.innerHTML = `<div class="dl-page"><p class="muted">The Foreclosure &amp; Probate list could not be loaded right now.</p></div>`;
+  });
+}
+var DEALS_EXTRA = new Map();
+function renderDealsEntry() {
+  const home = document.getElementById("pageDashboard");
+  if (!home) return;
+  let el = document.getElementById("dealsEntry");
+  if (!IS_ADMIN) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "dealsEntry";
+    el.className = "deals-entry";
+    el.innerHTML = `<button type="button" class="detail-btn" data-action="opendeals">Foreclosure &amp; Probate list</button>`;
+  }
+  home.appendChild(el);   // always the last thing on Home
 }
 
 // ==================== Learn page (#/learn, 2026-12-09) ====================
@@ -13629,6 +13685,7 @@ document.addEventListener("click", async e => {
     return;
   }
   if (action === "rulesretry") { STATE_RULES_PROMISE = null; renderRulesPage(); return; }
+  if (action === "opendeals") { openDealsPage(); window.scrollTo({ top: 0, behavior: "auto" }); return; }
   if (action === "buyersguide") {
     const c = btn.dataset.county || null, l = btn.dataset.guideLedger || null;
     if (document.getElementById("detailModal") && !document.getElementById("detailModal").hidden) { closeDetail(); afterSelfBack(() => openGuidePage(c, l)); }
@@ -14978,6 +15035,8 @@ function routeFromHash() {
   // #/county/<name> (one county's page). The county belongs to PAGE_STATE.
   if (seg === "counties") return { page: "county", county: null, ledger: null, pid: null, params };
   if (seg === "research") return { page: "research", ledger: null, pid: null, params };
+  // Foreclosure & Probate deal sheet (owner 2026-12-26): #/admin/deals, administrators only.
+  if (seg === "admin" && sub === "deals") return { page: "deals", ledger: null, pid: null, params };
   // State rules (2026-10-10): #/rules (statewide) and #/rules?county=<name>.
   if (seg === "rules") return { page: "rules", county: params.county || null, ledger: null, pid: null, params };
   // Buyer's Guide (2026-10-29): #/guide?ledger=AUCTIONS&county=<name>.
@@ -15030,6 +15089,7 @@ function pageHash(name) {
   if (name === "dashboard") return "#/dashboard";
   if (name === "county") return countyPageHash();
   if (name === "research") return "#/research";
+  if (name === "deals") return "#/admin/deals";
   if (name === "rules") return rulesPageHash();
   if (name === "guide") return guidePageHash();
   if (name === "learn") return learnPageHash();
@@ -15359,6 +15419,10 @@ window.addEventListener("hashchange", () => {
     if (shellPage !== "profile" || (r.tab && r.tab !== PROFILE_PAGE.tab)) openProfilePage(r.tab);
   } else if (r.page === "watchlist" || r.page === "saved") {
     if (shellPage !== r.page) showPage(r.page);
+  } else if (r.page === "deals") {
+    const modal = document.getElementById("detailModal");
+    if (modal && !modal.hidden) { popping = true; try { closeDetail(); } finally { popping = false; } }
+    if (shellPage !== "deals") openDealsPage();
   } else if (r.page === "guide") {
     // Buyer's Guide sprint (2026-11-12): #/guide typed or linked while a record
     // was open left the List showing under a #/guide address - this route had
@@ -17328,7 +17392,7 @@ let shellPage = "list";
 // Intelligence, My Research and State rules, and since the 2026-10-10 remediation the
 // Watchlist too - a page of its own (#/watchlist), no longer a layer over the
 // List. "auctions" is accepted as the List page's old name.
-const SHELL_PAGES = { dashboard: "pageDashboard", list: "pageList", map: "pageMap", county: "pageCounty", research: "pageResearch", rules: "pageRules", guide: "pageGuide", learn: "pageLearn", watchlist: "pageWatchlist", saved: "pageSaved", help: "pageHelp", profile: "pageProfile" };
+const SHELL_PAGES = { dashboard: "pageDashboard", list: "pageList", map: "pageMap", county: "pageCounty", research: "pageResearch", rules: "pageRules", guide: "pageGuide", learn: "pageLearn", watchlist: "pageWatchlist", saved: "pageSaved", help: "pageHelp", profile: "pageProfile", deals: "pageDeals" };
 
 // Browser title per route (remediation): the title follows the page on
 // screen - Home, Map, County, Research, the List's ledger, or an open
@@ -17350,6 +17414,7 @@ function applyPageTitle(propertyLabel) {
   else if (page === "learn") head = "Learn";
   else if (page === "rules") head = "State rules";   // audit F98
   else if (page === "research") head = "Saved · Research lists";
+  else if (page === "deals") head = "Foreclosure & Probate";
   else if (page === "watchlist") head = "Saved";
   else { const cfg = ledgerCopy(state.ledger); head = (cfg && cfg.title) || "Properties"; }
   document.title = head + " · TAXACQ — " + STATE_INFO.name;
@@ -17359,6 +17424,9 @@ function showPage(name) {
   if (!SHELL_PAGES[name]) name = "list";
   if (name === "county") ensureCountySection();
   if (name === "research") ensureResearchSection();
+  // The deal sheet is an administrator's page only: anyone else lands on Home.
+  if (name === "deals" && !IS_ADMIN) name = "dashboard";
+  if (name === "deals") ensureDealsSection();
   if (name === "rules") ensureRulesSection();
   if (name === "guide") ensureGuideSection();
   if (name === "learn") ensureLearnSection();
@@ -17394,6 +17462,7 @@ function showPage(name) {
   if (name === "map") renderMapPage();
   if (name === "county") renderCountyPage();
   if (name === "research") renderResearchPage();
+  if (name === "deals") renderDealsPage();
   if (name === "rules") renderRulesPage();
   if (name === "guide") renderGuidePage();
   if (name === "learn") renderLearnPage();
@@ -17794,6 +17863,7 @@ function homeOpsShell() {
 }
 function renderDashboard() {
   renderHome();
+  renderDealsEntry();
   // Watchlist changes are the customer's own (Home's Saved section).
   const watchEl0 = document.getElementById("dashWatchChanges");
   if (watchEl0) watchEl0.innerHTML = watchChangesHtml(WATCH_CHANGES);
