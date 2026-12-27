@@ -4857,12 +4857,24 @@ function renderOAuthButtons() {
     if (b) startOAuth(b.getAttribute("data-oauth"), b);
   });
 }
+function restoreReturnHash() {
+  let want = null;
+  try { want = sessionStorage.getItem("tdw_return_hash"); sessionStorage.removeItem("tdw_return_hash"); } catch { return; }
+  if (!want || !/^#\/[a-z]/.test(want)) return;
+  const h = location.hash || "";
+  // Only when the page came back without a route of its own (a link the visitor followed wins).
+  if (/^#\/[a-z]/.test(h)) return;
+  try { history.replaceState(history.state, "", want); } catch { /* file:// etc */ }
+}
 async function startOAuth(provider, btn) {
   const p = OAUTH_PROVIDERS[provider];
   if (!p) return;
   if (btn) btn.disabled = true;
   if (authMsg) { authMsg.className = "auth-msg"; authMsg.textContent = `Opening ${p.label}`; }
   try { sessionStorage.setItem("tdw_oauth_provider", provider); } catch { /* storage blocked */ }
+  // The provider returns to the bare page (recoveryRedirectUrl, the allowlisted address), so the page
+  // the visitor asked for (#/admin/deals, #/map?..., a property) is kept here and restored on return.
+  try { if (/^#\/[a-z]/.test(location.hash || "")) sessionStorage.setItem("tdw_return_hash", location.hash); } catch { /* storage blocked */ }
   const options = { redirectTo: recoveryRedirectUrl() };
   if (p.scopes) options.scopes = p.scopes;
   let error = null;
@@ -5419,6 +5431,9 @@ async function showApp() {
   if (gate) gate.hidden = true;
   if (pendingGate) pendingGate.hidden = true;
   if (app) app.hidden = false;
+  // Back from a Google / Apple / Microsoft sign-in: the provider returned to the bare page, so the
+  // route asked for before leaving is put back first (startOAuth kept it). Once only.
+  restoreReturnHash();
   // A #/lands link, or a refresh while reading Certificates, should land back
   // on that ledger rather than always on Auctions. Read before the first
   // render so the right page paints once instead of flashing Auctions first.
@@ -9472,6 +9487,8 @@ function renderDealsPage() {
   const byId = id => ALL.find(p => p && String(p.id) === id) || DEALS_EXTRA.get(id);
   const ctx = {
     sb, isAdmin: IS_ADMIN, propertyById: byId,
+    // The same USDA aerial the property cards fall back to (live NAIP export, centred on the record).
+    aerialUrl: p => (p && naipLiveEnabled() && hasNum(p.latitude) && hasNum(p.longitude) ? naipExportUrl(p.latitude, p.longitude, [800, 600]) : ""),
     fetchProperties: async ids => {
       for (let i = 0; i < ids.length; i += 100) {
         // The administrator's own list items in another state than this page: read by id, the

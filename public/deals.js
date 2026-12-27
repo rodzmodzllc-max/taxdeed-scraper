@@ -95,10 +95,14 @@ export function sortDeals(deals, how) {
   return deals.slice().sort((a, b) => key(a) - key(b) || a.address.localeCompare(b.address));
 }
 
+// A stored photo, else the USDA aerial the property cards use, else a plain note. A picture that
+// fails to load is replaced by the note (see bind()).
 function photoHtml(x) {
   const src = url(x.p.photo_url);
-  return src ? `<img class="dl-photo" src="${esc(src)}" alt="Photo of ${esc(x.address)}" loading="lazy">`
-    : `<div class="dl-photo dl-nophoto">No photo on file</div>`;
+  if (src) return `<img class="dl-photo" data-dl-img="photo" src="${esc(src)}" alt="Photo of ${esc(x.address)}" loading="lazy">`;
+  const air = S.ctx && typeof S.ctx.aerialUrl === "function" ? url(S.ctx.aerialUrl(x.p)) : "";
+  if (air) return `<figure class="dl-photo dl-aerial"><img data-dl-img="aerial" src="${esc(air)}" alt="Aerial view of ${esc(x.address)}" loading="lazy"><figcaption>Aerial · USDA</figcaption></figure>`;
+  return `<div class="dl-photo dl-nophoto">No photo on file</div>`;
 }
 function mapHtml(x) {
   if (x.lat === null || x.lon === null) return `<div class="dl-map dl-nomap">No map point on file</div>`;
@@ -205,6 +209,15 @@ function draw() {
 function bind() {
   if (S.root.dataset.dlBound) return;
   S.root.dataset.dlBound = "1";
+  S.root.addEventListener("error", e => {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-dl-img")) return;
+    const box = img.closest(".dl-aerial") || img;
+    const note = document.createElement("div");
+    note.className = "dl-photo dl-nophoto";
+    note.textContent = "No photo on file";
+    box.replaceWith(note);
+  }, true);
   S.root.addEventListener("change", e => {
     const t = e.target;
     if (t.id === "dlSort") S.sort = t.value;
