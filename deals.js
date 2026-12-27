@@ -1,8 +1,7 @@
 // Foreclosure & Probate deal sheet (#/admin/deals, owner 2026-12-26).
 //
-// A private page for an administrator's own research: every research list of the
-// signed-in account whose name starts with "Marc - Florida probate" or
-// "Marc - Foreclosure" becomes a tab, and every item in it a deal card built from
+// A private page for an administrator's own research: the research lists named in
+// DEAL_LISTS (exact names) become tabs, and every item in them a deal card built from
 // the property record plus the item's own note and diligence (jsonb). Any key of
 // the diligence may be missing; a missing part is left out, never guessed.
 //
@@ -12,7 +11,13 @@
 // Owner names and the Zillow figures the owner records appear on this route only:
 // never on public pages, the sitemap or the static guides.
 
-export const LIST_PREFIXES = ["Marc - Florida probate", "Marc - Foreclosure"];
+// The lists shown, by exact name, in tab order (owner 2026-12-26). `kind` is the item's kind when
+// its own diligence does not name one.
+export const DEAL_LISTS = [
+  { tab: "Probate", name: "Marc - Florida probate (estate-owned) tax sales", kind: "probate" },
+  { tab: "Foreclosure - Florida", name: "Marc - Florida bigger properties under $50K", kind: "foreclosure" },
+  { tab: "Foreclosure - Texas", name: "Marc - Texas best buys", kind: "foreclosure" },
+];
 const SORTS = { sale: "Soonest sale", spread: "Biggest spread", bid: "Lowest bid" };
 const VERDICTS = { go: "Go", check: "Check", skip: "Skip" };
 const S = { lists: [], items: [], tab: null, sort: "sale", verdict: "all", kind: "all", root: null, ctx: null };
@@ -24,8 +29,8 @@ const url = v => (typeof v === "string" && /^https?:\/\//i.test(v.trim()) ? v.tr
 const obj = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const isoDay = v => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : "");
 
-export function listMatches(name) {
-  return typeof name === "string" && LIST_PREFIXES.some(p => name.startsWith(p));
+export function listConfig(name) {
+  return DEAL_LISTS.find(l => l.name === name) || null;
 }
 
 function daysLeft(day) {
@@ -43,10 +48,11 @@ function fmtDay(day) {
 
 // One flat view of an item: the property record's facts, overridden by what the
 // owner recorded in the diligence where the diligence names it.
-export function dealOf(item, p) {
+export function dealOf(item, p, listKind) {
   p = p || {};
   const d = obj(item.diligence);
-  const z = obj(d.zillow), pr = obj(d.pricing), sale = obj(d.sale), links = obj(d.links);
+  // Older items carry a top-level zestimate only: it stands in for the Zillow block.
+  const z = Object.keys(obj(d.zillow)).length ? obj(d.zillow) : (num(d.zestimate) !== null ? { zestimate: d.zestimate } : {}), pr = obj(d.pricing), sale = obj(d.sale), links = obj(d.links);
   const lat = num(p.latitude), lon = num(p.longitude);
   const bid = num(pr.opening_bid) ?? num(p.bid);
   const countyValue = num(pr.county_value) ?? num(p.market) ?? num(p.assessed);
@@ -57,7 +63,8 @@ export function dealOf(item, p) {
   return {
     id: String(item.property_id), item, p, d,
     verdict: VERDICTS[d.verdict] ? d.verdict : "",
-    kind: d.kind === "probate" || d.kind === "foreclosure" ? d.kind : "",
+    kind: d.kind === "probate" || d.kind === "foreclosure" ? d.kind : (listKind || ""),
+    zillow: z,
     address: p.address || "Address not on file",
     county: p.county || "", state: p.state || "",
     lat, lon, bid, countyValue, zest, pct, spread, saleDay,
@@ -103,7 +110,7 @@ function row(label, value, cls) {
   return value === "" || value === null || value === undefined ? "" : `<div class="dl-row${cls ? " " + cls : ""}"><span>${esc(label)}</span><b>${value}</b></div>`;
 }
 function pricingHtml(x) {
-  const z = obj(x.d.zillow);
+  const z = x.zillow;
   const range = num(z.low) !== null && num(z.high) !== null ? ` <small>(${esc(money(z.low))} – ${esc(money(z.high))})</small>` : "";
   const rows = [
     row("Opening bid", esc(money(x.bid))),
@@ -142,7 +149,7 @@ function factsHtml(x) {
   const floodText = flood.label || flood.zone ? [flood.zone ? "Zone " + flood.zone : "", flood.label || ""].filter(Boolean).join(" · ") : (x.p.flood_zone ? "Zone " + x.p.flood_zone : "");
   const size = [x.beds !== null ? x.beds + " bd" : "", x.baths !== null ? x.baths + " ba" : "", x.sqft !== null ? x.sqft.toLocaleString("en-US") + " sq ft" : "", x.year !== null ? "built " + x.year : ""].filter(Boolean).join(" · ");
   const sale = x.saleDay ? `${esc(fmtDay(x.saleDay))}${obj(x.d.sale).kind ? " · " + esc(obj(x.d.sale).kind) : ""}${x.days !== null ? ` <span class="dl-days${x.days < 0 ? " dl-past" : x.days <= 7 ? " dl-soon" : ""}" data-dl-days="${x.days}">${x.days < 0 ? `${-x.days} days ago` : x.days === 0 ? "today" : `${x.days} day${x.days === 1 ? "" : "s"} left`}</span>` : ""}` : "";
-  return `<section class="dl-block dl-facts">${row("Sale", sale)}${row("Home", esc(size))}${row("Flood", esc(floodText))}${row("Road", esc(road.label || ""))}${row("Checked", esc(isoDay(x.d.checked) ? fmtDay(isoDay(x.d.checked)) : ""))}</section>`;
+  return `<section class="dl-block dl-facts">${row("Sale", sale)}${row("Home", esc(size))}${row("Flood", esc(floodText))}${row("Road", esc(road.label || ""))}${row("Checked", esc(isoDay(x.d.checked) ? fmtDay(isoDay(x.d.checked)) : ""))}${row("Source", typeof x.d.source === "string" ? esc(x.d.source) : "")}</section>`;
 }
 function cardHtml(x) {
   const note = x.item.note ? `<section class="dl-block"><h3>Notes</h3><p class="dl-note">${esc(x.item.note)}</p></section>` : "";
@@ -163,14 +170,15 @@ function deals() {
   const list = S.lists.find(l => l.id === S.tab);
   if (!list) return [];
   const byId = S.ctx.propertyById;
-  return S.items.filter(i => i.list_id === list.id).map(i => dealOf(i, byId(String(i.property_id))));
+  const kind = (listConfig(list.name) || {}).kind;
+  return S.items.filter(i => i.list_id === list.id).map(i => dealOf(i, byId(String(i.property_id)), kind));
 }
 function draw() {
   const all = deals();
   const counts = { go: 0, check: 0, skip: 0, none: 0 };
   all.forEach(x => { counts[x.verdict || "none"]++; });
   const shown = sortDeals(all.filter(x => (S.verdict === "all" || (x.verdict || "none") === S.verdict) && (S.kind === "all" || x.kind === S.kind)), S.sort);
-  const tabs = S.lists.length > 1 ? `<div class="dl-tabs" role="tablist">${S.lists.map(l => `<button type="button" role="tab" class="dl-tab${l.id === S.tab ? " on" : ""}" aria-selected="${l.id === S.tab}" data-dl-tab="${esc(l.id)}">${esc(l.name)} <span>${S.items.filter(i => i.list_id === l.id).length}</span></button>`).join("")}</div>` : "";
+  const tabs = S.lists.length > 1 ? `<div class="dl-tabs" role="tablist">${S.lists.map(l => `<button type="button" role="tab" class="dl-tab${l.id === S.tab ? " on" : ""}" aria-selected="${l.id === S.tab}" data-dl-tab="${esc(l.id)}" title="${esc(l.name)}">${esc((listConfig(l.name) || {}).tab || l.name)} <span>${S.items.filter(i => i.list_id === l.id).length}</span></button>`).join("")}</div>` : "";
   const opt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${v}</option>`).join("");
   S.root.innerHTML = `<div class="dl-page" data-no-lang>
     <p class="dl-eyebrow">Admin only</p>
@@ -225,7 +233,8 @@ export async function render(root, ctx) {
   root.innerHTML = `<div class="dl-page"><p class="dl-muted">Loading the list…</p></div>`;
   const ls = await ctx.sb.from("research_lists").select("id,name,created_at");
   if (ls.error) { root.innerHTML = `<div class="dl-page"><p class="dl-muted">The research lists could not be read right now.</p></div>`; return { shown: true, error: true }; }
-  S.lists = (ls.data || []).filter(l => listMatches(l.name)).sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")) || a.name.localeCompare(b.name));
+  const order = n => DEAL_LISTS.findIndex(l => l.name === n);
+  S.lists = (ls.data || []).filter(l => listConfig(l.name)).sort((a, b) => order(a.name) - order(b.name) || String(a.created_at || "").localeCompare(String(b.created_at || "")));
   S.items = [];
   if (S.lists.length) {
     const it = await ctx.sb.from("research_items").select("id,list_id,property_id,note,diligence,saved_at").in("list_id", S.lists.map(l => l.id));
@@ -236,7 +245,7 @@ export async function render(root, ctx) {
   }
   if (!S.lists.some(l => l.id === S.tab)) S.tab = S.lists.length ? S.lists[0].id : null;
   if (!S.lists.length) {
-    root.innerHTML = `<div class="dl-page" data-no-lang><p class="dl-eyebrow">Admin only</p><h1 class="dl-title">Foreclosure &amp; Probate list</h1><p class="dl-muted">No research list named "${esc(LIST_PREFIXES[0])}…" or "${esc(LIST_PREFIXES[1])}…" on this account yet.</p></div>`;
+    root.innerHTML = `<div class="dl-page" data-no-lang><p class="dl-eyebrow">Admin only</p><h1 class="dl-title">Foreclosure &amp; Probate list</h1><p class="dl-muted">None of these research lists is on this account yet: ${DEAL_LISTS.map(l => `"${esc(l.name)}"`).join(", ")}.</p></div>`;
     return { shown: true, lists: 0 };
   }
   bind();

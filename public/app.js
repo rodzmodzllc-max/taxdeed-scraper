@@ -9448,8 +9448,7 @@ function renderGuidePage() {
 
 // ==================== Foreclosure & Probate deal sheet (#/admin/deals, 2026-12-26) ====================
 // Owner (2026-12-26): a private deal sheet for the administrator's own research
-// lists whose names start with "Marc - Florida probate" or "Marc - Foreclosure"
-// (deals.js / deals.css, loaded on first open). Reads go through the research RLS
+// lists named in deals.js DEAL_LISTS (deals.js / deals.css, loaded on first open). Reads go through the research RLS
 // (the signed-in account's own rows only). The entry button sits at the bottom of
 // Home and the route opens for administrators only; customers see neither.
 // var / function declarations: showPage() can run during init (TDZ).

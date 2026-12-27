@@ -814,7 +814,9 @@ const RESEARCH_DB = RESEARCH_MODE === "none" ? null : { research_lists: [], rese
 if (RESEARCH_DB && new URLSearchParams(location.search).get("deals") === "1") {
   RESEARCH_DB.research_lists.push(
     { id: "dl-a", user_id: "u1", name: "Marc - Florida probate (estate-owned) tax sales", created_at: "2026-12-20T00:00:00Z" },
-    { id: "dl-b", user_id: "u1", name: "Marc - Foreclosure watch", created_at: "2026-12-21T00:00:00Z" },
+    { id: "dl-b", user_id: "u1", name: "Marc - Florida bigger properties under $50K", created_at: "2026-12-21T00:00:00Z" },
+    { id: "dl-t", user_id: "u1", name: "Marc - Texas best buys", created_at: "2026-12-19T00:00:00Z" },
+    { id: "dl-d", user_id: "u1", name: "Marc - Florida probate leftovers", created_at: "2026-12-18T00:00:00Z" },
     { id: "dl-c", user_id: "u1", name: "Weekend drive-bys", created_at: "2026-12-22T00:00:00Z" });
   const item = (id, list, pid, note, diligence) => ({ id, user_id: "u1", list_id: list, property_id: pid, research_state: "RESEARCHING", note, diligence, saved_at: "2026-12-22T00:00:00Z" });
   RESEARCH_DB.research_items.push(
@@ -827,7 +829,7 @@ if (RESEARCH_DB && new URLSearchParams(location.search).get("deals") === "1") {
     item("di-2", "dl-a", "p12", "", { verdict: "skip", kind: "probate", zillow: { zestimate: 60000 }, pricing: { opening_bid: 11000 },
       liens: { status: "checked", summary: "FIXTURE one mortgage", items: [{ type: "Mortgage", holder: "FIXTURE Bank", amount: 40000, recorded: "2015" }], source: "FIXTURE records" } }),
     item("di-3", "dl-a", "p1", "", { verdict: "check", kind: "probate" }),
-    item("di-4", "dl-b", "p1", "", { verdict: "go", kind: "foreclosure" }),
+    item("di-4", "dl-b", "p1", "FIXTURE older note only.", { verdict: "go", zestimate: 150000, checked: "2026-12-01", source: "FIXTURE drive-by" }),
     item("di-5", "dl-c", "p5", "", { verdict: "go" }));
 }
 const RESEARCH_TABLES = new Set(["research_lists", "research_items"]);

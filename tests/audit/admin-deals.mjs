@@ -36,8 +36,8 @@ const sheet = pg => pg.evaluate(() => {
   check('buttonOpensRoute', (await pg.evaluate(() => location.hash)) === '#/admin/deals', await pg.evaluate(() => location.hash));
   const t = await sheet(pg);
   check('sheetTitle', !!t && /Foreclosure & Probate list/.test(t), t && t.slice(0, 200));
-  const tabs = await pg.evaluate(() => [...document.querySelectorAll('[data-dl-tab]')].map(e => e.textContent.trim()));
-  check('tabsOnlyMatchingLists', tabs.length === 2 && tabs[0].startsWith('Marc - Florida probate') && tabs[1].startsWith('Marc - Foreclosure') && !tabs.some(x => /drive-bys/.test(x)), tabs);
+  const tabs = await pg.evaluate(() => [...document.querySelectorAll('[data-dl-tab]')].map(e => e.firstChild.textContent.trim()));
+  check('tabsAreTheThreeNamedLists', JSON.stringify(tabs) === JSON.stringify(['Probate', 'Foreclosure - Florida', 'Foreclosure - Texas']), tabs);
   const counts = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-dl-count]')].map(e => [e.dataset.dlCount, e.querySelector('b').textContent])));
   check('verdictCounts', counts.go === '1' && counts.check === '1' && counts.skip === '1', counts);
   const card = await pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p5"]'); return c ? { text: c.innerText, map: (c.querySelector('iframe.dl-map') || {}).src || null, links: Object.fromEntries([...c.querySelectorAll('[data-dl-link]')].map(a => [a.dataset.dlLink, a.href])) } : null; });
@@ -60,7 +60,14 @@ const sheet = pg => pg.evaluate(() => {
   await pg.selectOption('#dlVerdict', 'all');
   await pg.click('[data-dl-tab="dl-b"]');
   const fc = await pg.evaluate(() => [...document.querySelectorAll('.dl-card')].map(c => c.innerText));
-  check('foreclosureTab', fc.length === 1 && /Foreclosure/.test(fc[0]), fc.length);
+  check('foreclosureTabKindFromList', fc.length === 1 && /Foreclosure/.test(fc[0]), fc.length);
+  check('olderItemTopLevelZestimate', fc.length === 1 && /Zillow estimate\s*\$150,000/.test(fc[0]) && /Spread\s*\$145,000/.test(fc[0]), fc[0]);
+  check('olderItemSourceAndNote', fc.length === 1 && /Source\s*FIXTURE drive-by/.test(fc[0]) && /FIXTURE older note only\./.test(fc[0]) && !/Comps|Liens/.test(fc[0]), fc[0]);
+  await pg.selectOption('#dlKind', 'probate');
+  check('kindFilterUsesListKind', (await pg.evaluate(() => document.querySelectorAll('.dl-card').length)) === 0, null);
+  await pg.selectOption('#dlKind', 'all');
+  await pg.click('[data-dl-tab="dl-t"]');
+  check('texasTabEmptyState', /No properties in this list yet\./.test(await sheet(pg)), null);
   await pg.close();
 }
 // 2. Phone: buttons stay large, nothing wider than the screen.
