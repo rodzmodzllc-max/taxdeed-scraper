@@ -2639,6 +2639,18 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .card-plain .warn,.xt-plain .warn{color:#9A3412;font-weight:600}
 .card-plain .muted,.xt-plain .muted{color:#56695E}
 :root[data-theme="dark"] .card-area,:root[data-theme="dark"] .xt-area,:root[data-theme="dark"] .xpt-area,:root[data-theme="dark"] .detail-area{color:#F8F8F5;border-color:rgba(216,222,214,.25)}
-:root[data-theme="dark"] .card-area .area-sub,:root[data-theme="dark"] .card-area .area-credit,:root[data-theme="dark"] .xt-area .area-sub,:root[data-theme="dark"] .xt-area .area-credit,:root[data-theme="dark"] .detail-area .area-sub,:root[data-theme="dark"] .detail-area .area-credit,:root[data-theme="dark"] .xpt-area .area-sub,:root[data-theme="dark"] .xpt-area .area-credit,:root[data-theme="dark"] .card-plain b,:root[data-theme="dark"] .xt-plain b{color:#D8DED6}
+:root[data-theme="dark"] .card-area .area-sub,:root[data-theme="dark"] .card-area .area-credit,:root[data-theme="dark"] .xt-area .area-sub,:root[data-theme="dark"] .xt-area .area-credit,:root[data-theme="dark"] .detail-area .area-sub,:root[data-theme="dark"] .detail-area .area-credit,:root[data-theme="dark"] .xpt-area .area-sub,:root[data-theme="dark"] .xpt-area .area-credit{color:#D8DED6}
+:root[data-theme="dark"] .card-plain b{color:#D8DED6}
 :root[data-theme="dark"] .card-area .area-label,:root[data-theme="dark"] .xt-area .area-label,:root[data-theme="dark"] .xpt-area .area-label,:root[data-theme="dark"] .detail-area .area-label{color:#D8DED6}
-:root[data-theme="dark"] .card-plain .warn,:root[data-theme="dark"] .xt-plain .warn{color:#FDBA74}
+:root[data-theme="dark"] .card-plain .warn{color:#FDBA74}
+/* In the Merged looks the card keeps its own palette in both themes: take its variables. */
+.xp-terrain .xt-plain b:not(#_){color:var(--gray)}
+.xp-terrain .xt-plain span:not(#_){color:var(--ink)}
+.xp-terrain .xt-plain .muted:not(#_){color:var(--gray)}
+.xp-terrain .xt-area:not(#_),.xp-terrain .xt-area .area-val:not(#_),.xp-terrain .xt-area .area-cmp:not(#_){color:var(--ink);border-color:var(--hair)}
+.xp-terrain .xt-area .area-label:not(#_){color:var(--sage-deep)}
+.xp-terrain .xt-area .area-sub:not(#_),.xp-terrain .xt-area .area-credit:not(#_){color:var(--gray)}
+.xp-terrain .xt-plain .warn:not(#_){color:#9A3412}
+.xpt .xpt-area:not(#_),.xpt .xpt-area .area-val:not(#_),.xpt .xpt-area .area-cmp:not(#_){color:var(--ink);border-color:var(--hair)}
+.xpt .xpt-area .area-label:not(#_){color:var(--copper-deep)}
+.xpt .xpt-area .area-sub:not(#_),.xpt .xpt-area .area-credit:not(#_){color:var(--gray)}
