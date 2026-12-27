@@ -278,9 +278,29 @@ var APPRAISER_HTTPS_HOSTS = ["www.pa.marion.fl.us", "www.leepa.org", "www.ccappr
 // link opens that search and says to enter the parcel number.
 // scripts/check_source_links.py carries the same replacement (test-pinned).
 var APPRAISER_MOVED_HOSTS = { "ira.property-appraiser.org": "https://search.property-appraiser.org/" };
+// 2026-12-27 (gap list item 4): where a record carries no appraiser link, the
+// county's own record page is opened by its parcel / account number - only
+// for counties whose deep link was opened with a real number and showed that
+// property (docs/enrichment-gaps-2026-12-27.md). The number must have the
+// county's own shape; anything else gets no link.
+var APPRAISER_SEARCH = {
+  "TX:Dallas": { field: "case_no", shape: /^\d{17}$/, url: "https://www.dallascad.org/AcctDetailRes.aspx?ID=" },
+  "MN:Hennepin": { field: "parcel", strip: /\D/g, shape: /^\d{13}$/, url: "https://www16.co.hennepin.mn.us/pins/pidresult.jsp?pid=" },
+  "MO:St. Louis City": { field: "parcel", shape: /^\d{11}$/, url: "https://www.stlouis-mo.gov/data/address-search/index.cfm?parcelid=" },
+  "PA:Philadelphia": { field: "parcel", shape: /^\d{9}$/, url: "https://property.phila.gov/?p=" },
+};
+function appraiserSearchLink(p) {
+  const rule = p && APPRAISER_SEARCH[(p.state || "") + ":" + (p.county || "")];
+  if (!rule) return null;
+  let id = String(p[rule.field] == null ? "" : p[rule.field]).trim();
+  if (rule.strip) id = id.replace(rule.strip, "");
+  if (!rule.shape.test(id)) return null;
+  return { url: rule.url + encodeURIComponent(id), label: "Appraiser", secure: true };
+}
 function appraiserLink(p) {
   const raw = p && p.url_appraiser ? String(p.url_appraiser).trim() : "";
-  if (!raw || !/^https?:\/\//i.test(raw)) return null;
+  if (!raw) return appraiserSearchLink(p);
+  if (!/^https?:\/\//i.test(raw)) return null;
   let u;
   try { u = new URL(raw); } catch { return null; }
   const moved = APPRAISER_MOVED_HOSTS[u.hostname.toLowerCase()];
