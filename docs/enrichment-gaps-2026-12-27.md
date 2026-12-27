@@ -10,16 +10,16 @@ read-only, on 2026-12-27.
 
 | # | Item | Status |
 |---|------|--------|
-| 1 | PA auctions: address, value, building, flood | Partly possible. See below. |
-| 2 | TX auctions: CAD links, building facts, how to buy | Not started |
-| 3 | FL auctions: photos, street-number addresses | Not started |
-| 4 | Appraiser search links outside Florida | Not started |
-| 5 | Michigan value, building and price | Not started |
-| 6 | Alabama address, value and location | Not started |
-| 7 | PA repository value and use; flood | Not started |
-| 8 | Texas data quality: market values that are not the parcel's | See below |
-| 9 | Florida Available: address and purchase path | Not started |
-| 10 | Missouri price | Not started |
+| 1 | PA auctions: address, value, building, flood | Done for location and lot size (#459). Address and value: none free. |
+| 2 | TX auctions: CAD links, building facts, how to buy | Harris how-to-buy done (#461); Dallas CAD links in #465. Rest: no verified page. |
+| 3 | FL auctions: photos, street-number addresses | Address fix done (#462). Photos: storage budget (owner). |
+| 4 | Appraiser search links outside Florida | Done for Dallas, Hennepin, St. Louis City and Philadelphia (#465). |
+| 5 | Michigan value, building and price | Not fillable from a free source (see below). |
+| 6 | Alabama address, value and location | Jefferson and Montgomery done (#464). |
+| 7 | PA repository value and use; flood | Philadelphia done (#463). |
+| 8 | Texas data quality | Rule done (#460). |
+| 9 | Florida Available: address and purchase path | Address via #462. Purchase path: no page publishes one (see below). |
+| 10 | Missouri price | Not published per parcel (see below). |
 
 ## 1. PA auctions (879 rows)
 
@@ -63,3 +63,58 @@ parcel's value.
 **The rule (shipped in its own PR).** In the parcel enrichment (`parcels.market_not_the_parcels`), a market value more
 than 3 times the same record's land plus improvement values is never written. If the same source wrote one earlier,
 the next enrichment run clears it. A value from another source is never cleared.
+
+## Outcomes of the remaining items (2026-12-27)
+
+### 2. TX auctions
+
+- **Harris.** 81 of 82 rows on the Tax Office's own sale list (`tx_hctax`) had no how-to-buy. The Tax Office's sale page was already verified, but it was only applied to the LGBS Harris rows. #461 also applies it to `tx_hctax`, scoped to AUCTIONS.
+- **No verified page yet** for: Dallas, Matagorda and Nueces (RealAuction calendars); Dimmit, Jack, Wilbarger and Young (PBFCM); Wichita (GovEase); Bandera (MVBA). Each needs a county page captured by `job=evidence` before it gets a how-to-buy.
+- **Building facts.** TxGIO StratMap publishes no building fields. The Harris CAD layer, which does publish them, already runs.
+
+### 3. FL auctions
+
+- **Addresses.** 427 of 1,848 rows have no house number. 176 of those were already matched to the FDOR roll, but the ZIP code's digits made `is_junk_address()` keep the listing's street. #462 replaces it with the roll's numbered situs line.
+- **Photos.** 1,821 of these rows have coordinates and already show the live USDA aerial. Stored photos are capped by the 950 MB storage budget; changing that is the owner's decision.
+
+### 4. Appraiser links
+
+- **Verified and added** (#465): Dallas CAD account, Hennepin PID, St. Louis City parcel, Philadelphia OPA account. Each link was opened with a real number and showed that property.
+- **No working link found, so none added:**
+  - Tarrant (TAD 404; its robots file disallows everything);
+  - Harris (403);
+  - Allegheny (RealEstate page 404/500);
+  - Jackson MO and Ramsey MN (certificate error, timeout);
+  - Detroit, Shelby TN and East Baton Rouge (404).
+
+### 5. Michigan
+
+- **Detroit Land Bank lots** (29,744 rows) are tax-exempt vacant lots. They have no SEV or taxable value; land value is already filled on 29,632.
+- **Price.** DLBA sells under program policies, not per-parcel prices.
+- **Year built.** Most of these are vacant land.
+- **Lead for later:** Saginaw (732 rows; values on 118).
+
+### 6. Alabama
+
+- **Jefferson** (11,456 rows) and **Montgomery** (1,144) were already joined for coordinates. #464 also maps the address and the values.
+- **Mobile** stays coordinates-only: its licence limits use to placing tax-sale listings.
+- **The other county layers** are coordinates-only until their fields and terms are read.
+
+### 7. PA repository
+
+- **Philadelphia** (1,767 rows, #463): the City's OPA properties, read through the Carto SQL API, give market value, category, use and lot area. The OPA number matched on 39 of 40 sampled rows.
+- **Pittsburgh / Allegheny:** the assessment site's record pages answer 404/500; WPRDC's CKAN is not yet wired.
+- **Beaver, Schuylkill and Fayette:** no free value layer found (Fayette's assessment site is click-through).
+
+### 9. Florida Available
+
+- **Placeholder addresses** remain only on rows already matched to the roll, which has no numbered situs for them (vacant land).
+- **Purchase path.** The earlier evidence runs (36858070184, 36865836152) found:
+  - Putnam and Polk: no Lands Available purchase step on the official pages;
+  - Hillsborough: no first-action contact;
+  - Palm Beach and Lee: 403.
+
+### 10. Missouri
+
+- **St. Louis LRA** (9,778 rows) publishes no price in either inventory CSV. Sales are by offer under LRA policy; side lots are sold under a separate side-lot policy.
+- **Kansas City and Jefferson County** are already 100% priced.
