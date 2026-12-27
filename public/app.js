@@ -10021,7 +10021,7 @@ async function loadResearchProps(items) {
   return got;
 }
 function rsMoney(n) { return "$" + Math.round(Number(n)).toLocaleString("en-US"); }
-function researchStateName(p) { return p && STATE_META[p.state] ? STATE_META[p.state].name : (p && p.state) || ""; }
+function researchStateName(p) { const st = regionOf(p); return STATE_META[st] ? STATE_META[st].name : st; }
 function researchTitle(p) {
   return p ? (realAddress(p) || (parcelOf(p) ? "Parcel " + parcelOf(p) : "Case " + (p.case_no || "?"))) : "Not on file - the record may have left its source's list";
 }
@@ -10063,7 +10063,7 @@ function researchRowHtml(it) {
   return `<tr class="research-row" data-research-item="${esc(it.id)}" data-pid="${esc(it.property_id)}" data-state="${esc(it.research_state)}">
     <td data-label="" class="rs-thumb-cell">${p ? researchOpenBtn(p, it, thumbHtml(p, "rs-thumb", "Picture of " + title)) : ""}</td>
     <td data-label="Property">${p ? researchOpenBtn(p, it, esc(title)) : `<span class="muted">${esc(title)}</span>`}${p ? `<span class="kv-sub">${esc(researchStateName(p))}</span>` : ""}${researchNotesHtml(it)}</td>
-    <td data-label="${esc(UNIT_WORD)}">${p ? (p.state === PAGE_STATE ? `<button type="button" class="link-btn" data-action="countypage" data-county="${esc(p.county)}" data-state="${esc(regionOf(p))}">${esc(p.county)}</button>` : esc(p.county || "")) : ""}</td>
+    <td data-label="${esc(UNIT_WORD)}">${p ? (regionOf(p) === PAGE_STATE ? `<button type="button" class="link-btn" data-action="countypage" data-county="${esc(p.county)}" data-state="${esc(regionOf(p))}">${esc(p.county)}</button>` : esc(p.county || "")) : ""}</td>
     <td data-label="List">${p ? `<span class="cty-dot" data-ledger="${esc(p.source)}"></span>${esc(ledgerNavName(p.source))}` : ""}</td>
     <td data-label="Official status" data-official-status>${esc(officialStatusText(p))}</td>
     <td data-label="Price / bid">${esc(researchPriceText(p)) || '<span class="muted">-</span>'}</td>
