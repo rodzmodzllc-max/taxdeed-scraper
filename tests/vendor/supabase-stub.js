@@ -509,6 +509,12 @@ if (new URLSearchParams(location.search).get("unconfirmedauctions") === "1") {
   set("p10", null); set("p13", null);
   set("p11", new Date(Date.now() - 10 * 86400 * 1000).toISOString());
 }
+// ?areavalue=1 also gives p12 a trust as the name on the roll and a checked FEMA zone AE, for the
+// plain card lines (owner TYPE only, never the name; flood in FEMA's own risk words).
+if (new URLSearchParams(location.search).get("areavalue") === "1") {
+  const p12 = FIXTURE_PROPERTIES.find(r => r.id === "p12");
+  if (p12) Object.assign(p12, { owner_name: "SMITH FAMILY REVOCABLE TRUST", flood_checked_at: "2026-12-01T00:00:00Z", flood_zone: "AE", flood_sfha: true });
+}
 // ?brokenlinks=1 (2026-10-27 source link checks, migration 036): the table
 // holds p15's list page BROKEN on two daily checks (hidden as a link), its
 // purchase page BROKEN once (still a link) and p3's list BLOCKED (still a
@@ -1028,6 +1034,21 @@ class MockQuery {
       window.__stubLinkCheckReads = (window.__stubLinkCheckReads || 0) + 1;
       if (!LINK_CHECKS) result = { data: null, error: { message: "Could not find the table 'public.source_link_checks' in the schema cache", code: "PGRST205" } };
       else result = { data: LINK_CHECKS.filter(r => r.status === "BROKEN" && r.consecutive_failures >= 2), error: null };
+    } else if (this._op === "select" && (this.table === "property_zip" || this.table === "zip_home_values")) {
+      // Area value (2026-12-26). Absent tables unless ?areavalue=1: p1 (auction, $5,000 bid) sits in
+      // ZIP 32601 by its address, p3 (Available) by the nearest centroid; 32601's typical value is
+      // $250,000 (as of 2026-11-30). ?areavalue=fail answers with an error (the feature turns off).
+      const mode = new URLSearchParams(location.search).get("areavalue");
+      window.__stubAreaReads = (window.__stubAreaReads || 0) + 1;
+      if (mode === "fail" || !mode) result = { data: null, error: { message: `Could not find the table 'public.${this.table}' in the schema cache`, code: "PGRST205" } };
+      else {
+        const rows = this.table === "property_zip"
+          ? [{ property_id: "p1", zip: "32601", method: "address" }, { property_id: "p3", zip: "32401", method: "nearest_centroid" }]
+          : [{ zip: "32601", zhvi: 250000, zhvi_as_of: "2026-11-30" }, { zip: "32401", zhvi: 180000, zhvi_as_of: "2026-11-30" }];
+        const f = this._filters.find(x => x[2] === "in");
+        const key = this.table === "property_zip" ? "property_id" : "zip";
+        result = { data: rows.filter(r => !f || (f[1] || []).map(String).includes(String(r[key]))), error: null };
+      }
     } else if (this._op === "select" && this.table === "property_value_estimates") {
       // MRV (2026-11-25, migration 045). Absent table unless ?mrv=demo, which
       // serves a RentCast estimate for p3 (Available, Bay) and p1 (an auction).

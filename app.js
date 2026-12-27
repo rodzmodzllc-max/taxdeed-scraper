@@ -2909,6 +2909,174 @@ function mrvHtml(p, cls) {
   return `<div class="${cls || "card-mrv"}" data-mrv="${m.value}"><span class="mrv-label">MRV</span> <span class="mrv-val">${esc(mrvMoney(m.value))}</span>`
     + ` <span class="mrv-sub">median of ${m.n}</span> ${infoBubbleHtml("i", esc(mrvNoteText(m)), { dataAttr: 'aria-label="What the MRV is"' })}</div>`;
 }
+// ==================== Area value and plain card lines (2026-12-26) ====================
+// Owner (Marc, 2026-12-26): cards compare the price with the typical home value of the ZIP the
+// property sits in. The figure is Zillow's ZIP-level Home Value Index (public.zip_home_values),
+// matched to a record through public.property_zip (the address's own ZIP, else the nearest ZIP
+// centroid to its coordinates). Aggregate data only: no per-property Zestimate is ever shown,
+// and every row that shows the figure carries the credit "Data Provided by Zillow Group" (no logo,
+// nothing implying a partnership). The comparison is one neutral sentence, never a verdict.
+// Nothing shows until both tables hold a row for the record; a failed read switches the feature
+// off for the session. var / function declarations (TDZ: render() runs during module init).
+var AREA_ROWS = new Map(), AREA_VALUES = new Map(), AREA_PENDING = new Set(), AREA_OFF = false, AREA_TIMER = null, AREA_OBSERVER = null;
+var AREA_CREDIT = "Data Provided by Zillow Group";
+function areaValueHtml(p, cls) {
+  if (AREA_OFF || !p || p.id === undefined || p.id === null || p.source === "certificate") return "";
+  const id = String(p.id);
+  AREA_ROWS.set(id, p);
+  installAreaObserver();
+  const known = AREA_VALUES.get(id);
+  if (known === null) return "";
+  if (known) return areaFilledHtml(p, known, cls);
+  scheduleAreaRead();
+  return `<div class="${cls || "card-area"}" data-area-pid="${esc(id)}" hidden></div>`;
+}
+function areaMonth(iso) {
+  const d = iso ? new Date(String(iso).slice(0, 10) + "T12:00:00Z") : null;
+  return d && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : "";
+}
+// The price a card shows, when it is a real amount: a published opening / minimum bid, or an
+// Available row's stated price. Never an estimate, never a certificate amount.
+function areaPriceOf(p) {
+  if (p.source === "auction" && typeof isBidAmount === "function" && isBidAmount(p) && hasNum(p.bid) && p.bid > 0) {
+    return { label: auctionBidLabel(p), value: Number(p.bid) };
+  }
+  if (p.source === "laft") {
+    const a = amountInfo(p);
+    if (a && hasNum(a.value) && a.value > 0 && /^(official_current|price|base|program_price|partial|vendor)$/.test(a.state || "")) return { label: a.label, value: Number(a.value) };
+  }
+  return null;
+}
+function areaCompareText(p, v) {
+  const price = areaPriceOf(p);
+  if (!price || !(v.zhvi > 0)) return "";
+  const pct = price.value / v.zhvi * 100;
+  const shown = pct < 1 ? "<1" : pct < 10 ? pct.toFixed(1).replace(/\.0$/, "") : String(Math.round(pct));
+  return `${price.label} is ${shown}% of the area's typical home value.`;
+}
+function areaFilledHtml(p, v, cls) {
+  const month = areaMonth(v.zhvi_as_of);
+  const cmp = areaCompareText(p, v);
+  const near = v.method === "nearest_centroid" ? ` <span class="area-sub">(nearest ZIP to the property's location)</span>` : "";
+  // The credit stays in English in every language (data-no-lang): it is the attribution Zillow asks for.
+  return `<div class="${cls || "card-area"}" data-area="${esc(v.zip)}"><span class="area-label">Area value</span> `
+    + `<span class="area-val">Typical home value in ZIP ${esc(v.zip)}: ${esc(fmtMoney(v.zhvi).replace(/\.00$/, ""))}</span>`
+    + ` <span class="area-sub">(Zillow Home Value Index${month ? ", " + esc(month) : ""})</span>${near}`
+    + (cmp ? `<span class="area-cmp">${esc(cmp)}</span>` : "")
+    + `<small class="area-credit"><span data-no-lang>${AREA_CREDIT}.</span> <span>A ZIP-wide typical value for all homes, not a value of this property.</span></small></div>`;
+}
+function scheduleAreaRead() {
+  if (AREA_TIMER || AREA_OFF) return;
+  AREA_TIMER = setTimeout(() => { AREA_TIMER = null; readAreaValues(); }, 60);
+}
+async function readAreaValues() {
+  if (AREA_OFF || typeof sb === "undefined" || !sb) return;
+  const ids = Array.from(document.querySelectorAll("[data-area-pid]")).map(n => n.getAttribute("data-area-pid"))
+    .filter(id => !AREA_VALUES.has(id) && !AREA_PENDING.has(id));
+  const uniq = Array.from(new Set(ids)).slice(0, 400);
+  if (!uniq.length) return;
+  uniq.forEach(id => AREA_PENDING.add(id));
+  try {
+    for (let i = 0; i < uniq.length; i += 100) {
+      const chunk = uniq.slice(i, i + 100);
+      const z = await sb.from("property_zip").select("property_id,zip,method").in("property_id", chunk);
+      if (z.error) throw z.error;
+      const byId = new Map((z.data || []).map(r => [String(r.property_id), r]));
+      const zips = Array.from(new Set((z.data || []).map(r => r.zip).filter(Boolean)));
+      const vals = new Map();
+      if (zips.length) {
+        const v = await sb.from("zip_home_values").select("zip,zhvi,zhvi_as_of").in("zip", zips).not("zhvi", "is", null);
+        if (v.error) throw v.error;
+        (v.data || []).forEach(r => vals.set(String(r.zip), r));
+      }
+      chunk.forEach(id => {
+        const m = byId.get(id), val = m && vals.get(String(m.zip));
+        AREA_VALUES.set(id, val ? { zip: String(m.zip), zhvi: Number(val.zhvi), zhvi_as_of: val.zhvi_as_of, method: m.method } : null);
+        AREA_PENDING.delete(id);
+      });
+      fillAreaRows();
+    }
+  } catch (e) {
+    AREA_OFF = true;
+    uniq.forEach(id => AREA_PENDING.delete(id));
+    document.querySelectorAll("[data-area-pid]").forEach(n => n.remove());
+  }
+  if (document.querySelector("[data-area-pid]:not([data-area-done])")) scheduleAreaRead();
+}
+function fillAreaRows() {
+  document.querySelectorAll("[data-area-pid]").forEach(n => {
+    const id = n.getAttribute("data-area-pid");
+    if (!AREA_VALUES.has(id)) return;
+    const v = AREA_VALUES.get(id), p = AREA_ROWS.get(id);
+    if (!v || !p) { n.remove(); return; }
+    const tmp = document.createElement("div");
+    tmp.innerHTML = areaFilledHtml(p, v, n.className);
+    n.replaceWith(tmp.firstElementChild);
+  });
+}
+function installAreaObserver() {
+  if (AREA_OBSERVER || typeof MutationObserver === "undefined" || !document.body) return;
+  AREA_OBSERVER = new MutationObserver(muts => {
+    if (muts.some(m => Array.from(m.addedNodes).some(n => n.nodeType === 1 && (n.matches("[data-area-pid]") || n.querySelector("[data-area-pid]"))))) scheduleAreaRead();
+  });
+  AREA_OBSERVER.observe(document.body, { childList: true, subtree: true });
+}
+window.__tdwArea = () => ({ off: AREA_OFF, known: AREA_VALUES.size });
+
+// Plain-words flood line (FEMA's own risk wording): zones A* and V* are the special flood hazard
+// area (high risk), B / C / X moderate-to-low, D undetermined. Only for a checked row.
+function floodPlain(p) {
+  if (typeof p.flood_checked_at !== "string" || !p.flood_checked_at) return null;
+  if (p.flood_zone === "UNMAPPED") return { text: "Flood risk: not mapped by FEMA", cls: "muted" };
+  const z = String(p.flood_zone || "").toUpperCase().trim();
+  if (!z) return null;
+  if (p.flood_sfha === true || /^(A|V)/.test(z)) return { text: `High flood risk: FEMA zone ${z} (special flood hazard area)`, cls: "warn" };
+  if (/^(X|B|C)/.test(z)) return { text: `Moderate-to-low flood risk: FEMA zone ${z}`, cls: "" };
+  if (z === "D") return { text: "Flood risk not determined: FEMA zone D", cls: "muted" };
+  return { text: `FEMA flood zone ${z}`, cls: "" };
+}
+// What kind of owner the roll names, as a TYPE only: the name itself never goes into this line.
+// Keyword matches on the roll's own name field; no match prints nothing (never guessed).
+var OWNER_TYPE_RULES = [
+  [/\b(COUNTY|CITY OF|TOWN OF|VILLAGE OF|STATE OF|UNITED STATES|USA|AUTHORITY|DISTRICT|SCHOOL BOARD|HOUSING|LAND BANK|MUNICIPAL|GOVERNMENT|DEPARTMENT)\b/, "Government or public body"],
+  [/\b(ESTATE OF|EST OF|HEIRS|DECEASED|DECD|UNKNOWN HEIRS)\b/, "Estate or heirs"],
+  [/\b(TRUST|TRUSTEE|TRUSTEES|TR|REVOCABLE|IRREVOCABLE|LIVING TRUST)\b/, "Trust"],
+  [/\b(BANK|MORTGAGE|LENDING|FINANCIAL|CREDIT UNION|SAVINGS)\b/, "Bank or lender"],
+  [/\b(HOMES|BUILDERS|CONSTRUCTION|DEVELOPMENT|DEVELOPERS)\b/, "Builder or developer"],
+  [/\b(LLC|L L C|INC|CORP|CORPORATION|COMPANY|CO|LP|LTD|PARTNERSHIP|HOLDINGS|PROPERTIES|INVESTMENTS|ENTERPRISES|GROUP)\b/, "Company"],
+  [/\b(CHURCH|MINISTRIES|ASSOCIATION|ASSN|FOUNDATION|HOA|HOMEOWNERS)\b/, "Church, association or nonprofit"]
+];
+function ownerTypeOf(p) {
+  const name = String(p && p.owner_name || "").toUpperCase().replace(/[.,]/g, " ");
+  const kinds = [];
+  if (name.trim()) {
+    const hit = OWNER_TYPE_RULES.find(([rx]) => rx.test(name));
+    if (hit) kinds.push(hit[1]);
+  }
+  if (p && p.homestead === true) kinds.push("homestead exemption on the roll");
+  return kinds.length ? kinds.join(" · ") : "";
+}
+// How to buy, in plain words: the verified acquisition path of an Available row, the kind of sale
+// of an auction, assignment for a certificate.
+function howToBuyPlain(p) {
+  if (p.source === "laft") {
+    const a = acquisitionOf(p);
+    return a.verified ? a.label : (a.mode === "none" ? "No purchase path stated by the source" : "Not yet verified - see the county's own page");
+  }
+  if (p.source === "auction") { const k = saleKindOf(p); return k ? `Bid at the ${k.kind.toLowerCase()}` : ""; }
+  if (p.source === "certificate") return `Buy by assignment from ${certOffice(p)}`;
+  return "";
+}
+function cardPlainLinesHtml(p, cls) {
+  const lines = [];
+  const how = howToBuyPlain(p);
+  if (how) lines.push(`<span><b>How to buy</b><span>${esc(how)}</span></span>`);
+  const fl = floodPlain(p);
+  if (fl) lines.push(`<span><b>Flood</b><span class="${fl.cls}">${esc(fl.text)}</span></span>`);
+  const own = p.source === "certificate" ? "" : ownerTypeOf(p);
+  if (own) lines.push(`<span><b>Owner type</b><span>${esc(own.charAt(0).toUpperCase() + own.slice(1))}</span></span>`);
+  return lines.length ? `<div class="${cls || "card-plain"}">${lines.join("")}</div>` : "";
+}
 // ==================== Broken source links (2026-10-27) ====================
 // scripts/check_source_links.py checks every source URL daily and writes
 // public.source_link_checks (migration 036). A link that was BROKEN (404 /
@@ -7097,7 +7265,9 @@ function card(p, showCounty, ctx) {
       </div>
       <div class="card-price">${ledger === "laft" ? availableHeadlineHtml(p) : `<div class="card-stat-label">${auctionBidLabel(p, true)}</div><div class="card-stat-val bid${bidPublished ? "" : " unpublished"}"${bidPublished ? ` title="${esc(`Exact amount ${fmtMoney(p.bid)}. Cards round to whole dollars.`)}"` : ""}>${bidPublished ? bidDisplayCard(p) : "Not published"}</div>`}</div>
       ${mrvHtml(p)}
+      ${areaValueHtml(p)}
       ${cardLotLineHtml(p)}
+      ${cardPlainLinesHtml(p)}
       <div class="pc-actions">${primary}${bidListBtnHtml(p, "card")}${compareBtnHtml(p, "icon-btn")}${secondary}</div>
       <details class="card-details"${cardDetailsOpenAttr(p)}>
         <summary>Record details</summary>
@@ -12578,6 +12748,7 @@ function detailHtml(p) {
     ${auctionLinkHtml(p, "detail-cta")}
     ${detailStatusHtml(p)}
     ${mrvHtml(p, "detail-mrv")}
+    ${areaValueHtml(p, "detail-area")}
     ${sourceLineHtml(p)}
     ${whySeeingHtml(p)}
     ${certStatusLinesHtml(p)}
@@ -12601,6 +12772,7 @@ function detailHtml(p) {
     ${detailStatusHtml(p)}
     ${openingPctHtml(p)}
     ${mrvHtml(p, "detail-mrv")}
+    ${areaValueHtml(p, "detail-area")}
     ${sourceLineHtml(p)}
     ${whySeeingHtml(p)}
     ${regionOf(p) === "TX" && classificationBadgeHtml(p) ? `<div class="prop-classification-line" style="margin:.2rem 0 .5rem">${classificationBadgeHtml(p)}</div>` : ""}
@@ -20715,7 +20887,7 @@ function experienceApi() {
     cardLotSize: cardLotSizeText,
     cardHomeLine: cardHomeLine,
     // MRV (2026-11-25): the card line with its (i), and a plain-text form for faces that are buttons.
-    mrvHtml, mrvText: p => { const m = mrvOf(p); return m ? `MRV ${mrvMoney(m.value)} · median of ${m.n}` : ""; },
+    mrvHtml, areaValueHtml, cardPlainLinesHtml, mrvText: p => { const m = mrvOf(p); return m ? `MRV ${mrvMoney(m.value)} · median of ${m.n}` : ""; },
     listCardCtx: () => LIST_CARD_CTX,
     isWatched: id => BIDLIST.has(id),
     // Expert toolkit (2026-12-14): the Compare tick beside every Watch button.
@@ -22136,6 +22308,7 @@ function guidedDetailHtml(p) {
     <section class="g-three" aria-label="Three things to know"><span class="g-eyebrow">Three things to know</span>${three}</section>
     ${openingPctHtml(p, true)}
     ${mrvHtml(p, "detail-mrv")}
+    ${areaValueHtml(p, "detail-area")}
     <div class="guided" data-guided-pid="${esc(p.id)}">${guidedBodyHtml(p)}</div>
     ${buyFromCountyHtml(p)}
     ${ctaHtml}
