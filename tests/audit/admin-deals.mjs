@@ -51,6 +51,9 @@ const sheet = pg => pg.evaluate(() => {
   check('cardNotes', !!card && /FIXTURE note: roof looks newer\./.test(card.text), null);
   const liens = await pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p12"]'); return c ? c.innerText : null; });
   check('checkedLiensListed', !!liens && /FIXTURE one mortgage/.test(liens) && /Mortgage · FIXTURE Bank · \$40,000/.test(liens), liens);
+  check('liensListAmounts', !!liens && /Code lien · FIXTURE City · \$1,250/.test(liens) && /Tax deed file/.test(liens), liens);
+  const l12 = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('.dl-card[data-dl-pid="p12"] [data-dl-link]')].map(a => [a.dataset.dlLink, a.href])));
+  check('recordsAndProbateButtons', /example\.com\/or/.test(l12.records || '') && /example\.com\/ps/.test(l12.probate || ''), l12);
   // Sort by biggest spread: p5 ($192,000) before p12 ($49,000).
   await pg.selectOption('#dlSort', 'spread');
   const order = await pg.evaluate(() => [...document.querySelectorAll('.dl-card')].map(c => c.dataset.dlPid));

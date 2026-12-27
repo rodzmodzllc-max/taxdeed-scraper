@@ -814,7 +814,7 @@ const RESEARCH_DB = RESEARCH_MODE === "none" ? null : { research_lists: [], rese
 if (RESEARCH_DB && new URLSearchParams(location.search).get("deals") === "1") {
   RESEARCH_DB.research_lists.push(
     { id: "dl-a", user_id: "u1", name: "Marc - Florida probate (estate-owned) tax sales", created_at: "2026-12-20T00:00:00Z" },
-    { id: "dl-b", user_id: "u1", name: "Marc - Florida bigger properties under $50K", created_at: "2026-12-21T00:00:00Z" },
+    { id: "dl-b", user_id: "u1", name: "Marc - Foreclosure - Florida bigger properties under $50K", created_at: "2026-12-21T00:00:00Z" },
     { id: "dl-t", user_id: "u1", name: "Marc - Texas best buys", created_at: "2026-12-19T00:00:00Z" },
     { id: "dl-d", user_id: "u1", name: "Marc - Florida probate leftovers", created_at: "2026-12-18T00:00:00Z" },
     { id: "dl-c", user_id: "u1", name: "Weekend drive-bys", created_at: "2026-12-22T00:00:00Z" });
@@ -827,7 +827,8 @@ if (RESEARCH_DB && new URLSearchParams(location.search).get("deals") === "1") {
       liens: { status: "not_checked" }, probate: { owner_of_record: "FIXTURE Estate of A Person", case_no: "FIX-PR-1", court: "FIXTURE Circuit", status: "Open" },
       sale: { kind: "Tax deed", auction_url: "https://example.com/a" }, links: { clerk: "https://example.com/c" } }),
     item("di-2", "dl-a", "p12", "", { verdict: "skip", kind: "probate", zillow: { zestimate: 60000 }, pricing: { opening_bid: 11000 },
-      liens: { status: "checked", summary: "FIXTURE one mortgage", items: [{ type: "Mortgage", holder: "FIXTURE Bank", amount: 40000, recorded: "2015" }], source: "FIXTURE records" } }),
+      liens: { status: "checked", summary: "FIXTURE one mortgage", items: [{ type: "Mortgage", holder: "FIXTURE Bank", amount: 40000, recorded: "2015" }, { type: "Code lien", holder: "FIXTURE City", amount: 1250, note: "FIXTURE open" }], source: "FIXTURE records", tax_deed_file: "https://example.com/td" },
+      links: { official_records: "https://example.com/or", probate_search: "https://example.com/ps" } }),
     item("di-3", "dl-a", "p1", "", { verdict: "check", kind: "probate" }),
     item("di-4", "dl-b", "p1", "FIXTURE older note only.", { verdict: "go", zestimate: 150000, checked: "2026-12-01", source: "FIXTURE drive-by" }),
     item("di-5", "dl-c", "p5", "", { verdict: "go" }));

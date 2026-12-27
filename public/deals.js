@@ -11,12 +11,13 @@
 // Owner names and the Zillow figures the owner records appear on this route only:
 // never on public pages, the sitemap or the static guides.
 
-// The lists shown, by exact name, in tab order (owner 2026-12-26). `kind` is the item's kind when
-// its own diligence does not name one.
+// The lists shown, by exact name, in tab order (owner 2026-12-26). `names` holds a list's current
+// name and the name it had before (the two foreclosure lists were renamed the same day). `kind` is
+// the item's kind when its own diligence does not name one.
 export const DEAL_LISTS = [
-  { tab: "Probate", name: "Marc - Florida probate (estate-owned) tax sales", kind: "probate" },
-  { tab: "Foreclosure - Florida", name: "Marc - Florida bigger properties under $50K", kind: "foreclosure" },
-  { tab: "Foreclosure - Texas", name: "Marc - Texas best buys", kind: "foreclosure" },
+  { tab: "Probate", names: ["Marc - Florida probate (estate-owned) tax sales"], kind: "probate" },
+  { tab: "Foreclosure - Florida", names: ["Marc - Foreclosure - Florida bigger properties under $50K", "Marc - Florida bigger properties under $50K"], kind: "foreclosure" },
+  { tab: "Foreclosure - Texas", names: ["Marc - Foreclosure - Texas best buys", "Marc - Texas best buys"], kind: "foreclosure" },
 ];
 const SORTS = { sale: "Soonest sale", spread: "Biggest spread", bid: "Lowest bid" };
 const VERDICTS = { go: "Go", check: "Check", skip: "Skip" };
@@ -30,7 +31,7 @@ const obj = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const isoDay = v => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : "");
 
 export function listConfig(name) {
-  return DEAL_LISTS.find(l => l.name === name) || null;
+  return DEAL_LISTS.find(l => l.names.includes(name)) || null;
 }
 
 function daysLeft(day) {
@@ -77,6 +78,8 @@ export function dealOf(item, p, listKind) {
       appraiser: url(links.appraiser) || url(p.url_appraiser),
       auction: url(sale.auction_url) || url(p.url_auction),
       clerk: url(links.clerk) || url(obj(d.probate).clerk_url),
+      records: url(links.official_records) || url(obj(d.liens).official_records),
+      probate: url(links.probate_search),
       zillow: url(links.zillow) || url(z.url),
     },
   };
@@ -102,7 +105,7 @@ function mapHtml(x) {
   return `<iframe class="dl-map" title="Map of ${esc(x.address)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${x.lat},${x.lon}&amp;z=18&amp;output=embed"></iframe>`;
 }
 function buttonsHtml(x) {
-  const b = [["street", "Street View"], ["maps", "Google Maps"], ["appraiser", "County appraiser"], ["auction", "Auction"], ["clerk", "Clerk / probate search"], ["zillow", "Zillow"]];
+  const b = [["street", "Street View"], ["maps", "Google Maps"], ["appraiser", "County appraiser"], ["auction", "Auction"], ["clerk", "Clerk / probate search"], ["probate", "Probate search"], ["records", "Official records"], ["zillow", "Zillow"]];
   const out = b.filter(([k]) => x.links[k]).map(([k, label]) => `<a class="dl-btn" data-dl-link="${k}" href="${esc(x.links[k])}" target="_blank" rel="noopener">${label}</a>`);
   return out.length ? `<div class="dl-btns">${out.join("")}</div>` : "";
 }
@@ -135,7 +138,7 @@ function liensHtml(x) {
   if (l.status !== "checked") return `<section class="dl-block"><h3>Liens &amp; mortgages</h3><p class="dl-muted" data-dl-liens="not_checked">Not checked yet</p></section>`;
   const items = Array.isArray(l.items) ? l.items.filter(i => i && typeof i === "object") : [];
   const list = items.map(i => `<li><b>${esc(i.type || "Item")}</b>${i.holder ? " · " + esc(i.holder) : ""}${num(i.amount) !== null ? " · " + esc(money(i.amount)) : ""}${i.recorded ? " · recorded " + esc(i.recorded) : ""}${i.note ? `<br><small>${esc(i.note)}</small>` : ""}</li>`).join("");
-  return `<section class="dl-block"><h3>Liens &amp; mortgages</h3>${l.summary ? `<p>${esc(l.summary)}</p>` : ""}${list ? `<ul class="dl-liens">${list}</ul>` : (l.summary ? "" : `<p class="dl-muted">None found</p>`)}${l.source ? `<p class="dl-src">Source: ${esc(l.source)}</p>` : ""}</section>`;
+  return `<section class="dl-block"><h3>Liens &amp; mortgages</h3>${l.summary ? `<p>${esc(l.summary)}</p>` : ""}${list ? `<ul class="dl-liens">${list}</ul>` : (l.summary ? "" : `<p class="dl-muted">None found</p>`)}${url(l.tax_deed_file) ? `<p class="dl-src"><a href="${esc(url(l.tax_deed_file))}" target="_blank" rel="noopener">Tax deed file</a></p>` : (typeof l.tax_deed_file === "string" && l.tax_deed_file ? `<p class="dl-src">Tax deed file: ${esc(l.tax_deed_file)}</p>` : "")}${l.source ? `<p class="dl-src">Source: ${esc(l.source)}</p>` : ""}</section>`;
 }
 function probateHtml(x) {
   const pb = obj(x.d.probate);
@@ -233,7 +236,7 @@ export async function render(root, ctx) {
   root.innerHTML = `<div class="dl-page"><p class="dl-muted">Loading the list…</p></div>`;
   const ls = await ctx.sb.from("research_lists").select("id,name,created_at");
   if (ls.error) { root.innerHTML = `<div class="dl-page"><p class="dl-muted">The research lists could not be read right now.</p></div>`; return { shown: true, error: true }; }
-  const order = n => DEAL_LISTS.findIndex(l => l.name === n);
+  const order = n => DEAL_LISTS.findIndex(l => l.names.includes(n));
   S.lists = (ls.data || []).filter(l => listConfig(l.name)).sort((a, b) => order(a.name) - order(b.name) || String(a.created_at || "").localeCompare(String(b.created_at || "")));
   S.items = [];
   if (S.lists.length) {
@@ -245,7 +248,7 @@ export async function render(root, ctx) {
   }
   if (!S.lists.some(l => l.id === S.tab)) S.tab = S.lists.length ? S.lists[0].id : null;
   if (!S.lists.length) {
-    root.innerHTML = `<div class="dl-page" data-no-lang><p class="dl-eyebrow">Admin only</p><h1 class="dl-title">Foreclosure &amp; Probate list</h1><p class="dl-muted">None of these research lists is on this account yet: ${DEAL_LISTS.map(l => `"${esc(l.name)}"`).join(", ")}.</p></div>`;
+    root.innerHTML = `<div class="dl-page" data-no-lang><p class="dl-eyebrow">Admin only</p><h1 class="dl-title">Foreclosure &amp; Probate list</h1><p class="dl-muted">None of these research lists is on this account yet: ${DEAL_LISTS.map(l => `"${esc(l.names[0])}"`).join(", ")}.</p></div>`;
     return { shown: true, lists: 0 };
   }
   bind();

@@ -50,6 +50,8 @@
 .dl-comps th,.dl-comps td{text-align:left;padding:.3rem .4rem;border-bottom:1px solid rgba(78,107,84,.15);vertical-align:top}
 .dl-comps th{color:#4C685A;font-weight:600}
 .dl-liens{margin:.2rem 0;padding-left:1.1rem}
+.dl-liens li{margin:.15rem 0}
+.dl-src a{color:#1F3A2E;font-weight:600}
 .dl-src{font-size:.8rem;color:#56695E}
 .dl-note{white-space:pre-wrap}
 .dl-card>.dl-block{margin-top:.6rem}
@@ -58,7 +60,7 @@
   .dl-btns{grid-template-columns:repeat(3,1fr)}
   .dl-grid{grid-template-columns:1fr 1fr}
 }
-@media (min-width:1100px){ .dl-btns{grid-template-columns:repeat(6,1fr)} }
+@media (min-width:1100px){ .dl-btns{grid-template-columns:repeat(4,1fr)} }
 :root[data-theme="dark"] .dl-card,:root[data-theme="dark"] .dl-tab,:root[data-theme="dark"] .dl-tools select{background:#1B2520;color:#F8F8F5;border-color:rgba(216,222,214,.2)}
 :root[data-theme="dark"] .dl-title,:root[data-theme="dark"] .dl-addr,:root[data-theme="dark"] .dl-row b{color:#F8F8F5}
 :root[data-theme="dark"] .dl-muted,:root[data-theme="dark"] .dl-place,:root[data-theme="dark"] .dl-row span,:root[data-theme="dark"] .dl-eyebrow,:root[data-theme="dark"] .dl-block h3,:root[data-theme="dark"] .dl-tools label{color:#C5CEC5}
