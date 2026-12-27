@@ -281,6 +281,7 @@ def run(state: str, rows: list[dict], fetch_json, *, write=None, recorded_at: st
             if outcomes is not None:
                 outcomes[row["id"]] = m.status
             fields, prov = P.plan_update(cfg, row, m, recorded_at=recorded_at)
+            rejected = prov.pop(P.REJECTED_KEY, {})
             if cfg.fill_blank_only:
                 fields = {k: v for k, v in fields.items() if _row_blank(row, k)}
             if "latitude" in fields and not _point_in_state(state, fields.get("latitude"), fields.get("longitude")):
@@ -295,9 +296,18 @@ def run(state: str, rows: list[dict], fetch_json, *, write=None, recorded_at: st
             # placeholder (Colorado, 2026-10-26) can be filled again.
             seen = {**row, **{k: None for k in cand if blank_for(row, k)}}
             fields = FP.filter_by_provenance(seen, cand, "statewide_parcel")
-            if not fields:
+            # A value this same source stored earlier and now shows is not the parcel's
+            # (parcels.market_not_the_parcels) is cleared - never another source's value.
+            stored_prov = row.get("field_provenance") or {}
+            clear = [k for k in rejected if row.get(k) not in (None, "")
+                     and (stored_prov.get(k) or {}).get("source_id") == cfg.source_id]
+            if not fields and not clear:
                 continue
-            fields["field_provenance"] = FP.merge_field_provenance(row.get("field_provenance"), {k: prov[k] for k in fields})
+            merged = FP.merge_field_provenance(stored_prov, {k: prov[k] for k in fields})
+            for k in clear:
+                fields[k] = None
+                merged = {kk: vv for kk, vv in (merged or {}).items() if kk != k}
+            fields["field_provenance"] = merged
             if WD.unchanged(fields, row):
                 # scripts/write_diff.py: a patch that would store what the row
                 # already holds (provenance compared without recorded_at) is
