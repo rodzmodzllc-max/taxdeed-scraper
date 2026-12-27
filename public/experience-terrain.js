@@ -568,7 +568,7 @@ function availableCard(p, api, i, headTrail) {
       </div>
       ${typeof api.mrvHtml === "function" ? api.mrvHtml(p, "xt-mrv") : ""}
       ${typeof api.areaValueHtml === "function" ? api.areaValueHtml(p, "xt-area") : ""}
-      ${typeof api.cardPlainLinesHtml === "function" ? api.cardPlainLinesHtml(p, "xt-plain") : ""}
+      ${typeof api.cardPlainLinesHtml === "function" ? api.cardPlainLinesHtml(p, "xt-plain", { how: false }) : ""}
       ${headTrail && trail === headTrail ? "" : trail}
       <div class="xt-actions">${openBtn(p, api, "xt-btn-primary xt-sage")}${listingBtn(p, api)}${watchBtn(p, api)}</div>
     </div>

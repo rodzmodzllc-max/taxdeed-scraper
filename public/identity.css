@@ -2654,3 +2654,4 @@ html[data-shell="v3"] .prop-card .pc-actions .cmp-btn.on{border-color:var(--fore
 .xpt .xpt-area:not(#_),.xpt .xpt-area .area-val:not(#_),.xpt .xpt-area .area-cmp:not(#_){color:var(--ink);border-color:var(--hair)}
 .xpt .xpt-area .area-label:not(#_){color:var(--copper-deep)}
 .xpt .xpt-area .area-sub:not(#_),.xpt .xpt-area .area-credit:not(#_){color:var(--gray)}
+.card-area[hidden],.xt-area[hidden],.xpt-area[hidden],.detail-area[hidden]{display:none!important}

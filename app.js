@@ -3067,9 +3067,11 @@ function howToBuyPlain(p) {
   if (p.source === "certificate") return `Buy by assignment from ${certOffice(p)}`;
   return "";
 }
-function cardPlainLinesHtml(p, cls) {
+function cardPlainLinesHtml(p, cls, opts) {
   const lines = [];
-  const how = howToBuyPlain(p);
+  // The Merged Available card keeps the owner's simpler face (2026-11-22): its "How to buy" button
+  // already says it, so that card asks for the flood and owner-type lines only.
+  const how = opts && opts.how === false ? "" : howToBuyPlain(p);
   if (how) lines.push(`<span><b>How to buy</b><span>${esc(how)}</span></span>`);
   const fl = floodPlain(p);
   if (fl) lines.push(`<span><b>Flood</b><span class="${fl.cls}">${esc(fl.text)}</span></span>`);
