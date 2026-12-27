@@ -164,6 +164,13 @@ def test_B_no_new_read_path_bypass_was_introduced_around_get_properties():
     ]
     real_code = "\n".join(real_code_lines)
     assert real_code.count('sb.from("properties").select("*")') == 1
+    # 2026-12-26: the administrator's Foreclosure & Probate deal sheet reads its own list items'
+    # properties by id (named columns, same RLS), and the
+    # page that makes it draws nothing unless the viewer is an administrator.
+    assert real_code.count('sb.from("properties").select(DEALS_COLUMNS).in("id",') == 1
+    deals = app_js[app_js.index("function renderDealsPage()"):app_js.index("function renderDealsEntry()")]
+    assert "if (!IS_ADMIN) { sec.innerHTML = \"\"; return; }" in deals
+    assert 'sb.from("properties").select(DEALS_COLUMNS)' in deals
 
 
 # ==================== C: assessed semantics (label fix) ====================

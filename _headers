@@ -169,12 +169,14 @@
 # media-src (2026-12-16): class videos play from this project's own private
 # Storage bucket with a short-lived signed address (migration 068); captions are
 # a blob: address. Before, media fell back to default-src 'self'.
+# 2026-12-26: frame-src adds https://www.google.com for the keyless Google Maps embed on the
+# administrator's Foreclosure & Probate deal sheet (#/admin/deals, deals.js) - no other page frames it.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: geolocation=(), microphone=(), camera=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://esm.sh 'unsafe-eval' https://*.googleapis.com https://*.gstatic.com *.google.com blob: https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com *.google.com https://api.maptiler.com https://*.supabase.co https://imagery.nationalmap.gov https://*.ggpht.com https://*.googleusercontent.com; media-src 'self' blob: https://cqnnnvpbocafuvpzfbzu.supabase.co; connect-src 'self' https://api.github.com https://cloudflareinsights.com https://*.supabase.co https://esm.sh https://*.googleapis.com *.google.com https://*.gstatic.com https://api.maptiler.com; frame-src 'self' https://www.openstreetmap.org; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://cqnnnvpbocafuvpzfbzu.supabase.co
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://esm.sh 'unsafe-eval' https://*.googleapis.com https://*.gstatic.com *.google.com blob: https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com *.google.com https://api.maptiler.com https://*.supabase.co https://imagery.nationalmap.gov https://*.ggpht.com https://*.googleusercontent.com; media-src 'self' blob: https://cqnnnvpbocafuvpzfbzu.supabase.co; connect-src 'self' https://api.github.com https://cloudflareinsights.com https://*.supabase.co https://esm.sh https://*.googleapis.com *.google.com https://*.gstatic.com https://api.maptiler.com; frame-src 'self' https://www.openstreetmap.org https://www.google.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://cqnnnvpbocafuvpzfbzu.supabase.co
 
 # Shell files (2026-10-24). Cloudflare Pages' default for static assets is a
 # four-hour max-age, so after a deploy a returning browser kept serving the old
@@ -279,6 +281,11 @@
 /buyers-guide.js
   Cache-Control: no-cache, private
 /buyers-guide.css
+  Cache-Control: no-cache, private
+# Admin deal sheet (2026-12-26), loaded on demand.
+/deals.js
+  Cache-Control: no-cache, private
+/deals.css
   Cache-Control: no-cache, private
 # Learn page (2026-12-09), loaded on demand like the Buyer's Guide.
 /learn.js

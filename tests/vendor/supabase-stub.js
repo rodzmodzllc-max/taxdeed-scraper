@@ -809,6 +809,30 @@ function monitorQuery(q) {
 // the customer workflow vocabulary and one row per (list, property).
 const RESEARCH_MODE = new URLSearchParams(location.search).get("research") || "default";
 const RESEARCH_DB = RESEARCH_MODE === "none" ? null : { research_lists: [], research_items: [] };
+// Foreclosure & Probate deal sheet (2026-12-26): ?deals=1 seeds the signed-in account (u1) with two
+// matching lists and one that is not shown. Every value is FIXTURE data, not a real property's.
+if (RESEARCH_DB && new URLSearchParams(location.search).get("deals") === "1") {
+  RESEARCH_DB.research_lists.push(
+    { id: "dl-a", user_id: "u1", name: "Marc - Florida probate (estate-owned) tax sales", created_at: "2026-12-20T00:00:00Z" },
+    { id: "dl-b", user_id: "u1", name: "Marc - Foreclosure - Florida bigger properties under $50K", created_at: "2026-12-21T00:00:00Z" },
+    { id: "dl-t", user_id: "u1", name: "Marc - Texas best buys", created_at: "2026-12-19T00:00:00Z" },
+    { id: "dl-d", user_id: "u1", name: "Marc - Florida probate leftovers", created_at: "2026-12-18T00:00:00Z" },
+    { id: "dl-c", user_id: "u1", name: "Weekend drive-bys", created_at: "2026-12-22T00:00:00Z" });
+  const item = (id, list, pid, note, diligence) => ({ id, user_id: "u1", list_id: list, property_id: pid, research_state: "RESEARCHING", note, diligence, saved_at: "2026-12-22T00:00:00Z" });
+  RESEARCH_DB.research_items.push(
+    item("di-1", "dl-a", "p5", "FIXTURE note: roof looks newer.", { verdict: "go", checked: "2026-12-24", kind: "probate",
+      zillow: { zestimate: 200000, low: 180000, high: 220000, rent_zestimate: 1600, beds: 3, baths: 2, sqft: 1500, year_built: 1985, url: "https://example.com/z" },
+      comps: [{ address: "FIXTURE 1 Comp Rd", beds: 3, baths: 2, sqft: 1450, sold_price: 195000, sold_ago: "3 mo", zestimate: 198000, note: "FIXTURE same street" }],
+      pricing: { opening_bid: 8000, county_value: 95000 }, flood: { zone: "X", label: "Minimal" }, road: { label: "Paved county road" },
+      liens: { status: "not_checked" }, probate: { owner_of_record: "FIXTURE Estate of A Person", case_no: "FIX-PR-1", court: "FIXTURE Circuit", status: "Open" },
+      sale: { kind: "Tax deed", auction_url: "https://example.com/a" }, links: { clerk: "https://example.com/c" } }),
+    item("di-2", "dl-a", "p12", "", { verdict: "skip", kind: "probate", zillow: { zestimate: 60000 }, pricing: { opening_bid: 11000 },
+      liens: { status: "checked", summary: "FIXTURE one mortgage", items: [{ type: "Mortgage", holder: "FIXTURE Bank", amount: 40000, recorded: "2015" }, { type: "Code lien", holder: "FIXTURE City", amount: 1250, note: "FIXTURE open" }], source: "FIXTURE records", tax_deed_file: "https://example.com/td" },
+      links: { official_records: "https://example.com/or", probate_search: "https://example.com/ps" } }),
+    item("di-3", "dl-a", "p1", "", { verdict: "check", kind: "probate" }),
+    item("di-4", "dl-b", "p1", "FIXTURE older note only.", { verdict: "go", zestimate: 150000, checked: "2026-12-01", source: "FIXTURE drive-by" }),
+    item("di-5", "dl-c", "p5", "", { verdict: "go" }));
+}
 const RESEARCH_TABLES = new Set(["research_lists", "research_items"]);
 const RESEARCH_STATE_CHECK = ["DISCOVERED", "RESEARCHING", "DUE_DILIGENCE", "ACQUISITION_READY", "PASSED", "ACQUIRED"];
 let RESEARCH_SEQ = 0;
@@ -816,7 +840,7 @@ function researchQuery(q) {
   window.__stubResearchCalls = (window.__stubResearchCalls || 0) + 1;
   if (RESEARCH_DB === null) return { data: null, error: { message: `Could not find the table 'public.${q.table}' in the schema cache`, code: "PGRST205" } };
   const rows = RESEARCH_DB[q.table];
-  const matches = row => q._filters.every(([c, v]) => String(row[c]) === String(v));
+  const matches = row => q._filters.every(([c, v, op]) => op === "in" ? (v || []).map(String).includes(String(row[c])) : String(row[c]) === String(v));
   const bad = r => r && r.research_state !== undefined && !RESEARCH_STATE_CHECK.includes(r.research_state);
   if (q._op === "insert") {
     if (bad(q._row)) return { data: null, error: { message: "new row violates check constraint \"research_items_research_state_check\"", code: "23514" } };
