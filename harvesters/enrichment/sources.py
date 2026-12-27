@@ -714,6 +714,34 @@ MN_HUBBARD_COUNTY_PARCELS = register(ParcelSourceConfig(
           "All 7 Hubbard listings read: 7 matched exactly one feature.",
 ))
 
+# Pennsylvania - City of Philadelphia, Office of Property Assessment,
+# "Properties" (opa_properties_public on the city's Carto SQL API; nightly).
+# parcel_number is the 9-digit OPA account the Land Bank / LAMA list carries
+# (39 of 40 sampled rows matched exactly, 2026-12-27). Market value, category,
+# building description and lot area are published on every matched row; year
+# built only when OPA did not mark it as an estimate. Owner columns are never
+# read. Gap list item 7 (docs/enrichment-gaps-2026-12-27.md).
+PA_PHILADELPHIA_OPA = register(ParcelSourceConfig(
+    source_id="pa_philadelphia_opa_properties", state="PA",
+    agency="City of Philadelphia, Office of Property Assessment",
+    dataset="Philadelphia Properties and Current Assessments (opa_properties_public, Carto SQL API)",
+    landing_url="https://opendataphilly.org/datasets/philadelphia-properties-and-assessment-history",
+    layer_url="https://phl.carto.com/api/v2/sql", transport="carto", carto_table="opa_properties_public",
+    id_field="parcel_number", id_rule="exact",
+    field_map={"market": "market_value", "prop_type": "category_code_description",
+               "land_use": "building_code_description", "lot_sqft": "total_area",
+               "living_area": "total_livable_area", "bedrooms": "number_of_bedrooms", "bathrooms": "number_of_bathrooms"},
+    conditional_map={"year_built": ("year_built", "year_built_estimate", ("N", ""))},
+    provenance_attrs=("assessment_date",),
+    licence="OpenDataPhilly lists the dataset under the 'City of Philadelphia License' (terms at metadata.phila.gov; not read). "
+            "Interim internal risk acceptance (data/source_permissions.csv).",
+    publication_status="APPROVED", centroid=False, columns_verified=True, batch_size=100,
+    counties=("Philadelphia",),
+    notes="Fields read live 2026-12-27: 39 of 40 sampled Land Bank / LAMA parcels matched parcel_number exactly; market_value "
+          "and total_area on 39, year built / living area / bedrooms on 2 (vacant lots), both year-built values marked as "
+          "estimates and so not written.",
+))
+
 # Pennsylvania - Fayette County parcels on PASDA (Penn State), "Fayette County
 # Parcels region 202602". TAXIDNUM (NN-NN-NNNN) matched 12 of 20 sampled
 # repository parcels exactly; the others carry a unit suffix (-77, -98, ...)

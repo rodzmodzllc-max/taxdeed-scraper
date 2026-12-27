@@ -249,7 +249,12 @@ def run(state: str, rows: list[dict], fetch_json, *, write=None, recorded_at: st
         lost: list[dict] = []
         for batch_rows, url in _batches(cfg, county, crow):
             data, ok_ = _fetch_with_retry(fetch, url, retries, sleep, failure_kinds)
-            if ok_ and cfg.transport == "socrata":
+            if ok_ and cfg.transport == "carto":
+                got = P.carto_features(data)
+                ok_ = got is not None
+                if ok_:
+                    features += got
+            elif ok_ and cfg.transport == "socrata":
                 # A SODA resource answers with a list of records (or an error object).
                 ok_ = isinstance(data, list)
                 if ok_:

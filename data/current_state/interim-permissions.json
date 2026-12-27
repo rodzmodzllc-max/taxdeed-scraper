@@ -11738,6 +11738,46 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-27",
+   "evidence_date": "2026-12-27",
+   "evidence_ref": "harvesters/enrichment/sources.py pa_philadelphia_opa_properties (fields read live and sample matched 2026-12-27; OpenDataPhilly lists the City of Philadelphia License - terms not read); docs/enrichment-gaps-2026-12-27.md",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "enrich",
+   "reviewer": "Product owner (decision 2026-10-25: collect public records to fill gaps; not sold until legal review)",
+   "source_id": "pa_philadelphia_opa_properties",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "*",
+   "effective_on": "2026-12-27",
+   "evidence_date": "2026-12-27",
+   "evidence_ref": "harvesters/enrichment/sources.py pa_philadelphia_opa_properties (fields read live and sample matched 2026-12-27; OpenDataPhilly lists the City of Philadelphia License - terms not read); docs/enrichment-gaps-2026-12-27.md",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-10-25: collect public records to fill gaps; not sold until legal review)",
+   "source_id": "pa_philadelphia_opa_properties",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)",
     "harvesters/governance/discovery_guard.py (discover, by URL)"
@@ -18126,12 +18166,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 916
+   "2027-04-12": 918
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 68
   },
-  "records": 916,
-  "sources": 217
+  "records": 918,
+  "sources": 218
  }
 }
