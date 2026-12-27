@@ -817,6 +817,9 @@ if (RESEARCH_DB && new URLSearchParams(location.search).get("deals") === "1") {
     { id: "dl-b", user_id: "u1", name: "Marc - Foreclosure - Florida bigger properties under $50K", created_at: "2026-12-21T00:00:00Z" },
     { id: "dl-t", user_id: "u1", name: "Marc - Texas best buys", created_at: "2026-12-19T00:00:00Z" },
     { id: "dl-d", user_id: "u1", name: "Marc - Florida probate leftovers", created_at: "2026-12-18T00:00:00Z" },
+    { id: "dl-av", user_id: "u1", name: "Marc - Top picks - Available (buy now)", created_at: "2026-12-27T00:00:00Z" },
+    { id: "dl-au", user_id: "u1", name: "Marc - Top picks - Auctions", created_at: "2026-12-27T00:00:01Z" },
+    { id: "dl-li", user_id: "u1", name: "Marc - Top picks - Liens & certificates", created_at: "2026-12-27T00:00:02Z" },
     { id: "dl-c", user_id: "u1", name: "Weekend drive-bys", created_at: "2026-12-22T00:00:00Z" });
   const item = (id, list, pid, note, diligence) => ({ id, user_id: "u1", list_id: list, property_id: pid, research_state: "RESEARCHING", note, diligence, saved_at: "2026-12-22T00:00:00Z" });
   RESEARCH_DB.research_items.push(
@@ -831,7 +834,13 @@ if (RESEARCH_DB && new URLSearchParams(location.search).get("deals") === "1") {
       links: { official_records: "https://example.com/or", probate_search: "https://example.com/ps" } }),
     item("di-3", "dl-a", "p1", "", { verdict: "check", kind: "probate" }),
     item("di-4", "dl-b", "p1", "FIXTURE older note only.", { verdict: "go", zestimate: 150000, checked: "2026-12-01", source: "FIXTURE drive-by" }),
-    item("di-5", "dl-c", "p5", "", { verdict: "go" }));
+    item("di-5", "dl-c", "p5", "", { verdict: "go" }),
+    item("di-6", "dl-av", "p3", "", { verdict: "go", kind: "available", summary: "FIXTURE lead sentence for an available lot.",
+      pricing: { price: 2000, price_kind: "county list price" }, buy: { how: "FIXTURE apply to the county clerk", url: "https://example.com/buy" }, links: { buy: "https://example.com/buy2" } }),
+    item("di-7", "dl-li", "p5", "", { verdict: "check", kind: "lien", summary: "FIXTURE lien summary.",
+      pricing: { certificate_cost: 1234, lien_to_value_pct: 3.5, interest_rate: 18, max_return: 222 },
+      lien_terms: { certificate_no: "FIX-CERT-9", tax_year: "2024", issued: "2025-06-01", expires: "2032-06-01", redemption_ends: "2027-06-01", redemption_months: 24 },
+      liens: { status: "not_checked", summary: "FIXTURE not checked but summarised." } }));
 }
 const RESEARCH_TABLES = new Set(["research_lists", "research_items"]);
 const RESEARCH_STATE_CHECK = ["DISCOVERED", "RESEARCHING", "DUE_DILIGENCE", "ACQUISITION_READY", "PASSED", "ACQUIRED"];
