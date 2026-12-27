@@ -187,3 +187,13 @@ color:var(--ivory);text-decoration:none;font-weight:500}
 .g-cta .g-primary{background:#F8F8F5;color:#1F3A2E}
 .g-cta .g-secondary{color:#F8F8F5;border-color:#F8F8F5}
 }
+
+.cal-sales{margin:1rem 0 1.5rem}
+.cal-count{color:var(--ink-soft)}
+.cal-month{margin:1.4rem 0 .4rem}
+.cal-table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--mist);font-size:.95rem}
+.cal-table th,.cal-table td{text-align:left;padding:.55rem .7rem;border-top:1px solid var(--mist);vertical-align:top}
+.cal-table thead th{border-top:0;font-weight:600;color:var(--ink-soft);font-size:.85rem}
+.cal-table time{font-weight:600;color:var(--rust);white-space:nowrap}
+@media (max-width:640px){.cal-table thead{display:none}.cal-table tr{display:block;border-top:1px solid var(--mist);padding:.4rem 0}
+.cal-table td{display:block;border:0;padding:.15rem .7rem}}

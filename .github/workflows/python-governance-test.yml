@@ -94,3 +94,5 @@ jobs:
       # approved parcel-geometry sources - validation, identity, attribution.
       - name: Run parcel boundary client tests
         run: node --test tests/boundary/parcel_boundary.test.mjs
+      - name: Tax sale calendar rows
+        run: node --test tests/calendar/calendar.test.mjs

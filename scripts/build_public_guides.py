@@ -433,7 +433,7 @@ def site_footer() -> str:
     """The site footer: brand block, Learn / Company / Legal, the states row, a bottom bar. Script-free."""
     li = lambda h, t, extra="": f'<li><a href="{h}"{extra}>{t}</a></li>'
     learn = (li("/guides/start", "How it works") + li("/guides/", "Free county guides")
-             + li("https://www.youtube.com/@taxacq", "Video tutorials", ' rel="noopener"') + li("/guides/start#states", "State-by-state rules"))
+             + li("https://www.youtube.com/@taxacq", "Video tutorials", ' rel="noopener"') + li("/guides/start#states", "State-by-state rules") + li("/tax-sale-calendar/", "Tax sale calendar"))
     company = li("mailto:info@taxacq.com", "Contact us") + li("/list-your-company", "List your company") + li("/guides/about", "About")
     legal = (li("/terms", "Terms") + li("/privacy", "Privacy") + li("/acceptable-use", "Acceptable Use")
              + li("/source-disclaimer", "Source &amp; research disclaimer") + li("/data-sources", "Data sources")
@@ -835,6 +835,8 @@ def state_page(doc: dict, st: str, state: dict, counties: list[str]) -> str:
                      f'<p class="g-lead">Statewide rules and {esc(unit.lower())}-by-{esc(unit.lower())} guides, built only '
                      f"from official pages that were read and dated.</p>",
                      top_links(st, state["name"]),
+                     (f'<p><a href="/tax-sale-calendar/{st.lower()}">Upcoming {esc(state["name"])} sale dates</a></p>'
+                      if st in CAL_STATES else ""),
                      share_links(rel, f"How to buy tax-sale property in {state['name']}"),
                      toc(doc, items, True) if items else "",
                      county_block, after, rules] + (["</div></div>"] if items else []) + [foot()]
@@ -867,6 +869,7 @@ def index_page(doc: dict, plan: dict[str, list[str]]) -> str:
             '<a href="/listings/">see which counties have listings now</a>.</p>',
             '<p><a class="g-start" href="/guides/start">New to tax sales? Start here</a></p>',
             '<p><a href="/guides/redemption">Can the old owner take it back? The rule in each state</a></p>',
+            '<p><a href="/tax-sale-calendar/">Tax sale calendar: upcoming sale dates, by state</a></p>',
             *blocks, cta("your county", None, "FL").replace("real your county listings", "real listings"), foot()]
     return "\n".join(body)
 
@@ -1631,6 +1634,147 @@ def company_page() -> str:
 
 # ------------------------------------------------------------------ build
 
+# ------------------------------------------------------------------ tax sale calendar (2026-12-27)
+# Indexable pages at /tax-sale-calendar/ and /tax-sale-calendar/<st>. This builder writes the page around the calendar:
+# the title, how sale days are set in the state (VERIFIED guide answers only) and the guide links. The sale rows
+# themselves are dated data, which never goes into this public repository: functions/tax-sale-calendar/[[path]].js
+# fills them in on each request from the published calendar-v1.json (scripts/publish_public_listings.py, refreshed
+# after the harvests), between the CAL_START / CAL_END markers. Without that, the page still reads correctly.
+CAL_DIR = REPO / "tax-sale-calendar"
+CAL_STATES = ("FL", "TX", "AZ", "PA", "SC", "CO", "MI", "MO", "AL", "LA", "TN", "MN", "OK", "WI")
+CAL_START, CAL_END = "<!-- calendar:start -->", "<!-- calendar:end -->"
+CAL_WINDOW_DAYS = 120     # about four months ahead; a past sale drops off on the next request
+CAL_ROW_NOUN = {"FL": "Tax deed sale", "TX": "Tax foreclosure sale"}   # the row's sale word; others "Tax sale"
+CAL_TITLE_NOUN = {"FL": "tax deed sale", "TX": "tax foreclosure sale"}
+CAL_SIGNUP = "?signup=1&ref=calendar"
+
+
+def cal_year(doc: dict) -> int:
+    """The calendar year the pages are about: the year two months after the guide was built."""
+    d = datetime.date.fromisoformat(doc["generated_at"][:10]) + datetime.timedelta(days=60)
+    return d.year
+
+
+def cal_states(doc: dict) -> list[str]:
+    return [st for st in CAL_STATES if st in doc["states"]]
+
+
+def cal_config(doc: dict, plan: dict[str, list[str]], scope: str) -> str:
+    """What the function needs to draw rows: per state its name, unit, row word and county guide links."""
+    states = {}
+    for st in (cal_states(doc) if scope == "ALL" else [scope]):
+        s = doc["states"][st]
+        states[st] = {"name": s["name"], "unit": s["unit"], "noun": CAL_ROW_NOUN.get(st, "Tax sale"),
+                      "app": app_page(st), "page": f"/tax-sale-calendar/{st.lower()}",
+                      "guides": {c: f"/guides/{st.lower()}/{slug(c)}" for c in plan.get(st, [])},
+                      "state_guide": f"/guides/{st.lower()}/"}
+    cfg = {"scope": scope, "window_days": CAL_WINDOW_DAYS, "signup": CAL_SIGNUP, "states": states}
+    return ('<script type="application/json" id="cal-config">'
+            + json.dumps(cfg, ensure_ascii=False, sort_keys=True).replace("</", "<\\/") + "</script>")
+
+
+def cal_fallback(scope_name: str) -> str:
+    return (f'{CAL_START}\n<div class="cal-sales" id="calSales"><p class="g-none">The upcoming sale dates for {esc(scope_name)} '
+            'could not be shown here. See the <a href="/listings/sale-calendar">sale calendar</a>, or each county\'s own '
+            f"page through its guide.</p></div>\n{CAL_END}")
+
+
+def cal_cta(st: str | None, where: str) -> str:
+    app = app_page(st or "FL")
+    return f"""<section class="g-cta" aria-labelledby="cal-cta-h">
+<h2 id="cal-cta-h">See the properties in these sales</h2>
+<p>A free account shows each property on these lists with its official source, when that source was last read, and the office's own steps to buy. No card.</p>
+<a class="g-primary" href="{esc(app + CAL_SIGNUP)}">See the properties - free account</a>
+<a class="g-secondary" href="/guides/{st.lower() + "/" if st else ""}">How sales work in {esc(where)}</a>
+</section>
+"""
+
+
+def cal_how_set(doc: dict, st: str, state: dict) -> tuple[str, list[str]]:
+    """How sale days are set in the state: the VERIFIED statewide schedule / where-and-when answers."""
+    ans = merged(state, "AUCTIONS", None)
+    qs = {q["id"]: q for q in doc["questions"]["AUCTIONS"]}
+    parts, dates = [], []
+    for qid in ("schedule", "where_when"):
+        if qid in ans and verified(ans[qid][0]):
+            a = ans[qid][0]
+            dates.append(a["verified_on"])
+            parts.append(answer_html(qs[qid], a, "state", state["unit"], False))
+    label, basis = KIND_OF_SALE.get(st, ("", ()))
+    found = [ledger_answers(state["ledgers"].get(L)).get(q) for L, q in basis]
+    kind = f'<p class="g-lead">Kind of sale: {esc(label)}.</p>' if label and found and all(a and verified(a) for a in found) else ""
+    if not parts:
+        return kind + (f'<p class="g-none">How {esc(state["name"])} sets its sale days is not yet verified here. '
+                       f'Each {esc(state["unit"].lower())}\'s own page governs.</p>'), dates
+    return kind + "\n".join(parts), dates
+
+
+def cal_state_page(doc: dict, st: str, state: dict, plan: dict[str, list[str]]) -> str:
+    rel = f"/tax-sale-calendar/{st.lower()}"
+    year, unit, name = cal_year(doc), state["unit"], state["name"]
+    noun = CAL_TITLE_NOUN.get(st, "tax sale")
+    title = f"{name} {noun} dates {year} - {unit.lower()} by {unit.lower()} — {BRAND}"
+    desc = (f"Upcoming {name} {noun} dates for {year}, {unit.lower()} by {unit.lower()}: the date, how many properties "
+            f"are listed, and the official sale page for each. Free, no account needed.")
+    trail = [("Tax sale calendar", "/tax-sale-calendar/"), (name, rel)]
+    how, dates = cal_how_set(doc, st, state)
+    modified = max(dates) if dates else doc["generated_at"]
+    LASTMOD[url_for(rel)] = modified[:10]
+    counties = plan.get(st, [])
+    links = "".join(f'<li><a href="/guides/{st.lower()}/{slug(c)}">{esc(place_name(c, unit))}</a></li>' for c in counties)
+    guides = (f'<h2>{esc(unit)} guides</h2>\n<ul class="g-list">{links}</ul>' if links else
+              f'<h2>{esc(unit)} guides</h2>\n<p><a href="/guides/{st.lower()}/">{esc(name)} statewide guide</a></p>')
+    return "\n".join([
+        head(title, desc, rel, [page_ld("WebPage", title, desc, rel, modified), breadcrumb_ld(trail)], extra_head=cal_config(doc, plan, st) + "\n"),
+        crumbs([("Tax sale calendar", "/tax-sale-calendar/"), (name, "")]),
+        f"<h1>{esc(name)} {esc(noun)} dates {year} - {esc(unit.lower())} by {esc(unit.lower())}</h1>",
+        f'<p class="g-lead">Upcoming {esc(noun)}s in {esc(name)} from the {esc(unit.lower())} lists TAXACQ reads every day: '
+        "the date, how many properties are on the list, and the official page for the sale. Past sales drop off.</p>",
+        cal_fallback(name),
+        cal_cta(st, name),
+        f"<h2>How sale days are set in {esc(name)}</h2>", how,
+        guides,
+        '<p><a href="/tax-sale-calendar/">All states</a> · <a href="/listings/sale-calendar">Sale calendar (all counties)</a></p>',
+        foot()])
+
+
+def cal_index_page(doc: dict, plan: dict[str, list[str]]) -> str:
+    rel = "/tax-sale-calendar/"
+    year = cal_year(doc)
+    sts = cal_states(doc)
+    title = f"Tax sale calendar {year}: upcoming county tax sales by date — {BRAND}"
+    desc = (f"Upcoming county tax sales in {len(sts)} states for {year}: the date, the county, how many properties are "
+            "listed and the official sale page for each. Free, no account needed.")
+    LASTMOD[url_for(rel)] = doc["generated_at"][:10]
+    states = "".join(f'<li><a href="/tax-sale-calendar/{st.lower()}">{esc(doc["states"][st]["name"])}</a></li>'
+                     for st in sorted(sts, key=lambda s: doc["states"][s]["name"]))
+    return "\n".join([
+        head(title, desc, rel, [page_ld("WebPage", title, desc, rel, doc["generated_at"]), breadcrumb_ld([("Tax sale calendar", rel)])],
+             extra_head=cal_config(doc, plan, "ALL") + "\n"),
+        f"<h1>Tax sale calendar {year}</h1>",
+        '<p class="g-lead">Upcoming county tax sales, by date: the county, the kind of sale, how many properties are listed '
+        "and the official page for each sale. Dates come from the county lists TAXACQ reads every day; past sales drop off.</p>",
+        cal_fallback("these states"),
+        cal_cta(None, "each state"),
+        f'<h2>By state</h2>\n<ul class="g-list">{states}</ul>',
+        '<p class="g-summary">Lists sold over the counter have no sale day, so they are not on this calendar: '
+        '<a href="/listings/">see what is listed now</a>.</p>',
+        foot()])
+
+
+CAL_CSS = """
+.cal-sales{margin:1rem 0 1.5rem}
+.cal-count{color:var(--ink-soft)}
+.cal-month{margin:1.4rem 0 .4rem}
+.cal-table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--mist);font-size:.95rem}
+.cal-table th,.cal-table td{text-align:left;padding:.55rem .7rem;border-top:1px solid var(--mist);vertical-align:top}
+.cal-table thead th{border-top:0;font-weight:600;color:var(--ink-soft);font-size:.85rem}
+.cal-table time{font-weight:600;color:var(--rust);white-space:nowrap}
+@media (max-width:640px){.cal-table thead{display:none}.cal-table tr{display:block;border-top:1px solid var(--mist);padding:.4rem 0}
+.cal-table td{display:block;border:0;padding:.15rem .7rem}}
+"""
+
+
 def plan_counties(doc: dict) -> dict[str, list[str]]:
     plan = {}
     for st, state in doc["states"].items():
@@ -1645,7 +1789,7 @@ def plan_counties(doc: dict) -> dict[str, list[str]]:
 def build() -> dict[Path, str]:
     doc = json.loads(GUIDE_JSON.read_text(encoding="utf-8"))
     plan = plan_counties(doc)
-    files: dict[Path, str] = {OUT_DIR / "guides.css": CSS, OUT_DIR / "index.html": index_page(doc, plan),
+    files: dict[Path, str] = {OUT_DIR / "guides.css": CSS + CAL_CSS, OUT_DIR / "index.html": index_page(doc, plan),
                               OUT_DIR / "start.html": start_page(doc),
                               OUT_DIR / "redemption.html": redemption_page(doc),
                               OUT_DIR / "about.html": about_page(doc)}
@@ -1668,6 +1812,9 @@ def build() -> dict[Path, str]:
         for i, l in enumerate(ls):
             files[LEARN_DIR / f"{l['id']}.html"] = lesson_page(
                 doc, learn, c, l, (c, ls[i - 1]) if i else None, (c, ls[i + 1]) if i + 1 < len(ls) else None)
+    files[CAL_DIR / "index.html"] = cal_index_page(doc, plan)
+    for st in cal_states(doc):
+        files[CAL_DIR / f"{st.lower()}.html"] = cal_state_page(doc, st, doc["states"][st], plan)
     files[COMPANY_PAGE] = company_page()
     for name, (t, b) in ALERT_PAGES.items():
         files[ALERT_DIR / f"{name}.html"] = alert_page(t, b)
@@ -1682,12 +1829,12 @@ def build() -> dict[Path, str]:
         raise SystemExit("no Spanish for these sentences - add them to data/public_pages_es.json:\n"
                          + json.dumps(es.missing, ensure_ascii=False, indent=1))
     files[SITEMAP] = sitemap(SITEMAP.read_text(encoding="utf-8"),
-                             guide_urls(plan, otc_states(doc, elig), [l["id"] for _, l in lessons]))
+                             guide_urls(plan, otc_states(doc, elig), [l["id"] for _, l in lessons], cal_states(doc)))
     return files
 
 
-def guide_urls(plan: dict[str, list[str]], otc: list[str] = (), lessons: list[str] = ()) -> list[str]:
-    urls = [url_for("/guides/"), url_for("/guides/start"), url_for("/guides/redemption"), url_for("/guides/about"),
+def guide_urls(plan: dict[str, list[str]], otc: list[str] = (), lessons: list[str] = (), cal: list[str] = ()) -> list[str]:
+    urls = ([url_for("/tax-sale-calendar/")] + [url_for(f"/tax-sale-calendar/{st.lower()}") for st in cal] if cal else []) + [url_for("/guides/"), url_for("/guides/start"), url_for("/guides/redemption"), url_for("/guides/about"),
             url_for("/guides/lien-states")]
     for st in sorted(plan):
         urls.append(url_for(f"/guides/{st.lower()}/"))
@@ -1703,7 +1850,8 @@ def guide_urls(plan: dict[str, list[str]], otc: list[str] = (), lessons: list[st
 def sitemap(text: str, urls: list[str]) -> str:
     block = START + "\n" + "".join(
         f"  <url><loc>{esc(u)}</loc>" + (f"<lastmod>{LASTMOD[u]}</lastmod>" if u in LASTMOD else "")
-        + "<changefreq>monthly</changefreq><priority>0.6</priority></url>\n" for u in urls
+        + ("<changefreq>daily</changefreq><priority>0.7</priority></url>\n" if "/tax-sale-calendar/" in u
+           else "<changefreq>monthly</changefreq><priority>0.6</priority></url>\n") for u in urls
     ) + "  " + END
     if START in text:
         return re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _m: block, text, flags=re.S)
@@ -1715,7 +1863,7 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="fail if any output is out of date")
     args = ap.parse_args()
     files = build()
-    dirs = (OUT_DIR, LEARN_DIR, ES_DIR)
+    dirs = (OUT_DIR, LEARN_DIR, ES_DIR, CAL_DIR)
     expected = {p for p in files if any(d in p.parents for d in dirs)}
     stale_extra = [p for d in dirs if d.exists() for p in d.rglob("*") if p.is_file() and p not in expected]
     if args.check:

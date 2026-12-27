@@ -12,6 +12,8 @@
 "(.+) <0>Not verified yet</0>": "\\1 <0>Aún sin verificar</0>"
 },
 "strings": {
+"Tax sale calendar": "Calendario de ventas por impuestos",
+"Tax sale calendar: upcoming sale dates, by state": "Calendario de ventas por impuestos: próximas fechas de venta, por estado (en inglés)",
 "Louisiana": "Luisiana",
 "County guides": "Guías",
 "Pennsylvania": "Pensilvania",
