@@ -58,7 +58,8 @@ def test_state_pages_name_the_product_taxacq():
         assert '<span class="brand-name">TAXACQ</span>' in html, page
         assert '<meta name="apple-mobile-web-app-title" content="TAXACQ">' in html, page
         assert '<p class="auth-tagline">Tax Acquisition Intelligence</p>' in html, page
-        assert "Search tax sale auctions, property you can buy straight from the county, and tax liens. Check the official record and follow each county's steps to buy. Free to use today." in html, page
+        # Owner, 2026-12-27: the home page keeps only the one-line promise.
+        assert ("Search tax sale auctions, property you can buy straight from the county, and tax liens. Check the official record and follow each county's steps to buy. Free to use today." in html) == (page != "index.html"), page
         assert '<h3 id="whyHeading">Why TAXACQ</h3>' in html, page
 
 

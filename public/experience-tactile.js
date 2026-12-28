@@ -460,7 +460,6 @@ function placardHtml(p, idx, n, api, pf, countyInBanner) {
           <span class="figure"><span class="xpt-caps">${api.esc(pf.bidLabel)}</span>${pf.bid ? `<span class="fig-xl">${api.esc(placardBid(p, pf.bid, api))}</span>` : missing("Not published", api)}</span>
           <span class="figure"><span class="xpt-caps">${api.esc(api.plainValueLabel ? api.plainValueLabel(pf.valueLabel || "County value").label : (pf.valueLabel || "County value"))}</span>${value}<span class="ctx">${api.plainValueLabel && api.plainValueLabel(pf.valueLabel || "").note ? "the county's assessed value, not an appraisal or a price" : "county value, not a price"}</span></span>
         </span>
-        ${(() => { const m = typeof api.mrvText === "function" ? api.mrvText(p) : ""; return m ? `<span class="xpt-mrv">${api.esc(m)}</span>` : ""; })()}
         ${footAll}
       </button>
       <div class="front-acts"${flipped ? ' aria-hidden="true"' : ""}>${(h => flipped ? h.replace(/<button /g, '<button tabindex="-1" ') : h)(

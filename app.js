@@ -7372,9 +7372,7 @@ function card(p, showCounty, ctx) {
         ${hasAddress ? (hasParcel(p) ? `<span class="prop-parcel-line">Parcel # ${esc(parcelOf(p))}</span>` : `<span class="prop-parcel-line muted">Parcel # not published</span>`) : ""}${alabamaOtherCertificates(p).length ? `<span class="prop-parcel-line" data-al-cert="1">Certificate ${esc(p.case_no)} (one of ${alabamaOtherCertificates(p).length + 1} on this parcel)</span>` : ""}
       </div>
       <div class="card-price">${ledger === "laft" ? availableHeadlineHtml(p) : `<div class="card-stat-label">${auctionBidLabel(p, true)}</div><div class="card-stat-val bid${bidPublished ? "" : " unpublished"}"${bidPublished ? ` title="${esc(`Exact amount ${fmtMoney(p.bid)}. Cards round to whole dollars.`)}"` : ""}>${bidPublished ? bidDisplayCard(p) : "Not published"}</div>`}</div>
-      ${mrvHtml(p)}
       ${cardLotLineHtml(p)}
-      ${cardPlainLinesHtml(p)}
       <div class="pc-actions">${primary}${bidListBtnHtml(p, "card")}${compareBtnHtml(p, "icon-btn")}${secondary}</div>
       <details class="card-details"${cardDetailsOpenAttr(p)}>
         <summary>Record details</summary>
@@ -23725,9 +23723,9 @@ function installSignupPreview() {
   const seen = new MutationObserver(() => { if (!gate.hidden) { seen.disconnect(); load(); } });
   seen.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
 }
-// Owner, 2026-12-24: signed-out visitors see no properties and no live counts on the
-// sign-in page. Nothing here is called; the strip stays hidden.
-{ const s0 = document.getElementById("authStrip"); if (s0) s0.hidden = true; }
+// Owner, 2026-12-27: the moving property cards are back on the sign-in page (county,
+// state, price and aerial photo only; no address). Live counts stay off.
+installSignupPreview();
 
 // Home page hero counters (2026-12-24). stats-v1.json is written from the database by
 // scripts/publish_public_listings.py after the harvests; no number is typed into a page.

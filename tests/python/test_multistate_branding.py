@@ -27,7 +27,8 @@ def test_auth_gate_and_static_title_name_no_state():
         assert not STATES.search(gate), page
         assert '<p class="auth-tagline">Tax Acquisition Intelligence</p>' in gate, page
         assert "<h1>TAXACQ</h1>" in gate, page
-        assert "Search tax sale auctions, property you can buy straight from the county, and tax liens. Check the official record and follow each county's steps to buy. Free to use today." in gate, page
+        # Owner, 2026-12-27: the home page keeps only the one-line promise.
+        assert ("Search tax sale auctions, property you can buy straight from the county, and tax liens. Check the official record and follow each county's steps to buy. Free to use today." in gate) == (page != "index.html"), page
         title = re.search(r"<title>(.*?)</title>", html).group(1)
         # 2026-12-14: a state page's title names its own state (search results); the
         # sign-in card above still names none. The front page's title names no state.

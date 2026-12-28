@@ -35,9 +35,8 @@ const cardMrv = (pg, pid) => pg.evaluate(id => {
 {
   const pg = await open('index.html?look=merged&mrv=demo#/lands');
   const r = await cardMrv(pg, 'p3');
-  check('mrvShownWithAnEstimate', r.mrv === '$65,500' && r.sub === 'median of 2', r);
-  check('mrvBubbleNamesReferences', !!r.bubble && /References: County value.*RentCast/.test(r.bubble), r.bubble);
-  check('mrvBubbleShowsNoIndividualFigure', !!r.bubble && !/\$\d/.test(r.bubble), r.bubble);
+  // Owner, 2026-12-27: the MRV is on the opened record only (section 5), never on the card.
+  check('noMrvOnTheCard', r.card && r.mrv === null, r);
   check('caseNumberOffTheAvailableCard', r.caseOnFace === false, r);
   await pg.close();
 }
@@ -62,11 +61,12 @@ const cardMrv = (pg, pid) => pg.evaluate(id => {
   const pg = await open('index.html?look=merged#/lands', rows);
   const r = await cardMrv(pg, 'mc9');
   // comps: per-acre values 10,000..15,000 -> median 12,500 x 2 acres = 25,000; county 30,000 -> median 27,500
-  check('comparablesGiveAnMrv', r.mrv === '$27,500' && r.sub === 'median of 2', r);
-  check('comparablesNamedWithTheirCount', !!r.bubble && /TAXACQ comparables \(6 similar properties in Levy County\)/.test(r.bubble), r.bubble);
-  const few = await open('index.html?look=merged#/lands', rows.filter(x => !['mc0', 'mc1', 'mc2'].includes(x.id)));
-  check('fewerThanFiveComparablesGiveNone', (await cardMrv(few, 'mc9')).mrv === null, await cardMrv(few, 'mc9'));
-  await pg.close(); await few.close();
+  check('comparablesNotOnTheCard', r.card && r.mrv === null, r);
+  const rec = await open('index.html?look=merged&tier=pro#/lands/mc9', rows);
+  const m = await rec.evaluate(() => { const e = document.querySelector('#detailModalInner .detail-mrv'); return e ? { v: e.querySelector('.mrv-val').textContent, b: (e.querySelector('.ib-pop') || {}).textContent || '' } : null; });
+  check('comparablesGiveAnMrvOnTheRecord', !!m && m.v === '$27,500', m);
+  check('comparablesNamedWithTheirCount', !!m && /TAXACQ comparables \(6 similar properties in Levy County\)/.test(m.b), m);
+  await pg.close(); await rec.close();
 }
 
 // 4. Auctions placard: plain-text MRV (the face is a button), no case number on the face.
@@ -82,7 +82,7 @@ const cardMrv = (pg, pid) => pg.evaluate(id => {
     if (r.mrv.length) seen = r.mrv[0];
     caseOnFace = caseOnFace || r.caseOnFace;
   }
-  check('placardShowsTheMrv', seen === 'MRV $120,000 · median of 2', seen);
+  check('noMrvOnThePlacard', seen === null, seen);
   check('caseNumberOffThePlacardFace', caseOnFace === false, caseOnFace);
   await pg.close();
 }
