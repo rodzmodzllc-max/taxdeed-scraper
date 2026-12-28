@@ -18,6 +18,8 @@ Disallow: /admin.html
 Disallow: /admin$
 Disallow: /*.md$
 Disallow: /*.sql$
+# Cloudflare internal paths (SEO audit 2026-12-28).
+Disallow: /cdn-cgi/
 Disallow: /*.py$
 Disallow: /*.ps1$
 Disallow: /*.csv$

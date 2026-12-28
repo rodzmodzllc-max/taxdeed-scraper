@@ -2104,6 +2104,7 @@ strings: {
 "Disclaimer": "Aviso legal",
 "Public tax sale property, in one search.": "Propiedades de venta fiscal pública, en una sola búsqueda.",
 "Video tutorials": "Videotutoriales",
+"Lessons and classes": "Lecciones y clases",
 "State-by-state rules": "Reglas estado por estado",
 "TAXACQ home": "Inicio de TAXACQ",
 "TAXACQ on social media": "TAXACQ en redes sociales",
