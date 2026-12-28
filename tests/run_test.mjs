@@ -9681,9 +9681,9 @@ const EXPECTED = {
   oauthPendingSaved: {"fields": [["first_name", "last_name"]], "text": "Details saved. You will get access once your account is approved.", "stillPending": true},
   passwordSignupNoDetailsForm: true,
   // Independent ledger loading + list payload (2026-10-05).
-  laAuctionsEmptyDesktop: {"beforeAvailable": true, "text": "We don't cover Auctions in Louisiana yet.", "stateEmptyClaim": 0, "skeleton": 0, "availableTab": "…"},
+  laAuctionsEmptyDesktop: {"beforeAvailable": true, "text": "No auction properties currently available.", "stateEmptyClaim": 0, "skeleton": 0, "availableTab": "…"},
   laAvailableArrivesDesktop: {"availableTab": "2", "stillEmpty": 1, "hash": "#/auctions"},
-  laAuctionsEmptyMobile: {"beforeAvailable": true, "text": "We don't cover Auctions in Louisiana yet.", "stateEmptyClaim": 0, "skeleton": 0, "availableTab": "…"},
+  laAuctionsEmptyMobile: {"beforeAvailable": true, "text": "No auction properties currently available.", "stateEmptyClaim": 0, "skeleton": 0, "availableTab": "…"},
   laAvailableArrivesMobile: {"availableTab": "2", "stillEmpty": 1, "hash": "#/auctions"},
   laLandsLoadingThenRows: {"loadingLine": 1, "loadingText": "Loading Available for Louisiana…", "claimedEmpty": 0, "cards": 2, "loadingGone": true},
   miAuctionsNotBlocked: {"cards": 1, "availablePendingAtPaint": true},
