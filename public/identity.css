@@ -1647,6 +1647,10 @@ html[data-shell="v3"] .hdr-nav .nav-item.on .nav-count[data-dup="1"]{display:non
 .g-task.on .g-box{background:var(--copper,#A4512A);border-color:var(--copper,#A4512A)}
 .g-task.on b{text-decoration:line-through}
 .g-task-link{align-self:flex-start;margin:0 0 .4rem 2rem;font-size:.85rem;font-weight:600;color:var(--copper-deep,#7E3B1C)}
+/* Where to do each step (2026-12-28): the official page, the phone, or a labelled search. */
+.g-task-where,.dd-where{display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin:0 0 .45rem 2rem;font-size:.85rem;font-weight:600}
+.dd-where{grid-column:1 / -1;margin:.15rem 0 0}
+.g-task-where a,.dd-where a,.g-task-where .link-btn,.dd-where .link-btn{color:var(--copper-deep,#7E3B1C);min-height:32px;display:inline-flex;align-items:center}
 .g-note,.g-locked{font-size:.8rem;color:var(--ink-soft,#4C685A);line-height:1.45;margin:.7rem 0}
 .tier-guided .detail-cta{margin-top:.6rem}
 /* Guided is one column: the picture spans it instead of stopping at its

@@ -10453,7 +10453,8 @@ function diligenceSectionHtml(p) {
         <span class="dd-label">${esc(i.label)}</span>
         <span class="dd-state">${esc(DILIGENCE_STATE_LABELS[i.state])}</span>
         <span class="dd-evidence">${esc(diligenceEvidence(p, i.key, i.state))}</span>
-        ${saved ? `<span class="dd-mine"><label><input type="checkbox" class="dd-reviewed" data-item="${esc(saved.id)}" data-key="${esc(i.key)}"${m.reviewed ? " checked" : ""}> Reviewed by me</label>${m.note ? `<span class="dd-note">${esc(m.note)}</span>` : ""}<button type="button" class="link-btn" data-action="ddnote" data-item="${esc(saved.id)}" data-key="${esc(i.key)}">${m.note ? "Edit note" : "Add note"}</button></span>` : ""}
+        ${i.state === "VERIFIED" ? "" : checklistLinksHtml(p, i.key, "dd-where")}
+        <span class="dd-mine"><label><input type="checkbox" class="dd-reviewed" data-item="${saved ? esc(saved.id) : ""}" data-pid="${esc(p.id)}" data-key="${esc(i.key)}"${m.reviewed ? " checked" : ""}> Reviewed by me</label>${saved ? `${m.note ? `<span class="dd-note">${esc(m.note)}</span>` : ""}<button type="button" class="link-btn" data-action="ddnote" data-item="${esc(saved.id)}" data-key="${esc(i.key)}">${m.note ? "Edit note" : "Add note"}</button>` : ""}</span>
       </li>`;
     }).join("")}</ul></div>`;
   }).join("");
@@ -10494,7 +10495,15 @@ async function setDiligenceMark(itemId, key, patch) {
 document.addEventListener("change", async e => {
   const cb = e.target && e.target.closest && e.target.closest("input.dd-reviewed");
   if (!cb) return;
-  await setDiligenceMark(cb.dataset.item, cb.dataset.key, { reviewed: cb.checked });
+  let id = cb.dataset.item;
+  if (!id) {
+    // Not saved yet: ticking saves it to a research list first, and says so.
+    const p = ALL.find(x => String(x.id) === String(cb.dataset.pid));
+    const it = p ? await ensureResearchItem(p) : null;
+    if (!it) { cb.checked = !cb.checked; return; }
+    id = it.id;
+  }
+  await setDiligenceMark(id, cb.dataset.key, { reviewed: cb.checked });
 });
 const TRANSITION_LABELS = {
   newly_observed: "First observed on the list", status_changed: "Status changed", removed: "Removed from the list (closed - not a sale result)",
@@ -22599,6 +22608,66 @@ function journeyMarks(p) {
   const j = it && it.diligence && typeof it.diligence === "object" ? it.diligence.journey : null;
   return j && typeof j === "object" ? j : {};
 }
+// Where to do each checklist step (owner, 2026-12-28: "there's no purpose of
+// having a checklist if you don't have a way of getting to the areas"). Each
+// step links the official page or phone on file; with none on file, a web
+// search for that office by name - labelled as a search, never as the office.
+// var + function declarations only (render() can reach this in init).
+function guidedTaskWhereHtml(p, t) {
+  return checklistLinksHtml(p, t.key, "g-task-where", t.href ? { href: t.href, label: t.hrefLabel || "Open" } : null);
+}
+function checklistSearch(q) { return "https://www.google.com/search?q=" + encodeURIComponent(q); }
+function checklistOffice(p) {
+  const a = p.source === "certificate" ? { verified: false } : acquisitionOf(p);
+  const unit = unitLabelOf(p.county) || "county", st = regionOf(p);
+  const phone = a.verified && a.phone ? a.phone.split(/\s+or\s+/)[0].trim() : "";
+  let page = a.verified ? (a.applicationUrl || a.url || "") : "", label = page ? (a.office || "The office's page") : "";
+  if (!page && p.source === "laft") { const av = availabilityLink(p); if (av && av.href) { page = av.href; label = "Official listing"; } }
+  if (!page && p.source !== "laft") { const l = auctionLinkInfo(p); if (l && l.href) { page = l.href; label = p.source === "certificate" ? "County certificate list" : "County sale page"; } }
+  if (!page && p.url_taxcoll) { page = p.url_taxcoll; label = "Tax collector"; }
+  const who = st === "FL" ? "tax collector" : (p.source === "certificate" || ["AZ", "CO"].includes(st) ? "treasurer" : "tax office");
+  return { page, label, phone, unit, st, search: checklistSearch(`${unit} ${st} ${who} phone number`), who };
+}
+function checklistLinks(p, key) {
+  const o = checklistOffice(p), out = [];
+  const add = (href, label, kind) => { if (href && !out.some(x => x.href === href)) out.push({ href, label, kind: kind || "web" }); };
+  const office = () => {
+    add(o.page, o.label);
+    if (o.phone) add("tel:" + o.phone.replace(/[^\d+]/g, ""), "Call " + o.phone, "tel");
+    else add(o.search, `Search: ${o.unit} ${o.who} phone`);
+  };
+  const clerk = () => add(p.url_title || checklistSearch(`${o.unit} ${o.st} clerk official records search`), p.url_title ? "Clerk official records" : `Search: ${o.unit} clerk records`);
+  const appr = () => { const l = appraiserLink(p); if (l) add(l.url, l.label); else add(checklistSearch(`${o.unit} ${o.st} property appraiser parcel search`), `Search: ${o.unit} appraiser`); };
+  const view = () => { if (hasNum(p.latitude) && hasNum(p.longitude)) add(fallbackStreetviewUrl(p), "Street View"); };
+  switch (key) {
+    case "liens": clerk(); add(checklistSearch(`${o.unit} ${o.st} code enforcement lien search`), `Search: ${o.unit} code enforcement`); break;
+    case "title": add("#closinghelp", "Who can help you finish", "jump"); clerk(); break;
+    case "see": case "imagery": appr(); view(); break;
+    case "flood": add("https://msc.fema.gov/portal/search", "FEMA flood map"); break;
+    case "parcel": case "legal": case "acreage": case "land_use": case "values": case "coords": appr(); break;
+    case "ceiling": case "price": case "costs": case "appcosts": office(); appr(); add(fallbackZillowUrl(p), "Zillow"); break;
+    case "deed": case "tda": office(); clerk(); break;
+    default: office();
+  }
+  return out;
+}
+function checklistLinksHtml(p, key, cls, first) {
+  const links = checklistLinks(p, key);
+  if (first && !links.some(l => l.href === first.href)) links.unshift({ href: first.href, label: first.label, kind: "web" });
+  if (!links.length) return "";
+  return `<span class="${cls || "g-task-where"}" data-where="${esc(key)}">${links.map(l => l.kind === "jump"
+    ? `<button type="button" class="link-btn" data-jump-section="closinghelp">${esc(l.label)} ↓</button>`
+    : l.kind === "tel" ? `<a href="${esc(l.href)}">${esc(l.label)}</a>`
+    : `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</span>`;
+}
+document.addEventListener("click", e => {
+  const j = e.target && e.target.closest && e.target.closest("[data-jump-section]");
+  if (!j) return;
+  e.preventDefault();
+  const host = j.closest("#detailModalInner, #detailPanel") || document;
+  const sec = host.querySelector(`[data-section="${CSS.escape(j.dataset.jumpSection)}"]`);
+  if (sec) { sec.scrollIntoView({ behavior: "smooth", block: "start" }); const d = sec.querySelector("details"); if (d) d.open = true; }
+});
 function guidedBodyHtml(p) {
   const stages = guidedStages(p);
   const marks = journeyMarks(p);
@@ -22620,7 +22689,7 @@ function guidedBodyHtml(p) {
     const tasks = s.tasks.map(t => {
       const k = s.key + "." + t.key;
       const on = !!marks[k];
-      return `<li class="g-task${on ? " on" : ""}"><button type="button" class="g-tick" data-tier-task="${esc(k)}" data-pid="${esc(p.id)}" aria-pressed="${on}"><span class="g-box" aria-hidden="true">${on ? "✓" : ""}</span><span><b>${esc(t.title)}</b><span>${termify(t.how)}</span></span></button>${t.href ? `<a class="g-task-link" href="${esc(t.href)}" target="_blank" rel="noopener">${esc(t.hrefLabel || "Open")} ↗</a>` : ""}</li>`;
+      return `<li class="g-task${on ? " on" : ""}"><button type="button" class="g-tick" data-tier-task="${esc(k)}" data-pid="${esc(p.id)}" aria-pressed="${on}"><span class="g-box" aria-hidden="true">${on ? "✓" : ""}</span><span><b>${esc(t.title)}</b><span>${termify(t.how)}</span></span></button>${guidedTaskWhereHtml(p, t)}</li>`;
     }).join("");
     return `<li class="g-stage" data-stage="${esc(s.key)}" data-stage-state="${chip.toLowerCase().replace(/\s+/g, "-")}">
       <details${isNext || (!next && idx === 0) ? " open" : ""}><summary><span class="g-dot">${!openTasks ? "✓" : idx + 1}</span><span class="g-stage-title">${esc(s.title)}</span><span class="g-chip">${esc(chip)}</span></summary>
@@ -22714,7 +22783,7 @@ function hydrateGuided(pid) {
     el.querySelectorAll(".g-stage").forEach(li => { const d = li.querySelector("details"); if (d && open.has(li.dataset.stage)) d.open = true; });
   });
 }
-async function toggleJourneyTask(p, key) {
+async function ensureResearchItem(p) {
   await loadResearch();
   let it = researchSavedFor(p.id)[0];
   if (!it) {
@@ -22728,9 +22797,14 @@ async function toggleJourneyTask(p, key) {
     if (!it) return;
     const savedItem = it;
     showToast(`${made ? "Made a research list" : "Saved to your research list"} “${list.name}” to keep your ticks. Find it under Saved, Research lists.`, {
-      tone: "ok", action: { label: "Undo", run: async () => { await removeResearchItem(savedItem.id); hydrateGuided(p.id); if (typeof hydrateResearchPanels === "function") hydrateResearchPanels(p.id); } }
+      tone: "ok", action: { label: "Undo", run: async () => { await removeResearchItem(savedItem.id); hydrateGuided(p.id); if (typeof hydrateDiligence === "function") hydrateDiligence(p.id); if (typeof hydrateResearchPanels === "function") hydrateResearchPanels(p.id); } }
     });
   }
+  return it;
+}
+async function toggleJourneyTask(p, key) {
+  const it = await ensureResearchItem(p);
+  if (!it) return;
   const next = Object.assign({}, it.diligence && typeof it.diligence === "object" ? it.diligence : {});
   const j = Object.assign({}, next.journey && typeof next.journey === "object" ? next.journey : {});
   if (j[key]) delete j[key]; else j[key] = { done: true, at: new Date().toISOString() };
