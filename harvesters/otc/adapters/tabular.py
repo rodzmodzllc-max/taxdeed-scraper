@@ -224,6 +224,20 @@ class TabularConfig:
     # offered; a row on any OTHER fill is marked by the county and is not read
     # (Jefferson MO: green / blue = "an approved bid waiting on" payment).
     offered_fills: tuple[tuple[float, float, float], ...] = ()
+    # New sources round (2026-12-28). `text_sale_date_pattern`: the sale /
+    # bid date the document itself prints (group 1), for auction rows - each
+    # notice its own date (Caddo LA's sealed-bid notices, Manitowoc WI's bid
+    # deadline). A notice whose printed date has passed is not read.
+    text_sale_date_pattern: str | None = None
+    # `hop_link_pattern`: the list page links one page per notice (Caddo's
+    # event pages, matched by URL, same host); each of those pages must link
+    # exactly one document (document_link_pattern). Every notice is read.
+    hop_link_pattern: str | None = None
+    # html_text_blocks (2026-12-28): a county page printing its list as
+    # labelled text, not a table (St. Croix / Wood WI). Only the page text
+    # after `text_after` (regex, first match) is read, so a different section
+    # of the page (sealed-bid sales) is never mistaken for this list.
+    text_after: str | None = None
 
 
 def listed_ids(text: str, column: str) -> set[str]:
@@ -785,7 +799,7 @@ def text_block_rows(text: str, start: str, pattern: str, columns: tuple[str, ...
     return rows
 
 
-AS_OF_FORMATS = ("%m/%d/%Y", "%m/%d/%y", "%m-%d-%Y", "%m-%d-%y", "%B %d, %Y", "%b %d %Y", "%B %d %Y")
+AS_OF_FORMATS = ("%m/%d/%Y", "%m.%d.%Y", "%m/%d/%y", "%m-%d-%Y", "%m-%d-%y", "%B %d, %Y", "%b %d %Y", "%B %d %Y")
 
 
 def text_as_of(text: str, cfg: TabularConfig) -> date | None:
@@ -802,6 +816,54 @@ def text_as_of(text: str, cfg: TabularConfig) -> date | None:
         except ValueError:
             continue
     return None
+
+
+def text_sale_date(text: str, cfg: TabularConfig) -> date | None:
+    """The sale / bid date the document prints (cfg.text_sale_date_pattern,
+    group 1) - or None."""
+    if not cfg.text_sale_date_pattern:
+        return None
+    m = re.search(cfg.text_sale_date_pattern, text or "", re.I)
+    if not m:
+        return None
+    token = re.sub(r"\s+", " ", m.group(1)).strip()
+    for fmt in AS_OF_FORMATS:
+        try:
+            return datetime.strptime(token, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def hop_links(html: str | bytes, base_url: str, pattern: str) -> list[str]:
+    """Every distinct https link on the page's own host whose URL matches
+    `pattern` (the pages a list page links, one per notice), in page order."""
+    from urllib.parse import urljoin, urlsplit  # noqa: PLC0415
+    from bs4 import BeautifulSoup  # noqa: PLC0415
+    host = urlsplit(base_url).hostname
+    out: list[str] = []
+    for a in BeautifulSoup(html, "html.parser").find_all("a", href=True):
+        href = urljoin(base_url, a["href"].strip()).split("#", 1)[0]
+        parts = urlsplit(href)
+        if parts.scheme == "https" and parts.hostname == host and re.search(pattern, href, re.I) and href not in out:
+            out.append(href)
+    return out
+
+
+def html_page_text(html: str | bytes, after: str | None = None) -> str:
+    """A page's visible text, one line per text node; with `after`, only the
+    text following the first match of that regex (None when it is absent)."""
+    from bs4 import BeautifulSoup  # noqa: PLC0415
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["script", "style", "noscript"]):
+        tag.decompose()
+    text = soup.get_text("\n", strip=True)
+    if after:
+        m = re.search(after, text)
+        if not m:
+            raise ValueError("the page's list section heading is missing")
+        text = text[m.end():]
+    return text
 
 
 def find_document_link(html: str | bytes, base_url: str, cfg: TabularConfig) -> tuple[str, str] | None:

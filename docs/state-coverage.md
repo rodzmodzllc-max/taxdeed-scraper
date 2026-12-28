@@ -8,9 +8,9 @@ Built by `scripts/build_state_coverage.py` from the registry, the rules, the led
 | OFFERED_SOURCE_NOT_IMPLEMENTED | 1 |
 | OFFERED_VERIFIED_EMPTY | 1 |
 | RECORDS_WITHHELD_NO_PATH | 1 |
-| RULES_NOT_VERIFIED | 18 |
+| RULES_NOT_VERIFIED | 17 |
 | SOURCE_FAILED_OR_STALE | 4 |
-| SOURCE_IMPLEMENTED_NEVER_READ | 8 |
+| SOURCE_IMPLEMENTED_NEVER_READ | 9 |
 
 ## AL
 
@@ -68,10 +68,10 @@ FL - LIENS_CERTIFICATES: 1611 of 1611 active rows never stamped, 0 read more tha
 
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
-| AUCTIONS | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
+| AUCTIONS | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 1 / 1 / 1 | - | - | - | 0 of 0 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
 | AVAILABLE | COUNTY_DEPENDENT | SOURCE_FAILED_OR_STALE | 2 / 2 / 2 | 10334 | 0 | 10334 | 1 of 2 | Investigate the last read's error category (registry last_error_category / unit freshness) and restore the read; rows are kept, never closed, until a COMPLETE read. |
 | LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
-LA - AUCTIONS: eligibility NOT_VERIFIED; no production source
+LA - AUCTIONS: no row and no read recorded in the snapshot
 
 LA - AVAILABLE field population (active rows, snapshot): amount 0/10334; bid_amount_mismatch 0/10334; coords 10334/10334; dup_parcel 0/10334; flood_checked 10334/10334; laft_bid_without_amount 0/10334; link_not_https 0/10334; list_as_of 10334/10334; list_as_of_future 0/10334; never_seen 0/10334; parcel 10334/10334; parcel_no_digit 0/10334; past_sale 0/10334; path_typed 10334/10334; provenance 10334/10334; seen_gt36h 10334/10334; seen_order_bad 0/10334; source_link 10334/10334
 LA - AVAILABLE: 0 of 10334 active rows never stamped, 10334 read more than 36 h before the snapshot
@@ -110,7 +110,7 @@ MN - LIENS_CERTIFICATES: eligibility NOT_VERIFIED; no production source
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
 | AUCTIONS | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
-| AVAILABLE | COUNTY_DEPENDENT | CURRENT | 3 / 3 / 3 | 9759 | 0 | 0 | 2 of 3 | Keep reading; raise field population where a verified official layer exists (see fields). |
+| AVAILABLE | COUNTY_DEPENDENT | CURRENT | 4 / 4 / 4 | 9759 | 0 | 0 | 2 of 4 | Keep reading; raise field population where a verified official layer exists (see fields). |
 | LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
 MO - AUCTIONS: eligibility NOT_VERIFIED; no production source
 
@@ -191,8 +191,8 @@ TX - LIENS_CERTIFICATES: eligibility NOT_VERIFIED; no production source
 
 | Ledger | Eligibility | Classification | Sources known / implemented / approved | Active rows | Never stamped | Older than 36 h | Acquisition units VERIFIED | Next action |
 |---|---|---|---|---|---|---|---|---|
-| AUCTIONS | COUNTY_DEPENDENT | OFFERED_VERIFIED_EMPTY | 2 / 2 / 2 | 0 | 0 | 0 | 0 of 0 | Nothing to publish; the next scheduled read re-checks the list. |
-| AVAILABLE | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 2 / 2 / 2 | - | - | - | 2 of 2 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
+| AUCTIONS | COUNTY_DEPENDENT | OFFERED_VERIFIED_EMPTY | 3 / 3 / 3 | 0 | 0 | 0 | 0 of 0 | Nothing to publish; the next scheduled read re-checks the list. |
+| AVAILABLE | COUNTY_DEPENDENT | SOURCE_IMPLEMENTED_NEVER_READ | 4 / 4 / 4 | - | - | - | 2 of 4 | Dispatch the source's job once (owner decision) and read its status file; a failure is a source problem, not an empty list. |
 | LIENS_CERTIFICATES | NOT_VERIFIED | RULES_NOT_VERIFIED | 0 / 0 / 0 | - | - | - | 0 of 0 | Read the state's statute / an official county procedure and record it in data/state_rules.csv before any source is built. |
 WI - AUCTIONS: 0 active rows; last read 2026-10-09 18:15:46+00
 WI - AVAILABLE: no row and no read recorded in the snapshot

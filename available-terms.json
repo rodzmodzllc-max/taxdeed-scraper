@@ -751,6 +751,36 @@
    "quote": "can be purchased for no less than the appraised value listed",
    "evidence": "Waukesha County-Owned Property Available for Purchase (PDF linked from https://www.waukeshacounty.gov/Treasurer/) (read 2026-12-16)",
    "observed_on": "2026-12-16"
+  },
+  {
+   "state": "MO",
+   "source_id": "mo_greene_post_third",
+   "basis": "BID_SUBMISSION",
+   "figure_label": "Delinquent taxes (Collector list)",
+   "figure_note": "The delinquent taxes the Collector's post-third offer list prints for the parcel, not a price. The Collector may accept a bid at any time and favors bids covering the full delinquent taxes; recording fees are paid separately.",
+   "quote": "The Collector is obliged to seek payment of the taxes and therefore will favor bids encompassing the full amount of delinquent taxes owed.",
+   "evidence": "https://greenecountymo.gov/collector/tax_sale/ (Post-third List and Application PDF; read 2026-12-27)",
+   "observed_on": "2026-12-27"
+  },
+  {
+   "state": "WI",
+   "source_id": "wi_stcroix_tax_deed",
+   "basis": "MINIMUM_BID",
+   "figure_label": "Minimum bid required (county page)",
+   "figure_note": "The minimum bid the county's Tax Deed Property page lists. A bid on the county's form with a 10% deposit; the Tax Deed Committee opens bids at a public hearing. Full payment within 30 days of the award.",
+   "quote": "Minimum Bid Required",
+   "evidence": "https://sccwi.gov/708/Tax-Deed-Property (read 2026-12-27)",
+   "observed_on": "2026-12-27"
+  },
+  {
+   "state": "WI",
+   "source_id": "wi_wood_tax_deed_otc",
+   "basis": "MINIMUM_BID",
+   "figure_label": "Minimum bid (county page)",
+   "figure_note": "The minimum bid the Treasurer's Tax Deed page lists for over-the-counter sale. Offers on the Treasurer's sale form at any time; the Executive Committee accepts or rejects them.",
+   "quote": "The Executive Committee of the Wood County Board will accept offers to purchase for the sale of Tax Deeded properties.",
+   "evidence": "https://woodcountywi.gov/Departments/Treasurer/TaxDeed.aspx (read 2026-12-27)",
+   "observed_on": "2026-12-27"
   }
  ]
 }

@@ -2772,6 +2772,17 @@ Owner: "lets find the sizes there has to be property records and gis maps"; "It 
   acreage). `bedsOf` / `bathsOf` feed the classic card and the property page.
 - **Not covered:** Harris / Dallas TX (bulk files), Pittsburgh (WPRDC CKAN), Shelby TN, Calhoun / Saginaw MI.
 
+## New sources round: Caddo LA, Greene MO, Manitowoc / St. Croix / Wood WI (2026-12-28, PR open, no migration)
+
+Full description and everything checked but not added: `docs/new-sources-2026-10-26.md` (section 2026-12-27/28).
+- `linked_document` gained `hop_link_pattern` (a list page linking one page per notice, each notice page linking one
+  file; every notice read) and `text_sale_date_pattern` (the sale / bid date the document prints, per notice; a notice
+  whose date has passed is skipped, a single past one reads EMPTY `past_cycle`).
+- New runner kind `html_text_blocks`: a county page printing its list as labelled text, read only after
+  `text_after` (so another section of the page is never read as this list).
+- Wyoming did not stop: Albany's 2026 list is finished (EMPTY `superseded_list`, 253 rows closed, never sold); the
+  next sale is August 13, 2027.
+
 ## Where to look for more
 
 - `claude/improvement-roadmap.md` in the "tax florida app" claude.ai Project — the full dated log of every fix, audit finding, and open decision. This is where new findings should be appended, not here.

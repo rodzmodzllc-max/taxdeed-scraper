@@ -483,6 +483,18 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "la_caddo_adjudicated_bids",
+   "state": "LA",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "la_ebr_adjudicated",
    "state": "LA",
    "publication_status": "APPROVED",
@@ -784,6 +796,18 @@
   {
    "source_id": "mn_wright_tax_forfeit",
    "state": "MN",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "mo_greene_post_third",
+   "state": "MO",
    "publication_status": "APPROVED",
    "commercial_scope": "CUSTOMER_APPROVED",
    "collected": false,
@@ -1463,6 +1487,18 @@
    "reason": "Owner-approved for publication 2026-09-30; previous-sale rows closed with a result only where the county published one; bid-form process recorded. No active rows at the moment."
   },
   {
+   "source_id": "wi_manitowoc_tax_foreclosed",
+   "state": "WI",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "wi_sauk_tax_foreclosure_otp",
    "state": "WI",
    "publication_status": "APPROVED",
@@ -1475,7 +1511,31 @@
    "reason": "Registered, not collected."
   },
   {
+   "source_id": "wi_stcroix_tax_deed",
+   "state": "WI",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
    "source_id": "wi_waukesha_county_owned",
+   "state": "WI",
+   "publication_status": "APPROVED",
+   "commercial_scope": "CUSTOMER_APPROVED",
+   "collected": false,
+   "paid_beta": false,
+   "tester_preview": false,
+   "active_rows": 0,
+   "checks": null,
+   "reason": "Registered, not collected."
+  },
+  {
+   "source_id": "wi_wood_tax_deed_otc",
    "state": "WI",
    "publication_status": "APPROVED",
    "commercial_scope": "CUSTOMER_APPROVED",

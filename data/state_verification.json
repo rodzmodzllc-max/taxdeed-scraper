@@ -38,9 +38,9 @@
   "LA": {
    "BLOCKED": 0,
    "FAIL": 0,
-   "NOT_APPLICABLE": 2,
-   "NOT_VERIFIED": 5,
-   "PASS": 12
+   "NOT_APPLICABLE": 1,
+   "NOT_VERIFIED": 4,
+   "PASS": 15
   },
   "MI": {
    "BLOCKED": 0,
@@ -61,7 +61,7 @@
    "FAIL": 0,
    "NOT_APPLICABLE": 2,
    "NOT_VERIFIED": 5,
-   "PASS": 16
+   "PASS": 17
   },
   "OK": {
    "BLOCKED": 0,
@@ -102,8 +102,8 @@
    "BLOCKED": 0,
    "FAIL": 0,
    "NOT_APPLICABLE": 1,
-   "NOT_VERIFIED": 3,
-   "PASS": 20
+   "NOT_VERIFIED": 4,
+   "PASS": 22
   },
   "WY": {
    "BLOCKED": 0,
@@ -858,21 +858,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "No Louisiana tax sale source is tracked and no statute has been read.",
+   "detail": "COUNTY_DEPENDENT: 1 source(s) (la_caddo_adjudicated_bids) read 2026-12-27",
    "state": "LA",
-   "status": "NOT_VERIFIED",
+   "status": "PASS",
    "subject": "AUCTIONS"
   },
   {
    "check": "county_coverage",
-   "detail": "no county source feeds this ledger",
+   "detail": "1 county: Caddo",
    "state": "LA",
-   "status": "NOT_APPLICABLE",
+   "status": "PASS",
    "subject": "AUCTIONS"
   },
   {
    "check": "ledger_tracking",
-   "detail": "NOT_TRACKED",
+   "detail": "TRACKED: la_caddo_adjudicated_bids",
    "state": "LA",
    "status": "PASS",
    "subject": "AUCTIONS"
@@ -924,6 +924,13 @@
    "detail": "1 rule(s) with a recorded prior version",
    "state": "LA",
    "status": "PASS"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AUCTIONS",
+   "state": "LA",
+   "status": "PASS",
+   "subject": "la_caddo_adjudicated_bids"
   },
   {
    "check": "source_classification",
@@ -1422,21 +1429,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 3 source(s) (mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory) read 2026-10-04",
+   "detail": "COUNTY_DEPENDENT: 4 source(s) (mo_greene_post_third, mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory) read 2026-10-04",
    "state": "MO",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "3 counties: Jackson, Jefferson, St. Louis City",
+   "detail": "4 counties: Greene, Jackson, Jefferson, St. Louis City",
    "state": "MO",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory",
+   "detail": "TRACKED: mo_greene_post_third, mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory",
    "state": "MO",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -1487,6 +1494,13 @@
    "detail": "AVAILABLE",
    "state": "MO",
    "status": "PASS",
+   "subject": "mo_greene_post_third"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "MO",
+   "status": "PASS",
    "subject": "mo_jefferson_county_trustee"
   },
   {
@@ -1505,13 +1519,13 @@
   },
   {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (3)",
+   "detail": "every AVAILABLE source has a terms row (4)",
    "state": "MO",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "2/3 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+   "detail": "2/4 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "MO",
    "status": "NOT_VERIFIED"
   },
@@ -2486,21 +2500,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 2 source(s) (wi_dane_tax_deed_auction, wi_green_tax_deed_sales) read 2026-09-30",
+   "detail": "COUNTY_DEPENDENT: 3 source(s) (wi_dane_tax_deed_auction, wi_green_tax_deed_sales, wi_manitowoc_tax_foreclosed) read 2026-09-30",
    "state": "WI",
    "status": "PASS",
    "subject": "AUCTIONS"
   },
   {
    "check": "county_coverage",
-   "detail": "2 counties: Dane, Green",
+   "detail": "3 counties: Dane, Green, Manitowoc",
    "state": "WI",
    "status": "PASS",
    "subject": "AUCTIONS"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: wi_dane_tax_deed_auction, wi_green_tax_deed_sales",
+   "detail": "TRACKED: wi_dane_tax_deed_auction, wi_green_tax_deed_sales, wi_manitowoc_tax_foreclosed",
    "state": "WI",
    "status": "PASS",
    "subject": "AUCTIONS"
@@ -2514,21 +2528,21 @@
   },
   {
    "check": "ledger_eligibility",
-   "detail": "COUNTY_DEPENDENT: 2 source(s) (wi_sauk_tax_foreclosure_otp, wi_waukesha_county_owned) read 2026-12-01",
+   "detail": "COUNTY_DEPENDENT: 4 source(s) (wi_sauk_tax_foreclosure_otp, wi_stcroix_tax_deed, wi_waukesha_county_owned, wi_wood_tax_deed_otc) read 2026-12-01",
    "state": "WI",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "county_coverage",
-   "detail": "2 counties: Sauk, Waukesha",
+   "detail": "4 counties: Sauk, St. Croix, Waukesha, Wood",
    "state": "WI",
    "status": "PASS",
    "subject": "AVAILABLE"
   },
   {
    "check": "ledger_tracking",
-   "detail": "TRACKED: wi_sauk_tax_foreclosure_otp, wi_waukesha_county_owned",
+   "detail": "TRACKED: wi_sauk_tax_foreclosure_otp, wi_stcroix_tax_deed, wi_waukesha_county_owned, wi_wood_tax_deed_otc",
    "state": "WI",
    "status": "PASS",
    "subject": "AVAILABLE"
@@ -2590,6 +2604,13 @@
   },
   {
    "check": "source_classification",
+   "detail": "AUCTIONS",
+   "state": "WI",
+   "status": "PASS",
+   "subject": "wi_manitowoc_tax_foreclosed"
+  },
+  {
+   "check": "source_classification",
    "detail": "AVAILABLE",
    "state": "WI",
    "status": "PASS",
@@ -2600,19 +2621,33 @@
    "detail": "AVAILABLE",
    "state": "WI",
    "status": "PASS",
+   "subject": "wi_stcroix_tax_deed"
+  },
+  {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "WI",
+   "status": "PASS",
    "subject": "wi_waukesha_county_owned"
   },
   {
+   "check": "source_classification",
+   "detail": "AVAILABLE",
+   "state": "WI",
+   "status": "PASS",
+   "subject": "wi_wood_tax_deed_otc"
+  },
+  {
    "check": "available_terms",
-   "detail": "every AVAILABLE source has a terms row (2)",
+   "detail": "every AVAILABLE source has a terms row (4)",
    "state": "WI",
    "status": "PASS"
   },
   {
    "check": "acquisition_path",
-   "detail": "2/2 AVAILABLE unit(s) with a verified official process",
+   "detail": "2/4 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
    "state": "WI",
-   "status": "PASS"
+   "status": "NOT_VERIFIED"
   },
   {
    "check": "state_page",
@@ -2808,8 +2843,8 @@
  "summary": {
   "BLOCKED": 0,
   "FAIL": 0,
-  "NOT_APPLICABLE": 21,
+  "NOT_APPLICABLE": 20,
   "NOT_VERIFIED": 57,
-  "PASS": 324
+  "PASS": 330
  }
 }

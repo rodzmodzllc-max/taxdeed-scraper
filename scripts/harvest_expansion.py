@@ -310,12 +310,11 @@ def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: 
     document's own statement that nothing is listed (document_empty_patterns,
     with no identifier anywhere in its text).
     -> (status, records, category, detail, empty_signal)."""
-    import dataclasses  # noqa: PLC0415
     import time  # noqa: PLC0415
-    from harvesters.otc.adapters.tabular import (  # noqa: PLC0415
-        find_document_link, list_as_of_from_name, pdf_marked_ids, pdf_table_rows, pdf_text, text_as_of, text_block_rows, text_line_rows,
-        xls_rows)
+    from harvesters.otc.adapters.tabular import find_document_link  # noqa: PLC0415
     cfg = src.config
+    if cfg.hop_link_pattern and not fixture:
+        return run_hopped_documents(src, fetch_text, fetch_bytes, retrieved_at=retrieved_at, sleep=sleep)
     pause = sleep or time.sleep
     doc_url = link_text = None
     try:
@@ -336,6 +335,24 @@ def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: 
     except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
         status = getattr(getattr(exc, "response", None), "status_code", None)
         return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+    out = _read_linked_file(cfg, data, name, doc_url, link_text, retrieved_at=retrieved_at)
+    if out[0] == "READ":
+        _, recs, adapter, sale_day = out
+        if sale_day is not None and sale_day < retrieved_at.date():
+            print(f"{cfg.source_id}: file={name} prints a sale date that has passed - not read")
+            return "EMPTY", [], None, None, "past_cycle"
+        return _linked_outcome(recs, adapter, name)
+    return out
+
+
+def _read_linked_file(cfg, data, name, doc_url, link_text, *, retrieved_at):
+    """One linked list file read by the config's document_format.
+    -> ("READ", records, adapter, printed sale date) or a final outcome tuple
+    (status, records, category, detail, empty_signal)."""
+    import dataclasses  # noqa: PLC0415
+    from harvesters.otc.adapters.tabular import (  # noqa: PLC0415
+        list_as_of_from_name, pdf_marked_ids, pdf_table_rows, pdf_text, text_as_of, text_block_rows, text_line_rows,
+        text_sale_date, xls_rows)
     magic, what = (XLS_MAGIC, "an XLS workbook") if cfg.document_format == "xls" else (PDF_MAGIC, "a PDF")
     if not data.startswith(magic):
         return "FAILED", [], "PARSE_FORMAT_CHANGE", f"linked file {name} is not {what}", None
@@ -385,14 +402,112 @@ def run_linked_document(src, fetch_text, fetch_bytes, *, retrieved_at, fixture: 
         if as_of is not None and r.list_as_of is None:
             r.list_as_of = as_of
             r.provenance["list_as_of"] = "the date the document prints for its list"
+    sale_day = text_sale_date(text, cfg)
+    if sale_day is not None and cfg.record_source == "auction":
+        for r in recs:
+            if r.sale_date is None:
+                r.sale_date = sale_day
+                r.provenance["sale_date"] = "the sale / bid date the document prints"
     # Counts and the public file name only - never a row value.
     print(f"{cfg.source_id}: file={name} format={cfg.document_format} rows={len(recs)} excluded={adapter.excluded_status} "
-          f"bad-id={adapter.rejected_ids} unread={adapter.unread_rows} as_of={'yes' if as_of else 'no'}")
+          f"bad-id={adapter.rejected_ids} unread={adapter.unread_rows} as_of={'yes' if as_of else 'no'}"
+          + (f" sale_date={sale_day.isoformat()}" if sale_day else ""))
+    return "READ", recs, adapter, sale_day
+
+
+def _linked_outcome(recs, adapter, name):
     if recs and unread_detail(adapter):
         return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", unread_detail(adapter), None
     if recs:
         return "COMPLETE", recs, None, None, None
     return "FAILED", [], "PARSE_FORMAT_CHANGE", f"no identifier row in {name} (a scanned or changed list)", None
+
+
+def run_hopped_documents(src, fetch_text, fetch_bytes, *, retrieved_at, sleep=None):
+    """A list page linking one page per notice (Caddo LA, 2026-12-28), each
+    notice page linking exactly one list file: every notice is read, its own
+    printed sale date kept. A notice whose date has passed is skipped. Any
+    page or file that cannot be read makes the run FAILED (nothing closes);
+    a page with no notice link is FAILED too, never EMPTY.
+    -> (status, records, category, detail, empty_signal)."""
+    import time  # noqa: PLC0415
+    from harvesters.otc.adapters.tabular import find_document_link, hop_links  # noqa: PLC0415
+    cfg = src.config
+    pause = sleep or time.sleep
+    recs_all, unread, past, read = [], 0, 0, 0
+    try:
+        pages = hop_links(fetch_text(src.url), src.url, cfg.hop_link_pattern)
+    except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+    if not pages:
+        return "FAILED", [], "PARSE_NO_TABLE", "no notice page linked from the list page", None
+    for page in pages:
+        try:
+            pause(OKTR_PAUSE_SECONDS)
+            picked = find_document_link(fetch_text(page), page, cfg)
+            if picked is None:
+                return "FAILED", [], "PARSE_NO_TABLE", "a notice page links no list file", None
+            doc_url, link_text = picked
+            pause(OKTR_PAUSE_SECONDS)
+            data = fetch_bytes(doc_url)
+        except ValueError as exc:
+            return "FAILED", [], "PARSE_NO_TABLE", str(exc), None
+        except Exception as exc:  # noqa: BLE001
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+        name = doc_url.rstrip("/").rsplit("/", 1)[-1]
+        if not data.startswith(PDF_MAGIC):
+            return "FAILED", [], "PARSE_FORMAT_CHANGE", f"linked file {name} is not a PDF", None
+        out = _read_linked_file(cfg, data, name, doc_url, link_text, retrieved_at=retrieved_at)
+        if out[0] != "READ":
+            return out
+        _, recs, adapter, sale_day = out
+        if sale_day is not None and sale_day < retrieved_at.date():
+            past += 1
+            continue
+        if not recs:
+            return "FAILED", [], "PARSE_FORMAT_CHANGE", f"no identifier row in {name} (a scanned or changed list)", None
+        read += 1
+        unread += adapter.unread_rows
+        recs_all.extend(recs)
+    print(f"{cfg.source_id}: notices read={read} past={past} rows={len(recs_all)} unread={unread}")
+    if not recs_all:
+        return "EMPTY", [], None, None, "past_cycle"
+    if unread:
+        return "INCOMPLETE", recs_all, "PARSE_FORMAT_CHANGE", f"{unread} listed row(s) not read", None
+    return "COMPLETE", recs_all, None, None, None
+
+
+def run_html_text_blocks(src, fetch_text, *, retrieved_at, fixture: str | None = None):
+    """A county page printing its list as labelled text (St. Croix / Wood WI,
+    2026-12-28): the page text after cfg.text_after, read as text blocks
+    (block_start / line_pattern / line_columns). A block that does not match is
+    an unread row (INCOMPLETE); a missing section heading or no block at all is
+    FAILED (never EMPTY - neither page states an empty list in that section).
+    -> (status, records, category, detail, empty_signal)."""
+    from harvesters.otc.adapters.tabular import html_page_text, text_block_rows  # noqa: PLC0415
+    cfg = src.config
+    try:
+        html = Path(fixture).read_text(encoding="utf-8") if fixture else fetch_text(src.url)
+    except Exception as exc:  # noqa: BLE001 - transport failure is FAILED, never zero
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        return "FAILED", [], transport_category(exc), f"{type(exc).__name__}" + (f" HTTP {status}" if status else ""), None
+    adapter = TabularListAdapter(cfg)
+    try:
+        missed: list[int] = []
+        rows = text_block_rows(html_page_text(html, cfg.text_after), cfg.block_start, cfg.line_pattern, cfg.line_columns,
+                               id_pattern=cfg.id_pattern, unread=missed)
+        adapter.unread_rows += len(missed)
+        recs = adapter.parse_rows(rows, retrieved_at=retrieved_at, document_name=src.url.rsplit("/", 1)[-1])
+    except Exception as exc:  # noqa: BLE001 - an unreadable page is a format change, never "empty"
+        return "FAILED", [], "PARSE_FORMAT_CHANGE", type(exc).__name__, None
+    print(f"{cfg.source_id}: page rows={len(recs)} bad-id={adapter.rejected_ids} unread={adapter.unread_rows}")
+    if recs and unread_detail(adapter):
+        return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", unread_detail(adapter), None
+    if recs:
+        return "COMPLETE", recs, None, None, None
+    return "FAILED", [], "PARSE_NO_TABLE", "no listing block in the page section", None
 
 
 def unread_detail(adapter) -> str | None:
@@ -683,6 +798,8 @@ def run_source(src, fetch_json, fetch_text, *, retrieved_at, fixture: str | None
         if unread:
             return "INCOMPLETE", recs, "PARSE_FORMAT_CHANGE", f"{unread} listed row(s) not read", None
         return "COMPLETE", recs, None, None, None
+    if src.kind == "html_text_blocks":
+        return run_html_text_blocks(src, fetch_text, retrieved_at=retrieved_at, fixture=fixture)
     if src.kind in ("csv", "pdf_table", "browser_csv", "pdf_text_lines", "xlsx", "pdf_columns"):
         # AVAILABLE expansion (2026-10-04): a published CSV file (St. Louis LRA)
         # or a text PDF's tables (Fayette PA repository list). Arizona

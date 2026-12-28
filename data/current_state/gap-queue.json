@@ -10,20 +10,20 @@
  "denominators": {
   "acquisition_by_status": {
    "NEEDS_REVIEW": 12,
-   "NOT_FOUND": 161,
+   "NOT_FOUND": 164,
    "UNAVAILABLE": 6,
    "VERIFIED": 111
   },
-  "acquisition_units": 290,
-  "acquisition_unresolved": 179,
+  "acquisition_units": 293,
+  "acquisition_unresolved": 182,
   "state_ledger_by_classification": {
    "CURRENT": 12,
    "OFFERED_SOURCE_NOT_IMPLEMENTED": 1,
    "OFFERED_VERIFIED_EMPTY": 1,
    "RECORDS_WITHHELD_NO_PATH": 1,
-   "RULES_NOT_VERIFIED": 18,
+   "RULES_NOT_VERIFIED": 17,
    "SOURCE_FAILED_OR_STALE": 4,
-   "SOURCE_IMPLEMENTED_NEVER_READ": 8
+   "SOURCE_IMPLEMENTED_NEVER_READ": 9
   },
   "state_ledger_units": 45
  },
@@ -35,14 +35,14 @@
   "registry": "data/county_source_registry.csv"
  },
  "summary": {
-  "acquisition_units_queued": 179,
+  "acquisition_units_queued": 182,
   "by_category": {
    "A": 2,
    "B": 4,
    "C": 40,
    "D": 7,
    "E": 2,
-   "F": 157
+   "F": 160
   },
   "completable_now": 2,
   "state_ledger_units_queued": 33
@@ -79,7 +79,7 @@
    "reason": "0 active rows; last read 2026-10-09 18:15:46+00",
    "requires": "implementable now from repository data or an accessible official source",
    "rule_verified": false,
-   "source": "2 production source(s) of 2 known",
+   "source": "3 production source(s) of 3 known",
    "source_accessible": "yes",
    "state": "WI",
    "status": "OFFERED_VERIFIED_EMPTY"
@@ -567,22 +567,22 @@
    "status": "RULES_NOT_VERIFIED"
   },
   {
-   "approved_for_customers": false,
+   "approved_for_customers": true,
    "category": "C",
    "completable_now": false,
    "county": "*",
-   "eligibility": "NOT_VERIFIED",
+   "eligibility": "COUNTY_DEPENDENT",
    "kind": "state_ledger",
    "ledger": "AUCTIONS",
-   "next_action": "Read the state's enabling statute / sale-authority page through the approved capture job, record a VERIFIED LAW rule and the ledger's eligibility",
+   "next_action": "The next scheduled read (or job=evidence) records the first read; nothing to change until it runs",
    "process_verified": false,
-   "reason": "eligibility NOT_VERIFIED; no production source",
+   "reason": "no row and no read recorded in the snapshot",
    "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
    "rule_verified": false,
-   "source": "0 production source(s) of 0 known",
-   "source_accessible": "not from the sandbox (statute hosts are DNS-blocked); unverified from the GitHub runner",
+   "source": "1 production source(s) of 1 known",
+   "source_accessible": "yes",
    "state": "LA",
-   "status": "RULES_NOT_VERIFIED"
+   "status": "SOURCE_IMPLEMENTED_NEVER_READ"
   },
   {
    "approved_for_customers": false,
@@ -867,7 +867,7 @@
    "reason": "no row and no read recorded in the snapshot",
    "requires": "needs official evidence through the approved capture mechanism (job=evidence)",
    "rule_verified": false,
-   "source": "2 production source(s) of 2 known",
+   "source": "4 production source(s) of 4 known",
    "source_accessible": "yes",
    "state": "WI",
    "status": "SOURCE_IMPLEMENTED_NEVER_READ"
@@ -1900,6 +1900,26 @@
    "source_accessible": "unknown",
    "source_id": "mn_stlouis_settlement_sale",
    "state": "MN",
+   "status": "NOT_FOUND"
+  },
+  {
+   "approved_for_customers": true,
+   "candidate_pages": 0,
+   "category": "F",
+   "completable_now": false,
+   "county": "Greene",
+   "kind": "acquisition_unit",
+   "ledger": "AVAILABLE",
+   "next_action": "No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it",
+   "process_verified": false,
+   "publication_status": "APPROVED",
+   "reason": "No official acquisition page identified yet",
+   "requires": "the jurisdiction's process or product cannot yet be established authoritatively",
+   "rule_verified": null,
+   "source": "registry source mo_greene_post_third",
+   "source_accessible": "unknown",
+   "source_id": "mo_greene_post_third",
+   "state": "MO",
    "status": "NOT_FOUND"
   },
   {
@@ -4220,6 +4240,46 @@
    "source_accessible": "unknown",
    "source_id": "tx_pbfcm",
    "state": "TX",
+   "status": "NOT_FOUND"
+  },
+  {
+   "approved_for_customers": true,
+   "candidate_pages": 0,
+   "category": "F",
+   "completable_now": false,
+   "county": "St. Croix",
+   "kind": "acquisition_unit",
+   "ledger": "AVAILABLE",
+   "next_action": "No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it",
+   "process_verified": false,
+   "publication_status": "APPROVED",
+   "reason": "No official acquisition page identified yet",
+   "requires": "the jurisdiction's process or product cannot yet be established authoritatively",
+   "rule_verified": null,
+   "source": "registry source wi_stcroix_tax_deed",
+   "source_accessible": "unknown",
+   "source_id": "wi_stcroix_tax_deed",
+   "state": "WI",
+   "status": "NOT_FOUND"
+  },
+  {
+   "approved_for_customers": true,
+   "candidate_pages": 0,
+   "category": "F",
+   "completable_now": false,
+   "county": "Wood",
+   "kind": "acquisition_unit",
+   "ledger": "AVAILABLE",
+   "next_action": "No official acquisition page identified; identify a candidate page first (add it to data/acquisition_candidate_pages.csv), then capture it",
+   "process_verified": false,
+   "publication_status": "APPROVED",
+   "reason": "No official acquisition page identified yet",
+   "requires": "the jurisdiction's process or product cannot yet be established authoritatively",
+   "rule_verified": null,
+   "source": "registry source wi_wood_tax_deed_otc",
+   "source_accessible": "unknown",
+   "source_id": "wi_wood_tax_deed_otc",
+   "state": "WI",
    "status": "NOT_FOUND"
   }
  ]

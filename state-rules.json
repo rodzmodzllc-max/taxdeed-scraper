@@ -3990,12 +3990,26 @@
    ],
    "ledgers": {
     "AUCTIONS": {
-     "coverage": [],
-     "eligibility": "NOT_VERIFIED",
-     "eligibility_basis": "No Louisiana tax sale source is tracked and no statute has been read.",
-     "meaning": "A parish tax sale (not tracked).",
-     "note": "No Louisiana auction source is tracked.",
-     "status": "NOT_TRACKED"
+     "coverage": [
+      {
+       "county": "Caddo",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "la_caddo_adjudicated_bids"
+        }
+       ]
+      }
+     ],
+     "eligibility": "COUNTY_DEPENDENT",
+     "eligibility_basis": "The Parish of Caddo posts a public notice for each adjudicated property sealed-bid sale on its own site, with the bid-opening date and the parcels offered (read live 2026-12-27). No statute has been read.",
+     "eligibility_source_url": "https://caddo.gov/public-works/adjudicated-property-information/",
+     "eligibility_verified_on": "2026-12-27",
+     "meaning": "A sealed-bid sale of the tax title the parish holds on adjudicated property (Caddo Parish): no minimum bid, sold to the highest bidder.",
+     "note": "The Parish of Caddo's adjudicated property sealed-bid sale notices (collected since 2026-12-28; approved for customer publication by the owner's 2026-10-26 decision; legal review pending). Parish tax sales themselves are not collected.",
+     "office": "Parish of Caddo Public Works (Adjudicated Property)",
+     "status": "TRACKED"
     },
     "AVAILABLE": {
      "coverage": [
@@ -5533,6 +5547,16 @@
     "AVAILABLE": {
      "coverage": [
       {
+       "county": "Greene",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "mo_greene_post_third"
+        }
+       ]
+      },
+      {
        "county": "Jackson",
        "sources": [
         {
@@ -5574,7 +5598,7 @@
      "eligibility_source_url": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=30",
      "eligibility_verified_on": "2026-10-04",
      "meaning": "Land Reutilization Authority inventory: parcels held by the City of St. Louis's LRA, offered under its own Offer to Purchase process; Kansas City Land Bank inventory: parcels the Land Bank offers by application.",
-     "note": "St. Louis Land Reutilization Authority inventory and Kansas City Land Bank inventory (collected since 2026-10-26) and the Jefferson County Trustee's property list (since 2026-12-16). All sources are approved for customer publication by the owner's decision of 2026-10-26 (legal review pending).",
+     "note": "St. Louis Land Reutilization Authority inventory and Kansas City Land Bank inventory (collected since 2026-10-26) the Jefferson County Trustee's property list (since 2026-12-16) and Greene County's post-third offer list (since 2026-12-28). All sources are approved for customer publication by the owner's decision of 2026-10-26 (legal review pending).",
      "office": "Land Reutilization Authority (City of St. Louis)",
      "status": "TRACKED"
     },
@@ -9680,6 +9704,16 @@
          "source_id": "wi_green_tax_deed_sales"
         }
        ]
+      },
+      {
+       "county": "Manitowoc",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "wi_manitowoc_tax_foreclosed"
+        }
+       ]
       }
      ],
      "eligibility": "COUNTY_DEPENDENT",
@@ -9687,7 +9721,7 @@
      "eligibility_source_url": "https://www.greencountywi.org/492/Current-Tax-Deed-Sales",
      "eligibility_verified_on": "2026-09-30",
      "meaning": "A county sale of tax-deeded land by bid on the county's form.",
-     "note": "Dane County's tax deed auction page and Green County's tax deed sales (bids on the county's form).",
+     "note": "Dane County's tax deed auction page, Green County's tax deed sales and Manitowoc County's tax foreclosed real estate notice (since 2026-12-28) (bids on the county's form).",
      "office": "County Clerk",
      "status": "TRACKED"
     },
@@ -9707,6 +9741,16 @@
        ]
       },
       {
+       "county": "St. Croix",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "wi_stcroix_tax_deed"
+        }
+       ]
+      },
+      {
        "county": "Waukesha",
        "procedures": [
         "acquisition_procedure_available"
@@ -9718,6 +9762,16 @@
          "source_id": "wi_waukesha_county_owned"
         }
        ]
+      },
+      {
+       "county": "Wood",
+       "sources": [
+        {
+         "authority": "GOVERNMENT_DIRECT",
+         "publication": "APPROVED",
+         "source_id": "wi_wood_tax_deed_otc"
+        }
+       ]
       }
      ],
      "eligibility": "COUNTY_DEPENDENT",
@@ -9725,7 +9779,7 @@
      "eligibility_source_url": "https://www.co.sauk.wi.us/treasurer/sauk-county-properties-sale-offer-purchase",
      "eligibility_verified_on": "2026-12-01",
      "meaning": "Tax-foreclosed land the county owns after an in rem judgment, offered for sale by offer to purchase once the sealed-bid sale has passed.",
-     "note": "Sauk County tax foreclosure property offered by Offer to Purchase and Waukesha County's county-owned property for sale (since 2026-12-16; approved for customer publication by the owner's 2026-10-26 decision; legal review pending).",
+     "note": "Sauk County tax foreclosure property offered by Offer to Purchase, Waukesha County's county-owned property for sale (since 2026-12-16) and St. Croix and Wood County tax deed property (since 2026-12-28; approved for customer publication by the owner's 2026-10-26 decision; legal review pending).",
      "office": "County Treasurer",
      "status": "TRACKED"
     },
@@ -10651,9 +10705,9 @@
    "by_status": {
     "BLOCKED": 0,
     "FAIL": 0,
-    "NOT_APPLICABLE": 2,
-    "NOT_VERIFIED": 5,
-    "PASS": 12
+    "NOT_APPLICABLE": 1,
+    "NOT_VERIFIED": 4,
+    "PASS": 15
    },
    "findings": [
     {
@@ -10670,21 +10724,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "No Louisiana tax sale source is tracked and no statute has been read.",
+     "detail": "COUNTY_DEPENDENT: 1 source(s) (la_caddo_adjudicated_bids) read 2026-12-27",
      "state": "LA",
-     "status": "NOT_VERIFIED",
+     "status": "PASS",
      "subject": "AUCTIONS"
     },
     {
      "check": "county_coverage",
-     "detail": "no county source feeds this ledger",
+     "detail": "1 county: Caddo",
      "state": "LA",
-     "status": "NOT_APPLICABLE",
+     "status": "PASS",
      "subject": "AUCTIONS"
     },
     {
      "check": "ledger_tracking",
-     "detail": "NOT_TRACKED",
+     "detail": "TRACKED: la_caddo_adjudicated_bids",
      "state": "LA",
      "status": "PASS",
      "subject": "AUCTIONS"
@@ -10736,6 +10790,13 @@
      "detail": "1 rule(s) with a recorded prior version",
      "state": "LA",
      "status": "PASS"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AUCTIONS",
+     "state": "LA",
+     "status": "PASS",
+     "subject": "la_caddo_adjudicated_bids"
     },
     {
      "check": "source_classification",
@@ -11222,7 +11283,7 @@
     "FAIL": 0,
     "NOT_APPLICABLE": 2,
     "NOT_VERIFIED": 5,
-    "PASS": 16
+    "PASS": 17
    },
    "findings": [
     {
@@ -11267,21 +11328,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 3 source(s) (mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory) read 2026-10-04",
+     "detail": "COUNTY_DEPENDENT: 4 source(s) (mo_greene_post_third, mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory) read 2026-10-04",
      "state": "MO",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "3 counties: Jackson, Jefferson, St. Louis City",
+     "detail": "4 counties: Greene, Jackson, Jefferson, St. Louis City",
      "state": "MO",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory",
+     "detail": "TRACKED: mo_greene_post_third, mo_jefferson_county_trustee, mo_kc_landbank, mo_stl_lra_inventory",
      "state": "MO",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -11332,6 +11393,13 @@
      "detail": "AVAILABLE",
      "state": "MO",
      "status": "PASS",
+     "subject": "mo_greene_post_third"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "MO",
+     "status": "PASS",
      "subject": "mo_jefferson_county_trustee"
     },
     {
@@ -11350,13 +11418,13 @@
     },
     {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (3)",
+     "detail": "every AVAILABLE source has a terms row (4)",
      "state": "MO",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "2/3 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
+     "detail": "2/4 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "MO",
      "status": "NOT_VERIFIED"
     },
@@ -12379,8 +12447,8 @@
     "BLOCKED": 0,
     "FAIL": 0,
     "NOT_APPLICABLE": 1,
-    "NOT_VERIFIED": 3,
-    "PASS": 20
+    "NOT_VERIFIED": 4,
+    "PASS": 22
    },
    "findings": [
     {
@@ -12397,21 +12465,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 2 source(s) (wi_dane_tax_deed_auction, wi_green_tax_deed_sales) read 2026-09-30",
+     "detail": "COUNTY_DEPENDENT: 3 source(s) (wi_dane_tax_deed_auction, wi_green_tax_deed_sales, wi_manitowoc_tax_foreclosed) read 2026-09-30",
      "state": "WI",
      "status": "PASS",
      "subject": "AUCTIONS"
     },
     {
      "check": "county_coverage",
-     "detail": "2 counties: Dane, Green",
+     "detail": "3 counties: Dane, Green, Manitowoc",
      "state": "WI",
      "status": "PASS",
      "subject": "AUCTIONS"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: wi_dane_tax_deed_auction, wi_green_tax_deed_sales",
+     "detail": "TRACKED: wi_dane_tax_deed_auction, wi_green_tax_deed_sales, wi_manitowoc_tax_foreclosed",
      "state": "WI",
      "status": "PASS",
      "subject": "AUCTIONS"
@@ -12425,21 +12493,21 @@
     },
     {
      "check": "ledger_eligibility",
-     "detail": "COUNTY_DEPENDENT: 2 source(s) (wi_sauk_tax_foreclosure_otp, wi_waukesha_county_owned) read 2026-12-01",
+     "detail": "COUNTY_DEPENDENT: 4 source(s) (wi_sauk_tax_foreclosure_otp, wi_stcroix_tax_deed, wi_waukesha_county_owned, wi_wood_tax_deed_otc) read 2026-12-01",
      "state": "WI",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "county_coverage",
-     "detail": "2 counties: Sauk, Waukesha",
+     "detail": "4 counties: Sauk, St. Croix, Waukesha, Wood",
      "state": "WI",
      "status": "PASS",
      "subject": "AVAILABLE"
     },
     {
      "check": "ledger_tracking",
-     "detail": "TRACKED: wi_sauk_tax_foreclosure_otp, wi_waukesha_county_owned",
+     "detail": "TRACKED: wi_sauk_tax_foreclosure_otp, wi_stcroix_tax_deed, wi_waukesha_county_owned, wi_wood_tax_deed_otc",
      "state": "WI",
      "status": "PASS",
      "subject": "AVAILABLE"
@@ -12501,6 +12569,13 @@
     },
     {
      "check": "source_classification",
+     "detail": "AUCTIONS",
+     "state": "WI",
+     "status": "PASS",
+     "subject": "wi_manitowoc_tax_foreclosed"
+    },
+    {
+     "check": "source_classification",
      "detail": "AVAILABLE",
      "state": "WI",
      "status": "PASS",
@@ -12511,19 +12586,33 @@
      "detail": "AVAILABLE",
      "state": "WI",
      "status": "PASS",
+     "subject": "wi_stcroix_tax_deed"
+    },
+    {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "WI",
+     "status": "PASS",
      "subject": "wi_waukesha_county_owned"
     },
     {
+     "check": "source_classification",
+     "detail": "AVAILABLE",
+     "state": "WI",
+     "status": "PASS",
+     "subject": "wi_wood_tax_deed_otc"
+    },
+    {
      "check": "available_terms",
-     "detail": "every AVAILABLE source has a terms row (2)",
+     "detail": "every AVAILABLE source has a terms row (4)",
      "state": "WI",
      "status": "PASS"
     },
     {
      "check": "acquisition_path",
-     "detail": "2/2 AVAILABLE unit(s) with a verified official process",
+     "detail": "2/4 AVAILABLE unit(s) with a verified official process - the rest show 'Not yet verified' / 'No online purchase link on file'",
      "state": "WI",
-     "status": "PASS"
+     "status": "NOT_VERIFIED"
     },
     {
      "check": "state_page",

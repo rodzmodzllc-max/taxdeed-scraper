@@ -7435,6 +7435,28 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state LA; last completeness UNKNOWN",
+   "county": "Caddo",
+   "evidence": "LIVE CAPTURE 2026-12-27 (live read 2026-12-27 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-27)): Parish of Caddo - la_caddo_adjudicated_bids; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-27",
+   "legacy_status": "APPROVED",
+   "name": "parcels on the county's published tax / tax-deed sale list (AUCTIONS)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Parish of Caddo",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "LA:Caddo:la_caddo_adjudicated_bids",
+   "source_type": "DOCUMENT",
+   "state": "LA",
+   "url": "https://caddo.gov/public-works/adjudicated-property-information/"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_state_inventory.py --state LA; last completeness UNKNOWN",
    "county": "East Baton Rouge",
    "evidence": "LIVE READ 2026-10-25 of dataset shrr-fsqq (metadata licenseId=PUBLIC_DOMAIN, provenance=official, attribution 'East Baton Rouge Parish Assessor', Update Frequency 'Annually', rowsUpdatedAt 2026-05-06; CSV header = the 21 EBR_PARCEL_HEADER columns, 4,527 rows, STATUS 'AJ' on every row, ASSESSMENT NO. shape 999-9999-9); OWNER DECISION 2026-10-26 to switch from a4h4-zi7e and close the 6,643 numbers not on the newer list; earlier: LIVE CAPTURE 2026-09-30 of a4h4-zi7e (runs 36752875012, 36753767965) and OWNER PUBLICATION DECISION 2026-09-30 (dated list only); docs/la-tx-acquisition-paths.md, docs/state-expansion.md",
@@ -10374,6 +10396,30 @@
    "source_type": "GOVERNMENT",
    "state": "MN",
    "url": "https://www.publicsurplus.com/sms/wrightcore,mn/browse/home"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state MO; last completeness UNKNOWN",
+   "county": "Greene",
+   "evidence": "LIVE CAPTURE 2026-12-27 (live read 2026-12-27 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-27)): Greene County - mo_greene_post_third; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-27",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Greene County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "MO:Greene:mo_greene_post_third",
+   "source_type": "DOCUMENT",
+   "state": "MO",
+   "url": "https://greenecountymo.gov/collector/tax_sale/"
   },
   {
    "access": "ACCESSIBLE",
@@ -17845,6 +17891,28 @@
    "url": "https://www.greencountywi.org/492/Current-Tax-Deed-Sales"
   },
   {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state WI; last completeness UNKNOWN",
+   "county": "Manitowoc",
+   "evidence": "LIVE CAPTURE 2026-12-27 (live read 2026-12-27 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-27)): Manitowoc County - wi_manitowoc_tax_foreclosed; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-27",
+   "legacy_status": "APPROVED",
+   "name": "parcels on the county's published tax / tax-deed sale list (AUCTIONS)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Manitowoc County",
+   "roles": [
+    "identity",
+    "lifecycle"
+   ],
+   "source_id": "WI:Manitowoc:wi_manitowoc_tax_foreclosed",
+   "source_type": "DOCUMENT",
+   "state": "WI",
+   "url": "https://manitowoccountywi.gov/foreclosedproperty"
+  },
+  {
    "access": "SOURCE_UNAVAILABLE",
    "access_note": "refused the runner (HTTP 403) on both reads, runs 37009635896 and 37010171899",
    "county": "Marathon",
@@ -17940,6 +18008,30 @@
   {
    "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state WI; last completeness UNKNOWN",
+   "county": "St. Croix",
+   "evidence": "LIVE CAPTURE 2026-12-27 (live read 2026-12-27 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-27)): St. Croix County - wi_stcroix_tax_deed; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-27",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "St. Croix County",
+   "roles": [
+    "availability",
+    "identity",
+    "lifecycle",
+    "source_date"
+   ],
+   "source_id": "WI:St. Croix:wi_stcroix_tax_deed",
+   "source_type": "GOVERNMENT",
+   "state": "WI",
+   "url": "https://sccwi.gov/708/Tax-Deed-Property"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "production harvester harvest_expansion.py --state WI; last completeness UNKNOWN",
    "county": "Waukesha",
    "evidence": "LIVE CAPTURE 2026-12-16 (live read 2026-12-16 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-16)): Waukesha County - wi_waukesha_county_owned; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
    "governance": "APPROVED",
@@ -17985,26 +18077,27 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "read by the value-free capture, run 37010171899; finding in data/available_discovery_evidence.csv",
+   "access_note": "production harvester harvest_expansion.py --state WI; last completeness UNKNOWN",
    "county": "Wood",
-   "evidence": "data/available_discovery_pages.csv (web search 2026-10-02): Tax-deeded parcels offered by closed bid that did not sell are offered over the counter at the Treasurer's office",
-   "governance": "REVIEW_REQUIRED",
-   "governance_reason": "Official county page found by web search only; the page, its list format and any reuse terms have not been read, so availability is not established and no publication review has been recorded",
-   "last_checked": "2026-10-02",
-   "legacy_status": "REVIEW_REQUIRED",
-   "name": "Wood County County tax-deeded land offered after a failed sale",
-   "next_action": "See data/available_discovery_evidence.csv. Then: confirm the list states current availability and an identifier column; then publication review and a gated adapter",
-   "origin": "catalog",
-   "publisher": "Wood County Treasurer / Clerk",
+   "evidence": "LIVE CAPTURE 2026-12-27 (live read 2026-12-27 of the publisher's own page and file (docs/new-sources-2026-10-26.md, section 2026-12-27)): Wood County - wi_wood_tax_deed_otc; OWNER DECISION 2026-10-26 (collect and publish every source; legal review pending; INTERIM permission); docs/new-sources-2026-10-26.md",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "2026-12-27",
+   "legacy_status": "APPROVED",
+   "name": "government-held property the source itself offers for acquisition (AVAILABLE)",
+   "next_action": "",
+   "origin": "registry",
+   "publisher": "Wood County",
    "roles": [
-    "acquisition",
     "availability",
-    "discovery"
+    "identity",
+    "lifecycle",
+    "source_date"
    ],
-   "source_id": "wi_wood_tax_deed_otc",
+   "source_id": "WI:Wood:wi_wood_tax_deed_otc",
    "source_type": "GOVERNMENT",
    "state": "WI",
-   "url": "https://www.woodcountywi.gov/Departments/Treasurer/TaxDeed.aspx"
+   "url": "https://woodcountywi.gov/Departments/Treasurer/TaxDeed.aspx"
   },
   {
    "access": "SOURCE_UNAVAILABLE",
@@ -18153,16 +18246,16 @@
    "sources": 207
   },
   "LA": {
-   "APPROVED": 9,
+   "APPROVED": 10,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 3,
    "by_type": {
-    "DOCUMENT": 3,
+    "DOCUMENT": 4,
     "GIS": 3,
     "GOVERNMENT": 5,
     "PUBLIC_NOTICE": 1
    },
-   "sources": 12
+   "sources": 13
   },
   "MI": {
    "APPROVED": 94,
@@ -18188,15 +18281,15 @@
    "sources": 15
   },
   "MO": {
-   "APPROVED": 9,
+   "APPROVED": 10,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
-    "DOCUMENT": 2,
+    "DOCUMENT": 3,
     "GIS": 2,
     "GOVERNMENT": 5
    },
-   "sources": 9
+   "sources": 10
   },
   "NATIONAL": {
    "APPROVED": 3,
@@ -18276,15 +18369,15 @@
    "sources": 1
   },
   "WI": {
-   "APPROVED": 8,
+   "APPROVED": 11,
    "HARD_BLOCKED": 0,
-   "REVIEW_REQUIRED": 4,
+   "REVIEW_REQUIRED": 3,
    "by_type": {
-    "DOCUMENT": 1,
+    "DOCUMENT": 2,
     "GIS": 1,
-    "GOVERNMENT": 10
+    "GOVERNMENT": 11
    },
-   "sources": 12
+   "sources": 14
   },
   "WV": {
    "APPROVED": 0,

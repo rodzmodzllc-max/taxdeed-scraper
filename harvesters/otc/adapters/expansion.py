@@ -1662,9 +1662,127 @@ SOURCE_READ_DAYS.update({c.source_id: LIST_RETRY_READ for c in LIST_RETRY_SOURCE
 SOURCE_READ_EVIDENCE.update({c.source_id: (f"live read {LIST_RETRY_READ} of the publisher's own page and file "
                                            "(docs/new-sources-2026-10-26.md, section 2026-12-22)",) for c in LIST_RETRY_SOURCES})
 
+# New sources round (2026-12-27): lists read live, read-only, that day from the
+# county / parish's own site as taxdeed-scraper/1.0 (counts only; robots.txt
+# read). Owner columns are never mapped; on the line-printed lists the owner
+# sits inside the part of the line the pattern skips.
+
+# Caddo Parish (LA) Public Works - adjudicated property sealed-bid sales. The
+# "Adjudicated Property Details" page links one event page per sale; each links
+# one "Public Notice <n> for <date>" PDF: "Property <n>: - COSTS - $<x>, <legal
+# description> (<Assessor's geographic number>) (<n> day notice)". "No minimum
+# bid is set, and the property shall be sold to the highest bidder"; COSTS are
+# the sale's costs added to a bid, never a price - not mapped. Each notice
+# prints its own bid-opening date (the row's sale date).
+LA_CADDO_ADJUDICATED_BIDS = TabularConfig(
+    source_id="la_caddo_adjudicated_bids", state="LA", county="Caddo",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="auction",
+    columns=ColumnMap(case_no=("GEOGRAPHIC NUMBER",), parcel=("GEOGRAPHIC NUMBER",), legal_desc=("DESCRIPTION",)),
+    amount_kind=AmountKind.NOT_PUBLISHED, id_pattern=r"\d{6}-\d{3}-\d{4}-\d{2}",
+    document_format="pdf_text_blocks", block_start=r"Property \d+:.*",
+    line_pattern=r"Property \d+: - COSTS - \$[\d,]+\.\d{2}, (.+?) \((\d{6}-\s*\d{3}-\s*\d{4}-\s*\d{2})\)\s*\(\d+\s+day\s+notice\)(?:\n.*)?",
+    line_columns=("DESCRIPTION", "GEOGRAPHIC NUMBER"), compact=("case_no", "parcel"),
+    text_id_pattern=r"\d{6}-\d{3}-\d{4}-\d{2}",
+    text_sale_date_pattern=r"sealed bids for the purchase of these properties will begin at [\d:]+\s+[ap]\.?m\.?\s+on\s+\w+,\s+(\w+\s+\d{1,2},\s+\d{4})",
+    list_url="https://caddo.gov/public-works/adjudicated-property-information/",
+    hop_link_pattern=r"/event/adjudicated-property-sealed-bid-sale", document_link_pattern=r"Public-Notice",
+    columns_verified=True, project_user_agent=True,
+    notes="Parish of Caddo adjudicated property: 'it has received a request to sell its tax title interest in certain properties "
+          "due to unpaid taxes' - an opening of sealed bids, 'No minimum bid is set, and the property shall be sold to the "
+          "highest bidder'. Bids in a sealed envelope with the parish's bid form and certified funds for the bid plus the costs "
+          "the notice lists. The parish keeps no master list: a notice covers only parcels someone applied to buy.")
+
+# Greene County (MO) Collector of Revenue - "Properties Available for Sale under
+# RSMo 140.250" (Post-Third Offer), PDF linked as "Post-third List and
+# Application": Owner (never read), Parcel, Location, Description, Tax. Each
+# parcel line prints parcel, location and the tax; the owner's name, when it
+# shares that line, sits before the parcel number and is skipped.
+MO_GREENE_POST_THIRD = TabularConfig(
+    source_id="mo_greene_post_third", state="MO", county="Greene",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("Parcel",), parcel=("Parcel",), address=("Location",), amount=("Tax",)),
+    amount_kind=AmountKind.PUBLISHED_AMOUNT_KIND_UNSPECIFIED, id_pattern=r"\d{2}-\d{2}-\d{2}-\d{3}-\d{3}",
+    document_format="pdf_text_lines",
+    line_pattern=r"(?:.*? )?(\d{2}-\d{2}-\d{2}-\d{3}-\d{3})(?: (.+?))? \$([\d,]+\.\d{2})(?: \*)?",
+    line_columns=("Parcel", "Location", "Tax"),
+    text_id_pattern=r"\d{2}-\d{2}-\d{2}-\d{3}-\d{3}",
+    text_as_of_pattern=r"Updated:\s*(\d{1,2}/\d{1,2}/\d{4})",
+    list_url="https://greenecountymo.gov/collector/tax_sale/", document_link_pattern=r"Post-third List",
+    columns_verified=True, project_user_agent=True,
+    notes="Greene County Collector: 'Properties that have been offered at three consecutive tax sales without bid qualify for "
+          "Post-Third Offer Sales. The Collector may accept bids and sell these properties at any time without public auction.' "
+          "Bids on the Collector's form; the Collector 'will favor bids encompassing the full amount of delinquent taxes owed'. "
+          "Tax = the delinquent taxes the list prints, not a price. Bidder must be a Missouri resident owing no property taxes.")
+
+# Manitowoc County (WI) Public Works - "FOR SALE BY MANITOWOC COUNTY, Class One
+# Notice ... TAX FORECLOSED REAL ESTATE" (s. 75.69), linked from the Foreclosed
+# Property page; the file name changes with each round. Two lines per parcel:
+# "<City|Town|Village> of <name> <parcel> Appraised Value $<x>", then
+# "Parcel <in rem no.> <address>". Sealed bids at no less than the appraised
+# value, due on the date the notice prints.
+WI_MANITOWOC_FORECLOSED = TabularConfig(
+    source_id="wi_manitowoc_tax_foreclosed", state="WI", county="Manitowoc",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=None, record_source="auction",
+    columns=ColumnMap(case_no=("PARCEL",), parcel=("PARCEL",), address=("ADDRESS",), amount=("APPRAISED VALUE",)),
+    amount_kind=AmountKind.MINIMUM_PURCHASE_AMOUNT, id_pattern=r"\d{3}-\d{3}-\d{3}-\d{3}\.\d{2}",
+    document_format="pdf_text_blocks",
+    block_start=r"(?:City|Town|Village) of .+ \d{3}-\d{3}-\d{3}-\d{3}\.\d{2} Appraised Value \$[\d,]+\.\d{2}",
+    line_pattern=r"(?:City|Town|Village) of .+? (\d{3}-\d{3}-\d{3}-\d{3}\.\d{2}) Appraised Value \$([\d,]+\.\d{2})"
+                 r"\nParcel \S+ ([^\n]+)(?:\n.*)?",
+    line_columns=("PARCEL", "APPRAISED VALUE", "ADDRESS"),
+    text_id_pattern=r"\d{3}-\d{3}-\d{3}-\d{3}\.\d{2}",
+    text_sale_date_pattern=r"until\s+\S+\s+on\s+\w+,\s+(\d{2}\.\d{2}\.\d{4})",
+    list_url="https://manitowoccountywi.gov/foreclosedproperty", document_link_pattern=r"Foreclosed Properties for Sale",
+    columns_verified=True, project_user_agent=True,
+    notes="Manitowoc County: tax-deeded lands 'offered for sale ... at a price not less than the appraised value' (s. 75.69). "
+          "Sealed bids at the County Clerk's office, one parcel per bid form, with a 10% good-faith deposit; the balance within "
+          "14 days of approval. Sale date = the bid deadline the notice prints.")
+
+# St. Croix County (WI) Clerk - "Tax Deed Property" page, section "Properties -
+# No Bid Deadline": under a town heading, "PIN# <pin>:", "Description:", the
+# legal description, "Minimum Bid Required:", the figure. Bids with a 10%
+# deposit to the County Clerk; the Tax Deed Committee opens them.
+WI_STCROIX_TAX_DEED = TabularConfig(
+    source_id="wi_stcroix_tax_deed", state="WI", county="St. Croix",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("PIN",), parcel=("PIN",), legal_desc=("DESCRIPTION",), amount=("MINIMUM BID REQUIRED",)),
+    amount_kind=AmountKind.MINIMUM_PURCHASE_AMOUNT, id_pattern=r"\d{3}-\d{4}-\d{2}-\d{3}",
+    text_after=r"Properties\W+No Bid Deadline", block_start=r"PIN# [\d-]+:",
+    line_pattern=r"PIN# ([\d-]+):\nDescription:\n(.+?)\nMinimum Bid Required:\n\$([\d,]+(?:\.\d{2})?)(?:\n.*)?",
+    line_columns=("PIN", "DESCRIPTION", "MINIMUM BID REQUIRED"),
+    list_url="https://sccwi.gov/708/Tax-Deed-Property", columns_verified=True, project_user_agent=True,
+    notes="St. Croix County tax deed property with no bid deadline: a bid on the county's form with a 10% deposit to the County "
+          "Clerk, at or above the minimum bid the page lists; the Tax Deed Committee opens bids at a public hearing. Quit claim "
+          "deed; full payment within 30 days of the award.")
+
+# Wood County (WI) Treasurer - "Tax Deed" page, section "Over the Counter
+# Sales": per parcel its number, "-", the municipality, "Street Address:",
+# "Description:", "Minimum Bid:". Offers on the Treasurer's form at any time;
+# the Executive Committee accepts or rejects them.
+WI_WOOD_TAX_DEED_OTC = TabularConfig(
+    source_id="wi_wood_tax_deed_otc", state="WI", county="Wood",
+    source_authority=SourceAuthority.GOVERNMENT_DIRECT, inventory_type=InventoryType.POST_SALE, record_source="laft",
+    columns=ColumnMap(case_no=("PARCEL",), parcel=("PARCEL",), address=("STREET ADDRESS",), legal_desc=("DESCRIPTION",),
+                      amount=("MINIMUM BID",)),
+    amount_kind=AmountKind.MINIMUM_PURCHASE_AMOUNT, id_pattern=r"\d{5,8}[A-Z]?",
+    text_after=r"Over the Counter Sales", block_start=r"\d{5,8}[A-Z]?",
+    line_pattern=r"(\d{5,8}[A-Z]?)\n-\n[^\n]+\nStreet Address:\n([^\n]+)\nDescription:\n(.+?)\nMinimum Bid:\n"
+                 r"\$([\d,]+\.\d{2})(?:\n.*)?",
+    line_columns=("PARCEL", "STREET ADDRESS", "DESCRIPTION", "MINIMUM BID"),
+    list_url="https://woodcountywi.gov/Departments/Treasurer/TaxDeed.aspx", columns_verified=True, project_user_agent=True,
+    notes="Wood County tax-deeded property sold over the counter: 'The Executive Committee of the Wood County Board will accept "
+          "offers to purchase' on the Treasurer's sale form, 'at any time'; the minimum bid is the page's own figure.")
+
+ROUND_1227_READ = "2026-12-27"
+ROUND_1227_SOURCES = (LA_CADDO_ADJUDICATED_BIDS, MO_GREENE_POST_THIRD, WI_MANITOWOC_FORECLOSED, WI_STCROIX_TAX_DEED,
+                      WI_WOOD_TAX_DEED_OTC)
+SOURCE_READ_DAYS.update({c.source_id: ROUND_1227_READ for c in ROUND_1227_SOURCES})
+SOURCE_READ_EVIDENCE.update({c.source_id: (f"live read {ROUND_1227_READ} of the publisher's own page and file "
+                                           "(docs/new-sources-2026-10-26.md, section 2026-12-27)",) for c in ROUND_1227_SOURCES})
+
 # Owner decision 2026-10-26: every new source of the new-sources sprint (collected and customer-published).
 NEW_SOURCE_IDS = frozenset(c.source_id for c in NEW_EPP_SOURCES + NEW_TABLE_SOURCES + MI_TSI_AUCTIONS + MI_TSI_SURPLUS + OKTR_COUNTY_OWNED
-                           + BIG_COUNTY_SOURCES + LIST_RETRY_SOURCES)
+                           + BIG_COUNTY_SOURCES + LIST_RETRY_SOURCES + ROUND_1227_SOURCES)
 
 
 
@@ -1816,6 +1934,7 @@ class ExpansionSource:
                                   # | "al_transcript" (Alabama 2026-12-07)
                                   # | "linked_document" (Oklahoma oktaxrolls.com 2026-12-10)
                                   # | "pdf_columns" (Beaver PA) | "wp_posts" (Elk PA) - 2026-12-16
+                                  # | "html_text_blocks" (St. Croix / Wood WI) - 2026-12-27
     config: object
     url: str                      # what is fetched
 
@@ -1853,10 +1972,14 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("html_table", WI_DANE_AVAILABLE, WI_DANE_AVAILABLE.list_url),
            ExpansionSource("html_table", WI_DANE_SOLD, WI_DANE_SOLD.list_url),
            ExpansionSource("arcgis", WI_SAUK_OFFER_TO_PURCHASE, WI_SAUK_OFFER_TO_PURCHASE.layer_url),
-           ExpansionSource("linked_document", WI_WAUKESHA_COUNTY_OWNED, WI_WAUKESHA_COUNTY_OWNED.list_url)),
+           ExpansionSource("linked_document", WI_WAUKESHA_COUNTY_OWNED, WI_WAUKESHA_COUNTY_OWNED.list_url),
+           ExpansionSource("linked_document", WI_MANITOWOC_FORECLOSED, WI_MANITOWOC_FORECLOSED.list_url),
+           ExpansionSource("html_text_blocks", WI_STCROIX_TAX_DEED, WI_STCROIX_TAX_DEED.list_url),
+           ExpansionSource("html_text_blocks", WI_WOOD_TAX_DEED_OTC, WI_WOOD_TAX_DEED_OTC.list_url)),
     "MO": (ExpansionSource("csv", MO_STL_LRA, MO_STL_LRA.document_url),
            ExpansionSource("epropertyplus", MO_KC_LANDBANK, MO_KC_LANDBANK.portal),
-           ExpansionSource("linked_document", MO_JEFFERSON_TRUSTEE, MO_JEFFERSON_TRUSTEE.list_url)),
+           ExpansionSource("linked_document", MO_JEFFERSON_TRUSTEE, MO_JEFFERSON_TRUSTEE.list_url),
+           ExpansionSource("linked_document", MO_GREENE_POST_THIRD, MO_GREENE_POST_THIRD.list_url)),
     "OK": (ExpansionSource("html_table", OK_OKLAHOMA_COUNTY_OWNED, OK_OKLAHOMA_COUNTY_OWNED.list_url),
            # url = the county page every run reads; the County Owned file link comes from that page.
            *(ExpansionSource("linked_document", c, c.list_url) for c in OKTR_COUNTY_OWNED)),
@@ -1884,7 +2007,9 @@ SOURCES: dict[str, tuple[ExpansionSource, ...]] = {
            ExpansionSource("pdf_table", MN_CROWWING_OTC, MN_CROWWING_OTC.document_url),
            ExpansionSource("html_table", MN_POLK_FORFEITED, MN_POLK_FORFEITED.list_url)),
     # New Orleans (2026-12-16). East Baton Rouge keeps its own reader (harvest_state_inventory.py, laft job).
-    "LA": (ExpansionSource("csv", LA_NORA_UNCOMMITTED, LA_NORA_UNCOMMITTED.document_url),),
+    "LA": (ExpansionSource("csv", LA_NORA_UNCOMMITTED, LA_NORA_UNCOMMITTED.document_url),
+           # url = the "Adjudicated Property Details" page; each sale's event page links its notice.
+           ExpansionSource("linked_document", LA_CADDO_ADJUDICATED_BIDS, LA_CADDO_ADJUDICATED_BIDS.list_url)),
     "TN": (ExpansionSource("epropertyplus", TN_SHELBY_LANDBANK, TN_SHELBY_LANDBANK.portal),),
     "AZ": (ExpansionSource("browser_csv", AZ_MARICOPA_STATE_CP, AZ_MARICOPA_STATE_CP.list_url),
            ExpansionSource("pdf_table", AZ_MARICOPA_TAX_DEEDED, AZ_MARICOPA_TAX_DEEDED.document_url),

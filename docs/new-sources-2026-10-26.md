@@ -231,3 +231,43 @@ Candidates left after the 187-county retry, each checked live on 2026-12-22 (pla
   parcels); Douglas MN and Miller MO (robots.txt closes the list files to automated reads); Clearfield PA (the tax sale
   list link returns 404; no repository list); Union PA (only the past September 2026 upset list); Escambia AL (the
   State's own list of its tax-delinquent land in the county is already read through `al_ador_transcripts`).
+
+## New sources round, 2026-12-27/28 (thinnest states first)
+
+Owner, 2026-12-28: "work on the sources". Every list below was read live, read-only, on 2026-12-27 from the county or
+parish's own site as `taxdeed-scraper/1.0` (robots.txt read, counts only). Same records as the batches above (INTERIM,
+`INTERNAL_RISK_ACCEPTANCE`, expiring 2027-04-12; `redistribute` never granted). No source states a reuse licence.
+
+| Source | Ledger | Kind | Rows | What is read |
+|---|---|---|---|---|
+| `la_caddo_adjudicated_bids` (Caddo) | Auctions | `linked_document` + `hop_link_pattern` (new) | 36 | The Parish of Caddo's "Adjudicated Property Details" page links one event page per sealed-bid sale; each links its "Public Notice" PDF. One row per "Property N: - COSTS - $x, <legal> (<geographic number>)"; the sale date is the bid opening the notice prints (2027-01-22, 2027-01-27). No minimum bid; COSTS are not a price and are not read. A notice whose date has passed is skipped. |
+| `mo_greene_post_third` (Greene) | Available | `linked_document`, `pdf_text_lines` | 4 | Collector of Revenue "Properties Available for Sale under RSMo 140.250" (post-third offer), updated 10/9/2026. Parcel, location and the delinquent tax; the owner's name before the parcel number is skipped. |
+| `wi_manitowoc_tax_foreclosed` (Manitowoc) | Auctions | `linked_document`, `pdf_text_blocks` | 1 | Class One Notice, 1st round (s. 75.69): sealed bids at no less than the appraised value, due 01.11.2027 (the row's sale date). The file name changes each round; the link is read from the Foreclosed Property page. |
+| `wi_stcroix_tax_deed` (St. Croix) | Available | `html_text_blocks` (new) | 1 | Tax Deed Property page, section "Properties - No Bid Deadline" only: PIN, description, minimum bid required. |
+| `wi_wood_tax_deed_otc` (Wood) | Available | `html_text_blocks` | 1 | Treasurer's Tax Deed page, section "Over the Counter Sales" only (the sealed-bid section is never read as this list). |
+
+**Wyoming (asked: why the harvest stopped on 2026-10-25).** It did not stop: the `expansion` WY leg runs daily and read
+Albany County on 2026-12-27 as EMPTY (`superseded_list`). The county's own pages name the next sale (August 13, 2027);
+the 2026 layer is the finished sale's first list, so all 253 rows are `closed` (never `sold`). The daily successor
+check (`successor_service_pattern`) reports "no later list service published yet". No other Wyoming county posts a
+current list or county-held certificates online (Laramie, Uinta, Carbon, Park, Goshen, Natrona, Sweetwater, Campbell,
+Sheridan, Fremont checked): the lists appear in the newspaper before each summer sale.
+
+Checked and NOT added (nothing bypassed):
+
+| Place | What is there | Decision |
+|---|---|---|
+| Florida: Bradford, Calhoun, Columbia, Dixie, Gulf, Hamilton, Hardee, Holmes, Madison (+ DeSoto, Wakulla) | Lands Available pages state an empty list (Gulf dated 2026-12-15; Holmes February 2026; Bradford April 2026) | Nothing to read; re-check |
+| Florida: Collier, Gilchrist, Jefferson, Lafayette, Liberty | No Lands Available page (Collier's list browser loops a cookie check; Jefferson's file is upcoming sales, labelled blocks) | Re-check |
+| Florida: Okeechobee, St. Johns | Lands Available only through the Pioneer TaxSmart portal | Not a list file |
+| Florida: Baker, Union, Glades | 403 (Glades' link goes to a municode document that answers 403) | Records request |
+| Cass MN | Over-the-counter PDFs are on cassweb, but every page of the county's own site answers 403 | Not read |
+| Anoka MN | Notice of 4 parcels; the January 7-14 resale covers only those unsold in November, and the notice does not say which | Not read (would guess) |
+| Park, Teller, Larimer CO | County-held lien lists dated December 2024 / December 2025 | Stale; re-check after the 2026 lists post |
+| Newberry SC | FLC list "Updated June 2025", about 3 rows | Stale |
+| Montgomery, Blount, Anderson TN | Lists of sales already held; next lists about a month before each sale | Re-check |
+| Calcasieu Parish, City of Monroe LA; Kershaw, Dorchester SC; Conejos CO; Lyon MN; Marathon, Fond du Lac WI; Apache, Gila, Santa Cruz, Coconino AZ | 403 | Records request |
+| Oklahoma: Canadian, Rogers, Grady, Mayes | Lists only on oktaxrolls.com (403 to automated reads) | Not read |
+| Laurens SC | laurenscounty.us redirects to an unrelated site | Not followed |
+| Outagamie, Eau Claire, Winnebago, Jefferson WI; Morrison, Olmsted, Waseca MN; Garfield, Mesa, Jefferson, Delta CO; Madison TN; Livingston, St. John LA | Sales only on a vendor host | Excluded |
+| Oneida WI | Last round's bids closed 2026-07-31 | Re-check next round |
