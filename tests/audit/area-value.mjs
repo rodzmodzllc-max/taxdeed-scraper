@@ -33,16 +33,13 @@ async function openRecord(pg, pid) {
   return pg.evaluate(() => { const r = document.querySelector('.detail-area[data-area]'); return r ? r.innerText : null; });
 }
 
-// 1. Cards: nothing about ZIP value, in every look; the plain lines stay.
+// 1. Cards: nothing about ZIP value and no plain lines, in every look.
 for (const [look, hash] of [['classic', '#/auctions'], ['classic', '#/lands'], ['merged', '#/lands'], ['merged', '#/auctions']]) {
   const pg = await open(`index.html?look=${look}&areavalue=1${hash}`);
   check(`noZipValueOnCards_${look}_${hash.slice(2)}`, !(await cardZip(pg)), null);
   if (look === 'classic' && hash === '#/auctions') {
-    const plain = await pg.evaluate(() => [...document.querySelectorAll('.prop-card .card-plain')].map(e => e.innerText).join('\n'));
-    check('plainHowToBuyLine', /How to buy/i.test(plain) && /Bid at the/i.test(plain), plain);
-    const t = await pg.evaluate(() => { const c = document.querySelector('.prop-card[data-pid="p12"] .card-plain'); return c ? c.innerText : null; });
-    check('ownerTypeTrust', !!t && /Owner type\s*Trust/i.test(t) && !/SMITH/.test(t), t);
-    check('floodPlainHighRisk', !!t && /High flood risk: FEMA zone AE/.test(t), t);
+    // Owner, 2026-12-27: no flood, owner-type or how-to-buy lines on the card face; the record has them.
+    check('noPlainLinesOnCards', await pg.evaluate(() => document.querySelectorAll('.prop-card .card-plain, .xt-plain').length === 0), null);
   }
   await pg.close();
 }

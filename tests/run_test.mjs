@@ -125,6 +125,8 @@ async function newPage(opts) {
     status: 200, contentType: 'text/html', body: '<!doctype html><title>embed stubbed by the suite</title>' }));
   // Cloudflare Web Analytics beacon (2026-12-02): the sandbox cannot reach it, so serve an empty script.
   await raw.route(/static\.cloudflareinsights\.com/, route => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  // Sign-in page moving cards (back 2026-12-27): no public example file in the fixture, so the strip stays off.
+  await raw.route(/\/storage\/v1\/object\/public\/public-listings\//, route => route.fulfill({ status: 404, body: '' }));
   const pg = new Proxy(raw, {
     get(target, prop) {
       const v = Reflect.get(target, prop, target);
@@ -2463,7 +2465,7 @@ await fpFailPage.close();
     const reset = await gateText(bp);
     results.brandGate[file] = {
       tagline: ((await bp.locator('#authGate .auth-tagline').first().textContent()) || '').trim(),
-      sub: /follow each county's steps to buy\. Free to use today\./.test(login),
+      sub: file === 'index.html' ? !/follow each county's steps to buy/.test(login) : /follow each county's steps to buy\. Free to use today\./.test(login), // owner 2026-12-27: home page keeps the one-line promise only
       loginNoState: !STATE_WORDS.test(login),
       signupNoState: !STATE_WORDS.test(signup),
       resetNoState: !STATE_WORDS.test(reset),
