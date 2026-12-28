@@ -676,6 +676,7 @@ EXPANSION_PUBLISHERS: dict[str, tuple[str, str]] = {
     # STATEWIDE only, here and in the database), published by the Department of Revenue.
     "al_ador_transcripts": ("COUNTY", "Alabama Department of Revenue, Property Tax Division"),
     "la_nora_uncommitted": ("MUNICIPALITY", "New Orleans Redevelopment Authority"),
+    "la_caddo_adjudicated_bids": ("PARISH", "Parish of Caddo"),
     "pa_philadelphia_lama_available": ("MUNICIPALITY", "City of Philadelphia / Philadelphia Land Bank"),
 }
 

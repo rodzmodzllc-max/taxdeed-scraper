@@ -1411,9 +1411,9 @@ const LEDGERS = {
       empty: "No Texas sales match. Texas listings are read daily; the Home page's data-sources line shows when the last read completed. Try clearing filters."
     },
     la: {
-      sub: "No Louisiana auction source is tracked.",
-      how: "Louisiana tax sales are not harvested by this app.",
-      empty: "No Louisiana auctions are tracked. Louisiana coverage is East Baton Rouge's adjudicated-property list and the New Orleans Redevelopment Authority's inventory (see Available)."
+      sub: "Adjudicated property the Parish of Caddo offers at its sealed-bid sales, from the parish's own public notices (one notice per sale; each lists the parcels someone applied to buy).",
+      how: "Caddo: submit a sealed bid on the parish's bid form with certified funds for the bid plus the costs the notice lists, before 9:00 a.m. on the bid-opening date. No minimum bid is set; the parish sells its tax title to the highest bidder. Louisiana parish tax sales themselves are not harvested.",
+      empty: "No Louisiana sales match. Louisiana auction coverage is the Parish of Caddo's adjudicated property sealed-bid notices; between notices there is nothing to show."
     }
   },
   laft: {
@@ -1503,9 +1503,9 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Colorado sale accounts match. Colorado auction coverage is Saguache County's tax lien sale list, Morgan County's Treasurer's deed option auctions and, when the county posts it for the dated sale, Douglas County's advertised tax lien sale list."
     },
     "WI": {
-      "sub": "Tax deeded property Dane County offers by bid on its own auction page, and Green County's tax deed sales by sealed bid (current sales, and previous sales with the sale price the county published).",
-      "how": "Dane: submit a bid on the county's bid form by the parcel's bid-due date; the county awards only bids at or above the appraised value, shown as the minimum bid. Green: submit a sealed bid on the county's bid form to the County Clerk; the figure shown is the county's minimum bid, and a previous sale shows the published sale price.",
-      "empty": "No Wisconsin tax deed sales match. Wisconsin coverage is Dane County's tax deed auction page and Green County's tax deed sale page; each states when it has no current sales."
+      "sub": "Tax deeded property Dane County offers by bid on its own auction page, Green County's tax deed sales by sealed bid (current sales, and previous sales with the sale price the county published), and Manitowoc County's tax foreclosed real estate offered by sealed bid.",
+      "how": "Dane: submit a bid on the county's bid form by the parcel's bid-due date; the county awards only bids at or above the appraised value, shown as the minimum bid. Green: submit a sealed bid on the county's bid form to the County Clerk; the figure shown is the county's minimum bid, and a previous sale shows the published sale price. Manitowoc: a sealed bid per parcel with a 10% deposit to the County Clerk by the deadline its notice states, at or above the appraised value shown.",
+      "empty": "No Wisconsin tax deed sales match. Wisconsin coverage is Dane County's tax deed auction page, Green County's tax deed sale page and Manitowoc County's foreclosed property notice."
     },
     "MO": {
       "sub": "No Missouri auction source is tracked.",
@@ -1565,14 +1565,14 @@ const EXPANSION_LEDGER_COPY = {
       "empty": "No Colorado post-sale available records are tracked. Colorado coverage is the Saguache, Morgan and Douglas county sale lists (see Auctions) and the Morgan, Douglas, Weld, Clear Creek, Lake, Arapahoe, El Paso and Alamosa county-held certificates (see Liens & Certificates)."
     },
     "WI": {
-      "sub": "Tax-foreclosed parcels Sauk County offers by Offer to Purchase after its sealed-bid sale, from the county's own map layer, and county-owned property Waukesha County lists for purchase.",
-      "how": "Sauk: send the County Treasurer an Offer to Purchase form with a money order or cashier's check for the full offer, which must meet or exceed the appraised value the county sets; no price is published per parcel. The county asks buyers to verify a parcel is still available with the Treasurer first. Waukesha: a letter of offer to the Treasurer for no less than the appraised value shown; the Tax Deed Committee approves.",
-      "empty": "No Wisconsin available parcels match. Wisconsin Available coverage is Sauk County's tax foreclosure property offered by Offer to Purchase and Waukesha County's county-owned property for sale."
+      "sub": "Tax-foreclosed parcels Sauk County offers by Offer to Purchase after its sealed-bid sale, from the county's own map layer, county-owned property Waukesha County lists for purchase, St. Croix County tax deed property with no bid deadline, and Wood County tax deed property sold over the counter.",
+      "how": "Sauk: send the County Treasurer an Offer to Purchase form with a money order or cashier's check for the full offer, which must meet or exceed the appraised value the county sets; no price is published per parcel. The county asks buyers to verify a parcel is still available with the Treasurer first. Waukesha: a letter of offer to the Treasurer for no less than the appraised value shown; the Tax Deed Committee approves. St. Croix: a bid on the county's form with a 10% deposit to the County Clerk, at or above the minimum bid shown. Wood: an offer on the Treasurer's sale form at any time, at or above the minimum bid shown; the Executive Committee decides.",
+      "empty": "No Wisconsin available parcels match. Wisconsin Available coverage is Sauk County's tax foreclosure property offered by Offer to Purchase, Waukesha County's county-owned property for sale, and St. Croix and Wood County tax deed property."
     },
     "MO": {
-      "sub": "Parcels the St. Louis Land Reutilization Authority lists as Available in its own inventory (City of St. Louis open data; only rows whose own status reads 'Available'), the Land Bank of Kansas City, Missouri's published inventory, and property the Jefferson County Delinquent Tax Trustee holds for sale.",
-      "how": "Jefferson County: send the Trustee a bid form at any time of year; the figure shown is the taxes owed, before fees. St. Louis: the inventory publishes no price and no per-parcel purchase link. Ask the Land Reutilization Authority (St. Louis Development Corporation) how to apply for a parcel; no application process has been verified here yet.",
-      "empty": "No Missouri available parcels match. Missouri coverage is the City of St. Louis Land Reutilization Authority inventory, the Land Bank of Kansas City's portal and the Jefferson County Trustee's list."
+      "sub": "Parcels the St. Louis Land Reutilization Authority lists as Available in its own inventory (City of St. Louis open data; only rows whose own status reads 'Available'), the Land Bank of Kansas City, Missouri's published inventory, property the Jefferson County Delinquent Tax Trustee holds for sale, and Greene County's post-third offer list (parcels offered at three tax sales without a bid).",
+      "how": "Jefferson County: send the Trustee a bid form at any time of year; the figure shown is the taxes owed, before fees. Greene County: send the Collector the bid form with payment and recording fees; the figure shown is the delinquent taxes the list prints, and the Collector favors bids covering them. St. Louis: the inventory publishes no price and no per-parcel purchase link. Ask the Land Reutilization Authority (St. Louis Development Corporation) how to apply for a parcel; no application process has been verified here yet.",
+      "empty": "No Missouri available parcels match. Missouri coverage is the City of St. Louis Land Reutilization Authority inventory, the Land Bank of Kansas City's portal, the Jefferson County Trustee's list and Greene County's post-third offer list."
     },
     "OK": {
       "sub": "County-owned property Oklahoma county treasurers list for sale: Oklahoma County's list ('Once the County owns these properties, they can be purchased by the public through a bidding process.') and the County Owned lists the Pittsburg, Garvin, Le Flore, Ottawa, Caddo and Mayes county treasurers post on oktaxrolls.com.",
@@ -1738,6 +1738,9 @@ var AVAILABLE_PROGRAMS = {
   pa_blair_repository: "Repository (unsold at tax sale)",
   pa_dauphin_repository: "Repository (unsold at tax sale)",
   pa_mercer_repository: "Repository (unsold at tax sale)",
+  mo_greene_post_third: "Post-third offer property (unsold at three tax sales)",
+  wi_stcroix_tax_deed: "County tax deed property for sale",
+  wi_wood_tax_deed_otc: "County tax deed property (over the counter)",
   mo_jefferson_county_trustee: "Delinquent Tax Trustee property",
   mi_lake_county_landbank: "Land bank property",
   wi_waukesha_county_owned: "County-owned property for sale",
@@ -4293,6 +4296,11 @@ const HARVESTER_SOURCE_NAMES = {
   pa_dauphin_repository: "Dauphin County Tax Claim Bureau - Repository List (PDF)",
   pa_monroe_repository_auction: "Monroe County Tax Claim Bureau - Repository Listing (PDF)",
   pa_mercer_repository: "Mercer County Tax Claim Bureau - Repository List (PDF)",
+  la_caddo_adjudicated_bids: "Parish of Caddo - adjudicated property sealed-bid sale notices (PDF)",
+  mo_greene_post_third: "Greene County Collector of Revenue - Post-Third Offer list (PDF)",
+  wi_manitowoc_tax_foreclosed: "Manitowoc County - tax foreclosed real estate for sale (PDF)",
+  wi_stcroix_tax_deed: "St. Croix County - Tax Deed Property page",
+  wi_wood_tax_deed_otc: "Wood County Treasurer - Tax Deed page (over the counter)",
   mo_jefferson_county_trustee: "Jefferson County Delinquent Tax Trustee - Trustee Property List (PDF)",
   mi_lake_county_landbank: "Lake County Land Bank Authority - property catalog (PDF)",
   wi_waukesha_county_owned: "Waukesha County Treasurer - county-owned property for sale (PDF)",
@@ -17017,6 +17025,8 @@ const SOURCE_ID_LEDGERS = {
   co_el_paso_county_held_liens: ["certificate"], co_arapahoe_county_held_liens: ["certificate"],
   co_alamosa_county_held_liens: ["certificate"], co_lake_county_held_certificates: ["certificate"],
   az_greenlee_otc_liens: ["certificate"], pa_dauphin_repository: ["laft"], pa_monroe_repository_auction: ["auction"], pa_mercer_repository: ["laft"], mo_jefferson_county_trustee: ["laft"],
+  la_caddo_adjudicated_bids: ["auction"], mo_greene_post_third: ["laft"], wi_manitowoc_tax_foreclosed: ["auction"],
+  wi_stcroix_tax_deed: ["laft"], wi_wood_tax_deed_otc: ["laft"],
   mi_lake_county_landbank: ["laft"], wi_waukesha_county_owned: ["laft"],
   co_weld_county_held_liens: ["certificate"], co_clear_creek_county_held_liens: ["certificate"],
   az_lapaz_tax_deeded_land: ["laft"], pa_erie_repository: ["laft"], pa_schuylkill_repository: ["laft"],
@@ -22123,6 +22133,8 @@ var AUCTION_SALE_KINDS = {
   wy_albany_tax_sale: { kind: "Tax lien sale", lien: true, how: "Wyoming's tax sale sells a tax lien certificate on the parcel, not the land. The County Treasurer's sale page states registration and payment." },
   co_morgan_treasurer_deed_auctions: { kind: "Treasurer's deed option auction", option: true, how: "The county auctions an option for a Treasurer's deed on an unredeemed certificate; the Treasurer's page states the auction date and terms." },
   wi_dane_tax_deed_auction: { kind: "Tax deed sale (sealed bid)", how: "Submit a bid on the county's bid form by the bid-due date; only bids at or above the appraised value are awarded." },
+  wi_manitowoc_tax_foreclosed: { kind: "Tax deed sale (sealed bid)", how: "Submit a sealed bid on the county's bid form, one parcel per form, with a 10% good-faith deposit, to the County Clerk by the deadline the notice states; bids below the appraised value are rejected." },
+  la_caddo_adjudicated_bids: { kind: "Adjudicated property sale (sealed bid)", how: "Submit a sealed bid on the parish's bid form with certified funds for the bid plus the costs the notice lists, before 9:00 a.m. on the bid-opening date. No minimum bid is set; the parish sells its tax title to the highest bidder." },
   wi_green_tax_deed_sales: { kind: "Tax deed sale (sealed bid)", how: "Submit a sealed bid on the county's bid form to the County Clerk by the date the sale page states." },
   sc_york_tax_sale: { kind: "County tax sale", how: "Bid in person at the county's tax sale; the opening bid is all delinquent taxes, penalties and costs plus the current year's taxes, paid in full on the day. A redemption period for the former owner may apply (South Carolina's redemption law has not been verified here)." },
   sc_horry_tax_sale: { kind: "County tax sale", how: "Bid at the county's open-bid tax sale; its Tax Sale Information document states registration and payment. A redemption period for the former owner may apply (South Carolina's redemption law has not been verified here)." },

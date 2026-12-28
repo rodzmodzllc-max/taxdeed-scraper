@@ -116,7 +116,9 @@ def test_g01_the_registry_row_is_the_owner_decision_on_the_live_evidence():
     assert "36752875012" in row.evidence_ref and "PUBLIC_DOMAIN" in row.evidence_ref
     assert row.publishing_unit == "PARISH" and row.amount_kind == "NOT_PUBLISHED" and not row.purchase_url
     # + New Orleans (the Redevelopment Authority's CC0 open data, 2026-12-16); nothing else in LA is runnable.
-    assert [r.source_id for r in csr.load_registry() if r.state == "LA"] == ["la_ebr_adjudicated", "la_nora_uncommitted"]
+    # + Caddo Parish's sealed-bid notices (AUCTIONS, 2026-12-28).
+    assert [r.source_id for r in csr.load_registry() if r.state == "LA"] == ["la_caddo_adjudicated_bids", "la_ebr_adjudicated",
+                                                                             "la_nora_uncommitted"]
     assert states.PRODUCTION_STATES == frozenset({"FL", "TX", "LA", "MI", "WY", "SC", "CO", "WI", "MO", "OK", "PA", "MN", "TN", "AZ", "AL"})
     assert LA.APPROVED_LICENSE_ID == "PUBLIC_DOMAIN"
 

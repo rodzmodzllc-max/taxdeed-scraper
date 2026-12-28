@@ -207,8 +207,9 @@ def test_acquisition_unit_counts_after_the_sprint():
     # 2026-12-23: Erie and Schuylkill PA VERIFIED from their bureaus' own repository terms (NOT_FOUND -> VERIFIED).
     # 2026-12-16 (big-county lists): + 8 AVAILABLE units - five Pennsylvania bureaus' processes and NORA verified.
     # 2026-12-22: + Mercer PA (its repository terms are a verified evidence row).
-    assert len(ACQ["status"]) == 196 + 67 + 1 + 6 + 7 + 8 + 4 + 1 and by == {"VERIFIED": 31 + 67 + 6 + 4 + 1 + 2,   # Alabama (2026-12-07): one process, 67 counties
-                                                                 "NEEDS_REVIEW": 11 + 1, "UNAVAILABLE": 6, "NOT_FOUND": 148 + 1 + 6 + 7 + 1 - 2}   # + Maricopa tax-deeded land (2026-11-30): its Parcel Offer Form is a verified registry purchase document; + Sauk WI (2026-12-01, verified evidence row)
+    # 2026-12-28: + Greene MO, St. Croix and Wood WI (NOT_FOUND: no acquisition page recorded yet).
+    assert len(ACQ["status"]) == 196 + 67 + 1 + 6 + 7 + 8 + 4 + 1 + 3 and by == {"VERIFIED": 31 + 67 + 6 + 4 + 1 + 2,   # Alabama (2026-12-07): one process, 67 counties
+                                                                 "NEEDS_REVIEW": 11 + 1, "UNAVAILABLE": 6, "NOT_FOUND": 148 + 1 + 6 + 7 + 1 - 2 + 3}   # + Maricopa tax-deeded land (2026-11-30): its Parcel Offer Form is a verified registry purchase document; + Sauk WI (2026-12-01, verified evidence row)
 
 
 # ------------------------------------------------------------------ A2 county procedure rules
@@ -268,11 +269,11 @@ def test_gap_queue_is_generated_from_the_records_and_pinned():
     doc = json.loads((ROOT / "data/current_state/gap-queue.json").read_text(encoding="utf-8"))
     assert doc == GQ.build()
     # 46 before the 2026-10-26 LRA / Ramsey / Fayette reads; then the PBFCM / MVBA and county-source units of the same day.
-    assert doc["denominators"]["acquisition_units"] == 196 + 67 + 1 + 6 + 7 + 8 + 4 + 1 and doc["denominators"]["acquisition_unresolved"] == 165 + 1 + 6 + 7 + 2 - 2   # - Erie and Schuylkill PA (2026-12-23); + 15 new-sources units; + Greenville SC (2026-12-10)
+    assert doc["denominators"]["acquisition_units"] == 196 + 67 + 1 + 6 + 7 + 8 + 4 + 1 + 3 and doc["denominators"]["acquisition_unresolved"] == 165 + 1 + 6 + 7 + 2 - 2 + 3   # - Erie and Schuylkill PA (2026-12-23); + 15 new-sources units; + Greenville SC (2026-12-10)
     assert doc["denominators"]["state_ledger_units"] == 45   # + Arizona's three ledgers (2026-11-30), Alabama's (2026-12-07)
     assert set(doc["summary"]["by_category"]) <= set(GQ.CATEGORIES)
     # one queue entry per unresolved acquisition unit plus one per non-current state x ledger unit.
-    assert sum(doc["summary"]["by_category"].values()) == len(doc["units"]) == 165 + 33 + 1 + 6 + 7 + 2 - 2   # + 7 Oklahoma county-owned lists (2026-12-10); + Greenville SC (2026-12-10); + Alabama's three units (2026-12-07); + Arizona's three state x ledger units (2026-11-30); + 37 PBFCM / MVBA vendor counties (2026-11-30)
+    assert sum(doc["summary"]["by_category"].values()) == len(doc["units"]) == 165 + 33 + 1 + 6 + 7 + 2 - 2 + 3   # + Greene MO, St. Croix and Wood WI (2026-12-28); + 7 Oklahoma county-owned lists (2026-12-10); + Greenville SC (2026-12-10); + Alabama's three units (2026-12-07); + Arizona's three state x ledger units (2026-11-30); + 37 PBFCM / MVBA vendor counties (2026-11-30)
     for u in doc["units"]:
         assert u["category"] in GQ.CATEGORIES and u["next_action"] and u["source_accessible"] and "reason" in u
         assert u["completable_now"] == (u["category"] == "A")

@@ -439,14 +439,15 @@
   {
    "candidates": [],
    "last_reads": {
-    "UNKNOWN": 3
+    "UNKNOWN": 4
    },
    "production_counties": [
+    "Greene",
     "Jackson",
     "Jefferson",
     "St. Louis City"
    ],
-   "production_sources": 3,
+   "production_sources": 4,
    "rejected": [],
    "research": {},
    "state": "MO",
@@ -945,28 +946,18 @@
      "read_at": "2026-10-02T13:01:21Z",
      "source_id": "wi_marathon_tax_deed_property",
      "url": "https://www.marathoncounty.gov/services/tax-deed-property"
-    },
-    {
-     "access": "ACCESSIBLE",
-     "availability": "NOT_ESTABLISHED",
-     "county": "Wood",
-     "governance": "REVIEW_REQUIRED",
-     "identifier_confirmed": false,
-     "name": "Wood County County tax-deeded land offered after a failed sale",
-     "publication_review": "",
-     "read_at": "2026-10-02T13:01:20Z",
-     "source_id": "wi_wood_tax_deed_otc",
-     "url": "https://www.woodcountywi.gov/Departments/Treasurer/TaxDeed.aspx"
     }
    ],
    "last_reads": {
-    "UNKNOWN": 2
+    "UNKNOWN": 4
    },
    "production_counties": [
     "Sauk",
-    "Waukesha"
+    "St. Croix",
+    "Waukesha",
+    "Wood"
    ],
-   "production_sources": 2,
+   "production_sources": 4,
    "rejected": [],
    "research": {
     "checked_on": "2026-10-02",

@@ -115,6 +115,11 @@ NEW_SOURCE_HOSTS = {   # new-sources sprint 2026-10-26 (owner decision; docs/new
     "pa_dauphin_repository": "https://www.dauphincounty.gov/",
     "pa_monroe_repository_auction": "https://www.monroecountypa.gov/",
     "pa_mercer_repository": "https://www.mercercountypa.gov/",
+    "la_caddo_adjudicated_bids": "https://caddo.gov/",                       # new sources round 2026-12-27
+    "mo_greene_post_third": "https://greenecountymo.gov/",
+    "wi_manitowoc_tax_foreclosed": "https://manitowoccountywi.gov/",
+    "wi_stcroix_tax_deed": "https://sccwi.gov/",
+    "wi_wood_tax_deed_otc": "https://woodcountywi.gov/",
     "mo_jefferson_county_trustee": "https://www.jeffcomo.gov/",
     "mi_lake_county_landbank": "https://lakecountymi.gov/",
     "wi_waukesha_county_owned": "https://www.waukeshacounty.gov/",

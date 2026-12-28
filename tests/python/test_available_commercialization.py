@@ -437,7 +437,7 @@ def test_x01_fl_tx_al_ar_la_az_regressions():
         assert len(rows) == 1 and rows[0].source_id == sid and rows[0].ledger_set == {ledger} and not rows[0].runnable
         assert rows[0].publication_status == "UNREVIEWED" and rows[0].purchase_path_mode in ("", "online_instructions", "application")
     # LA (activated 2026-09-30): one production row, reviewed APPROVED, runnable, no purchase path.
-    la = [r for r in ROWS if r.state == "LA" and r.source_id != "la_nora_uncommitted"]   # + New Orleans: test_big_county_lists_2026_12_16.py
+    la = [r for r in ROWS if r.state == "LA" and r.source_id not in ("la_nora_uncommitted", "la_caddo_adjudicated_bids")]   # + New Orleans: test_big_county_lists_2026_12_16.py; + Caddo: test_new_sources_2026_12_28.py
     assert len(la) == 1 and la[0].source_id == "la_ebr_adjudicated" and la[0].ledger_set == {"AVAILABLE"} and la[0].runnable
     assert la[0].publication_status == "APPROVED" and la[0].governance_status == "APPROVED" and not la[0].purchase_url
     # The frontend withholds by the propagated column and counts, never silently.

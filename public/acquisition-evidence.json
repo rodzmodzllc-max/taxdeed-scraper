@@ -3751,6 +3751,17 @@
   },
   {
    "state": "MO",
+   "source_id": "mo_greene_post_third",
+   "county": "Greene",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "county_treasurer",
+   "authority": "Greene County Collector of Revenue",
+   "scope": "source"
+  },
+  {
+   "state": "MO",
    "source_id": "mo_jefferson_county_trustee",
    "county": "Jefferson",
    "status": "VERIFIED",
@@ -5257,6 +5268,17 @@
   },
   {
    "state": "WI",
+   "source_id": "wi_stcroix_tax_deed",
+   "county": "St. Croix",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "county_clerk",
+   "authority": "St. Croix County Clerk",
+   "scope": "source"
+  },
+  {
+   "state": "WI",
    "source_id": "wi_waukesha_county_owned",
    "county": "Waukesha",
    "status": "VERIFIED",
@@ -5266,6 +5288,17 @@
    "authority_type": "county_treasurer",
    "authority": "Waukesha County Treasurer",
    "path_type": "county_instructions",
+   "scope": "source"
+  },
+  {
+   "state": "WI",
+   "source_id": "wi_wood_tax_deed_otc",
+   "county": "Wood",
+   "status": "NOT_FOUND",
+   "basis": "search_index",
+   "reason": "No official acquisition page identified yet",
+   "authority_type": "county_treasurer",
+   "authority": "Wood County Treasurer",
    "scope": "source"
   }
  ]

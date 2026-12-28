@@ -57,7 +57,9 @@ def test_registry_permissions_ledgers_and_no_redistribution():
 
 
 def test_only_orleans_is_read_by_the_louisiana_expansion_leg():
-    assert [(s.config.source_id, s.config.county) for s in EX.SOURCES["LA"]] == [("la_nora_uncommitted", "Orleans")]
+    # 2026-12-28: Caddo Parish's sealed-bid notices joined the leg (East Baton Rouge stays in the laft job).
+    assert [(s.config.source_id, s.config.county) for s in EX.SOURCES["LA"]] == [("la_nora_uncommitted", "Orleans"),
+                                                                                  ("la_caddo_adjudicated_bids", "Caddo")]
     wf = (ROOT / ".github/workflows/harvest-and-sync.yml").read_text(encoding="utf-8")
     assert "TN, AZ, AL, LA]" in wf and wf.count("pdfplumber openpyxl xlrd") == 2
 
