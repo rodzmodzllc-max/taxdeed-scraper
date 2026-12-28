@@ -565,8 +565,6 @@ function availableCard(p, api, i, headTrail) {
         <div class="xt-fig xt-fig-main"><span class="xt-lbl">${api.esc(amt.label)}</span><span class="xt-num-row"><span class="xt-num${amt.state === "not_published" ? " np" : ""}">${api.esc(amt.text)}</span>${amountNoteHtml(note, api)}</span></div>
         <div class="xt-fig">${valueLabelHtml(pf, api)}<span class="xt-num xt-num-s${pf.value ? "" : " np"}">${api.esc(pf.value || "Not published")}</span></div>
       </div>
-      ${typeof api.mrvHtml === "function" ? api.mrvHtml(p, "xt-mrv") : ""}
-      ${typeof api.cardPlainLinesHtml === "function" ? api.cardPlainLinesHtml(p, "xt-plain", { how: false }) : ""}
       ${headTrail && trail === headTrail ? "" : trail}
       <div class="xt-actions">${openBtn(p, api, "xt-btn-primary xt-sage")}${listingBtn(p, api)}${watchBtn(p, api)}</div>
     </div>

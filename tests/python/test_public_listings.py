@@ -300,7 +300,8 @@ def test_the_sign_in_page_reads_the_counters_and_types_no_number():
         assert "Every county tax sale list, verified, in one search." in html and "early access" not in html, page
     app = (REPO / "public/app.js").read_text(encoding="utf-8")
     # Owner, 2026-12-24: signed-out visitors see no properties and no live counts.
-    assert not re.search(r"^installHomeStats\(\);", app, re.M) and not re.search(r"^installSignupPreview\(\);", app, re.M)
+    # Owner, 2026-12-27: the moving cards are back; the live counts stay off.
+    assert not re.search(r"^installHomeStats\(\);", app, re.M) and re.search(r"^installSignupPreview\(\);", app, re.M)
 
 
 def test_under_half_counts_comparable_amounts_and_never_publishes_the_value():

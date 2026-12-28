@@ -175,11 +175,18 @@ check('soldFailureSaysSo', (await (await open('listings/florida-sold-prices.html
     await pg.goto(root + page + '?authtest=1', { waitUntil: 'load' }); await pg.waitForTimeout(1500);
     return pg;
   };
-  // Owner, 2026-12-24: signed-out visitors see no properties - even with a fresh file.
-  for (const page of ['index.html', 'tx.html', 'la.html']) for (const w of [390, 1280]) {
-    const pg = await signIn(w, '', page);
-    check('previewNeverShown ' + page + ' ' + w, !(await pg.locator('#authStrip').isVisible()) && await pg.locator('#authGate .ap-card').count() === 0
-      && !(await pg.locator('.auth-preview-note').isVisible()) && !(await pg.locator('#authStats').isVisible()));
+  // Owner, 2026-12-27: the moving cards are back (live counts stay off); nothing from a dated or passed row, no address.
+  for (const page of ['index.html', 'tx.html', 'la.html']) {
+    const pg = await signIn(390, '', page);
+    check('previewOnPhone ' + page, await pg.locator('#authStrip .ap-card').count() > 0 && await pg.locator('#authStrip').isVisible() && !(await pg.locator('#authStats').isVisible()));
+    check('previewHasNoAddress ' + page, !/TEST ST|example\.gov|Dated|Passed/.test(await pg.locator('#authGate').innerHTML()) && !(await pg.evaluate(() => window.__x)));
+    check('previewNoSidewaysScroll ' + page, await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  const wide = await signIn(1280);
+  check('previewOnDesktop', await wide.locator('.auth-preview .ap-col').count() === 3 && /Real properties/i.test(await wide.locator('.auth-preview-note').innerText()));
+  for (const how of ['down', 'old']) {
+    const ph = await signIn(390, how), dk = await signIn(1280, how);
+    check('previewGone ' + how, !(await ph.locator('#authStrip').isVisible()) && await dk.locator('.auth-preview .ap-card').count() === 0 && !(await dk.locator('.auth-preview-note').isVisible()));
   }
 }
 // The minimal sample pages (owner, 2026-12-24): a few cards, then one sign-up button that is in view without scrolling
