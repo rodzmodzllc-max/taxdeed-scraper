@@ -23669,7 +23669,7 @@ function installSignupPreview() {
     li.dataset.ledger = c.ledger === "auction" ? "auction" : "available";
     if (/^https:\/\//.test(String(c.photo || ""))) {
       const img = document.createElement("img");
-      img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.src = c.photo;
+      img.alt = ""; img.loading = "eager"; img.decoding = "async"; img.src = c.photo;
       img.addEventListener("error", () => img.remove());
       ph.append(img);
     }
@@ -23698,7 +23698,8 @@ function installSignupPreview() {
       const c = ((s && s.listings) || []).find(x => Number(x.amount) > 0 && x.amount_label && x.county && !x.dated_list && !(x.sale_date && String(x.sale_date) < today));
       return c && { ...c, st, amount: Number(c.amount) };
     }).filter(Boolean);
-    const pictured = priced.filter(c => c.photo), all = pictured.length >= 6 ? pictured : priced;
+    // Owner, 2026-12-27: the moving cards show a picture - only pictured examples when there are at least 4.
+    const pictured = priced.filter(c => c.photo), all = pictured.length >= 4 ? pictured : priced;
     if (all.length < 4) return off();
     strip.querySelector(".auth-strip-view").replaceChildren(track(all));
     strip.classList.add("on");
