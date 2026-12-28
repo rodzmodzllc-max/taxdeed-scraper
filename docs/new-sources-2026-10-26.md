@@ -267,6 +267,7 @@ Checked and NOT added (nothing bypassed):
 | Newberry SC | FLC list "Updated June 2025", about 3 rows | Stale |
 | Montgomery, Blount, Anderson TN | Lists of sales already held; next lists about a month before each sale | Re-check |
 | Calcasieu Parish, City of Monroe LA; Kershaw, Dorchester SC; Conejos CO; Lyon MN; Marathon, Fond du Lac WI; Apache, Gila, Santa Cruz, Coconino AZ | 403 | Records request |
+| Apache AZ: Over-the-Counter Tax Lien List (county Treasurer PDF, dated April 1, 2026) | Rechecked 2026-12-28: the PDF and robots.txt both answer with a Cloudflare challenge page (403) | Not read; records request or the county allowing automated reads |
 | Oklahoma: Canadian, Rogers, Grady, Mayes | Lists only on oktaxrolls.com (403 to automated reads) | Not read |
 | Laurens SC | laurenscounty.us redirects to an unrelated site | Not followed |
 | Outagamie, Eau Claire, Winnebago, Jefferson WI; Morrison, Olmsted, Waseca MN; Garfield, Mesa, Jefferson, Delta CO; Madison TN; Livingston, St. John LA | Sales only on a vendor host | Excluded |
