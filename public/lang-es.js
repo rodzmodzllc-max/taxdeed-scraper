@@ -3104,6 +3104,8 @@ strings: {
 "Sale date passed - outcome not tracked": "La fecha de venta pasó; resultado sin seguimiento",
 "past sale date": "fecha de venta pasada",
 "Past sale date": "Fecha de venta pasada",
+"Bid date passed. The county still lists this parcel and takes written offers.": "La fecha de oferta pasó. El condado aún lista esta parcela y acepta ofertas por escrito.",
+"Bid date passed": "La fecha de oferta pasó",
 "Superseded by a later scheduled date": "Reemplazada por una fecha posterior",
 "Outcome not yet verified": "Resultado aún sin verificar",
 "The sale date has passed and the source published no result for this property": "La fecha de venta pasó y la fuente no publicó un resultado para esta propiedad",

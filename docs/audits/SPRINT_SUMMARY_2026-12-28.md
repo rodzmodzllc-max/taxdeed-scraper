@@ -49,7 +49,7 @@ Branch `sprint/audit-2026-12-28`. Nothing here is merged or deployed. Production
 2. B1 footer links to the calendar and lessons; E1/E2 funnel events and internal-traffic flag; E3 growth dashboard.
 3. SEO: richer calendar Event schema (`functions-lib/tax-sale-calendar.mjs`); server-render `/listings/*`; per-county box on county guides; noindex county pages with no verified answer; lesson H1 and description quality.
 4. Calendar: a Wyoming page; calendar row links to the filtered properties; Event schema on all 15 states.
-5. Data: C1 Wisconsin past sales; C2 Texas register mismatch; C4 auction sale dates; LienHub and Sarasota reads; classify the 4,834 unclassifiable rows instead of showing them as Available.
+5. Data: C1 show Wisconsin post-sale offers (still available, not closed); C2 bring 15 Texas registry entries in line with your 2026-10-26 decision (nothing hidden); C4 auction sale dates; LienHub and Sarasota reads; classify the 4,834 unclassifiable rows instead of showing them as Available.
 6. State content corrections from the framework research: lien-states page (LA, AZ, CO, WY, TX, MI rows), Alabama 8% (new source capture), York SC statutory cap, `state_rules.csv` refresh.
 7. Security items D (private report).
 8. Beginner path "Learn to Buy Your First Tax-Sale Property" from existing lessons (spec in LEARN_COMPLETION_AUDIT.md §7; 4 lessons to write).

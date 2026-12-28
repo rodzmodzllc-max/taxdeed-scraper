@@ -1200,7 +1200,7 @@ function unconfirmedRecord(p) {
   if (p.source === "auction") {
     if (isGone(p)) return null;
     const d = daysUntil(p);
-    if (d === null || d < 0) return null;   // only a sale still ahead
+    if ((d === null || d < 0) && !listedAfterDue(p)) return null;   // only a sale still ahead (or one the county still lists)
   }
   const seen = p.last_seen_at ? Date.parse(p.last_seen_at) : NaN;
   if (!isNaN(seen) && Date.now() - seen <= UNCONFIRMED_DAYS * 86400000) return null;
@@ -1907,6 +1907,22 @@ function goneExpired(p) {
   return (Date.now() - Date.parse(p.gone_since)) > hours * 3600 * 1000;
 }
 
+// Auction rows the county keeps listing after their bid-due date and still
+// sells by written offer (Dane County WI: the treasurer may sell to anyone
+// offering at or above the appraised value after the sealed-bid date). Mirrors
+// LISTED_AFTER_DUE_SOURCE_IDS in harvesters/governance/inventory_status.py
+// (tests keep the two equal); the harvester closes them only when they leave
+// the county's list. Never an upcoming auction: every calendar, upcoming list
+// and countdown reads daysUntil() >= 0, and a passed date is below that.
+// var, not const: render() can reach this during init.
+var LISTED_AFTER_DUE = new Set(["wi_dane_tax_deed_auction"]);
+var LISTED_AFTER_DUE_TEXT = "Bid date passed. The county still lists this parcel and takes written offers.";
+function listedAfterDue(p) {
+  if (!p || p.source !== "auction" || !LISTED_AFTER_DUE || !LISTED_AFTER_DUE.has(p.source_id || p.harvester_source) || isGone(p)) return false;
+  const d = daysUntil(p);
+  return d !== null && d < 0;
+}
+
 // An auction whose sale date has already come and gone is no longer open for
 // bidding, no matter what the scraper's last-seen `status` says - that only
 // flips to dropped/sold/notfound once a re-scrape happens to notice, which
@@ -1916,6 +1932,7 @@ function goneExpired(p) {
 // LAFT and certificates aren't tied to a single sale date, so they're exempt.
 function isPastDue(p) {
   if (p.source !== "auction") return false;
+  if (listedAfterDue(p)) return false;
   const d = daysUntil(p);
   return d !== null && d < 0;
 }
@@ -4397,7 +4414,7 @@ function auctionLinkInfo(p) {
     const doc = p && p.source === "auction" && p.document_url ? String(p.document_url).trim() : "";
     if (/^https:\/\//i.test(doc)) {
       const d = p.sale_date ? daysUntil(p) : null;
-      if (!isGone(p) && !(d !== null && d < 0)) {
+      if (!isGone(p) && !(d !== null && d < 0 && !listedAfterDue(p))) {
         return { href: doc, kind: "document", label: "View the published sale list" + (/\.pdf(?:[?#]|$)/i.test(doc) ? " (PDF)" : ""),
           note: "The source's own sale-list document, where this property appears among the others listed for that sale - not a page for this property alone." };
       }
@@ -4409,7 +4426,7 @@ function auctionLinkInfo(p) {
     // A passed sale date says so; a row the county dropped BEFORE its sale
     // date never says "has passed" (audit 2026-12-12: "Jan 11, 2027 has
     // passed" for a future date) - it left the list, and why is not published.
-    if (d !== null && d < 0) {
+    if (d !== null && d < 0 && !listedAfterDue(p)) {
       return { href: null, kind, label: "Sale listing no longer current" + (p.sale_date ? " · sale date " + fmtDate(p.sale_date) + " has passed" : ""), note: null };
     }
     if (isGone(p)) {
@@ -4417,7 +4434,7 @@ function auctionLinkInfo(p) {
     }
     return {
       href, kind,
-      label: p.sale_date ? "View sale listing for " + fmtDate(p.sale_date) : "View sale listing",
+      label: p.sale_date && !listedAfterDue(p) ? "View sale listing for " + fmtDate(p.sale_date) : "View sale listing",
       note: "Opens the county's sale-date listing, where this property appears among the others scheduled that day - not a page for this property alone."
     };
   }
@@ -7050,6 +7067,7 @@ function kickerParts(p) {
     const when = fmtDate(p.sale_date);
     const mode = /online auction/i.test(txStatus) ? " · online" : /^scheduled for auction$/i.test(txStatus) ? " · in person" : "";
     if (d === null) { phase = "Sale " + when + mode; cls = "phase-upcoming"; }
+    else if (d < 0 && listedAfterDue(p)) { phase = LISTED_AFTER_DUE_TEXT; cls = "phase-fixed"; }
     else if (d < 0) {
       // A past sale date is never a result: the phase names the verified
       // outcome only when the source published one (auctionOutcomeState).
@@ -7135,7 +7153,7 @@ function ledgerLineHtml(p) {
     const hasOutcome = String(p.outcome == null ? "" : p.outcome).trim() !== "";
     const off = !held && offCurrentSaleList(p);
     if (off) return `<div class="prop-ledger-line" data-off-list="1"><span><b>Auction result</b><span class="muted">${esc(`Not on the county list read ${dateOnly(off.countyRead)} - no result published`)}</span></span></div>`;
-    const text = held ? (hasOutcome ? outcomeText(p) : "Not published by the source") : "Sale not yet held";
+    const text = held ? (hasOutcome ? outcomeText(p) : listedAfterDue(p) ? LISTED_AFTER_DUE_TEXT : "Not published by the source") : "Sale not yet held";
     return `<div class="prop-ledger-line"><span><b>Auction result</b><span class="${held && !hasOutcome ? "muted" : ""}">${esc(text)}</span></span></div>`;
   }
   if (p.source === "laft") {
@@ -7320,7 +7338,7 @@ function card(p, showCounty, ctx) {
   const d = daysUntil(p);
   let cd = "";
   if (d !== null && d >= 0) { const cls = d <= 3 ? "urgent" : d <= SOON_DAYS ? "soon" : ""; cd = `<span class="countdown ${cls}">${d === 0 ? "TODAY" : d + "d"}</span>`; }
-  else if (d !== null && d < 0) { cd = `<span class="countdown past" title="Sale date ${esc(fmtDate(p.sale_date))}">${-d}d since sale</span>`; }
+  else if (d !== null && d < 0 && !listedAfterDue(p)) { cd = `<span class="countdown past" title="Sale date ${esc(fmtDate(p.sale_date))}">${-d}d since sale</span>`; }
   const tag = cardKickerHtml(p, showCounty, cx);
 
   const street = realAddress(p);
@@ -7462,6 +7480,7 @@ function cardStamp(p) {
     const off = offCurrentSaleList(p);
     if (off) return { key: "offlist", cls: "stamp-closed", label: "Not on current list", title: `Not on the county list read ${dateOnly(off.countyRead)} - no result published` };
     const d = daysUntil(p);
+    if (listedAfterDue(p)) return null;   // the kicker says it; no extra badge
     if (d !== null && d < 0) return { key: "noresult", cls: "stamp-muted", label: "Result not published", title: "The sale date has passed and the source published no result for this property" };
     if (!p.sale_date) return { key: "unscheduled", cls: "stamp-muted", label: "Sale not scheduled", title: "The source lists no sale date" };
     if (d === 0) return { key: "today", cls: "stamp-soon", label: "Sale today", title: "Sale date " + fmtDate(p.sale_date) };
@@ -7658,6 +7677,7 @@ function refreshAuctionCountdowns() {
     if (!el) return;
     const p = ALL.find(x => String(x.id) === cardEl.dataset.pid);
     if (!p || !p.sale_date) return;
+    if (listedAfterDue(p)) { el.remove(); return; }   // bid date passed, still listed: no countdown
     const d = daysUntil(p);
     if (d === null) return;
     if (d >= 0) {
@@ -8218,6 +8238,7 @@ function opportunitySummaryHtml(p) {
   else if (isDatedList(p)) { when = datedListText(p) + " - not a statement that it is available now"; whenCls = "muted"; }
   else if (isLaft) { when = "Available now - no auction date"; whenCls = "ok"; }
   else if (!p.sale_date) { when = txStatus ? `Sale not scheduled · ${txStatus}` : "Sale not scheduled"; whenCls = "muted"; }
+  else if (listedAfterDue(p)) { when = LISTED_AFTER_DUE_TEXT; whenCls = ""; }
   else {
     const d = daysUntil(p);
     when = fmtDate(p.sale_date);
@@ -10993,6 +11014,7 @@ function auctionDecisionHtml(p) {
   let when, whenCls = "";
   if (isGone(p)) { when = outcomeText(p); whenCls = "bad"; }
   else if (!p.sale_date) { when = "Sale not scheduled"; whenCls = "muted"; }
+  else if (listedAfterDue(p)) { when = LISTED_AFTER_DUE_TEXT; }
   else { const d = daysUntil(p); when = fmtDate(p.sale_date) + (d === 0 ? " · today" : d !== null && d < 0 ? ` · ${-d}d ago (past sale date)` : d !== null ? ` · in ${d}d` : ""); whenCls = d !== null && d <= 0 ? "bad" : (d !== null && d <= SOON_DAYS ? "warn" : ""); }
   if (p.tx_sale_status) when += ` · source status "${p.tx_sale_status}"`;
   rows.push(q("when", "When is the sale?", esc(when), whenCls));
@@ -22614,6 +22636,7 @@ function auctionNotOpen(p) {
   if (!p || p.source !== "auction") return null;
   const d = p.sale_date ? daysUntil(p) : null;
   const when = p.sale_date ? fmtDate(String(p.sale_date).slice(0, 10)) : "";
+  if (listedAfterDue(p)) return { key: "listed-after-due", title: "Bid date passed", text: LISTED_AFTER_DUE_TEXT };
   if (d !== null && d < 0) {
     return { key: "passed", title: "This sale has already happened",
       text: `The sale date, ${when}, has passed. A result is shown only when the county publishes one - ask the county what happened.` };
