@@ -820,6 +820,7 @@ if (RESEARCH_DB && new URLSearchParams(location.search).get("deals") === "1") {
     { id: "dl-av", user_id: "u1", name: "Marc - Top picks - Available (buy now)", created_at: "2026-12-27T00:00:00Z" },
     { id: "dl-au", user_id: "u1", name: "Marc - Top picks - Auctions", created_at: "2026-12-27T00:00:01Z" },
     { id: "dl-li", user_id: "u1", name: "Marc - Top picks - Liens & certificates", created_at: "2026-12-27T00:00:02Z" },
+    { id: "dl-la", user_id: "u1", name: "Marc - Louisiana best buys", created_at: "2026-12-26T00:00:00Z" },
     { id: "dl-c", user_id: "u1", name: "Weekend drive-bys", created_at: "2026-12-22T00:00:00Z" });
   const item = (id, list, pid, note, diligence) => ({ id, user_id: "u1", list_id: list, property_id: pid, research_state: "RESEARCHING", note, diligence, saved_at: "2026-12-22T00:00:00Z" });
   RESEARCH_DB.research_items.push(
@@ -842,7 +843,9 @@ if (RESEARCH_DB && new URLSearchParams(location.search).get("deals") === "1") {
       lien_terms: { certificate_no: "FIX-CERT-9", tax_year: "2024", issued: "2025-06-01", expires: "2032-06-01", redemption_ends: "2027-06-01", redemption_months: 24 },
       liens: { status: "not_checked", summary: "FIXTURE not checked but summarised." } }),
     // Another state's property in the same list (2026-12-27): read by id, whatever state the page shows.
-    item("di-8", "dl-av", "ptx2", "FIXTURE Texas note.", { verdict: "check", kind: "available", summary: "FIXTURE Texas summary.", zillow: { zestimate: 88000 } }));
+    item("di-8", "dl-av", "ptx2", "FIXTURE Texas note.", { verdict: "check", kind: "available", summary: "FIXTURE Texas summary.", zillow: { zestimate: 88000 } }),
+    // A per-state best-buys list (2026-12-28): its items join the ledger tab of their own record (pla1 is Available).
+    item("di-9", "dl-la", "pla1", "FIXTURE Louisiana note.", { verdict: "go" }));
 }
 const RESEARCH_TABLES = new Set(["research_lists", "research_items"]);
 const RESEARCH_STATE_CHECK = ["DISCOVERED", "RESEARCHING", "DUE_DILIGENCE", "ACQUISITION_READY", "PASSED", "ACQUIRED"];

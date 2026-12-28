@@ -73,3 +73,6 @@
 :root[data-theme="dark"] .dl-lead,:root[data-theme="dark"] .dl-how{color:#F8F8F5}
 :root[data-theme="dark"] .dl-count{background:rgba(216,222,214,.1)}
 .dl-card.dl-focus{outline:2px solid #1F3A2E;outline-offset:2px}
+.dl-stategroup{display:grid;gap:1rem;margin:0 0 1.4rem}
+.dl-statehead{font-family:var(--font-display,inherit);font-weight:400;font-size:1.15rem;margin:.6rem 0 0;padding-bottom:.3rem;border-bottom:1px solid var(--mist,#D8DED6);color:var(--ink,#202925)}
+.dl-statehead span{font-size:.85rem;color:#56695E;margin-left:.3rem}

@@ -1790,7 +1790,7 @@ const datedListText = p => `Adjudicated · list as of ${p.list_as_of ? fmtDate(p
 
 const state = {
   bidMin: null, bidMax: null, hasPrice: false, assessedMin: null,
-  sortBy: "county", sortSecondary: "", favoritesOnly: false, topPicksOnly: false, soonOnly: false,
+  sortBy: "county", sortSecondary: "", favoritesOnly: false, topPicksOnly: false, soonOnly: false, picOnly: false,
   hideOldListings: false, showRemnants: false, hideBareLandOnly: false, propertyKind: "any", accessibleOnly: false,
   // Available-ledger filters (2026-09-30): each reads a field the rows carry.
   availPath: "any", availAmountKind: "any", availStatus: "any", acreageMin: null, availSeenRecently: false,
@@ -2431,6 +2431,8 @@ function coordinateProvenance(p) {
   }
   return { method, geometry, authoritative: COORD_AUTHORITATIVE.includes(method), label: COORD_METHOD_LABELS[method], geometry_label: COORD_GEOMETRY_LABELS[geometry] || "" };
 }
+// The card shows a picture: a stored image, else an aerial drawn from the map point (see the thumbnail ladder).
+function hasPicture(p) { return hasPhoto(p) || imageryHasCoords(p); }
 function imageryHasCoords(p) {
   const lat = Number(p && p.latitude), lng = Number(p && p.longitude);
   return hasNum(p && p.latitude) && hasNum(p && p.longitude) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 && !(lat === 0 && lng === 0);
@@ -6739,6 +6741,8 @@ function passes(p) {
   if (state.favoritesOnly && !FAVS.has(p.id)) return false;
   if (state.topPicksOnly && !isTopPick(p)) return false;
   if (state.soonOnly) { const d = daysUntil(p); if (d === null || d < 0 || d > SOON_DAYS) return false; }
+  // "Has a picture" (owner 2026-12-28): a stored image, or a map point the card draws an aerial picture from.
+  if (state.picOnly && !hasPicture(p)) return false;
   if (state.hideOldListings) { const d = daysSinceUpdate(p); if (d >= 7) return false; }
   // Every state (2026-10-05): a county filter is active whenever the selection
   // is narrower than the state's county universe.
@@ -15271,7 +15275,7 @@ function updateBadge() {
   if (state.bidMin !== null || state.bidMax !== null || state.hasPrice || state.assessedMin) n++;
   if (state.sortBy !== "county") n++;
   if (state.sortSecondary) n++;
-  if (state.favoritesOnly || state.topPicksOnly || state.soonOnly || state.hideOldListings || state.hideBareLandOnly) n++;
+  if (state.favoritesOnly || state.topPicksOnly || state.soonOnly || state.picOnly || state.hideOldListings || state.hideBareLandOnly) n++;
   if (state.propertyKind !== "any" || state.accessibleOnly) n++;
   if (state.statusView !== "live") n++;
   if (PROPERTIES_LOADED && state.counties.size < ALL_COUNTIES.length) n++;
@@ -16297,6 +16301,7 @@ function bindCheckbox(id, key) {
 bindCheckbox("favOnly", "favoritesOnly");
 bindCheckbox("topOnly", "topPicksOnly");
 bindCheckbox("soonOnly", "soonOnly");
+bindCheckbox("picOnly", "picOnly");
 bindCheckbox("hideOldOnly", "hideOldListings");
 bindCheckbox("qtToggle", "includeQT");
 (function bindShowRemnants() {
@@ -16393,7 +16398,7 @@ if (resetBtn) resetBtn.addEventListener("click", () => {
 function resetListFilters() {
   state.bidMin = null; state.bidMax = null; state.hasPrice = false; state.assessedMin = null;
   state.sortBy = "county"; state.sortSecondary = ""; state.favoritesOnly = false; state.topPicksOnly = false;
-  state.soonOnly = false; state.hideOldListings = false; state.includeQT = false; state.maxBidPct = 40;
+  state.soonOnly = false; state.picOnly = false; state.hideOldListings = false; state.includeQT = false; state.maxBidPct = 40;
   state.hideBareLandOnly = false; state.propertyKind = "any"; state.accessibleOnly = false;
   { const k = document.getElementById("propertyKindFilter"); if (k) k.value = "any"; const a = document.getElementById("accessibleOnly"); if (a) a.checked = false; }
   if (state.showRemnants) { state.showRemnants = false; applyLedgerRows(); }
@@ -18730,6 +18735,7 @@ function unsavedFiltersText() {
   const bits = [];
   if (state.search) bits.push(`the search words "${state.search}"`);
   if (state.soonOnly) bits.push("sale coming up soon");
+  if (state.picOnly) bits.push("with a picture");
   if (state.favoritesOnly) bits.push("hearts from before only");
   return bits.length ? "Not saved with it: " + bits.join(", ") + "." : "";
 }

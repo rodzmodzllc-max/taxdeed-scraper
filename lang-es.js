@@ -2105,6 +2105,7 @@ strings: {
 "Public tax sale property, in one search.": "Propiedades de venta fiscal pública, en una sola búsqueda.",
 "Video tutorials": "Videotutoriales",
 "Lessons and classes": "Lecciones y clases",
+"Has a picture": "Con foto",
 "Sale calendar": "Calendario de ventas",
 "Free lessons": "Lecciones gratis",
 "State-by-state rules": "Reglas estado por estado",
