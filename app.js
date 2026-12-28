@@ -1200,7 +1200,7 @@ function unconfirmedRecord(p) {
   if (p.source === "auction") {
     if (isGone(p)) return null;
     const d = daysUntil(p);
-    if (d === null || d < 0) return null;   // only a sale still ahead
+    if ((d === null || d < 0) && !listedAfterDue(p)) return null;   // only a sale still ahead (or one the county still lists)
   }
   const seen = p.last_seen_at ? Date.parse(p.last_seen_at) : NaN;
   if (!isNaN(seen) && Date.now() - seen <= UNCONFIRMED_DAYS * 86400000) return null;
@@ -1790,7 +1790,7 @@ const datedListText = p => `Adjudicated · list as of ${p.list_as_of ? fmtDate(p
 
 const state = {
   bidMin: null, bidMax: null, hasPrice: false, assessedMin: null,
-  sortBy: "county", sortSecondary: "", favoritesOnly: false, topPicksOnly: false, soonOnly: false,
+  sortBy: "county", sortSecondary: "", favoritesOnly: false, topPicksOnly: false, soonOnly: false, picOnly: false,
   hideOldListings: false, showRemnants: false, hideBareLandOnly: false, propertyKind: "any", accessibleOnly: false,
   // Available-ledger filters (2026-09-30): each reads a field the rows carry.
   availPath: "any", availAmountKind: "any", availStatus: "any", acreageMin: null, availSeenRecently: false,
@@ -1907,6 +1907,22 @@ function goneExpired(p) {
   return (Date.now() - Date.parse(p.gone_since)) > hours * 3600 * 1000;
 }
 
+// Auction rows the county keeps listing after their bid-due date and still
+// sells by written offer (Dane County WI: the treasurer may sell to anyone
+// offering at or above the appraised value after the sealed-bid date). Mirrors
+// LISTED_AFTER_DUE_SOURCE_IDS in harvesters/governance/inventory_status.py
+// (tests keep the two equal); the harvester closes them only when they leave
+// the county's list. Never an upcoming auction: every calendar, upcoming list
+// and countdown reads daysUntil() >= 0, and a passed date is below that.
+// var, not const: render() can reach this during init.
+var LISTED_AFTER_DUE = new Set(["wi_dane_tax_deed_auction"]);
+var LISTED_AFTER_DUE_TEXT = "Bid date passed. The county still lists this parcel and takes written offers.";
+function listedAfterDue(p) {
+  if (!p || p.source !== "auction" || !LISTED_AFTER_DUE || !LISTED_AFTER_DUE.has(p.source_id || p.harvester_source) || isGone(p)) return false;
+  const d = daysUntil(p);
+  return d !== null && d < 0;
+}
+
 // An auction whose sale date has already come and gone is no longer open for
 // bidding, no matter what the scraper's last-seen `status` says - that only
 // flips to dropped/sold/notfound once a re-scrape happens to notice, which
@@ -1916,6 +1932,7 @@ function goneExpired(p) {
 // LAFT and certificates aren't tied to a single sale date, so they're exempt.
 function isPastDue(p) {
   if (p.source !== "auction") return false;
+  if (listedAfterDue(p)) return false;
   const d = daysUntil(p);
   return d !== null && d < 0;
 }
@@ -2414,6 +2431,8 @@ function coordinateProvenance(p) {
   }
   return { method, geometry, authoritative: COORD_AUTHORITATIVE.includes(method), label: COORD_METHOD_LABELS[method], geometry_label: COORD_GEOMETRY_LABELS[geometry] || "" };
 }
+// The card shows a picture: a stored image, else an aerial drawn from the map point (see the thumbnail ladder).
+function hasPicture(p) { return hasPhoto(p) || imageryHasCoords(p); }
 function imageryHasCoords(p) {
   const lat = Number(p && p.latitude), lng = Number(p && p.longitude);
   return hasNum(p && p.latitude) && hasNum(p && p.longitude) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 && !(lat === 0 && lng === 0);
@@ -4397,7 +4416,7 @@ function auctionLinkInfo(p) {
     const doc = p && p.source === "auction" && p.document_url ? String(p.document_url).trim() : "";
     if (/^https:\/\//i.test(doc)) {
       const d = p.sale_date ? daysUntil(p) : null;
-      if (!isGone(p) && !(d !== null && d < 0)) {
+      if (!isGone(p) && !(d !== null && d < 0 && !listedAfterDue(p))) {
         return { href: doc, kind: "document", label: "View the published sale list" + (/\.pdf(?:[?#]|$)/i.test(doc) ? " (PDF)" : ""),
           note: "The source's own sale-list document, where this property appears among the others listed for that sale - not a page for this property alone." };
       }
@@ -4409,7 +4428,7 @@ function auctionLinkInfo(p) {
     // A passed sale date says so; a row the county dropped BEFORE its sale
     // date never says "has passed" (audit 2026-12-12: "Jan 11, 2027 has
     // passed" for a future date) - it left the list, and why is not published.
-    if (d !== null && d < 0) {
+    if (d !== null && d < 0 && !listedAfterDue(p)) {
       return { href: null, kind, label: "Sale listing no longer current" + (p.sale_date ? " · sale date " + fmtDate(p.sale_date) + " has passed" : ""), note: null };
     }
     if (isGone(p)) {
@@ -4417,7 +4436,7 @@ function auctionLinkInfo(p) {
     }
     return {
       href, kind,
-      label: p.sale_date ? "View sale listing for " + fmtDate(p.sale_date) : "View sale listing",
+      label: p.sale_date && !listedAfterDue(p) ? "View sale listing for " + fmtDate(p.sale_date) : "View sale listing",
       note: "Opens the county's sale-date listing, where this property appears among the others scheduled that day - not a page for this property alone."
     };
   }
@@ -6722,6 +6741,8 @@ function passes(p) {
   if (state.favoritesOnly && !FAVS.has(p.id)) return false;
   if (state.topPicksOnly && !isTopPick(p)) return false;
   if (state.soonOnly) { const d = daysUntil(p); if (d === null || d < 0 || d > SOON_DAYS) return false; }
+  // "Has a picture" (owner 2026-12-28): a stored image, or a map point the card draws an aerial picture from.
+  if (state.picOnly && !hasPicture(p)) return false;
   if (state.hideOldListings) { const d = daysSinceUpdate(p); if (d >= 7) return false; }
   // Every state (2026-10-05): a county filter is active whenever the selection
   // is narrower than the state's county universe.
@@ -7050,6 +7071,7 @@ function kickerParts(p) {
     const when = fmtDate(p.sale_date);
     const mode = /online auction/i.test(txStatus) ? " · online" : /^scheduled for auction$/i.test(txStatus) ? " · in person" : "";
     if (d === null) { phase = "Sale " + when + mode; cls = "phase-upcoming"; }
+    else if (d < 0 && listedAfterDue(p)) { phase = LISTED_AFTER_DUE_TEXT; cls = "phase-fixed"; }
     else if (d < 0) {
       // A past sale date is never a result: the phase names the verified
       // outcome only when the source published one (auctionOutcomeState).
@@ -7135,7 +7157,7 @@ function ledgerLineHtml(p) {
     const hasOutcome = String(p.outcome == null ? "" : p.outcome).trim() !== "";
     const off = !held && offCurrentSaleList(p);
     if (off) return `<div class="prop-ledger-line" data-off-list="1"><span><b>Auction result</b><span class="muted">${esc(`Not on the county list read ${dateOnly(off.countyRead)} - no result published`)}</span></span></div>`;
-    const text = held ? (hasOutcome ? outcomeText(p) : "Not published by the source") : "Sale not yet held";
+    const text = held ? (hasOutcome ? outcomeText(p) : listedAfterDue(p) ? LISTED_AFTER_DUE_TEXT : "Not published by the source") : "Sale not yet held";
     return `<div class="prop-ledger-line"><span><b>Auction result</b><span class="${held && !hasOutcome ? "muted" : ""}">${esc(text)}</span></span></div>`;
   }
   if (p.source === "laft") {
@@ -7320,7 +7342,7 @@ function card(p, showCounty, ctx) {
   const d = daysUntil(p);
   let cd = "";
   if (d !== null && d >= 0) { const cls = d <= 3 ? "urgent" : d <= SOON_DAYS ? "soon" : ""; cd = `<span class="countdown ${cls}">${d === 0 ? "TODAY" : d + "d"}</span>`; }
-  else if (d !== null && d < 0) { cd = `<span class="countdown past" title="Sale date ${esc(fmtDate(p.sale_date))}">${-d}d since sale</span>`; }
+  else if (d !== null && d < 0 && !listedAfterDue(p)) { cd = `<span class="countdown past" title="Sale date ${esc(fmtDate(p.sale_date))}">${-d}d since sale</span>`; }
   const tag = cardKickerHtml(p, showCounty, cx);
 
   const street = realAddress(p);
@@ -7462,6 +7484,7 @@ function cardStamp(p) {
     const off = offCurrentSaleList(p);
     if (off) return { key: "offlist", cls: "stamp-closed", label: "Not on current list", title: `Not on the county list read ${dateOnly(off.countyRead)} - no result published` };
     const d = daysUntil(p);
+    if (listedAfterDue(p)) return null;   // the kicker says it; no extra badge
     if (d !== null && d < 0) return { key: "noresult", cls: "stamp-muted", label: "Result not published", title: "The sale date has passed and the source published no result for this property" };
     if (!p.sale_date) return { key: "unscheduled", cls: "stamp-muted", label: "Sale not scheduled", title: "The source lists no sale date" };
     if (d === 0) return { key: "today", cls: "stamp-soon", label: "Sale today", title: "Sale date " + fmtDate(p.sale_date) };
@@ -7658,6 +7681,7 @@ function refreshAuctionCountdowns() {
     if (!el) return;
     const p = ALL.find(x => String(x.id) === cardEl.dataset.pid);
     if (!p || !p.sale_date) return;
+    if (listedAfterDue(p)) { el.remove(); return; }   // bid date passed, still listed: no countdown
     const d = daysUntil(p);
     if (d === null) return;
     if (d >= 0) {
@@ -8218,6 +8242,7 @@ function opportunitySummaryHtml(p) {
   else if (isDatedList(p)) { when = datedListText(p) + " - not a statement that it is available now"; whenCls = "muted"; }
   else if (isLaft) { when = "Available now - no auction date"; whenCls = "ok"; }
   else if (!p.sale_date) { when = txStatus ? `Sale not scheduled · ${txStatus}` : "Sale not scheduled"; whenCls = "muted"; }
+  else if (listedAfterDue(p)) { when = LISTED_AFTER_DUE_TEXT; whenCls = ""; }
   else {
     const d = daysUntil(p);
     when = fmtDate(p.sale_date);
@@ -10993,6 +11018,7 @@ function auctionDecisionHtml(p) {
   let when, whenCls = "";
   if (isGone(p)) { when = outcomeText(p); whenCls = "bad"; }
   else if (!p.sale_date) { when = "Sale not scheduled"; whenCls = "muted"; }
+  else if (listedAfterDue(p)) { when = LISTED_AFTER_DUE_TEXT; }
   else { const d = daysUntil(p); when = fmtDate(p.sale_date) + (d === 0 ? " · today" : d !== null && d < 0 ? ` · ${-d}d ago (past sale date)` : d !== null ? ` · in ${d}d` : ""); whenCls = d !== null && d <= 0 ? "bad" : (d !== null && d <= SOON_DAYS ? "warn" : ""); }
   if (p.tx_sale_status) when += ` · source status "${p.tx_sale_status}"`;
   rows.push(q("when", "When is the sale?", esc(when), whenCls));
@@ -15249,7 +15275,7 @@ function updateBadge() {
   if (state.bidMin !== null || state.bidMax !== null || state.hasPrice || state.assessedMin) n++;
   if (state.sortBy !== "county") n++;
   if (state.sortSecondary) n++;
-  if (state.favoritesOnly || state.topPicksOnly || state.soonOnly || state.hideOldListings || state.hideBareLandOnly) n++;
+  if (state.favoritesOnly || state.topPicksOnly || state.soonOnly || state.picOnly || state.hideOldListings || state.hideBareLandOnly) n++;
   if (state.propertyKind !== "any" || state.accessibleOnly) n++;
   if (state.statusView !== "live") n++;
   if (PROPERTIES_LOADED && state.counties.size < ALL_COUNTIES.length) n++;
@@ -16275,6 +16301,7 @@ function bindCheckbox(id, key) {
 bindCheckbox("favOnly", "favoritesOnly");
 bindCheckbox("topOnly", "topPicksOnly");
 bindCheckbox("soonOnly", "soonOnly");
+bindCheckbox("picOnly", "picOnly");
 bindCheckbox("hideOldOnly", "hideOldListings");
 bindCheckbox("qtToggle", "includeQT");
 (function bindShowRemnants() {
@@ -16371,7 +16398,7 @@ if (resetBtn) resetBtn.addEventListener("click", () => {
 function resetListFilters() {
   state.bidMin = null; state.bidMax = null; state.hasPrice = false; state.assessedMin = null;
   state.sortBy = "county"; state.sortSecondary = ""; state.favoritesOnly = false; state.topPicksOnly = false;
-  state.soonOnly = false; state.hideOldListings = false; state.includeQT = false; state.maxBidPct = 40;
+  state.soonOnly = false; state.picOnly = false; state.hideOldListings = false; state.includeQT = false; state.maxBidPct = 40;
   state.hideBareLandOnly = false; state.propertyKind = "any"; state.accessibleOnly = false;
   { const k = document.getElementById("propertyKindFilter"); if (k) k.value = "any"; const a = document.getElementById("accessibleOnly"); if (a) a.checked = false; }
   if (state.showRemnants) { state.showRemnants = false; applyLedgerRows(); }
@@ -18708,6 +18735,7 @@ function unsavedFiltersText() {
   const bits = [];
   if (state.search) bits.push(`the search words "${state.search}"`);
   if (state.soonOnly) bits.push("sale coming up soon");
+  if (state.picOnly) bits.push("with a picture");
   if (state.favoritesOnly) bits.push("hearts from before only");
   return bits.length ? "Not saved with it: " + bits.join(", ") + "." : "";
 }
@@ -22614,6 +22642,7 @@ function auctionNotOpen(p) {
   if (!p || p.source !== "auction") return null;
   const d = p.sale_date ? daysUntil(p) : null;
   const when = p.sale_date ? fmtDate(String(p.sale_date).slice(0, 10)) : "";
+  if (listedAfterDue(p)) return { key: "listed-after-due", title: "Bid date passed", text: LISTED_AFTER_DUE_TEXT };
   if (d !== null && d < 0) {
     return { key: "passed", title: "This sale has already happened",
       text: `The sale date, ${when}, has passed. A result is shown only when the county publishes one - ask the county what happened.` };
@@ -24936,7 +24965,7 @@ function installSiteFooter() {
         <ul class="sf-social" aria-label="TAXACQ on social media"><li><a class="sf-soc" href="https://www.facebook.com/profile.php?id=61596716684328" rel="noopener" aria-label="TAXACQ on Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></a></li><li><a class="sf-soc" href="https://www.youtube.com/@taxacq" rel="noopener" aria-label="TAXACQ on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></li><li><a class="sf-soc" href="https://x.com/Taxacq" rel="noopener" aria-label="TAXACQ on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li><li><a class="sf-soc" href="https://www.instagram.com/taxacq/" rel="noopener" aria-label="TAXACQ on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.4" r="1.3"/></svg></a></li></ul>
       </div>
       <nav class="sf-col" aria-labelledby="sfHeadLearn"><p class="sf-head" id="sfHeadLearn">Learn</p><ul>
-        ${a("#/help?topic=how", "How it works", "sfHow")}${a("/listings/new-this-week", "New this week", "sfNew")}${a("/guides/", "Free county guides", "sfGuides")}${a("#/learn", "Video tutorials", "sfLearn")}${a("#/rules", "State-by-state rules", "sfRules")}</ul></nav>
+        ${a("#/help?topic=how", "How it works", "sfHow")}${a("/listings/new-this-week", "New this week", "sfNew")}${a("/guides/", "Free county guides", "sfGuides")}${a("#/learn", "Lessons and classes", "sfLearn")}${a("#/rules", "State-by-state rules", "sfRules")}</ul></nav>
       <nav class="sf-col" aria-labelledby="sfHeadCompany"><p class="sf-head" id="sfHeadCompany">Company</p><ul>
         ${a("#/help?topic=contact", "Contact us", "sfContact")}${a("list-your-company.html", "List your company", "sfListCo")}${a("#/help?topic=about", "About", "sfAbout")}</ul></nav>
       <nav class="sf-col sf-legal" aria-labelledby="sfHeadLegal"><p class="sf-head" id="sfHeadLegal">Legal</p><ul>

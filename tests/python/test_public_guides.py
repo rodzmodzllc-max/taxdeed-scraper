@@ -295,3 +295,20 @@ def test_listings_and_sign_up_come_before_the_answers():
         assert go < text.index("<h2"), p
         line = text[go:text.index("</p>", go)]
         assert "?signup=1" in line and (f'href="/listings/{st}"' in line) == (st != "wy"), p
+
+
+def test_every_signup_link_carries_a_ref():
+    """Audit F7 (2026-12-28): none of the 22 accounts had a first-touch ref, so a sign-up could not be traced to a
+    page. Every "Search free" link on a guide, calendar or lesson page names where it came from."""
+    files = pages() + sorted((REPO / "learn").rglob("*.html")) + sorted((REPO / "tax-sale-calendar").glob("*.html"))
+    bare = []
+    for f in files:
+        for href in re.findall(r'href="([^"]*signup=1[^"]*)"', f.read_text(encoding="utf-8")):
+            if "ref=" not in html.unescape(href):
+                bare.append(f"{f.relative_to(REPO)}: {href}")
+    assert not bare, "sign-up links without ?ref=:\n" + "\n".join(bare[:20])
+
+
+def test_lesson_pages_signup_ref_is_learn():
+    page = next((REPO / "learn").rglob("*.html"))
+    assert "signup=1&amp;ref=learn" in page.read_text(encoding="utf-8")

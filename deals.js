@@ -25,9 +25,19 @@ export const DEAL_LISTS = [
 ];
 const KIND_LABELS = { available: "Available", auction: "Auction", lien: "Lien", foreclosure: "Foreclosure", probate: "Probate" };
 const listIs = (l, name) => typeof name === "string" && (l.prefix ? name.startsWith(l.prefix) : (l.names || []).includes(name));
+// The first three tabs are ledger views (owner 2026-12-28: "the top properties for each ledger, per state"):
+// each one gathers its "Top picks" list plus every "Marc - <State> best buys" list's items of that ledger.
+const LEDGER_KINDS = ["available", "auction", "lien"];
+const SOURCE_KIND = { laft: "available", auction: "auction", certificate: "lien" };
+const BEST_BUYS = /^Marc - (.+) best buys$/;
+// A per-state "best buys" list: not one of DEAL_LISTS' own names (the old "Marc - Texas best buys" is the Texas foreclosure tab).
+export const isStateBestBuys = name => typeof name === "string" && BEST_BUYS.test(name) && !DEAL_LISTS.some(l => listIs(l, name));
+const STATE_NAMES = { AL: "Alabama", AZ: "Arizona", CO: "Colorado", FL: "Florida", LA: "Louisiana", MI: "Michigan", MN: "Minnesota", MO: "Missouri",
+  OK: "Oklahoma", PA: "Pennsylvania", SC: "South Carolina", TN: "Tennessee", TX: "Texas", WI: "Wisconsin", WY: "Wyoming" };
+const stateName = c => STATE_NAMES[c] || c || "State not on file";
 const SORTS = { sale: "Soonest sale", spread: "Biggest spread", bid: "Lowest price" };
 const VERDICTS = { go: "Go", check: "Check", skip: "Skip" };
-const S = { lists: [], items: [], tab: null, sort: "sale", verdict: "all", kind: "all", root: null, ctx: null };
+const S = { lists: [], items: [], tabs: [], tab: null, sort: "sale", verdict: "all", kind: "all", st: "all", root: null, ctx: null };
 
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v)) ? null : Number(v));
@@ -77,7 +87,7 @@ export function dealOf(item, p, listKind) {
     cost: bid ?? num(pr.price) ?? num(pr.certificate_cost),
     zillow: z,
     address: p.address || "Address not on file",
-    county: p.county || "", state: p.state || "",
+    county: p.county || "", state: p.state || (p.id ? "FL" : ""),   // the app's regionOf(): a record without a state is Florida's
     lat, lon, bid, countyValue, zest, pct, spread, saleDay,
     days: daysLeft(saleDay),
     beds: num(z.beds) ?? num(p.bedrooms), baths: num(z.baths) ?? num(p.bathrooms),
@@ -214,19 +224,51 @@ function cardHtml(x) {
   </article>`;
 }
 
+// The item's ledger, for a per-state best-buys list: the record's own ledger, else the diligence's kind.
+function ledgerOf(item, p) {
+  const k = obj(item.diligence).kind;
+  return SOURCE_KIND[(p || {}).source] || (LEDGER_KINDS.includes(k) ? k : "available");
+}
+// Tabs in owner order. A ledger tab keeps its "Top picks" list's id (so a link to that list still opens it);
+// a ledger tab whose list is not on the account yet still shows when best-buys items fill it.
+export function buildTabs(lists, items, byId) {
+  const tabs = [];
+  const best = lists.filter(l => isStateBestBuys(l.name));
+  for (const cfg of DEAL_LISTS) {
+    const own = lists.filter(l => listIs(cfg, l.name));
+    const rows = [];
+    const seen = new Set();
+    const add = (i, kind) => { const k = String(i.property_id); if (seen.has(k)) return; seen.add(k); rows.push({ item: i, kind }); };
+    for (const l of own) items.filter(i => i.list_id === l.id).forEach(i => add(i, cfg.kind));
+    if (cfg.prefix && LEDGER_KINDS.includes(cfg.kind)) {
+      for (const l of best) items.filter(i => i.list_id === l.id && ledgerOf(i, byId(String(i.property_id))) === cfg.kind).forEach(i => add(i, cfg.kind));
+    }
+    if (!own.length && !rows.length) continue;
+    tabs.push({ id: own.length ? own[0].id : "ledger-" + cfg.kind, label: cfg.tab, title: own.map(l => l.name).join(" · ") || cfg.tab, rows });
+  }
+  return tabs;
+}
 function deals() {
-  const list = S.lists.find(l => l.id === S.tab);
-  if (!list) return [];
+  const tab = S.tabs.find(t => t.id === S.tab);
+  if (!tab) return [];
   const byId = S.ctx.propertyById;
-  const kind = (listConfig(list.name) || {}).kind;
-  return S.items.filter(i => i.list_id === list.id).map(i => dealOf(i, byId(String(i.property_id)), kind));
+  return tab.rows.map(r => dealOf(r.item, byId(String(r.item.property_id)), r.kind));
 }
 function draw() {
   const all = deals();
   const counts = { go: 0, check: 0, skip: 0, none: 0 };
   all.forEach(x => { counts[x.verdict || "none"]++; });
-  const shown = sortDeals(all.filter(x => (S.verdict === "all" || (x.verdict || "none") === S.verdict) && (S.kind === "all" || x.kind === S.kind)), S.sort);
-  const tabs = S.lists.length > 1 ? `<div class="dl-tabs" role="tablist">${S.lists.map(l => `<button type="button" role="tab" class="dl-tab${l.id === S.tab ? " on" : ""}" aria-selected="${l.id === S.tab}" data-dl-tab="${esc(l.id)}" title="${esc(l.name)}">${esc((listConfig(l.name) || {}).tab || l.name)} <span>${S.items.filter(i => i.list_id === l.id).length}</span></button>`).join("")}</div>` : "";
+  const byState = {};
+  all.forEach(x => { byState[x.state || ""] = (byState[x.state || ""] || 0) + 1; });
+  const states = Object.keys(byState).sort((a, b) => stateName(a).localeCompare(stateName(b)));
+  if (S.st !== "all" && !byState[S.st]) S.st = "all";
+  const shown = sortDeals(all.filter(x => (S.verdict === "all" || (x.verdict || "none") === S.verdict) && (S.kind === "all" || x.kind === S.kind) && (S.st === "all" || (x.state || "") === S.st)), S.sort);
+  const tabs = S.tabs.length > 1 ? `<div class="dl-tabs" role="tablist">${S.tabs.map(t => `<button type="button" role="tab" class="dl-tab${t.id === S.tab ? " on" : ""}" aria-selected="${t.id === S.tab}" data-dl-tab="${esc(t.id)}" title="${esc(t.title)}">${esc(t.label)} <span>${t.rows.length}</span></button>`).join("")}</div>` : "";
+  // All states and more than one of them: one heading per state, cards sorted within it.
+  const grouped = S.st === "all" && states.length > 1;
+  const cards = !shown.length ? `<p class="dl-muted">${all.length ? "Nothing matches these filters." : "No properties in this list yet."}</p>`
+    : grouped ? states.map(st => { const g = shown.filter(x => (x.state || "") === st); return g.length ? `<section class="dl-stategroup" data-dl-state="${esc(st)}"><h2 class="dl-statehead">${esc(stateName(st))} <span>${g.length}</span></h2>${g.map(cardHtml).join("")}</section>` : ""; }).join("")
+    : shown.map(cardHtml).join("");
   const opt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${v}</option>`).join("");
   S.root.innerHTML = `<div class="dl-page" data-no-lang>
     <p class="dl-eyebrow">Admin only</p>
@@ -242,8 +284,9 @@ function draw() {
       <label>Sort <select id="dlSort">${opt(SORTS, S.sort)}</select></label>
       <label>Verdict <select id="dlVerdict">${opt({ all: "All", go: "Go", check: "Check", skip: "Skip", none: "No verdict" }, S.verdict)}</select></label>
       <label>Type <select id="dlKind">${opt(Object.assign({ all: "All" }, KIND_LABELS), S.kind)}</select></label>
+      ${states.length > 1 ? `<label>State <select id="dlState">${opt(Object.assign({ all: `All states (${all.length})` }, Object.fromEntries(states.map(st => [st, `${stateName(st)} (${byState[st]})`]))), S.st)}</select></label>` : ""}
     </div>
-    <div class="dl-cards">${shown.length ? shown.map(cardHtml).join("") : `<p class="dl-muted">${all.length ? "Nothing matches these filters." : "No properties in this list yet."}</p>`}</div>
+    <div class="dl-cards">${cards}</div>
   </div>`;
   if (S.ctx && typeof S.ctx.thumbHydrate === "function") S.ctx.thumbHydrate(S.root);
 }
@@ -278,6 +321,7 @@ function bind() {
     if (t.id === "dlSort") S.sort = t.value;
     else if (t.id === "dlVerdict") S.verdict = t.value;
     else if (t.id === "dlKind") S.kind = t.value;
+    else if (t.id === "dlState") S.st = t.value;
     else return;
     draw();
   });
@@ -285,6 +329,7 @@ function bind() {
     const b = e.target.closest("[data-dl-tab]");
     if (!b) return;
     S.tab = b.getAttribute("data-dl-tab");
+    S.st = "all";
     draw();
   });
 }
@@ -304,8 +349,8 @@ export async function render(root, ctx) {
   root.innerHTML = `<div class="dl-page"><p class="dl-muted">Loading the list…</p></div>`;
   const ls = await ctx.sb.from("research_lists").select("id,name,created_at");
   if (ls.error) { root.innerHTML = `<div class="dl-page"><p class="dl-muted">The research lists could not be read right now.</p></div>`; return { shown: true, error: true }; }
-  const order = n => DEAL_LISTS.findIndex(l => listIs(l, n));
-  S.lists = (ls.data || []).filter(l => listConfig(l.name)).sort((a, b) => order(a.name) - order(b.name) || String(a.created_at || "").localeCompare(String(b.created_at || "")));
+  const order = n => { const i = DEAL_LISTS.findIndex(l => listIs(l, n)); return i < 0 ? DEAL_LISTS.length : i; };
+  S.lists = (ls.data || []).filter(l => listConfig(l.name) || isStateBestBuys(l.name)).sort((a, b) => order(a.name) - order(b.name) || String(a.created_at || "").localeCompare(String(b.created_at || "")));
   S.items = [];
   if (S.lists.length) {
     const it = await ctx.sb.from("research_items").select("id,list_id,property_id,note,diligence,saved_at").in("list_id", S.lists.map(l => l.id));
@@ -315,10 +360,14 @@ export async function render(root, ctx) {
     if (missing.length && ctx.fetchProperties) { try { await ctx.fetchProperties(missing); } catch { /* cards show what the item holds */ } }
   }
   // "Open full research" from a research list (2026-12-27): open the tab holding that item.
+  S.tabs = buildTabs(S.lists, S.items, id => ctx.propertyById(id));
   const focus = ctx.focusItem ? S.items.find(i => String(i.id) === String(ctx.focusItem)) : null;
-  if (focus) { S.tab = focus.list_id; S.verdict = "all"; S.kind = "all"; }
-  if (!S.lists.some(l => l.id === S.tab)) S.tab = S.lists.length ? S.lists[0].id : null;
-  if (!S.lists.length) {
+  if (focus) {
+    const t = S.tabs.find(t => t.rows.some(r => r.item === focus));
+    if (t) { S.tab = t.id; S.verdict = "all"; S.kind = "all"; S.st = "all"; }
+  }
+  if (!S.tabs.some(t => t.id === S.tab)) S.tab = S.tabs.length ? S.tabs[0].id : null;
+  if (!S.tabs.length) {
     root.innerHTML = `<div class="dl-page" data-no-lang><p class="dl-eyebrow">Admin only</p><h1 class="dl-title">Foreclosure &amp; Probate list</h1><p class="dl-muted">None of these research lists is on this account yet: ${DEAL_LISTS.map(l => `"${esc(l.prefix ? l.prefix + "…" : l.names[0])}"`).join(", ")}.</p></div>`;
     return { shown: true, lists: 0 };
   }
@@ -328,5 +377,5 @@ export async function render(root, ctx) {
     const card = root.querySelector(`[data-dl-item="${CSS.escape(String(focus.id))}"]`);
     if (card) { card.classList.add("dl-focus"); card.scrollIntoView({ block: "start" }); }
   }
-  return { shown: true, lists: S.lists.length, items: S.items.length };
+  return { shown: true, lists: S.lists.length, tabs: S.tabs.length, items: S.items.length };
 }

@@ -59,6 +59,10 @@ MIN_AMOUNT = 100
 STATES = ("AL", "AZ", "CO", "FL", "LA", "MI", "MN", "MO", "OK", "PA", "SC", "TN", "TX", "WI", "WY")
 # Not counted and not sampled: the app shows customers only a subset of these two.
 NOT_READ = ("mi_detroit_landbank_lots", "mi_detroit_landbank_programs")
+# Auction rows the county keeps listing after their bid-due date and still sells by written offer
+# (mirrors harvesters/governance/inventory_status.py LISTED_AFTER_DUE_SOURCE_IDS; tests keep the two equal).
+# Published while their source re-read them in the last 7 days, never as an upcoming sale day.
+LISTED_AFTER_DUE = frozenset({"wi_dane_tax_deed_auction"})
 # Counted, never sampled (data/county_source_registry.csv: terms-of-service risk or rights under review).
 SAMPLE_EXCLUDED = frozenset({"tx_mvba", "tx_pbfcm", "tx_govease", "tx_lgbs", "tx_realauction"})
 COLUMNS = ("id", "state", "county", "source", "source_id", "address", "bid", "min_bid", "purchase_amount",
@@ -113,7 +117,8 @@ def query(today: datetime.date, state: str) -> dict:
         "and": (f"(or(publication_status.is.null,publication_status.in.(APPROVED,APPROVED_GRANDFATHERED)),"
                 f"or(source_id.is.null,source_id.not.in.({','.join(NOT_READ)})),"
                 f"or(and(source.eq.laft,last_seen_at.gte.{week}),"
-                f"and(source.eq.auction,sale_date.gte.{today.isoformat()})))"),
+                f"and(source.eq.auction,sale_date.gte.{today.isoformat()}),"
+                f"and(source.eq.auction,source_id.in.({','.join(sorted(LISTED_AFTER_DUE))}),last_seen_at.gte.{week})))"),
     }
 
 
@@ -357,6 +362,7 @@ def build_calendar(rows_by_state: dict[str, list[dict]], today: datetime.date, n
     for st, rows in rows_by_state.items():
         for r in rows:
             if (r["source"] == "auction" and r.get("county") and r.get("sale_date") and (r.get("source_id") or "") not in SAMPLE_EXCLUDED
+                    and str(r["sale_date"])[:10] >= today.isoformat()      # a LISTED_AFTER_DUE row past its bid date is no sale day
                     and str(r.get("last_seen_at") or "")[:10] >= week):
                 by[(str(r["sale_date"])[:10], st, r["county"])].append(r)
     sales = []

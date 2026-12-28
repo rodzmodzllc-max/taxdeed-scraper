@@ -160,3 +160,14 @@ def test_repository_directories_carry_noindex_headers():
 def test_support_mailbox_is_configured():
     cfg = (REPO / "config.js").read_text(encoding="utf-8")
     assert 'supportEmail: "info@taxacq.com"' in cfg
+
+
+def test_landing_footer_links_the_sale_calendar_and_free_lessons():
+    """Owner brief 2026-12-28: the home footer links the sale calendar and
+    the free lessons."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[2]
+    for p in ("index.html", "public/index.html", "public/tx.html", "public/wy.html"):
+        html = (root / p).read_text(encoding="utf-8")
+        assert '<a href="/tax-sale-calendar/">Sale calendar</a>' in html, p
+        assert '<a href="/learn/">Free lessons</a>' in html, p

@@ -640,7 +640,7 @@ def cta(state_name: str, place: str | None, st: str, county: str = "", rel: str 
     return f"""<section class="g-cta" aria-labelledby="g-cta-h">
 <h2 id="g-cta-h">See what is listed in {esc(where)}</h2>
 <p>TAXACQ shows each listing with its official source, when that source was last read, and the office's own process for acquiring it. TAXACQ is free to use today - no approval wait, no card.</p>
-<a class="g-primary" href="{esc(app_page(st))}?signup=1">Search free</a>
+<a class="g-primary" href="{esc(app_page(st))}?signup=1&amp;ref=guide-{st.lower() or 'all'}">Search free</a>
 <a class="g-secondary" href="/listings/{st.lower() if state_name != "your county" else ""}">See what is listed in {esc(state_name)} now</a>
 {form}</section>
 """
@@ -664,11 +664,11 @@ def share_links(rel: str, title: str) -> str:
 NO_LISTINGS = {"WY"}
 
 
-def top_links(st: str, state_name: str) -> str:
+def top_links(st: str, state_name: str, ref: str = "") -> str:
     """Listings and sign-up above the fold (2026-12-08): our posts link to a guide, and on a phone the call to action
     was 6 to 13 screens down."""
     see = "" if st in NO_LISTINGS else         f'<a class="g-start" href="/listings/{st.lower()}">See {esc(state_name + " " if state_name else "current ")}listings</a> '
-    return (f'<p class="g-go"><a class="g-start g-free" href="{esc(app_page(st or "FL"))}?signup=1">Search free</a> '
+    return (f'<p class="g-go"><a class="g-start g-free" href="{esc(app_page(st or "FL"))}?signup=1&amp;ref={ref or "guide-" + (st or "all").lower()}">Search free</a> '
             f'{see}</p>')
 
 
@@ -807,7 +807,9 @@ def nearby_html(st: str, state: dict, county: str, counties: list[str]) -> str:
 def state_page(doc: dict, st: str, state: dict, counties: list[str]) -> str:
     rel = f"/guides/{st.lower()}/"
     unit = state["unit"]
-    desc = (f"{state['name']} tax-sale guides: statewide rules and {len(counties)} {unit.lower()} guides, each "
+    scope = (f"statewide rules and {len(counties)} {unit.lower()} guides" if counties
+             else "statewide rules")
+    desc = (f"{state['name']} tax-sale guides: {scope}, each "
             f"answer taken from an official page and linked.")
     trail = [("Guides", "/guides/"), (state["name"], rel)]
     sections, dates, items = ledger_blocks(doc, state, None)
@@ -884,12 +886,12 @@ KIND_OF_SALE = {
     "CO": ("Tax liens first, then a public auction for the treasurer's deed", (("AUCTIONS", "how_it_works"),)),
     "FL": ("Tax deed auctions; tax certificates (liens) are sold separately",
            (("AUCTIONS", "how_it_works"), ("LIENS_CERTIFICATES", "what_is_it"))),
-    "LA": ("Tax lien certificates", (("AUCTIONS", "how_it_works"),)),
+    "LA": ("Since January 1, 2026, yearly tax lien auctions (the buyer gets a lien certificate, not the property). Parishes also sell adjudicated property they already hold; that is what TAXACQ lists for Louisiana", (("AUCTIONS", "how_it_works"),)),
     "MI": ("Tax deed auctions of foreclosed property", (("AUCTIONS", "how_it_works"), ("AUCTIONS", "what_you_get"))),
     "MN": ("Auctions of tax-forfeited land", (("AUCTIONS", "how_it_works"),)),
     "MO": ("Tax sales where the deed comes later; the owner can usually still redeem", (("AUCTIONS", "deed_when"), ("AUCTIONS", "redemption_after_sale"))),
     "OK": ("Tax deed auctions (the annual resale)", (("AUCTIONS", "how_it_works"), ("AUCTIONS", "what_you_get"))),
-    "PA": ("Tax deed sales under the Real Estate Tax Sale Law: an upset sale, then a judicial sale", (("AUCTIONS", "how_it_works"), ("AUCTIONS", "what_you_get"))),
+    "PA": ("Tax deed sales under the Real Estate Tax Sale Law: an upset sale (liens can survive), a judicial sale (free and clear), then the repository of unsold property", (("AUCTIONS", "how_it_works"), ("AUCTIONS", "what_you_get"))),
     "SC": ("Tax sales where the deed comes only after the owner's redemption period",
            (("AUCTIONS", "deed_when"), ("AUCTIONS", "redemption_after_sale"))),
     "TN": ("Redeemable sales: the owner can redeem after the court confirms the sale", (("AUCTIONS", "redemption_after_sale"),)),
@@ -1337,7 +1339,7 @@ def lesson_page(doc: dict, learn: dict, course: dict, lesson: dict, prev: tuple 
             f'<p class="l-kicker">{esc(course["title"])} · {esc(step["title"])}</p>',
             f"<h1>{esc(lesson['title'])}</h1>",
             *[f'<p class="g-lead">{esc(t)}</p>' if i == 0 else f"<p>{esc(t)}</p>" for i, t in enumerate(lesson["body"])],
-            top_links("", ""),
+            top_links("", "", "learn"),
             f'<h2>What to do</h2>\n<ol class="l-steps">{steps}</ol>' if steps else "",
             *lesson_links(doc, lesson),
             (f'<h2>Myth vs fact</h2>\n{myth_cards(myths)}' if myths else ""),
@@ -1416,10 +1418,10 @@ def learn_index(learn: dict) -> str:
             "<h1>Learn how tax sales work</h1>",
             '<p class="g-lead">Four free tutorials in plain words: one for each kind of tax sale, and one on using TAXACQ. '
             'For what your own state and county publish, each lesson links to the <a href="/guides/">county guides</a>.</p>',
-            top_links("", ""),
+            top_links("", "", "learn"),
             '<h2>Free tutorials</h2>', *courses, reels_section(),
-            (f'<h2>Classes</h2>\n<p>Our full classes are locked for now. Signed-in members can ask for access on the '
-             f'Learn page in the app.</p>\n<ul class="l-soon">{paid}</ul>') if paid else "",
+            (f'<h2>Classes</h2>\n<p>Our full classes are locked for now. <a href="/?signup=1&amp;ref=learn">Create a free account</a>, then ask for '
+             f'access on the Learn page in the app.</p>\n<ul class="l-soon">{paid}</ul>') if paid else "",
             '<p><a class="g-start" href="/#/learn">Open Learn in the app</a></p>',
             learn_disclaimer(learn), foot()]
     return "\n".join(b for b in body if b)

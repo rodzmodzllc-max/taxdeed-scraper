@@ -41,6 +41,13 @@ const sheet = pg => pg.evaluate(() => {
   const av = await pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p3"]'); return c ? { text: c.innerText, buy: (c.querySelector('[data-dl-link="buy"]') || {}).href, buy2: (c.querySelector('[data-dl-link="buy2"]') || {}).href } : null; });
   check('availableFirstTab', !!av && /FIXTURE lead sentence for an available lot\./.test(av.text) && /How to buy: FIXTURE apply to the county clerk/.test(av.text) && /Price \(county list price\)\s*\$2,000/.test(av.text), av && av.text);
   check('buyButtons', !!av && /example\.com\/buy$/.test(av.buy || '') && /example\.com\/buy2$/.test(av.buy2 || ''), av);
+  // Owner 2026-12-28: a ledger tab gathers its top picks and every state's best-buys list, one heading per state.
+  const groups = await pg.evaluate(() => [...document.querySelectorAll('.dl-stategroup')].map(g => g.dataset.dlState + ':' + g.querySelectorAll('.dl-card').length));
+  check('availableGroupedByState', JSON.stringify(groups) === JSON.stringify(['FL:1', 'LA:1', 'TX:1']), groups);
+  check('availableTabCountsBestBuys', /Available\s*3/.test(await pg.evaluate(() => document.querySelector('[data-dl-tab="dl-av"]').innerText)), null);
+  await pg.selectOption('#dlState', 'LA');
+  check('stateFilter', (await pg.evaluate(() => [...document.querySelectorAll('.dl-card')].map(c => c.dataset.dlPid))).join() === 'pla1', null);
+  await pg.selectOption('#dlState', 'all');
   await pg.click('[data-dl-tab="dl-li"]');
   const li = await pg.evaluate(() => { const c = document.querySelector('.dl-card[data-dl-pid="p5"]'); return c ? c.innerText : null; });
   check('lienPricing', !!li && /Certificate cost\s*\$1,234/.test(li) && /Lien to value\s*3\.5%/.test(li) && /Interest rate\s*18%/.test(li) && /Max return\s*\$222/.test(li), li);
