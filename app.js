@@ -22621,23 +22621,23 @@ function checklistOffice(p) {
   const a = p.source === "certificate" ? { verified: false } : acquisitionOf(p);
   const unit = unitLabelOf(p.county) || "county", st = regionOf(p);
   const phone = a.verified && a.phone ? a.phone.split(/\s+or\s+/)[0].trim() : "";
-  let page = a.verified ? (a.applicationUrl || a.url || "") : "", label = page ? (a.office || "The office's page") : "";
+  let page = a.verified ? (a.applicationUrl || a.url || "") : "", label = page ? (a.office || "The office's page") : "", named = !!(page && a.office);
   if (!page && p.source === "laft") { const av = availabilityLink(p); if (av && av.href) { page = av.href; label = "Official listing"; } }
   if (!page && p.source !== "laft") { const l = auctionLinkInfo(p); if (l && l.href) { page = l.href; label = p.source === "certificate" ? "County certificate list" : "County sale page"; } }
   if (!page && p.url_taxcoll) { page = p.url_taxcoll; label = "Tax collector"; }
   const who = st === "FL" ? "tax collector" : (p.source === "certificate" || ["AZ", "CO"].includes(st) ? "treasurer" : "tax office");
-  return { page, label, phone, unit, st, search: checklistSearch(`${unit} ${st} ${who} phone number`), who };
+  return { page, label, named, phone, unit, st, search: checklistSearch(`${unit} ${st} ${who} phone number`), who };
 }
 function checklistLinks(p, key) {
   const o = checklistOffice(p), out = [];
-  const add = (href, label, kind) => { if (href && !out.some(x => x.href === href)) out.push({ href, label, kind: kind || "web" }); };
+  const add = (href, label, kind, named) => { if (href && !out.some(x => x.href === href)) out.push({ href, label, kind: kind || "web", named: !!named }); };
   const office = () => {
-    add(o.page, o.label);
+    add(o.page, o.label, "web", o.named);
     if (o.phone) add("tel:" + o.phone.replace(/[^\d+]/g, ""), "Call " + o.phone, "tel");
     else add(o.search, `Search: ${o.unit} ${o.who} phone`);
   };
   const clerk = () => add(p.url_title || checklistSearch(`${o.unit} ${o.st} clerk official records search`), p.url_title ? "Clerk official records" : `Search: ${o.unit} clerk records`);
-  const appr = () => { const l = appraiserLink(p); if (l) add(l.url, l.label); else add(checklistSearch(`${o.unit} ${o.st} property appraiser parcel search`), `Search: ${o.unit} appraiser`); };
+  const appr = () => { const l = appraiserLink(p); if (l) add(l.url, l.secure ? "County appraiser record" : "County appraiser record (not https)"); else add(checklistSearch(`${o.unit} ${o.st} property appraiser parcel search`), `Search: ${o.unit} appraiser`); };
   const view = () => { if (hasNum(p.latitude) && hasNum(p.longitude)) add(fallbackStreetviewUrl(p), "Street View"); };
   switch (key) {
     case "liens": clerk(); add(checklistSearch(`${o.unit} ${o.st} code enforcement lien search`), `Search: ${o.unit} code enforcement`); break;
@@ -22656,9 +22656,9 @@ function checklistLinksHtml(p, key, cls, first) {
   if (first && !links.some(l => l.href === first.href)) links.unshift({ href: first.href, label: first.label, kind: "web" });
   if (!links.length) return "";
   return `<span class="${cls || "g-task-where"}" data-where="${esc(key)}">${links.map(l => l.kind === "jump"
-    ? `<button type="button" class="link-btn" data-jump-section="closinghelp">${esc(l.label)} ↓</button>`
+    ? `<button type="button" class="link-btn" data-jump-section="closinghelp">${esc(l.label)}<span aria-hidden="true"> ↓</span></button>`
     : l.kind === "tel" ? `<a href="${esc(l.href)}">${esc(l.label)}</a>`
-    : `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</span>`;
+    : `<a href="${esc(l.href)}" target="_blank" rel="noopener"${l.named ? " data-no-lang" : ""}>${esc(l.label)}<span aria-hidden="true"> ↗</span></a>`).join("")}</span>`;
 }
 document.addEventListener("click", e => {
   const j = e.target && e.target.closest && e.target.closest("[data-jump-section]");
