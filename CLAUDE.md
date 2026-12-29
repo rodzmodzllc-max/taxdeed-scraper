@@ -4517,3 +4517,20 @@ Full description and every refusal: `docs/new-sources-2026-10-26.md`. Stable fac
 - **Reader kinds:** `pdf_columns` (columns cut by printed position, so an owner name never becomes text), `wp_posts` (one post
   per property), `xls`. `exclude_rows` drops what the source marks as closed, and structures sold without land.
 - **A dated list taken down after its own sale is EMPTY (`past_cycle`)**; before the sale it is still FAILED.
+
+## See listings before you sign up (2026-12-29, PR open, migration 075 NOT applied, sw v300)
+
+- **Migration 075** (`075_public_county_preview.sql`): a materialized view `public_preview_rows` (safe columns only,
+  never granted to anon / authenticated) and two anon-callable SECURITY DEFINER reads: `get_public_preview_counties()`
+  (state, county, listings - only counties with a card) and `get_public_preview(p_state, p_county)` (at most 12 cards:
+  ledger, state, county, sale date, availability, amount + kind, acreage, land use, and the county total). No parcel,
+  case, owner, address, coordinate, photo or link; the table has no city column. A live read was too slow for anon
+  (13 s for one county, measured), hence the snapshot. Counted rows follow 039/040 + the 7-day confirmation on every
+  ledger; shown rows also follow `publish_public_listings.py` (no homestead, no SAMPLE_EXCLUDED vendor, no amount under
+  $100, Available + Auctions only). Time rules are re-applied at read time and the 12 shown rows are re-checked against
+  `properties`, so a stale snapshot only ever shows less.
+- **Refresh:** `refresh_public_preview()` (service_role only), called by `publish_public_listings.py` after its upload
+  (twice a day); a 404 before 075 is applied is reported, never a failure.
+- **Frontend:** `installCountyPreview()` (app.js) adds `#countyPreview` under the sign-in form; hidden until the
+  counties read succeeds (PGRST202 / any error keeps it hidden). The button calls `setAuthMode("signup")`. Stub knob
+  `?publicpreview=1|error|listerror` (default: not applied).

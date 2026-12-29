@@ -4,6 +4,7 @@
 // they stay in English. `patterns` are whole-text rules for names ($1, $2).
 window.TDW_ES = {
 patterns: [
+  ["Showing ([\\d,]+) of ([\\d,]+) listings? in (.+)", "Se muestran $1 de $2 propiedades en $3"],
   ["Search: (.+) appraiser", "Buscar: tasador de $1"],
   ["Search: (.+) clerk records", "Buscar: registros del secretario de $1"],
   ["Search: (.+) code enforcement", "Buscar: cumplimiento de códigos de $1"],
@@ -425,6 +426,10 @@ strings: {
 "Tax Acquisition Intelligence": "Información sobre ventas por impuestos",
 "Tax sale property from public offices, in one search.": "Propiedades en venta por impuestos de oficinas públicas, en una sola búsqueda.",
 "Real properties on public lists": "Propiedades reales de listas públicas",
+"See listings before you sign up": "Vea propiedades antes de registrarse",
+"Sign up free to see them all": "Regístrese gratis para verlas todas",
+"Amount not published": "Monto no publicado",
+"On the county's list": "En la lista del condado",
 "Pause": "Pausar",
 "Sign in": "Iniciar sesión",
 "Create account": "Crear cuenta",

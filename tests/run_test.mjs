@@ -2442,6 +2442,70 @@ await fpFailPage.waitForTimeout(200);
 results.forgotErrorShown = ((await fpFailPage.locator('#authMsg').textContent()) || '').trim();
 await fpFailPage.close();
 
+// --- See listings before you sign up (2026-12-29, migration 075): a signed-out visitor
+// picks a state and county and sees up to 12 safe cards and the county total; one button
+// turns the card into Create account. Without the function (075 not applied, the stub's
+// default) or on any error, the block stays hidden and sign-in is untouched. ---
+{
+  const open = async (q, vp) => {
+    const pg = await newPage({ viewport: vp || { width: 360, height: 780 } });
+    await pg.goto(BASE_URL + '?authtest=1' + q + '#/auctions', { waitUntil: 'networkidle' });
+    await pg.waitForTimeout(400);
+    return pg;
+  };
+  const read = pg => pg.evaluate(() => {
+    const b = document.getElementById('countyPreview');
+    if (!b) return null;
+    const sel = id => { const s = document.getElementById(id); return s ? [...s.options].map(o => o.value) : null; };
+    return {
+      hidden: b.hidden,
+      visible: !!(b.offsetWidth || b.offsetHeight),
+      title: (b.querySelector('.cp-title') || {}).textContent || null,
+      states: sel('cpState'), state: (document.getElementById('cpState') || {}).value || null,
+      county: (document.getElementById('cpCounty') || {}).value || null,
+      cards: b.querySelectorAll('.cp-card').length,
+      first: b.querySelector('.cp-card') ? b.querySelector('.cp-card').innerText.replace(/\s+/g, ' ').trim() : null,
+      count: (document.getElementById('cpCount') || {}).textContent || null,
+      button: (document.getElementById('cpSignup') || {}).textContent || null,
+      noLinksOrImages: !b.querySelector('a, img, iframe'),
+      signInShown: !document.getElementById('authForm').hidden && (document.getElementById('signInBtn') || {}).textContent === 'Sign in',
+      pageFits: document.documentElement.scrollWidth <= window.innerWidth
+    };
+  });
+  const absent = await open('');
+  results.countyPreviewAbsent = await read(absent);
+  results.countyPreviewAbsentCalls = await absent.evaluate(() => (window.__stubPublicPreviewLog || []).map(c => [c.fn, c.res.error && c.res.error.code]));
+  await absent.close();
+  const on = await open('&publicpreview=1');
+  results.countyPreviewOn = await read(on);
+  results.countyPreviewColumns = await on.evaluate(() => [...new Set((window.__stubPublicPreviewLog || []).filter(c => c.fn === 'get_public_preview')
+    .flatMap(c => (c.res.data || []).map(r => Object.keys(r).join(','))))]);
+  results.countyPreviewArgs = await on.evaluate(() => (window.__stubPublicPreviewLog || []).filter(c => c.fn === 'get_public_preview').map(c => c.args));
+  // another state: its own counties, its own cards
+  const other = (results.countyPreviewOn && results.countyPreviewOn.states || []).find(s => s !== 'FL');
+  if (other) {
+    await on.selectOption('#cpState', other);
+    await on.waitForTimeout(300);
+    const r = await read(on);
+    results.countyPreviewOtherState = { state: r.state, county: r.county, cards: r.cards, count: r.count };
+  } else results.countyPreviewOtherState = null;
+  await on.click('#cpSignup');
+  await on.waitForTimeout(300);
+  results.countyPreviewSignup = await on.evaluate(() => ({
+    button: document.getElementById('signInBtn').textContent,
+    firstNameShown: !document.getElementById('firstName').hidden,
+    focused: document.activeElement && document.activeElement.id,
+    tab: (document.querySelector('.auth-tab[aria-pressed="true"]') || {}).textContent || null
+  }));
+  await on.close();
+  for (const [key, q] of [['countyPreviewError', '&publicpreview=error'], ['countyPreviewListError', '&publicpreview=listerror']]) {
+    const pg = await open(q);
+    const r = await read(pg);
+    results[key] = { hidden: r.hidden, visible: r.visible, signInShown: r.signInShown };
+    await pg.close();
+  }
+}
+
 // --- Multi-state product branding (2026-10-02): the sign-in, sign-up and
 // reset screens and the generic shell never claim a single state; the
 // selected state's own wording appears only in that state's context; a
@@ -8546,7 +8610,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}},
-  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v299"]},
+  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v300"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -9927,6 +9991,16 @@ const EXPECTED = {
   learnGranted: {"access": "unlocked", "tag": "Unlocked", "lessons": ["fixture-money-one", "fixture-money-two"], "open": true, "para": "FIXTURE locked paragraph about money.", "disclaimer": "Educational only. Not legal, tax or investment advice.", "myth": "FIXTURE myth.", "others": "locked", "contentReads": 2},
   learnGrantedSpanish: {"title": "FIXTURE Lección de dinero uno", "all": "Desbloqueada Todas las clases están abiertas para usted.", "unlocked": 19},
   learnAdminAll: true,
+  // See listings before you sign up (2026-12-29, migration 075): hidden until the function exists or on any error.
+  countyPreviewAbsent: {"hidden": true, "visible": false, "title": "See listings before you sign up", "states": [], "state": null, "county": null, "cards": 0, "first": null, "count": null, "button": "Sign up free to see them all", "noLinksOrImages": true, "signInShown": true, "pageFits": true},
+  countyPreviewAbsentCalls: [["get_public_preview_counties", "PGRST202"]],
+  countyPreviewOn: {"hidden": false, "visible": true, "title": "See listings before you sign up", "states": ["FL", "TX", "LA", "AL"], "state": "FL", "county": "Alachua", "cards": 1, "first": "Auction · Sale Jan 1, 2027 $5,000 Opening bid House", "count": "Showing 1 of 2 listings in Alachua County", "button": "Sign up free to see them all", "noLinksOrImages": true, "signInShown": true, "pageFits": true},
+  countyPreviewColumns: ["ledger,state,county,sale_date,availability,amount,amount_kind,acreage,land_use,total_count"],
+  countyPreviewArgs: [{"p_state": "FL", "p_county": "Alachua"}],
+  countyPreviewOtherState: {"state": "TX", "county": "Atascosa", "cards": 1, "count": "Showing 1 of 1 listing in Atascosa County"},
+  countyPreviewSignup: {"button": "Create account", "firstNameShown": true, "focused": "firstName", "tab": "Create account"},
+  countyPreviewError: {"hidden": true, "visible": false, "signInShown": true},
+  countyPreviewListError: {"hidden": true, "visible": false, "signInShown": true},
   learnRequestMissing: {"access": "locked", "msg": "Requests are not open yet. Please try again later.", "enabled": true},
 };
 

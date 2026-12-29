@@ -23843,6 +23843,112 @@ function installSignupPreview() {
 // state, price and aerial photo only; no address). Live counts stay off.
 installSignupPreview();
 
+// ---- See listings before you sign up (owner approved, 2026-12-29; migration 075) ----
+// A signed-out visitor picks a state and a county and sees up to 12 real cards for it
+// (kind, sale date or availability, the published amount under its own name, acres,
+// land use - never an address, parcel, owner, photo or link) and how many listings the
+// county has, with one button that turns the card into Create account. Both reads are
+// anon-callable SECURITY DEFINER functions. Before 075 is applied (PGRST202), on any
+// error, or with no county to show, the block stays hidden and nothing else changes.
+function installCountyPreview() {
+  const msg = document.getElementById("authMsg");
+  if (!gate || !msg || document.getElementById("countyPreview")) return;
+  const box = document.createElement("section");
+  box.id = "countyPreview";
+  box.className = "county-preview";
+  box.hidden = true;
+  box.setAttribute("aria-labelledby", "countyPreviewTitle");
+  box.innerHTML = '<h2 class="cp-title" id="countyPreviewTitle">See listings before you sign up</h2>' +
+    '<div class="cp-pick"><label class="cp-field"><span>State</span><select id="cpState"></select></label>' +
+    '<label class="cp-field"><span>County</span><select id="cpCounty"></select></label></div>' +
+    '<ul class="cp-list" id="cpList" aria-live="polite"></ul>' +
+    '<p class="cp-count" id="cpCount"></p>' +
+    '<button type="button" class="cp-signup" id="cpSignup">Sign up free to see them all</button>';
+  msg.after(box);
+  const stSel = box.querySelector("#cpState"), coSel = box.querySelector("#cpCounty");
+  const list = box.querySelector("#cpList"), countEl = box.querySelector("#cpCount");
+  const off = () => { box.hidden = true; };
+  const stateName = st => (STATE_META[st] && STATE_META[st].name) || st;
+  const countyName = (st, c) => /City$/.test(c) ? c : c + " " + ((STATE_META[st] && STATE_META[st].unit) || "County");
+  const KIND = { OPENING_BID: "Opening bid", ORIGINAL_OPENING_BID: "Original opening bid", MINIMUM_BID: "Minimum bid",
+    MINIMUM_PURCHASE_AMOUNT: "Minimum purchase amount", FIXED_PURCHASE_PRICE: "Purchase price",
+    ESTIMATED_PURCHASE_PRICE: "Estimated purchase price", PUBLISHED_AMOUNT_KIND_UNSPECIFIED: "Published amount" };
+  const SHOWN_STATUS = ["available_otc", "state_held", "resale_inventory"];
+  let byState = new Map(), ticket = 0;
+  const opt = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; return o; };
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; return n; };
+  const card = r => {
+    const li = mk("li", "cp-card");
+    li.dataset.ledger = r.ledger === "auction" ? "auction" : "available";
+    const when = r.ledger === "auction"
+      ? (r.sale_date ? "Sale " + fmtDate(String(r.sale_date).slice(0, 10)) : "Auction")
+      : (SHOWN_STATUS.includes(r.availability) ? INVENTORY_STATUS_LABELS[r.availability] : "On the county's list");
+    const kicker = mk("span", "cp-kicker");
+    kicker.append(mk("b", "", r.ledger === "auction" ? "Auction" : "Available"), " · " + when);
+    const amt = Number(r.amount) > 0;
+    const money = mk("span", "cp-money");
+    money.append(mk("b", "cp-amount" + (amt ? "" : " muted"), amt ? "$" + Math.round(Number(r.amount)).toLocaleString("en-US") : "Amount not published"));
+    if (amt) money.append(mk("span", "cp-kind", KIND[r.amount_kind] || "Published amount"));
+    const facts = [Number(r.acreage) > 0 ? Number(r.acreage).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " acres" : "", r.land_use || ""].filter(Boolean);
+    li.append(kicker, money);
+    if (facts.length) li.append(mk("span", "cp-facts", facts.join(" · ")));
+    return li;
+  };
+  const showCounty = async () => {
+    const st = stSel.value, county = coSel.value, mine = ++ticket;
+    if (!st || !county) return off();
+    list.setAttribute("aria-busy", "true");
+    let res;
+    try { res = await sb.rpc("get_public_preview", { p_state: st, p_county: county }); } catch { res = null; }
+    if (mine !== ticket) return;
+    list.removeAttribute("aria-busy");
+    const rows = res && !res.error && Array.isArray(res.data) ? res.data.slice(0, 12) : null;
+    if (!rows || !rows.length) return off();
+    const total = Math.max(Number(rows[0].total_count) || 0, rows.length);
+    list.replaceChildren(...rows.map(card));
+    countEl.textContent = `Showing ${rows.length} of ${total.toLocaleString("en-US")} listing${total === 1 ? "" : "s"} in ${countyName(st, county)}`;
+    box.hidden = false;
+  };
+  const fillCounties = st => {
+    const counties = byState.get(st) || [];
+    const top = counties.reduce((a, c) => (!a || c.listings > a.listings ? c : a), null);
+    coSel.replaceChildren(...counties.map(c => opt(c.county, `${c.county} (${c.listings.toLocaleString("en-US")})`)));
+    if (top) coSel.value = top.county;
+  };
+  stSel.addEventListener("change", () => { fillCounties(stSel.value); showCounty(); });
+  coSel.addEventListener("change", showCounty);
+  box.querySelector("#cpSignup").addEventListener("click", () => {
+    if (authMode !== "signup") setAuthMode("signup");
+    const tabs = document.getElementById("authModeTabs") || document.getElementById("authForm");
+    if (tabs && tabs.scrollIntoView) tabs.scrollIntoView({ behavior: "smooth", block: "start" });
+    const first = document.getElementById("firstName");
+    if (first) first.focus({ preventScroll: true });
+  });
+  const load = async () => {
+    let res;
+    try { res = await sb.rpc("get_public_preview_counties"); } catch { return off(); }
+    if (!res || res.error || !Array.isArray(res.data)) return off();
+    byState = new Map();
+    res.data.forEach(r => {
+      const n = Number(r.listings);
+      if (!r || !STATE_META[r.state] || !r.county || !(n > 0)) return;
+      if (!byState.has(r.state)) byState.set(r.state, []);
+      byState.get(r.state).push({ county: String(r.county), listings: n });
+    });
+    if (!byState.size) return off();
+    const states = Object.keys(STATE_META).filter(st => byState.has(st));
+    stSel.replaceChildren(...states.map(st => opt(st, stateName(st))));
+    stSel.value = byState.has(PAGE_STATE) ? PAGE_STATE : states[0];
+    fillCounties(stSel.value);
+    showCounty();
+  };
+  window.__tdwCountyPreview = { reload: load };
+  if (!gate.hidden) { load(); return; }
+  const seen = new MutationObserver(() => { if (!gate.hidden) { seen.disconnect(); load(); } });
+  seen.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
+}
+installCountyPreview();
+
 // Home page hero counters (2026-12-24). stats-v1.json is written from the database by
 // scripts/publish_public_listings.py after the harvests; no number is typed into a page.
 // The list stays hidden when the file is missing, unreadable or older than three days.

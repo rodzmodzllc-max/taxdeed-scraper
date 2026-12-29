@@ -244,8 +244,11 @@ def test_a_run_uploads_each_good_file_and_never_reads_sales_while_they_are_off(m
     monkeypatch.setenv("SUPABASE_SERVICE_KEY", "test")
     monkeypatch.setattr(pub.rest_pages, "read_all", read)
     monkeypatch.setattr(pub, "upload", lambda base, headers, name, doc: sent.update({name: doc}) or 200)
-    assert pub.main(["--dry-run"]) == 0 and not sent
+    refreshed = []
+    monkeypatch.setattr(pub, "refresh_preview", lambda base, headers: refreshed.append(base) or "refreshed (HTTP 204)")
+    assert pub.main(["--dry-run"]) == 0 and not sent and not refreshed
     assert pub.main([]) == 0
+    assert refreshed == ["https://x.invalid"]                                   # migration 075's snapshot, after the upload
     assert set(sent) == {"v1.json", "under-v1.json", "calendar-v1.json", "new-v1.json", "stats-v1.json", "half-v1.json"}
     assert set(tables) == {"properties", "county_source_registry"}
     states = sent["v1.json"]["states"]

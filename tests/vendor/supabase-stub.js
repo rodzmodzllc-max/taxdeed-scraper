@@ -1243,6 +1243,43 @@ function stubPreviewRows(args) {
     return Object.fromEntries(PREVIEW_COLUMNS.map(k => [k, out[k]]));
   });
 }
+// Migration 075's signed-out county preview (see the get_public_preview handler in rpc()).
+// tests/python/test_migration_075_public_county_preview.py pins these names equal to the SQL's.
+const PUBLIC_PREVIEW_COLUMNS = ["ledger", "state", "county", "sale_date", "availability", "amount", "amount_kind", "acreage", "land_use", "total_count"];
+const PUBLIC_PREVIEW_HIDDEN_SOURCES = ["tx_mvba", "tx_pbfcm", "tx_govease", "tx_lgbs", "tx_realauction"];
+const PUBLIC_PREVIEW_KINDS = ["MINIMUM_PURCHASE_AMOUNT", "OPENING_BID", "ORIGINAL_OPENING_BID", "FIXED_PURCHASE_PRICE", "ESTIMATED_PURCHASE_PRICE"];
+// The SQL's rules on the fixture rows: active (the legacy fixture status "available" too),
+// not delisted, approved / unrecorded source decision, no Detroit Land Bank rows, upcoming
+// auctions only. The 7-day confirmation is the fixture's own switch (?unconfirmed=1), as
+// in stubPreviewRows. Each counted row says whether it may be shown as a card.
+function stubPublicPreviewPool() {
+  const today = new Date().toISOString().slice(0, 10);
+  const gate = new URLSearchParams(location.search).get("unconfirmed") === "1";
+  return FIXTURE_PROPERTIES
+    .filter(p => ["active", "available"].includes(String(p.status || "active")) && !p.delisted_at)
+    .filter(p => !p.publication_status || p.publication_status === "APPROVED" || p.publication_status === "APPROVED_GRANDFATHERED")
+    .filter(p => !["mi_detroit_landbank_lots", "mi_detroit_landbank_programs"].includes(p.source_id || ""))
+    .filter(p => ["auction", "laft", "certificate"].includes(p.source))
+    .filter(p => !gate || (p.last_seen_at && Date.now() - Date.parse(p.last_seen_at) <= 7 * 86400000))
+    .filter(p => p.source !== "auction" || (!!p.sale_date && String(p.sale_date).slice(0, 10) >= today))
+    .map(p => {
+      const kind = p.purchase_amount_kind || null, pa = Number(p.purchase_amount) || 0, mb = Number(p.min_bid) || 0, bid = Number(p.bid) || 0;
+      let amount = null, amount_kind = null;
+      if (kind === "NOT_PUBLISHED") { /* never a figure */ }
+      else if (p.source === "laft" && kind) { if (pa > 0 && [...PUBLIC_PREVIEW_KINDS, "PUBLISHED_AMOUNT_KIND_UNSPECIFIED"].includes(kind)) { amount = pa; amount_kind = kind; } }
+      else if (pa > 0) { amount = pa; amount_kind = PUBLIC_PREVIEW_KINDS.includes(kind) ? kind : "PUBLISHED_AMOUNT_KIND_UNSPECIFIED"; }
+      else if (mb > 0) { amount = mb; amount_kind = "MINIMUM_BID"; }
+      else if (bid > 0) { amount = bid; amount_kind = "OPENING_BID"; }
+      const showable = ["auction", "laft"].includes(p.source) && !p.homestead && !PUBLIC_PREVIEW_HIDDEN_SOURCES.includes(p.source_id || "") && (amount === null || amount >= 100);
+      const trim = v => (typeof v === "string" && v.trim() ? v.trim() : null);
+      return { id: String(p.id), state: p.state || "FL", county: p.county, source: p.source, showable,
+        sale_date: p.source === "auction" ? String(p.sale_date).slice(0, 10) : null,
+        availability: p.source === "auction" || p.inventory_type === "ADJUDICATED_PROPERTY" ? null : (trim(p.inventory_status) || null),
+        amount: amount === null ? null : Math.round(amount * 100) / 100, amount_kind,
+        acreage: Number(p.acreage) > 0 ? Math.round(Number(p.acreage) * 100) / 100 : null,
+        land_use: (trim(p.prop_type) || trim(p.land_use) || "").slice(0, 60) || null };
+    });
+}
 function slimForList(p) {
   const out = { ...p, provenance_scope: "list" };
   const op = p.otc_provenance;
@@ -1654,6 +1691,39 @@ export function createClient() {
       //   ?previewrpc=absent   039 not applied (PGRST202)
       //   ?previewrpc=error    a failed read (statement timeout)
       // Every call and its exact response are logged to window.__stubPreviewLog.
+      // Migration 075 (2026-12-29): the signed-out county preview - anon-callable.
+      //   default             075 not applied (PGRST202): the block stays hidden
+      //   ?publicpreview=1    applied: the county list and up to 12 cards per county
+      //   ?publicpreview=error  the county list loads, the county read fails (57014)
+      //   ?publicpreview=listerror  the county list read fails
+      // Every call is logged to window.__stubPublicPreviewLog.
+      if (fnName === "get_public_preview_counties" || fnName === "get_public_preview") {
+        const mode = new URLSearchParams(location.search).get("publicpreview");
+        const log = window.__stubPublicPreviewLog = window.__stubPublicPreviewLog || [];
+        const missing = { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
+        const timeout = { data: null, error: { message: "canceling statement due to statement timeout", code: "57014" } };
+        let res;
+        if (!["1", "error", "listerror"].includes(mode)) res = missing;
+        else if (fnName === "get_public_preview_counties") {
+          if (mode === "listerror") res = timeout;
+          else {
+            const g = new Map();
+            stubPublicPreviewPool().forEach(r => { const k = r.state + "|" + r.county; const e = g.get(k) || { state: r.state, county: r.county, listings: 0, show: false }; e.listings++; e.show = e.show || r.showable; g.set(k, e); });
+            res = { data: [...g.values()].filter(e => e.show).sort((a, b) => a.state.localeCompare(b.state) || a.county.localeCompare(b.county)).map(e => ({ state: e.state, county: e.county, listings: e.listings })), error: null };
+          }
+        } else if (mode === "error") res = timeout;
+        else {
+          const st = String((args && args.p_state) || "").trim().toUpperCase(), co = String((args && args.p_county) || "").trim();
+          const live = stubPublicPreviewPool().filter(r => r.state === st && r.county === co);
+          const rows = live.filter(r => r.showable)
+            .sort((a, b) => (a.amount === null) - (b.amount === null) || String(a.sale_date || "9999").localeCompare(String(b.sale_date || "9999")) || a.id.localeCompare(b.id))
+            .slice(0, 12)
+            .map(r => Object.fromEntries(PUBLIC_PREVIEW_COLUMNS.map(k => [k, k === "ledger" ? (r.source === "auction" ? "auction" : "available") : k === "total_count" ? live.length : r[k]])));
+          res = { data: rows, error: null };
+        }
+        log.push({ fn: fnName, args: args || null, res: JSON.parse(JSON.stringify(res)) });
+        return res;
+      }
       if (fnName === "get_preview_listings") {
         const mode = new URLSearchParams(location.search).get("previewrpc");
         const log = window.__stubPreviewLog = window.__stubPreviewLog || [];
