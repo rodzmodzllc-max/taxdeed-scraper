@@ -4,6 +4,13 @@
 // they stay in English. `patterns` are whole-text rules for names ($1, $2).
 window.TDW_ES = {
 patterns: [
+  ["Search: (.+) appraiser", "Buscar: tasador de $1"],
+  ["Search: (.+) clerk records", "Buscar: registros del secretario de $1"],
+  ["Search: (.+) code enforcement", "Buscar: cumplimiento de códigos de $1"],
+  ["Search: (.+) tax collector phone", "Buscar: teléfono del recaudador de impuestos de $1"],
+  ["Search: (.+) treasurer phone", "Buscar: teléfono del tesorero de $1"],
+  ["Search: (.+) tax office phone", "Buscar: teléfono de la oficina de impuestos de $1"],
+  ["Call ([\\d+().\\- ]+)", "Llamar al $1"],
   ["High flood risk: FEMA zone (\\w+) \\(special flood hazard area\\)", "Riesgo alto de inundación: zona $1 de FEMA (zona especial de riesgo de inundación)"],
   ["Moderate-to-low flood risk: FEMA zone (\\w+)", "Riesgo de inundación moderado a bajo: zona $1 de FEMA"],
   ["FEMA flood zone (\\w+)", "Zona de inundación $1 de FEMA"],
@@ -924,6 +931,11 @@ strings: {
 "Tick what you have checked. Your ticks are kept.": "Marque lo que ha comprobado. Sus marcas se guardan.",
 "Print it, or add the sale date to your calendar.": "Imprímala o añada la fecha de venta a su calendario.",
 "Who can help you finish": "Quién puede ayudarle a terminar",
+"Clerk official records": "Registros oficiales del secretario",
+"County appraiser record": "Ficha del tasador del condado",
+"County appraiser record (not https)": "Ficha del tasador del condado (sin https)",
+"Tax collector": "Recaudador de impuestos",
+"The office's page": "La página de la oficina",
 "The title companies, attorneys and surveyors to call, for the county of each listing.": "Las compañías de títulos, abogados y topógrafos a los que llamar, según el condado de cada propiedad.",
 "Open a property and find Who can help you finish.": "Abra una propiedad y busque Quién puede ayudarle a terminar.",
 "Open a line to see what to ask and where to find one.": "Abra una línea para ver qué preguntar y dónde encontrar a alguien.",
