@@ -28,6 +28,7 @@ Four files, so a page still open on an older one keeps working:
   stats-v1.json  the home page counters (2026-12-24): properties, counties and states a customer can see today, how many
                  of them have a verified way to buy, and how many official county sources were read in the last 3 days.
                  Counts only. See stats_query() / build_stats().
+  After the upload, refresh_preview() rebuilds the signed-out county preview snapshot (migration 075).
   half-v1.json   "under half the county's value" (2026-12-24): how many listings have an opening amount or price under
                  half the county's own value (never a county value under $1,000), and which of the v1.json properties do,
                  each with its share as a whole percent. The county value itself is never published. See build_half().
@@ -43,6 +44,7 @@ import os
 import re
 import statistics
 import sys
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -548,7 +550,23 @@ def main(argv: list[str] | None = None) -> int:
     if not args.dry_run:
         for name, body in files.items():
             print(f"uploaded {name}: HTTP {upload(base, headers, name, body)}")
+        print(f"signed-out county preview: {refresh_preview(base, headers)}")
     return 0 if ok else 1
+
+
+def refresh_preview(base: str, headers: dict) -> str:
+    """Rebuild the signed-out county preview snapshot (migration 075's public_preview_rows).
+    Never fails the run: before 075 is applied the function does not exist, and a failed
+    refresh only leaves the previous snapshot (whose time rules are re-applied at read time)."""
+    req = urllib.request.Request(f"{base}/rest/v1/rpc/refresh_public_preview", method="POST", data=b"{}",
+                                 headers={**headers, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as res:
+            return f"refreshed (HTTP {res.status})"
+    except urllib.error.HTTPError as e:
+        return "not set up yet (migration 075 not applied)" if e.code == 404 else f"left as it was (HTTP {e.code})"
+    except Exception as e:  # noqa: BLE001 - a network failure leaves the last snapshot
+        return f"left as it was ({type(e).__name__})"
 
 
 def upload(base: str, headers: dict, name: str, doc: dict) -> int:
