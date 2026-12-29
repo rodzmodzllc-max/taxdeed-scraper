@@ -1,8 +1,11 @@
 // supabase/functions/_shared/saved_search_email_core.js
 //
-// The alerts a person chose to get by e-mail, in one e-mail: at most one a day,
-// or one a week. New matches of their saved searches, and changes to the
-// properties on their watchlist, each under its own heading.
+// The alerts a person chose to get by e-mail, in one e-mail: right away (at most
+// one a sending run, never two within an hour - migration 077), at most one a
+// day, or one a week. Grouped per county: new listings of their saved searches
+// and county alerts (with a new sale date the county scheduled), then the
+// properties on their watchlist (sale-date reminders, published results,
+// changes). The subject names the count and the county.
 // Pure JS with injected I/O, so node --test runs it
 // (tests/billing/saved_search_email.test.mjs) and saved-search-email/index.ts
 // only wires the real database and Resend.
@@ -170,8 +173,23 @@ export function groupAlerts(items) {
 const CHANGE_MONEY = { opening_bid: "Published amount", assessed: "Assessed value", taxable_value: "Taxable value", result_amount: "Published result amount" };
 const CHANGE_DATE = { sale_date: "Sale date", result_date: "Published result date" };
 const CHANGE_TEXT = { acreage: "Acreage", land_use: "Land use", flood_zone: "Flood zone" };
-export function changeText(a) {
+// Days from today (US Eastern) to an ISO date; null when there is no date.
+export function daysUntil(iso, now = Date.now()) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ""));
+  if (!m) return null;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(now));
+  return Math.round((Date.UTC(+m[1], m[2] - 1, +m[3]) - Date.parse(today + "T00:00:00Z")) / 86400000);
+}
+export function changeText(a, now = Date.now()) {
   const f = a.field, from = a.old, to = a.new;
+  if (a.kind === "watched_sale_reminder") {
+    const d = daysUntil(a.sale_date, now), when = dateText(a.sale_date);
+    return d === 1 ? `Sale tomorrow, ${when}. Confirm it with the county before you go.`
+      : d === 3 ? `Sale in 3 days, ${when}. Confirm it with the county before you go.`
+      : `Sale date: ${when}.`;
+  }
+  // "Sold for" only from the county's own published result (auction_events, outcome "Auction Sold").
+  if (a.event === "result_published" && f === "result_amount" && num(a.sold_amount) !== null) return `Sold for ${money(num(a.sold_amount))} (the county's published result).`;
   if (a.event === "removed") return "No longer on its source's list. This is not a sale or a result.";
   if (a.event === "reactivated") return "On its source's list again.";
   const show = CHANGE_MONEY[f] ? (v) => { const n = num(v); return n === null ? "" : money(n); } : CHANGE_DATE[f] ? dateText : CHANGE_TEXT[f] ? (v) => line(v).slice(0, 80) : null;
@@ -182,19 +200,19 @@ export function changeText(a) {
   if (a.event === "source_changed") return "Its source information was updated.";
   return "Its availability status was updated.";
 }
-export function groupChanges(items) {
+export function groupChanges(items, now = Date.now()) {
   const by = new Map();
   for (const a of items || []) {
     if (!a || !a.property_id || a.type !== "change") continue;
     const g = by.get(a.property_id) || { ...a, said: new Map() };
-    const key = a.event === "removed" || a.event === "reactivated" ? "listed" : a.field || a.event;
+    const key = a.kind === "watched_sale_reminder" ? "reminder" : a.event === "removed" || a.event === "reactivated" ? "listed" : a.field || a.event;
     const first = g.said.get(key);
     g.said.delete(key);
     // Two changes of one field in one e-mail: from the first value to the last.
     g.said.set(key, first && a.event === first.event && first.old !== a.new ? { ...a, old: first.old } : a);
     by.set(a.property_id, g);
   }
-  return [...by.values()].map((g) => ({ ...g, changes: [...new Set([...g.said.values()].map(changeText))] }));
+  return [...by.values()].map((g) => ({ ...g, reminder: g.said.has("reminder"), changes: [...new Set([...g.said.values()].map((x) => changeText(x, now)))] }));
 }
 export function changeFacts(p) {
   return [[p.state === "LA" ? "Parish" : "County", [line(p.county), line(p.state)].filter(Boolean).join(", ")]];
@@ -210,56 +228,109 @@ export function listingFacts(p) {
     [amt.label, amt.text],
   ];
   if (p.source === "auction") out.push(["Sale date", dateText(p.sale_date) || "Not published"]);
+  const acres = num(p.acreage);
+  if (acres !== null) out.push(["Acreage", acres.toLocaleString("en-US", { maximumFractionDigits: 2 })]);
   if (dateText(p.registration_deadline)) out.push(["Registration deadline", dateText(p.registration_deadline)]);
   if (p.searches && p.searches.length) out.push([p.searches.length === 1 ? "Saved search" : "Saved searches", p.searches.join(" · ")]);
   return out;
 }
 
 export function unsubscribeUrl(token) { return `${SEARCH_EMAIL.fn}?unsubscribe=${encodeURIComponent(token)}`; }
+export function manageUrl() { return `${SEARCH_EMAIL.site}/#/profile?tab=alerts`; }
 
 const plural = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-export function subjectOf(matches, changes) {
-  const m = matches ? plural(matches, "new match for your saved searches", "new matches for your saved searches") : "";
-  const c = changes ? plural(changes, "property on your watchlist changed", "properties on your watchlist changed") : "";
-  return m && c ? `${plural(matches, "new match", "new matches")}, and ${c}` : m || c;
+// "Polk County", "Orleans Parish", "St. Louis City" - the county's own name and unit.
+export function countyName(p) {
+  const c = line(p && p.county);
+  if (!c) return "your counties";
+  return /\b(City|County|Parish)$/i.test(c) ? c : `${c} ${p.state === "LA" ? "Parish" : "County"}`;
+}
+// One block per county, in the order the alerts came: [{ key, name, place, news, changes }].
+export function byCounty(news, changes) {
+  const out = new Map();
+  const get = (p) => {
+    const key = `${line(p.state)}|${line(p.county)}`;
+    if (!out.has(key)) out.set(key, { key, name: countyName(p), place: [countyName(p), line(p.state)].filter(Boolean).join(", "), news: [], changes: [] });
+    return out.get(key);
+  };
+  const LEDGER_ORDER = { auction: 0, laft: 1, certificate: 2 };
+  for (const p of news) get(p).news.push(p);
+  for (const p of changes) get(p).changes.push(p);
+  for (const g of out.values()) g.news.sort((x, y) => (LEDGER_ORDER[x.source] ?? 3) - (LEDGER_ORDER[y.source] ?? 3));
+  return [...out.values()];
+}
+// "New sale date: Jan 15, 2027 (12 new properties)" - only a date no auction of that county had a day before.
+export function newSaleDates(news) {
+  const by = new Map();
+  for (const p of news) if (p.source === "auction" && p.new_sale_date === true && dateText(p.sale_date)) by.set(p.sale_date, (by.get(p.sale_date) || 0) + 1);
+  return [...by.entries()].sort(([a], [b]) => String(a).localeCompare(String(b)))
+    .map(([d, n]) => `New sale date scheduled: ${dateText(d)} (${plural(n, "new property", "new properties")} on its list so far)`);
 }
 
-export function renderEmail({ items, total, changes, token, frequency }) {
-  const newAll = groupAlerts(items), chAll = groupChanges(items);
+// "3 new properties in Polk County", "5 new properties in Polk County and 2 more counties",
+// "..., and 1 update on your watchlist", "Sale tomorrow: 1 property on your watchlist".
+export function subjectOf(matches, changes, opts = {}) {
+  const groups = opts.groups || [], reminders = opts.reminders || 0;
+  const withNews = groups.filter((g) => g.news.length).sort((a, b) => b.news.length - a.news.length);
+  const c = changes ? plural(changes, "update on your watchlist", "updates on your watchlist") : "";
+  if (matches) {
+    const top = withNews[0], others = withNews.length - 1;
+    const where = top ? ` in ${top.name}${others > 0 ? ` and ${plural(others, "more county", "more counties")}` : ""}` : " for your saved searches";
+    const m = `${plural(matches, "new property", "new properties")}${where}`;
+    return c ? `${m}, and ${c}` : m;
+  }
+  if (changes && reminders === changes) {
+    return `${opts.tomorrow ? "Sale tomorrow" : "Sale reminder"}: ${plural(changes, "property on your watchlist", "properties on your watchlist")}`;
+  }
+  return changes ? plural(changes, "property on your watchlist changed", "properties on your watchlist changed") : "";
+}
+
+const HOW_OFTEN = { instant: "You get one right after an update finds something, at most one an hour.", weekly: "You get at most one a week.",
+  daily: "You get at most one a day." };
+export function renderEmail({ items, total, changes, token, frequency, now = Date.now() }) {
+  const newAll = groupAlerts(items), chAll = groupChanges(items, now);
   const nNew = newAll.length ? Math.max(Number(total) || 0, newAll.length) : 0;
   const nCh = chAll.length ? Math.max(Number(changes) || 0, chAll.length) : 0;
-  const moreText = (n) => (n > 0 ? `${n.toLocaleString("en-US")} more ${n === 1 ? "is" : "are"} in the app: open Alerts in the account menu.` : "");
+  const newShown = newAll.slice(0, MAX_SHOWN), chShown = chAll.slice(0, MAX_SHOWN);
+  const groups = byCounty(newShown, chShown);
+  const reminders = chAll.filter((p) => p.reminder).length;
+  const tomorrow = chAll.some((p) => p.reminder && daysUntil(p.sale_date, now) === 1);
+  const subject = subjectOf(nNew, nCh, { groups: byCounty(newAll, chAll), reminders, tomorrow });
+  const moreText = (n, what) => (n > 0 ? `${plural(n, `more ${what} is`, `more ${what}s are`)} in the app: open Alerts in the account menu.` : "");
+  const more = [moreText(nNew - newShown.length, "new listing"), moreText(nCh - chShown.length, "watchlist update")].filter(Boolean);
   const again = (p) => (p.event === "reactivated" ? " (listed again)" : "");
-  const sections = [
-    { head: "New listings", intro: "New on the list, or listed again, and matching a search you saved on TAXACQ.",
-      shown: newAll.slice(0, MAX_SHOWN), n: nNew, name: (p) => placeName(p) + again(p), facts: listingFacts, said: () => [] },
-    { head: "Changes on your watchlist", intro: "What changed in the records of properties on your watchlist.",
-      shown: chAll.slice(0, MAX_SHOWN), n: nCh, name: placeName, facts: changeFacts, said: (p) => p.changes },
-  ].filter((x) => x.shown.length).map((x) => ({ ...x, more: moreText(x.n - x.shown.length) }));
-  const subject = subjectOf(nNew, nCh);
-  const unsub = unsubscribeUrl(token);
-  const check = "These are the sources' own figures and can change. Confirm the status, the amount and any sale date with the official source before you act. TAXACQ does not check title.";
-  const why = `You turned on alert e-mails on TAXACQ. You get at most one ${frequency === "weekly" ? "a week" : "a day"}. To change what you get, open Alerts in the account menu.`;
+  const unsub = unsubscribeUrl(token), manage = manageUrl();
+  const check = "These are the sources' own figures and can change. Confirm the status, the amount and any sale date with the official source before you act. Past results are not a promise of future ones. TAXACQ does not check title.";
+  const why = `You turned on alert e-mails on TAXACQ. ${HOW_OFTEN[frequency] || HOW_OFTEN.daily} To change what you get or how often, open Alerts in the account menu.`;
+  const blocks = groups.map((g) => ({
+    ...g,
+    dates: newSaleDates(g.news),
+    parts: [
+      { head: plural(g.news.length, "new listing", "new listings"), shown: g.news, name: (p) => placeName(p) + again(p), facts: listingFacts, said: () => [] },
+      { head: "Your watchlist", shown: g.changes, name: placeName, facts: () => [], said: (p) => p.changes },
+    ].filter((x) => x.shown.length),
+  }));
   const text = [
-    ...sections.flatMap((x) => [x.head.toUpperCase(), x.intro, "",
-      ...x.shown.flatMap((p) => [x.name(p), ...x.said(p).map((c) => `  ${c}`), ...x.facts(p).map(([k, v]) => `  ${k}: ${v}`),
-        `  Official source: ${officialLink(p) || "no link on file"}`, `  In TAXACQ: ${appLink(p)}`, ""]),
-      ...(x.more ? [x.more, ""] : [])]),
-    check, "", why, `Unsubscribe from all alert e-mails: ${unsub}`, `TAXACQ · ${SEARCH_EMAIL.address}`].join("\n");
+    ...blocks.flatMap((g) => [g.place.toUpperCase(), ...g.dates, "",
+      ...g.parts.flatMap((x) => [x.head, ...x.shown.flatMap((p) => [x.name(p), ...x.said(p).map((c) => `  ${c}`), ...x.facts(p).map(([k, v]) => `  ${k}: ${v}`),
+        `  Official source: ${officialLink(p) || "no link on file"}`, `  In TAXACQ: ${appLink(p)}`, ""])])]),
+    ...(more.length ? [...more, ""] : []),
+    check, "", why, `Manage alerts: ${manage}`, `Unsubscribe from all alert e-mails: ${unsub}`, `TAXACQ · ${SEARCH_EMAIL.address}`].join("\n");
   const card = (x, p) => {
-    const off = officialLink(p), said = x.said(p);
+    const off = officialLink(p), said = x.said(p), facts = x.facts(p);
     return `<div style="border:1px solid #D9DED8;border-radius:8px;padding:14px 16px;margin:0 0 12px">
 <p style="margin:0 0 6px;font-size:16px"><b>${esc(x.name(p))}</b></p>
-${said.length ? `<p style="margin:0 0 8px;font-size:15px;line-height:1.6">${said.map(esc).join("<br>")}</p>\n` : ""}<p style="margin:0 0 8px;font-size:14px;line-height:1.6">${x.facts(p).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join("<br>")}</p>
-<p style="margin:0;font-size:14px">${off ? `<a href="${esc(off)}">Official source</a>` : "Official source: no link on file"} &nbsp;·&nbsp; <a href="${esc(appLink(p))}">Open in TAXACQ</a></p></div>`;
+${said.length ? `<p style="margin:0 0 8px;font-size:15px;line-height:1.6">${said.map(esc).join("<br>")}</p>\n` : ""}${facts.length ? `<p style="margin:0 0 8px;font-size:14px;line-height:1.6">${facts.map(([k, v]) => `${esc(k)}: ${esc(v)}`).join("<br>")}</p>\n` : ""}<p style="margin:0;font-size:14px"><a href="${esc(appLink(p))}">Open in TAXACQ</a> &nbsp;·&nbsp; ${off ? `<a href="${esc(off)}">Official source</a>` : "Official source: no link on file"}</p></div>`;
   };
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:20px 14px;font-family:Arial,Helvetica,sans-serif;color:#1F3A2E;background:#ffffff"><div style="max-width:600px;margin:0 auto">
-${sections.map((x) => `<h2 style="font-size:18px;margin:18px 0 4px">${esc(x.head)}</h2>
-<p style="font-size:15px;margin:0 0 12px">${esc(x.intro)}</p>
-${x.shown.map((p) => card(x, p)).join("\n")}${x.more ? `\n<p style="font-size:14px">${esc(x.more)}</p>` : ""}`).join("\n")}
+${blocks.map((g) => `<h2 style="font-size:19px;margin:20px 0 6px;padding-bottom:4px;border-bottom:2px solid #1F3A2E">${esc(g.place)}</h2>
+${g.dates.map((d) => `<p style="font-size:15px;margin:0 0 8px;padding:8px 10px;background:#F3F1EA;border-radius:6px"><b>${esc(d)}</b></p>`).join("\n")}
+${g.parts.map((x) => `<h3 style="font-size:15px;margin:12px 0 8px;text-transform:uppercase;letter-spacing:.04em;color:#56695E">${esc(x.head)}</h3>
+${x.shown.map((p) => card(x, p)).join("\n")}`).join("\n")}`).join("\n")}
+${more.map((m) => `<p style="font-size:14px">${esc(m)}</p>`).join("\n")}
 <p style="font-size:13px;color:#56695E">${esc(check)}</p>
-<p style="color:#56695E;font-size:12px;margin-top:24px">${esc(why)} <a href="${esc(unsub)}">Unsubscribe from all alert e-mails</a>.<br>TAXACQ · ${esc(SEARCH_EMAIL.address)}</p>
+<p style="color:#56695E;font-size:12px;margin-top:24px">${esc(why)} <a href="${esc(manage)}">Manage alerts</a> · <a href="${esc(unsub)}">Unsubscribe from all alert e-mails</a>.<br>TAXACQ · ${esc(SEARCH_EMAIL.address)}</p>
 </div></body></html>`;
   return { subject, html, text, headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
 }

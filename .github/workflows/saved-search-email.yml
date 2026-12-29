@@ -3,10 +3,16 @@
 # While it is off the function claims nobody and sends nothing, so the schedule always runs.
 # Before the migration is applied and the function deployed, a run says so and ends green.
 # A manual run with the box ticked is a dry run: counts only, nothing sent, nothing written.
-# The call takes no input that chooses a recipient; the database allows one e-mail a person a day.
+# The call takes no input that chooses a recipient; the database allows one e-mail a person a day,
+# or, for "Right away" (migration 077), one per run and never two within an hour.
+# It also runs as each harvest-and-sync run finishes (workflow_run), so "Right away" e-mails go out
+# after every sync; a daily or weekly reader is still e-mailed at most once a day / week.
 name: Saved-search e-mail
 
 on:
+  workflow_run:
+    workflows: ["Harvest FL tax deed data and sync to Supabase"]
+    types: [completed]
   schedule:
     - cron: "10 15 * * *"   # after the morning harvests
     - cron: "40 17 * * *"   # retries what failed; nobody gets a second e-mail that day
