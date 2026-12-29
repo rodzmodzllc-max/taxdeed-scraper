@@ -2506,6 +2506,81 @@ await fpFailPage.close();
   }
 }
 
+// --- Sign-up hooks (2026-12-29, migrations 076 / 077): a real past county sale above the
+// preview (hidden before 076, on an error or with no row), "Email me new listings in
+// <County>" kept through sign-up and turned into that county's alert right after the
+// account exists, one tap on the List, e-mail "right away" in the Alerts settings. ---
+{
+  const open = async (q, signedOut = true) => {
+    const pg = await newPage({ viewport: { width: 360, height: 780 } });
+    await pg.goto(BASE_URL + (signedOut ? '?authtest=1' : '?x=1') + q + '#/auctions', { waitUntil: 'networkidle' });
+    await pg.waitForTimeout(500);
+    return pg;
+  };
+  const readResult = pg => pg.evaluate(() => {
+    const b = document.getElementById('recentResult');
+    return b ? { hidden: b.hidden, line: document.getElementById('rrLine').textContent, note: (b.querySelector('.rr-note') || {}).textContent,
+      beforePreview: !!document.getElementById('countyPreview') && b.nextElementSibling === document.getElementById('countyPreview') } : null;
+  });
+  for (const [key, q] of [['recentResultAbsent', ''], ['recentResultError', '&publicresults=error'], ['recentResultEmpty', '&publicresults=empty']]) {
+    const pg = await open(q);
+    const r = await readResult(pg);
+    results[key] = r && r.hidden;
+    await pg.close();
+  }
+  const on = await open('&publicresults=1&publicpreview=1');
+  results.recentResultOn = await readResult(on);
+  results.recentResultPlain = await on.evaluate(() => !/profit|flip|you'll make|guarantee|%/i.test(document.getElementById('recentResult').textContent));
+  results.countyAlertButton = await on.evaluate(() => document.getElementById('cpAlert').textContent);
+  await on.click('#cpAlert');
+  await on.waitForTimeout(300);
+  results.countyAlertPending = await on.evaluate(() => {
+    const v = JSON.parse(localStorage.getItem('tdw_pending_county_alert_v1') || 'null');
+    return { st: v && v.st, county: v && v.county, button: document.getElementById('signInBtn').textContent,
+      note: document.getElementById('cpAlertNote').textContent, fits: document.documentElement.scrollWidth <= window.innerWidth };
+  });
+  // The same browser, now signed in (the Google redirect / e-mail confirmation lands here):
+  // the county's alert is saved with no setup screen and the e-mail is on, daily.
+  await on.goto(BASE_URL + '?ssemail=on&picker=1#/auctions', { waitUntil: 'networkidle' });
+  await on.waitForTimeout(1200);
+  results.countyAlertApplied = await on.evaluate(() => {
+    const db = window.__stubMonitorDb;
+    return { searches: db.saved_searches.map(s => [s.state, s.criteria.ledger, s.criteria.counties.join('|'), s.alerts_enabled]),
+      email: (db.alert_preferences[0] || {}).email_matches === true, pending: localStorage.getItem('tdw_pending_county_alert_v1'),
+      picker: !!document.querySelector('#watchPickerModal:not([hidden])') };
+  });
+  results.countyAlertToast = await on.evaluate(() => [...document.querySelectorAll('.tdw-toast-msg')].map(e => e.textContent).find(t => /^Done\./.test(t)) || null);
+  // One tap from the List's county filter: shown for one county, "on" once saved.
+  await on.selectOption('#countyQuick', 'Bay').catch(() => {});
+  await on.waitForTimeout(400);
+  // The List's own "Want to know ... ?" asks first; the button stands in once it is answered "Not now".
+  results.countyAlertListWhileAsking = await on.evaluate(() => !!document.querySelector('#watchHere:not([hidden])') && !document.querySelector('#listCountyAlert .county-alert-btn'));
+  await on.evaluate(() => { const n = document.getElementById('watchHereNo'); if (n) n.click(); });
+  await on.waitForTimeout(300);
+  results.countyAlertListButton = await on.evaluate(() => { const b = document.querySelector('#listCountyAlert .county-alert-btn'); return b ? b.textContent : null; });
+  await on.evaluate(() => { const b = document.querySelector('#listCountyAlert .county-alert-btn'); if (b) b.click(); });
+  await on.waitForTimeout(600);
+  results.countyAlertListAfter = await on.evaluate(() => {
+    const b = document.querySelector('#listCountyAlert .county-alert-btn');
+    return { text: b && b.textContent, disabled: b && b.disabled, bay: window.__stubMonitorDb.saved_searches.filter(s => s.criteria.counties.join() === 'Bay').length };
+  });
+  // Alerts settings: "Right away, after each update" is a frequency, saved as instant.
+  await on.locator('#alertsMenuItem').evaluate(el => el.click());
+  await on.waitForTimeout(300);
+  results.alertFrequencyOptions = await on.evaluate(() => [...document.querySelectorAll('#prefEmailOften option')].map(o => o.value));
+  await on.selectOption('#prefEmailOften', 'instant');
+  await on.waitForTimeout(300);
+  results.alertFrequencySaved = await on.evaluate(() => (window.__stubMonitorDb.alert_preferences[0] || {}).email_frequency);
+  await on.close();
+  // Somebody who signs up without a county: "Pick your counties for free alerts" (the e-mail question follows the save, unticked).
+  const fresh = await open('&ssemail=on&picker=1', false);
+  await fresh.waitForTimeout(800);
+  results.firstAlertPrompt = await fresh.evaluate(() => ({
+    head: (document.getElementById('watchPickerHead') || {}).textContent || null
+  }));
+  await fresh.close();
+}
+
 // --- Multi-state product branding (2026-10-02): the sign-in, sign-up and
 // reset screens and the generic shell never claim a single state; the
 // selected state's own wording appears only in that state's context; a
@@ -8610,7 +8685,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}},
-  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v300"]},
+  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v301"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -10001,6 +10076,22 @@ const EXPECTED = {
   countyPreviewSignup: {"button": "Create account", "firstNameShown": true, "focused": "firstName", "tab": "Create account"},
   countyPreviewError: {"hidden": true, "visible": false, "signInShown": true},
   countyPreviewListError: {"hidden": true, "visible": false, "signInShown": true},
+  // Sign-up hooks (2026-12-29, migrations 076 / 077).
+  recentResultAbsent: true,
+  recentResultError: true,
+  recentResultEmpty: true,
+  recentResultOn: {"hidden": false, "line": "Putnam County, FL · Dec 16: opened at $1,423, sold for $3,300.", "note": "Real county sale. Past results, not a promise.", "beforePreview": true},
+  recentResultPlain: true,
+  countyAlertButton: "Email me new listings in Alachua County",
+  countyAlertPending: {"st": "FL", "county": "Alachua", "button": "Create account", "note": "Create your free account and we will e-mail you new listings in Alachua County, once a day.", "fits": true},
+  countyAlertApplied: {"searches": [["FL", "auction", "Alachua", true], ["FL", "laft", "Alachua", true]], "email": true, "pending": null, "picker": false},
+  countyAlertToast: /^Done\. New listings in Alachua County will be e-mailed to .+, at most once a day\.$/,
+  countyAlertListWhileAsking: true,
+  countyAlertListButton: "Alert me about Bay County",
+  countyAlertListAfter: {"text": "Alerts on for Bay County", "disabled": true, "bay": 2},
+  alertFrequencyOptions: ["instant", "daily", "weekly"],
+  alertFrequencySaved: "instant",
+  firstAlertPrompt: {"head": "Pick your counties for free alerts"},
   learnRequestMissing: {"access": "locked", "msg": "Requests are not open yet. Please try again later.", "enabled": true},
 };
 

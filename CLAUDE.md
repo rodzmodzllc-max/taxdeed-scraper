@@ -4534,3 +4534,31 @@ Full description and every refusal: `docs/new-sources-2026-10-26.md`. Stable fac
 - **Frontend:** `installCountyPreview()` (app.js) adds `#countyPreview` under the sign-in form; hidden until the
   counties read succeeds (PGRST202 / any error keeps it hidden). The button calls `setAuthMode("signup")`. Stub knob
   `?publicpreview=1|error|listerror` (default: not applied).
+
+## Sign-up hooks and better alerts (2026-12-29, PR open, migrations 076 / 077 NOT applied, sw v301)
+
+- **Why so few alert e-mails (diagnosed from production, read-only):** the sender works (switch `on`, runs green, one
+  e-mail per person per day). Matches come only from `new_listing` / `reactivated` events in a person's exact counties,
+  and most saved counties had none for days; 3 of 11 people with saved searches have no `alert_preferences` row (e-mail
+  is opt-in, so they get in-app alerts only); 13 of 24 accounts have no saved search; watchlist e-mail is on for one
+  person; the e-mail had nothing else to say (no reminders, results or sale dates).
+- **Migration 076** (`076_public_recent_results.sql`): anon-callable SECURITY DEFINER `get_public_recent_results()` -
+  up to 10 recent county-published auction results (state, county, sale date, opening bid, sold amount, acreage) from
+  `auction_events` (outcome 'sold', outcome_raw 'Auction Sold', sold > opening > 0, last 90 days, at most 2 per county,
+  approved non-homestead rows). Nothing that identifies a property or a person. `installRecentResult()` (app.js) rotates
+  them above the preview with "Real county sale. Past results, not a promise."; hidden before 076 / on error / empty.
+  Stub knob `?publicresults=1|error|empty`.
+- **Migration 077** (`077_alert_hooks.sql`): `email_frequency` gains `instant` (one e-mail a run, never two within an
+  hour: `alert_email_batches.slot` = the UTC hour, unique (user, day, slot)); `user_alerts` kind
+  `watched_sale_reminder` written by `write_timed_alerts()` (3 days and 1 day before a watched auction, called by the
+  claim); the claim's items carry `kind`, `acreage`, `new_sale_date` and `sold_amount` (only the county's "Auction Sold"
+  amount). The workflow also runs on each finished harvest (`workflow_run`), which is what makes "right away" real.
+- **E-mail** (`saved_search_email_core.js`): grouped per county, subject names the count and county ("3 new properties in
+  Polk County"), reminders, "New sale date scheduled", "Sold for $X (the county's published result)", acreage, a Manage
+  alerts link (`#/profile?tab=alerts`) beside the unsubscribe. Needs the edge function redeployed.
+- **Frontend:** "Email me new listings in <County>" (`#cpAlert`) keeps the choice in localStorage
+  (`tdw_pending_county_alert_v1`, 14 days) through the e-mail confirmation / Google redirect; `applyPendingCountyAlert()`
+  (after `loadMonitoring`) saves Auctions + Available searches for that county and turns e-mail on (daily).
+  `countyAlertButtonHtml()` = one tap on the List / Map county filter and on a property page. The first offer reads
+  "Pick your counties for free alerts" (the e-mail question after saving stays unticked). Frequency select has "Right away, after each update".
+  The Alerts list groups per county from the "(County, ST)" title suffix.

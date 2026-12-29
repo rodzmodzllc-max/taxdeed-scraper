@@ -1243,6 +1243,14 @@ function stubPreviewRows(args) {
     return Object.fromEntries(PREVIEW_COLUMNS.map(k => [k, out[k]]));
   });
 }
+// Migration 076's real past sales on the sign-in page (see the get_public_recent_results handler in rpc()).
+// tests/python/test_migration_076_public_recent_results.py pins these names equal to the SQL's.
+const PUBLIC_RESULT_COLUMNS = ["state", "county", "sale_date", "opening_bid", "sold_amount", "acreage"];
+const PUBLIC_RESULT_ROWS = [
+  { state: "FL", county: "Putnam", sale_date: "2026-12-16", opening_bid: 1423, sold_amount: 3300, acreage: 0.23 },
+  { state: "FL", county: "Polk", sale_date: "2026-12-17", opening_bid: 7563, sold_amount: 40100, acreage: 0.1 },
+  { state: "FL", county: "Manatee", sale_date: "2026-12-21", opening_bid: 1169, sold_amount: 1600, acreage: 1.08 }
+];
 // Migration 075's signed-out county preview (see the get_public_preview handler in rpc()).
 // tests/python/test_migration_075_public_county_preview.py pins these names equal to the SQL's.
 const PUBLIC_PREVIEW_COLUMNS = ["ledger", "state", "county", "sale_date", "availability", "amount", "amount_kind", "acreage", "land_use", "total_count"];
@@ -1691,6 +1699,18 @@ export function createClient() {
       //   ?previewrpc=absent   039 not applied (PGRST202)
       //   ?previewrpc=error    a failed read (statement timeout)
       // Every call and its exact response are logged to window.__stubPreviewLog.
+      // Migration 076 (2026-12-29): recent county-published sales - anon-callable.
+      //   default              076 not applied (PGRST202): the line stays hidden
+      //   ?publicresults=1     applied: three rows
+      //   ?publicresults=error a failed read; ?publicresults=empty no row
+      if (fnName === "get_public_recent_results") {
+        const mode = new URLSearchParams(location.search).get("publicresults");
+        (window.__stubPublicResultsLog = window.__stubPublicResultsLog || []).push(mode || "absent");
+        if (mode === "1") return { data: PUBLIC_RESULT_ROWS.map(r => Object.fromEntries(PUBLIC_RESULT_COLUMNS.map(k => [k, r[k]]))), error: null };
+        if (mode === "empty") return { data: [], error: null };
+        if (mode === "error") return { data: null, error: { message: "canceling statement due to statement timeout", code: "57014" } };
+        return { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
+      }
       // Migration 075 (2026-12-29): the signed-out county preview - anon-callable.
       //   default             075 not applied (PGRST202): the block stays hidden
       //   ?publicpreview=1    applied: the county list and up to 12 cards per county

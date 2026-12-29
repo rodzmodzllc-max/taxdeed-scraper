@@ -144,11 +144,12 @@ test("the e-mail: every value escaped, unsubscribe and postal address in both pa
     assert.ok(part.includes(`unsubscribe=${TOKEN}`) && part.includes(SEARCH_EMAIL.address) && part.includes("at most one a day"));
     assert.ok(part.includes("Opening bid: $2,500") && part.includes("Dec 20, 2026") && part.includes("https://taxacq.com/#/auctions/p-1"));
   }
-  assert.equal(m.subject, "1 new match for your saved searches");
+  assert.equal(m.subject, `1 new property in ${evil} County`);              // a plain-text header; the html title is escaped
+  assert.ok(m.html.includes("<title>1 new property in &lt;img"));
   const many = renderEmail({ token: TOKEN, total: 140, items: Array.from({ length: 100 }, (_, i) => item({ property_id: `p-${i}` })) });
-  assert.equal(many.subject, "140 new matches for your saved searches");
+  assert.equal(many.subject, "140 new properties in Bay County");
   assert.equal((many.text.match(/In TAXACQ:/g) || []).length, MAX_SHOWN);
-  assert.ok(many.text.includes("120 more are in the app"));
+  assert.ok(many.text.includes("120 more new listings are in the app"));
   assert.ok(renderEmail({ token: TOKEN, total: 1, items: [item({ url_auction: null })] }).text.includes("Official source: no link on file"));
 });
 
@@ -177,17 +178,55 @@ test("changes of one property are one entry, the last statement of each field", 
   assert.equal(groupAlerts([item(), change()]).length, 1);
 });
 
-test("new listings and changes sit under their own headings; the subject and the frequency say which", () => {
+test("grouped per county: new listings, then the watchlist; the subject and the frequency say which", () => {
   const both = renderEmail({ token: TOKEN, total: 1, changes: 1, frequency: "weekly", items: [item(), change({ property_id: "p-9", address: "9 OTHER ST" })] });
-  assert.equal(both.subject, "1 new match, and 1 property on your watchlist changed");
-  assert.ok(both.text.indexOf("NEW LISTINGS") < both.text.indexOf("12 TEST ST") && both.text.indexOf("12 TEST ST") < both.text.indexOf("CHANGES ON YOUR WATCHLIST")
-    && both.text.indexOf("CHANGES ON YOUR WATCHLIST") < both.text.indexOf("9 OTHER ST"));
+  assert.equal(both.subject, "1 new property in Bay County, and 1 update on your watchlist");
+  const t = both.text;
+  assert.ok(t.indexOf("BAY COUNTY, FL") < t.indexOf("1 new listing") && t.indexOf("1 new listing") < t.indexOf("12 TEST ST")
+    && t.indexOf("12 TEST ST") < t.indexOf("Your watchlist") && t.indexOf("Your watchlist") < t.indexOf("9 OTHER ST"));
   for (const part of [both.html, both.text]) assert.ok(part.includes("at most one a week") && part.includes("Sale date: Dec 20, 2026 → Jan 5, 2027"));
   const only = renderEmail({ token: TOKEN, total: 0, changes: 2, items: [change(), change({ property_id: "p-2" })] });
   assert.equal(only.subject, "2 properties on your watchlist changed");
-  assert.ok(!only.html.includes("New listings") && !only.html.includes("saved searches"));
+  assert.ok(!only.html.includes("new listing") && !only.html.includes("saved searches"));
   const evil = '<img src=x>';
   assert.ok(!renderEmail({ token: TOKEN, items: [change({ event: "field_changed", field: "land_use", old: evil, new: evil + "2" })] }).html.includes("<img"));
+});
+
+test("several counties: one block each, the subject names the busiest and counts the rest", () => {
+  const items = [item({ county: "Polk", property_id: "a" }), item({ county: "Polk", property_id: "b" }), item({ county: "Polk", property_id: "c", source: "laft" }),
+    item({ county: "Lee", property_id: "d" }), item({ county: "Orleans", state: "LA", property_id: "e" })];
+  const m = renderEmail({ token: TOKEN, total: 5, items });
+  assert.equal(m.subject, "5 new properties in Polk County and 2 more counties");
+  assert.equal(renderEmail({ token: TOKEN, total: 3, items: items.slice(0, 3) }).subject, "3 new properties in Polk County");
+  for (const place of ["POLK COUNTY, FL", "LEE COUNTY, FL", "ORLEANS PARISH, LA"]) assert.ok(m.text.includes(place), place);
+  assert.equal((m.html.match(/<h2 /g) || []).length, 3);
+});
+
+test("a new county sale date is said once, from the database's flag only", () => {
+  const items = [item({ property_id: "a", sale_date: "2027-01-15", new_sale_date: true }), item({ property_id: "b", sale_date: "2027-01-15", new_sale_date: true }),
+    item({ property_id: "c", sale_date: "2026-12-20", new_sale_date: false })];
+  const m = renderEmail({ token: TOKEN, total: 3, items });
+  assert.equal((m.text.match(/New sale date scheduled/g) || []).length, 1);
+  assert.ok(m.text.includes("New sale date scheduled: Jan 15, 2027 (2 new properties on its list so far)"));
+  assert.ok(!m.text.includes("Dec 20, 2026 (") && !renderEmail({ token: TOKEN, total: 1, items: [item()] }).text.includes("New sale date"));
+});
+
+test("sale-date reminders, the county-published sold amount, acreage and the manage link", () => {
+  const now = Date.parse("2026-12-29T15:00:00Z");
+  const rem = (o) => change({ kind: "watched_sale_reminder", event: null, field: null, old: null, new: null, ...o });
+  assert.equal(changeText(rem({ sale_date: "2026-12-30" }), now), "Sale tomorrow, Dec 30, 2026. Confirm it with the county before you go.");
+  assert.equal(changeText(rem({ sale_date: "2027-01-01" }), now), "Sale in 3 days, Jan 1, 2027. Confirm it with the county before you go.");
+  const m = renderEmail({ token: TOKEN, total: 0, changes: 1, items: [rem({ sale_date: "2026-12-30" })], now });
+  assert.equal(m.subject, "Sale tomorrow: 1 property on your watchlist");
+  assert.equal(renderEmail({ token: TOKEN, total: 0, changes: 1, items: [rem({ sale_date: "2027-01-01" })], now }).subject, "Sale reminder: 1 property on your watchlist");
+  const sold = change({ event: "result_published", field: "result_amount", old: null, new: "9000", sold_amount: 29600 });
+  assert.equal(changeText(sold), "Sold for $29,600 (the county's published result).");
+  assert.equal(changeText({ ...sold, sold_amount: null }), "Published result amount: $9,000");
+  const one = renderEmail({ token: TOKEN, total: 1, items: [item({ acreage: "1.234" })], frequency: "instant" });
+  for (const part of [one.html, one.text]) {
+    assert.ok(part.includes("Acreage: 1.23") && part.includes("https://taxacq.com/#/profile?tab=alerts") && part.includes("at most one an hour"));
+    for (const word of ["profit", "flip", "guarantee"]) assert.ok(!part.toLowerCase().includes(word), word);
+  }
 });
 
 test("an e-mail with only watchlist changes is sent", async () => {

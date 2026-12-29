@@ -39,7 +39,7 @@ const save = async pg => { await pg.click('#watchSave'); await pg.waitForSelecto
   await pg.click('#welcomeIntro .welcome-go');
   check('shownAfterWelcome', await waitShown(pg));
   check('focusInside', await pg.evaluate(() => document.activeElement.id) === 'watchState', await pg.evaluate(() => document.activeElement.id));
-  check('dialogNamed', await pg.getByRole('dialog', { name: 'Which counties should we watch for you?' }).count() === 1);
+  check('dialogNamed', await pg.getByRole('dialog', { name: 'Pick your counties for free alerts' }).count() === 1);
   await pg.click('#watchSkip');
   check('skipCloses', !(await shown(pg)));
   check('skipSavesNothing', (await searches(pg)).length === 0 && await prefs(pg) === null);
@@ -132,7 +132,7 @@ for (const o of [{ w: 1280, h: 844 }, { w: 390, h: 844 }]) {
   await waitShown(pg);
   await pg.selectOption('#watchState', 'LA');
   await pg.waitForSelector('[data-watch-county="Acadia"]', { state: 'attached' });
-  check('parishes', /Which parishes/.test(await pg.locator('#watchPickerHead').innerText()));
+  check('parishes', /Pick your parishes for free alerts/.test(await pg.locator('#watchPickerHead').innerText()));
   await pick(pg, 'Acadia');
   check('saysWhenThereIsNoList', /We do not read these lists yet: .*Available in Acadia/.test(await pg.locator('.watch-missing').innerText()));
   await pg.uncheck('[data-watch-kind="auction"]');

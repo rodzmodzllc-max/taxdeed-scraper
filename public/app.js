@@ -12909,7 +12909,7 @@ function detailHtml(p) {
   const tier = pageTier();
   if (tier === "free" || tier === "beginner") {
     return `<button class="detail-close" data-action="closedetail" type="button" aria-label="Close">✕</button>
-    ${detailCrumbsHtml(p, { anonymous: tier === "free" })}${tierSwitchHtml(tier)}${tier === "free" ? freeDetailHtml(p) : guidedDetailHtml(p)}`;
+    ${detailCrumbsHtml(p, { anonymous: tier === "free" })}${tierSwitchHtml(tier)}${detailCountyAlertHtml(p)}${tier === "free" ? freeDetailHtml(p) : guidedDetailHtml(p)}`;
   }
   const isCert = p.source === "certificate";
   const fav = FAVS.has(p.id);
@@ -13080,6 +13080,7 @@ function detailHtml(p) {
   const html = `
     <button class="detail-close" data-action="closedetail" type="button" aria-label="Close">✕</button>
     <div class="detail-topbar">${detailCrumbsHtml(p)}${tierSwitchHtml("pro") || (tiersSelectable().includes("beginner") ? `<button type="button" class="g-full-link g-back-guided" data-tier-set="beginner">← Back to the checklist</button>` : "")}</div>
+    ${detailCountyAlertHtml(p)}
     ${firstHtml}
     <!--NAV-->
     ${isCert ? `
@@ -14451,6 +14452,7 @@ function renderLedgerCounts(scrollActive) {
 }
 
 function render() {
+  renderListCountyAlert();
   const bidListCountEl = document.getElementById("bidListCount");
   if (bidListCountEl) bidListCountEl.textContent = `${BIDLIST.size}/${BID_LIST_MAX}` + (BID_LIST_PENDING.length ? ` +${BID_LIST_PENDING.length}⏳` : "");
   // Unified navigation (2026-09-30): the rail's Watchlist entry carries the same n/10.
@@ -18002,6 +18004,7 @@ function renderMapContext() {
 function renderMapPage() {
   buildMapCountySelect();
   renderMapContext();
+  renderListCountyAlert();
   let onMap = false; try { onMap = shellPage === "map"; } catch { onMap = false; }
   if (onMap) { syncPageHash(); syncBarMapFilter("map"); }
   const rows = computeMapRows();
@@ -18506,7 +18509,8 @@ const SS_LOCAL_KEY = "tdw_saved_searches_v1";
 const ALERT_KIND_LABELS = {
   watched_status: "Saved property - listing status", watched_acquisition: "Saved property - acquisition path",
   watched_source: "Saved property - source", watched_auction: "Saved property - sale date or opening bid",
-  watched_field: "Saved property - recorded field", saved_search_new_match: "Saved search - new match"
+  watched_field: "Saved property - recorded field", saved_search_new_match: "Saved search - new match",
+  watched_sale_reminder: "Saved property - sale-date reminder"
 };
 const CHANGE_KIND_LABELS = {
   new_listing: "Newly listed", removed: "No longer listed (not a sale or a result)", reactivated: "Listed again",
@@ -19026,6 +19030,27 @@ function alertDetailText(text) {
   const label = v => PURCHASE_PATH_TYPE_LABELS[v] || INVENTORY_STATUS_LABELS[v] || v;
   return String(text || "").replace(/[a-z]+(?:_[a-z]+)+/g, label);
 }
+// The in-app list grouped per county (2026-12-29), the same way the e-mail is: every
+// alert title ends "(County, ST)" (scripts/detect_property_changes.py, migration 077).
+function alertPlace(a) {
+  const m = /\(([^()]+), ([A-Z]{2})\)\s*$/.exec(String(a && a.title || ""));
+  return m ? { county: m[1], st: m[2] } : null;
+}
+function alertGroupsHtml(alerts) {
+  const groups = new Map();
+  alerts.forEach(a => {
+    const pl = alertPlace(a), key = pl ? `${pl.st}|${pl.county}` : "";
+    if (!groups.has(key)) groups.set(key, { pl, items: [] });
+    groups.get(key).items.push(a);
+  });
+  if (groups.size < 2) return `<ol class="dec-history alert-list" id="alertList">${alerts.map(alertItemHtml).join("")}</ol>`;
+  return `<div id="alertList" class="alert-groups">${[...groups.values()].map(g => {
+    const name = g.pl ? `${countyAlertName(g.pl.st, g.pl.county)}, ${g.pl.st}` : "Other";
+    const unread = g.items.filter(a => !a.read_at).length;
+    return `<section class="alert-group" data-alert-county="${esc(g.pl ? g.pl.county : "")}"><h3 class="alert-group-head">${esc(name)} <span class="dec-sub">${g.items.length} alert${g.items.length === 1 ? "" : "s"}${unread ? `, ${unread} unread` : ""}</span></h3>
+      <ol class="dec-history alert-list">${g.items.map(alertItemHtml).join("")}</ol></section>`;
+  }).join("")}</div>`;
+}
 function alertItemHtml(a) {
   const p = a.property_id ? ALL.find(x => x.id === a.property_id) : null;
   return `<li class="alert-item${a.read_at ? "" : " unread"}" data-alert="${esc(String(a.id))}">
@@ -19053,7 +19078,10 @@ function alertWays() {
 }
 function ssEmailOn() { return MONITOR.emailReady === true && MONITOR.tables.alert_preferences === true && ssServer(); }
 function ssEmailWanted() { return ssEmailOn() && !!MONITOR.prefs && MONITOR.prefs.email_matches === true; }
-function emailHowOften() { return MONITOR.prefs && MONITOR.prefs.email_frequency === "weekly" ? "once a week" : "at most once a day"; }
+function emailHowOften() {
+  const f = MONITOR.prefs && MONITOR.prefs.email_frequency;
+  return f === "weekly" ? "once a week" : f === "instant" ? "right after each update, at most once an hour" : "at most once a day";
+}
 function ssEmailAddress() { return (ME && ME.email) || "your account's address"; }
 // Right after a search is saved: the offer, or what is already set.
 function ssEmailOfferHtml() {
@@ -19080,7 +19108,7 @@ function renderAlertsModal(opts) {
     ${onPage ? "" : `<details class="notify" id="notifySettings"${opts && opts.fromPush ? "" : " open"}><summary>Notifications</summary><div id="notifyBody">${notifyHtml()}</div></details>`}
     <p class="alert-watch"><button type="button" class="detail-btn" id="alertsWatchBtn">${esc(watchMenuLabel())}</button> <span class="dec-sub">Be told when something new is listed there.</span></p>
     <div class="alert-actions"><span id="alertsUnreadText">${unread} unread</span>${unread ? ` <button type="button" class="detail-btn" id="alertsMarkRead">Mark all read</button>` : ""}</div>
-    ${MONITOR.alerts.length ? `<ol class="dec-history alert-list" id="alertList">${MONITOR.alerts.map(alertItemHtml).join("")}</ol>`
+    ${MONITOR.alerts.length ? alertGroupsHtml(MONITOR.alerts)
       : `<div class="dash-empty" id="alertList">No alerts yet. They are generated after each data sync when a saved property or a saved search changes.</div>`}
     <p class="dec-sub">Alerts are generated from server-detected changes to fields this app stores. Leaving a list is reported as a removal, never as a sale.</p>`;
 }
@@ -19102,7 +19130,8 @@ async function savePrefs(patch) {
   for (const k of ["email_matches", "email_changes", "push_matches", "push_changes"]) {
     if (k in patch && (k.startsWith("email") ? ssEmailOn() : !!PUSH.key)) row[k] = next[k] === true;
   }
-  if ("email_frequency" in patch && ssEmailOn()) row.email_frequency = next.email_frequency === "weekly" ? "weekly" : "daily";
+  // instant (migration 077): one e-mail as each update finishes, never two within an hour.
+  if ("email_frequency" in patch && ssEmailOn()) row.email_frequency = ["weekly", "instant"].includes(next.email_frequency) ? next.email_frequency : "daily";
   let r;
   try { r = await sb.from("alert_preferences").upsert(row); } catch (e) { r = { error: e }; }
   if (r && r.error) { MONITOR.prefs = before; showErrorToast("Couldn't save alert preferences: " + r.error.message); return false; }
@@ -19132,7 +19161,7 @@ function notifyHtml() {
   const offInApp = NOTIFY_TYPES.some(t => prefs[t.app] === false);
   return `<table class="notify-grid" id="alertPrefs"><thead><tr><th scope="col">Tell me about</th><th scope="col">In the app</th>${mail ? `<th scope="col">E-mail</th>` : ""}${push ? `<th scope="col">Push</th>` : ""}</tr></thead><tbody>${rows}</tbody></table>
     ${offInApp && (mail || push) ? `<p class="notify-note" id="notifyNeedsApp">${mail && push ? "E-mail and push work" : mail ? "E-mail works" : "Push works"} only for what is also on in the app.</p>` : ""}
-    ${mail ? `${anyMail ? `<p class="notify-often"><label for="prefEmailOften">How often by e-mail</label> <select id="prefEmailOften"><option value="daily"${prefs.email_frequency === "weekly" ? "" : " selected"}>Once a day</option><option value="weekly"${prefs.email_frequency === "weekly" ? " selected" : ""}>Once a week, on Monday</option></select></p>` : ""}
+    ${mail ? `${anyMail ? `<p class="notify-often"><label for="prefEmailOften">How often by e-mail</label> <select id="prefEmailOften"><option value="instant"${prefs.email_frequency === "instant" ? " selected" : ""}>Right away, after each update</option><option value="daily"${["weekly", "instant"].includes(prefs.email_frequency) ? "" : " selected"}>Once a day</option><option value="weekly"${prefs.email_frequency === "weekly" ? " selected" : ""}>Once a week, on Monday</option></select></p>` : ""}
       <p class="notify-note">E-mail goes to ${esc(ssEmailAddress())}: one e-mail with everything new, only when there is something new. Every one has an unsubscribe link.</p>`
       : `<p class="notify-note" id="notifyNoEmail">E-mail alerts are not available yet${push ? "" : "; alerts appear here only"}.</p>`}
     ${pushNoteHtml(state)}
@@ -19552,6 +19581,8 @@ async function loadMonitoring() {
   MONITOR.runsProbed = true;
   renderRunRows();
   MONITOR.loaded = true;
+  applyPendingCountyAlert().catch(() => {});
+  renderListCountyAlert();
   if (notifyOnPage()) renderProfilePage();
   if (OPEN_ALERTS.wanted) openAlertsFromPush();
   syncPushDevice().then(() => { if (PUSH.key) renderNotify(); }).catch(() => {});
@@ -19589,6 +19620,125 @@ var WATCH_KINDS = [
   ["certificate", "Liens & Certificates", "The tax debt on a property, not the property itself"]
 ];
 var WATCH = { ui: null, st: null, counties: new Set(), kinds: new Set(), names: null, saved: null, busy: false, timer: null, askedFor: null, telling: false, tellError: "" };
+// ---- One-tap county alerts (owner approved, 2026-12-29) ----
+// "Email me new listings in X County" on the signed-out preview, and "Alert me about X
+// County" on a property page and beside the List / Map county filter. One tap saves the
+// same saved searches "Watch a county" saves (Auctions + Available for that county),
+// turns new-listing alerts on, and - when the e-mails are offered (053) - turns the
+// e-mail on too (daily unless the person chose otherwise). No setup screen.
+var PENDING_ALERT_KEY = "tdw_pending_county_alert_v1";
+function savePendingCountyAlert(st, county) {
+  try { localStorage.setItem(PENDING_ALERT_KEY, JSON.stringify({ st, county, at: Date.now() })); } catch { /* private mode */ }
+}
+function readPendingCountyAlert() {
+  try {
+    const v = JSON.parse(localStorage.getItem(PENDING_ALERT_KEY) || "null");
+    if (!v || !STATE_META[v.st] || !v.county || typeof v.county !== "string" || !(Date.now() - Number(v.at) < 14 * 86400000)) return null;
+    return { st: v.st, county: v.county.slice(0, 80) };
+  } catch { return null; }
+}
+function clearPendingCountyAlert() { try { localStorage.removeItem(PENDING_ALERT_KEY); } catch { /* ignore */ } }
+function countyAlertName(st, county) {
+  return /\b(City|County|Parish)$/.test(county) ? county : `${county} ${(STATE_META[st] || {}).unit || "County"}`;
+}
+var COUNTY_ALERT_KINDS = ["auction", "laft"];
+function countyAlertCriteria(kind, county) { return { ledger: kind, counties: [county], available_only: true }; }
+// On when every kind's one-county search exists with alerts on (a wider saved search
+// that includes the county does not count: it is the person's own search).
+function countyAlertIsOn(st, county) {
+  if (!ME || !ssServer()) return false;
+  return COUNTY_ALERT_KINDS.every(k => MONITOR.savedSearches.some(x => x.state === st && x.alerts_enabled && sameCriteria(x.criteria, countyAlertCriteria(k, county))));
+}
+// false: nothing could be saved. { email: true } when the e-mail is on.
+async function countyAlertOn(st, county) {
+  if (!ME || !ssServer() || !STATE_META[st] || !county) return false;
+  const names = Object.fromEntries(WATCH_KINDS.map(([k, name]) => [k, name]));
+  for (const k of COUNTY_ALERT_KINDS) {
+    const criteria = countyAlertCriteria(k, county);
+    const same = MONITOR.savedSearches.find(x => x.state === st && sameCriteria(x.criteria, criteria));
+    if (same) { if (!same.alerts_enabled) await ssPersist(same, { alerts_enabled: true }); continue; }
+    if (!(await ssCreate(`${watchPlace(st, [county])}: ${names[k]}`, criteria, st))) return false;
+  }
+  const patch = {};
+  if (!MONITOR.prefs || MONITOR.prefs.saved_search_matches === false) patch.saved_search_matches = true;
+  if (ssEmailOn() && !(MONITOR.prefs && MONITOR.prefs.email_matches === true)) patch.email_matches = true;
+  if (Object.keys(patch).length) await savePrefs(patch);
+  markWatchAsked();
+  track("alert_created", { kind: "county_alert", state: st });
+  renderMonitorChrome();
+  refreshCountyAlertButtons();
+  return { email: ssEmailWanted() };
+}
+// "Alert me about Polk County" on a property page: the county's new listings, one tap.
+function detailCountyAlertHtml(p) {
+  const b = p && p.county ? countyAlertButtonHtml(p.state || PAGE_STATE, p.county, "detail-county-alert") : "";
+  return b ? `<div class="detail-county-alert-row">${b}</div>` : "";
+}
+function countyAlertDoneText(st, county, r) {
+  return r && r.email ? `Done. New listings in ${countyAlertName(st, county)} will be e-mailed to ${ssEmailAddress()}, ${emailHowOften()}.`
+    : `Done. New listings in ${countyAlertName(st, county)} will show in Alerts.`;
+}
+// Right after the account exists (or the next time it signs in): the county chosen on
+// the signed-out preview becomes its alert. Kept until it is saved, at most 14 days.
+async function applyPendingCountyAlert() {
+  const p = readPendingCountyAlert();
+  if (!p || !ME || !ssServer() || WATCH.applyingPending) return;
+  WATCH.applyingPending = true;                      // the first-visit offer waits for it (maybeOfferWatchPicker)
+  let r = false;
+  try { r = await countyAlertOn(p.st, p.county); } finally { WATCH.applyingPending = false; }
+  if (r) { clearPendingCountyAlert(); showToast(countyAlertDoneText(p.st, p.county, r)); }
+}
+// The one-tap button: shown only to a signed-in person whose saved searches are read.
+function countyAlertButtonHtml(st, county, extraClass) {
+  if (!ME || !ssServer() || !STATE_META[st] || !county || county === "ALL") return "";
+  const on = countyAlertIsOn(st, county);
+  return `<button type="button" class="county-alert-btn${extraClass ? " " + extraClass : ""}${on ? " on" : ""}" data-county-alert="${esc(county)}" data-county-alert-state="${esc(st)}" aria-pressed="${on}"${on ? " disabled" : ""}>${esc(on ? `Alerts on for ${countyAlertName(st, county)}` : `Alert me about ${countyAlertName(st, county)}`)}</button>`;
+}
+function refreshCountyAlertButtons() {
+  document.querySelectorAll("[data-county-alert]").forEach(b => {
+    const st = b.dataset.countyAlertState, county = b.dataset.countyAlert, on = countyAlertIsOn(st, county);
+    b.classList.toggle("on", on); b.disabled = on; b.setAttribute("aria-pressed", String(on));
+    b.textContent = on ? `Alerts on for ${countyAlertName(st, county)}` : `Alert me about ${countyAlertName(st, county)}`;
+  });
+  renderListCountyAlert();
+}
+// Beside the List's county filter (one county chosen) and the Map's county select.
+function countyAlertHost(id, afterSel) {
+  let host = document.getElementById(id);
+  const after = document.querySelector(afterSel);
+  if (!host && after) { host = document.createElement("span"); host.id = id; host.className = "county-alert-host"; host.hidden = true; after.after(host); }
+  return host;
+}
+function renderListCountyAlert() {
+  try { renderCountyAlertHosts(); } catch { /* before the page is set up */ }
+}
+function renderCountyAlertHosts() {
+  const host = countyAlertHost("listCountyAlert", "#quickControls .qc-county");
+  if (host) {
+    const one = typeof state !== "undefined" && state.counties && state.counties.size === 1 ? Array.from(state.counties)[0] : "";
+    // "Want to know when something new is listed in X?" (renderWatchHere) asks the same thing: one at a time.
+    const asking = document.getElementById("watchHere");
+    host.innerHTML = one && !(asking && !asking.hidden) ? countyAlertButtonHtml(PAGE_STATE, one, "quiet") : "";
+    host.hidden = !host.innerHTML;
+  }
+  const mhost = countyAlertHost("mapCountyAlert", "#mapToolbar .map-toolbar-county");
+  if (mhost) {
+    const c = typeof mapFilter !== "undefined" && mapFilter && mapFilter.county && mapFilter.county !== "ALL" ? mapFilter.county : "";
+    mhost.innerHTML = c ? countyAlertButtonHtml(PAGE_STATE, c, "quiet") : "";
+    mhost.hidden = !mhost.innerHTML;
+  }
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-county-alert]");
+  if (!b || b.disabled) return;
+  const st = b.dataset.countyAlertState, county = b.dataset.countyAlert;
+  b.disabled = true; b.setAttribute("aria-busy", "true");
+  const r = await countyAlertOn(st, county);
+  b.removeAttribute("aria-busy");
+  if (r) showToast(countyAlertDoneText(st, county, r));
+  else { b.disabled = false; showErrorToast("Couldn't turn the alert on. Check your connection and try again."); }
+  refreshCountyAlertButtons();
+});
 function watchUnit(st, n) {
   const m = STATE_META[st] || {};
   return n === 1 ? (m.unit || "County").toLowerCase() : (m.units || "counties");
@@ -19695,7 +19845,8 @@ function renderWatchPicker() {
   }
   // Someone who already watches places can answer without picking them again.
   const st = WATCH.st, units = watchUnit(st, 2), watching = MONITOR.savedSearches.length > 0;
-  head.textContent = `Which ${units} should we watch for you?`;
+  head.textContent = WATCH.offer && !watching ? `Pick your ${units} for free alerts` : `Which ${units} should we watch for you?`;
+  // First time (2026-12-29): the e-mail question still comes right after saving, never ticked for the person.
   body.innerHTML = `<form id="watchForm" novalidate>
     <p class="watch-lead">Pick your places and we will tell you when something new is listed there.</p>
     ${watching && watchCanTell() ? `<div id="watchTellBox">${watchTellHtml()}</div>` : ""}
@@ -19791,11 +19942,13 @@ function watchOfferTick() {
 // Called when the saved searches have been read: a failed read offers nothing.
 function maybeOfferWatchPicker() {
   if (WATCH.timer || !WATCH.ui || !ssServer() || MONITOR.tables.user_alerts !== true || MONITOR.savedSearches.length || watchAsked()) return;
+  if (WATCH.applyingPending || readPendingCountyAlert()) return;   // the county chosen before sign-up becomes the alert instead
+  WATCH.offer = true;
   WATCH.timer = setInterval(watchOfferTick, 1000);
   watchOfferTick();
 }
 function installWatchPicker() {
-  WATCH.ui = simpleModal("watchpicker", { modal: "watchPickerModal", close: "watchPickerCloseBtn", onClose: markWatchAsked });
+  WATCH.ui = simpleModal("watchpicker", { modal: "watchPickerModal", close: "watchPickerCloseBtn", onClose: () => { WATCH.offer = false; markWatchAsked(); } });
   const modal = document.getElementById("watchPickerModal");
   if (!modal) return;
   modal.addEventListener("submit", e => { e.preventDefault(); saveWatchPicker(); });
@@ -20880,19 +21033,20 @@ function renderWatchHere(chips) {
   const t = watchHereTarget(), key = t ? t.place + "|" + t.kind[0] : "";
   if (WATCH_HERE.done && WATCH_HERE.done !== key) WATCH_HERE.done = "";
   const show = t && (WATCH_HERE.done === key || (!watchHereDismissed() && !MONITOR.savedSearches.some(s => s.state === PAGE_STATE && sameCriteria(s.criteria, t.criteria))));
-  if (!show) { if (box) box.hidden = true; return; }
+  if (!show) { if (box) box.hidden = true; renderListCountyAlert(); return; }
   if (!box) { box = document.createElement("div"); box.id = "watchHere"; box.className = "watch-here"; box.setAttribute("role", "status"); chips.insertAdjacentElement("afterend", box); }
   box.hidden = false;
   box.innerHTML = WATCH_HERE.done === key
     ? `<span>Done. We are watching <b>${esc(t.place)}</b> for you.</span><button type="button" class="filter-chip-clear" id="watchHereSaved">See my saved searches</button>`
     : `<span>Want to know when something new is listed in <b>${esc(t.place)}</b>?</span><button type="button" class="detail-btn" id="watchHereYes"${WATCH_HERE.busy ? " disabled" : ""}>Yes, tell me</button><button type="button" class="filter-chip-clear" id="watchHereNo">Not now</button>${WATCH_HERE.failed ? `<span class="watch-error">That could not be saved. Check your connection and try again.</span>` : ""}`;
+  renderListCountyAlert();
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest("#watchHereYes,#watchHereNo,#watchHereSaved");
   if (!b) return;
   const chips = document.getElementById("filterChips"), t = watchHereTarget();
   if (b.id === "watchHereSaved") return openSavedSearches(b);
-  if (b.id === "watchHereNo") { try { localStorage.setItem("tdw_watch_here_hidden_v1", "1"); } catch { /* this visit only */ } document.getElementById("watchHere").hidden = true; return; }
+  if (b.id === "watchHereNo") { try { localStorage.setItem("tdw_watch_here_hidden_v1", "1"); } catch { /* this visit only */ } document.getElementById("watchHere").hidden = true; renderListCountyAlert(); return; }
   if (!t || WATCH_HERE.busy) return;
   WATCH_HERE.busy = true; WATCH_HERE.failed = false; b.disabled = true;
   const ok = await ssCreate(`${t.place}: ${t.kind[1]}`, t.criteria, PAGE_STATE);
@@ -23863,7 +24017,9 @@ function installCountyPreview() {
     '<label class="cp-field"><span>County</span><select id="cpCounty"></select></label></div>' +
     '<ul class="cp-list" id="cpList" aria-live="polite"></ul>' +
     '<p class="cp-count" id="cpCount"></p>' +
-    '<button type="button" class="cp-signup" id="cpSignup">Sign up free to see them all</button>';
+    '<button type="button" class="cp-signup" id="cpSignup">Sign up free to see them all</button>' +
+    '<button type="button" class="cp-alert" id="cpAlert">Email me new listings</button>' +
+    '<p class="cp-alert-note" id="cpAlertNote" role="status" hidden></p>';
   msg.after(box);
   const stSel = box.querySelector("#cpState"), coSel = box.querySelector("#cpCounty");
   const list = box.querySelector("#cpList"), countEl = box.querySelector("#cpCount");
@@ -23907,6 +24063,7 @@ function installCountyPreview() {
     const total = Math.max(Number(rows[0].total_count) || 0, rows.length);
     list.replaceChildren(...rows.map(card));
     countEl.textContent = `Showing ${rows.length} of ${total.toLocaleString("en-US")} listing${total === 1 ? "" : "s"} in ${countyName(st, county)}`;
+    box.querySelector("#cpAlert").textContent = `Email me new listings in ${countyName(st, county)}`;
     box.hidden = false;
   };
   const fillCounties = st => {
@@ -23917,6 +24074,18 @@ function installCountyPreview() {
   };
   stSel.addEventListener("change", () => { fillCounties(stSel.value); showCounty(); });
   coSel.addEventListener("change", showCounty);
+  // "Alert me for this county" (2026-12-29): the choice is kept in this browser, so it
+  // survives the e-mail confirmation and the Google sign-in redirect; right after the
+  // account exists, applyPendingCountyAlert() turns it into that county's alert.
+  box.querySelector("#cpAlert").addEventListener("click", () => {
+    const st = stSel.value, county = coSel.value;
+    if (!st || !county) return;
+    savePendingCountyAlert(st, county);
+    const note = box.querySelector("#cpAlertNote");
+    note.textContent = `Create your free account and we will e-mail you new listings in ${countyName(st, county)}, once a day.`;
+    note.hidden = false;
+    box.querySelector("#cpSignup").click();
+  });
   box.querySelector("#cpSignup").addEventListener("click", () => {
     if (authMode !== "signup") setAuthMode("signup");
     const tabs = document.getElementById("authModeTabs") || document.getElementById("authForm");
@@ -23948,6 +24117,55 @@ function installCountyPreview() {
   seen.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
 }
 installCountyPreview();
+
+// ---- A real past sale on the sign-in page (owner approved, 2026-12-29; migration 076) ----
+// One short line above "See listings before you sign up", rotating through up to 10
+// recent auction results the county itself published: "Putnam County, FL · Dec 16:
+// opened at $1,423, sold for $3,300." and a muted "Real county sale. Past results, not
+// a promise." The read is an anon-callable SECURITY DEFINER function returning state,
+// county, sale date, opening bid, sold amount and acreage only. Before 076 is applied
+// (PGRST202), on any error or with no row, nothing shows.
+function recentResultText(r) {
+  const st = String(r.state || ""), c = String(r.county || "");
+  const unit = /\b(City|County|Parish)$/.test(c) ? "" : " " + ((STATE_META[st] && STATE_META[st].unit) || "County");
+  const d = /^\d{4}-\d{2}-\d{2}/.test(String(r.sale_date || "")) ? new Date(String(r.sale_date).slice(0, 10) + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+  const usd = v => "$" + Math.round(Number(v)).toLocaleString("en-US");
+  return `${c}${unit}, ${st}${d ? " · " + d : ""}: opened at ${usd(r.opening_bid)}, sold for ${usd(r.sold_amount)}.`;
+}
+function installRecentResult() {
+  const msg = document.getElementById("authMsg");
+  if (!gate || !msg || document.getElementById("recentResult")) return;
+  const box = document.createElement("p");
+  box.id = "recentResult";
+  box.className = "recent-result";
+  box.hidden = true;
+  box.innerHTML = '<span class="rr-line" id="rrLine"></span><span class="rr-note">Real county sale. Past results, not a promise.</span>';
+  const preview = document.getElementById("countyPreview");
+  if (preview) preview.before(box); else msg.after(box);
+  const lineEl = box.querySelector("#rrLine");
+  let timer = null;
+  const load = async () => {
+    let res;
+    try { res = await sb.rpc("get_public_recent_results"); } catch { return; }
+    if (!res || res.error || !Array.isArray(res.data)) return;
+    const rows = res.data.filter(r => r && STATE_META[r.state] && r.county && Number(r.sold_amount) > Number(r.opening_bid) && Number(r.opening_bid) > 0).slice(0, 10);
+    if (!rows.length) return;
+    let i = 0;
+    lineEl.textContent = recentResultText(rows[0]);
+    box.hidden = false;
+    if (timer) clearInterval(timer);
+    if (rows.length > 1) timer = setInterval(() => {
+      if (gate.hidden || document.hidden) return;
+      i = i + 1 < rows.length ? i + 1 : 0;
+      lineEl.textContent = recentResultText(rows[i]);
+    }, 6000);
+  };
+  window.__tdwRecentResult = { reload: load };
+  if (!gate.hidden) { load(); return; }
+  const seen = new MutationObserver(() => { if (!gate.hidden) { seen.disconnect(); load(); } });
+  seen.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
+}
+installRecentResult();
 
 // Home page hero counters (2026-12-24). stats-v1.json is written from the database by
 // scripts/publish_public_listings.py after the harvests; no number is typed into a page.
