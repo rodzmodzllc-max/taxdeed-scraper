@@ -24829,7 +24829,7 @@ function finishPartnersHtml(p, role) {
     return `<p class="ch-listed-head">${esc(g.step)} <i>${g.firms.length}</i></p><ul class="ch-list">${first.map(li).join("")}</ul>${rest.length ? `<details class="ch-more"><summary>Show ${rest.length} more</summary><ul class="ch-list">${rest.map(li).join("")}</ul></details>` : ""}`;
   };
   return `<div class="ch-partners" data-ch-partners="${esc(role)}">${steps.map(group).join("")}
-    <p class="ch-note">Companies whose own websites say they do this work. They are listed free: they do not pay TAXACQ, and TAXACQ has not checked their work or contacted them. Firms that mention tax-deed work come first, then A to Z; the order is not a ranking. Read on their sites ${esc(fmtDate(FINISH_PARTNERS.checked_on))}. Check the licence before you hire.</p></div>`;
+    <p class="ch-note"><span>Companies whose own websites say they do this work. They are listed free: they do not pay TAXACQ, and TAXACQ has not checked their work or contacted them. Firms that mention tax-deed work come first, then A to Z; the order is not a ranking.</span> <span>Read on their sites:</span> <time>${esc(fmtDate(FINISH_PARTNERS.checked_on))}</time>. <span>Check the licence before you hire.</span></p></div>`;
 }
 window.__tdwClosingHelp = p => Promise.all([loadClosingHelp(regionOf(p)), loadListedCompanies(regionOf(p))]).then(() => closingHelpHtml(p));
 
