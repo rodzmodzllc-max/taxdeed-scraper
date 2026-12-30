@@ -130,7 +130,10 @@ export function saleRules(model, county, saleDate) {
     return { text: a.answer, short: firstSentence(a.answer), scope: a.scope, url: a.source_url || "", title: a.source_title || "", readOn: a.verified_on || "" };
   };
   const reg = registrationFor(model, county, saleDate);
-  return { register: reg ? Object.assign(reg, { short: firstSentence(reg.text) }) : null, deposit: rule("deposit"), pay: rule("pay_after_win") };
+  // extra, redemption and liens (2026-12-29) feed the switched "How this county's sale works" card and
+  // the "can survive the sale" box (app.js saleTermsCardHtml / lienSurvivalHtml); the sheet ignores them.
+  return { register: reg ? Object.assign(reg, { short: firstSentence(reg.text) }) : null, deposit: rule("deposit"), pay: rule("pay_after_win"),
+    extra: rule("extra_costs"), redemption: rule("redemption_after_sale"), liens: rule("liens_survive") };
 }
 
 export const OFFICE_QUESTIONS = {
