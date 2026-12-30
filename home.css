@@ -336,3 +336,6 @@ html[data-shell="v3"] .hdr-nav #hdrGuideBtn:not(#_){display:none!important}
 .qm-seg button[aria-pressed="true"]{background:var(--forest,#1F3A2E);color:#F8F8F5}
 html[data-theme="dark"] .qm-seg button[aria-pressed="true"]{color:#141C18}
 @media (pointer:coarse){ .qm-seg button{min-height:44px} }
+
+/* Look choice is the administrator's only (owner 2026-12-30). */
+html:not([data-viewer="admin"]) .look-switch,html:not([data-viewer="admin"]) .account-look{display:none!important}

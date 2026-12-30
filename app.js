@@ -10445,9 +10445,13 @@ async function renderResearchPage() {
       <p class="cty-lede">The properties you are working, in your own lists, with your own research state beside each property's official status.</p></header>
     ${researchStorageNoteHtml()}
     <div class="research-tabs" role="tablist">${listTabs}</div>
+    <label class="research-list-pick"><span>List</span><select id="researchListPick" aria-label="Research list"><option value="all"${lid === "all" ? " selected" : ""}>All lists (${RESEARCH.items.length})</option>${RESEARCH.lists.map(l => `<option value="${esc(l.id)}"${lid === l.id ? " selected" : ""}>${esc(l.name)} (${RESEARCH.items.filter(i => i.list_id === l.id).length})</option>`).join("")}</select></label>
+    <details class="research-tools-fold"${window.matchMedia && window.matchMedia("(max-width:640px)").matches ? "" : " open"}><summary>New list, rename or delete</summary>
     <div class="research-tools">
       <input type="text" id="researchNewListName" maxlength="80" placeholder="New list name" aria-label="New research list name"><button type="button" class="detail-btn" data-action="researchcreate">Create list</button>
       ${cur ? `<button type="button" class="link-btn" data-action="researchrename" data-list="${esc(cur.id)}">Rename list</button><button type="button" class="link-btn" data-action="researchdelete" data-list="${esc(cur.id)}">Delete list</button>` : ""}
+    </div></details>
+    <div class="research-tools">
       <label class="research-filter"${RESEARCH.lists.length ? "" : " hidden"}><span>Research state</span><select id="researchStateFilter"><option value="all">All (${inList.length})</option>${RESEARCH_STATES.map(s => `<option value="${s}"${fs === s ? " selected" : ""}>${esc(RESEARCH_STATE_LABELS[s])} (${byState[s] || 0})</option>`).join("")}</select></label>
     </div>
     ${RESEARCH.items.length ? researchPipelineHtml(inList, byState, fs) : ""}
@@ -10461,6 +10465,8 @@ async function renderResearchPage() {
   thumbHydrate(sec);
   const f = sec.querySelector("#researchStateFilter");
   if (f) f.addEventListener("change", () => { RESEARCH.filterState = f.value; renderResearchPage(); });
+  const lp = sec.querySelector("#researchListPick");
+  if (lp) lp.addEventListener("change", () => { RESEARCH_PAGE.listId = lp.value; renderResearchPage(); });
 }
 function openResearchPage(listId) {
   researchStateObj();
@@ -21671,7 +21677,10 @@ function experienceApi() {
     // already picks the panel or the modal by width). Every selection also
     // dispatches "tdw:propertyselected" { pid } on document.
     selectProperty,
-    selectedId: () => (selectedPid == null ? null : String(selectedPid))
+    selectedId: () => (selectedPid == null ? null : String(selectedPid)),
+    // Admin > Features "One-tap research links on cards" (owner 2026-12-30: switched on,
+    // never showed - only the Classic card had it). Empty unless the switch is on / test.
+    cardLinks: p => (featureOn("card_links") ? cardLinksHtml(p) : "")
   };
   return XP_API;
 }
@@ -21943,6 +21952,10 @@ window.addEventListener("tdw:experience", e => {
 // Test hook: the bar's counties, its current index and whether it is shown.
 window.__tdwCountyNowBar = () => ({ names: COUNTY_BAR.names.slice(), idx: COUNTY_BAR.idx, county: COUNTY_BAR.names[COUNTY_BAR.idx] || null, hidden: !COUNTY_BAR.el || COUNTY_BAR.el.hidden || !COUNTY_BAR.el.isConnected });
 function currentExperience() {
+  // Owner 2026-12-30: "The merge look was supposed to be the only look" - Classic
+  // stays for the administrator only. Customers always get the site's default look.
+  const def = (window.TDW_CONFIG || {}).defaultLook;
+  if (window.__tdwIsAdmin !== true && def && EXPERIENCES[def]) return def;
   try {
     const q = new URLSearchParams(location.search).get("look");
     if (q && EXPERIENCES[q]) { try { localStorage.setItem(EXPERIENCE_KEY, q); } catch {} return q; }
@@ -22111,6 +22124,12 @@ function installLookSwitch() {
 }
 installLookSwitch();
 applyExperience(currentExperience(), false);
+// Admin status arrives after sign-in: re-apply the look then (an admin's saved
+// choice; anyone else back to the site's look).
+window.addEventListener("tdw:viewer", () => {
+  const want = currentExperience();
+  if (document.documentElement.dataset.look !== want) applyExperience(want, false);
+});
 
 // ==================== Header and List toolbar, revised (2026-10-25) ====================
 // The owner's brief: one header, no repetition. Desktop: brand (Home), the
