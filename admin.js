@@ -83,7 +83,7 @@ const TAB_LOADERS = {
     initAccountActions();
     initLearnRequests();
   initLearnFiles();
-    await Promise.all([refreshPending(), refreshOpenAccess(), ...ALERT_SWITCHES.map(refreshAlertSwitch)]);   // open access first: the account list names who the free period admits
+    await Promise.all([refreshPending(), refreshOpenAccess(), ...ALERT_SWITCHES.map(refreshAlertSwitch), refreshUiFeatures(), refreshCompetitors()]);   // open access first: the account list names who the free period admits
     // Tester marks, class grants and course requests (migration 064) before the table draws.
     if (PEOPLE.profiles === null) await refreshPeopleState();
     else { await refreshLearnAdmin(); renderLearnRequests(); }
@@ -781,6 +781,85 @@ async function refreshAlertSwitch(w) {
     st.textContent = e ? `Could not change it (${w.name}): ${e.message}` : `${w.name}: ${sel.options[sel.selectedIndex].text}.`;
     await refreshAlertSwitch(w);
   };
+}
+
+// ---- Features: built, not placed yet (2026-12-29, migration 078) -------------
+// One row per feature in /ui-features.json (the app reads the same file's keys:
+// app.js UI_FEATURE_KEYS, a test pins the two equal). Off / test / on; test shows
+// the feature to administrators only, in place on the live site.
+// ---- Competitors: the price line (migration 079), administrators only ----
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); cell = ""; if (row.some(v => v !== "")) rows.push(row); row = []; }
+    else cell += c;
+  }
+  row.push(cell); if (row.some(v => v !== "")) rows.push(row);
+  const head = rows.shift() || [];
+  return rows.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] || "").trim()])));
+}
+async function refreshCompetitors() {
+  const list = document.getElementById("adminCompetitorsList"), st = document.getElementById("adminCompetitorsStatus");
+  const load = document.getElementById("adminCompetitorsLoad");
+  if (!list || !st) return;
+  if (load && !load.firstChild) load.innerHTML = `<label>Load a research file (CSV) <input type="file" id="adminCompetitorsFile" accept=".csv,text/csv"></label>`;
+  const file = document.getElementById("adminCompetitorsFile");
+  if (file && !file.dataset.bound) {
+    file.dataset.bound = "1";
+    file.addEventListener("change", async () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      const rows = parseCsv(await f.text());
+      st.textContent = `Loading ${rows.length} rows`;
+      const { data, error } = await sb.rpc("admin_load_competitor_prices", { p_rows: rows });
+      st.textContent = error ? "Could not load the file: " + error.message : `${data} rows saved.`;
+      file.value = "";
+      if (!error) refreshCompetitors();
+    });
+  }
+  const { data, error } = await sb.rpc("admin_competitor_prices");
+  if (error) { st.textContent = "The price line is not set up yet (migration 079 is not applied)."; if (file) file.disabled = true; list.innerHTML = ""; return; }
+  const rows = data || [];
+  st.textContent = rows.length ? `${rows.length} plans, read ${esc(String(rows[0].checked_on))}.` : "No rows yet. Load the research file above.";
+  const cell = v => esc(v || "");
+  list.innerHTML = rows.length ? `<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Competitor</th><th>Plan</th><th>Per month</th><th>Per year</th><th>Free / trial</th><th>Behind the paywall</th><th>Alerts</th><th>Where the data comes from</th><th>Updated</th><th>Read</th></tr></thead><tbody>${rows.map(r => `<tr>
+    <td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${cell(r.competitor)}</a>` : cell(r.competitor)}</td><td>${cell(r.plan)}</td>
+    <td>${cell(r.price_monthly_usd)}</td><td>${cell(r.price_annual_usd)}</td><td>${cell([r.free_tier, r.trial].filter(Boolean).join(" · "))}</td>
+    <td>${cell(r.paywalled_features)}</td><td>${cell(r.alerts)}</td><td>${cell(r.data_source)} <small>(${cell(r.data_source_basis)})</small></td>
+    <td>${cell(r.update_frequency)}</td><td>${cell(String(r.checked_on || ""))}</td></tr>`).join("")}</tbody></table></div>` : "";
+}
+async function refreshUiFeatures() {
+  const list = document.getElementById("adminFeaturesList"), st = document.getElementById("adminFeaturesStatus");
+  if (!list || !st) return;
+  let defs = [];
+  try { defs = (await (await fetch("/ui-features.json", { cache: "no-store" })).json()).features || []; } catch { defs = []; }
+  const { data, error } = await sb.rpc("get_ui_features");
+  if (error) { st.textContent = "The switches are not set up yet (migration 078 is not applied). Every feature below stays off."; }
+  const modes = (!error && data && typeof data === "object") ? data : {};
+  if (!error) st.textContent = `${defs.length} features. ${defs.filter(d => modes[d.key] === "on").length} on, ${defs.filter(d => modes[d.key] === "test").length} in test.`;
+  const groups = [...new Set(defs.map(d => d.area))];
+  list.innerHTML = groups.map(g => `<h3 class="ua-h">${esc(g)}</h3>` + defs.filter(d => d.area === g).map(d => `
+    <div class="admin-feature-row">
+      <div class="admin-feature-text"><b>${esc(d.name)}</b><span class="admin-note">${esc(d.what)} Where: ${esc(d.where)}.</span></div>
+      <select data-feature="${esc(d.key)}" aria-label="${esc(d.name)}"${error ? " disabled" : ""}>
+        ${["off", "test", "on"].map(m => `<option value="${m}"${(modes[d.key] || "off") === m ? " selected" : ""}>${m === "off" ? "Off" : m === "test" ? "Test (admins only)" : "On (everyone)"}</option>`).join("")}
+      </select>
+    </div>`).join("")).join("");
+  list.querySelectorAll("select[data-feature]").forEach(sel => {
+    sel.onchange = async () => {
+      const key = sel.dataset.feature, want = sel.value, def = defs.find(d => d.key === key) || { name: key };
+      if (want === "on" && !window.confirm(`Show "${def.name}" to every customer?`)) { sel.value = modes[key] || "off"; return; }
+      sel.disabled = true;
+      const { error: e } = await sb.rpc("admin_set_ui_feature", { p_key: key, p_mode: want });
+      st.textContent = e ? `Could not change ${def.name}: ${e.message}` : `${def.name}: ${sel.options[sel.selectedIndex].text}. Reload the app to see it.`;
+      sel.disabled = false;
+      if (e) sel.value = modes[key] || "off"; else modes[key] = want;
+    };
+  });
 }
 
 // ---- Sources: refresh and run a harvest (2026-11-30, owner) ------------------
