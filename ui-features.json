@@ -1,0 +1,96 @@
+{
+  "_about": "Built features waiting for the owner's placement (2026-12-29). Admin > Features switches each one off / test (admins only) / on. Keys must equal app.js UI_FEATURE_KEYS.",
+  "features": [
+    {
+      "key": "card_links",
+      "area": "Property cards",
+      "name": "One-tap research links on cards",
+      "what": "A single row of small icon buttons on each card: Map/Street View, Appraiser, Tax collector, Clerk records, Zillow.",
+      "where": "Bottom of every property card in the list"
+    },
+    {
+      "key": "research_links_open",
+      "area": "Property page",
+      "name": "Research links up front",
+      "what": "Moves the Research & Sources links out of the folded Research index to just under the property's key facts.",
+      "where": "Full property page, under the key figure"
+    },
+    {
+      "key": "directions_button",
+      "area": "Property page",
+      "name": "Directions / drive-by",
+      "what": "Opens turn-by-turn directions in the phone's maps app, from the property's own coordinates or street address.",
+      "where": "Full property page action row; map preview"
+    },
+    {
+      "key": "last_checked_line",
+      "area": "Property cards",
+      "name": "Last checked against the county",
+      "what": "One short line: when TAXACQ last read this property on the county's own list.",
+      "where": "Cards and the full property page"
+    },
+    {
+      "key": "change_history",
+      "area": "Property page",
+      "name": "Change history",
+      "what": "A dated list of what changed on the county list: added, bid changed, sale date moved, removed, result published.",
+      "where": "Full property page, its own section"
+    },
+    {
+      "key": "sale_terms_card",
+      "area": "Property page",
+      "name": "How this county's sale works",
+      "what": "The county's own published rules: registration, deposit, payment deadline, fees, platform and redemption, each with its source link.",
+      "where": "Full property page, auctions"
+    },
+    {
+      "key": "deadline_reminders",
+      "area": "Alerts",
+      "name": "Registration deadline reminders",
+      "what": "Shows when the county's bidder registration closes, from the county's own published rules, on the property page and the watchlist.",
+      "where": "Full property page; Watchlist"
+    },
+    {
+      "key": "watch_export",
+      "area": "Watchlist",
+      "name": "Watchlist spreadsheet export",
+      "what": "Download everything on your watchlist as a spreadsheet, with your status and note on each.",
+      "where": "Watchlist page"
+    },
+    {
+      "key": "check_dates",
+      "area": "Property page",
+      "name": "Checklist dates",
+      "what": "When you tick an item on a property's due-diligence checklist, the date is saved and shown beside it.",
+      "where": "Full property page, Due diligence"
+    },
+    {
+      "key": "past_results_panel",
+      "area": "Dashboard",
+      "name": "Recent county results",
+      "what": "The latest county-published sale results (opened at, sold for), as history only - never a predicted price.",
+      "where": "Dashboard"
+    },
+    {
+      "key": "lien_survival_box",
+      "area": "Property page",
+      "name": "What can survive the sale",
+      "what": "For auctions, the state's own answer on which liens can survive a tax sale, with its source link and a not-legal-advice line. Needs the legal review before On.",
+      "where": "Full property page, auctions"
+    },
+    {
+      "key": "flood_map_layer",
+      "area": "Map",
+      "name": "Flood zone on the map",
+      "what": "Colors each pin by its FEMA flood zone already on file, with a small legend.",
+      "where": "Map page"
+    },
+    {
+      "key": "free_alerts_pitch",
+      "area": "Sign-in page",
+      "name": "Free alerts line",
+      "what": "One short line on the sign-in page: alerts are free here.",
+      "where": "Sign-in page, under the create-account button"
+    }
+  ]
+}

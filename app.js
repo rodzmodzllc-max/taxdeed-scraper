@@ -105,6 +105,37 @@ const STATE_INFO = STATE_META[PAGE_STATE];
 const FEATURES = Object.freeze({ billing: false, mfa: false, paidClasses: false,
   introVideoUrl: "/media/intro.mp4?v=5", introVideoCaptions: "/media/intro.en.vtt?v=2",
   introVideoUrlEs: "/media/intro.es.mp4?v=1", introVideoCaptionsEs: "/media/intro.es.vtt?v=1" });
+// ==================== UI FEATURE SWITCHES (2026-12-29, migration 078) ====================
+// Owner: "everything built and ready to be switched on, but it all depends on how I'm going to
+// organize it". Each key below is a built feature that is NOT placed for customers yet. The
+// owner sets each one in Admin > Features: off (nobody), test (administrators only, in place on
+// the live site) or on (everyone). Display only: data access never depends on a switch.
+// The names, what each does and where it sits are in /ui-features.json (a test pins the keys equal).
+// Until migration 078 is applied, get_ui_features() does not exist and every switch reads off.
+const UI_FEATURE_KEYS = Object.freeze(["card_links", "research_links_open", "directions_button", "last_checked_line",
+  "change_history", "sale_terms_card", "deadline_reminders", "watch_export", "check_dates",
+  "past_results_panel", "lien_survival_box", "flood_map_layer", "free_alerts_pitch"]);
+const UI_SWITCH = { modes: {}, loaded: false };
+function featureMode(key) { const m = UI_SWITCH.modes[key]; return m === "on" || m === "test" ? m : "off"; }
+// A browser an administrator has signed in on keeps a preview mark, so features in test also show
+// on that browser's signed-out sign-in page. Display only - it opens no data, like every switch.
+function featurePreviewer() {
+  try {
+    if (IS_ADMIN) { localStorage.setItem("tdw_feature_preview", "1"); return true; }
+    return localStorage.getItem("tdw_feature_preview") === "1";
+  } catch { return false; }
+}
+function featureOn(key) { const m = featureMode(key); return m === "on" || (m === "test" && featurePreviewer()); }
+// A small "Test" tag on a feature only administrators can see yet, so a preview is never mistaken for live.
+function featureTag(key) { return featureMode(key) === "test" && featurePreviewer() ? `<span class="feature-test-tag" title="Only administrators see this (Admin > Features)">Test</span>` : ""; }
+const UI_FEATURES_READY = (async () => {
+  try {
+    const { data, error } = await sb.rpc("get_ui_features");
+    if (!error && data && typeof data === "object" && !Array.isArray(data)) UI_SWITCH.modes = data;
+  } catch { /* off */ }
+  UI_SWITCH.loaded = true;
+  document.dispatchEvent(new Event("tdw:uifeatures"));
+})();
 // Your picture (migration 062, written, NOT applied): a photo or logo in the public
 // `avatars` bucket, or your initials on one of these six brand colours. Until 062
 // exists the colour is kept in this browser only (AVATAR_LOCAL_KEY).
@@ -4205,6 +4236,171 @@ function lastSyncedText(p) {
   return (isRowStale(p) ? "⚠ Data may be stale — last synced " : "Last synced ") + when + " (" + ago + ")";
 }
 
+// ---- Switched features (2026-12-29, UI_FEATURE_KEYS) ----
+// The one list of research links a property has: the full page's Research & Sources
+// block, the cards' link row (card_links) and the page's up-front row (research_links_open).
+function researchLinksFor(p) {
+  const ap = appraiserLink(p);
+  return [
+    [streetviewLinkLabel(p), fallbackStreetviewUrl(p)],
+    [ap ? ap.label : "Appraiser", ap ? ap.url : ""],
+    ["Zillow", fallbackZillowUrl(p)],
+    ["Tax Collector", p.url_taxcoll],
+    // url_title points at the Clerk's official-records search portal, not a title search.
+    ["Clerk Official Records", p.url_title],
+    // url_clerk / url_gis are not production columns yet; they render the day a harvester fills them.
+    ["Clerk of Courts", p.url_clerk],
+    ["GIS Map", p.url_gis]
+  ].filter(([, href]) => href);
+}
+const SHORT_LINK_LABEL = { "Clerk Official Records": "Clerk", "Tax Collector": "Tax", "Google Maps search": "Map", "Clerk of Courts": "Court" };
+function shortLinkLabel(label) { return SHORT_LINK_LABEL[label] || (/^Appraiser/.test(label) ? "Appraiser" : label); }
+// card_links: one compact row of icon buttons; every link opens the outside page in a new tab.
+function cardLinksHtml(p) {
+  const links = researchLinksFor(p);
+  if (!links.length) return "";
+  return `<div class="card-links" aria-label="Research links">${featureTag("card_links")}${links.map(([label, href]) =>
+    `<a href="${esc(href)}" target="_blank" rel="noopener" title="${esc(label)}${isEstimatedLink(label, p) ? " (search link built from the address)" : ""}">${linkIcon(label)}<span>${esc(shortLinkLabel(label))}</span></a>`).join("")}</div>`;
+}
+// directions_button: the phone's maps app, from the record's own coordinates, else its street address.
+function directionsUrl(p) {
+  const lat = Number(p.latitude), lng = Number(p.longitude);
+  if (Number.isFinite(lat) && Number.isFinite(lng) && lat && lng) return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  const a = typeof realAddress === "function" ? realAddress(p) : "";
+  return a ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([a, p.county ? p.county + " County" : "", p.state].filter(Boolean).join(", "))}` : "";
+}
+function directionsBtnHtml(p, cls) {
+  const u = featureOn("directions_button") ? directionsUrl(p) : "";
+  return u ? `<a class="${cls || "detail-btn"}" href="${esc(u)}" target="_blank" rel="noopener">${svgIcon("map")}Directions${featureTag("directions_button")}</a>` : "";
+}
+// last_checked_line: when TAXACQ last read this record on its source's own list (last_seen_at).
+function lastCheckedText(p) {
+  const t = p && p.last_seen_at ? Date.parse(p.last_seen_at) : NaN;
+  if (isNaN(t)) return "";
+  const days = Math.floor((Date.now() - t) / 86400000);
+  return `Checked on the county list ${days <= 0 ? "today" : days === 1 ? "yesterday" : days + " days ago"}`;
+}
+function lastCheckedHtml(p) {
+  const t = featureOn("last_checked_line") ? lastCheckedText(p) : "";
+  return t ? `<div class="last-checked" title="${esc(new Date(p.last_seen_at).toLocaleString("en-US"))}">${esc(t)}${featureTag("last_checked_line")}</div>` : "";
+}
+
+// sale_terms_card / deadline_reminders / lien_survival_box: the Buyer's Guide's verified answers
+// (bid-sheet.js saleRules), each with the county's or the statute's own source link. Nothing computed.
+function nextRegistrationDeadline(p) {
+  if (!p || p.source !== "auction" || !p.sale_date) return null;
+  const r = saleRulesFor(regionOf(p), p.county, p.sale_date);
+  const today = new Date().toISOString().slice(0, 10);
+  const d = r && r.register && (r.register.deadlines || []).find(x => x.date >= today);
+  return d ? { date: d.date, days: Math.round((Date.parse(d.date) - Date.parse(today)) / 86400000) } : null;
+}
+function registrationDeadlineHtml(p) {
+  const d = featureOn("deadline_reminders") ? nextRegistrationDeadline(p) : null;
+  if (!d) return "";
+  const when = d.days <= 0 ? "today" : d.days === 1 ? "tomorrow" : `in ${d.days} days`;
+  return `<div class="reg-deadline${d.days <= 3 ? " soon" : ""}">Bidder registration closes ${esc(fmtDate(d.date))} (${when})${featureTag("deadline_reminders")}</div>`;
+}
+const SALE_TERMS_ROWS = [["register", "Register"], ["deposit", "Deposit"], ["pay", "Pay after you win"], ["extra", "Extra costs"], ["redemption", "Owner can still redeem"]];
+function saleTermsCardHtml(p) {
+  if (!featureOn("sale_terms_card") || p.source !== "auction") return "";
+  const r = saleRulesFor(regionOf(p), p.county, p.sale_date);
+  if (r === undefined) return `<div class="detail-section sale-terms"><div class="detail-section-head">How this county's sale works${featureTag("sale_terms_card")}</div><p class="muted">Loading…</p></div>`;
+  if (!r || !SALE_TERMS_ROWS.some(([k]) => r[k])) return "";
+  return `<div class="detail-section sale-terms" data-section="saleterms"><div class="detail-section-head">How this county's sale works${featureTag("sale_terms_card")}</div>
+    <dl class="sale-terms-list">${SALE_TERMS_ROWS.filter(([k]) => r[k]).map(([k, t]) => `<div><dt>${esc(t)}</dt><dd>${esc(r[k].short || r[k].text)}${saleRuleSourceHtml(r[k])}</dd></div>`).join("")}</dl>
+    <p class="sale-terms-note">The county's own published rules for the whole sale. Confirm them with the county before you bid.</p></div>`;
+}
+function lienSurvivalHtml(p) {
+  if (!featureOn("lien_survival_box") || p.source !== "auction") return "";
+  const r = saleRulesFor(regionOf(p), p.county, p.sale_date);
+  const l = r && r.liens;
+  if (!l) return "";
+  return `<div class="detail-section lien-survival" data-section="liens"><div class="detail-section-head">What can survive the sale${featureTag("lien_survival_box")}</div>
+    <p>${esc(l.text)}</p>${saleRuleSourceHtml(l)}<p class="sale-terms-note">The state's rule in general, not a finding about this property. Not legal advice.</p></div>`;
+}
+// research_links_open + directions_button + last_checked_line on the full page: one row under the key figure.
+function detailQuickRowHtml(p) {
+  const links = featureOn("research_links_open") ? researchLinksFor(p) : [];
+  const dir = directionsBtnHtml(p, "quick-link");
+  const checked = lastCheckedHtml(p), reg = registrationDeadlineHtml(p);
+  if (!links.length && !dir && !checked && !reg) return "";
+  return `<div class="detail-quick">${checked}${reg}${links.length || dir ? `<div class="detail-quick-links">${dir}${links.map(([label, href]) =>
+    `<a class="quick-link" href="${esc(href)}" target="_blank" rel="noopener">${linkIcon(label)}${esc(shortLinkLabel(label))}</a>`).join("")}${links.length ? featureTag("research_links_open") : ""}</div>` : ""}</div>`;
+}
+
+// watch_export: the saved properties of this state as a spreadsheet, with the person's own research
+// state and note where one is kept (research_items). Published fields only.
+function exportWatchlistCsv() {
+  const rows = bidListRows();
+  const csvEscape = v => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const mine = p => (typeof researchItemsFor === "function" ? researchItemsFor(p) : [])[0] || null;
+  const watchCols = [
+    ["Address", p => realAddress(p) || ""], ["County", p => p.county || ""], ["State", p => regionOf(p)],
+    ["List", p => ledgerCopy(p.source).title || p.source], ["Parcel", p => parcelOf(p) || ""], ["Case / certificate", p => p.case_no || ""],
+    ["Amount", p => hasPublishedBid(p) ? p.bid : (p.purchase_amount ?? "")], ["Sale date", p => p.sale_date || ""],
+    ["Bidder registration closes", p => { const d = nextRegistrationDeadline(p); return d ? d.date : ""; }],
+    ["Checked on the county list", p => p.last_seen_at ? String(p.last_seen_at).slice(0, 10) : ""],
+    ["My status", p => { const it = mine(p); return it ? (RESEARCH_STATE_LABELS[it.research_state] || it.research_state) : ""; }],
+    ["My note", p => { const it = mine(p); return it && it.note ? it.note : ""; }],
+    ["Official source", p => { const s = typeof recordSourceLink === "function" ? recordSourceLink(p) : null; return (s && s.href) || p.url_auction || ""; }],
+    ["In TAXACQ", p => `${location.origin}${location.pathname}#/${({ auction: "auctions", laft: "lands", certificate: "certificates" })[p.source] || "lands"}/${p.id}`]
+  ];
+  const lines = [watchCols.map(c => csvEscape(c[0])).join(",")];
+  rows.forEach(p => lines.push(watchCols.map(c => { try { return csvEscape(c[1](p)); } catch { return ""; } }).join(",")));
+  const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = `taxacq-watchlist-${PAGE_STATE.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  track("export_performed", { rows: rows.length, columns: watchCols.length, list: "watchlist" });
+}
+// past_results_panel: the latest county-published results (migration 076), history only.
+async function renderResultsPanel() {
+  const after = document.getElementById("homeRecentSection");
+  let box = document.getElementById("homeResults");
+  if (!featureOn("past_results_panel") || !after) { if (box) box.remove(); return; }
+  if (!box) { box = document.createElement("div"); box.id = "homeResults"; box.className = "home-section home-results"; after.after(box); }
+  if (box.dataset.loaded) return;
+  box.dataset.loaded = "1";
+  let rows = [];
+  try { const r = await sb.rpc("get_public_recent_results"); rows = !r.error && Array.isArray(r.data) ? r.data : []; } catch { rows = []; }
+  box.innerHTML = `<div class="home-section-head"><h2>Recent county results${featureTag("past_results_panel")}</h2></div>` + (rows.length
+    ? `<ul class="home-results-list">${rows.map(r => `<li>${esc(recentResultText(r))}</li>`).join("")}</ul><p class="sale-terms-note">Results the counties published. Past results, not a promise.</p>`
+    : `<p class="muted">No county results to show right now.</p>`);
+}
+// free_alerts_pitch: one line on the sign-in page.
+function installFreeAlertsPitch() {
+  const msg = document.getElementById("authMsg");
+  let el = document.getElementById("freeAlertsPitch");
+  if (!featureOn("free_alerts_pitch") || !msg) { if (el) el.remove(); return; }
+  if (el) return;
+  el = document.createElement("p");
+  el.id = "freeAlertsPitch"; el.className = "free-alerts-pitch";
+  el.innerHTML = `Free alerts: new listings in your counties and sale-date reminders, by e-mail.${featureTag("free_alerts_pitch")}`;
+  msg.after(el);
+}
+// flood_map_layer: colour the Map page's pins by the FEMA flood zone already on file, with a legend.
+function applyFloodLayer() {
+  const on = featureOn("flood_map_layer");
+  if (on) document.documentElement.dataset.floodLayer = "1"; else delete document.documentElement.dataset.floodLayer;
+  const stage = document.getElementById("mapStage");
+  let lg = document.getElementById("floodLegend");
+  if (!on || !stage) { if (lg) lg.remove(); return; }
+  if (lg) return;
+  lg = document.createElement("div");
+  lg.id = "floodLegend"; lg.className = "flood-legend";
+  lg.innerHTML = `<b>Flood zone on file${featureTag("flood_map_layer")}</b><span><i class="fl-sfha"></i>FEMA high-risk (SFHA)</span><span><i class="fl-low"></i>Lower-risk zone</span><span><i class="fl-other"></i>Other zone</span><span><i class="fl-none"></i>Not checked</span><small>Zoom into a county to see pins. FEMA's map, not a survey.</small>`;
+  stage.appendChild(lg);
+}
+// The switches arrive after the first paint: draw again what they change.
+document.addEventListener("tdw:uifeatures", () => {
+  try { installFreeAlertsPitch(); } catch { /* sign-in page only */ }
+  try { applyFloodLayer(); } catch { /* map page only */ }
+  if (typeof PROPERTIES_LOADED !== "undefined" && PROPERTIES_LOADED) {
+    try { render(); } catch { /* next render picks them up */ }
+    try { if (shellPage === "dashboard") renderDashboard(); } catch { /* idem */ }
+  }
+});
+
 // Phase 35: p.harvester_source was already read internally (only to pick
 // value-label wording, see assessedSourceLabel()) but never shown to the
 // user. This is the plain, honest version of it - no taxonomy invented, no
@@ -7403,7 +7599,9 @@ function card(p, showCounty, ctx) {
       </div>
       <div class="card-price">${ledger === "laft" ? availableHeadlineHtml(p) : `<div class="card-stat-label">${auctionBidLabel(p, true)}</div><div class="card-stat-val bid${bidPublished ? "" : " unpublished"}"${bidPublished ? ` title="${esc(`Exact amount ${fmtMoney(p.bid)}. Cards round to whole dollars.`)}"` : ""}>${bidPublished ? bidDisplayCard(p) : "Not published"}</div>`}</div>
       ${cardLotLineHtml(p)}
+      ${lastCheckedHtml(p)}
       <div class="pc-actions">${primary}${bidListBtnHtml(p, "card")}${compareBtnHtml(p, "icon-btn")}${secondary}</div>
+      ${featureOn("card_links") ? cardLinksHtml(p) : ""}
       <details class="card-details"${cardDetailsOpenAttr(p)}>
         <summary>Record details</summary>
         <div class="card-details-body">
@@ -10454,7 +10652,7 @@ function diligenceSectionHtml(p) {
         <span class="dd-state">${esc(DILIGENCE_STATE_LABELS[i.state])}</span>
         <span class="dd-evidence">${esc(diligenceEvidence(p, i.key, i.state))}</span>
         ${i.state === "VERIFIED" ? "" : checklistLinksHtml(p, i.key, "dd-where")}
-        <span class="dd-mine"><label><input type="checkbox" class="dd-reviewed" data-item="${saved ? esc(saved.id) : ""}" data-pid="${esc(p.id)}" data-key="${esc(i.key)}"${m.reviewed ? " checked" : ""}> Reviewed by me</label>${saved ? `${m.note ? `<span class="dd-note">${esc(m.note)}</span>` : ""}<button type="button" class="link-btn" data-action="ddnote" data-item="${esc(saved.id)}" data-key="${esc(i.key)}">${m.note ? "Edit note" : "Add note"}</button>` : ""}</span>
+        <span class="dd-mine"><label><input type="checkbox" class="dd-reviewed" data-item="${saved ? esc(saved.id) : ""}" data-pid="${esc(p.id)}" data-key="${esc(i.key)}"${m.reviewed ? " checked" : ""}> Reviewed by me</label>${featureOn("check_dates") && m.reviewed && m.at ? `<span class="dd-at">on ${esc(fmtDate(String(m.at).slice(0, 10)))}${featureTag("check_dates")}</span>` : ""}${saved ? `${m.note ? `<span class="dd-note">${esc(m.note)}</span>` : ""}<button type="button" class="link-btn" data-action="ddnote" data-item="${esc(saved.id)}" data-key="${esc(i.key)}">${m.note ? "Edit note" : "Add note"}</button>` : ""}</span>
       </li>`;
     }).join("")}</ul></div>`;
   }).join("");
@@ -12919,26 +13117,7 @@ function detailHtml(p) {
   // something (go bid, go buy), not just look something up. Pulled out into
   // its own big detail-cta button below (same treatment card()'s .cta-btn
   // already gives it in the list), so it isn't buried.
-  const links = [
-    [streetviewLinkLabel(p), fallbackStreetviewUrl(p)],
-    [appraiserLink(p) ? appraiserLink(p).label : "Appraiser", appraiserLink(p) ? appraiserLink(p).url : ""],
-    ["Zillow", fallbackZillowUrl(p)],
-    ["Tax Collector", p.url_taxcoll],
-    // url_title points at the Clerk's official-records search portal, not a
-    // title search - labelled as what it is.
-    ["Clerk Official Records", p.url_title],
-    // url_clerk/url_gis are NOT production columns (confirmed against a live
-    // information_schema query, Phase 26/31/32A) - properties has no such
-    // fields today, on any row, in any county. These two entries are kept
-    // here, reading fields that don't exist, so this link tile starts
-    // rendering the day a future harvester phase actually adds them and
-    // begins populating them - same forward-compatible, defensive-read
-    // pattern as outcome/sold_price in outcomeText() above. Until then
-    // p.url_clerk/p.url_gis are always undefined and the .filter() below
-    // silently drops both - this is not a partial-coverage gap to fix.
-    ["Clerk of Courts", p.url_clerk],
-    ["GIS Map", p.url_gis]
-  ].filter(([, href]) => href);
+  const links = researchLinksFor(p);
   // A legal description published in the address column is never the
   // title (2026-11-12); it stays on the record, under the title.
   const detailStreet = isCert ? "" : cardAddress(p);
@@ -13082,6 +13261,7 @@ function detailHtml(p) {
     <div class="detail-topbar">${detailCrumbsHtml(p)}${tierSwitchHtml("pro") || (tiersSelectable().includes("beginner") ? `<button type="button" class="g-full-link g-back-guided" data-tier-set="beginner">← Back to the checklist</button>` : "")}</div>
     ${detailCountyAlertHtml(p)}
     ${firstHtml}
+    ${detailQuickRowHtml(p)}
     <!--NAV-->
     ${isCert ? `
     ${auctionLinkHtml(p, "detail-cta")}
@@ -13117,6 +13297,9 @@ function detailHtml(p) {
     ${regionOf(p) === "TX" && classificationBadgeHtml(p) ? `<div class="prop-classification-line" style="margin:.2rem 0 .5rem">${classificationBadgeHtml(p)}</div>` : ""}
     ${availableDecisionHtml(p)}
     ${auctionDecisionHtml(p)}
+    ${saleTermsCardHtml(p)}
+    ${lienSurvivalHtml(p)}
+    ${featureOn("change_history") ? monitorSectionHtml(p) : ""}
     ${buyFromCountyHtml(p)}
     ${titleLiensHtml(p)}
     ${closingHelpHtml(p)}
@@ -13138,7 +13321,7 @@ function detailHtml(p) {
     ${relatedRecordsHtml(p)}
     ${parcelTimelineHtml(p)}
     ${eventHistorySlotHtml(p)}
-    ${monitorSectionHtml(p)}
+    ${featureOn("change_history") ? "" : monitorSectionHtml(p)}
     ${sourceTruthHtml(p)}
     ${acquisitionDocumentsHtml(p)}
     `}
@@ -13655,6 +13838,7 @@ function renderBidListModal() {
       <header class="cty-head"><p class="cty-kicker">${esc(STATE_INFO.name)}</p>
       <h2 class="cty-title watchlist-title" id="watchlistTitle">Saved properties <span class="watchlist-count wl-count-pill" aria-label="${BIDLIST.size} of ${BID_LIST_MAX} saved">${countLabel}</span></h2>
       <p class="cty-lede watchlist-sub">The properties you saved in ${esc(STATE_INFO.name)}, up to ${BID_LIST_MAX}. Each shows what changed since your last visit.</p></header>
+      ${featureOn("watch_export") && rows.length ? `<button class="detail-btn watch-export-btn" data-action="exportwatch" type="button">Download as a spreadsheet${featureTag("watch_export")}</button>` : ""}
     </div>
     ${savedFavoritesHtml()}
     <div class="bidlist-changes" id="bidListChanges">${watchChangesHtml(WATCH_CHANGES)}${watchedServerChangesHtml()}</div>
@@ -14177,6 +14361,8 @@ document.addEventListener("click", async e => {
     if (p) showOnMap(p);
   } else if (action === "closedetail") {
     closeDetail();
+  } else if (action === "exportwatch") {
+    exportWatchlistCsv();
   } else if (action === "closebidlist") {
     closeBidList();
   } else if (action === "closehidden") {
@@ -18199,6 +18385,7 @@ function renderDashboard() {
   // Watchlist changes are the customer's own (Home's Saved section).
   const watchEl0 = document.getElementById("dashWatchChanges");
   if (watchEl0) watchEl0.innerHTML = watchChangesHtml(WATCH_CHANGES);
+  renderResultsPanel();
   if (!homeOpsShell()) return; // a customer, or no operating-view markup
   const attEl0 = document.getElementById("dashAttentionRows");
   if (!attEl0) return; // dashboard markup not present (older fixture, etc.)

@@ -1005,6 +1005,9 @@ function makePin(p, x, y, r) {
   const g = document.createElementNS(NS, "g");
   g.setAttribute("class", "map-pin" + (activeProp && activeProp.id === p.id ? " sel" : ""));
   g.dataset.pid = String(p.id);
+  // Flood zone on file (2026-12-29): coloured only while the switched flood_map_layer is on
+  // (app.js sets html[data-flood-layer]); otherwise this attribute changes nothing.
+  g.dataset.flood = p.flood_sfha === true ? "sfha" : p.flood_zone ? (/^X|^C|^B/i.test(String(p.flood_zone)) ? "low" : "other") : "none";
   g.setAttribute("tabindex", "0");
   g.setAttribute("role", "button");
   g.setAttribute("aria-label", `${pinLabel(p)} - activate for details`);

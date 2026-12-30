@@ -8482,6 +8482,37 @@ await big.press('#globalSearchInput', 'Enter');
   await ft.close();
 }
 
+// --- Built features behind Admin > Features switches (2026-12-29, migration 078). Without 078
+// (the stub's default) every switched feature is off and nothing new shows; ?uif= turns some on. ---
+{
+  const probe = pg => pg.evaluate(() => ({
+    cardLinks: document.querySelectorAll('#main .prop-card .card-links').length,
+    cardLinkLabels: [...(document.querySelector('#main .prop-card .card-links') || { querySelectorAll: () => [] }).querySelectorAll('a')].map(a => a.textContent.trim()),
+    cardLinksNewTab: [...document.querySelectorAll('#main .prop-card .card-links a')].every(a => a.target === '_blank' && /noopener/.test(a.rel)),
+    lastChecked: document.querySelectorAll('#main .prop-card .last-checked').length,
+    testTags: document.querySelectorAll('.feature-test-tag').length,
+  }));
+  const off = await newPage({ viewport: { width: 1400, height: 900 } });
+  await off.goto(BASE_URL + '#/lands', { waitUntil: 'networkidle' }); await off.waitForTimeout(600);
+  results.uiFeaturesOffByDefault = await probe(off);
+  await off.close();
+  const on = await newPage({ viewport: { width: 1400, height: 900 } });
+  await on.goto(BASE_URL + '?uif=card_links:on,last_checked_line:on,research_links_open:on,directions_button:on,change_history:test#/lands', { waitUntil: 'networkidle' }); await on.waitForTimeout(700);
+  const c = await probe(on);
+  results.uiFeaturesCardsOn = { cardLinks: c.cardLinks > 0, hasZillow: c.cardLinkLabels.includes('Zillow'), newTab: c.cardLinksNewTab, noTestTagForCustomers: c.testTags === 0 };
+  const firstPid = await on.evaluate(() => (document.querySelector('#main .prop-card[data-pid]') || {}).dataset?.pid || null);
+  if (firstPid) {
+    await on.click(`#main .prop-card[data-pid="${firstPid}"] [data-action="viewdetails"]`).catch(() => {});
+    await on.waitForTimeout(700);
+  }
+  results.uiFeaturesDetailOn = await on.evaluate(() => {
+    const q = document.querySelector('#detailModal:not([hidden]) .detail-quick, #detailPanel .detail-quick');
+    return { quickRow: !!q, links: q ? q.querySelectorAll('.detail-quick-links a.quick-link').length > 1 : false,
+      directions: q ? [...q.querySelectorAll('a')].some(a => /google\.com\/maps\/dir/.test(a.href)) : false };
+  });
+  await on.close();
+}
+
 await browser.close();
 
 // ============================================================
@@ -10047,6 +10078,9 @@ const EXPECTED = {
   pfUpload: {"bucket": "avatars", "path": true, "type": "image/webp", "headerImg": true, "saved": true},
   pfUploadRefusesText: true,
   pfPhoneFits: true,
+  uiFeaturesOffByDefault: {"cardLinks": 0, "cardLinkLabels": [], "cardLinksNewTab": true, "lastChecked": 0, "testTags": 0},  // 2026-12-29: switches off without 078
+  uiFeaturesCardsOn: {"cardLinks": true, "hasZillow": true, "newTab": true, "noTestTagForCustomers": true},
+  uiFeaturesDetailOn: {"quickRow": true, "links": true, "directions": true},
   helpSearch: {"all": true, "priceFewer": true, "priceCount": true, "nothing": true, "faq": 8, "mail": true, "report": true, "suggest": true},
   siteFooter: Object.fromEntries(['#/lands', '#/map', '#/learn'].map(h => [h, {"visible": true, "links": ["TAXACQ=#/dashboard", "=https://www.facebook.com/profile.php?id=61596716684328", "=https://www.youtube.com/@taxacq", "=https://x.com/Taxacq", "=https://www.instagram.com/taxacq/", "How it works=#/help?topic=how", "New this week=/listings/new-this-week", "Free county guides=/guides/", "Lessons and classes=#/learn", "State-by-state rules=#/rules", "Contact us=#/help?topic=contact", "List your company=list-your-company.html", "About=#/help?topic=about", "Terms=terms.html", "Privacy=privacy.html", "Acceptable Use=acceptable-use.html", "Source & research disclaimer=source-disclaimer.html", "Data sources=data-sources.html", "Education disclaimer=education-disclaimer.html", "Listings & partners=partner-disclosure.html", "Copyright=copyright.html", "Accessibility=accessibility.html", "Florida=index.html", "Texas=tx.html", "Louisiana=la.html", "Michigan=mi.html", "South Carolina=sc.html", "Colorado=co.html", "Wisconsin=wi.html", "Missouri=mo.html", "Oklahoma=ok.html", "Pennsylvania=pa.html", "Minnesota=mn.html", "Tennessee=tn.html", "Arizona=az.html", "Alabama=al.html"], "fine": true}])),
   legal_privacy: {"status": 200, "h1": "Privacy Policy", "updated": true},

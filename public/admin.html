@@ -41,6 +41,8 @@ row-level security) whether the signed-in account is an admin. Anyone else
     <button type="button" role="tab" data-tab="health">Health</button>
     <button type="button" role="tab" data-tab="inventory">Inventory</button>
     <button type="button" role="tab" data-tab="usage">Usage</button>
+    <button type="button" role="tab" data-tab="features">Features</button>
+    <button type="button" role="tab" data-tab="competitors">Competitors</button>
   </nav>
 
   <!-- Needs attention (2026-10-29): every place a person has to act - a
@@ -48,6 +50,11 @@ row-level security) whether the signed-in account is an admin. Anyone else
        checks, Available records withheld because their source has not
        confirmed them - one row per (state, county, source), from recorded
        fields only (admin.js refreshAttention). -->
+  <!-- Features (2026-12-29, owner: "built and ready to switch on and off once I figure out how
+       we're going to organize it"): one row per built feature that is not placed yet.
+       Off - nobody sees it. Test - only administrators see it, in place on the live site.
+       On - every customer sees it. Display only: access never changes (migration 078). -->
+
   <section class="admin-card admin-attention" id="attention" data-tab="attention" aria-labelledby="adminAttentionLabel">
     <h2 class="admin-label admin-attention-head" id="adminAttentionLabel">Needs attention</h2>
     <p class="admin-note" id="adminAttentionStatus" role="status">Checking every source</p>
@@ -60,6 +67,19 @@ row-level security) whether the signed-in account is an admin. Anyone else
          decline or remove (admin.js refreshCompanies). -->
     <div class="attn-people" id="adminCompanies"></div>
     <div class="admin-attention-list" id="adminAttentionList"></div>
+  </section>
+  <section class="admin-card" id="competitors" data-tab="competitors" aria-labelledby="adminCompetitorsLabel">
+    <h2 class="admin-label" id="adminCompetitorsLabel">Competitors</h2>
+    <p class="admin-note">What other tax-sale sites charge, what they lock behind a paywall and where they say their data comes from, read from their own public pages. Reference only.</p>
+    <p class="admin-note" id="adminCompetitorsStatus" role="status" aria-live="polite">Reading the price line</p>
+    <p class="admin-note" id="adminCompetitorsLoad"></p>
+    <div class="admin-competitors" id="adminCompetitorsList"></div>
+  </section>
+  <section class="admin-card" id="features" data-tab="features" aria-labelledby="adminFeaturesLabel">
+    <h2 class="admin-label" id="adminFeaturesLabel">Features</h2>
+    <p class="admin-note">Off: nobody sees it. Test: only administrators see it, in place, on the live site. On: every customer sees it.</p>
+    <p class="admin-note" id="adminFeaturesStatus" role="status" aria-live="polite">Reading the switches</p>
+    <div class="admin-features" id="adminFeaturesList"></div>
   </section>
   <!-- Overview (2026-12-01, owner: "I can't really see what's going on"): one
        screen answering who signed up, who is using it, what is listed and what
