@@ -152,7 +152,7 @@ def mask_url(u: str) -> str:
 
 # The app opens the replacement instead (app.js APPRAISER_MOVED_HOSTS), so that is
 # the link to check. Pinned equal by tests/python/test_check_source_links.py.
-APPRAISER_MOVED_HOSTS = {"ira.property-appraiser.org": "https://search.property-appraiser.org/"}
+APPRAISER_MOVED_HOSTS = {"ira.property-appraiser.org": "https://search.property-appraiser.org/", "apps.paslc.gov": "https://apps.paslc.gov/search-real-estate"}
 
 
 def add(refs: dict, url, where: str) -> None:

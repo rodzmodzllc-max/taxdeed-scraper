@@ -308,9 +308,8 @@ var APPRAISER_HTTPS_HOSTS = ["www.pa.marion.fl.us", "www.leepa.org", "www.ccappr
 // 2026-12-16). The office's own new search has no link to one parcel, so the
 // link opens that search and says to enter the parcel number.
 // scripts/check_source_links.py carries the same replacement (test-pinned).
-var APPRAISER_MOVED_HOSTS = { "ira.property-appraiser.org": "https://search.property-appraiser.org/",
-  // 2026-12-30: St. Lucie's record-card links open empty for every parcel; its search page works.
-  "apps.paslc.gov": "https://apps.paslc.gov/search-real-estate" };
+// 2026-12-30: St. Lucie's record-card links open empty for every parcel; its search page works.
+var APPRAISER_MOVED_HOSTS = { "ira.property-appraiser.org": "https://search.property-appraiser.org/", "apps.paslc.gov": "https://apps.paslc.gov/search-real-estate" };
 // 2026-12-27 (gap list item 4): where a record carries no appraiser link, the
 // county's own record page is opened by its parcel / account number - only
 // for counties whose deep link was opened with a real number and showed that
