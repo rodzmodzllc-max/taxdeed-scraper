@@ -177,7 +177,10 @@ async function gotoVia(pg, go) {
     // One Saved place (2026-12-14): Saved opens its Properties tab; the
     // Searches and Research lists tabs sit beside it.
     await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-page="saved"]')].find(e => e.offsetParent); b.click(); });
-    await pg.waitForSelector('#pageWatchlist:not([hidden])'); await pg.waitForTimeout(150);
+    // Saved opens on the tab that holds your items (owner live review 2026-12-30):
+    // Properties when there are saved properties, else Research lists, else Searches.
+    await pg.waitForSelector('#pageWatchlist:not([hidden]), #pageResearch:not([hidden]), #pageSaved:not([hidden])'); await pg.waitForTimeout(150);
+    if (go === 'watchlist') { if (await pg.isHidden('#pageWatchlist')) { await pg.click('#savedTabs [data-saved-tab="watchlist"]'); await pg.waitForSelector('#pageWatchlist:not([hidden])'); } }
     if (go === 'research') await pg.click('#savedTabs [data-saved-tab="research"]');
     else if (go !== 'watchlist') {
       await pg.click('#savedTabs [data-saved-tab="saved"]');
