@@ -349,6 +349,24 @@ var APPRAISER_SEARCH = {
   "WY:Albany": { field: "parcel", search: true, shape: /\d/, url: "https://itax.tylertech.com/AlbanyWY/" },
   "CO:Arapahoe": { field: "parcel", search: true, shape: /\d/, url: "https://parcelsearch.arapahoegov.com/" },
   "LA:Orleans": { field: "parcel", search: true, shape: /\d/, url: "https://www.qpublic.net/la/orleans/" },
+  // 2026-12-30, opened live with our own parcels (3/3 or 4/4 showed the right record):
+  "OK:Oklahoma": { field: "parcel", strip: /^\d{4}-|-/g, shape: /^\d{9}$/, url: "https://docs.oklahomacounty.org/assessorwp5/RealAccountConfirm.asp?accountno=R" },
+  "MI:Wayne": { field: "parcel", shape: /^\d{8}\.$/, url: "https://bsaonline.com/SiteSearch/SiteSearchDetails?SearchCategory=Parcel+Number&SearchFocus=All+Records&SearchOrigin=0&uid=155&ReferenceKey=" },
+  "MO:Jackson": { field: "parcel", strip: /^JA/, shape: /^\d{17}$/, url: "https://publicaccess.jacksongov.org/Datalets/Datalet.aspx?sIndex=0&idx=1&mode=realprop&UseSearch=no&pin=" },
+  "PA:Allegheny": { field: "parcel", shape: /^\d{4}[A-Z][0-9A-Z]{11}$/, url: "https://realestate.alleghenycounty.us/GeneralInfo?ID=" },
+  "PA:Dauphin": { field: "parcel", shape: /^\d{2}-\d{3}-\d{3}$/, url: "https://dauphinpa.devnetwedge.com/Search/ExecuteParcelSearch?search_tab=0&property_key=" },
+  "AL:Mobile": { field: "parcel", strip: /^02|(?<=^\d{15})\d+$|\D/g, shape: /^\d{13}$/, url: "https://esearch.mobilecopropertytax.com/Search/Result?keywords=" },
+  // No page per parcel: the county's own search page.
+  "WI:Dane": { field: "parcel", search: true, shape: /\d/, url: "https://accessdane.danecounty.gov/" },
+  "TX:Harris": { field: "parcel", search: true, shape: /\d/, url: "https://search.hcad.org/" },
+  "TX:Bexar": { field: "parcel", search: true, shape: /\d/, url: "https://bexar.trueautomation.com/clientdb/?cid=110" },
+  "TX:Jefferson": { field: "parcel", search: true, shape: /\d/, url: "https://esearch.jcad.org/" },
+  "TX:Galveston": { field: "parcel", search: true, shape: /\d/, url: "https://esearch.galvestoncad.org/" },
+  "TX:Montgomery": { field: "parcel", search: true, shape: /\d/, url: "https://mcad-tx.org/" },
+  "AL:Montgomery": { field: "parcel", search: true, shape: /\d/, url: "https://montgomery.capturecama.com/" },
+  "AL:Calhoun": { field: "parcel", search: true, shape: /\d/, url: "https://altags.com/calhoun_revenue/property.aspx" },
+  "AL:Etowah": { field: "parcel", search: true, shape: /\d/, url: "https://etowahproperty.assurancegov.com/Property/Search" },
+  "SC:York": { field: "parcel", search: true, shape: /\d/, url: "https://experience.arcgis.com/experience/e827d330f20a4508aa6777bf2c0b94e3/page/Parcel-Search/" },
   "FL:Volusia": { field: "parcel", shape: /^\d{12}$/, url: "https://publicaccess.vcgov.org/volusia/search/CommonSearch.aspx?mode=REALPROP&UseSearch=no&altpin=" },
 };
 function appraiserSearchLink(p) {
