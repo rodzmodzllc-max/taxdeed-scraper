@@ -402,7 +402,7 @@ AZ_MARICOPA_PARCELS = register(ParcelSourceConfig(
     dataset="Parcels - Assessor ArcGIS MapServer layer 0",
     landing_url="https://mcassessor.maricopa.gov/page/data_sales/",
     layer_url="https://gis.mcassessor.maricopa.gov/arcgis/rest/services/Parcels/MapServer/0",
-    id_field="APN", id_rule="alnum", field_map={},
+    id_field="APN", id_rule="alnum", id_query="normalized", field_map={},
     licence=("Service copyright / licence fields blank; accessInformation 'Maricopa County Assessor's Office'. Assessor "
              "Data Downloads FAQ: selling or building products is allowed 'subject to applicable laws and disclosure "
              "requirements'; commercial users must comply with Arizona law on the commercial use of public records, and "
@@ -490,14 +490,16 @@ AL_MOBILE_PARCELS = _al_layer(
     notes="Fields read live 2026-12-09 (Parcel_Number = the 16-digit number written NNNNNNNNNNNNN.NNN, polygon; "
           "214,100 features). Sample of 22 Mobile listings: 14 of the 15 with a 16-digit number matched exactly one "
           "feature; 7 carry a 13- or 15-digit Mobile number with no sub-parcel digits (no key - never padded).",
-    query_spelling="ppin_dot3")
+    row_id_rule="al_mobile_ppin", query_spelling="mobile_dot")
 
 AL_CALHOUN_PARCELS = _al_layer(
     "al_calhoun_county_parcels", "Calhoun",
     agency="Calhoun County, Alabama (county mapping office, Parcel Viewer)",
-    dataset="Parcel_Viewer_IPV MapServer layer 106 'Owner Parcels'",
-    landing_url="https://gis.calhouncounty.org/arcgis/rest/services/Parcel_Viewer_IPV/MapServer",
-    layer_url="https://gis.calhouncounty.org/arcgis/rest/services/Parcel_Viewer_IPV/MapServer/106", id_field="PARCEL_NUMBER",
+    # 2026-12-30: the county renamed the service (Parcel_Viewer_IPV is gone); the same
+    # 'Owner Parcels' layer with the same fields is layer 67 of ParcelViewer (75,194 features).
+    dataset="ParcelViewer MapServer layer 67 'Owner Parcels'",
+    landing_url="https://gis.calhouncounty.org/arcgis/rest/services/ParcelViewer/MapServer",
+    layer_url="https://gis.calhouncounty.org/arcgis/rest/services/ParcelViewer/MapServer/67", id_field="PARCEL_NUMBER",
     licence="Service description: 'considered reliable but is not guaranteed ... not to be used for conveyance it is "
             "for reference only.' No licence published.",
     notes="Fields read live 2026-12-09 (PARCEL_NUMBER = the 16-digit number, polygon; 75,679 features). Sample of 22 "
@@ -1269,7 +1271,7 @@ TX_HCAD = register(ParcelSourceConfig(
     dataset="HCAD Parcels (gis.hctx.net HCAD/Parcels MapServer layer 0)",
     landing_url="https://www.gis.hctx.net/arcgis/rest/services/HCAD/Parcels/MapServer",
     layer_url="https://www.gis.hctx.net/arcgis/rest/services/HCAD/Parcels/MapServer/0",
-    id_field="HCAD_NUM", id_rule="alnum", row_id_column="case_no",
+    id_field="HCAD_NUM", id_rule="alnum", id_query="normalized", row_id_column="case_no",
     field_map={"land_use": "state_class", "land_value": "land_value", "improvement_value": "impr_value",
                "market": "total_market_val", "acreage": "acreage_1"},
     value_year_field="tax_year",
@@ -1456,14 +1458,15 @@ OWNER_2026_12_09_OUTLINES = ("Owner instruction 2026-12-09 ('Outlines in all sta
 
 
 def _outline_layer(source_id, state, county, agency, dataset, layer_url, id_field, id_rule, id_query, licence, notes,
-                   row_id_column="parcel", row_source_ids=(), query_spelling=None):
+                   row_id_column="parcel", row_source_ids=(), query_spelling=None, row_id_rule=None):
     return register(ParcelSourceConfig(
         source_id=source_id, state=state, agency=agency, dataset=dataset,
         landing_url=layer_url.rsplit("/", 1)[0], layer_url=layer_url,
         id_field=id_field, id_rule=id_rule, id_query=id_query, row_id_column=row_id_column,
         field_map={}, licence=licence + " " + OWNER_2026_12_09_OUTLINES,
         publication_status="APPROVED", counties=(county,), centroid=False, columns_verified=True, fill_blank_only=True,
-        row_source_ids=row_source_ids, batch_size=50, notes=notes, query_spelling=query_spelling))
+        row_source_ids=row_source_ids, batch_size=50, notes=notes, query_spelling=query_spelling,
+        row_id_rule=row_id_rule))
 
 
 def _tx_outline_layer(source_id, county, agency, dataset, layer_url, id_field, id_rule, id_query, notes,
@@ -1491,10 +1494,11 @@ MI_SAGINAW_PARCELS = _outline_layer(
     "mi_saginaw_county_parcels", "MI", "Saginaw", "Saginaw County, Michigan (County GIS)",
     "County_Parcels FeatureServer layer 1 (County_Parcels_5_3_23)",
     "https://services3.arcgis.com/CmHnqlf5e6ltOCrY/arcgis/rest/services/County_Parcels/FeatureServer/1",
-    "PIN", "exact", "string", "No licence text on the layer.",
+    "PIN", "exact", "normalized", "No licence text on the layer.",
     "Read 2026-12-09: polygon layer (a 2023-05-03 county snapshot); PIN equals the listing parcel exactly for 5 of 15 "
     "sampled - every sampled number in the county's township format. The land bank's 90/91/92-series numbers (most of "
-    "its list) are on no public layer read (neither this one nor the City of Saginaw's), so they stay unmatched.")
+    "its list) are on no public layer read (neither this one nor the City of Saginaw's), so they stay unmatched. 2026-12-30: they ARE on this layer, spelled the county way "
+    "(row rule mi_saginaw_city_pin, 10/10 and 80/80 live).", row_id_rule="mi_saginaw_city_pin")
 MI_BATTLE_CREEK_PARCELS = _outline_layer(
     "mi_battle_creek_parcels", "MI", "Calhoun", "City of Battle Creek, Michigan (Assessor's parcel layer)",
     "Parcels FeatureServer layer 2 (BC_Utility.DBO.Parcel)",
@@ -1754,6 +1758,43 @@ PA_VENANGO_PARCELS = _pasda_outline_layer(
     "PASDA metadata VenangoParcels202306: Access_Constraints 'None', Use_Constraints 'None'.",
     "Read 2026-12-24: polygon layer (a June 2023 snapshot), 38,479 features; ParcelNumb written NN,NNN.-NNN..-NNN, the "
     "shape of 313 of our 318 active Venango rows.")
+
+
+# Outlines on every state (owner 2026-12-30: "The outlines should be on every state"): counties that had none.
+# Monroe PA: its existing PASDA layer (PA_MONROE_PARCELS, coordinates since 2026-12-27) also gives the outline.
+PA_SCHUYLKILL_COUNTY_PARCELS = _outline_layer(
+    "pa_schuylkill_county_parcels", "PA", "Schuylkill", "Schuylkill County, PA (County GIS)",
+    "Hosted/Parcels_02_2026 FeatureServer layer 0 (Parcels, outline only)",
+    "https://services.co.schuylkill.pa.us/arcgis/rest/services/Hosted/Parcels_02_2026/FeatureServer/0",
+    "taxidnumbe", "exact", "string", "No licence text on the layer.",
+    "Read 2026-12-30: polygon layer (February 2026), 90,066 features, no owner fields; taxidnumbe written NN-NN-NNNN.NNN like all 378 of our rows; 10 of 12 sampled matched exactly one feature (2 are newer splits). The county fee schedule (2025) lists GIS data at no charge.")
+MO_JEFFERSON_COUNTY_PARCELS = _outline_layer(
+    "mo_jefferson_county_parcels", "MO", "Jefferson", "Jefferson County, Missouri (County GIS)",
+    "Tax_Parcels FeatureServer layer 2 (county ArcGIS Online)",
+    "https://services1.arcgis.com/Ur3TPhgM56qvxaar/arcgis/rest/services/Tax_Parcels/FeatureServer/2",
+    "parcel", "exact", "string", "No licence text on the layer.",
+    "Read 2026-12-30: polygon layer, 106,705 features; parcel (14 or 16 digits) equals the listing parcel exactly, 12 of 12 sampled, one feature each.")
+WY_ALBANY_COUNTY_PARCELS = _outline_layer(
+    "wy_albany_county_parcels", "WY", "Albany", "Albany County, Wyoming (County GIS)",
+    "Ownership_As_of_7_27_2026 FeatureServer layer 0 (county ArcGIS Online)",
+    "https://services1.arcgis.com/EmwrhKkmuQhTATzU/arcgis/rest/services/Ownership_As_of_7_27_2026/FeatureServer/0",
+    "pidn", "exact", "string", "No licence text on the layer.",
+    "Read 2026-12-30: polygon layer, 18,279 features, published by the same county account as the tax-sale list; pidn (14 digits) equals the listing parcel exactly, 12 of 12 sampled. The county posts dated snapshots, so the service name changes with each update.")
+CO_ARAPAHOE_COUNTY_PARCELS = _outline_layer(
+    "co_arapahoe_county_parcels", "CO", "Arapahoe", "Arapahoe County, Colorado (County GIS open data)",
+    "OpenDataService FeatureServer layer 0 (Parcels)",
+    "https://gis.arapahoegov.com/arcgis/rest/services/OpenDataService/FeatureServer/0",
+    "PIN", "exact", "string", "No licence text on the layer.",
+    "Read 2026-12-30: polygon layer; PIN (9 digits) equals the listing parcel exactly, 10 of 10 sampled (the state OIT layer keys Arapahoe by AIN, so it never matched).")
+LA_ORLEANS_PARCELS = _outline_layer(
+    "la_orleans_parcels", "LA", "Orleans", "City of New Orleans (GIS)",
+    "apps/property3 MapServer layer 15 (Property Information [Parcels])",
+    "https://gis.nola.gov/arcgis/rest/services/apps/property3/MapServer/15",
+    "PARCELID", "exact", "string", "No licence text on the layer.",
+    "Read 2026-12-30: polygon layer; PARCELID (8 digits) equals the listing parcel exactly, 10 of 10 sampled. The city's item text is a disclaimer only ('general informational purposes').")
+
+OUTLINE_SOURCE_IDS_2026_12_30 = (
+    "pa_monroe_pasda_parcels", "pa_schuylkill_county_parcels", "mo_jefferson_county_parcels", "wy_albany_county_parcels", "co_arapahoe_county_parcels", "la_orleans_parcels")
 
 OUTLINE_SOURCE_IDS_2026_12_24_PA = (
     "pa_philadelphia_pwd_parcels", "pa_blair_pasda_parcels", "pa_dauphin_pasda_parcels", "pa_erie_pasda_parcels",

@@ -342,6 +342,31 @@ var APPRAISER_SEARCH = {
   // No working parcel page (Osceola moved, St. Lucie's opens empty): the county's search page, by name.
   "FL:Osceola": { field: "parcel", search: true, shape: /\d/, url: "https://search.property-appraiser.org/" },
   "FL:St. Lucie": { field: "parcel", search: true, shape: /\d/, url: "https://apps.paslc.gov/search-real-estate" },
+  // 2026-12-30, read live: outlines-on-every-state counties. Jefferson MO opens the parcel's own page;
+  // the others have no per-parcel address, so they open the county's search page.
+  "MO:Jefferson": { field: "parcel", strip: /\D/g, shape: /^(\d{14}|\d{16})$/, url: "https://jeffersonmo-assessor.devnetwedge.com/parcel/view/" },
+  "PA:Schuylkill": { field: "parcel", search: true, shape: /\d/, url: "https://gis.vgsi.com/SchuylkillCountyPA/Search.aspx" },
+  "WY:Albany": { field: "parcel", search: true, shape: /\d/, url: "https://itax.tylertech.com/AlbanyWY/" },
+  "CO:Arapahoe": { field: "parcel", search: true, shape: /\d/, url: "https://parcelsearch.arapahoegov.com/" },
+  "LA:Orleans": { field: "parcel", search: true, shape: /\d/, url: "https://www.qpublic.net/la/orleans/" },
+  // 2026-12-30, opened live with our own parcels (3/3 or 4/4 showed the right record):
+  "OK:Oklahoma": { field: "parcel", strip: /^\d{4}-|-/g, shape: /^\d{9}$/, url: "https://docs.oklahomacounty.org/assessorwp5/RealAccountConfirm.asp?accountno=R" },
+  "MI:Wayne": { field: "parcel", shape: /^\d{8}\.$/, url: "https://bsaonline.com/SiteSearch/SiteSearchDetails?SearchCategory=Parcel+Number&SearchFocus=All+Records&SearchOrigin=0&uid=155&ReferenceKey=" },
+  "MO:Jackson": { field: "parcel", strip: /^JA/, shape: /^\d{17}$/, url: "https://publicaccess.jacksongov.org/Datalets/Datalet.aspx?sIndex=0&idx=1&mode=realprop&UseSearch=no&pin=" },
+  "PA:Allegheny": { field: "parcel", shape: /^\d{4}[A-Z][0-9A-Z]{11}$/, url: "https://realestate.alleghenycounty.us/GeneralInfo?ID=" },
+  "PA:Dauphin": { field: "parcel", shape: /^\d{2}-\d{3}-\d{3}$/, url: "https://dauphinpa.devnetwedge.com/Search/ExecuteParcelSearch?search_tab=0&property_key=" },
+  "AL:Mobile": { field: "parcel", strip: /^02|(?<=^\d{15})\d+$|\D/g, shape: /^\d{13}$/, url: "https://esearch.mobilecopropertytax.com/Search/Result?keywords=" },
+  // No page per parcel: the county's own search page.
+  "WI:Dane": { field: "parcel", search: true, shape: /\d/, url: "https://accessdane.danecounty.gov/" },
+  "TX:Harris": { field: "parcel", search: true, shape: /\d/, url: "https://search.hcad.org/" },
+  "TX:Bexar": { field: "parcel", search: true, shape: /\d/, url: "https://bexar.trueautomation.com/clientdb/?cid=110" },
+  "TX:Jefferson": { field: "parcel", search: true, shape: /\d/, url: "https://esearch.jcad.org/" },
+  "TX:Galveston": { field: "parcel", search: true, shape: /\d/, url: "https://esearch.galvestoncad.org/" },
+  "TX:Montgomery": { field: "parcel", search: true, shape: /\d/, url: "https://mcad-tx.org/" },
+  "AL:Montgomery": { field: "parcel", search: true, shape: /\d/, url: "https://montgomery.capturecama.com/" },
+  "AL:Calhoun": { field: "parcel", search: true, shape: /\d/, url: "https://altags.com/calhoun_revenue/property.aspx" },
+  "AL:Etowah": { field: "parcel", search: true, shape: /\d/, url: "https://etowahproperty.assurancegov.com/Property/Search" },
+  "SC:York": { field: "parcel", search: true, shape: /\d/, url: "https://experience.arcgis.com/experience/e827d330f20a4508aa6777bf2c0b94e3/page/Parcel-Search/" },
   "FL:Volusia": { field: "parcel", shape: /^\d{12}$/, url: "https://publicaccess.vcgov.org/volusia/search/CommonSearch.aspx?mode=REALPROP&UseSearch=no&altpin=" },
 };
 function appraiserSearchLink(p) {
@@ -2225,7 +2250,7 @@ const linkIcon = label => LINK_ICON[label] ? `<span class="link-icon">${svgIcon(
 // detailHtml()/card() - only Street View and Zillow ever call a fallback
 // builder), so they never get this suffix.
 const isEstimatedLink = (label, p) =>
-  label === "Google Maps search" || (label === "Street View" && !p.url_streetview) || (label === "Zillow" && !p.url_zillow);
+  label === "Appraiser search" || label === "Google Maps search" || (label === "Street View" && !p.url_streetview) || (label === "Zillow" && !p.url_zillow);
 
 // Small "ⓘ" tooltip affordance - keyboard-focusable (not hover-only) so it
 // works on touch devices too. `tip` is plain text, escaped for the
@@ -4285,8 +4310,21 @@ function lastSyncedText(p) {
 // ---- Switched features (2026-12-29, UI_FEATURE_KEYS) ----
 // The one list of research links a property has: the full page's Research & Sources
 // block, the cards' link row (card_links) and the page's up-front row (research_links_open).
+// Every state (owner 2026-12-30: "the link should be on every state, not just Florida"):
+// where no parcel page of the county's own is known, the Appraiser button is a labelled
+// search for this parcel at the county's assessor / appraisal district, never a guess at a page.
+function appraiserFallbackSearch(p) {
+  if (!p || !p.county) return null;
+  const st = regionOf(p), unit = unitLabelOf(p.county) || (p.county + " County");
+  const office = st === "TX" ? "appraisal district" : st === "FL" ? "property appraiser" : "assessor";
+  const id = hasParcel(p) ? String(parcelOf(p)).trim() : "";
+  const addr = typeof realAddress === "function" ? realAddress(p) : "";
+  if (!id && !addr) return null;
+  const q = [unit, st, office, id ? `parcel ${id}` : addr].join(" ");
+  return { url: "https://www.google.com/search?q=" + encodeURIComponent(q), label: "Appraiser search", secure: true, search: true };
+}
 function researchLinksFor(p) {
-  const ap = appraiserLink(p);
+  const ap = appraiserLink(p) || appraiserFallbackSearch(p);
   return [
     [streetviewLinkLabel(p), fallbackStreetviewUrl(p)],
     [ap ? ap.label : "Appraiser", ap ? ap.url : ""],
@@ -4306,7 +4344,7 @@ function cardLinksHtml(p) {
   const links = researchLinksFor(p);
   if (!links.length) return "";
   return `<div class="card-links" aria-label="Research links">${featureTag("card_links")}${links.map(([label, href]) =>
-    `<a href="${esc(href)}" target="_blank" rel="noopener" title="${esc(label)}${isEstimatedLink(label, p) ? " (search link built from the address)" : ""}">${linkIcon(label)}<span>${esc(shortLinkLabel(label))}</span></a>`).join("")}</div>`;
+    `<a href="${esc(href)}" target="_blank" rel="noopener" title="${esc(label)}${isEstimatedLink(label, p) ? (label === "Appraiser search" ? " (a search for this parcel, not the county's own page)" : " (search link built from the address)") : ""}">${linkIcon(label)}<span>${esc(shortLinkLabel(label))}</span></a>`).join("")}</div>`;
 }
 // directions_button: the phone's maps app, from the record's own coordinates, else its street address.
 function directionsUrl(p) {

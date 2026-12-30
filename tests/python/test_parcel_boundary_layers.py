@@ -43,7 +43,7 @@ LAYERS = {s.source_id: s for s in S.LAYER_SOURCES}
 STRATMAP = "tx_txgio_stratmap_parcels"
 # The Pennsylvania PASDA layers (2026-12-24) rest on the publisher's own terms
 # too; checked in test_parcel_outlines_pa_pasda.py.
-PUBLISHED_TERMS_LAYERS = {STRATMAP, *ES.OUTLINE_SOURCE_IDS_2026_12_24_PA}
+PUBLISHED_TERMS_LAYERS = {STRATMAP, *ES.OUTLINE_SOURCE_IDS_2026_12_24_PA, "pa_monroe_pasda_parcels"}  # Monroe: PASDA, 2026-12-30
 INTERIM_LAYERS = {k: v for k, v in LAYERS.items() if k not in PUBLISHED_TERMS_LAYERS}
 M057 = (REPO / "scripts/migrations/057_parcel_boundary_layer_sources.sql").read_text(encoding="utf-8")
 M058 = (REPO / "scripts/migrations/058_parcel_boundary_sources_all_states.sql").read_text(encoding="utf-8")
@@ -55,6 +55,8 @@ OUTLINE_059 = set(ES.OUTLINE_SOURCE_IDS_2026_12_09)
 M061 = (REPO / "scripts/migrations/061_parcel_boundary_outline_sources_tx.sql").read_text(encoding="utf-8")
 OUTLINE_061 = set(ES.OUTLINE_SOURCE_IDS_2026_12_09_TX)    # ten more Texas layers, seeded by 061
 OUTLINE_ONLY = OUTLINE_059 | OUTLINE_061
+# Outlines on every state (owner 2026-12-30): seeded by 082, not by 057.
+OUTLINE_082 = set(ES.OUTLINE_SOURCE_IDS_2026_12_30)
 WORKFLOW = (REPO / ".github/workflows/parcel-boundaries-layers.yml").read_text(encoding="utf-8")
 PERM_ROWS = list(csv.DictReader((REPO / "data/source_permissions.csv").open(newline="", encoding="utf-8")))
 
@@ -202,7 +204,7 @@ def test_register_rows_say_what_they_are():
 def test_migrations_057_058_059_and_061_seed_every_layer_from_the_register_and_are_additive(name):
     reg = A.load()
     sql = {"057": M057, "058": M058, "059": M059, "061": M061}[name]
-    ids = {"057": set(INTERIM_LAYERS) - ALL_STATES_IDS - OUTLINE_ONLY, "058": ALL_STATES_IDS, "059": OUTLINE_059,
+    ids = {"057": set(INTERIM_LAYERS) - ALL_STATES_IDS - OUTLINE_ONLY - OUTLINE_082, "058": ALL_STATES_IDS, "059": OUTLINE_059,
            "061": OUTLINE_061}[name]
     assert ids
     for sid in ids:
@@ -504,8 +506,8 @@ def test_without_the_057_source_row_nothing_is_read_or_written():
 
 def test_running_every_layer_never_lets_one_failure_stop_the_others():
     db, lines = FakeDb([]), []
-    # The day after StratMap's records take effect (2026-12-24), every source runs.
-    assert R.run_layers(apply=False, db=db, out=lines.append, today=date(2026, 12, 24)) == 0
+    # Once the last records take effect (Monroe's outline, 2026-12-30), every source runs.
+    assert R.run_layers(apply=False, db=db, out=lines.append, today=date(2026, 12, 30)) == 0
     assert sum("no active property" in l for l in lines) == len(LAYERS)
 
 

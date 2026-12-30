@@ -162,7 +162,9 @@ def _arcgis(features):
 
 def test_layers_run_county_scoped_first_and_targets_are_rows_missing_a_published_column():
     assert [c.source_id for c in ESP.layers_for_state("CO")] == [
-        "co_douglas_property_locations", "co_douglas_property_improvements", "co_oit_public_parcels"]
+        "co_douglas_property_locations", "co_douglas_property_improvements",
+        "co_arapahoe_county_parcels",   # 2026-12-30: outline only (county-scoped, before the statewide layer)
+        "co_oit_public_parcels"]
     c = cfg("sc_horry_address_points")
     rows = [{"id": "1", "county": "Horry", "parcel": "12345678901", "address": "Parcel 12345678901"},
             {"id": "2", "county": "Horry", "parcel": "12345678902", "address": "100 OCEAN BLVD"},

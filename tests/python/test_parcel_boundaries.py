@@ -41,7 +41,8 @@ M061 = (REPO / "scripts/migrations/061_parcel_boundary_outline_sources_tx.sql").
 M073 = (REPO / "scripts/migrations/073_parcel_boundary_source_tx_stratmap.sql").read_text(encoding="utf-8")
 # 074: the Pennsylvania PASDA county layers (2026-12-24)
 M074 = (REPO / "scripts/migrations/074_parcel_boundary_sources_pa_pasda.sql").read_text(encoding="utf-8")
-M_BOUNDARY = M034 + "\n" + M035 + "\n" + M057 + "\n" + M058 + "\n" + M059 + "\n" + M061 + "\n" + M073 + "\n" + M074
+M082 = (REPO / "scripts/migrations/082_parcel_boundary_sources_every_state.sql").read_text(encoding="utf-8")
+M_BOUNDARY = M034 + "\n" + M035 + "\n" + M057 + "\n" + M058 + "\n" + M059 + "\n" + M061 + "\n" + M073 + "\n" + M074 + "\n" + M082
 
 
 def poly(x, y, h=0.0003, extra=True):

@@ -293,7 +293,7 @@
    "governance_reason": "",
    "last_checked": "",
    "legacy_status": "APPROVED",
-   "name": "Parcel_Viewer_IPV MapServer layer 106 'Owner Parcels'",
+   "name": "ParcelViewer MapServer layer 67 'Owner Parcels'",
    "next_action": "",
    "origin": "parcel_config",
    "publisher": "Calhoun County, Alabama (county mapping office, Parcel Viewer)",
@@ -304,7 +304,7 @@
    "source_id": "al_calhoun_county_parcels",
    "source_type": "GIS",
    "state": "AL",
-   "url": "https://gis.calhouncounty.org/arcgis/rest/services/Parcel_Viewer_IPV/MapServer"
+   "url": "https://gis.calhouncounty.org/arcgis/rest/services/ParcelViewer/MapServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -2345,6 +2345,27 @@
    "source_type": "DOCUMENT",
    "state": "CO",
    "url": "https://www.arapahoeco.gov/Your-County/County-Departments/Treasurer/Tax-Lien-Sale/Tax-Lien-Sale-Files"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-30: polygon layer; PIN (9 digits) equals the listing parcel exactly, 10 of 10 sampled (the state OIT layer keys Arapahoe by AIN, so it never matched).",
+   "county": "Arapahoe",
+   "evidence": "Read 2026-12-30: polygon layer; PIN (9 digits) equals the listing parcel exactly, 10 of 10 sampled (the state OIT layer keys Arapahoe by AIN, so it never matched).",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "OpenDataService FeatureServer layer 0 (Parcels)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Arapahoe County, Colorado (County GIS open data)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "co_arapahoe_county_parcels",
+   "source_type": "GIS",
+   "state": "CO",
+   "url": "https://gis.arapahoegov.com/arcgis/rest/services/OpenDataService/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -7687,6 +7708,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-30: polygon layer; PARCELID (8 digits) equals the listing parcel exactly, 10 of 10 sampled. The city's item text is a disclaimer only ('general informational purposes').",
+   "county": "Orleans",
+   "evidence": "Read 2026-12-30: polygon layer; PARCELID (8 digits) equals the listing parcel exactly, 10 of 10 sampled. The city's item text is a disclaimer only ('general informational purposes').",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "apps/property3 MapServer layer 15 (Property Information [Parcels])",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "City of New Orleans (GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "la_orleans_parcels",
+   "source_type": "GIS",
+   "state": "LA",
+   "url": "https://gis.nola.gov/arcgis/rest/services/apps/property3/MapServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "columns verified live; enrichment sprint evidence (2026-10-01): licence run 36832227666; field names and assessment_num shape run 36835470121. All-sources engine deep probe (run 36922621158, 2026-10-01): 10,157 of 10,334 AVAILABLE rows match exactly on assessment_num; legal_description is populated on about 60% of the matched records, so it is now mapped (fill-blank only - the adjudicated list's own legal description keeps precedence).",
    "county": "STATEWIDE",
    "evidence": "enrichment sprint evidence (2026-10-01): licence run 36832227666; field names and assessment_num shape run 36835470121. All-sources engine deep probe (run 36922621158, 2026-10-01): 10,157 of 10,334 AVAILABLE rows match exactly on assessment_num; legal_description is populated on about 60% of the matched records, so it is now mapped (fill-blank only - the adjudicated list's own legal description keeps precedence).",
@@ -9651,9 +9693,9 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "columns verified live; Read 2026-12-09: polygon layer (a 2023-05-03 county snapshot); PIN equals the listing parcel exactly for 5 of 15 sampled - every sampled number in the county's township format. The land bank's 90/91/92-series numbers (most of its list) are on no public layer read (neither this one nor the City of Saginaw's), so they stay unmatched.",
+   "access_note": "columns verified live; Read 2026-12-09: polygon layer (a 2023-05-03 county snapshot); PIN equals the listing parcel exactly for 5 of 15 sampled - every sampled number in the county's township format. The land bank's 90/91/92-series numbers (most of its list) are on no public layer read (neither this one nor the City of Saginaw's), so they stay unmatched. 2026-12-30: they ARE on this layer, spelled the county way (row rule mi_saginaw_city_pin, 10/10 and 80/80 live).",
    "county": "Saginaw",
-   "evidence": "Read 2026-12-09: polygon layer (a 2023-05-03 county snapshot); PIN equals the listing parcel exactly for 5 of 15 sampled - every sampled number in the county's township format. The land bank's 90/91/92-series numbers (most of its list) are on no public layer read (neither this one nor the City of Saginaw's), so they stay unmatched.",
+   "evidence": "Read 2026-12-09: polygon layer (a 2023-05-03 county snapshot); PIN equals the listing parcel exactly for 5 of 15 sampled - every sampled number in the county's township format. The land bank's 90/91/92-series numbers (most of its list) are on no public layer read (neither this one nor the City of Saginaw's), so they stay unmatched. 2026-12-30: they ARE on this layer, spelled the county way (row rule mi_saginaw_city_pin, 10/10 and 80/80 live).",
    "governance": "APPROVED",
    "governance_reason": "",
    "last_checked": "",
@@ -10489,6 +10531,27 @@
    "source_type": "DOCUMENT",
    "state": "MO",
    "url": "https://www.jeffcomo.gov/213/Trustee-Property"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-30: polygon layer, 106,705 features; parcel (14 or 16 digits) equals the listing parcel exactly, 12 of 12 sampled, one feature each.",
+   "county": "Jefferson",
+   "evidence": "Read 2026-12-30: polygon layer, 106,705 features; parcel (14 or 16 digits) equals the listing parcel exactly, 12 of 12 sampled, one feature each.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Tax_Parcels FeatureServer layer 2 (county ArcGIS Online)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Jefferson County, Missouri (County GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "mo_jefferson_county_parcels",
+   "source_type": "GIS",
+   "state": "MO",
+   "url": "https://services1.arcgis.com/Ur3TPhgM56qvxaar/arcgis/rest/services/Tax_Parcels/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -11713,6 +11776,27 @@
    "source_type": "DOCUMENT",
    "state": "PA",
    "url": "https://schuylkillcountytaxclaim.com/repository/"
+  },
+  {
+   "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-30: polygon layer (February 2026), 90,066 features, no owner fields; taxidnumbe written NN-NN-NNNN.NNN like all 378 of our rows; 10 of 12 sampled matched exactly one feature (2 are newer splits). The county fee schedule (2025) lists GIS data at no charge.",
+   "county": "Schuylkill",
+   "evidence": "Read 2026-12-30: polygon layer (February 2026), 90,066 features, no owner fields; taxidnumbe written NN-NN-NNNN.NNN like all 378 of our rows; 10 of 12 sampled matched exactly one feature (2 are newer splits). The county fee schedule (2025) lists GIS data at no charge.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Hosted/Parcels_02_2026 FeatureServer layer 0 (Parcels, outline only)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Schuylkill County, PA (County GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "pa_schuylkill_county_parcels",
+   "source_type": "GIS",
+   "state": "PA",
+   "url": "https://services.co.schuylkill.pa.us/arcgis/rest/services/Hosted/Parcels_02_2026/FeatureServer"
   },
   {
    "access": "ACCESSIBLE",
@@ -18124,6 +18208,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-30: polygon layer, 18,279 features, published by the same county account as the tax-sale list; pidn (14 digits) equals the listing parcel exactly, 12 of 12 sampled. The county posts dated snapshots, so the service name changes with each update.",
+   "county": "Albany",
+   "evidence": "Read 2026-12-30: polygon layer, 18,279 features, published by the same county account as the tax-sale list; pidn (14 digits) equals the listing parcel exactly, 12 of 12 sampled. The county posts dated snapshots, so the service name changes with each update.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "Ownership_As_of_7_27_2026 FeatureServer layer 0 (county ArcGIS Online)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Albany County, Wyoming (County GIS)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "wy_albany_county_parcels",
+   "source_type": "GIS",
+   "state": "WY",
+   "url": "https://services1.arcgis.com/EmwrhKkmuQhTATzU/arcgis/rest/services/Ownership_As_of_7_27_2026/FeatureServer"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "production harvester harvest_expansion.py --state WY; last completeness UNKNOWN",
    "county": "Albany",
    "evidence": "LIVE CAPTURE 2026-09-30 (GitHub Actions runs 36778382226, 36779189506, 36780071129, pass-4 2026-09-30): Albany County Treasurer '2026 tax sale properties, 1st list' layer; OWNER PUBLICATION DECISION 2026-09-30; docs/six-state-expansion.md",
@@ -18221,15 +18326,15 @@
    "sources": 7
   },
   "CO": {
-   "APPROVED": 22,
+   "APPROVED": 23,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "DOCUMENT": 7,
-    "GIS": 3,
+    "GIS": 4,
     "GOVERNMENT": 12
    },
-   "sources": 22
+   "sources": 23
   },
   "FL": {
    "APPROVED": 192,
@@ -18246,16 +18351,16 @@
    "sources": 207
   },
   "LA": {
-   "APPROVED": 10,
+   "APPROVED": 11,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 3,
    "by_type": {
     "DOCUMENT": 4,
-    "GIS": 3,
+    "GIS": 4,
     "GOVERNMENT": 5,
     "PUBLIC_NOTICE": 1
    },
-   "sources": 13
+   "sources": 14
   },
   "MI": {
    "APPROVED": 94,
@@ -18281,15 +18386,15 @@
    "sources": 15
   },
   "MO": {
-   "APPROVED": 10,
+   "APPROVED": 11,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "DOCUMENT": 3,
-    "GIS": 2,
+    "GIS": 3,
     "GOVERNMENT": 5
    },
-   "sources": 10
+   "sources": 11
   },
   "NATIONAL": {
    "APPROVED": 3,
@@ -18313,15 +18418,15 @@
    "sources": 10
   },
   "PA": {
-   "APPROVED": 38,
+   "APPROVED": 39,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 0,
    "by_type": {
     "DOCUMENT": 11,
-    "GIS": 10,
+    "GIS": 11,
     "GOVERNMENT": 17
    },
-   "sources": 38
+   "sources": 39
   },
   "SC": {
    "APPROVED": 12,
@@ -18389,14 +18494,14 @@
    "sources": 1
   },
   "WY": {
-   "APPROVED": 1,
+   "APPROVED": 2,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 1,
    "by_type": {
-    "GIS": 1,
+    "GIS": 2,
     "GOVERNMENT": 1
    },
-   "sources": 2
+   "sources": 3
   }
  }
 }

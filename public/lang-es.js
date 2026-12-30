@@ -1320,6 +1320,8 @@ strings: {
 "Research & Sources": "Investigación y fuentes",
 "# reference links · report a source problem": "# enlaces de referencia · informar de un problema",
 "Google Maps search (estimated search)": "Búsqueda en Google Maps (aproximada)",
+"Appraiser search (estimated search)": "Búsqueda en el tasador (aproximada)",
+"Appraiser search": "Búsqueda en el tasador",
 "Zillow (estimated search)": "Zillow (búsqueda aproximada)",
 "Report a source problem": "Informar de un problema con la fuente",
 "Data Quality & Provenance": "Calidad y procedencia de los datos",
