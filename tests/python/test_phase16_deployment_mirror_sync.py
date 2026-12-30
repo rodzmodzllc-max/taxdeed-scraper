@@ -97,6 +97,7 @@ DEPLOYED_BUNDLE_FILES = (
     "available-terms.json",
     "county-intelligence.json",
     "closing-help.json", "title-agencies-tx.json",   # 2026-12-08 who can help you finish
+    "finish-partners.json",       # 2026-12-30 named Florida firms in who can help you finish
     "ui-features.json",           # 2026-12-29 Admin > Features list (migration 078)
     "county-records.json",   # 2026-10-05 county intelligence dossier
     "buyers-guide.es.json",       # 2026-12-15 the guide in Spanish (scripts/build_buyers_guide_es.py)

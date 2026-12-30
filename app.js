@@ -24741,12 +24741,17 @@ installFewFilters();
 // they are named. Nothing is rated, recommended or paid for, and the box says
 // so. A state without official links on file gets no box.
 var CLOSING_HELP = null, CLOSING_HELP_PROMISE = null, TITLE_AGENCIES = {};
+// Companies whose own websites say they help finish a tax-deed or county-land
+// purchase (owner, 2026-12-30): listed FREE, nobody contacted, nobody pays.
+// finish-partners.json is built by scripts/build_finish_partners.py.
+var FINISH_PARTNERS = null;
 function loadClosingHelp(st) {
   if (!CLOSING_HELP_PROMISE) CLOSING_HELP_PROMISE = {};
   if (!CLOSING_HELP_PROMISE[st]) {
     const get = f => fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null);
-    CLOSING_HELP_PROMISE[st] = Promise.all([CLOSING_HELP || get("closing-help.json"), st === "TX" ? get("title-agencies-tx.json") : null]).then(([d, a]) => {
+    CLOSING_HELP_PROMISE[st] = Promise.all([CLOSING_HELP || get("closing-help.json"), st === "TX" ? get("title-agencies-tx.json") : null, FINISH_PARTNERS || get("finish-partners.json")]).then(([d, a, fp]) => {
       CLOSING_HELP = d || { states: {} };
+      FINISH_PARTNERS = fp || { states: {} };
       TITLE_AGENCIES[st] = a;
       document.querySelectorAll(`[data-section="closinghelp"][data-ch-pending="${st}"]`).forEach(el => {
         el.outerHTML = closingHelpHtml({ state: st, county: el.dataset.county, source: el.dataset.ledger });
@@ -24757,7 +24762,10 @@ function loadClosingHelp(st) {
 }
 function closingHelpRoles(p) {
   const cert = p.source === "certificate";
+  const money = !cert && finishPartnersFor(p, "money").length;
   return [
+    ...(money ? [["money", "Money to buy it", "Lenders and partners that fund tax-deed and county-land purchases. Most lend only after the title is cleared; few fund the bid itself.",
+      "Do you lend on a tax deed before the title is cleared? How much of the price, and how fast can you fund?"]] : []),
     ["title", "Title company", "Searches the records for old liens and other owners, and can insure the title.",
       cert ? "Can you search this parcel before I buy the lien, and what does it cost?" : "Do you work with tax sale property? What would you need before you insure it, and what does a title search cost?"],
     ["attorney", "Real-estate attorney", "Explains what you would receive, and can file a quiet title case: a court case that settles who owns the property.",
@@ -24791,12 +24799,37 @@ function closingHelpHtml(p) {
     const named = key === "title" ? closingHelpAgenciesHtml(p) : null;
     const official = (named ? [] : links[key] || []).map(e => `<li><a href="${esc(e.url)}" target="_blank" rel="noopener" data-ch-link="${key}">${esc(e.office)} ↗</a>${e.how ? `<span>${esc(e.how)}</span>` : ""}</li>`).join("");
     return `<details class="ch-role" data-role="${key}"><summary><b>${esc(name)}${named ? ` <i>${named.n} licensed for ${esc(unitLabelOf(p.county))}</i>` : ""}</b><span>${esc(what)}</span></summary>
-      <p class="ch-ask"><b>Ask:</b> ${esc(ask)}</p>${named ? named.html : `<p class="ch-find">Find one on the official list:</p><ul class="ch-list">${official}</ul>`}</details>`;
+      <p class="ch-ask"><b>Ask:</b> ${esc(ask)}</p>${named ? named.html : official ? `<p class="ch-find">Find one on the official list:</p><ul class="ch-list">${official}</ul>` : ""}${finishPartnersHtml(p, key)}</details>`;
   }).join("");
   return `<div class="detail-section closing-help" data-section="closinghelp">${head}
     <p class="ch-intro">You hire these yourself. Call before you pay, not after.</p>${rows}
     <p class="ch-note">TAXACQ is not paid by any of the above and does not recommend one. Check the licence before you hire. Links checked ${esc(fmtDate(CLOSING_HELP.checked_on))}.</p>
     <div class="ch-listed" data-ch-listed="${esc(st)}" data-county="${esc(p.county)}">${listedCompaniesHtml(st, p.county)}</div></div>`;
+}
+function finishPartnersFor(p, role) {
+  const firms = FINISH_PARTNERS && FINISH_PARTNERS.states ? FINISH_PARTNERS.states[regionOf(p)] : null;
+  if (!firms) return [];
+  const here = e => Array.isArray(e.where) && e.where.some(c => countyKey(c) === countyKey(p.county));
+  const hits = firms.filter(e => e.role === role && (e.where === "all" || e.where === "unstated" || here(e)));
+  return hits.filter(here).concat(hits.filter(e => !here(e)));      // this county's own firms first, the file's order kept
+}
+function finishPartnersHtml(p, role) {
+  const firms = finishPartnersFor(p, role);
+  if (!firms.length) return "";
+  const li = e => {
+    const area = Array.isArray(e.where) ? `Serves ${e.where.join(", ")}` : e.where === "all" ? "Serves all of Florida" : "Area served not stated";
+    const tel = e.tel ? `<a href="tel:${esc(e.tel.replace(/[^0-9+]/g, ""))}">${esc(e.tel)}</a>` : "";
+    const reach = [tel, e.web ? `<a href="${esc(e.web)}" target="_blank" rel="noopener nofollow">Website ↗</a>` : "", e.form ? `<a href="${esc(e.form)}" target="_blank" rel="noopener nofollow">Contact form ↗</a>` : ""].filter(Boolean).join(" · ");
+    return `<li data-partner="${esc(e.n)}"><b>${esc(e.n)}</b><span>${esc(e.what)}</span><span>${esc(area)}${e.lic ? ` · Licence ${esc(e.lic)} (shown on its own site)` : ""}</span><span>${reach} · <a href="${esc(e.src)}" target="_blank" rel="noopener nofollow">Where we read this ↗</a></span></li>`;
+  };
+  const steps = [];
+  firms.forEach(e => { let g = steps.find(x => x.step === e.step); if (!g) steps.push(g = { step: e.step, firms: [] }); g.firms.push(e); });
+  const group = g => {
+    const first = g.firms.slice(0, 5), rest = g.firms.slice(5);
+    return `<p class="ch-listed-head">${esc(g.step)} <i>${g.firms.length}</i></p><ul class="ch-list">${first.map(li).join("")}</ul>${rest.length ? `<details class="ch-more"><summary>Show ${rest.length} more</summary><ul class="ch-list">${rest.map(li).join("")}</ul></details>` : ""}`;
+  };
+  return `<div class="ch-partners" data-ch-partners="${esc(role)}">${steps.map(group).join("")}
+    <p class="ch-note">Companies whose own websites say they do this work. They are listed free: they do not pay TAXACQ, and TAXACQ has not checked their work or contacted them. Firms that mention tax-deed work come first, then A to Z; the order is not a ranking. Read on their sites ${esc(fmtDate(FINISH_PARTNERS.checked_on))}. Check the licence before you hire.</p></div>`;
 }
 window.__tdwClosingHelp = p => Promise.all([loadClosingHelp(regionOf(p)), loadListedCompanies(regionOf(p))]).then(() => closingHelpHtml(p));
 
