@@ -97,8 +97,11 @@ for (const vp of [{ width: 360, height: 740 }, { width: 1280, height: 900 }]) {
     pg = await open(BASE + tier + '#/lands/p15', vp);
     const box = pg.locator('[data-section="closinghelp"]:visible').first();
     await box.locator('summary').first().click(); await pg.waitForTimeout(150);
-    const r = await box.evaluate(b => ({ roles: [...b.querySelectorAll('.ch-role')].map(x => x.dataset.role).join(), links: [...b.querySelectorAll('a')].map(a => a.href), text: b.textContent }));
-    check(t + n + '-roles-and-official-links', r.roles === 'title,attorney,surveyor' && r.links.length >= 3 && r.links.every(h => /^https:\/\//.test(h) && !/google\./.test(h)) && /does not recommend/.test(r.text), r);
+    // Owner 2026-12-30: Florida also names firms whose own sites say they do the work
+    // (finish-partners.json), listed free with that said; the official links rule
+    // applies to everything outside that list.
+    const r = await box.evaluate(b => ({ roles: [...b.querySelectorAll('.ch-role')].map(x => x.dataset.role).join(), links: [...b.querySelectorAll('a')].filter(a => !a.closest('.ch-partners')).map(a => a.href), partnerNotes: [...b.querySelectorAll('.ch-partners .ch-note')].filter(x => /do not pay TAXACQ/.test(x.textContent)).length, partners: b.querySelectorAll('.ch-partners').length, text: b.textContent }));
+    check(t + n + '-roles-and-official-links', r.roles === 'money,title,attorney,surveyor' && r.links.length >= 3 && r.links.every(h => /^https:\/\//.test(h) && !/google\./.test(h)) && /does not recommend/.test(r.text) && r.partners > 0 && r.partnerNotes === r.partners, { ...r, text: undefined });
     check(t + n + '-no-overflow', await overflow(pg) <= 1, await overflow(pg));
     await pg.context().close();
   }
