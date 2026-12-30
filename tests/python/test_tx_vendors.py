@@ -200,9 +200,21 @@ def test_sale_date_only_from_the_heading():
     (T.TableReadResult(tables_used=1, skipped_status=2, chars=10), ("EMPTY", "LIST_WITHOUT_OFFERED_ROWS")),
     (T.TableReadResult(chars=10, text="FOR INFORMATION ON TAX FORECLOSED PROPERTIES ... www.texascg.com"), ("EMPTY", "REDIRECT_NOTICE")),
     (T.TableReadResult(chars=10, text="Lots of prose and no table"), ("INCOMPLETE", "UNRECOGNISED_LAYOUT")),
+    # PBFCM Jack, 2026-12-30: the sale document is a cancellation notice.
+    (T.TableReadResult(chars=53, text="THE JANAURY 2027\nJACK COUNTY SALE\nHAS BEEN\nCANCELLED"), ("EMPTY", "SALE_CANCELLED_NOTICE")),
+    # A long list that marks one sale cancelled is not a cancelled-sale notice.
+    (T.TableReadResult(chars=900, text="Tract 1 ... " * 40 + " THE SALE HAS BEEN CANCELLED FOR TRACT 3"), ("INCOMPLETE", "UNRECOGNISED_LAYOUT")),
+    # A table on the page is never read as a notice.
+    (T.TableReadResult(tables_used=1, chars=60, text="JACK COUNTY SALE HAS BEEN CANCELLED"), ("EMPTY", "LIST_WITHOUT_OFFERED_ROWS")),
+    # PBFCM Jasper resale, 2026-12-30: glyph ids, not text (no Unicode map).
+    (T.TableReadResult(chars=9000, text="(cid:1)(cid:2)(cid:3)(cid:0)" * 30), ("INCOMPLETE", "UNMAPPED_FONT")),
 ])
 def test_document_status(res, expected):
     assert V.document_status(res) == expected
+
+
+def test_unmapped_font_is_an_unreadable_document():
+    assert V.incomplete_category("UNMAPPED_FONT") == "PARSE_UNREADABLE_DOCUMENT"
 
 
 def test_canonical_county_never_guesses():
