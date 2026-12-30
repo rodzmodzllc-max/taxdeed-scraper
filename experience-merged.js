@@ -237,6 +237,10 @@ function liensHtml(rows, api) {
     if (a === "" || b === "") return a === "" ? 1 : b === "" ? -1 : 0;
     return by === "year" ? (a < b ? 1 : a > b ? -1 : 0) : a.localeCompare(b);
   });
+  // Owner live review 2026-12-30: the bundle opened on $45 slivers. With the default
+  // sort, the largest certificate amount comes first in each bundle.
+  const pick = (document.getElementById("sortBy") || {}).value;
+  if (!pick || pick === "county") for (const b of m.values()) b.sort((x, y) => (Number(y.bid) || 0) - (Number(x.bid) || 0));
   const lim = Math.min(S.limit.certificate, keys.length);
   // The newest bundle starts fanned, so a slip is on screen at once.
   if (S.fan === undefined) S.fan = keys[0];

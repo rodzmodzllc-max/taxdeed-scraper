@@ -325,10 +325,15 @@ function stepCls(days) {
   if (days < 0) return "past";
   return days === 0 ? "today" : days <= 3 ? "warm" : days <= 14 ? "mid" : "soft";
 }
+// Online county sales run in the morning (Eastern time in Florida): after 1 pm ET
+// a sale day that is today is most likely over (owner live review 2026-12-30).
+function saleProbablyOver() {
+  try { return Number(new Date().toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false })) >= 13; } catch { return false; }
+}
 function countdown(days) {
   if (days === null) return "Sale date not scheduled";
   if (days < 0) return "Sale date passed";
-  if (days === 0) return "Sale day is today";
+  if (days === 0) return saleProbablyOver() ? "Sale was today: check the county's results" : "Sale day is today";
   return `in ${days} day${days === 1 ? "" : "s"}`;
 }
 
@@ -556,6 +561,7 @@ function miniPlacardHtml(p, i, api, on) {
     <span class="mini-title${t.parcel ? " parcel" : ""}">${t.html}</span>
     ${size ? `<span class="mini-size">${api.esc(size)}</span>` : ""}
     <span class="mini-fig"><span class="xpt-caps">${api.esc(a.label)}</span><span class="${a.state === "not_published" ? "nf" : "f"}">${api.esc(a.text)}</span></span>
+    ${(() => { let v = ""; try { v = (api.previewFacts(p) || {}).value || ""; } catch {} return v ? `<span class="mini-val">County value ${api.esc(v)}</span>` : ""; })()}
   </button>`;
 }
 

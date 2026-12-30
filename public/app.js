@@ -3054,6 +3054,8 @@ function mrvOf(p) {
   if (comps) parts.push({ label: `TAXACQ comparables (${comps.n} similar properties in ${unitLabelOf(p.county)})`, value: comps.value, date: null });
   outside.forEach(e => parts.push({ label: MRV_SOURCE_LABELS[e.source], value: Number(e.value), date: e.observed_at,
     low: Number(e.value_low) > 0 ? Number(e.value_low) : null, high: Number(e.value_high) > 0 ? Number(e.value_high) : null }));
+  // Owner live review 2026-12-30: "median of 2" is not a market reference - three or more only.
+  if (parts.length < 3) return null;
   const value = medianOf(parts.map(x => x.value));
   return value ? { value: Math.round(value), n: parts.length, parts } : null;
 }
@@ -3086,6 +3088,9 @@ var AREA_ROWS = new Map(), AREA_VALUES = new Map(), AREA_PENDING = new Set(), AR
 var AREA_CREDIT = "Data Provided by Zillow Group";
 function areaValueHtml(p, cls) {
   if (AREA_OFF || !p || p.id === undefined || p.id === null || p.source === "certificate") return "";
+  // A typical home value beside vacant land reads as this lot's value (owner live review
+  // 2026-12-30: a 0.17-acre lot showed $210,098). Shown only where a building is on record.
+  if (!areaHasHome(p)) return "";
   const id = String(p.id);
   AREA_ROWS.set(id, p);
   installAreaObserver();
@@ -3094,6 +3099,14 @@ function areaValueHtml(p, cls) {
   if (known) return areaFilledHtml(p, known, cls);
   scheduleAreaRead();
   return `<div class="${cls || "detail-area"}" data-area-pid="${esc(id)}" hidden></div>`;
+}
+// A home is on record: vacant land never; a building in the county's figures, or a
+// land use that names a dwelling (condo, single family, mobile home ...).
+function areaHasHome(p) {
+  const use = [p.land_use, p.prop_type].map(v => String(v || "")).join(" ");
+  if (/vacant/i.test(use)) return false;
+  if (remnantHasBuilding(p)) return true;
+  return /condo|home|house|residen|family|duplex|triplex|mobile|manufactured|apartment|townhouse|improved/i.test(use);
 }
 function areaFilledHtml(p, v, cls) {
   // The credit stays in English in every language (data-no-lang): it is the attribution Zillow asks for.
@@ -6522,6 +6535,9 @@ function applyLedgerRows() {
   REMNANT_COUNT = { auction: 0, laft: 0, certificate: 0 };
   ALL.forEach(p => { if (p.source in REMNANT_COUNT && isRemnant(p)) REMNANT_COUNT[p.source]++; });
   if (!IS_ADMIN && !state.showRemnants) ALL = ALL.filter(p => !isRemnant(p));
+  // Owner live review 2026-12-30: a card with neither a street address nor a parcel
+  // number gives a buyer nothing to look up. Customers do not see it; admins do.
+  if (!IS_ADMIN) ALL = ALL.filter(p => p.source === "certificate" || cardAddress(p) || hasParcel(p));
   extendCountyUniverse(ALL);
 }
 

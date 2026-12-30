@@ -64,8 +64,8 @@ const cardMrv = (pg, pid) => pg.evaluate(id => {
   check('comparablesNotOnTheCard', r.card && r.mrv === null, r);
   const rec = await open('index.html?look=merged&tier=pro#/lands/mc9', rows);
   const m = await rec.evaluate(() => { const e = document.querySelector('#detailModalInner .detail-mrv'); return e ? { v: e.querySelector('.mrv-val').textContent, b: (e.querySelector('.ib-pop') || {}).textContent || '' } : null; });
-  check('comparablesGiveAnMrvOnTheRecord', !!m && m.v === '$27,500', m);
-  check('comparablesNamedWithTheirCount', !!m && /TAXACQ comparables \(6 similar properties in Levy County\)/.test(m.b), m);
+  // Owner live review 2026-12-30: county value + comparables are two references - no MRV (three needed).
+  check('twoReferencesGiveNoMrv', m === null, m);
   await pg.close(); await rec.close();
 }
 
@@ -91,7 +91,7 @@ const cardMrv = (pg, pid) => pg.evaluate(id => {
 {
   const pg = await open('index.html?look=merged&mrv=demo&tier=pro#/lands/p3');
   const r = await pg.evaluate(() => { const m = document.querySelector('#detailModalInner .detail-mrv'); return m ? m.querySelector('.mrv-val').textContent : null; });
-  check('recordShowsTheMrv', r === '$65,500', r);
+  check('recordShowsTheMrv', r === '$66,000', r);
   await pg.close();
 }
 

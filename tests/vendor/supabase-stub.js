@@ -1093,6 +1093,8 @@ class MockQuery {
       if (new URLSearchParams(location.search).get("mrv") !== "demo") result = { data: null, error: { message: "Could not find the table 'public.property_value_estimates' in the schema cache", code: "PGRST205" } };
       else result = { data: [
         { property_id: "p3", source: "rentcast_avm", value: 70000, value_low: 60000, value_high: 80000, observed_at: "2026-11-25T13:20:00Z" },
+        // A third reference (2026-12-30: an MRV needs three); median of 61,000 / 70,000 / 66,000 = 66,000.
+        { property_id: "p3", source: "zillow_zestimate", value: 66000, observed_at: "2026-11-25T13:20:00Z" },
         { property_id: "p1", source: "rentcast_avm", value: 150000, value_low: 130000, value_high: 170000, observed_at: "2026-11-25T13:20:00Z" }
       ], error: null };
     } else if (this._op === "select" && this.table === "parcel_boundaries") {
