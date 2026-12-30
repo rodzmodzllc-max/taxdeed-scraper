@@ -61,7 +61,10 @@ IDENTIFIER_FIELD = "PARCELNO"
 COUNTY_FIELD = "CO_NO"
 VARIANTS = ("PIN", "PAR")
 CONDO_USE_CODES = frozenset({"04"})
-RIGHT_OF_WAY_USE_CODES = frozenset({"94"})
+# Owner 2026-12-30 ("Do all the outlines"): a right-of-way parcel (DOR use 94) is still a
+# parcel of its own with its own PARCELNO, sold at tax sale like any other, so it is no
+# longer excluded; the join rules (validated id, or listing id plus point inside) still apply.
+RIGHT_OF_WAY_USE_CODES = frozenset()
 CONDO_SEPARATE_FILE_COUNTIES = frozenset({"Miami-Dade", "St. Johns"})
 NAL_PROVENANCE_SOURCE = "fdor_nal"
 # Florida's extent (harvesters/enrichment/geocode.py STATE_BOUNDS): lat min/max, lon min/max.

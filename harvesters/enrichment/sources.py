@@ -1218,8 +1218,11 @@ TX_ACCOUNT_IN_CASE_NO_SOURCES = ("tx_lgbs", "tx_realauction", "tx_pbfcm", "tx_mv
 # list is the HCAD account (the HCAD layer's own identifier).
 # Montgomery's and Hood's lists are left out until a sample of theirs is
 # measured (neither held a row without coordinates on 2026-10-28).
+# 2026-12-30: Montgomery's tax-trust list measured - its 13-digit account is the GEO_ID
+# digits the LGBS rows write dotted (16 accounts shared with other sources' rows, 7 of
+# them already outlined through StratMap).
 TX_COUNTY_LIST_ACCOUNT_SOURCES = ("tx_hctax", "tx_bexar_resale", "tx_jefferson_sheriff_sale", "tx_orange_trust_property",
-                                  "tx_trinity_cad_resale", "tx_randall_trustee_property")
+                                  "tx_trinity_cad_resale", "tx_randall_trustee_property", "tx_montgomery_tax_trust")
 TX_CAD_ACCOUNT_ROW_SOURCES = TX_ACCOUNT_IN_CASE_NO_SOURCES + TX_COUNTY_LIST_ACCOUNT_SOURCES
 
 TX_STRATMAP = register(ParcelSourceConfig(
