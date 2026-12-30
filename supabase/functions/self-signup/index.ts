@@ -37,6 +37,7 @@ import { serviceKey } from "../_shared/service_key.js";
 import { handleSignup } from "../_shared/signup_request.js";
 import { processDue, sendViaResend } from "../_shared/approval_notify_core.js";
 import { accountNotifyDb } from "../_shared/account_notify_db.ts";
+import { VERIFY_EMAIL, actionLinkOf, renderVerifyEmail, verifyModeOn, verifyRedirect } from "../_shared/verify_email.js";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = serviceKey((n) => Deno.env.get(n));
@@ -84,9 +85,44 @@ Deno.serve(async (req) => {
   try { body = JSON.parse(raw); } catch { return reply(400, { error: "bad_json" }, origin); }
 
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  // 2026-12-30 "Verify your e-mail" (_shared/verify_email.js). The switch is
+  // app_settings.email_verification; a failed read means off (old behaviour).
+  let verifyOn = false;
+  try {
+    const { data } = await admin.from("app_settings").select("value").eq("key", "email_verification").maybeSingle();
+    verifyOn = verifyModeOn(data && data.value);
+  } catch { verifyOn = false; }
+  const redirectTo = verifyRedirect(origin, body.page);
+  const sendLink = async (email: string, link: string, firstName?: string) => {
+    const mail = renderVerifyEmail(link, firstName);
+    return await sendViaResend(fetch, RESEND_API_KEY, { from: VERIFY_EMAIL.from, replyTo: VERIFY_EMAIL.replyTo, to: email, subject: mail.subject,
+      html: mail.html, text: mail.text, idempotencyKey: `verify/${crypto.randomUUID()}` });
+  };
+
+  // "Send the link again": only for an account that exists and still waits
+  // for confirmation (public.signup_awaiting_confirmation, service role only).
+  // The reply is the same either way, so it never tells whether an address
+  // has an account.
+  if (body.action === "resend_verify") {
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const same = { ok: true, message: "If that account is waiting for confirmation, we sent a new link. Open the newest e-mail (check spam and promotions)." };
+    if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,63}$/.test(email)) return reply(400, { error: "invalid_email", message: "That email address doesn't look valid." }, origin);
+    const { data: waiting } = await admin.rpc("signup_awaiting_confirmation", { p_email: email });
+    if (waiting === true) {
+      const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo } });
+      const link = error ? "" : actionLinkOf(data);
+      const res = link ? await sendLink(email, link) : { ok: false };
+      console.log(`self-signup resend_verify: ${res.ok ? "sent" : "not_sent"}`);
+    }
+    return reply(200, same, origin);
+  }
+
   // Validation (password rule included) and account creation:
   // _shared/signup_request.js. createUser is only reached by a valid request.
-  const result = await handleSignup(body, (attrs) => admin.auth.admin.createUser(attrs));
+  const result = await handleSignup(body, (attrs) => admin.auth.admin.createUser(attrs),
+    verifyOn ? { generateLink: (attrs) => admin.auth.admin.generateLink(attrs), send: sendLink, redirectTo } : null);
+  if (verifyOn && result.created) console.log(`self-signup verify link: ${result.sent ? "sent" : "not_sent"}`);
   if (result.failure) console.error("self-signup createUser failed:", result.failure.status, result.failure.code);
   if (result.created) {
     // The account now exists, and migration 030's trigger queued its operator

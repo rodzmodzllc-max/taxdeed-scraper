@@ -57,19 +57,37 @@ export function validateSignupBody(body) {
 
 // createUser(attrs) -> { data, error } (supabase-js admin.auth.admin.createUser).
 // -> { status, body, created }   created = true only when an account exists now.
-export async function handleSignup(body, createUser) {
+//
+// verify (2026-12-30, "Verify your e-mail", _shared/verify_email.js): when
+// given, { generateLink, send(email, link, firstName) -> {ok}, redirectTo }.
+// The account is created UNCONFIRMED by generateLink (nothing is e-mailed by
+// Supabase), the link goes out through send(), and the reply carries
+// verify: true so the browser asks the person to open it instead of signing in.
+export async function handleSignup(body, createUser, verify = null) {
   const v = validateSignupBody(body);
   if (!v.ok) return { status: v.status, body: v.body, created: false };
-  const { data, error } = await createUser({ email: v.email, password: v.password, email_confirm: true, user_metadata: v.meta });
-  if (error) {
-    const msg = String(error.message || "");
-    if (/already.*registered|already been registered|already exists/i.test(msg) || error.code === "email_exists") {
-      return { status: 409, created: false, body: { error: "already_registered", message: "An account with this email already exists. Choose “Already have an account? Sign in”, or “Forgot password?” to set a new password." } };
+  if (verify) {
+    const { data, error } = await verify.generateLink({ type: "signup", email: v.email, password: v.password, options: { data: v.meta, redirectTo: verify.redirectTo } });
+    if (error) return signupFailure(error);
+    const link = data && data.properties && typeof data.properties.action_link === "string" ? data.properties.action_link : "";
+    let sent = false;
+    if (link.startsWith("https://")) {
+      try { sent = !!(await verify.send(v.email, link, v.meta.first_name)).ok; } catch { sent = false; }
     }
-    // Supabase Auth's own password policy: its wording is safe to show.
-    if (/password/i.test(msg)) return { status: 400, created: false, body: { error: "weak_password", message: msg } };
-    return { status: 500, created: false, failure: { status: error.status ?? null, code: error.code ?? null },
-             body: { error: "create_failed", message: "Could not create the account. Please try again." } };
+    return { status: 200, created: true, sent, body: { ok: true, verify: true, sent, user_id: data?.user?.id ?? null } };
   }
+  const { data, error } = await createUser({ email: v.email, password: v.password, email_confirm: true, user_metadata: v.meta });
+  if (error) return signupFailure(error);
   return { status: 200, created: true, body: { ok: true, user_id: data?.user?.id ?? null } };
+}
+
+function signupFailure(error) {
+  const msg = String(error.message || "");
+  if (/already.*registered|already been registered|already exists/i.test(msg) || error.code === "email_exists") {
+    return { status: 409, created: false, body: { error: "already_registered", message: "An account with this email already exists. Choose “Already have an account? Sign in”, or “Forgot password?” to set a new password." } };
+  }
+  // Supabase Auth's own password policy: its wording is safe to show.
+  if (/password/i.test(msg)) return { status: 400, created: false, body: { error: "weak_password", message: msg } };
+  return { status: 500, created: false, failure: { status: error.status ?? null, code: error.code ?? null },
+           body: { error: "create_failed", message: "Could not create the account. Please try again." } };
 }

@@ -3770,6 +3770,19 @@ await navMap.close();
   results.selfSignupCall = await fnUp.evaluate(() => (window.__stubFnCalls || []).map(c => ({ name: c.name, email: c.email, fields: c.fields })));
   results.selfSignupPending = { pending: await fnUp.locator('#pendingGate').isVisible(), app: await fnUp.locator('#app').isVisible(), gate: await fnUp.locator('#authGate').isVisible() };
   await fnUp.close();
+  // "Verify your e-mail" (migration 081 on): no sign-in, a "check your e-mail" line, and
+  // "Send the link again" goes to our own sender (self-signup action resend_verify).
+  const vUp = await newPage({ viewport: { width: 1000, height: 800 } });
+  await vUp.goto(APP_URL + '&selfsignup=verify' + '#/auctions', { waitUntil: 'networkidle' });
+  await fillSignUp(vUp, 'verify@example.com', 'fixture-verify-pass');
+  await vUp.waitForTimeout(500);
+  results.verifySignup = { almostDone: /^Almost done\. We sent a link to verify@example\.com/.test(((await vUp.locator('#authMsg').textContent()) || '').trim()),
+    resendShown: await vUp.locator('#resendConfirmBtn').isVisible(), app: await vUp.locator('#app').isVisible(), pending: await vUp.locator('#pendingGate').isVisible() };
+  await vUp.click('#resendConfirmBtn');
+  await vUp.waitForTimeout(300);
+  const vCalls = await vUp.evaluate(() => (window.__stubFnCalls || []).filter(c => c.fields.includes('action')));
+  results.verifyResend = { action: vCalls.length === 1 ? 'resend_verify' : vCalls.length, msg: /we sent a new link/.test(((await vUp.locator('#authMsg').textContent()) || '')) };
+  await vUp.close();
   // The same address again: the function's own refusal, shown as is.
   const fnDup = await newPage({ viewport: { width: 1000, height: 800 } });
   await fnDup.goto(APP_URL + '&selfsignup=1' + '#/auctions', { waitUntil: 'networkidle' });
@@ -8717,7 +8730,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}},
-  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v304"]},
+  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v305"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -9806,14 +9819,16 @@ const EXPECTED = {
   signupRateLimitKeepsForm: {"email": "investor@example.com", "first": "Pat", "mode": "Create account"},
   signupRateLimitNoSession: true,
   resendHiddenInitially: true,
-  signinUnconfirmedMsg: "Your email address isn't confirmed yet. Open the confirmation link we emailed you (check spam / promotions), then sign in. Didn't get it? Use “Resend confirmation email” below.",
+  signinUnconfirmedMsg: "Your email address isn't confirmed yet. Open the link we emailed you (check spam / promotions) - it signs you in. Didn't get it? Use “Send the link again” below.",
   resendVisibleAfterUnconfirmed: true,
   resendCall: [{"type": "signup", "email": "new@example.com", "redirect": true}],
   resendMsg: "If that account is waiting for confirmation, a new confirmation link has been sent. Open the newest email - earlier links stop working.",
-  expiredLinkMsg: "That email link has expired or was already used. To reset your password, enter your email below and choose Forgot password? to get a new link. If you were confirming a new account and already did, just sign in; otherwise sign in once to get the “Resend confirmation email” option. Always open the newest email.",
+  expiredLinkMsg: "That email link has expired or was already used. To reset your password, enter your email below and choose Forgot password? to get a new link. If you were confirming a new account and already did, just sign in; otherwise sign in once to get the “Send the link again” option. Always open the newest email.",
   expiredLinkHashCleared: true,
   // Server-side sign-up (self-signup Edge Function).
-  selfSignupCall: [{"name": "self-signup", "email": "client@example.com", "fields": ["email", "first_name", "last_name", "password"]}],
+  selfSignupCall: [{"name": "self-signup", "email": "client@example.com", "fields": ["email", "first_name", "last_name", "page", "password"]}],
+  verifySignup: { almostDone: true, resendShown: true, app: false, pending: false },
+  verifyResend: { action: "resend_verify", msg: true },
   selfSignupPending: {"pending": true, "app": false, "gate": false},
   selfSignupDuplicateMsg: "An account with this email already exists. Choose “Already have an account? Sign in”, or “Forgot password?” to set a new password.",
   selfSignupRefusalMsg: "Please choose a password of at least 8 characters.",

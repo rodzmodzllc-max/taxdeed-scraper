@@ -1542,6 +1542,9 @@ export function createClient() {
         const res = (status, json) => ({ data: null, error: { name: "FunctionsHttpError", message: "Edge Function returned a non-2xx status code", context: { status, json: async () => json } } });
         if (name !== "self-signup" || !mode) return res(404, {});
         if (mode === "bad") return res(400, { error: "weak_password", message: "Please choose a password of at least 8 characters." });
+        // ?selfsignup=verify (migration 081 switch on): the account waits for its e-mail link.
+        if (mode === "verify" && body.action === "resend_verify") return { data: { ok: true, message: "If that account is waiting for confirmation, we sent a new link. Open the newest e-mail (check spam and promotions)." }, error: null };
+        if (mode === "verify") return { data: { ok: true, verify: true, sent: true }, error: null };
         // Same rule as supabase/functions/_shared/signup_password.js.
         const pw = typeof body.password === "string" ? body.password : "";
         if (!pw.trim()) return res(400, { error: "missing_password", message: "Enter a password for your new account." });

@@ -51,7 +51,7 @@ test("browser rule matches the server rule on every vector", () => {
 test("self-signup enforces the shared rule and never coerces a missing password into a string", () => {
   // Transport only in the handler; validation + creation in _shared/signup_request.js.
   assert.match(FN, /import \{ handleSignup \} from "\.\.\/_shared\/signup_request\.js";/);
-  assert.match(FN, /const result = await handleSignup\(body, \(attrs\) => admin\.auth\.admin\.createUser\(attrs\)\);/);
+  assert.match(FN, /const result = await handleSignup\(body, \(attrs\) => admin\.auth\.admin\.createUser\(attrs\),/);
   assert.equal((FN.match(/createUser\(/g) || []).length, 1, "createUser is reached only through handleSignup");
   assert.doesNotMatch(FN, /String\(body\.password/);
   assert.doesNotMatch(FN, /console\.\w+\([^)]*(password|body|email)\b/i, "no password, body or address in a log line");

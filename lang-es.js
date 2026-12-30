@@ -458,6 +458,7 @@ strings: {
 "Confirm password": "Confirmar contraseña",
 "Forgot password?": "¿Olvidó su contraseña?",
 "Resend confirmation email": "Reenviar el correo de confirmación",
+"Send the link again": "Enviar el enlace de nuevo",
 "How it works": "Cómo funciona",
 "Account created — awaiting approval.": "Cuenta creada: en espera de aprobación.",
 "The owner has been notified. You'll get access to the lists once your account is approved - no need to sign up again.": "Se avisó al propietario. Tendrá acceso a las listas cuando se apruebe su cuenta; no hace falta registrarse otra vez.",

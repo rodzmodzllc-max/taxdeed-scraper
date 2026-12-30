@@ -4896,8 +4896,9 @@ function signUpErrorText(error) {
 // network failed - the caller falls back to auth.signUp).
 async function serverSignUp(email, password, profile) {
   try {
-    const { data, error } = await sb.functions.invoke("self-signup", { body: { email, password, ...profile } });
-    if (!error && data && data.ok) return { ok: true };
+    const { data, error } = await sb.functions.invoke("self-signup", { body: { email, password, page: location.pathname, ...profile } });
+    // 2026-12-30: verify = the account waits for its e-mail link (migration 081 switch).
+    if (!error && data && data.ok) return { ok: true, verify: !!data.verify, sent: data.sent !== false };
     if (error) {
       const res = error.context;
       if (res && typeof res.status === "number" && res.status !== 404 && res.status < 500 && typeof res.json === "function") {
@@ -4921,7 +4922,7 @@ function isEmailRateLimit(error) {
 function signInErrorText(error) {
   const msg = String((error && error.message) || "");
   if (/email not confirmed/i.test(msg)) {
-    return "Your email address isn't confirmed yet. Open the confirmation link we emailed you (check spam / promotions), then sign in. Didn't get it? Use “Resend confirmation email” below.";
+    return "Your email address isn't confirmed yet. Open the link we emailed you (check spam / promotions) - it signs you in. Didn't get it? Use “Send the link again” below.";
   }
   if (/invalid login credentials/i.test(msg)) {
     return "Email or password is incorrect. If you just created your account, confirm your email first; otherwise use “Forgot password?”.";
@@ -4996,6 +4997,20 @@ if (authForm) {
       // the function itself cannot be reached does the browser fall back to
       // auth.signUp (confirmation e-mail).
       const viaFn = await serverSignUp(email, password, profile);
+      if (viaFn.ok && viaFn.verify) {
+        // "Verify your e-mail" (owner, 2026-12-30): no sign-in until the link is opened.
+        if (btn) btn.disabled = false;
+        setAuthMode("signin");
+        const em = document.getElementById("email"); if (em) em.value = email;
+        showResendConfirmation(true);
+        if (authMsg) {
+          authMsg.className = "auth-msg";
+          authMsg.textContent = viaFn.sent
+            ? `Almost done. We sent a link to ${email}. Open it to confirm your e-mail and you're in (check spam and promotions). It can take a minute.`
+            : `Your account is created, but the confirmation e-mail did not go out. Choose "Send the link again" below.`;
+        }
+        return;
+      }
       if (viaFn.ok) {
         const { error: signInError } = await sb.auth.signInWithPassword({ email, password });
         if (btn) btn.disabled = false;
@@ -5065,6 +5080,15 @@ if (resendConfirmBtn) resendConfirmBtn.addEventListener("click", async () => {
   }
   resendConfirmBtn.disabled = true;
   if (authMsg) { authMsg.className = "auth-msg"; authMsg.textContent = "Sending confirmation email"; }
+  // 2026-12-30: our own sender first (self-signup, no hourly cap); Supabase's only if it cannot be reached.
+  try {
+    const { data: r, error: fnErr } = await sb.functions.invoke("self-signup", { body: { action: "resend_verify", email, page: location.pathname } });
+    if (!fnErr && r && r.ok) {
+      resendConfirmBtn.disabled = false;
+      if (authMsg) { authMsg.className = "auth-msg"; authMsg.textContent = r.message || "If that account is waiting for confirmation, we sent a new link."; }
+      return;
+    }
+  } catch { /* fall back below */ }
   const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin + location.pathname } });
   resendConfirmBtn.disabled = false;
   if (authMsg) {
@@ -5104,7 +5128,7 @@ if (resendConfirmBtn) resendConfirmBtn.addEventListener("click", async () => {
   if (!authMsg) return;
   authMsg.className = "auth-msg err";
   authMsg.textContent = /expired|invalid/i.test(code + " " + desc)
-    ? "That email link has expired or was already used. To reset your password, enter your email below and choose Forgot password? to get a new link. If you were confirming a new account and already did, just sign in; otherwise sign in once to get the “Resend confirmation email” option. Always open the newest email."
+    ? "That email link has expired or was already used. To reset your password, enter your email below and choose Forgot password? to get a new link. If you were confirming a new account and already did, just sign in; otherwise sign in once to get the “Send the link again” option. Always open the newest email."
     : "That email link could not be used. Please sign in, or enter your email and choose Forgot password? to request a new link.";
 })();
 
