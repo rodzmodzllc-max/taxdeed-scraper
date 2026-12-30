@@ -308,7 +308,8 @@ var APPRAISER_HTTPS_HOSTS = ["www.pa.marion.fl.us", "www.leepa.org", "www.ccappr
 // 2026-12-16). The office's own new search has no link to one parcel, so the
 // link opens that search and says to enter the parcel number.
 // scripts/check_source_links.py carries the same replacement (test-pinned).
-var APPRAISER_MOVED_HOSTS = { "ira.property-appraiser.org": "https://search.property-appraiser.org/" };
+// 2026-12-30: St. Lucie's record-card links open empty for every parcel; its search page works.
+var APPRAISER_MOVED_HOSTS = { "ira.property-appraiser.org": "https://search.property-appraiser.org/", "apps.paslc.gov": "https://apps.paslc.gov/search-real-estate" };
 // 2026-12-27 (gap list item 4): where a record carries no appraiser link, the
 // county's own record page is opened by its parcel / account number - only
 // for counties whose deep link was opened with a real number and showed that
@@ -319,6 +320,29 @@ var APPRAISER_SEARCH = {
   "MN:Hennepin": { field: "parcel", strip: /\D/g, shape: /^\d{13}$/, url: "https://www16.co.hennepin.mn.us/pins/pidresult.jsp?pid=" },
   "MO:St. Louis City": { field: "parcel", shape: /^\d{11}$/, url: "https://www.stlouis-mo.gov/data/address-search/index.cfm?parcelid=" },
   "PA:Philadelphia": { field: "parcel", shape: /^\d{9}$/, url: "https://property.phila.gov/?p=" },
+  // Florida (owner live review 2026-12-30: "one click ... takes you to the property"): the
+  // appraiser's own parcel page, in the form each county's auction records already link to.
+  // Used only where the record carries no url_appraiser (Available lists, certificates).
+  "FL:Alachua": { field: "parcel", shape: /^\d{5}-\d{3}-\d{3}$/, url: "https://qpublic.schneidercorp.com/Application.aspx?AppID=1081&LayerID=26490&PageTypeID=4&PageID=10770&KeyValue=" },
+  "FL:Bay": { field: "parcel", shape: /^\d{5}-\d{3}-\d{3}$/, url: "https://qpublic.schneidercorp.com/application.aspx?AppID=834&LayerID=15170&PageTypeID=4&PageID=6825&KeyValue=" },
+  "FL:Brevard": { field: "parcel", shape: /^\d{6,8}$/, url: "https://www.bcpao.us/PropertySearch/#/account/" },
+  "FL:Charlotte": { field: "parcel", shape: /^\d{12}$/, url: "https://www.ccappraiser.com/Show_parcel.asp?acct=" },
+  "FL:Duval": { field: "parcel", strip: /\D/g, shape: /^\d{10}$/, url: "https://paopropertysearch.coj.net/Basic/Detail.aspx?RE=" },
+  "FL:Escambia": { field: "parcel", shape: /^[0-9A-Z]{16}$/, url: "https://www.escpa.org/cama/Detail_a.aspx?s=" },
+  "FL:Hillsborough": { field: "parcel", shape: /^\d{10}$/, url: "https://gis.hcpafl.org/propertysearch/#/search/basic/folio=" },
+  "FL:Lake": { field: "parcel", shape: /^\d{2}-\d{2}-\d{2}-[0-9A-Z]{12}$/, url: "https://lakecopropappr.com/property-details.aspx?ParcelID=" },
+  "FL:Lee": { field: "parcel", shape: /^\d{2}-\d{2}-\d{2}-[0-9A-Z]{2}-[0-9A-Z]{5}\.[0-9A-Z]{4}$/, url: "https://www.leepa.org/Scripts/PropertyQuery/PropertyQuery.aspx?STRAP=" },
+  "FL:Leon": { field: "parcel", strip: /\s/g, shape: /^[0-9A-Z]{13}$/, url: "https://www.leonpa.org/pt/Datalets/Datalet.aspx?mode=&UseSearch=no&pin=" },
+  "FL:Miami-Dade": { field: "parcel", strip: /\D/g, shape: /^\d{13}$/, url: "https://www.miamidade.gov/Apps/PA/propertysearch/#/?folio=" },
+  "FL:Orange": { field: "parcel", strip: /\D/g, shape: /^\d{15}$/, url: "https://ocpaweb.ocpafl.org/parcelsearch/Parcel%20ID/" },
+  "FL:Palm Beach": { field: "parcel", shape: /^\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{3}-\d{4}$/, url: "https://pbcpao.gov/Property/Details?parcelId=" },
+  "FL:Polk": { field: "parcel", strip: /\D/g, shape: /^\d{18}$/, url: "https://www.polkflpa.gov/CamaDisplay.aspx?OutputMode=Display&SearchType=RealEstate&Page=FindByID&ParcelID=" },
+  "FL:Putnam": { field: "parcel", shape: /^\d{2}-\d{2}-\d{2}-\d{4}-\d{4}-\d{4}$/, url: "https://apps.putnam-fl.com/pa/property/?type=api&parcel=" },
+  "FL:Sarasota": { field: "parcel", shape: /^\d{10}$/, url: "https://www.sc-pa.com/propertysearch/parcel/" },
+  // No working parcel page (Osceola moved, St. Lucie's opens empty): the county's search page, by name.
+  "FL:Osceola": { field: "parcel", search: true, shape: /\d/, url: "https://search.property-appraiser.org/" },
+  "FL:St. Lucie": { field: "parcel", search: true, shape: /\d/, url: "https://apps.paslc.gov/search-real-estate" },
+  "FL:Volusia": { field: "parcel", shape: /^\d{12}$/, url: "https://publicaccess.vcgov.org/volusia/search/CommonSearch.aspx?mode=REALPROP&UseSearch=no&altpin=" },
 };
 function appraiserSearchLink(p) {
   const rule = p && APPRAISER_SEARCH[(p.state || "") + ":" + (p.county || "")];
@@ -326,6 +350,7 @@ function appraiserSearchLink(p) {
   let id = String(p[rule.field] == null ? "" : p[rule.field]).trim();
   if (rule.strip) id = id.replace(rule.strip, "");
   if (!rule.shape.test(id)) return null;
+  if (rule.search) return { url: rule.url, label: "Appraiser (search by parcel number)", secure: true };
   return { url: rule.url + encodeURIComponent(id), label: "Appraiser", secure: true };
 }
 function appraiserLink(p) {
@@ -5483,9 +5508,10 @@ async function checkApprovalAndEnter(session) {
   // Who is viewing, for modules that do not import app.js (satellite-map.js:
   // the Google basemap is admin-only until the Google key's permits change,
   // owner 2026-11-03). Visibility only - nothing here grants data access.
-  window.__tdwIsAdmin = IS_ADMIN;
-  document.documentElement.dataset.viewer = IS_ADMIN ? "admin" : "customer";
-  window.dispatchEvent(new CustomEvent("tdw:viewer", { detail: { admin: IS_ADMIN } }));
+  // "View as a customer" (admin preview) gets the customer's look and cards too.
+  window.__tdwIsAdmin = isOperatorView();
+  document.documentElement.dataset.viewer = isOperatorView() ? "admin" : "customer";
+  window.dispatchEvent(new CustomEvent("tdw:viewer", { detail: { admin: isOperatorView() } }));
   // Same rule for the Source Publication Governance entry (visibility only -
   // openGovernance() refuses a non-admin and RLS admits admins only).
   const govItem = document.getElementById("governanceMenuItem");
@@ -6542,10 +6568,10 @@ function applyLedgerRows() {
   // unless they asked to see them. Admins always see them, labelled.
   REMNANT_COUNT = { auction: 0, laft: 0, certificate: 0 };
   ALL.forEach(p => { if (p.source in REMNANT_COUNT && isRemnant(p)) REMNANT_COUNT[p.source]++; });
-  if (!IS_ADMIN && !state.showRemnants) ALL = ALL.filter(p => !isRemnant(p));
+  if (!isOperatorView() && !state.showRemnants) ALL = ALL.filter(p => !isRemnant(p));
   // Owner live review 2026-12-30: a card with neither a street address nor a parcel
   // number gives a buyer nothing to look up. Customers do not see it; admins do.
-  if (!IS_ADMIN) ALL = ALL.filter(p => p.source === "certificate" || cardAddress(p) || hasParcel(p));
+  if (!isOperatorView()) ALL = ALL.filter(p => p.source === "certificate" || cardAddress(p) || hasParcel(p));
   extendCountyUniverse(ALL);
 }
 
@@ -10408,6 +10434,17 @@ function researchRowHtml(it) {
     <td data-label=""><button type="button" class="link-btn" data-action="researchremove" data-item="${esc(it.id)}">Remove</button></td>
   </tr>`;
 }
+// The card's status line without what the card already says (owner live review 2026-12-30:
+// "Auctions" twice and the sale date three times on one phone card): the list name is in
+// the facts line, and "sale scheduled <date>" is in the money line.
+function researchCardStatus(p) {
+  let st = String(officialStatusText(p) || "");
+  if (!p) return st;
+  const ledger = ledgerNavName(p.source);
+  if (ledger && st.startsWith(ledger + " · ")) st = st.slice(ledger.length + 3);
+  if (researchSaleText(p) && /^sale scheduled\b/i.test(st)) st = "";
+  return st;
+}
 function researchCardHtml(it) {
   const p = researchProp(it);
   const title = researchTitle(p);
@@ -10417,7 +10454,7 @@ function researchCardHtml(it) {
     <div class="rs-card-body">
       <h3 class="rs-card-title">${p ? researchOpenBtn(p, it, esc(title)) : `<span class="muted">${esc(title)}</span>`}</h3>
       ${facts ? `<p class="rs-card-facts"><span class="cty-dot" data-ledger="${esc(p.source)}"></span>${esc(facts)}</p>` : ""}
-      <p class="rs-card-status" data-official-status>${esc(officialStatusText(p))}</p>
+      ${(st => `<p class="rs-card-status" data-official-status${st ? "" : " hidden"}>${esc(st || officialStatusText(p))}</p>`)(researchCardStatus(p))}
       ${p && (researchPriceText(p) || researchSaleText(p)) ? `<p class="rs-card-money">${esc([researchPriceText(p), researchSaleText(p)].filter(Boolean).join(" · "))}</p>` : ""}
       ${researchNotesHtml(it)}
       <div class="rs-card-yours">${researchStateSelectHtml(it)}${it.note ? `<p class="rs-card-note">${esc(it.note.length > 120 ? it.note.slice(0, 120) + "…" : it.note)}</p>` : ""}
@@ -17475,7 +17512,9 @@ function watchChangesHtml(wc) {
   const here = new Set(ALL.map(p => p.id));
   const watched = [...allWatched].filter(id => here.has(id)).length;
   const elsewhere = allWatched.size - watched;
-  const scope = `${watched === 1 ? "saved property" : "saved properties"} in ${esc(STATE_INFO.name)}`;
+  // Counts saved properties AND the older hearts, so it says both (owner live review
+  // 2026-12-30: "your 4 saved properties" sat above "Saved properties 0/50").
+  const scope = `${watched === 1 ? "saved or hearted property" : "saved or hearted properties"} in ${esc(STATE_INFO.name)}`;
   const elsewhereNote = elsewhere ? ` ${elsewhere} more saved under another state ${elsewhere === 1 ? "is" : "are"} not compared here.` : "";
   if (!wc || !wc.since) {
     return `<div class="dash-empty">No earlier visit recorded in this browser yet${watched ? ` - ${watched} ${scope} noted now` : ""}.${elsewhereNote} Changes to sale date, opening bid, status or presence of your saved properties will be listed here on the next load.</div>
@@ -23954,7 +23993,16 @@ function openFavorites(k) {
 // unchanged; ONE tab strip (#savedTabs) moves to whichever of the three is
 // on screen, so its counts keep one id each.
 var SAVED_TABS = [["watchlist", "Properties", "gotoWatchlistCount"], ["saved", "Searches", "savedSearchCount"], ["research", "Research lists", "gotoResearchCount"]];
-function openSaved() { showPage("watchlist"); }
+// Saved opens where the person's things are (owner live review 2026-12-30: it opened on an
+// empty Properties tab while 198 research items waited): saved properties listed in this
+// state first, then research lists, then saved searches; Properties when nothing is saved.
+function openSaved() {
+  let props = 0, research = 0, searches = 0;
+  try { const here = new Set(ALL.map(p => p.id)); props = BIDLIST_ORDER.filter(id => here.has(id)).length; } catch { props = 0; }
+  try { research = RESEARCH && RESEARCH.items ? RESEARCH.items.length : 0; } catch { research = 0; }
+  try { searches = Number((document.getElementById("savedSearchCount") || {}).textContent) || 0; } catch { searches = 0; }
+  showPage(props ? "watchlist" : research ? "research" : searches ? "saved" : "watchlist");
+}
 function savedTabsEl() {
   let el = document.getElementById("savedTabs");
   if (el) return el;

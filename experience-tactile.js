@@ -217,6 +217,10 @@ function updateDeck() {
   const deckFocus = !!(ae && oldDeck.contains(ae));
   oldDeck.replaceWith(newDeck);
   oldCtl.replaceWith(newCtl);
+  const oldLinks = col.querySelector(".xpt-links"), newLinks = tmp.querySelector(".xpt-links");
+  if (oldLinks && newLinks) oldLinks.replaceWith(newLinks);
+  else if (oldLinks) oldLinks.remove();
+  else if (newLinks) newCtl.after(newLinks);
   const grid = stage.querySelector(".xpt-lot-grid"), newGrid = tmp.querySelector(".xpt-lot-grid");
   if (grid && newGrid && grid.children.length !== newGrid.children.length) grid.replaceWith(newGrid);
   else if (grid) grid.querySelectorAll(".xpt-mini").forEach(m => { const on = m.dataset.pid === S.deckId; m.classList.toggle("on", on); m.setAttribute("aria-current", String(on)); });
@@ -410,7 +414,7 @@ function auctionsHtml(rows, api) {
       </section>` : "";
   return `<div class="xpt-rail"><span class="xpt-caps xpt-rail-label"><span class="xpt-mono">${groups.length}</span> sale ${groups.length === 1 ? "day" : "days"}</span><div class="xpt-days" role="group" aria-label="Sale days">${rail}</div></div>
     <div class="xpt-auction-body${lotsGrid ? "" : " xpt-one-lot"}">
-      <div class="xpt-deck-col">${banner}${deck}
+      <div class="xpt-deck-col">${banner}${deck}${typeof api.cardLinks === "function" && lots[idx] ? `<div class="xpt-links">${api.cardLinks(lots[idx])}</div>` : ""}
         <p class="xpt-note">Open property shows the whole record. Tap the card to flip it for more facts. Every figure sits under the source's own label.</p>
       </div>
       ${lotsGrid}
