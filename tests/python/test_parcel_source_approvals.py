@@ -68,7 +68,8 @@ def test_register_records_both_sources_with_conditions():
                                                                                    # 2026-12-24: PASDA county layers (PA)
                                                                                    "pa_philadelphia_pwd_parcels", "pa_blair_pasda_parcels",
                                                                                    "pa_dauphin_pasda_parcels", "pa_erie_pasda_parcels",
-                                                                                   "pa_mercer_pasda_parcels", "pa_venango_pasda_parcels"}
+                                                                                   "pa_mercer_pasda_parcels", "pa_venango_pasda_parcels",
+                                                                                   "pa_monroe_pasda_parcels"}  # 2026-12-30
     for a in (reg[FL], reg[UT]):
         assert a.status == "APPROVED_WITH_CONDITIONS"
         assert a.dataset_scope and a.excluded_scope and a.permitted_activities and a.conditions

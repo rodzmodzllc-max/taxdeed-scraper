@@ -44,7 +44,8 @@ def test_rule_yields_no_key_for_other_shapes(value):
 # How each layer stores the synthetic PPIN above (read live per layer, 2026-12-09).
 STORED = {
     None: PPIN,                                       # the 16 digits as they are
-    "ppin_dot3": "1204567890123.456",                 # Mobile
+    "ppin_dot3": "1204567890123.456",                 # Mobile (until 2026-12-30)
+    "mobile_dot": "1204567890123.456",                # Mobile: sub-parcel without trailing zeros
     "ppin_dashed": "12-04-56-7-890-123.456",          # Madison
     "ppin_r1_spaced": "12 4 56 7 890 123.456",        # Shelby: one-digit range
     "ppin_q2_spaced": "12 04 56 07 890 123.456",      # Russell: two-digit quarter
@@ -79,7 +80,8 @@ def test_each_layer_is_cleared_and_scoped_like_maricopa(cfg):
                                                "improvement_value": "TotalImpValue", "market": "TotalValue"}}
     assert cfg.field_map == VALUES.get(cfg.source_id, {}) and cfg.row_source_ids == ("al_ador_transcripts",)
     assert not any(k in a.lower() for a in cfg.field_map.values() for k in ("owner", "mail", "name"))
-    width = {"ppin_r1_spaced": "al_ppin_r1", "ppin_q2_spaced": "al_ppin_q2"}
+    width = {"ppin_r1_spaced": "al_ppin_r1", "ppin_q2_spaced": "al_ppin_q2",
+             "mobile_dot": "al_mobile_ppin"}  # 2026-12-30: Mobile's own spelling (live 10/10)
     assert cfg.row_id_rule == width.get(cfg.query_spelling, "al_ador_ppin")
     assert cfg.id_rule == "digits" and cfg.id_query == "normalized" and cfg.query_spelling in STORED
     ok, why = P.enrichment_allowed(cfg)
@@ -90,6 +92,10 @@ def test_each_layer_is_cleared_and_scoped_like_maricopa(cfg):
 def test_query_asks_for_the_layer_spelling_of_the_row_key(cfg):
     (url,) = P.query_urls(cfg, cfg.counties[0], [CODE + PPIN + "0000", CODE + PPIN[:13]])
     where = parse_qs(urlparse(url).query)["where"][0]
+    if cfg.query_spelling == "mobile_dot":
+        # Mobile writes a 15-digit transcript number as the whole parcel, sub .000 (live 10/10, 2026-12-30).
+        assert where == f"{cfg.id_field} IN ('{PPIN[:13]}.000','{STORED[cfg.query_spelling]}')"
+        return
     assert where == f"{cfg.id_field} IN ('{STORED[cfg.query_spelling]}')"
 
 
@@ -102,7 +108,9 @@ def test_match_uses_the_row_rule_and_the_layer_rule(cfg):
             {"id": "b", "county": cfg.counties[0], "parcel": CODE + PPIN[:13]},
             {"id": "c", "county": cfg.counties[0], "parcel": CODE + "9" + PPIN[1:]}]
     got = {m.row_id: m.status for m in P.match_rows(cfg, rows, idx)}
-    assert got == {"a": "MATCHED", "b": "NO_IDENTIFIER", "c": "UNMATCHED"}
+    # Mobile reads a 15-digit number as the whole parcel (sub .000), a different parcel here.
+    b = "UNMATCHED" if cfg.row_id_rule == "al_mobile_ppin" else "NO_IDENTIFIER"
+    assert got == {"a": "MATCHED", "b": b, "c": "UNMATCHED"}
 
 
 def test_two_features_for_one_key_stay_ambiguous():

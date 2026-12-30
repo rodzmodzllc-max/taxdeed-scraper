@@ -62,6 +62,44 @@ def _al_ador_ppin(v: str) -> str:
     return d[2:18] if len(d) in (18, 19, 20, 22) and d[2:8] != "000000" else ""
 
 
+def _al_mobile_ppin(v: str) -> str:
+    """Mobile County AL (2026-12-30, read live): the Revenue Commission's layer writes
+    Parcel_Number as 13 digits, a dot and the sub-parcel WITHOUT its trailing zeros
+    ('2910283001027.02'); a whole parcel keeps '.000'. The key is those digits run
+    together (the layer side is rule 'digits'). A transcript's 15-digit number is a whole
+    parcel (sub .000), a 17-digit one carries a two-digit sub, an 18- to 22-digit one the
+    16-digit form. Nothing is guessed: any other length, or a placeholder, gives no key.
+    Live sample 2026-12-30: 10/10, 10/10 and 12/12 exact, one feature each."""
+    d = re.sub(r"\D", "", v)
+    if len(d) == 15:
+        base, sub = d[2:15], "000"
+    elif len(d) == 17:
+        base, sub = d[2:15], d[15:17]
+    else:
+        k = _al_ador_ppin(v)
+        if not k:
+            return ""
+        base, sub = k[:13], (k[13:].rstrip("0") or "000")
+    return "" if base[:6] == "000000" else base + sub
+
+
+_SAGINAW_CITY = re.compile(r"9(\d)-(\d)0-(\d)-(\d\d)-(\d)([0-9A-Z])(\d\d)-(\d{3})")
+
+
+def _mi_saginaw_city_pin(v: str) -> str:
+    """Saginaw County MI (2026-12-30, read live): the land bank writes City of Saginaw
+    parcels as 9b-c0-e-fg-hijk-lmn; the county layer's PIN spells the same parcel
+    'bc ehfg?jk lmn' ('90-10-0-50-1000-000' -> '01 0501 00000'), the sub letter i shown
+    as a blank when it is 0. Any other form is kept as written (exact). Live sample:
+    10/10 active, 12/12 closed and 80/80 random active rows, one feature each."""
+    u = v.strip().upper()
+    m = _SAGINAW_CITY.fullmatch(u)
+    if not m:
+        return u
+    b, c, e, fg, h, i, jk, lmn = m.groups()
+    return f"{b}{c} {e}{fg}{h}{' ' if i == '0' else i}{jk}{lmn}"
+
+
 # Deterministic identifier normalizations. Each is a pure function of the
 # string; none guesses, pads or re-derives an identifier.
 ID_RULES: dict[str, Callable[[str], str]] = {
@@ -98,6 +136,10 @@ ID_RULES: dict[str, Callable[[str], str]] = {
     # A ROW-side rule only (ParcelSourceConfig.row_id_rule): the county layers
     # publish the 16 digits themselves.
     "al_ador_ppin": lambda v: _al_ador_ppin(v),
+    # Mobile County's own spelling of the same parcel (see _al_mobile_ppin). ROW side.
+    "al_mobile_ppin": lambda v: _al_mobile_ppin(v),
+    # City of Saginaw land bank numbers in the county layer's PIN form (see _mi_saginaw_city_pin). ROW side.
+    "mi_saginaw_city_pin": lambda v: _mi_saginaw_city_pin(v),
     # Outlines in all states (2026-12-09). ROW-side rules for Alabama counties
     # whose layer writes the same parcel number in another width (each read
     # live and sample-matched 2026-12-09):
@@ -124,6 +166,8 @@ ID_RULES: dict[str, Callable[[str], str]] = {
 QUERY_SPELLINGS: dict[str, Callable[[str], str]] = {
     # 16 digits as NNNNNNNNNNNNN.NNN (Mobile County Revenue Commission's Parcel_Number)
     "ppin_dot3": lambda k: f"{k[:-3]}.{k[-3:]}" if len(k) > 3 else k,
+    # Mobile County AL (2026-12-30): 13 digits, a dot, the sub-parcel as the layer writes it
+    "mobile_dot": lambda k: f"{k[:13]}.{k[13:]}" if len(k) > 13 else k,
     # Outlines in all states (2026-12-09), each read live from the layer:
     # 16 digits as TT-RR-SS-Q-BBB-PPP.SSS (Madison County AL's ParcelNum)
     "ppin_dashed": lambda k: f"{k[0:2]}-{k[2:4]}-{k[4:6]}-{k[6]}-{k[7:10]}-{k[10:13]}.{k[13:16]}" if len(k) == 16 else k,

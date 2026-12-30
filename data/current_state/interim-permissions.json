@@ -2942,6 +2942,67 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv co_arapahoe_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "co_arapahoe_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv co_arapahoe_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "co_arapahoe_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv co_arapahoe_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "CO",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "co_arapahoe_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -6421,6 +6482,67 @@
    "dataset": "parcel_boundary_geometry",
    "effective_on": "2026-12-09",
    "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv la_orleans_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "LA",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "la_orleans_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv la_orleans_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "LA",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "la_orleans_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv la_orleans_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "LA",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "la_orleans_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
    "evidence_ref": "data/source_approvals.csv mi_battle_creek_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
    "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
    "expires_on": "2027-04-12",
@@ -9053,6 +9175,67 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv mo_jefferson_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "MO",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "mo_jefferson_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv mo_jefferson_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "MO",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "mo_jefferson_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv mo_jefferson_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "MO",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "mo_jefferson_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -12122,6 +12305,67 @@
    "operation": "store",
    "reviewer": "product owner (decision 2026-10-26: collect every property from every source; legal review to follow)",
    "source_id": "pa_pittsburgh_city_property",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv pa_schuylkill_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "pa_schuylkill_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv pa_schuylkill_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "pa_schuylkill_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv pa_schuylkill_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "PA",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "pa_schuylkill_county_parcels",
    "status": "OWNER_PERMISSION_REQUIRED"
   },
   {
@@ -18658,6 +18902,67 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv wy_albany_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "WY",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "wy_albany_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv wy_albany_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "WY",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "wy_albany_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv wy_albany_county_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-30)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "WY",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Yes outlines on all properties\"; \"Outlines in all states\")",
+   "source_id": "wy_albany_county_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -18736,12 +19041,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 948
+   "2027-04-12": 963
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 68
   },
-  "records": 948,
-  "sources": 223
+  "records": 963,
+  "sources": 228
  }
 }
