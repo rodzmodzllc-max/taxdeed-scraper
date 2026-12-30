@@ -270,6 +270,7 @@ _INCOMPLETE_CATEGORIES = {
     "ROWS_WITH_UNREAD": "PARSE_UNREAD_ROWS",
     "UNREAD_ROWS": "PARSE_UNREAD_ROWS",
     "PAGES_UNREAD": "PARSE_UNREAD_ROWS",
+    "UNMAPPED_FONT": "PARSE_UNREADABLE_DOCUMENT",
     "UNRECOGNISED_LAYOUT": "PARSE_NO_TABLE",
     "NO_LISTING_TABLE": "PARSE_NO_TABLE",
 }
@@ -345,7 +346,33 @@ def document_status(res: "TABLES.TableReadResult") -> tuple[str, str]:
         return EMPTY, "LIST_WITHOUT_OFFERED_ROWS"
     if _REDIRECT_NOTICE.search(res.text or ""):
         return EMPTY, "REDIRECT_NOTICE"
+    if not res.tables_used and cancelled_sale_notice(res.text):
+        return EMPTY, "SALE_CANCELLED_NOTICE"
+    if unmapped_font_text(res.text):
+        return INCOMPLETE, "UNMAPPED_FONT"
     return INCOMPLETE, "UNRECOGNISED_LAYOUT"
+
+
+# A sale document replaced by a one-line notice that the sale itself is
+# cancelled (PBFCM Jack, read 2026-12-30: "THE JANAURY 2027 JACK COUNTY SALE
+# HAS BEEN CANCELLED"). Nothing is offered at that sale: EMPTY. Only a SHORT
+# document with no table qualifies, so a list that marks one row cancelled
+# is never read as a cancelled sale.
+_CANCELLED_SALE = re.compile(r"\bSALE\b(?:\s+\S+){0,3}?\s+(?:HAS\s+BEEN|IS)\s+CANCEL+ED\b", re.I)
+CANCELLED_NOTICE_MAX_CHARS = 300
+
+
+def unmapped_font_text(text: str | None) -> bool:
+    """True when the PDF's text layer is glyph ids, not letters ('(cid:12)'
+    - a font without a Unicode map; PBFCM Jasper resale list, 2026-12-30).
+    Nothing in it can be read without OCR: unreadable, never a layout."""
+    t = text or ""
+    return len(t) >= 200 and sum(len(m) for m in re.findall(r"\(cid:\d+\)", t)) >= 0.5 * len(t)
+
+
+def cancelled_sale_notice(text: str | None) -> bool:
+    t = re.sub(r"\s+", " ", text or "").strip()
+    return 0 < len(t) <= CANCELLED_NOTICE_MAX_CHARS and bool(_CANCELLED_SALE.search(t))
 
 
 def rows_from_document(res, *, source_id: str, ledger: str, county: str, url: str,
