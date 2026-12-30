@@ -385,6 +385,7 @@ function auctionCard(p, api, i) {
     </div>
     ${gaps.length ? `<p class="xt-gaps"><b>Not on file:</b> ${gaps.map(g => api.esc(g)).join(" · ")}</p>` : ""}
     <div class="xt-actions">${openBtn(p, api)}${watchBtn(p, api)}</div>
+      ${typeof api.cardLinks === "function" ? api.cardLinks(p) : ""}
   </li>`;
 }
 
@@ -567,6 +568,7 @@ function availableCard(p, api, i, headTrail) {
       </div>
       ${headTrail && trail === headTrail ? "" : trail}
       <div class="xt-actions">${openBtn(p, api, "xt-btn-primary xt-sage")}${listingBtn(p, api)}${watchBtn(p, api)}</div>
+      ${typeof api.cardLinks === "function" ? api.cardLinks(p) : ""}
     </div>
   </article>`;
 }

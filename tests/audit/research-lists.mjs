@@ -68,7 +68,9 @@ const rowOf = (pg, pid) => pg.evaluate(id => {
   check('cardsViewSwitch', n >= 2, n);
   await pg.close();
   const ph = await open('index.html?profile=admin&deals=1#/research', { width: 390, height: 844 });
-  await ph.click('[data-action="researchlist"][data-list="dl-av"]');
+  // Phones pick the list from a drop-down (owner live review 2026-12-30), not a row of tabs.
+  check('listPickerOnPhone', await ph.locator('#researchListPick').isVisible(), null);
+  await ph.selectOption('#researchListPick', 'dl-av');
   await ph.waitForTimeout(1000);
   const m = await ph.evaluate(() => ({ cards: document.querySelectorAll('#pageResearch .research-card').length, table: !!document.querySelector('#pageResearch .research-table'), over: document.documentElement.scrollWidth > window.innerWidth + 1 }));
   check('cardsDefaultOnPhone', m.cards >= 2 && !m.table, m);

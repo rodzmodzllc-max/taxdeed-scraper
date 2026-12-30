@@ -582,7 +582,8 @@ html[data-experience="terrain"] .county-now .cnb-list{border-radius:0 0 14px 14p
    properties used to take a whole row for one card. The counties now sit in
    the same column grid as the cards: each spans as many columns as it has
    cards (up to the row), so small counties sit side by side, in list order. */
-.xp-terrain .xt-stories{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.xp-terrain .xt-stories{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;grid-auto-flow:row dense}
+/* dense (owner 2026-12-30, Bay County half a row then empty): a later small county fills the gap a big county left. */
 .xp-terrain .xt-story{--span:1;grid-column:span var(--span);min-width:0}
 .xp-terrain .xt-stories .xt-story .xt-rail{grid-template-columns:repeat(var(--span),minmax(0,1fr))}
 @container xt (min-width:600px){

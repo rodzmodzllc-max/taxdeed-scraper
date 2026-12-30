@@ -217,7 +217,7 @@ def test_s02_sign_up_never_asks_for_approval_or_a_role():
     assert 'PROFILE_FIELDS = Object.freeze(["first_name", "last_name"]);' in req
     assert 'OPTIONAL_PROFILE_FIELDS = Object.freeze(["address", "company", "phone"]);' in req
     assert "email_confirm: true, user_metadata: v.meta" in req
-    assert "handleSignup(body, (attrs) => admin.auth.admin.createUser(attrs))" in fn
+    assert "handleSignup(body, (attrs) => admin.auth.admin.createUser(attrs)," in fn
     for src in (fn, req):
         code = "\n".join(l for l in src.splitlines() if not l.strip().startswith("//"))
         for word in ("approved", "is_admin", "app_metadata"):
