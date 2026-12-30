@@ -2464,7 +2464,8 @@ await fpFailPage.close();
       states: sel('cpState'), state: (document.getElementById('cpState') || {}).value || null,
       county: (document.getElementById('cpCounty') || {}).value || null,
       cards: b.querySelectorAll('.cp-card').length,
-      first: b.querySelector('.cp-card') ? b.querySelector('.cp-card').innerText.replace(/\s+/g, ' ').trim() : null,
+      // the fixture's sale dates are relative to today: compare the card without its date
+      first: b.querySelector('.cp-card') ? b.querySelector('.cp-card').innerText.replace(/\s+/g, ' ').trim().replace(/Sale [A-Z][a-z]{2} \d{1,2}, \d{4}/, 'Sale <date>') : null,
       count: (document.getElementById('cpCount') || {}).textContent || null,
       button: (document.getElementById('cpSignup') || {}).textContent || null,
       noLinksOrImages: !b.querySelector('a, img, iframe'),
@@ -8482,6 +8483,37 @@ await big.press('#globalSearchInput', 'Enter');
   await ft.close();
 }
 
+// --- Built features behind Admin > Features switches (2026-12-29, migration 078). Without 078
+// (the stub's default) every switched feature is off and nothing new shows; ?uif= turns some on. ---
+{
+  const probe = pg => pg.evaluate(() => ({
+    cardLinks: document.querySelectorAll('#main .prop-card .card-links').length,
+    cardLinkLabels: [...(document.querySelector('#main .prop-card .card-links') || { querySelectorAll: () => [] }).querySelectorAll('a')].map(a => a.textContent.trim()),
+    cardLinksNewTab: [...document.querySelectorAll('#main .prop-card .card-links a')].every(a => a.target === '_blank' && /noopener/.test(a.rel)),
+    lastChecked: document.querySelectorAll('#main .prop-card .last-checked').length,
+    testTags: document.querySelectorAll('.feature-test-tag').length,
+  }));
+  const off = await newPage({ viewport: { width: 1400, height: 900 } });
+  await off.goto(BASE_URL + '#/lands', { waitUntil: 'networkidle' }); await off.waitForTimeout(600);
+  results.uiFeaturesOffByDefault = await probe(off);
+  await off.close();
+  const on = await newPage({ viewport: { width: 1400, height: 900 } });
+  await on.goto(BASE_URL + '?uif=card_links:on,last_checked_line:on,research_links_open:on,directions_button:on,change_history:test#/lands', { waitUntil: 'networkidle' }); await on.waitForTimeout(700);
+  const c = await probe(on);
+  results.uiFeaturesCardsOn = { cardLinks: c.cardLinks > 0, hasZillow: c.cardLinkLabels.includes('Zillow'), newTab: c.cardLinksNewTab, noTestTagForCustomers: c.testTags === 0 };
+  const firstPid = await on.evaluate(() => (document.querySelector('#main .prop-card[data-pid]') || {}).dataset?.pid || null);
+  if (firstPid) {
+    await on.click(`#main .prop-card[data-pid="${firstPid}"] [data-action="viewdetails"]`).catch(() => {});
+    await on.waitForTimeout(700);
+  }
+  results.uiFeaturesDetailOn = await on.evaluate(() => {
+    const q = document.querySelector('#detailModal:not([hidden]) .detail-quick, #detailPanel .detail-quick');
+    return { quickRow: !!q, links: q ? q.querySelectorAll('.detail-quick-links a.quick-link').length > 1 : false,
+      directions: q ? [...q.querySelectorAll('a')].some(a => /google\.com\/maps\/dir/.test(a.href)) : false };
+  });
+  await on.close();
+}
+
 await browser.close();
 
 // ============================================================
@@ -8685,7 +8717,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}},
-  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v301"]},
+  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v303"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -10047,6 +10079,9 @@ const EXPECTED = {
   pfUpload: {"bucket": "avatars", "path": true, "type": "image/webp", "headerImg": true, "saved": true},
   pfUploadRefusesText: true,
   pfPhoneFits: true,
+  uiFeaturesOffByDefault: {"cardLinks": 0, "cardLinkLabels": [], "cardLinksNewTab": true, "lastChecked": 0, "testTags": 0},  // 2026-12-29: switches off without 078
+  uiFeaturesCardsOn: {"cardLinks": true, "hasZillow": true, "newTab": true, "noTestTagForCustomers": true},
+  uiFeaturesDetailOn: {"quickRow": true, "links": true, "directions": true},
   helpSearch: {"all": true, "priceFewer": true, "priceCount": true, "nothing": true, "faq": 8, "mail": true, "report": true, "suggest": true},
   siteFooter: Object.fromEntries(['#/lands', '#/map', '#/learn'].map(h => [h, {"visible": true, "links": ["TAXACQ=#/dashboard", "=https://www.facebook.com/profile.php?id=61596716684328", "=https://www.youtube.com/@taxacq", "=https://x.com/Taxacq", "=https://www.instagram.com/taxacq/", "How it works=#/help?topic=how", "New this week=/listings/new-this-week", "Free county guides=/guides/", "Lessons and classes=#/learn", "State-by-state rules=#/rules", "Contact us=#/help?topic=contact", "List your company=list-your-company.html", "About=#/help?topic=about", "Terms=terms.html", "Privacy=privacy.html", "Acceptable Use=acceptable-use.html", "Source & research disclaimer=source-disclaimer.html", "Data sources=data-sources.html", "Education disclaimer=education-disclaimer.html", "Listings & partners=partner-disclosure.html", "Copyright=copyright.html", "Accessibility=accessibility.html", "Florida=index.html", "Texas=tx.html", "Louisiana=la.html", "Michigan=mi.html", "South Carolina=sc.html", "Colorado=co.html", "Wisconsin=wi.html", "Missouri=mo.html", "Oklahoma=ok.html", "Pennsylvania=pa.html", "Minnesota=mn.html", "Tennessee=tn.html", "Arizona=az.html", "Alabama=al.html"], "fine": true}])),
   legal_privacy: {"status": 200, "h1": "Privacy Policy", "updated": true},
@@ -10069,7 +10104,7 @@ const EXPECTED = {
   // See listings before you sign up (2026-12-29, migration 075): hidden until the function exists or on any error.
   countyPreviewAbsent: {"hidden": true, "visible": false, "title": "See listings before you sign up", "states": [], "state": null, "county": null, "cards": 0, "first": null, "count": null, "button": "Sign up free to see them all", "noLinksOrImages": true, "signInShown": true, "pageFits": true},
   countyPreviewAbsentCalls: [["get_public_preview_counties", "PGRST202"]],
-  countyPreviewOn: {"hidden": false, "visible": true, "title": "See listings before you sign up", "states": ["FL", "TX", "LA", "AL"], "state": "FL", "county": "Alachua", "cards": 1, "first": "Auction · Sale Jan 1, 2027 $5,000 Opening bid House", "count": "Showing 1 of 2 listings in Alachua County", "button": "Sign up free to see them all", "noLinksOrImages": true, "signInShown": true, "pageFits": true},
+  countyPreviewOn: {"hidden": false, "visible": true, "title": "See listings before you sign up", "states": ["FL", "TX", "LA", "AL"], "state": "FL", "county": "Alachua", "cards": 1, "first": "Auction · Sale <date> $5,000 Opening bid House", "count": "Showing 1 of 2 listings in Alachua County", "button": "Sign up free to see them all", "noLinksOrImages": true, "signInShown": true, "pageFits": true},
   countyPreviewColumns: ["ledger,state,county,sale_date,availability,amount,amount_kind,acreage,land_use,total_count"],
   countyPreviewArgs: [{"p_state": "FL", "p_county": "Alachua"}],
   countyPreviewOtherState: {"state": "TX", "county": "Atascosa", "cards": 1, "count": "Showing 1 of 1 listing in Atascosa County"},

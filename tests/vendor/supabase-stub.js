@@ -1585,6 +1585,18 @@ export function createClient() {
       // read failure. ?boundarydelay=ms delays the answer.
       // Marketing funnel (migrations 071 / 072). ?funnel=1 "applies" them: FIXTURE rows
       // for two weeks and three refs. Without it the function is missing (PGRST202).
+      // Feature switches (migration 078). ?uif=card_links:on,directions_button:test "applies" 078 with
+      // those switches; without it the function is missing (PGRST202) and every switched feature is off.
+      if (fnName === "get_ui_features") {
+        const uif = new URLSearchParams(location.search).get("uif");
+        if (uif === null) return { data: null, error: { message: "Could not find the function public.get_ui_features in the schema cache", code: "PGRST202" } };
+        const out = {};
+        uif.split(",").filter(Boolean).forEach(kv => { const [k, v] = kv.split(":"); if (k) out[k] = v || "on"; });
+        return { data: out, error: null };
+      }
+      if (fnName === "admin_set_ui_feature" || fnName === "admin_competitor_prices" || fnName === "admin_load_competitor_prices") {
+        return { data: null, error: { message: `Could not find the function public.${fnName} in the schema cache`, code: "PGRST202" } };
+      }
       if (fnName === "admin_ref_funnel") {
         if (new URLSearchParams(location.search).get("funnel") !== "1") return { data: null, error: { message: "Could not find the function public.admin_ref_funnel(p_weeks) in the schema cache", code: "PGRST202" } };
         if (!stubCallerIsAdmin()) return { data: null, error: { message: "admins only", code: "42501" } };
