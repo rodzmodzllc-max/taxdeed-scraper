@@ -308,7 +308,9 @@ var APPRAISER_HTTPS_HOSTS = ["www.pa.marion.fl.us", "www.leepa.org", "www.ccappr
 // 2026-12-16). The office's own new search has no link to one parcel, so the
 // link opens that search and says to enter the parcel number.
 // scripts/check_source_links.py carries the same replacement (test-pinned).
-var APPRAISER_MOVED_HOSTS = { "ira.property-appraiser.org": "https://search.property-appraiser.org/" };
+var APPRAISER_MOVED_HOSTS = { "ira.property-appraiser.org": "https://search.property-appraiser.org/",
+  // 2026-12-30: St. Lucie's record-card links open empty for every parcel; its search page works.
+  "apps.paslc.gov": "https://apps.paslc.gov/search-real-estate" };
 // 2026-12-27 (gap list item 4): where a record carries no appraiser link, the
 // county's own record page is opened by its parcel / account number - only
 // for counties whose deep link was opened with a real number and showed that
@@ -319,6 +321,29 @@ var APPRAISER_SEARCH = {
   "MN:Hennepin": { field: "parcel", strip: /\D/g, shape: /^\d{13}$/, url: "https://www16.co.hennepin.mn.us/pins/pidresult.jsp?pid=" },
   "MO:St. Louis City": { field: "parcel", shape: /^\d{11}$/, url: "https://www.stlouis-mo.gov/data/address-search/index.cfm?parcelid=" },
   "PA:Philadelphia": { field: "parcel", shape: /^\d{9}$/, url: "https://property.phila.gov/?p=" },
+  // Florida (owner live review 2026-12-30: "one click ... takes you to the property"): the
+  // appraiser's own parcel page, in the form each county's auction records already link to.
+  // Used only where the record carries no url_appraiser (Available lists, certificates).
+  "FL:Alachua": { field: "parcel", shape: /^\d{5}-\d{3}-\d{3}$/, url: "https://qpublic.schneidercorp.com/Application.aspx?AppID=1081&LayerID=26490&PageTypeID=4&PageID=10770&KeyValue=" },
+  "FL:Bay": { field: "parcel", shape: /^\d{5}-\d{3}-\d{3}$/, url: "https://qpublic.schneidercorp.com/application.aspx?AppID=834&LayerID=15170&PageTypeID=4&PageID=6825&KeyValue=" },
+  "FL:Brevard": { field: "parcel", shape: /^\d{6,8}$/, url: "https://www.bcpao.us/PropertySearch/#/account/" },
+  "FL:Charlotte": { field: "parcel", shape: /^\d{12}$/, url: "https://www.ccappraiser.com/Show_parcel.asp?acct=" },
+  "FL:Duval": { field: "parcel", strip: /\D/g, shape: /^\d{10}$/, url: "https://paopropertysearch.coj.net/Basic/Detail.aspx?RE=" },
+  "FL:Escambia": { field: "parcel", shape: /^[0-9A-Z]{16}$/, url: "https://www.escpa.org/cama/Detail_a.aspx?s=" },
+  "FL:Hillsborough": { field: "parcel", shape: /^\d{10}$/, url: "https://gis.hcpafl.org/propertysearch/#/search/basic/folio=" },
+  "FL:Lake": { field: "parcel", shape: /^\d{2}-\d{2}-\d{2}-[0-9A-Z]{12}$/, url: "https://lakecopropappr.com/property-details.aspx?ParcelID=" },
+  "FL:Lee": { field: "parcel", shape: /^\d{2}-\d{2}-\d{2}-[0-9A-Z]{2}-[0-9A-Z]{5}\.[0-9A-Z]{4}$/, url: "https://www.leepa.org/Scripts/PropertyQuery/PropertyQuery.aspx?STRAP=" },
+  "FL:Leon": { field: "parcel", strip: /\s/g, shape: /^[0-9A-Z]{13}$/, url: "https://www.leonpa.org/pt/Datalets/Datalet.aspx?mode=&UseSearch=no&pin=" },
+  "FL:Miami-Dade": { field: "parcel", strip: /\D/g, shape: /^\d{13}$/, url: "https://www.miamidade.gov/Apps/PA/propertysearch/#/?folio=" },
+  "FL:Orange": { field: "parcel", strip: /\D/g, shape: /^\d{15}$/, url: "https://ocpaweb.ocpafl.org/parcelsearch/Parcel%20ID/" },
+  "FL:Palm Beach": { field: "parcel", shape: /^\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{3}-\d{4}$/, url: "https://pbcpao.gov/Property/Details?parcelId=" },
+  "FL:Polk": { field: "parcel", strip: /\D/g, shape: /^\d{18}$/, url: "https://www.polkflpa.gov/CamaDisplay.aspx?OutputMode=Display&SearchType=RealEstate&Page=FindByID&ParcelID=" },
+  "FL:Putnam": { field: "parcel", shape: /^\d{2}-\d{2}-\d{2}-\d{4}-\d{4}-\d{4}$/, url: "https://apps.putnam-fl.com/pa/property/?type=api&parcel=" },
+  "FL:Sarasota": { field: "parcel", shape: /^\d{10}$/, url: "https://www.sc-pa.com/propertysearch/parcel/" },
+  // No working parcel page (Osceola moved, St. Lucie's opens empty): the county's search page, by name.
+  "FL:Osceola": { field: "parcel", search: true, shape: /\d/, url: "https://search.property-appraiser.org/" },
+  "FL:St. Lucie": { field: "parcel", search: true, shape: /\d/, url: "https://apps.paslc.gov/search-real-estate" },
+  "FL:Volusia": { field: "parcel", shape: /^\d{12}$/, url: "https://publicaccess.vcgov.org/volusia/search/CommonSearch.aspx?mode=REALPROP&UseSearch=no&altpin=" },
 };
 function appraiserSearchLink(p) {
   const rule = p && APPRAISER_SEARCH[(p.state || "") + ":" + (p.county || "")];
@@ -326,6 +351,7 @@ function appraiserSearchLink(p) {
   let id = String(p[rule.field] == null ? "" : p[rule.field]).trim();
   if (rule.strip) id = id.replace(rule.strip, "");
   if (!rule.shape.test(id)) return null;
+  if (rule.search) return { url: rule.url, label: "Appraiser (search by parcel number)", secure: true };
   return { url: rule.url + encodeURIComponent(id), label: "Appraiser", secure: true };
 }
 function appraiserLink(p) {
