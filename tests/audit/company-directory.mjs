@@ -98,10 +98,10 @@ const vp = { width: 390, height: 844 };
   check('sponsored-is-marked', /Statewide Attorney Sponsored/.test(h.first) && h.marks === 1 && /Sponsored companies pay TAXACQ/.test(h.t), h);
   await pg.context().close();
 }
-{ // Before migration 055: no group, no link, no admin box, nothing breaks.
+{ // Before migration 055: no group, no link, no admin box, nothing breaks. Four roles in Florida: Money to buy it (finish-partners.json) + title, attorney, surveyor.
   let pg = await open(BASE + '#/lands', vp);
   const h = await pg.evaluate(async () => { const d = document.createElement('div'); d.innerHTML = await window.__tdwClosingHelp({ state: 'FL', county: 'Citrus', source: 'laft' }); return { listed: d.querySelector('.ch-listed').innerHTML, roles: d.querySelectorAll('.ch-role').length }; });
-  check('before-the-migration-app', h.listed === '' && h.roles === 3 && !pg.errs.length, h);
+  check('before-the-migration-app', h.listed === '' && h.roles === 4 && !pg.errs.length, h);
   await pg.context().close();
   pg = await open(root + 'admin.html?profile=admin#attention', vp);
   check('before-the-migration-admin', (await pg.innerHTML('#adminCompanies')) === '' && !pg.errs.length, pg.errs);
