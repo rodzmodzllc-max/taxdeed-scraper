@@ -46,14 +46,23 @@ const look = async pg => {
 {
   const pg = await open('index.html#/auctions', { stored: 'classic' });
   const r = await look(pg);
-  check('storedClassicKept', r.experience === 'classic' && !r.ready, r);
+  // Owner 2026-12-30: Merged is the only look for customers; Classic stays an admin option.
+  check('storedClassicIgnoredForCustomers', r.experience === 'merged', r);
   await pg.context().close();
 }
 // 3. A ?look=classic link still wins over the default.
 {
   const pg = await open('index.html?look=classic#/lands');
   const r = await look(pg);
-  check('lookLinkWins', r.experience === 'classic', r);
+  check('lookLinkIgnoredForCustomers', r.experience === 'merged', r);
+  await pg.context().close();
+}
+// 3b. An admin who picked Classic keeps it (Classic is the owner's own view).
+{
+  const pg = await open('index.html?profile=admin#/auctions', { stored: 'classic' });
+  await pg.waitForTimeout(1500);
+  const r = await look(pg);
+  check('adminKeepsClassic', r.experience === 'classic', r);
   await pg.context().close();
 }
 // 4. An unknown default falls back to Classic (never a blank stage).
