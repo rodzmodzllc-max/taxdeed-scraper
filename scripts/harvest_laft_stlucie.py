@@ -76,7 +76,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 import laft_status as _LS  # noqa: E402 - permission gate
-from laft_status import StatusRecorder, describe_exception
+from laft_status import CategorizedError, StatusRecorder, describe_exception
 
 HERE = Path(__file__).resolve().parent
 OUT_DIR = HERE / "../out"
@@ -116,23 +116,71 @@ def harvest() -> list[dict]:
     return harvest_with_outcome()[0]
 
 
+# One more attempt after a timeout (2026-12-30): the 2026-12-30 09:57 UTC run
+# FAILED with "Page.click: Timeout 10000ms exceeded" waiting for the "Lands
+# Available" link, while the 2026-12-28 and 2026-12-29 runs read the list
+# COMPLETE - a slow page, not a layout change. A page the site refuses
+# (HTTP 403 / the CDN's "Access Denied" page, which this host answers some
+# networks) is NEVER retried or worked around: it is reported as blocked.
+ATTEMPTS = 2
+RETRY_PAUSE_SECONDS = 20
+LINK_TIMEOUT_MS = 25_000
+
+
+def blocked_page(status: int | None, title: str) -> bool:
+    """True when the site refused the request (HTTP 403, or the CDN's
+    "Access Denied" page) - a block to report, not something to retry."""
+    return status == 403 or "access denied" in (title or "").lower()
+
+
+def _read_once(p) -> str:
+    browser = p.chromium.launch()
+    page = browser.new_page(user_agent=UA)
+    try:
+        resp = page.goto(BASE_URL, timeout=30_000, wait_until="load")
+        status = resp.status if resp is not None else None
+        title = page.title()
+        if blocked_page(status, title):
+            raise CategorizedError("TRANSPORT_HTTP_403_BLOCKED",
+                                   f"search page answered HTTP {status} ({title!r}) - blocked by the site, not retried")
+        # Activate the "Lands Available" search option first - see
+        # module docstring. Its own search-criteria panel (and correct
+        # search-button behavior) depends on this being clicked first,
+        # the same class of dependency confirmed for Pioneer.
+        try:
+            page.click(LANDS_AVAILABLE_LINK_SELECTOR, timeout=LINK_TIMEOUT_MS)
+        except Exception as exc:  # noqa: BLE001 - say which page was showing
+            print(f"    'Lands Available' link not found; page HTTP {status}, title {title!r}", flush=True)
+            raise exc
+        page.wait_for_selector(SEARCH_BUTTON_SELECTOR, state="visible", timeout=10_000)
+        page.click(SEARCH_BUTTON_SELECTOR, timeout=10_000)
+        page.wait_for_load_state("load", timeout=30_000)
+        return page.content()
+    finally:
+        browser.close()
+
+
+def read_with_retry(reader, *, attempts: int = ATTEMPTS, pause: float = RETRY_PAUSE_SECONDS, sleep=None) -> str:
+    """reader() -> page HTML. A timeout gets one more try after `pause`
+    seconds; a block (CategorizedError) or any other error is raised at once."""
+    import time
+    sleep = sleep or time.sleep
+    for attempt in range(1, attempts + 1):
+        try:
+            return reader()
+        except CategorizedError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - only timeouts are retried
+            if attempt >= attempts or "timeout" not in type(exc).__name__.lower():
+                raise
+            print(f"    attempt {attempt} timed out ({type(exc).__name__}); trying once more in {pause:.0f}s", flush=True)
+            sleep(pause)
+    raise RuntimeError("unreachable")
+
+
 def harvest_with_outcome() -> tuple[list[dict], dict]:
     with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page(user_agent=UA)
-        try:
-            page.goto(BASE_URL, timeout=30_000, wait_until="load")
-            # Activate the "Lands Available" search option first - see
-            # module docstring. Its own search-criteria panel (and correct
-            # search-button behavior) depends on this being clicked first,
-            # the same class of dependency confirmed for Pioneer.
-            page.click(LANDS_AVAILABLE_LINK_SELECTOR, timeout=10_000)
-            page.wait_for_selector(SEARCH_BUTTON_SELECTOR, state="visible", timeout=10_000)
-            page.click(SEARCH_BUTTON_SELECTOR, timeout=10_000)
-            page.wait_for_load_state("load", timeout=30_000)
-            html = page.content()
-        finally:
-            browser.close()
+        html = read_with_retry(lambda: _read_once(p))
     return _parse_results_with_outcome(html)
 
 

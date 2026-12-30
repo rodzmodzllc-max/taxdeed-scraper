@@ -342,6 +342,64 @@ def test_stlucie01_outcomes(tmp_path):
     assert rec.entries[-1].status == "EMPTY" and rec.entries[-1].empty_signal == "empty_table"
 
 
+class TimeoutError_(Exception):  # Playwright's TimeoutError, by name
+    pass
+
+
+TimeoutError_.__name__ = "TimeoutError"
+
+
+def test_stlucie02_a_timeout_gets_one_more_try_then_reads():
+    calls, sleeps = [], []
+
+    def reader():
+        calls.append(1)
+        if len(calls) == 1:
+            raise TimeoutError_("Page.click: Timeout 10000ms exceeded.")
+        return "<html>ok</html>"
+
+    assert stlucie.read_with_retry(reader, sleep=sleeps.append) == "<html>ok</html>"
+    assert len(calls) == 2 and sleeps == [stlucie.RETRY_PAUSE_SECONDS]
+
+
+def test_stlucie03_two_timeouts_fail_and_other_errors_are_not_retried():
+    calls = []
+
+    def always_times_out():
+        calls.append(1)
+        raise TimeoutError_("slow")
+
+    with pytest.raises(TimeoutError_):
+        stlucie.read_with_retry(always_times_out, sleep=lambda s: None)
+    assert len(calls) == stlucie.ATTEMPTS == 2
+
+    calls.clear()
+
+    def broken():
+        calls.append(1)
+        raise ValueError("layout")
+
+    with pytest.raises(ValueError):
+        stlucie.read_with_retry(broken, sleep=lambda s: None)
+    assert len(calls) == 1
+
+
+def test_stlucie04_a_blocked_page_is_reported_never_retried(tmp_path):
+    assert stlucie.blocked_page(403, "Access Denied")
+    assert stlucie.blocked_page(200, "Access Denied")
+    assert not stlucie.blocked_page(200, "Tribute Web")
+    calls = []
+
+    def blocked():
+        calls.append(1)
+        raise ls.CategorizedError("TRANSPORT_HTTP_403_BLOCKED", "blocked")
+
+    with pytest.raises(ls.CategorizedError) as err:
+        stlucie.read_with_retry(blocked, sleep=lambda s: None)
+    assert len(calls) == 1
+    assert ls.describe_exception(err.value)[0] == "TRANSPORT_HTTP_403_BLOCKED"
+
+
 def test_hillsborough01_outcomes(tmp_path):
     rows, out = hills._parse_results_with_outcome(["File #", "Folio #", "Opening Bid"], [["F1", "P1", "$9.00"], ["F1", "P1", "$9.00"]], "")
     assert len(rows) == 1 and rows[0]["bid_kind"] == "OPENING_BID" and out["grid_rendered"] is True
