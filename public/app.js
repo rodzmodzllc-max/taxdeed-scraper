@@ -4791,7 +4791,7 @@ if (authForm) {
       if (authMsg) { authMsg.className = "auth-msg"; authMsg.textContent = "Creating account"; }
       // 2026-12-30: the first-touch ref, landing page and first-seen time go with the sign-up
       // (user_metadata), so the ref survives a confirmation link opened in another browser.
-      const profile = Object.assign({ first_name: firstName, last_name: lastName }, firstTouchSignupData());
+      const profile = { first_name: firstName, last_name: lastName, ...firstTouchSignupData() };
       // 2026-10-04: sign-up goes through the self-signup Edge Function
       // (supabase/functions/self-signup), which creates the account already
       // confirmed and sends NO e-mail - Supabase's built-in sender allows only
