@@ -1651,7 +1651,7 @@
      "observed_on": "2026-12-08",
      "office": "Brevard County Clerk of Court - Tax Deed Clerks (Titusville office)",
      "path_type": "phone_mail",
-     "source_id": "fl_laft_pdfs",
+     "source_id": "fl_laft_realtdm",
      "source_title": "Tax Deeds & Auctions | Brevard County Clerk of Court",
      "steps": "Review the List of Lands Available (the Clerk's PDF list) | Request the current purchase amount in writing: e-mail taxdeedclerks@brevardclerk.us, fax (321) 637-7792, or mail to PO Box 219, Titusville, FL 32781-0219, Attn: Tax Deed Clerks | Allow up to 30 days for the purchase amount (the amounts shown online are not the current amount) | Pay by cash, cashier's check or money order at the Titusville office - payments are accepted there only; first come, first served"
     },
@@ -1883,15 +1883,15 @@
      "version": "1"
     },
     {
-     "changed_on": "2026-12-08",
+     "changed_on": "2026-12-30",
      "county": "Brevard",
      "depends_on": "scripts/purchase_path_engine.py resolve(): the evidence row is the acquisition record carried onto every active row of the unit (otc_provenance.acquisition) and the county's VERIFIED acquisition-evidence status (public/acquisition-evidence.json)",
-     "evidence": "data/purchase_path_evidence.csv: FL/fl_laft_pdfs/Brevard (phone_mail; review_state verified)",
+     "evidence": "data/purchase_path_evidence.csv: FL/fl_laft_realtdm/Brevard (phone_mail; review_state verified)",
      "implementation_status": "IMPLEMENTED",
      "kind": "PROCEDURE",
      "ledger": "AVAILABLE",
      "office": "Brevard County Clerk of Court - Tax Deed Clerks (Titusville office)",
-     "related_sources": "fl_laft_pdfs",
+     "related_sources": "fl_laft_realtdm",
      "scope": "county",
      "source_title": "Tax Deeds & Auctions | Brevard County Clerk of Court",
      "source_url": "https://www.brevardclerk.us/services/clerk-services/property-sales/tax-deeds-auctions/",
@@ -1901,7 +1901,7 @@
      "test_ref": "tests/python/test_gap_closure.py",
      "topic": "acquisition_procedure_available",
      "verified_on": "2026-12-08",
-     "version": "2"
+     "version": "3"
     },
     {
      "changed_on": "2026-10-11",
@@ -2281,6 +2281,16 @@
      "prior_status": "VERIFIED",
      "topic": "acquisition_procedure_available",
      "version": "1"
+    },
+    {
+     "affects": "data/purchase_path_evidence.csv and data/laft_realtdm_counties.csv; updated together",
+     "change": "Related source changed 2026-12-30: Brevard's Lands Available list is now read from the Clerk's realTDM 'List of Lands' (fl_laft_realtdm) instead of the Clerk's instruction PDF (fl_laft_pdfs), which carries no list. The procedure wording is unchanged.",
+     "changed_on": "2026-12-30",
+     "county": "Brevard",
+     "prior_statement": "Clerk's Tax Deeds & Auctions page says a request for the purchase amount must be in writing (email, fax or mail) and payment is accepted in the Titusville office only, in cash, cashier's check or money order; first come, first served",
+     "prior_status": "VERIFIED",
+     "topic": "acquisition_procedure_available",
+     "version": "2"
     }
    ],
    "ledgers": {
@@ -2808,9 +2818,9 @@
        ],
        "sources": [
         {
-         "authority": "GOVERNMENT_DIRECT",
+         "authority": "GOVERNMENT_PLATFORM",
          "publication": "APPROVED_GRANDFATHERED",
-         "source_id": "fl_laft_pdfs"
+         "source_id": "fl_laft_realtdm"
         }
        ]
       },

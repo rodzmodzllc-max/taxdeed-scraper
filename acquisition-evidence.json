@@ -474,36 +474,6 @@
   {
    "state": "FL",
    "source_id": "fl_laft_pdfs",
-   "county": "Brevard",
-   "path_type": "phone_mail",
-   "purchase_evidence_url": "https://www.brevardclerk.us/services/clerk-services/property-sales/tax-deeds-auctions/",
-   "purchase_evidence_type": "county_page",
-   "purchase_evidence_title": "Tax Deeds & Auctions | Brevard County Clerk of Court",
-   "purchase_instructions": "If, after review, you are interested in purchasing the property, please submit a request. Requests for purchase amounts must be in writing and can be sent via email to: taxdeedclerks@brevardclerk.us, fax to (321) 637-7792, or by mail to Brevard County Clerk of Court, PO Box 219, Titusville, FL 32781-0219 Attn: Tax Deed Clerks. Please allow up to 30 days for your requested purchase amount. Payments are accepted in our Titusville office only. Payment must be in the form of cash, cashier's check or money order. Properties on the List of Lands Available are sold on a first-come, first-served basis.",
-   "purchase_path_observed_on": "2026-12-08",
-   "acquisition": {
-    "mode": "multi_step",
-    "channels": [
-     "email",
-     "mail"
-    ],
-    "office": "Brevard County Clerk of Court - Tax Deed Clerks (Titusville office)",
-    "email": "taxdeedclerks@brevardclerk.us",
-    "mailing_address": "Brevard County Clerk of Court, PO Box 219, Titusville, FL 32781-0219, Attn: Tax Deed Clerks",
-    "payment": "Cash, cashier's check or money order, accepted in the Titusville office only",
-    "steps": [
-     "Review the List of Lands Available (the Clerk's PDF list)",
-     "Request the current purchase amount in writing: e-mail taxdeedclerks@brevardclerk.us, fax (321) 637-7792, or mail to PO Box 219, Titusville, FL 32781-0219, Attn: Tax Deed Clerks",
-     "Allow up to 30 days for the purchase amount (the amounts shown online are not the current amount)",
-     "Pay by cash, cashier's check or money order at the Titusville office - payments are accepted there only; first come, first served"
-    ],
-    "evidence_url": "https://www.brevardclerk.us/services/clerk-services/property-sales/tax-deeds-auctions/",
-    "observed_on": "2026-12-08"
-   }
-  },
-  {
-   "state": "FL",
-   "source_id": "fl_laft_pdfs",
    "county": "Marion",
    "path_type": "amount_plus_costs",
    "purchase_evidence_url": "https://www.marioncountyclerk.org/departments/records-recording/tax-deeds-and-lands-available-for-taxes/land-available-for-taxes-information/",
@@ -742,6 +712,36 @@
     ],
     "evidence_url": "https://www.alachuaclerk.org/civil/taxlands.cfm",
     "observed_on": "2026-10-01"
+   }
+  },
+  {
+   "state": "FL",
+   "source_id": "fl_laft_realtdm",
+   "county": "Brevard",
+   "path_type": "phone_mail",
+   "purchase_evidence_url": "https://www.brevardclerk.us/services/clerk-services/property-sales/tax-deeds-auctions/",
+   "purchase_evidence_type": "county_page",
+   "purchase_evidence_title": "Tax Deeds & Auctions | Brevard County Clerk of Court",
+   "purchase_instructions": "If, after review, you are interested in purchasing the property, please submit a request. Requests for purchase amounts must be in writing and can be sent via email to: taxdeedclerks@brevardclerk.us, fax to (321) 637-7792, or by mail to Brevard County Clerk of Court, PO Box 219, Titusville, FL 32781-0219 Attn: Tax Deed Clerks. Please allow up to 30 days for your requested purchase amount. Payments are accepted in our Titusville office only. Payment must be in the form of cash, cashier's check or money order. Properties on the List of Lands Available are sold on a first-come, first-served basis.",
+   "purchase_path_observed_on": "2026-12-08",
+   "acquisition": {
+    "mode": "multi_step",
+    "channels": [
+     "email",
+     "mail"
+    ],
+    "office": "Brevard County Clerk of Court - Tax Deed Clerks (Titusville office)",
+    "email": "taxdeedclerks@brevardclerk.us",
+    "mailing_address": "Brevard County Clerk of Court, PO Box 219, Titusville, FL 32781-0219, Attn: Tax Deed Clerks",
+    "payment": "Cash, cashier's check or money order, accepted in the Titusville office only",
+    "steps": [
+     "Review the List of Lands Available (the Clerk's PDF list)",
+     "Request the current purchase amount in writing: e-mail taxdeedclerks@brevardclerk.us, fax (321) 637-7792, or mail to PO Box 219, Titusville, FL 32781-0219, Attn: Tax Deed Clerks",
+     "Allow up to 30 days for the purchase amount (the amounts shown online are not the current amount)",
+     "Pay by cash, cashier's check or money order at the Titusville office - payments are accepted there only; first come, first served"
+    ],
+    "evidence_url": "https://www.brevardclerk.us/services/clerk-services/property-sales/tax-deeds-auctions/",
+    "observed_on": "2026-12-08"
    }
   },
   {
@@ -3024,19 +3024,6 @@
   {
    "state": "FL",
    "source_id": "fl_laft_pdfs",
-   "county": "Brevard",
-   "status": "VERIFIED",
-   "basis": "evidence_table",
-   "reason": "Tax Deeds & Auctions | Brevard County Clerk of Court",
-   "attempted_on": "2026-12-08",
-   "authority_type": "county_clerk",
-   "authority": "Clerk of the Circuit Court",
-   "path_type": "phone_mail",
-   "scope": "source"
-  },
-  {
-   "state": "FL",
-   "source_id": "fl_laft_pdfs",
    "county": "Glades",
    "status": "NOT_FOUND",
    "basis": "search_index",
@@ -3281,6 +3268,19 @@
    "authority_type": "county_clerk",
    "authority": "Clerk of the Circuit Court",
    "path_type": "quoted_amount",
+   "scope": "source"
+  },
+  {
+   "state": "FL",
+   "source_id": "fl_laft_realtdm",
+   "county": "Brevard",
+   "status": "VERIFIED",
+   "basis": "evidence_table",
+   "reason": "Tax Deeds & Auctions | Brevard County Clerk of Court",
+   "attempted_on": "2026-12-08",
+   "authority_type": "county_clerk",
+   "authority": "Clerk of the Circuit Court",
+   "path_type": "phone_mail",
    "scope": "source"
   },
   {

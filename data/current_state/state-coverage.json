@@ -4112,7 +4112,6 @@
        "Taylor (fl_laft_html)",
        "Leon (fl_laft_leon)",
        "Orange (fl_laft_orange)",
-       "Brevard (fl_laft_pdfs)",
        "Marion (fl_laft_pdfs)",
        "Pasco (fl_laft_pdfs)",
        "Volusia (fl_laft_pdfs)",
@@ -4122,6 +4121,7 @@
        "Hernando (fl_laft_pioneer)",
        "Levy (fl_laft_pioneer)",
        "Alachua (fl_laft_realtdm)",
+       "Brevard (fl_laft_realtdm)",
        "Highlands (fl_laft_realtdm)"
       ]
      },
@@ -4992,19 +4992,19 @@
         "verification_status": "PRODUCTION_VERIFIED"
        },
        {
-        "amount_kind": "OPENING_BID",
+        "amount_kind": "PUBLISHED_AMOUNT_KIND_UNSPECIFIED",
         "approved_for_customers": true,
-        "canonical_url": "https://www.brevardclerk.us/services/clerk-services/property-sales/tax-deeds-auctions/",
+        "canonical_url": "https://brevard.realtdm.com/public/cases/list",
         "county": "Brevard",
         "governance_status": "APPROVED_GRANDFATHERED",
-        "harvester": "harvest_laft_pdfs.py",
+        "harvester": "harvest_laft_realtdm.py",
         "has_evidence": true,
         "implemented": true,
         "last_checked": "2026-09-29",
         "publication_status": "APPROVED_GRANDFATHERED",
         "publishing_unit_name": "Brevard County Clerk of the Circuit Court",
         "restrictions": "",
-        "source_id": "fl_laft_pdfs",
+        "source_id": "fl_laft_realtdm",
         "update_frequency": "not published by the source; read daily by the laft job (12:00 UTC)",
         "verification_status": "PRODUCTION_VERIFIED"
        },

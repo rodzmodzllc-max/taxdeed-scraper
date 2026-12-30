@@ -207,6 +207,19 @@ REALTDM_EMPTY_MARKERS = (
 # price as the clerk publishes it (base figure - see PURCHASE PRICE above).
 BID_KIND = "FIXED_PURCHASE_PRICE"
 
+# Tenants whose Clerk says in writing that the figure shown online is NOT the
+# amount to purchase, and that the amount is quoted only on a written
+# request. For these the detail-page figure is never stored as a price: each
+# row carries no bid and bid_kind QUOTED_ON_APPLICATION (laft_lifecycle.
+# amount_of keeps that kind, NULL amount). No detail request is made.
+#   Brevard (added 2026-12-30): the Clerk's "Lands Available for Taxes"
+#   document (vweb01.brevardclerk.us Files.Serve LOLA.pdf, read 2026-12-30)
+#   says "Minimum bid amounts shown online for properties on the List of
+#   Lands Available are not the current bid amount" and bids must be
+#   requested in writing (up to 30 days).
+PRICE_QUOTED_ON_REQUEST = frozenset({"Brevard"})
+QUOTED_BID_KIND = "QUOTED_ON_APPLICATION"
+
 
 def _page_recognised(soup: BeautifulSoup) -> bool:
     return soup.find("a", attrs={"data-status-id": True}) is not None
@@ -417,6 +430,17 @@ def harvest_county(session: requests.Session, county: str, subdomain: str,
     resp.raise_for_status()
     rows = _parse_cases(resp.content, county, url)
     outcome = classify_results_page(resp.content, rows)
+
+    if county in PRICE_QUOTED_ON_REQUEST:
+        for row in rows:
+            row.pop("_case_id", None)
+            row.pop("bid", None)
+            row["bid_kind"] = QUOTED_BID_KIND
+        if rows:
+            print(f"    purchase price: quoted on written request by the Clerk - no figure stored for {len(rows)} case(s)",
+                  flush=True)
+        outcome["price_unparsed"] = 0
+        return rows, outcome, 0, 0
 
     # Second pass: one detail request per case for the purchase price. See
     # the PURCHASE PRICE section of the module docstring for why this is

@@ -180,11 +180,6 @@ def test_r07_to_db_rows_uses_nulls_and_the_migration_018_column_set():
 #   _cache PDF answered 410 and /lands-available 404 (runs #366, #379); the
 #   same file (same File_id) is now linked from the Tax Deeds & Auctions page.
 MOVED_SINCE_017 = {
-    ("Brevard", "fl_laft_pdfs"): (
-        "https://www.brevardclerk.us/lands-available",
-        "https://www.brevardclerk.us/_cache/files/7/b/7b8e6515-1af7-4968-977f-cc32647e2257/"
-        "A61EE6220F52FD754C0693E0343635FF.lola.pdf",
-    ),
     # 2026-10-28: the clerk replaced the list file (old one now 404); same Municode folder page.
     ("Hendry", "fl_laft_pdfs"): (
         "https://library.municode.com/FL/hendry_clerk_of_courts/munidocs/munidocs?nodeId=4b2b2ea877a65",
@@ -210,6 +205,11 @@ MOVED_SINCE_017 = {
 RESOURCED_SINCE_017 = {
     ("Walton", "fl_laft_html"): ("fl_laft_pioneer", "GOVERNMENT_PLATFORM",
                                  "https://taxsmart.clerkofcourts.co.walton.fl.us/", ""),
+    # 2026-12-30: the Clerk's LOLA.pdf carries instructions, not a list; it points to realTDM "List of Lands".
+    ("Brevard", "fl_laft_realtdm"): ("fl_laft_pdfs", "GOVERNMENT_DIRECT",
+                                     "https://www.brevardclerk.us/lands-available",
+                                     "https://www.brevardclerk.us/_cache/files/7/b/7b8e6515-1af7-4968-977f-cc32647e2257/"
+                                     "A61EE6220F52FD754C0693E0343635FF.lola.pdf"),
 }
 
 
