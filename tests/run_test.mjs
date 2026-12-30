@@ -2464,7 +2464,8 @@ await fpFailPage.close();
       states: sel('cpState'), state: (document.getElementById('cpState') || {}).value || null,
       county: (document.getElementById('cpCounty') || {}).value || null,
       cards: b.querySelectorAll('.cp-card').length,
-      first: b.querySelector('.cp-card') ? b.querySelector('.cp-card').innerText.replace(/\s+/g, ' ').trim() : null,
+      // the fixture's sale dates are relative to today: compare the card without its date
+      first: b.querySelector('.cp-card') ? b.querySelector('.cp-card').innerText.replace(/\s+/g, ' ').trim().replace(/Sale [A-Z][a-z]{2} \d{1,2}, \d{4}/, 'Sale <date>') : null,
       count: (document.getElementById('cpCount') || {}).textContent || null,
       button: (document.getElementById('cpSignup') || {}).textContent || null,
       noLinksOrImages: !b.querySelector('a, img, iframe'),
@@ -8716,7 +8717,7 @@ const EXPECTED = {
   availCoverage: {"MI": {"status": null, "text": "", "cards": 0}, "CO": {"status": null, "text": "", "cards": 0}, "WY": {"status": null, "text": "", "cards": 0}, "FL": {"status": null, "text": "", "cards": 2}}, // 2026-10-27: one fact one place
   // Multi-state product branding (2026-10-02).
   brandGate: {"index.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "tx.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "la.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "mi.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}, "wy.html": {"tagline": "Tax Acquisition Intelligence", "sub": true, "loginNoState": true, "signupNoState": true, "resetNoState": true, "titleOwnStateOnly": true}},
-  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v301"]},
+  brandSwReload: {"signedOutInstalls": 0, "ready": true, "controlled": true, "tagline": "Tax Acquisition Intelligence", "noState": true, "cache": ["tdw-shell-v302"]},
   brandShell: { shellNoOtherState: true, dataSourcesHead: true, title: "Auctions · TAXACQ — Michigan" },
   brandMiWhat: { michigan: true, noFlorida: true },
   brandFlContext: { title: "Available · TAXACQ — Florida", floridaCopy: true },
@@ -10103,7 +10104,7 @@ const EXPECTED = {
   // See listings before you sign up (2026-12-29, migration 075): hidden until the function exists or on any error.
   countyPreviewAbsent: {"hidden": true, "visible": false, "title": "See listings before you sign up", "states": [], "state": null, "county": null, "cards": 0, "first": null, "count": null, "button": "Sign up free to see them all", "noLinksOrImages": true, "signInShown": true, "pageFits": true},
   countyPreviewAbsentCalls: [["get_public_preview_counties", "PGRST202"]],
-  countyPreviewOn: {"hidden": false, "visible": true, "title": "See listings before you sign up", "states": ["FL", "TX", "LA", "AL"], "state": "FL", "county": "Alachua", "cards": 1, "first": "Auction · Sale Jan 1, 2027 $5,000 Opening bid House", "count": "Showing 1 of 2 listings in Alachua County", "button": "Sign up free to see them all", "noLinksOrImages": true, "signInShown": true, "pageFits": true},
+  countyPreviewOn: {"hidden": false, "visible": true, "title": "See listings before you sign up", "states": ["FL", "TX", "LA", "AL"], "state": "FL", "county": "Alachua", "cards": 1, "first": "Auction · Sale <date> $5,000 Opening bid House", "count": "Showing 1 of 2 listings in Alachua County", "button": "Sign up free to see them all", "noLinksOrImages": true, "signInShown": true, "pageFits": true},
   countyPreviewColumns: ["ledger,state,county,sale_date,availability,amount,amount_kind,acreage,land_use,total_count"],
   countyPreviewArgs: [{"p_state": "FL", "p_county": "Alachua"}],
   countyPreviewOtherState: {"state": "TX", "county": "Atascosa", "cards": 1, "count": "Showing 1 of 1 listing in Atascosa County"},
