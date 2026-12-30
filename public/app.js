@@ -2238,7 +2238,15 @@ function fallbackZillowUrl(p) {
   // unit word follows the state (Parish for LA; none after "St. Louis City").
   const a = realAddress(p);
   if (!a) return "";
-  return `https://www.zillow.com/homes/${encodeURIComponent(a + ", " + unitLabelOf(p.county) + ", " + regionOf(p))}_rb/`;
+  return `https://www.zillow.com/homes/${encodeURIComponent(searchAddressOf(p, a))}_rb/`;
+}
+// The address an outside search gets. A published address that already carries its
+// city or ZIP is used as it is: adding ", Bay County, FL" after "PANAMA CITY, FL 32401"
+// sent Zillow to an unrelated search (owner live review 2026-12-30); a bare street
+// gets the county and state, which Zillow and Google resolve to the property.
+function searchAddressOf(p, a) {
+  if (/,/.test(a) || /\b\d{5}(-\d{4})?\s*$/.test(a)) return new RegExp(`\\b${regionOf(p)}\\b`).test(a) ? a : a + ", " + regionOf(p);
+  return a + ", " + unitLabelOf(p.county) + ", " + regionOf(p);
 }
 // Launch-readiness correction (2026-09-26): unless a hand-researched
 // url_streetview exists, the link below is a Google Maps SEARCH built by this
@@ -2256,7 +2264,7 @@ function fallbackStreetviewUrl(p) {
   }
   const a = realAddress(p);
   if (!a) return "";
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a + ", " + unitLabelOf(p.county) + ", " + regionOf(p))}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchAddressOf(p, a))}`;
 }
 
 // ==================== property photos (Phase 51) ====================
