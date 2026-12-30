@@ -228,6 +228,47 @@ def test_realtdm03_placeholder_and_missing_label_are_categorized():
     assert realtdm.BID_KIND == "FIXED_PURCHASE_PRICE"
 
 
+class _TdmResp:
+    def __init__(self, content: bytes):
+        self.content = content
+
+    def raise_for_status(self):
+        return None
+
+
+class _TdmSession:
+    def __init__(self, page: bytes):
+        self.page = page
+
+    def get(self, *a, **k):
+        return _TdmResp(self.page)
+
+    def post(self, *a, **k):
+        return _TdmResp(self.page)
+
+
+def test_realtdm04_brevard_price_is_quoted_on_request_never_stored(monkeypatch):
+    # Brevard's Clerk: "Minimum bid amounts shown online ... are not the current
+    # bid amount" - the price is requested in writing, so no figure is stored
+    # and no detail page is fetched.
+    assert "Brevard" in realtdm.PRICE_QUOTED_ON_REQUEST
+    page = REALTDM_PAGE.format(body="<div>cards</div>").encode()
+    monkeypatch.setattr(realtdm, "_parse_cases", lambda html, county, url: [
+        {"county": county, "source": "laft", "url_auction": url, "case_no": "230035", "parcel": "2428127",
+         "bid": "1.00", "_case_id": "9"}])
+
+    def no_detail(*a, **k):
+        raise AssertionError("no detail request for a quoted-price county")
+
+    monkeypatch.setattr(realtdm, "_fetch_purchase_price", no_detail)
+    rows, outcome, reused, attempted = realtdm.harvest_county(_TdmSession(page), "Brevard", "brevard", {}, {})
+    assert len(rows) == 1 and "bid" not in rows[0] and "_case_id" not in rows[0]
+    assert rows[0]["bid_kind"] == "QUOTED_ON_APPLICATION"
+    assert (outcome["price_unparsed"], reused, attempted) == (0, 0, 0)
+    import laft_lifecycle
+    assert laft_lifecycle.amount_of(rows[0]) == (None, "QUOTED_ON_APPLICATION")
+
+
 # ---------------------------------------------------------------- Pioneer
 
 

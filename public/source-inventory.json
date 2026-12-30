@@ -3109,14 +3109,14 @@
   },
   {
    "access": "ACCESSIBLE",
-   "access_note": "production harvester harvest_laft_pdfs.py; last completeness UNKNOWN",
+   "access_note": "production harvester harvest_laft_realtdm.py; last completeness UNKNOWN",
    "county": "Brevard",
-   "evidence": "data/laft_pdf_sources.csv",
+   "evidence": "data/laft_realtdm_counties.csv",
    "governance": "APPROVED",
    "governance_reason": "",
    "last_checked": "2026-09-29",
    "legacy_status": "APPROVED_GRANDFATHERED",
-   "name": "the Clerk's Lands Available for Taxes list, F.S. 197.502(7): parcel, case, opening bid (additions apply) (AVAILABLE)",
+   "name": "realTDM 'base purchase price' (statutory additions apply; not an opening bid) (AVAILABLE)",
    "next_action": "",
    "origin": "registry",
    "publisher": "Brevard County Clerk of the Circuit Court",
@@ -3126,10 +3126,10 @@
     "lifecycle",
     "source_date"
    ],
-   "source_id": "FL:Brevard:fl_laft_pdfs",
-   "source_type": "DOCUMENT",
+   "source_id": "FL:Brevard:fl_laft_realtdm",
+   "source_type": "GOVERNMENT",
    "state": "FL",
-   "url": "https://www.brevardclerk.us/services/clerk-services/property-sales/tax-deeds-auctions/"
+   "url": "https://brevard.realtdm.com/public/cases/list"
   },
   {
    "access": "ACCESSIBLE",
@@ -18238,9 +18238,9 @@
    "by_type": {
     "AUCTION_VENDOR": 79,
     "COURT_PUBLIC_RECORD": 1,
-    "DOCUMENT": 13,
+    "DOCUMENT": 12,
     "GIS": 7,
-    "GOVERNMENT": 106,
+    "GOVERNMENT": 107,
     "PUBLIC_NOTICE": 1
    },
    "sources": 207
