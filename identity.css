@@ -2761,4 +2761,8 @@ html[data-theme="dark"] .research-card{background:#1B2520}
   .research-card .rs-card-yours{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;padding-top:.35rem;margin-top:.35rem}
   .research-card .rs-card-yours select{min-height:36px;font-size:.85rem}
   .research-card .tdw-thumb-label,.research-card figcaption{display:none}
+  /* The Saved tabs already name the page and its count: on a phone the list starts on the
+     first screen (owner live review 2026-12-30). A warning note (.warn) still shows. */
+  .research>.cty-head{display:none}
+  .research>.research-storage:not(.warn){display:none}
 }

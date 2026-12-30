@@ -567,3 +567,6 @@ html[data-experience="tactile"] .xpt.xpt-auction > .xpt-rail:first-child{border-
 
 /* Lot tiles carry the county value under the bid (owner live review 2026-12-30). */
 .xpt-mini .mini-val{display:block;margin-top:2px;font-size:11.5px;line-height:15px;color:var(--gray,#56695E)}
+/* Research links for the lot on screen, under the deck (owner live review 2026-12-30). */
+html[data-experience="tactile"] .xpt .xpt-links{margin:10px 0 4px}
+html[data-experience="tactile"] .xpt .xpt-links .card-links{justify-content:center;margin-top:0}

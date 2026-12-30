@@ -5509,9 +5509,10 @@ async function checkApprovalAndEnter(session) {
   // Who is viewing, for modules that do not import app.js (satellite-map.js:
   // the Google basemap is admin-only until the Google key's permits change,
   // owner 2026-11-03). Visibility only - nothing here grants data access.
-  window.__tdwIsAdmin = IS_ADMIN;
-  document.documentElement.dataset.viewer = IS_ADMIN ? "admin" : "customer";
-  window.dispatchEvent(new CustomEvent("tdw:viewer", { detail: { admin: IS_ADMIN } }));
+  // "View as a customer" (admin preview) gets the customer's look and cards too.
+  window.__tdwIsAdmin = isOperatorView();
+  document.documentElement.dataset.viewer = isOperatorView() ? "admin" : "customer";
+  window.dispatchEvent(new CustomEvent("tdw:viewer", { detail: { admin: isOperatorView() } }));
   // Same rule for the Source Publication Governance entry (visibility only -
   // openGovernance() refuses a non-admin and RLS admits admins only).
   const govItem = document.getElementById("governanceMenuItem");
@@ -6568,10 +6569,10 @@ function applyLedgerRows() {
   // unless they asked to see them. Admins always see them, labelled.
   REMNANT_COUNT = { auction: 0, laft: 0, certificate: 0 };
   ALL.forEach(p => { if (p.source in REMNANT_COUNT && isRemnant(p)) REMNANT_COUNT[p.source]++; });
-  if (!IS_ADMIN && !state.showRemnants) ALL = ALL.filter(p => !isRemnant(p));
+  if (!isOperatorView() && !state.showRemnants) ALL = ALL.filter(p => !isRemnant(p));
   // Owner live review 2026-12-30: a card with neither a street address nor a parcel
   // number gives a buyer nothing to look up. Customers do not see it; admins do.
-  if (!IS_ADMIN) ALL = ALL.filter(p => p.source === "certificate" || cardAddress(p) || hasParcel(p));
+  if (!isOperatorView()) ALL = ALL.filter(p => p.source === "certificate" || cardAddress(p) || hasParcel(p));
   extendCountyUniverse(ALL);
 }
 
@@ -10434,6 +10435,17 @@ function researchRowHtml(it) {
     <td data-label=""><button type="button" class="link-btn" data-action="researchremove" data-item="${esc(it.id)}">Remove</button></td>
   </tr>`;
 }
+// The card's status line without what the card already says (owner live review 2026-12-30:
+// "Auctions" twice and the sale date three times on one phone card): the list name is in
+// the facts line, and "sale scheduled <date>" is in the money line.
+function researchCardStatus(p) {
+  let st = String(officialStatusText(p) || "");
+  if (!p) return st;
+  const ledger = ledgerNavName(p.source);
+  if (ledger && st.startsWith(ledger + " · ")) st = st.slice(ledger.length + 3);
+  if (researchSaleText(p) && /^sale scheduled\b/i.test(st)) st = "";
+  return st;
+}
 function researchCardHtml(it) {
   const p = researchProp(it);
   const title = researchTitle(p);
@@ -10443,7 +10455,7 @@ function researchCardHtml(it) {
     <div class="rs-card-body">
       <h3 class="rs-card-title">${p ? researchOpenBtn(p, it, esc(title)) : `<span class="muted">${esc(title)}</span>`}</h3>
       ${facts ? `<p class="rs-card-facts"><span class="cty-dot" data-ledger="${esc(p.source)}"></span>${esc(facts)}</p>` : ""}
-      <p class="rs-card-status" data-official-status>${esc(officialStatusText(p))}</p>
+      ${(st => `<p class="rs-card-status" data-official-status${st ? "" : " hidden"}>${esc(st || officialStatusText(p))}</p>`)(researchCardStatus(p))}
       ${p && (researchPriceText(p) || researchSaleText(p)) ? `<p class="rs-card-money">${esc([researchPriceText(p), researchSaleText(p)].filter(Boolean).join(" · "))}</p>` : ""}
       ${researchNotesHtml(it)}
       <div class="rs-card-yours">${researchStateSelectHtml(it)}${it.note ? `<p class="rs-card-note">${esc(it.note.length > 120 ? it.note.slice(0, 120) + "…" : it.note)}</p>` : ""}
@@ -17501,7 +17513,9 @@ function watchChangesHtml(wc) {
   const here = new Set(ALL.map(p => p.id));
   const watched = [...allWatched].filter(id => here.has(id)).length;
   const elsewhere = allWatched.size - watched;
-  const scope = `${watched === 1 ? "saved property" : "saved properties"} in ${esc(STATE_INFO.name)}`;
+  // Counts saved properties AND the older hearts, so it says both (owner live review
+  // 2026-12-30: "your 4 saved properties" sat above "Saved properties 0/50").
+  const scope = `${watched === 1 ? "saved or hearted property" : "saved or hearted properties"} in ${esc(STATE_INFO.name)}`;
   const elsewhereNote = elsewhere ? ` ${elsewhere} more saved under another state ${elsewhere === 1 ? "is" : "are"} not compared here.` : "";
   if (!wc || !wc.since) {
     return `<div class="dash-empty">No earlier visit recorded in this browser yet${watched ? ` - ${watched} ${scope} noted now` : ""}.${elsewhereNote} Changes to sale date, opening bid, status or presence of your saved properties will be listed here on the next load.</div>
@@ -23980,7 +23994,16 @@ function openFavorites(k) {
 // unchanged; ONE tab strip (#savedTabs) moves to whichever of the three is
 // on screen, so its counts keep one id each.
 var SAVED_TABS = [["watchlist", "Properties", "gotoWatchlistCount"], ["saved", "Searches", "savedSearchCount"], ["research", "Research lists", "gotoResearchCount"]];
-function openSaved() { showPage("watchlist"); }
+// Saved opens where the person's things are (owner live review 2026-12-30: it opened on an
+// empty Properties tab while 198 research items waited): saved properties listed in this
+// state first, then research lists, then saved searches; Properties when nothing is saved.
+function openSaved() {
+  let props = 0, research = 0, searches = 0;
+  try { const here = new Set(ALL.map(p => p.id)); props = BIDLIST_ORDER.filter(id => here.has(id)).length; } catch { props = 0; }
+  try { research = RESEARCH && RESEARCH.items ? RESEARCH.items.length : 0; } catch { research = 0; }
+  try { searches = Number((document.getElementById("savedSearchCount") || {}).textContent) || 0; } catch { searches = 0; }
+  showPage(props ? "watchlist" : research ? "research" : searches ? "saved" : "watchlist");
+}
 function savedTabsEl() {
   let el = document.getElementById("savedTabs");
   if (el) return el;
