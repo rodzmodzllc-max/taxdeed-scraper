@@ -42,6 +42,16 @@ export function validateSignupBody(body) {
     if (v.length > 200) return { ok: false, status: 400, body: { error: "missing_fields", message: "Please fill in your first and last name." } };
     if (v) meta[f] = v;
   }
+  // 2026-12-30: where the visitor first came from (boot.js's first-touch ?ref=), kept in
+  // user_metadata. Optional; a value of the wrong shape is dropped, never refused.
+  const ref = typeof body.first_ref === "string" ? body.first_ref.trim().toLowerCase() : "";
+  if (/^[a-z0-9_-]{1,40}$/.test(ref)) {
+    meta.first_ref = ref;
+    const page = typeof body.first_ref_page === "string" ? body.first_ref_page.trim() : "";
+    if (/^\/[A-Za-z0-9/_.-]{0,119}$/.test(page)) meta.first_ref_page = page;
+    const at = typeof body.first_ref_seen_at === "string" ? body.first_ref_seen_at.trim() : "";
+    if (/^\d{4}-\d{2}-\d{2}T[0-9:.]{5,15}Z$/.test(at)) meta.first_ref_seen_at = at;
+  }
   return { ok: true, email, password, meta };
 }
 

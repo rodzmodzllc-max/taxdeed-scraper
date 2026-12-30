@@ -4539,8 +4539,27 @@ const SIGNUP_PROFILE_FIELDS = [firstNameEl, lastNameEl];
 // this toggle has no say over.
 let authMode = "signin";
 // The first-touch ref boot.js kept for this browser (?ref= on the first visit), or null.
+// 2026-12-30: an account whose sign-up carried the ref in user_metadata (the e-mail sign-up
+// sends it, so a confirmation link opened in another browser keeps it) falls back to that.
+const FIRST_REF_RE = /^[a-z0-9_-]{1,40}$/;
+function firstTouch() {
+  try { const r = JSON.parse(localStorage.getItem("tdw_ref_v1") || "null"); if (r && FIRST_REF_RE.test(r.ref)) return r; } catch { /* storage blocked */ }
+  return null;
+}
 function firstTouchRef() {
-  try { const r = JSON.parse(localStorage.getItem("tdw_ref_v1") || "null"); return r && /^[a-z0-9_-]{1,40}$/.test(r.ref) ? r.ref : null; } catch { return null; }
+  const r = firstTouch();
+  if (r) return r.ref;
+  const m = ME && ME.user_metadata && ME.user_metadata.first_ref;
+  return typeof m === "string" && FIRST_REF_RE.test(m) ? m : null;
+}
+// The first-touch fields sent with a sign-up (stored in user_metadata), or {}.
+function firstTouchSignupData() {
+  const r = firstTouch();
+  if (!r) return {};
+  const out = { first_ref: r.ref };
+  if (typeof r.page === "string" && r.page) out.first_ref_page = r.page.slice(0, 120);
+  if (typeof r.at === "string" && r.at) out.first_ref_seen_at = r.at.slice(0, 40);
+  return out;
 }
 // "Sign-up form opened" (2026-12-24, migration 071): once per tab, with the first-touch ref
 // when there is one. A signed-out visitor may call it; it stores the ref and a time, nothing else.
@@ -4550,12 +4569,18 @@ function recordSignupOpen() {
 }
 // The first-touch ref saved on the account (migration 071): once per account in this browser.
 // The server keeps only the first one, and only in the account's first two days.
+// 2026-12-30: "sent" is remembered only once the server answered without an error, so a
+// call lost to the network or a not-yet-ready session is tried again on the next visit.
 function saveFirstTouchRef() {
   const ref = firstTouchRef();
   if (!ref || !ME || !ME.id) return;
   const key = "tdw_first_ref_sent:" + ME.id;
-  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch { return; }
-  try { const q = sb.rpc("set_my_first_ref", { p_ref: ref }); if (q && typeof q.then === "function") q.then(() => {}, () => {}); } catch { /* before 071 */ }
+  try { if (localStorage.getItem(key)) return; } catch { return; }
+  const done = () => { try { localStorage.setItem(key, "1"); } catch { /* storage blocked */ } };
+  try {
+    const q = sb.rpc("set_my_first_ref", { p_ref: ref });
+    if (q && typeof q.then === "function") q.then(res => { if (res && !res.error) done(); }, () => {});
+  } catch { /* before 071 */ }
 }
 function setAuthMode(mode) {
   authMode = mode;
@@ -4764,7 +4789,9 @@ if (authForm) {
       }
       if (btn) btn.disabled = true;
       if (authMsg) { authMsg.className = "auth-msg"; authMsg.textContent = "Creating account"; }
-      const profile = { first_name: firstName, last_name: lastName };
+      // 2026-12-30: the first-touch ref, landing page and first-seen time go with the sign-up
+      // (user_metadata), so the ref survives a confirmation link opened in another browser.
+      const profile = Object.assign({ first_name: firstName, last_name: lastName }, firstTouchSignupData());
       // 2026-10-04: sign-up goes through the self-signup Edge Function
       // (supabase/functions/self-signup), which creates the account already
       // confirmed and sends NO e-mail - Supabase's built-in sender allows only

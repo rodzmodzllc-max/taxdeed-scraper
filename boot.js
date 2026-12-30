@@ -44,8 +44,10 @@
         }).catch(function () { /* network */ });
       }
     } catch (e) { /* storage or beacon unavailable */ }
+    // First touch wins: a later ?ref= never replaces it. 2026-12-30: the landing
+    // path is kept too, so the account can show where the visitor first landed.
     if (localStorage.getItem("tdw_ref_v1")) return;
-    localStorage.setItem("tdw_ref_v1", JSON.stringify({ ref: ref, at: new Date().toISOString() }));
+    localStorage.setItem("tdw_ref_v1", JSON.stringify({ ref: ref, at: new Date().toISOString(), page: (location.pathname || "/").slice(0, 120) }));
   } catch (e) { /* private mode */ }
 })();
 

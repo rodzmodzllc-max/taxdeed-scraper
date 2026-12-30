@@ -1549,7 +1549,7 @@ export function createClient() {
         const users = stubUsers();
         if (users.some(x => x.email === body.email)) return res(409, { error: "already_registered", message: "An account with this email already exists. Choose “Already have an account? Sign in”, or “Forgot password?” to set a new password." });
         const meta = {};
-        ["first_name", "last_name", "company", "address", "phone"].forEach(k => { if (typeof body[k] === "string") meta[k] = body[k]; });
+        ["first_name", "last_name", "company", "address", "phone", "first_ref", "first_ref_page", "first_ref_seen_at"].forEach(k => { if (typeof body[k] === "string") meta[k] = body[k]; });
         users.push({ id: "s" + (users.length + 1), email: body.email, password: body.password, approved: false, is_admin: false, requested_at: new Date().toISOString(), user_metadata: meta });
         stubSaveUsers(users);
         return { data: { ok: true }, error: null };
@@ -2026,6 +2026,11 @@ export function createClient() {
           { email: "late@example.com", role: "customer", state: "payment_failed_grace", access: true, reason: "Payment failed - access continues during the 7-day grace period", subscription_status: "past_due", stripe_subscription_id: "sub_FIXTURE2", current_period_end: "2026-10-03T00:00:00Z", last_payment_status: "failed", payment_failed_at: "2026-10-03T00:00:00Z" },
           { email: "pending@example.com", role: "inactive", state: "inactive", access: false, reason: "No approval and no active subscription", subscription_status: null }
         ], error: null };
+      }
+      // Migration 071's set_my_first_ref: ?firstreffail=1 answers with a network-style error.
+      if (fnName === "set_my_first_ref") {
+        if (new URLSearchParams(location.search).get("firstreffail") === "1") return { data: null, error: { message: "stub: network", code: "" } };
+        return { data: true, error: null };
       }
       return { data: null, error: { message: `stub: unhandled rpc "${fnName}"`, code: "PGRST202" } };
     }

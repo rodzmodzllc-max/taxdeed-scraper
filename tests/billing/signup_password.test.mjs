@@ -197,3 +197,22 @@ test("the sign-up handler refuses before any request, and the app has no passwor
   assert.match(APP, /resetPasswordForEmail\(/);
   assert.doesNotMatch(APP, /console\.\w+\([^)]*password/i);
 });
+
+test("server: the first-touch ref is kept in user_metadata only when well formed (2026-12-30)", async () => {
+  let cu = fakeCreateUser();
+  let r = await handleSignup(body({ ...pw("valid-pass-1"), first_ref: "FB-R47", first_ref_page: "/guides/fl/", first_ref_seen_at: "2026-12-29T19:08:00.619Z" }), cu);
+  assert.equal(r.status, 200);
+  const m = cu.calls[0].user_metadata;
+  assert.equal(m.first_ref, "fb-r47");
+  assert.equal(m.first_ref_page, "/guides/fl/");
+  assert.equal(m.first_ref_seen_at, "2026-12-29T19:08:00.619Z");
+  // A bad ref drops all three; bad page / time are dropped alone; the sign-up still goes through.
+  cu = fakeCreateUser();
+  r = await handleSignup(body({ ...pw("valid-pass-1"), first_ref: "<script>", first_ref_page: "/x", first_ref_seen_at: "2026-12-29T19:08:00Z" }), cu);
+  assert.equal(r.status, 200);
+  assert.ok(!Object.keys(cu.calls[0].user_metadata).some(k => k.startsWith("first_ref")));
+  cu = fakeCreateUser();
+  r = await handleSignup(body({ ...pw("valid-pass-1"), first_ref: "yt-reel1", first_ref_page: "https://evil.test/", first_ref_seen_at: "tomorrow" }), cu);
+  assert.equal(r.status, 200);
+  assert.deepEqual(Object.keys(cu.calls[0].user_metadata).filter(k => k.startsWith("first_ref")), ["first_ref"]);
+});
