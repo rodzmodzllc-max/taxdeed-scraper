@@ -100,6 +100,13 @@ def _mi_saginaw_city_pin(v: str) -> str:
     return f"{b}{c} {e}{fg}{h}{' ' if i == '0' else i}{jk}{lmn}"
 
 
+def _wi_waukesha_taxkey(v: str) -> str:
+    m = re.fullmatch(r"([A-Z]{1,2}(?: ?[A-Z]){0,3}) (\d{4}(?:\.\d{3}){1,2})", re.sub(r"\s+", " ", v.strip().upper()))
+    if not m or len(m.group(1)) > 4:
+        return ""
+    return m.group(1).ljust(4) + m.group(2).replace(".", "")
+
+
 # Deterministic identifier normalizations. Each is a pure function of the
 # string; none guesses, pads or re-derives an identifier.
 ID_RULES: dict[str, Callable[[str], str]] = {
@@ -138,6 +145,11 @@ ID_RULES: dict[str, Callable[[str], str]] = {
     "al_ador_ppin": lambda v: _al_ador_ppin(v),
     # Mobile County's own spelling of the same parcel (see _al_mobile_ppin). ROW side.
     "al_mobile_ppin": lambda v: _al_mobile_ppin(v),
+    # Waukesha County WI tax key (2026-12-30): the listing writes "WAKC 1333.196" / "BR C 1014.097"
+    # (municipality code, a space, the number with dots); the county layer's TAXKEY writes the code
+    # padded with spaces to 4 characters, then the number without dots ("WAKC1333196", "BR C1014097").
+    # Any other shape yields no key. ROW side; the layer side is "exact".
+    "wi_waukesha_taxkey": lambda v: _wi_waukesha_taxkey(v),
     # City of Saginaw land bank numbers in the county layer's PIN form (see _mi_saginaw_city_pin). ROW side.
     "mi_saginaw_city_pin": lambda v: _mi_saginaw_city_pin(v),
     # Outlines in all states (2026-12-09). ROW-side rules for Alabama counties

@@ -18139,6 +18139,27 @@
   },
   {
    "access": "ACCESSIBLE",
+   "access_note": "columns verified live; Read 2026-12-30: CONAME='WAUKESHA' holds 164,715 parcels; 8 of the 9 listings matched exactly one PARCELID. WAKC 1302.372.001 is a split newer than the layer (only its parent is published) and stays unmatched - never mapped to the parent.",
+   "county": "Waukesha",
+   "evidence": "Read 2026-12-30: CONAME='WAUKESHA' holds 164,715 parcels; 8 of the 9 listings matched exactly one PARCELID. WAKC 1302.372.001 is a split newer than the layer (only its parent is published) and stays unmatched - never mapped to the parent.",
+   "governance": "APPROVED",
+   "governance_reason": "",
+   "last_checked": "",
+   "legacy_status": "APPROVED",
+   "name": "V12 Statewide Parcel Map Database (V1200_WisconsinParcels_2026)",
+   "next_action": "enrichment refused: no recorded fetch permission [NO_RECORD]",
+   "origin": "parcel_config",
+   "publisher": "Wisconsin State Cartographer's Office / Wisconsin Land Information Program (DOA)",
+   "roles": [
+    "identity"
+   ],
+   "source_id": "wi_v12_waukesha_parcels",
+   "source_type": "GIS",
+   "state": "WI",
+   "url": "https://www.sco.wisc.edu/parcels/data/"
+  },
+  {
+   "access": "ACCESSIBLE",
    "access_note": "verified capture, observed 2026-12-16",
    "county": "Waukesha",
    "evidence": "Read 2026-12-16 from the office's own page and document (plain HTTPS request, no form submitted); quotes checked against the page's text.",
@@ -18474,15 +18495,15 @@
    "sources": 1
   },
   "WI": {
-   "APPROVED": 11,
+   "APPROVED": 12,
    "HARD_BLOCKED": 0,
    "REVIEW_REQUIRED": 3,
    "by_type": {
     "DOCUMENT": 2,
-    "GIS": 1,
+    "GIS": 2,
     "GOVERNMENT": 11
    },
-   "sources": 14
+   "sources": 15
   },
   "WV": {
    "APPROVED": 0,

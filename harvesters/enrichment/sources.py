@@ -1795,6 +1795,26 @@ LA_ORLEANS_PARCELS = _outline_layer(
     "https://gis.nola.gov/arcgis/rest/services/apps/property3/MapServer/15",
     "PARCELID", "exact", "string", "No licence text on the layer.",
     "Read 2026-12-30: polygon layer; PARCELID (8 digits) equals the listing parcel exactly, 10 of 10 sampled. The city's item text is a disclaimer only ('general informational purposes').")
+# Waukesha County WI (2026-12-30): the same statewide V12 layer as wi_sco_v12_parcels, but
+# Waukesha's PARCELID keeps the municipality code ("WAKC1333196", "BR C1014097"), which the
+# statewide source's digits rule drops - so Waukesha gets this outline-only entry with the
+# exact rule and the listing parcel respelled (row rule wi_waukesha_taxkey). Waukesha
+# County's own layer answered HTTP 403 to TAXACQ's reader and is not used.
+WI_V12_WAUKESHA_PARCELS = register(ParcelSourceConfig(
+    source_id="wi_v12_waukesha_parcels", state="WI",
+    agency=WI_SCO_V12.agency, dataset=WI_SCO_V12.dataset,
+    landing_url=WI_SCO_V12.landing_url, layer_url=WI_SCO_V12.layer_url,
+    id_field="PARCELID", id_rule="exact", id_query="normalized", row_id_rule="wi_waukesha_taxkey",
+    field_map={}, licence=WI_SCO_V12.licence + " " + OWNER_2026_12_09_OUTLINES,
+    publication_status="APPROVED", counties=("Waukesha",), county_field="CONAME",
+    county_values={"Waukesha": "WAUKESHA"}, centroid=False, columns_verified=True, fill_blank_only=True,
+    batch_size=50,
+    notes="Read 2026-12-30: CONAME='WAUKESHA' holds 164,715 parcels; 8 of the 9 listings matched exactly one "
+          "PARCELID. WAKC 1302.372.001 is a split newer than the layer (only its parent is published) and stays "
+          "unmatched - never mapped to the parent."))
+
+# Waukesha County WI (2026-12-30), seeded by migration 085.
+OUTLINE_SOURCE_IDS_2026_12_30_WI = ("wi_v12_waukesha_parcels",)
 
 OUTLINE_SOURCE_IDS_2026_12_30 = (
     "pa_monroe_pasda_parcels", "pa_schuylkill_county_parcels", "mo_jefferson_county_parcels", "wy_albany_county_parcels", "co_arapahoe_county_parcels", "la_orleans_parcels")
