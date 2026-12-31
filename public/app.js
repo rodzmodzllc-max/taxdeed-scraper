@@ -25629,7 +25629,6 @@ async function awRead() {
   AW.ticked = new Set(awItems(AW.parsed).map(i => i.key));
   AW.ch = { email: ssEmailOn(), push: awPushPossible() && PUSH.devices > 0 };
   AW.note = "";
-  track("alert_words_read", { places: AW.parsed.places.length, conditions: AW.parsed.conditions.length, unread: AW.parsed.unread.length });
   renderAw(".aw-sentence");
 }
 function awMic() {
