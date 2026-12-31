@@ -363,6 +363,15 @@ def main(argv=None) -> int:
                 watchers: dict[str, list[str]] = defaultdict(list)
                 for w in api.paged("bid_list?select=user_id,property_id&order=user_id.asc"):
                     watchers[str(w["property_id"])].append(w["user_id"])
+                # Properties on a person's saved research lists are watched too (owner 2026-12-31: "they
+                # can get a notification that the properties are dropping... from their saved list").
+                # One alert per person, however many lists hold the property.
+                try:
+                    for w in api.paged("research_items?select=user_id,property_id&order=user_id.asc"):
+                        if w["user_id"] not in watchers[str(w["property_id"])]:
+                            watchers[str(w["property_id"])].append(w["user_id"])
+                except Exception as e:  # noqa: BLE001 - research lists missing must not stop the alerts
+                    print(f"research lists not read: {e}")
                 searches = api.paged(f"saved_searches?select=id,user_id,name,state,criteria,alerts_enabled&state=eq.{state}&order=id.asc")
                 prefs = {x["user_id"]: x for x in api.paged("alert_preferences?select=user_id,watch_changes,saved_search_matches&order=user_id.asc")}
                 alerts = alerts_for(p["events"], watchers=watchers, searches=searches, prefs=prefs)

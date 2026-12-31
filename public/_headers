@@ -287,6 +287,9 @@
   Cache-Control: no-cache, private
 /deals.css
   Cache-Control: no-cache, private
+# Alerts in your own words (2026-12-31), loaded on demand.
+/alert-words.js
+  Cache-Control: no-cache, private
 # Learn page (2026-12-09), loaded on demand like the Buyer's Guide.
 /learn.js
   Cache-Control: no-cache, private
