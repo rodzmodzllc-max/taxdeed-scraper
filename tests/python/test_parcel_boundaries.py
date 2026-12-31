@@ -493,6 +493,11 @@ def test_exports_and_list_payloads_never_carry_geometry():
             body = path.read_text(encoding="utf-8").lower()
             assert "get_properties" not in body and "function public.get_property_boundary" not in body
             continue
+        if path.name == "083_parcel_boundaries_state_index.sql":
+            # 2026-12-30: one index for the cards' id read; no function, view or column.
+            code = "\n".join(l for l in path.read_text(encoding="utf-8").lower().splitlines() if not l.startswith("--"))
+            assert code.strip().startswith("create index if not exists") and "function" not in code and "geom" not in code
+            continue
         assert "parcel_boundaries" not in path.read_text(encoding="utf-8")
 
 
