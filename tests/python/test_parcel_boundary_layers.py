@@ -48,7 +48,10 @@ INTERIM_LAYERS = {k: v for k, v in LAYERS.items() if k not in PUBLISHED_TERMS_LA
 M057 = (REPO / "scripts/migrations/057_parcel_boundary_layer_sources.sql").read_text(encoding="utf-8")
 M058 = (REPO / "scripts/migrations/058_parcel_boundary_sources_all_states.sql").read_text(encoding="utf-8")
 # The layers PR 365 added (057) and the ones "Outlines in all states" added (058).
-ALL_STATES_IDS = {sid for sid in S.LAYER_SOURCE_IDS if sid.startswith(("al_", "tn_", "mn_", "wi_")) or sid == "sc_york_county_parcels"}
+# Waukesha (2026-12-30) is seeded by 085, not 058.
+OUTLINE_085 = set(ES.OUTLINE_SOURCE_IDS_2026_12_30_WI)
+ALL_STATES_IDS = {sid for sid in S.LAYER_SOURCE_IDS
+                  if sid.startswith(("al_", "tn_", "mn_", "wi_")) or sid == "sc_york_county_parcels"} - OUTLINE_085
 M059 = (REPO / "scripts/migrations/059_parcel_boundary_outline_sources.sql").read_text(encoding="utf-8")
 # Outline-only layers (owner, 2026-12-09: "Outlines in all states"): no attribute column, no '*' record.
 OUTLINE_059 = set(ES.OUTLINE_SOURCE_IDS_2026_12_09)
@@ -204,7 +207,7 @@ def test_register_rows_say_what_they_are():
 def test_migrations_057_058_059_and_061_seed_every_layer_from_the_register_and_are_additive(name):
     reg = A.load()
     sql = {"057": M057, "058": M058, "059": M059, "061": M061}[name]
-    ids = {"057": set(INTERIM_LAYERS) - ALL_STATES_IDS - OUTLINE_ONLY - OUTLINE_082, "058": ALL_STATES_IDS, "059": OUTLINE_059,
+    ids = {"057": set(INTERIM_LAYERS) - ALL_STATES_IDS - OUTLINE_ONLY - OUTLINE_082 - OUTLINE_085, "058": ALL_STATES_IDS, "059": OUTLINE_059,
            "061": OUTLINE_061}[name]
     assert ids
     for sid in ids:
@@ -644,3 +647,30 @@ def test_a_metadata_request_that_never_answers_names_its_cause(exc, cause):
     _, (status, feats, counts) = read(AZ, az_rows("101-01-001"), down)
     assert status == "INCOMPLETE" and feats == [] and len(calls) == 1 + R.LAYER_RETRIES
     assert counts == {"LAYER_METADATA_UNREADABLE": 1, cause: 1}
+
+
+def test_migration_085_seeds_waukesha_from_the_statewide_layer_and_is_additive():
+    sql = (REPO / "scripts/migrations/085_parcel_boundary_source_waukesha.sql").read_text(encoding="utf-8")
+    reg = A.load()
+    for sid in OUTLINE_085:
+        a = reg[sid]
+        assert f"('{sid}', 'WI'" in sql and LAYERS[sid].state == "WI"
+        for v in (a.credit, a.change_notice, a.disclaimer, a.metadata_url, a.expected_refresh_cadence):
+            assert "'" + v.replace("'", "''") + "'" in sql, (sid, v[:40])
+    code = "\n".join(l for l in sql.splitlines() if not l.strip().startswith("--")).lower()
+    assert "on conflict (source_id) do nothing;" in code
+    for bad in ("delete ", "drop ", "truncate", "update ", "alter "):
+        assert bad not in code, bad
+
+
+def test_waukesha_parcels_are_respelled_the_way_the_v12_layer_writes_them():
+    from harvesters.enrichment.parcels import ID_RULES
+    rule = ID_RULES["wi_waukesha_taxkey"]
+    assert rule("WAKC 1333.196") == "WAKC1333196"
+    assert rule("NBC 1205.112") == "NBC 1205112"
+    assert rule("BR C 1014.097") == "BR C1014097"
+    assert rule("LANV 0072.081.001") == "LANV0072081001"
+    assert rule("1333196") == "" and rule("") == "" and rule("TOOLONG 1333.196") == ""
+    cfg = {c.source_id: c for c in ES.all_sources()}["wi_v12_waukesha_parcels"]
+    assert cfg.layer_url == {c.source_id: c for c in ES.all_sources()}["wi_sco_v12_parcels"].layer_url
+    assert cfg.written_columns() == frozenset() and cfg.counties == ("Waukesha",)

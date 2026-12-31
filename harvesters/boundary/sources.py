@@ -180,6 +180,7 @@ LAYER_SOURCE_IDS: dict[str, tuple | None] = {
     # Outlines on every state (owner 2026-12-30): counties that had none
     # (enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_30).
     **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_30},
+    **{sid: None for sid in enrichment_sources.OUTLINE_SOURCE_IDS_2026_12_30_WI},
     # Texas gaps (owner, 2026-12-24: "We need outlines on texas now"): TxGIO
     # StratMap Land Parcels, published under CC0 1.0 (data/source_approvals.csv),
     # read one county file at a time. Only the counties no appraisal-district

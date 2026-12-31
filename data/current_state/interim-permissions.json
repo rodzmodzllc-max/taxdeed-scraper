@@ -18674,6 +18674,67 @@
   },
   {
    "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier",
+    "attribution_terms_recorded"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv wi_sco_v12_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "WI",
+   "operation": "display",
+   "reviewer": "Product owner (decision 2026-12-09: \"Outlines in all states\" (after \"Yes outlines on all properties\"))",
+   "source_id": "wi_v12_waukesha_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv wi_sco_v12_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "WI",
+   "operation": "fetch",
+   "reviewer": "Product owner (decision 2026-12-09: \"Outlines in all states\" (after \"Yes outlines on all properties\"))",
+   "source_id": "wi_v12_waukesha_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
+    "harvesters/enrichment/parcels.py (enrichment_allowed)"
+   ],
+   "conditions": [
+    "excluded_from_paid_tier"
+   ],
+   "dataset": "parcel_boundary_geometry",
+   "effective_on": "2026-12-09",
+   "evidence_date": "2026-12-09",
+   "evidence_ref": "data/source_approvals.csv wi_sco_v12_parcels; harvesters/boundary/sources.py LAYER_SOURCE_IDS (layer geometry read live 2026-12-09)",
+   "evidence_type": "INTERNAL_RISK_ACCEPTANCE",
+   "expires_on": "2027-04-12",
+   "findings": [],
+   "jurisdiction": "WI",
+   "operation": "store",
+   "reviewer": "Product owner (decision 2026-12-09: \"Outlines in all states\" (after \"Yes outlines on all properties\"))",
+   "source_id": "wi_v12_waukesha_parcels",
+   "status": "OWNER_PERMISSION_REQUIRED"
+  },
+  {
+   "call_sites": [
     "scripts/source_publication.py (collectable / publishable)",
     "harvesters/governance/publication_state.py (display)"
    ],
@@ -19041,12 +19102,12 @@
  "interim_max_days": 210,
  "summary": {
   "by_expiry": {
-   "2027-04-12": 963
+   "2027-04-12": 966
   },
   "by_finding": {
    "REVIEWER_IS_NOT_A_DECISION": 68
   },
-  "records": 963,
-  "sources": 228
+  "records": 966,
+  "sources": 229
  }
 }
