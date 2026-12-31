@@ -149,6 +149,9 @@ def _download_once(url: str, dest: Path) -> None:
                 fh.write(chunk)
 
 
+RETRY_4XX = frozenset({403, 429})
+
+
 def download(url: str, dest: Path, *, once=_download_once, sleep=time.sleep) -> None:
     """Download one county file, retrying a dropped connection or a 5xx.
 
@@ -163,7 +166,9 @@ def download(url: str, dest: Path, *, once=_download_once, sleep=time.sleep) -> 
             return
         except requests.HTTPError as exc:
             status = exc.response.status_code if exc.response is not None else 0
-            if status < 500 or attempt == DOWNLOAD_ATTEMPTS - 1:
+            # 2026-12-30: 403 / 429 are retried too - the Dec 28 run lost 42 of 46
+            # counties to quick HTTP errors that read fine on a re-run.
+            if (status < 500 and status not in RETRY_4XX) or attempt == DOWNLOAD_ATTEMPTS - 1:
                 raise
         except RETRYABLE:
             if attempt == DOWNLOAD_ATTEMPTS - 1:

@@ -218,8 +218,9 @@ def test_validated_id_only_keeps_condo_units_and_rights_of_way_out():
     row_ = dict(_nal(_row("r", "Leon", "12-3456-0020", 30.4105, -84.3095), "1234560020"), dor_use_code="94")
     rc, _, written, text = _run_mode([condo, row_], [("1234560010", (-84.30, 30.40)), ("1234560020", (-84.31, 30.41))],
                                      "validated_id_only")
-    assert rc == 0 and written == []
-    assert "CONDO_UNIT" in text and "RIGHT_OF_WAY" in text
+    # 2026-12-30: right-of-way parcels are outlined (owner); condo units still never.
+    assert rc == 0 and [w["property_id"] for w in written] == ["r"]
+    assert "CONDO_UNIT" in text
 
 
 def test_validated_id_only_rerun_writes_nothing_new():
@@ -379,6 +380,20 @@ def test_download_retries_5xx_but_never_4xx(tmp_path):
     with pytest.raises(requests.HTTPError):
         L.download("u", tmp_path / "g.zip", once=once_404, sleep=lambda s: None)
     assert len(seen4) == 1
+
+
+@pytest.mark.parametrize("status", [403, 429])
+def test_download_retries_a_refused_or_rate_limited_answer(tmp_path, status):
+    # 2026-12-30: the Dec 28 run lost 42 of 46 counties to quick HTTP errors that read fine on a re-run.
+    seen = []
+
+    def once(url, d):
+        seen.append(1)
+        if len(seen) == 1:
+            raise _http_error(status)
+
+    L.download("u", tmp_path / "f.zip", once=once, sleep=lambda s: None)
+    assert len(seen) == 2
 
 
 # --- the portal's listing API failing (2026-11-17: 500 on every _api call) ----

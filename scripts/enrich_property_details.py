@@ -608,6 +608,21 @@ def county_format_candidates(county, parcel):
     return [v for v in out if v and v != p]
 
 
+_LEHIGH = re.compile(r"(\d{2})-(\d{2})-(\d{2})-(\d{2})-00(\d{3})\.([0-9A-Z]{4})")
+
+
+def lee_lehigh_candidates(county, parcel):
+    """Lee County's nine possible DOR spellings of a Lehigh Acres listing id
+    (area letter L1-L9 restored), or [] for any other county or shape."""
+    if COUNTY_ALIASES.get(county, county) != "Lee" or parcel is None:
+        return []
+    m = _LEHIGH.fullmatch(str(parcel).strip())
+    if not m:
+        return []
+    s, t, r, bb, b3, lot = m.groups()
+    return [f"{s}{t}{r}L{d}{bb}{b3}{lot}" for d in range(1, 10)]
+
+
 def identifier_shape(value):
     """A value-free description of an identifier's shape for the public
     log: digit runs -> d<len>, letter runs -> A<len>, separators kept.
@@ -1111,6 +1126,21 @@ def lookup_fdor(county, parcel):
         if features:
             feature = features[0]
             return feature.get("attributes", {}), feature.get("centroid"), candidate
+    # Lee County's Lehigh Acres spelling (2026-12-30): the listing drops the
+    # area letter the DOR id carries ("16-44-27-05-00018.0030" ->
+    # "164427L4050180030", area L1-L9). All nine spellings are asked at once
+    # and the match counts only when exactly one of them exists (9/9 live).
+    lehigh = lee_lehigh_candidates(county, parcel)
+    if lehigh:
+        quoted = ",".join(f"'{_sql_str(c)}'" for c in lehigh)
+        features = _query_layer(f"PARCEL_ID IN ({quoted}) AND CO_NO={co_no}")
+        if len(features) == 1:
+            feature = features[0]
+            attrs = feature.get("attributes", {}) or {}
+            if str(attrs.get("PARCEL_ID") or "") in lehigh:
+                return attrs, feature.get("centroid"), attrs["PARCEL_ID"]
+        elif len(features) > 1:
+            return None, None, AMBIGUOUS_MATCH
     # Alternate key, only for a county with a proven rule and only after
     # every PARCEL_ID spelling has missed (see ALT_KEY_RULES).
     alt = alt_key_candidate(county, parcel)

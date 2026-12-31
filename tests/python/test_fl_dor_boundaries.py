@@ -207,7 +207,8 @@ def test_the_join_key_is_the_validated_nal_parcel_id_only():
 
 
 @pytest.mark.parametrize("county,use,reason", [("Leon", "04", "CONDO_UNIT"), ("Miami-Dade", "04", "CONDO_UNIT_SEPARATE_FILE"),
-                                               ("St. Johns", "04", "CONDO_UNIT_SEPARATE_FILE"), ("Leon", "94", "RIGHT_OF_WAY"),
+                                               ("St. Johns", "04", "CONDO_UNIT_SEPARATE_FILE"),
+                                               ("Leon", "94", ""),   # 2026-12-30: right-of-way parcels are outlined (owner)
                                                ("Leon", "00", ""), ("Leon", None, "")])
 def test_condominium_units_and_rights_of_way_are_never_joined(county, use, reason):
     assert FD.record_exclusion(rec("a", "1", county=county, use=use), county) == reason
@@ -266,7 +267,8 @@ def test_a_multi_parcel_polygon_is_attached_to_none_of_its_parcels(tmp_path):
 def test_condominium_and_right_of_way_records_are_not_attached_even_with_a_matching_polygon(tmp_path):
     fs = feats_from(tmp_path, [("400", [square(-84.3, 30.4)]), ("401", [square(-84.31, 30.4)])])
     out = plan([rec("a", "400", use="04"), rec("b", "401", use="94")], fs)
-    assert out["rows"] == []
+    # 2026-12-30: a right-of-way parcel is a parcel of its own and is attached (owner); a condo unit never.
+    assert [r["property_id"] for r in out["rows"]] == ["b"]
 
 
 def test_unmatched_geometry_is_counted_and_never_attached(tmp_path):
@@ -555,7 +557,10 @@ def test_condo_and_right_of_way_are_never_listing_joined(tmp_path):
     rc, db, text = run_listing(tmp_path, [("1234560010", [square(-84.30, 30.40, 0.001)])],
                                [lrec("c", "123456-0010", 30.4005, -84.2995, use="04"),
                                 lrec("r", "123456-0010", 30.4005, -84.2995, use="94")])
-    assert db.upserts in ([], [(FL, [])]) and "CONDO_UNIT" in text and "RIGHT_OF_WAY" in text
+    # 2026-12-30: the right-of-way row now joins (owner); the condo unit still never does.
+    assert "CONDO_UNIT" in text and "RIGHT_OF_WAY" not in text
+    written = [r for _, rows in db.upserts for r in rows]
+    assert all(r["property_id"] != "c" for r in written)
 
 
 # --- ambiguity is decided before distance (2026-10-22) ------------------------------------

@@ -115,7 +115,7 @@ def test_stratmap_config_is_the_measured_one():
     assert c.conditional_map["acreage"] == ("LEGAL_AREA", "LGL_AREA_U", ("ACRE", "ACRES", "AC"))
     assert c.row_source_ids == ("tx_lgbs", "tx_realauction", "tx_pbfcm", "tx_mvba", "tx_govease", "tx_hctax",
                                 "tx_bexar_resale", "tx_jefferson_sheriff_sale", "tx_orange_trust_property",
-                                "tx_trinity_cad_resale", "tx_randall_trustee_property")
+                                "tx_trinity_cad_resale", "tx_randall_trustee_property", "tx_montgomery_tax_trust")
 
 
 def test_hcad_config_and_overlap_rule():
@@ -279,11 +279,11 @@ def test_two_identifier_columns_match_each_listing_and_stay_unambiguous(tmp_path
 def test_county_list_rows_whose_case_no_is_the_account_are_matched(tmp_path, allow_permissions):
     c = cfg(row_source_ids=S.TX_CAD_ACCOUNT_ROW_SOURCES)
     rows = [row(1, "1001", source_id="tx_trinity_cad_resale"), row(2, "1002", source_id="tx_bexar_resale"),
-            row(3, "1003", source_id="tx_montgomery_tax_trust"),              # not measured - never matched
+            row(3, "1003", source_id="tx_montgomery_tax_trust"),              # measured 2026-12-30 - matched
             row(4, "1004", source_id="tx_trinity_cad_resale", latitude=30.1, longitude=-95.1)]
     records = [{"GEO_ID": str(1000 + i), "LAND_VALUE": "5"} for i in range(1, 5)]
     rep, writes, _ = _run(tmp_path, rows, records, c=c)
-    assert set(writes) == {"1", "2", "4"} and 31.9 < writes["1"]["latitude"] < 32.1
+    assert set(writes) == {"1", "2", "3", "4"} and 31.9 < writes["1"]["latitude"] < 32.1
     assert "latitude" not in writes["4"] and "longitude" not in writes["4"]  # stored coordinates are never replaced
 
 
