@@ -357,7 +357,9 @@ def test_parcel_geometry_storage_lives_in_one_unapplied_migration_only():
         text = m.read_text(encoding="utf-8").lower()
         if "geometry(multipolygon" in text or "parcel_boundaries" in text:
             hits.append(m.name)
+    # 083 (2026-12-30) only indexes the table for the cards' id read; it stores no geometry.
     assert hits == ["034_parcel_boundaries.sql", "035_parcel_boundary_county_refresh.sql",
-                    "060_parcel_boundary_shared_parcel.sql"]
+                    "060_parcel_boundary_shared_parcel.sql", "083_parcel_boundaries_state_index.sql"]
+    assert "geometry(" not in (REPO / "scripts/migrations/083_parcel_boundaries_state_index.sql").read_text(encoding="utf-8").lower()
     assert "geometry(multipolygon" not in (REPO / "scripts/migrations/060_parcel_boundary_shared_parcel.sql")         .read_text(encoding="utf-8").lower()
     assert "not applied" in (REPO / "scripts/migrations/034_parcel_boundaries.sql").read_text(encoding="utf-8").lower()
