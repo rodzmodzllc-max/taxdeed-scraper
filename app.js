@@ -25556,11 +25556,149 @@ function pfPlanHtml() {
     <p class="pf-hint">${live ? "Card, receipts and cancelling are handled in the billing portal." : "TAXACQ is free for now. Nothing here asks for a card."}</p>
   </section>`;
 }
+// ---- "Tell us what you want": alerts in your own words (owner, 2026-12-31) ----
+// Typed or spoken (the browser's own speech recognition, where it has one), read by
+// alert-words.js in this browser, shown back as one sentence and a tick box per condition,
+// saved as ordinary saved searches (one per state and list) with the channels ticked.
+// Text messages: not offered until the owner chooses a paid SMS service.
+var AW = { mod: null, centroids: null, text: "", parsed: null, ticked: null, ch: { email: false, push: false }, listening: false, rec: null, note: "" };
+var AW_MIC_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
+function awSpeechOk() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function awPushPossible() { const s = pushState(); return s === "ready" || s === "on"; }
+function awStateNames() { return Object.fromEntries(Object.keys(STATE_META).map(k => [k, STATE_META[k].name || k])); }
+async function awLoad() {
+  if (!AW.mod) AW.mod = await import("./alert-words.js");
+  if (!AW.centroids) {
+    const have = typeof COUNTY_PAGE === "object" && COUNTY_PAGE && COUNTY_PAGE.centroids && Object.keys(COUNTY_PAGE.centroids).length;
+    try { AW.centroids = have ? COUNTY_PAGE.centroids : await (await fetch("county-centroids.json")).json(); } catch { AW.centroids = {}; }
+  }
+}
+function awHtml() {
+  if (!ME || !ssServer()) return "";
+  return `<div class="aw" id="awBox">
+    <h2 class="pf-group">Make an alert in your own words</h2>
+    <p class="pf-hint">Type it, or tap the microphone and say it. For example: "Houses at auction in Polk County, Florida under $20,000."</p>
+    <div class="aw-input"><label class="sr-only" for="awText">What do you want to hear about?</label>
+      <textarea id="awText" rows="3" maxlength="400" placeholder="What do you want to hear about?">${esc(AW.text)}</textarea>
+      ${awSpeechOk() ? `<button type="button" class="aw-mic${AW.listening ? " on" : ""}" id="awMic" aria-pressed="${AW.listening}" aria-label="${AW.listening ? "Stop listening" : "Say your alert"}">${AW_MIC_SVG}</button>` : ""}</div>
+    <div class="aw-actions"><button type="button" class="detail-btn" id="awRead">Build my alert</button></div>
+    ${AW.note ? `<p class="aw-note" role="status">${esc(AW.note)}</p>` : ""}
+    ${AW.parsed ? awResultHtml(AW.parsed) : ""}
+  </div>`;
+}
+function awItems(p) {
+  const names = awStateNames();
+  return [...p.places.map(x => ({ key: AW.mod.placeKey(x), label: x.county ? `${countyAlertName(x.st, x.county)}, ${names[x.st] || x.st}` : `All of ${names[x.st] || x.st}` })),
+    ...p.conditions.map(c => ({ key: c.key, label: c.label }))];
+}
+function awResultHtml(p) {
+  if (!p.places.length) return `<p class="aw-note" role="status">Say where you want to look: a state or a county, for example "in Polk County, Florida".</p>`;
+  const sentence = AW.mod.alertSentence(p, AW.ticked, awStateNames());
+  const ps = pushState();
+  return `<div class="aw-result">
+    <p class="aw-sentence"><b>Your alert:</b> ${esc(sentence || "Tick at least one place.")}</p>
+    <fieldset class="aw-ticks"><legend>What it looks for. Untick anything you don't want.</legend>
+      ${awItems(p).map(i => `<label><input type="checkbox" data-aw-key="${esc(i.key)}"${AW.ticked.has(i.key) ? " checked" : ""}> ${esc(i.label)}</label>`).join("")}</fieldset>
+    ${p.unread.length ? `<p class="aw-note">Not used: ${esc(p.unread.join(", "))}. Alerts only use facts the county lists publish: place, list, kind of property, price, acres and a picture.</p>` : ""}
+    <fieldset class="aw-ticks aw-ch"><legend>How to tell you</legend>
+      <label><input type="checkbox" checked disabled> In the app</label>
+      ${ssEmailOn() ? `<label><input type="checkbox" data-aw-ch="email"${AW.ch.email ? " checked" : ""}> E-mail to <span data-no-lang>${esc(ssEmailAddress())}</span></label>` : ""}
+      ${awPushPossible() ? `<label><input type="checkbox" data-aw-ch="push"${AW.ch.push ? " checked" : ""}> Push notification on this device</label>`
+        : PUSH_HELP[ps] ? `<p class="aw-note">Push: ${esc(PUSH_HELP[ps])}</p>` : ""}
+      <label class="aw-off"><input type="checkbox" disabled> Text message <span class="muted">(coming soon)</span></label>
+    </fieldset>
+    <div class="aw-actions"><button type="button" class="detail-btn" id="awSave"${sentence ? "" : " disabled"}>Turn this alert on</button>
+      <button type="button" class="link-btn" id="awClear">Start over</button></div>
+  </div>`;
+}
+function renderAw(focusSel) {
+  const b = document.getElementById("awBox");
+  if (!b) return;
+  b.outerHTML = awHtml();
+  if (focusSel) { const f = document.querySelector(focusSel); if (f) f.focus(); }
+}
+async function awRead() {
+  const ta = document.getElementById("awText");
+  if (ta) AW.text = ta.value.trim();
+  if (!AW.text) { AW.note = "Type or say what you want first."; renderAw("#awText"); return; }
+  await awLoad();
+  const cc = AW.centroids || {};
+  const states = awStateNames();
+  const counties = Object.fromEntries(Object.keys(states).map(k => [k, Object.keys(cc[k] || {})]));
+  AW.parsed = AW.mod.parseAlertWords(AW.text, { states, counties });
+  AW.ticked = new Set(awItems(AW.parsed).map(i => i.key));
+  AW.ch = { email: ssEmailOn(), push: awPushPossible() && PUSH.devices > 0 };
+  AW.note = "";
+  renderAw(".aw-sentence");
+}
+function awMic() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return;
+  if (AW.listening && AW.rec) { try { AW.rec.stop(); } catch { /* already stopped */ } return; }
+  const ta = document.getElementById("awText");
+  const base = ta ? ta.value.trim() : "";
+  AW.text = base;
+  let rec;
+  try { rec = new R(); } catch { AW.note = "The microphone is not available here. You can type it instead."; renderAw("#awText"); return; }
+  rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false;
+  rec.onresult = e => {
+    let s = ""; for (const r of e.results) s += r[0].transcript;
+    AW.text = (base ? base + " " : "") + s.trim();
+    const t = document.getElementById("awText"); if (t) t.value = AW.text;
+  };
+  rec.onerror = e => { AW.note = e && e.error === "not-allowed" ? "The microphone was not allowed. You can type it instead." : e && e.error === "no-speech" ? "Didn't hear anything. Tap the microphone and try again." : "Didn't catch that. Try again or type it."; };
+  rec.onend = () => { AW.listening = false; AW.rec = null; if (AW.note.startsWith("Listening")) AW.note = ""; renderAw(); if (AW.text && AW.text !== base) awRead(); };
+  AW.rec = rec; AW.listening = true; AW.note = "Listening… say what you want.";
+  renderAw("#awMic");
+  try { rec.start(); } catch { AW.listening = false; AW.rec = null; AW.note = "The microphone could not start. You can type it instead."; renderAw("#awText"); }
+}
+async function awSave() {
+  const p = AW.parsed;
+  if (!p || !AW.mod) return;
+  const sentence = AW.mod.alertSentence(p, AW.ticked, awStateNames());
+  const list = AW.mod.alertSearches(p, AW.ticked, Object.fromEntries(WATCH_KINDS.map(([k, n]) => [k, n])));
+  if (!list.length) return;
+  const btn = document.getElementById("awSave"); if (btn) btn.disabled = true;
+  let made = 0;
+  for (const s of list) {
+    const same = MONITOR.savedSearches.find(x => x.state === s.st && sameCriteria(x.criteria, s.criteria));
+    if (same) { if (!same.alerts_enabled) await ssPersist(same, { alerts_enabled: true }); made++; continue; }
+    if (await ssCreate(s.name, s.criteria, s.st)) made++;
+  }
+  if (!made) { AW.note = "The alert could not be saved. Check your connection and try again."; renderAw("#awSave"); return; }
+  const patch = {};
+  if (!MONITOR.prefs || MONITOR.prefs.saved_search_matches === false) patch.saved_search_matches = true;
+  if (AW.ch.email && ssEmailOn()) patch.email_matches = true;
+  let pushOk = false;
+  if (AW.ch.push && awPushPossible()) { pushOk = (PUSH.here && PUSH.devices > 0) || await turnPushOnHere(); if (pushOk) patch.push_matches = true; }
+  if (Object.keys(patch).length) await savePrefs(patch);
+  track("alert_created", { kind: "alert_words", searches: made });
+  const how = ["in the app", AW.ch.email && ssEmailWanted() ? "by e-mail" : "", pushOk ? "by push" : ""].filter(Boolean);
+  AW.note = `Done. ${sentence} We'll tell you ${how.join(", ").replace(/, ([^,]*)$/, " and $1")}, and when a property you saved is dropped by the county. To change or stop it, open Saved searches.`
+    + (AW.ch.push && !pushOk && PUSH.note ? " " + PUSH.note : "");
+  AW.parsed = null; AW.text = "";
+  renderMonitorChrome();
+  refreshCountyAlertButtons();
+  renderAw(".aw-note");
+}
+function onAwClick(t) {
+  if (t.closest("#awRead")) { awRead(); return true; }
+  if (t.closest("#awMic")) { awMic(); return true; }
+  if (t.closest("#awSave")) { awSave(); return true; }
+  if (t.closest("#awClear")) { AW.parsed = null; AW.text = ""; AW.note = ""; renderAw("#awText"); return true; }
+  return false;
+}
+function onAwChange(el) {
+  if (el.dataset.awKey) { el.checked ? AW.ticked.add(el.dataset.awKey) : AW.ticked.delete(el.dataset.awKey); renderAw(`[data-aw-key="${CSS.escape(el.dataset.awKey)}"]`); return true; }
+  if (el.dataset.awCh) { AW.ch[el.dataset.awCh] = el.checked; return true; }
+  return false;
+}
 function pfAlertsHtml() {
   const ready = MONITOR.tables.user_alerts === true;
   // The same choices as in the Alerts window, drawn here so nobody has to look for them.
   const other = document.querySelector("#alertsBody #notifySettings"); if (other) other.remove();
   return `<section class="pf-panel" id="pfPanel-alerts" role="tabpanel" aria-labelledby="pfTab-alerts">
+    ${awHtml()}
     <h2 class="pf-group">What we tell you, and how</h2>
     <p class="pf-hint">You choose. Nothing about listings is sent outside the app unless you ask for it.</p>
     ${ready ? `<div class="pf-rows pf-notify"><div id="notifyBody">${notifyHtml()}</div></div>`
@@ -25637,6 +25775,7 @@ function onProfileClick(e) {
     return;
   }
   if (t.closest("#pfAvatarRemove")) { removeAvatar(); return; }
+  if (onAwClick(t)) return;
   if (t.closest("#pfSignOutOthers")) { signOutOthers(); return; }
   if (t.closest("#pfWatchBtn")) { openWatchPicker(t.closest("button")); return; }
   if (t.closest("#pfSearchesBtn")) { openSavedSearches(t.closest("button")); return; }
@@ -25647,6 +25786,7 @@ function onProfileClick(e) {
 }
 function onProfileChange(e) {
   if (e.target.closest("#notifyBody")) { onNotifyChange(e.target); return; }
+  if (e.target.closest("#awBox") && onAwChange(e.target)) return;
   if (e.target.id === "pfAvatarFile") { const f = e.target.files && e.target.files[0]; uploadAvatar(f); }
 }
 async function signOutOthers() {
