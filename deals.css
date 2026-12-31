@@ -2,7 +2,9 @@
 .deals-entry{margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid var(--mist,#D8DED6);display:flex;justify-content:center}
 .deals-page{min-width:0;max-width:100%}
 .dl-page{max-width:1100px;margin:0 auto;padding:1rem .75rem 3rem;min-width:0}
-.dl-cards>*,.dl-grid>*,.dl-media>*{min-width:0}
+.dl-cards>*,.dl-grid>*,.dl-media>*,.dl-stategroup>*{min-width:0}
+/* Long words (a Street View or Zillow link in a note) wrap instead of widening the card past the phone screen (owner, 2026-12-31). */
+.dl-card{max-width:100%;overflow-wrap:anywhere}
 .dl-eyebrow{font-family:var(--font-display,inherit);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#56695E;margin:0}
 .dl-title{font-family:var(--font-display,inherit);font-weight:300;font-size:1.7rem;margin:.2rem 0 .8rem;color:var(--ink,#202925)}
 .dl-muted{color:#56695E}
@@ -58,7 +60,7 @@
 .dl-liens li{margin:.15rem 0}
 .dl-src a{color:#1F3A2E;font-weight:600}
 .dl-src{font-size:.8rem;color:#56695E}
-.dl-note{white-space:pre-wrap}
+.dl-note{white-space:pre-wrap;overflow-wrap:anywhere}
 .dl-card>.dl-block{margin-top:.6rem}
 @media (min-width:720px){
   .dl-media{grid-template-columns:1fr 1fr}
