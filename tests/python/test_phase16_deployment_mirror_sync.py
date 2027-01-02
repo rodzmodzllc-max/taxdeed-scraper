@@ -60,6 +60,7 @@ DEPLOYED_BUNDLE_FILES = (
     "parcel-boundary.js",
     "deals.js", "deals.css",   # 2026-12-26 admin-only Foreclosure & Probate deal sheet (lazy-loaded)
     "alert-words.js",          # 2026-12-31 alerts in your own words (lazy-loaded)
+    "walk-away.js",            # 2027-01-02 walk-away bid calculator (lazy-loaded)
     # 2026-11-10 shared MapLibre / Google loaders, the 3D parcel camera, the
     # property mini-map and admin Street View (lazy-imported, no <script> tag).
     "map-3d.js",
