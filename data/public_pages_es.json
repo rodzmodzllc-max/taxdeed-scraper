@@ -12,6 +12,16 @@
 "(.+) <0>Not verified yet</0>": "\\1 <0>Aún sin verificar</0>"
 },
 "strings": {
+"Auctions: Find it": "Subastas: Encontrarla",
+"Liens & Certificates: Find it": "Gravámenes y certificados: Encontrarla",
+"Available: Find it": "Disponibles: Encontrarla",
+"How to use TAXACQ: Search, filters and sorts": "Cómo usar TAXACQ: Búsqueda, filtros y orden",
+"Auctions: Risks": "Subastas: Riesgos",
+"Available: Risks": "Disponibles: Riesgos",
+"Auctions: How to buy": "Subastas: Cómo comprar",
+"Available: How to buy": "Disponibles: Cómo comprar",
+"Liens & Certificates: How to buy": "Gravámenes y certificados: Cómo comprar",
+"Liens & Certificates: Risks": "Gravámenes y certificados: Riesgos",
 "Tax sale calendar": "Calendario de ventas por impuestos",
 "Tax sale calendar: upcoming sale dates, by state": "Calendario de ventas por impuestos: próximas fechas de venta, por estado (en inglés)",
 "Louisiana": "Luisiana",

@@ -1443,6 +1443,14 @@ def hub_steps(learn: dict) -> list[tuple[int, str, str, list[dict], tuple, bool]
     return out
 
 
+def lesson_label(learn: dict, lesson: dict) -> str:
+    """'Auctions: Find it' - a step mixes lessons from several tracks with the same title."""
+    for c in learn["courses"]:
+        if any(l["id"] == lesson["id"] for l in c["lessons"]):
+            return f'{c["title"]}: {lesson["title"]}'
+    return lesson["title"]
+
+
 def min_text(m: int) -> str:
     return f"{m} min"
 
@@ -1450,7 +1458,7 @@ def min_text(m: int) -> str:
 def hub_path(learn: dict) -> str:
     cards = []
     for n, title, line, lessons, links, coming in hub_steps(learn):
-        ls = "".join(f'<li><a href="/learn/{esc(l["id"])}" data-lesson="{esc(l["id"])}">{esc(l["title"])}</a> '
+        ls = "".join(f'<li><a href="/learn/{esc(l["id"])}" data-lesson="{esc(l["id"])}">{esc(lesson_label(learn, l))}</a> '
                      f'<span class="h-min">{min_text(lesson_minutes(l))}</span></li>' for l in lessons)
         more = "".join(f'<li><a href="{esc(h)}">{esc(t)}</a></li>' for t, h in links)
         tag = ('<p class="h-coming"><span class="l-soon-tag">Lesson coming</span> '
@@ -1540,7 +1548,7 @@ def pro_page(doc: dict, learn: dict) -> str:
         f'<li><h3>Step {n}: {esc(t)}</h3><p>{esc(line)}</p>'
         + ('<p class="h-coming"><span class="l-soon-tag">Lesson coming</span></p>' if coming else "")
         + '<ul class="h-lessons">' + "".join(
-            f'<li><a href="/learn/{esc(l["id"])}">{esc(l["title"])}</a> <span class="h-min">{min_text(lesson_minutes(l))}</span></li>'
+            f'<li><a href="/learn/{esc(l["id"])}">{esc(lesson_label(learn, l))}</a> <span class="h-min">{min_text(lesson_minutes(l))}</span></li>'
             for l in ls) + "</ul></li>" for n, t, line, ls, _, coming in steps)
     tracks = "".join(
         f'<li><h3>{esc(c["title"])}</h3><ul class="h-lessons">' + "".join(
@@ -1662,7 +1670,7 @@ PRO_CSS = """
 background:linear-gradient(90deg,rgba(201,164,92,.35) var(--pct,0%),var(--white) var(--pct,0%));border:1px solid var(--mist);max-width:22rem}
 .h-path{list-style:none;padding:0;margin:.8rem 0;display:grid;gap:.7rem}
 .h-step{display:flex;gap:.9rem;align-items:flex-start;background:var(--white);border:1px solid var(--mist);border-radius:8px;padding:.9rem 1rem}
-.h-num{flex:0 0 2.2rem;height:2.2rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+.h-num{flex:0 0 2.2rem;width:2.2rem;min-width:2.2rem;height:2.2rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
 font-family:Montserrat,sans-serif;font-weight:600;background:var(--forest);color:var(--ivory)}
 .h-step.is-done{border-color:var(--sage)}
 .h-step.is-done .h-num{background:var(--sage)}
