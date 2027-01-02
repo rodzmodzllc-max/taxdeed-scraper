@@ -61,6 +61,8 @@ same('holding.math', m.walkAway(base({ taxesMonthly: 150, insuranceMonthly: 100,
 // Negatives floored: a negative cost is not a discount, and there is no negative bid.
 same('floor.negativeCosts', m.walkAway(base({ repairs: -5000, liens: '-1', title: -3000, closing: 'abc', profitPct: -20 })).walkAway, 100000);
 same('floor.negativeResult', m.walkAway(base({ repairs: 250000 })).walkAway, 0);
+const noBid = m.outHtml({ esc: String, value: 2000, valueLabel: 'X', opening: 500, openingLabel: 'Opening bid' }, m.initialInputs(2000, null));
+check('floor.noDollarZeroBid', !/\$0\b/.test(noBid) && /No bid/.test(noBid) && /no bid makes sense/.test(noBid), noBid);
 same('floor.negativeResultVerdict', m.verdict(m.walkAway(base({ repairs: 250000 })), 1000).key, 'over');
 same('parse.typedMoney', [m.toAmount('$12,500'), m.toAmount(''), m.toAmount(null), m.toAmount(-3), m.toValue(''), m.toValue('0'), m.toValue('95,000')], [12500, 0, 0, 0, null, null, 95000]);
 

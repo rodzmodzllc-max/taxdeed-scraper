@@ -137,6 +137,7 @@ const LINE_LABEL = {
   closing: "Closing and recording fees", holding: "Holding costs", profit: "Target profit"
 };
 function lineNote(l) {
+  if (!l.amount && l.key !== "profit") return "";
   if (l.key === "holding") return `(${money(l.taxes)} taxes + ${money(l.insurance)} insurance) × ${l.months} month${l.months === 1 ? "" : "s"}`;
   if (l.key === "profit") return l.usd ? "a dollar amount you set" : `${l.pct}% of the value`;
   return "";
@@ -199,20 +200,25 @@ export function outHtml(ctx, inp) {
     tight: `Tight: ${money(v.room)} between the ${label.toLowerCase()} and your walk-away`,
     room: `Room to bid: ${money(v.room)} between the ${label.toLowerCase()} and your walk-away`
   }[v.key];
-  const stop = r.ok ? `<p class="wa-stop"><span class="wa-stop-l">Stop bidding at</span> <b class="wa-stop-n" data-wa-stop>${money(r.walkAway)}</b></p>` : "";
+  // Costs and profit that use up the whole value leave no bid at all: said in
+  // words, never as a "$0" bid.
+  const noBid = r.ok && r.walkAway <= 0;
+  const say = noBid ? "Your costs and profit use up the whole value: no bid makes sense at these numbers." : text;
+  const stopN = amt => (amt > 0 ? money(amt) : "No bid");
+  const stop = r.ok ? `<p class="wa-stop"><span class="wa-stop-l">Stop bidding at</span> <b class="wa-stop-n" data-wa-stop>${stopN(r.walkAway)}</b></p>` : "";
   const open = `<p class="wa-open"><span>${e(label)} on the record</span> <b>${opening !== null ? money(opening) : "None on file"}</b></p>`;
   const rows = [];
   if (r.ok) {
     rows.push(`<tr><th scope="row">Value after repairs</th><td>${money(r.value)}</td></tr>`);
     r.lines.forEach(l => {
       const note = lineNote(l);
-      rows.push(`<tr><th scope="row"><span class="wa-sign">−</span> ${e(LINE_LABEL[l.key])}${note ? `<span class="wa-note">${e(note)}</span>` : ""}</th><td>${money(l.amount)}</td></tr>`);
+      rows.push(`<tr><th scope="row"><span class="wa-sign">−</span> ${e(LINE_LABEL[l.key])}${note ? `<span class="wa-note">${e(note)}</span>` : ""}</th><td>${l.amount ? money(l.amount) : "none"}</td></tr>`);
     });
-    rows.push(`<tr class="wa-sum"><th scope="row"><span class="wa-sign">=</span> Left for the bid</th><td>${money(r.left)}</td></tr>`);
+    rows.push(`<tr class="wa-sum"><th scope="row"><span class="wa-sign">=</span> Left for the bid</th><td>${r.left > 0 ? money(r.left) : "none"}</td></tr>`);
     if (r.premiumPct) rows.push(`<tr><th scope="row"><span class="wa-sign">−</span> Buyer's premium<span class="wa-note">${e(String(r.premiumPct))}% of the bid, inside what is left</span></th><td>${money(r.premium)}</td></tr>`);
-    rows.push(`<tr class="wa-total"><th scope="row">Stop bidding at</th><td>${money(r.walkAway)}</td></tr>`);
+    rows.push(`<tr class="wa-total"><th scope="row">Stop bidding at</th><td>${stopN(r.walkAway)}</td></tr>`);
   }
-  return `${stop}${open}<p class="wa-verdict" data-wa-verdict="${v.key}">${e(text)}</p>
+  return `${stop}${open}<p class="wa-verdict" data-wa-verdict="${v.key}"${noBid ? " data-wa-nobid" : ""}>${e(say)}</p>
     ${rows.length ? `<details class="wa-math" open><summary>Show the math</summary><table class="wa-table"><caption class="wa-sr">How the walk-away bid is worked out</caption><tbody>${rows.join("")}</tbody></table></details>` : ""}`;
 }
 

@@ -3280,4 +3280,7 @@ strings: {
 "Enter the value after repairs to see your walk-away bid.": "Escriba el valor después de reparaciones para ver su oferta límite.",
 "The record has no opening bid on file. Compare your walk-away with the county's figure before the sale.": "El registro no tiene oferta inicial. Compare su oferta límite con la cifra del condado antes de la subasta.",
 "The record has no county value. Enter your own estimate of what it sells for after repairs.": "El registro no tiene valor del condado. Escriba su propio cálculo de lo que se vendería después de reparaciones.",
+"none": "ninguno",
+"No bid": "Ninguna oferta",
+"Your costs and profit use up the whole value: no bid makes sense at these numbers.": "Sus costos y su ganancia se comen todo el valor: con estas cifras ninguna oferta tiene sentido.",
 }};
