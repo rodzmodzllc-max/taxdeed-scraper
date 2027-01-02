@@ -13,7 +13,9 @@ Outputs (repository ROOT, like sitemap.xml / robots.txt - never mirrored from pu
   guides/lien-states.html           which states sell tax lien certificates (state_ledgers.csv eligibility + VERIFIED answers)
   guides/<st>/over-the-counter.html one per state whose AVAILABLE eligibility is OFFERED or COUNTY_DEPENDENT
   guides/guides.css                 the shared stylesheet (TAXACQ palette)
-  learn/index.html, learn/<id>.html the Learn lessons from public/learn.json (the app's #/learn stays)
+  learn/index.html, learn/<id>.html the Learn hub (7-step path, track cards) and lessons from public/learn.json
+  learn/progress.js, pro/pro.js     copied from scripts/public_js/ (lesson ticks in localStorage; the /pro/ live reads)
+  pro/index.html                    the TAXACQ Pro sales page (prices shown; paid plans not open, no checkout)
   es/index.html, es/guides/*, es/learn/index.html  Spanish versions of the main pages (scripts/public_pages_es.py)
   list-your-company.html            the company directory page; the form is unchanged (root-only since 2026-12-14)
   sitemap.xml                       the guide URLs between the "guides:start" / "guides:end" markers
@@ -433,7 +435,7 @@ def site_footer() -> str:
     """The site footer: brand block, Learn / Company / Legal, the states row, a bottom bar. Script-free."""
     li = lambda h, t, extra="": f'<li><a href="{h}"{extra}>{t}</a></li>'
     learn = (li("/guides/start", "How it works") + li("/guides/", "Free county guides")
-             + li("https://www.youtube.com/@taxacq", "Video tutorials", ' rel="noopener"') + li("/guides/start#states", "State-by-state rules") + li("/tax-sale-calendar/", "Tax sale calendar"))
+             + li("https://www.youtube.com/@taxacq", "Video tutorials", ' rel="noopener"') + li("/guides/start#states", "State-by-state rules") + li("/tax-sale-calendar/", "Tax sale calendar") + li("/pro/", "TAXACQ Pro"))
     company = li("mailto:info@taxacq.com", "Contact us") + li("/list-your-company", "List your company") + li("/guides/about", "About")
     legal = (li("/terms", "Terms") + li("/privacy", "Privacy") + li("/acceptable-use", "Acceptable Use")
              + li("/source-disclaimer", "Source &amp; research disclaimer") + li("/data-sources", "Data sources")
@@ -1334,9 +1336,9 @@ def lesson_page(doc: dict, learn: dict, course: dict, lesson: dict, prev: tuple 
         pager.append(f'<a rel="prev" href="/learn/{prev[1]["id"]}">Previous: {esc(prev[1]["title"])}</a>')
     if nxt:
         pager.append(f'<a rel="next" href="/learn/{nxt[1]["id"]}">Next: {esc(nxt[1]["title"])}</a>')
-    body = [head(title, desc, rel, [lesson_ld(title, desc, rel), breadcrumb_ld(trail)]),
+    body = [head(title, desc, rel, [lesson_ld(title, desc, rel), breadcrumb_ld(trail)], extra_head=PROGRESS_TAG),
             crumbs([("Learn", "/learn/"), (lesson["title"], "")]),
-            f'<p class="l-kicker">{esc(course["title"])} · {esc(step["title"])}</p>',
+            f'<p class="l-kicker">{esc(course["title"])} · {esc(step["title"])} · {min_text(lesson_minutes(lesson))} read</p>',
             f"<h1>{esc(lesson['title'])}</h1>",
             *[f'<p class="g-lead">{esc(t)}</p>' if i == 0 else f"<p>{esc(t)}</p>" for i, t in enumerate(lesson["body"])],
             top_links("", "", "learn"),
@@ -1350,6 +1352,8 @@ def lesson_page(doc: dict, learn: dict, course: dict, lesson: dict, prev: tuple 
             f'<p><a class="g-start" href="/#/learn?lesson={esc(lesson["id"])}">Open this lesson in the app</a></p>',
             learn_disclaimer(learn),
             f'<nav class="l-pager" aria-label="Lessons">{" ".join(pager)}</nav>' if pager else "",
+            f'<p class="l-read" data-learn-lesson="{esc(lesson["id"])}" hidden>Marked as read on this device. '
+            '<a href="/learn/">See your progress on the 7-step path</a>.</p>',
             foot()]
     return "\n".join(b for b in body if b)
 
@@ -1396,35 +1400,341 @@ def reels_section() -> str:
             f'<ul class="l-reels">{lis}</ul>')
 
 
+# The Learn hub's path (owner, 2027-01-02: "zero to your first county purchase in 7 steps"). Each step links the
+# EXISTING lessons that cover it (learn.json ids; the build stops on an unknown id) and public pages that already
+# exist. A step with no lesson of its own yet says "Lesson coming" and links the closest lessons and the county
+# guides. On the hub, a step counts as done when every lesson it lists has been opened (learn/progress.js).
+HUB_STEPS = (
+    ("Find a sale", "Where county tax sales and county lists are published, and when they happen.",
+     ("auctions-find", "liens-find"), (("Tax sale calendar", "/tax-sale-calendar/"), ("Which kind of sale your state uses", "/guides/start")), False),
+    ("Read the county list", "What a list's figure means, how fresh it is, and how to search it.",
+     ("available-find", "using-search"), (("Current listings", "/listings/"),), False),
+    ("Check title and liens", "What can survive the sale, and what to check before you pay.",
+     ("auctions-risks", "available-risks"), (("Check the property before you pay", "/guides/start#check"), ("Free county guides", "/guides/")), True),
+    ("Set your walk-away bid", "Add up what the county publishes, then decide the most you will pay.",
+     ("auctions-buy",), (("Free county guides", "/guides/"),), True),
+    ("Register and pay the deposit", "Registration, deposits and the payment rules each office sets.",
+     ("available-buy", "liens-buy"), (("Register and pay a deposit", "/guides/start#register"),), False),
+    ("Bid", "How bidding works at auctions and certificate sales.",
+     ("auctions-buy", "liens-buy"), (("Tax sale calendar", "/tax-sale-calendar/"),), False),
+    ("After you win", "Deed, redemption, quiet title and your way out.",
+     ("liens-risks",), (("Can the owner take it back?", "/guides/redemption"), ("Know what happens after", "/guides/start#after")), True),
+)
+WORDS_PER_MINUTE = 200
+
+
+def lesson_words(lesson: dict) -> int:
+    return sum(len(t.split()) for t in [lesson["title"], *lesson["body"], *lesson.get("steps", [])])
+
+
+def lesson_minutes(lesson: dict) -> int:
+    """Estimated read time at about 200 words a minute, never under one minute."""
+    return max(1, round(lesson_words(lesson) / WORDS_PER_MINUTE))
+
+
+def hub_steps(learn: dict) -> list[tuple[int, str, str, list[dict], tuple, bool]]:
+    by_id = {l["id"]: l for _, l in learn_lessons(learn)}
+    out = []
+    for n, (title, line, ids, links, coming) in enumerate(HUB_STEPS, 1):
+        missing = [i for i in ids if i not in by_id]
+        if missing or not ids:
+            raise SystemExit(f"HUB_STEPS step {n}: unknown or no lesson ids {missing} (learn.json)")
+        out.append((n, title, line, [by_id[i] for i in ids], links, coming))
+    return out
+
+
+def min_text(m: int) -> str:
+    return f"{m} min"
+
+
+def hub_path(learn: dict) -> str:
+    cards = []
+    for n, title, line, lessons, links, coming in hub_steps(learn):
+        ls = "".join(f'<li><a href="/learn/{esc(l["id"])}" data-lesson="{esc(l["id"])}">{esc(l["title"])}</a> '
+                     f'<span class="h-min">{min_text(lesson_minutes(l))}</span></li>' for l in lessons)
+        more = "".join(f'<li><a href="{esc(h)}">{esc(t)}</a></li>' for t, h in links)
+        tag = ('<p class="h-coming"><span class="l-soon-tag">Lesson coming</span> '
+               'Until it is ready, start with the closest lessons below and your county guide.</p>') if coming else ""
+        cards.append(f'<li class="h-step" data-lessons="{esc(" ".join(l["id"] for l in lessons))}">'
+                     f'<span class="h-num" aria-hidden="true">{n}</span><div class="h-body">'
+                     f'<h3>Step {n}: {esc(title)}</h3>\n<p class="h-line">{esc(line)}</p>\n{tag}'
+                     f'<ul class="h-lessons">{ls}</ul>\n<ul class="h-more">{more}</ul></div></li>')
+    return ('<section class="h-path-wrap" aria-labelledby="path-h">\n<h2 id="path-h">Zero to your first county purchase in 7 steps</h2>\n'
+            '<p>Each step links the free lessons that cover it. Lessons you open are ticked on this device.</p>\n'
+            '<p class="h-progress" id="learnProgress" aria-live="polite" hidden></p>\n'
+            f'<ol class="h-path">{"".join(cards)}</ol>\n</section>')
+
+
+def track_minutes(course: dict) -> int:
+    return sum(lesson_minutes(l) for l in course["lessons"])
+
+
+def hub_tracks(learn: dict) -> str:
+    cards = []
+    for c in learn["courses"]:
+        n = len(c["lessons"])
+        ls = "".join(f'<li><a href="/learn/{esc(l["id"])}" data-lesson="{esc(l["id"])}">{esc(l["title"])}</a> '
+                     f'<span class="h-min">{min_text(lesson_minutes(l))}</span></li>' for l in c["lessons"])
+        cards.append(f'<li class="h-track" data-ledger="{esc(c.get("ledger") or "USING")}"><h3>{esc(c["title"])}</h3>\n'
+                     f'<p class="h-meta">{n} lesson{"s" if n != 1 else ""} · about {min_text(track_minutes(c))}</p>\n'
+                     f'<p>{esc(c["summary"])}</p>\n<ol class="h-lessons">{ls}</ol></li>')
+    return f'<h2>Free tracks</h2>\n<ul class="h-tracks">{"".join(cards)}</ul>'
+
+
 def learn_index(learn: dict) -> str:
-    """/learn/: the four free tutorials with links to their lessons, then the paid classes' catalog - title and one
-    line only (2026-12-14, owner: the classes' lessons are not public; they live in the database)."""
+    """/learn/ (2027-01-02, owner: a course hub, not a list of links): the 7-step path to a first county purchase,
+    one card per free track with its lesson count and read time, the short videos, then the locked classes' catalog -
+    title and one line only (2026-12-14: the classes' lessons are not public; they live in the database)."""
     rel = "/learn/"
     title = f"Learn how tax sales work: free tutorials — {BRAND}"
     desc = ("Four free, plain-language tutorials on buying tax-sale property: buying from a list without an auction, "
             "tax-sale auctions, tax liens and certificates, and how to use TAXACQ.")
     trail = [("Learn", rel)]
-    courses = []
-    for c in learn["courses"]:
-        lis = "".join(f'<li><a href="/learn/{l["id"]}">{esc(l["title"])}</a></li>' for l in c["lessons"])
-        courses.append(f'<section class="l-course"><h3>{esc(c["title"])}</h3>\n<p>{esc(c["summary"])}</p>\n'
-                       f'<ol class="l-lessons">{lis}</ol></section>')
     paid = "".join(f'<li><span class="l-soon-tag">Locked</span><h3>{esc(x["title"])}</h3><p>{esc(x["text"])}</p></li>'
                    for x in learn.get("paid", []))
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc,
           "url": url_for(rel), "inLanguage": "en-US", "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
-    body = [head(title, desc, rel, [ld, breadcrumb_ld(trail), *reels_ld()]),
+    body = [head(title, desc, rel, [ld, breadcrumb_ld(trail), *reels_ld()], extra_head=PROGRESS_TAG),
             crumbs([("Learn", "")]),
             "<h1>Learn how tax sales work</h1>",
             '<p class="g-lead">Four free tutorials in plain words: one for each kind of tax sale, and one on using TAXACQ. '
             'For what your own state and county publish, each lesson links to the <a href="/guides/">county guides</a>.</p>',
             top_links("", "", "learn"),
-            '<h2>Free tutorials</h2>', *courses, reels_section(),
+            hub_path(learn),
+            hub_tracks(learn), reels_section(),
             (f'<h2>Classes</h2>\n<p>Our full classes are locked for now. <a href="/?signup=1&amp;ref=learn">Create a free account</a>, then ask for '
              f'access on the Learn page in the app.</p>\n<ul class="l-soon">{paid}</ul>') if paid else "",
+            '<p class="h-pro">Want the full course library, county alerts and a bid plan? <a href="/pro/">See TAXACQ Pro</a> (opening soon).</p>',
             '<p><a class="g-start" href="/#/learn">Open Learn in the app</a></p>',
             learn_disclaimer(learn), foot()]
     return "\n".join(b for b in body if b)
+
+
+PROGRESS_TAG = '<script defer src="/learn/progress.js"></script>\n'
+JS_DIR = REPO / "scripts" / "public_js"
+
+
+# ------------------------------------------------------------------ /pro/ (2027-01-02)
+
+PRO_DIR = REPO / "pro"                # /pro/; root-only like guides/
+FOUNDING = "mailto:info@taxacq.com?subject=Founding%20member%20-%20TAXACQ%20Pro"
+FOUNDING_CLOSER = "mailto:info@taxacq.com?subject=Founding%20member%20-%20County%20Closer"
+# The hero's sale: Highlands County, FL, Dec 30, 2026, opening bid $2,428, sold for $3,800 - read 2027-01-02 from
+# get_public_recent_results (migration 076: the county's own "Auction Sold" result). The owner chose this headline.
+PRO_HERO_SOURCE = "Highlands County, FL tax deed sale, Dec 30, 2026: the county's published result."
+
+
+def pro_page(doc: dict, learn: dict) -> str:
+    """/pro/ (owner, 2027-01-02): the sales page for the planned paid plans. Every price is on the page; nothing can
+    be bought yet (no checkout, no payment link) and no free page is gated. Live counts and past results are read in
+    the browser by /pro/pro.js and stay hidden when the read fails."""
+    rel = "/pro/"
+    title = f"TAXACQ Pro: know your number before the county auction — {BRAND}"
+    desc = ("Every upcoming county tax sale, real past results, and a 7-step course that turns a list into a bid plan. "
+            "Free today; Pro and County Closer prices shown up front.")
+    trail = [("TAXACQ Pro", rel)]
+    steps = hub_steps(learn)
+    states = sorted(s["name"] for s in doc["states"].values())
+    state_words = ", ".join(states[:-1]) + (f" and {states[-1]}" if len(states) > 1 else "".join(states))
+    curriculum = "".join(
+        f'<li><h3>Step {n}: {esc(t)}</h3><p>{esc(line)}</p>'
+        + ('<p class="h-coming"><span class="l-soon-tag">Lesson coming</span></p>' if coming else "")
+        + '<ul class="h-lessons">' + "".join(
+            f'<li><a href="/learn/{esc(l["id"])}">{esc(l["title"])}</a> <span class="h-min">{min_text(lesson_minutes(l))}</span></li>'
+            for l in ls) + "</ul></li>" for n, t, line, ls, _, coming in steps)
+    tracks = "".join(
+        f'<li><h3>{esc(c["title"])}</h3><ul class="h-lessons">' + "".join(
+            f'<li><a href="/learn/{esc(l["id"])}">{esc(l["title"])}</a> <span class="h-min">{min_text(lesson_minutes(l))}</span></li>'
+            for l in c["lessons"]) + "</ul></li>" for c in learn["courses"])
+    library = "".join(f"<li>{esc(x['title'])}</li>" for x in learn.get("paid", []))
+    soon = '<p class="p-soon">Opening soon. Paid plans are not open yet.</p>'
+    faq = (
+        ("Do I need a lot of money?",
+         'Not always. Some county sales open at low amounts and some county lists sell for what is owed, but every office '
+         'sets its own deposit and payment rules. The <a href="/guides/">county guides</a> show what each office publishes, '
+         'and <a href="/guides/start#register">register and pay a deposit</a> explains how it works. Nothing here promises '
+         'a result: only bid money you can afford to have tied up or lose.'),
+        ("What about title and liens?",
+         'Some liens can survive a tax sale, and a tax deed may not give you insurable title right away. Step 3 of the course '
+         'and the risks lessons (<a href="/learn/auctions-risks">auctions</a>, <a href="/learn/available-risks">county lists</a>, '
+         '<a href="/learn/liens-risks">certificates</a>) show what to check. For your own property, talk to a title company '
+         'or an attorney.'),
+        ("Is this legal?",
+         "Yes. Tax sales are public sales that counties and states hold under state law, and their lists are public records. "
+         "TAXACQ reads those public lists; the office that runs each sale decides who may bid and how."),
+        ("Which states?",
+         f'Today TAXACQ has free guides for {esc(state_words)}. <a href="/guides/">See every state and county guide</a>.'),
+        ("When do paid plans open?",
+         "Not yet. Everything on TAXACQ is free today, and the free search, map, state rules and tutorials stay free. "
+         f'<a href="{FOUNDING}">Join the founding list</a> and we will e-mail you before paid plans open.'),
+        ("Can I cancel?",
+         "Pro is planned as a monthly or yearly plan you can cancel at any time. Final terms, including cancellation and "
+         "refunds, are published before paid plans open."),
+    )
+    faq_html = "".join(f'<details class="p-faq"><summary>{esc(q)}</summary><p>{a}</p></details>' for q, a in faq)
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "url": url_for(rel), "inLanguage": "en-US",
+              "mainEntity": [{"@type": "Question", "name": q,
+                              "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", html.unescape(a))}}
+                             for q, a in faq]}
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": url_for(rel),
+          "inLanguage": "en-US", "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}}
+    extra = '<script defer src="/config.js"></script>\n<script defer src="/pro/pro.js"></script>\n'
+    body = [
+        head(title, desc, rel, [ld, breadcrumb_ld(trail), faq_ld], extra_head=extra),
+        '<section class="p-hero" aria-labelledby="pro-h">',
+        '<p class="l-kicker">TAXACQ Pro</p>',
+        "<h1 id=\"pro-h\">The county opened it at $2,428. It sold for $3,800. Here's how to know your number before the auction.</h1>",
+        '<p class="g-lead">Every upcoming county tax sale, real past results, and a 7-step course that turns a list into a bid plan.</p>',
+        '<p class="p-cta-row"><a class="g-start p-cta" href="/?ref=pro">Show me upcoming sales</a> '
+        '<a href="#pricing">See every price</a></p>',
+        f'<p class="p-fine">{esc(PRO_HERO_SOURCE)} Past results, not a promise.</p>',
+        "</section>",
+        '<ul class="p-stats" id="proStats" aria-label="TAXACQ today" hidden>'
+        '<li><b data-stat="properties"></b><span>properties on county lists today</span></li>'
+        '<li><b data-stat="counties"></b><span>counties</span></li>'
+        '<li><b data-stat="states"></b><span>states</span></li>'
+        '<li><b data-stat="with_path"></b><span>with a verified way to buy</span></li></ul>',
+        '<section class="p-results" id="proResults" aria-labelledby="res-h" hidden>',
+        '<h2 id="res-h">Real results from recent county sales</h2>',
+        '<ul class="p-result-list" id="proResultList"></ul>',
+        '<p class="p-fine">Real county sale. Past results, not a promise.</p>',
+        "</section>",
+        '<h2>The problem</h2>',
+        "<p class=\"p-problem\">Courses hide their price behind a sales call. Data sites don't teach. County websites are a maze. "
+        "So people overbid, or buy a property with a lien they didn't see.</p>",
+        '<h2>How it works</h2>',
+        '<ol class="p-how">'
+        '<li><span class="h-num" aria-hidden="true">1</span><h3>Find the sale</h3><p>Every upcoming county sale and county list in one search, '
+        'with the official page for each. <a href="/tax-sale-calendar/">Tax sale calendar</a></p></li>'
+        '<li><span class="h-num" aria-hidden="true">2</span><h3>Run your walk-away number</h3><p>Add up the opening amount and every cost the '
+        'county publishes, then write down the most you will bid before the sale starts.</p></li>'
+        '<li><span class="h-num" aria-hidden="true">3</span><h3>Follow the county checklist</h3><p>Registration, deposit, payment deadline and '
+        'what happens after, from the county\'s own rules. <a href="/guides/">County guides</a></p></li></ol>',
+        '<h2 id="curriculum">The course: 7 steps</h2>',
+        '<p>Every lesson below is free today. Read times are estimates.</p>',
+        f'<ol class="p-curriculum">{curriculum}</ol>',
+        '<h3>Every free lesson, by track</h3>',
+        f'<ul class="p-tracks">{tracks}</ul>',
+        (f'<h3>The full course library (opens with Pro)</h3>\n<ul class="p-library">{library}</ul>' if library else ""),
+        '<h2 id="pricing">Pricing</h2>',
+        '<div class="p-prices">'
+        '<section class="p-plan" aria-labelledby="plan-free"><h3 id="plan-free">Free</h3>'
+        '<p class="p-price">$0</p>'
+        '<ul><li>Search every county list</li><li>Map</li><li>State rules</li><li>Free tutorials</li></ul>'
+        '<a class="g-start" href="/?signup=1&amp;ref=pro">Start free</a></section>'
+        '<section class="p-plan p-plan-main" aria-labelledby="plan-pro"><h3 id="plan-pro">TAXACQ Pro</h3>'
+        '<p class="p-price">$97 <span>a month</span></p><p class="p-price-alt">or $997 a year</p>'
+        '<ul><li>Everything in Free</li><li>Full course library</li><li>County alerts</li><li>Walk-away bid calculator</li>'
+        '<li>Saved-list numbers</li><li>Checklists and templates</li></ul>'
+        f'{soon}<a class="g-start" href="{FOUNDING}">Join the founding list</a></section>'
+        '<section class="p-plan" aria-labelledby="plan-closer"><h3 id="plan-closer">County Closer</h3>'
+        '<p class="p-price">$2,497 <span>one time</span></p>'
+        '<ul><li>8-week live group, 20 seats</li><li>Pro for a year</li><li>Weekly live calls</li>'
+        '<li>A bid plan built with you for a real upcoming sale</li></ul>'
+        f'{soon}<a class="g-start" href="{FOUNDING_CLOSER}">Join the founding list</a></section>'
+        '</div>',
+        '<h2>How this compares</h2>',
+        '<div class="p-table-wrap"><table class="p-compare"><thead><tr><th scope="col">Option</th><th scope="col">Typical price</th>'
+        '<th scope="col">The catch</th></tr></thead><tbody>'
+        '<tr><th scope="row">Data site</th><td>$97-$497 a month</td><td>No teaching</td></tr>'
+        '<tr><th scope="row">Course</th><td>About $2,000</td><td>No data</td></tr>'
+        '<tr><th scope="row">Coaching</th><td>$3,000-$10,000</td><td>Price only on a sales call</td></tr>'
+        '<tr class="p-us"><th scope="row">TAXACQ</th><td>Free today; Pro $97 a month</td><td>Data + course, every price on this page</td></tr>'
+        '</tbody></table></div>',
+        '<aside class="p-guarantee" aria-labelledby="g-h"><h2 id="g-h">Planned guarantee: Bid-Ready in 30 days</h2>'
+        "<p>Finish the 7 steps; if you don't have a written bid plan for a real upcoming sale in your state within 30 days, "
+        "you get your money back. Final terms are published when paid plans open.</p></aside>",
+        '<h2>Who built it</h2>',
+        '<p class="p-instructor"><b>Built by Marc, founder of TAXACQ.</b> He built TAXACQ to put every county tax sale list '
+        'in one search, with the official source next to each fact.</p>',
+        '<h2>Questions</h2>',
+        faq_html,
+        '<p class="l-disclaimer"><strong>Educational only. Not legal, tax or investment advice. Past results are not a promise.</strong> '
+        '<a href="/education-disclaimer">Education disclaimer</a></p>',
+        foot()]
+    return "\n".join(b for b in body if b)
+
+
+PRO_CSS = """
+/* Learn hub and /pro/ (2027-01-02). */
+.h-path-wrap h2{margin-top:1.6rem}
+.h-progress{margin:.6rem 0 1rem;padding:.55rem .9rem;border-radius:999px;font-weight:600;color:var(--forest);
+background:linear-gradient(90deg,rgba(201,164,92,.35) var(--pct,0%),var(--white) var(--pct,0%));border:1px solid var(--mist);max-width:22rem}
+.h-path{list-style:none;padding:0;margin:.8rem 0;display:grid;gap:.7rem}
+.h-step{display:flex;gap:.9rem;align-items:flex-start;background:var(--white);border:1px solid var(--mist);border-radius:8px;padding:.9rem 1rem}
+.h-num{flex:0 0 2.2rem;height:2.2rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+font-family:Montserrat,sans-serif;font-weight:600;background:var(--forest);color:var(--ivory)}
+.h-step.is-done{border-color:var(--sage)}
+.h-step.is-done .h-num{background:var(--sage)}
+.h-step.is-done h3::after{content:" \\2713 Done";font-size:.8rem;font-weight:600;color:var(--sage);font-family:Inter,system-ui,sans-serif}
+.h-body{flex:1 1 auto;min-width:0}
+.h-body h3{margin:.2rem 0 .2rem}
+.h-line{margin:0 0 .3rem;color:var(--ink-soft)}
+.h-coming{margin:.2rem 0 .4rem;font-size:.9rem;color:var(--ink-soft)}
+.h-lessons{list-style:none;padding:0;margin:.3rem 0}
+.h-lessons li{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .6rem}
+.h-lessons a{display:inline-flex;align-items:center;min-height:40px;font-weight:500}
+.h-lessons a.is-read::after{content:" \\2713";color:var(--sage);font-weight:700;margin-left:.25rem}
+.h-min{font-size:.82rem;color:var(--ink-soft)}
+.h-more{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:0 1rem;font-size:.9rem}
+.h-more a{display:inline-flex;align-items:center;min-height:40px}
+.h-tracks{list-style:none;padding:0;display:grid;gap:.7rem;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))}
+.h-track{background:var(--white);border:1px solid var(--mist);border-top:4px solid var(--lc,var(--forest));border-radius:8px;padding:.8rem 1rem}
+.h-track[data-ledger="AUCTIONS"]{--lc:var(--rust)}
+.h-track[data-ledger="AVAILABLE"]{--lc:var(--sage)}
+.h-track[data-ledger="LIENS_CERTIFICATES"]{--lc:var(--plum)}
+.h-track h3{margin:.1rem 0;color:var(--lc,var(--forest))}
+.h-track p{margin:.2rem 0}
+.h-meta{font-size:.85rem;color:var(--ink-soft)}
+.h-pro{background:var(--white);border:1px solid var(--mist);border-left:4px solid #C9A45C;border-radius:6px;padding:.7rem 1rem;margin:1.6rem 0}
+.l-read{font-size:.9rem;color:var(--sage);margin:1rem 0}
+.p-hero{padding:.6rem 0 .4rem}
+.p-hero h1{font-weight:400}
+.p-cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem;margin:1rem 0 .4rem}
+.p-cta-row a:not(.g-start){display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+.p-fine{font-size:.82rem;color:var(--ink-soft);margin:.3rem 0}
+.p-stats{list-style:none;padding:0;margin:1.2rem 0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
+.p-stats li{background:var(--white);border:1px solid var(--mist);border-radius:8px;padding:.7rem .9rem}
+.p-stats b{display:block;font-family:Montserrat,sans-serif;font-size:1.5rem;font-weight:500;color:var(--forest)}
+.p-stats span{font-size:.85rem;color:var(--ink-soft)}
+.p-result-list{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))}
+.p-result{background:var(--white);border:1px solid var(--mist);border-radius:8px;padding:.7rem 1rem}
+.p-result p{margin:.15rem 0}
+.p-result-nums{font-family:Montserrat,sans-serif;font-size:1.05rem}
+.p-sold{font-weight:600;color:var(--forest)}
+.p-result-where{font-size:.88rem;color:var(--ink-soft)}
+.p-problem{font-size:1.08rem;max-width:65ch;border-left:4px solid var(--rust);padding-left:.9rem}
+.p-how,.p-curriculum{list-style:none;padding:0;display:grid;gap:.7rem}
+.p-how{grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
+.p-how li,.p-curriculum>li{background:var(--white);border:1px solid var(--mist);border-radius:8px;padding:.8rem 1rem}
+.p-how h3,.p-curriculum h3{margin:.4rem 0 .2rem}
+.p-how p,.p-curriculum p{margin:.2rem 0}
+.p-tracks{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))}
+.p-tracks h3{margin:.4rem 0 .1rem}
+.p-library{columns:2 16rem;padding-left:1.2rem}
+.p-prices{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));margin:.8rem 0}
+.p-plan{background:var(--white);border:1px solid var(--mist);border-radius:10px;padding:1rem 1.1rem;display:flex;flex-direction:column}
+.p-plan-main{border:2px solid var(--forest)}
+.p-plan h3{margin:0 0 .3rem;color:var(--forest)}
+.p-plan ul{padding-left:1.1rem;margin:.5rem 0 .8rem;flex:1 1 auto}
+.p-plan .g-start{align-self:flex-start}
+.p-price{font-family:Montserrat,sans-serif;font-size:1.9rem;font-weight:500;margin:.1rem 0;color:var(--ink)}
+.p-price span{font-size:.95rem;font-weight:400;color:var(--ink-soft)}
+.p-price-alt{margin:0;color:var(--ink-soft)}
+.p-soon{font-size:.88rem;font-weight:600;color:var(--rust);margin:0 0 .6rem}
+.p-table-wrap{overflow-x:auto}
+.p-compare{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--mist);font-size:.95rem}
+.p-compare th,.p-compare td{text-align:left;padding:.6rem .8rem;border-top:1px solid var(--mist);vertical-align:top}
+.p-compare thead th{border-top:0;color:var(--ink-soft);font-size:.85rem;font-weight:600}
+.p-compare .p-us{background:rgba(201,164,92,.16);font-weight:600}
+.p-guarantee{margin:2rem 0;border:2px solid #C9A45C;border-radius:10px;padding:.9rem 1.1rem;background:var(--white)}
+.p-guarantee h2{margin:0 0 .3rem;padding:0;border:0}
+.p-guarantee p{margin:.2rem 0}
+.p-faq{border-top:1px solid var(--mist);padding:.2rem 0}
+.p-faq summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--forest)}
+.p-faq p{margin:.2rem 0 .8rem;max-width:70ch}
+@media (prefers-reduced-motion:no-preference){.g-start{transition:background-color .15s ease}}
+"""
 
 
 def lien_states_page(doc: dict, elig: dict) -> str:
@@ -1791,7 +2101,7 @@ def plan_counties(doc: dict) -> dict[str, list[str]]:
 def build() -> dict[Path, str]:
     doc = json.loads(GUIDE_JSON.read_text(encoding="utf-8"))
     plan = plan_counties(doc)
-    files: dict[Path, str] = {OUT_DIR / "guides.css": CSS + CAL_CSS, OUT_DIR / "index.html": index_page(doc, plan),
+    files: dict[Path, str] = {OUT_DIR / "guides.css": CSS + CAL_CSS + PRO_CSS, OUT_DIR / "index.html": index_page(doc, plan),
                               OUT_DIR / "start.html": start_page(doc),
                               OUT_DIR / "redemption.html": redemption_page(doc),
                               OUT_DIR / "about.html": about_page(doc)}
@@ -1809,6 +2119,9 @@ def build() -> dict[Path, str]:
     learn = json.loads(LEARN_JSON.read_text(encoding="utf-8"))
     lessons = learn_lessons(learn)
     files[LEARN_DIR / "index.html"] = learn_index(learn)
+    files[LEARN_DIR / "progress.js"] = (JS_DIR / "learn-progress.js").read_text(encoding="utf-8")
+    files[PRO_DIR / "index.html"] = pro_page(doc, learn)
+    files[PRO_DIR / "pro.js"] = (JS_DIR / "pro.js").read_text(encoding="utf-8")
     for c in learn["courses"]:
         ls = c["lessons"]
         for i, l in enumerate(ls):
@@ -1843,6 +2156,7 @@ def guide_urls(plan: dict[str, list[str]], otc: list[str] = (), lessons: list[st
         if st in otc:
             urls.append(url_for(f"/guides/{st.lower()}/over-the-counter"))
         urls += [url_for(f"/guides/{st.lower()}/{slug(c)}") for c in plan[st]]
+    urls.append(url_for("/pro/"))
     urls.append(url_for("/learn/"))
     urls += [url_for(f"/learn/{i}") for i in lessons]
     urls += [url_for(to) for to in ES.ES_PAGES.values()]
@@ -1865,7 +2179,7 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="fail if any output is out of date")
     args = ap.parse_args()
     files = build()
-    dirs = (OUT_DIR, LEARN_DIR, ES_DIR, CAL_DIR)
+    dirs = (OUT_DIR, LEARN_DIR, ES_DIR, CAL_DIR, PRO_DIR)
     expected = {p for p in files if any(d in p.parents for d in dirs)}
     stale_extra = [p for d in dirs if d.exists() for p in d.rglob("*") if p.is_file() and p not in expected]
     if args.check:
