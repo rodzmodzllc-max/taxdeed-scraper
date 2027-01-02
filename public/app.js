@@ -11531,12 +11531,12 @@ async function hydrateInventoryHistory(container, p) {
 // Shell redesign (2026-10-04): the section nav reads as the page's tabs -
 // Overview / Acquisition / Tax & Value / ... / Map / Source - each a jump to a
 // section that actually rendered (never an empty tab).
-const DETAIL_NAV_LABELS = { acquire: "How to acquire", money: "Financial position", titleliens: "Title & liens", closinghelp: "Who can help", questions: "Open questions", notes: "Your private note", research: "My research", diligence: "Due diligence", documents: "Documents", truth: "Source truth", summary: "Overview", decision: "Decision", inventory: "Inventory", financial: "Tax & Value", property: "Property", history: "History", timeline: "Timeline", events: "Sale events", monitor: "Watch", risk: "Risk & Legal", map: "Map", sources: "Source", provenance: "Provenance" };
+const DETAIL_NAV_LABELS = { acquire: "How to acquire", money: "Financial position", walkaway: "Your walk-away bid", titleliens: "Title & liens", closinghelp: "Who can help", questions: "Open questions", notes: "Your private note", research: "My research", diligence: "Due diligence", documents: "Documents", truth: "Source truth", summary: "Overview", decision: "Decision", inventory: "Inventory", financial: "Tax & Value", property: "Property", history: "History", timeline: "Timeline", events: "Sale events", monitor: "Watch", risk: "Risk & Legal", map: "Map", sources: "Source", provenance: "Provenance" };
 // Simpler app (2026-12-08): the page has up to 20 sections and had one button
 // for each. The row is now at most seven plain names; each jumps to the first
 // of its sections on this page (data-covers lists them all). No section moved.
 function detailNavGroups() {
-  return [["How to buy", ["acquire", "inventory"]], ["Money", ["money", "financial"]], ["Check first", ["titleliens", "closinghelp", "decision", "questions"]],
+  return [["How to buy", ["acquire", "inventory"]], ["Money", ["money", "walkaway", "financial"]], ["Check first", ["titleliens", "closinghelp", "decision", "questions"]],
     ["Property", ["summary", "property", "risk", "map"]], ["Your notes", ["notes", "research", "diligence"]],
     ["History", ["history", "timeline", "events", "monitor"]], ["Sources", ["truth", "documents", "sources", "provenance"]]];
 }
@@ -13453,6 +13453,7 @@ function detailHtml(p) {
     ${regionOf(p) === "TX" && classificationBadgeHtml(p) ? `<div class="prop-classification-line" style="margin:.2rem 0 .5rem">${classificationBadgeHtml(p)}</div>` : ""}
     ${availableDecisionHtml(p)}
     ${auctionDecisionHtml(p)}
+    ${walkAwaySlotHtml(p)}
     ${saleTermsCardHtml(p)}
     ${lienSurvivalHtml(p)}
     ${featureOn("change_history") ? monitorSectionHtml(p) : ""}
@@ -13791,6 +13792,7 @@ function openDetail(p) {
   if (p.source === "laft") hydrateInventoryHistory(inner, p);
   hydrateChangeHistory(inner, p);
   hydrateGisLive(inner, p);
+  hydrateWalkAway(inner, p);
   researchAfterOpen(p);
   if (wasHidden) track("property_viewed", { property_id: p.id, ledger: p.source });
   observeAcquisitionSection(inner, p);
@@ -18774,6 +18776,7 @@ function selectProperty(p) {
   if (p.source === "laft") hydrateInventoryHistory(panel, p);
   hydrateChangeHistory(panel, p);
   hydrateGisLive(panel, p);
+  hydrateWalkAway(panel, p);
   researchAfterOpen(p);
   observeAcquisitionSection(panel, p);
   document.querySelectorAll(".data-table tbody tr[data-pid]").forEach(tr => {
@@ -23258,6 +23261,7 @@ function guidedDetailHtml(p) {
     ${openingPctHtml(p, true)}
     ${mrvHtml(p, "detail-mrv")}
     ${areaValueHtml(p, "detail-area")}
+    ${walkAwaySlotHtml(p)}
     <div class="guided" data-guided-pid="${esc(p.id)}">${guidedBodyHtml(p)}</div>
     ${buyFromCountyHtml(p)}
     ${ctaHtml}
@@ -24740,6 +24744,63 @@ async function runBidSheetAction(action, btn) {
     (window.__tdwBootErrors = window.__tdwBootErrors || []).push("bid-sheet: " + (err && err.message));
     showErrorToast("That could not be opened right now. Check your connection and try again.");
   } finally { btn.disabled = false; }
+}
+
+// ==================== "Your walk-away bid" (owner, 2027-01-02) ====================
+// The highest bid that still makes sense, worked out before the auction, on
+// every open deed / Available property page (full record and Guided).
+// walk-away.js draws the card and does the arithmetic; everything it says
+// about the record comes from here, under the labels the rest of the page
+// uses: the county value (valueLabel / assessedSourceLabel), the record's
+// opening bid by its source's word (auctionBidLabel) or the Available amount
+// by its kind (amountInfo), and a buyer's premium only when the county's
+// published Buyer's Guide answer states one as a percentage. A certificate is
+// a lien, and a lien or deed-option sale is bid on something other than the
+// property, so neither gets the card. Function declarations only (TDZ).
+var WALK_AWAY = { lib: null, pending: null, failed: false };
+var WALK_AWAY_PRICE_STATES = ["price", "base", "partial", "vendor", "estimate", "official_current"];
+function walkAwayApplies(p) {
+  if (!p || !(p.source === "auction" || p.source === "laft") || !recordStillOpen(p)) return false;
+  const k = p.source === "auction" ? saleKindOf(p) : null;
+  return !(k && (k.lien || k.option));
+}
+function walkAwaySlotHtml(p) {
+  if (!walkAwayApplies(p)) return "";
+  return `<section class="detail-section wa-card" data-section="walkaway" data-wa-pid="${esc(String(p.id))}" data-keep-filler aria-label="Your walk-away bid">
+    <div class="detail-section-head">Your walk-away bid</div>
+    <div class="wa-body"><p class="wa-loading" role="status">Loading the calculator…</p></div></section>`;
+}
+function walkAwayCtx(p) {
+  const market = hasValueNum(p.market), assessed = hasValueNum(p.assessed);
+  let opening = null, openingLabel = "Opening bid";
+  if (p.source === "auction" && isBidAmount(p)) {
+    opening = Number(p.bid) > 0 ? Number(p.bid) : Number(p.purchase_amount);
+    openingLabel = auctionBidLabel(p, false);
+  } else if (p.source === "laft") {
+    const i = amountInfo(p);
+    if (WALK_AWAY_PRICE_STATES.includes(i.state) && hasValueNum(i.value)) { opening = Number(i.value); openingLabel = i.label || "Price"; }
+  }
+  let premium = null;
+  if (p.source === "auction" && WALK_AWAY.lib) {
+    const rules = saleRulesFor(regionOf(p), p.county, p.sale_date);
+    const pct = rules && rules.extra ? WALK_AWAY.lib.buyerPremiumPct(rules.extra.text) : null;
+    if (pct) premium = { pct, url: rules.extra.url, title: rules.extra.title };
+  }
+  return { id: p.id, esc, value: market ? Number(p.market) : assessed ? Number(p.assessed) : null,
+    valueLabel: market ? valueLabel(p) : assessed ? assessedSourceLabel(p) : "", opening, openingLabel, premium };
+}
+function hydrateWalkAway(root, p) {
+  const card = root && p ? root.querySelector(`[data-wa-pid="${CSS.escape(String(p.id))}"]`) : null;
+  const slot = card && card.querySelector(".wa-body");
+  if (!slot) return;
+  const failed = () => { if (slot.isConnected) slot.innerHTML = `<p class="wa-loading">The calculator could not be loaded. Check your connection and open the property again.</p>`; };
+  const run = m => {
+    if (!slot.isConnected) return;
+    try { m.mount(slot, walkAwayCtx(p)); } catch (err) { (window.__tdwBootErrors = window.__tdwBootErrors || []).push("walk-away: " + (err && err.message)); failed(); }
+  };
+  if (WALK_AWAY.lib) { run(WALK_AWAY.lib); return; }
+  if (!WALK_AWAY.pending) WALK_AWAY.pending = import("./walk-away.js").then(m => (WALK_AWAY.lib = m));
+  WALK_AWAY.pending.then(run, () => { WALK_AWAY.pending = null; failed(); });
 }
 
 // ==================== Answers only, everywhere (owner, 2026-11-30) ====================

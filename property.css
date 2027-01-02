@@ -264,3 +264,54 @@ html.bs-lock{overflow:hidden}
   #bidSheet a[href^="http"]::after{content:" (" attr(href) ")";font-weight:400;overflow-wrap:anywhere}
   #bidSheet a span[aria-hidden]{display:none}
 }
+
+/* -- "Your walk-away bid" (walk-away.js, 2027-01-02) ----------------------- */
+/* Mobile first: one column of inputs; the three holding-cost inputs share a
+   row from 480px; the stop figure is the largest text in the card. */
+.wa-card .wa-body{font-size:.9rem;line-height:1.45}
+.wa-lead,.wa-loading{margin:0 0 .6rem;color:var(--ink-soft)}
+.wa-out{margin:0 0 .8rem;padding:.7rem .8rem;border:1px solid var(--rule-strong,#1F3A2E);border-radius:3px;background:var(--paper-white,#fff)}
+.wa-stop{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .5rem}
+.wa-stop-l{font-weight:600}
+.wa-stop-n{font:600 1.7rem/1.15 var(--font-display);color:var(--ink)}
+.wa-open{margin:.25rem 0 0;display:flex;flex-wrap:wrap;gap:.2rem .5rem;color:var(--ink-soft)}
+.wa-open b{color:var(--ink)}
+.wa-verdict{margin:.45rem 0 0;padding:.35rem .55rem;border-left:4px solid var(--rule-strong,#1F3A2E);font-weight:600}
+.wa-verdict[data-wa-verdict="room"]{border-left-color:var(--ok)}
+.wa-verdict[data-wa-verdict="tight"]{border-left-color:var(--warn)}
+.wa-verdict[data-wa-verdict="over"]{border-left-color:var(--copper,#b3541e)}
+.wa-verdict[data-wa-verdict="missing"],.wa-verdict[data-wa-verdict="none"]{font-weight:400;color:var(--ink-soft)}
+.wa-math{margin:.55rem 0 0}
+.wa-math summary{min-height:44px;padding:.6rem 0;box-sizing:border-box;cursor:pointer;font-weight:600}
+.wa-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.wa-table th,.wa-table td{padding:.3rem 0;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left;font-weight:400}
+.wa-table td{text-align:right;white-space:nowrap;padding-left:.6rem}
+.wa-table .wa-sum th,.wa-table .wa-sum td,.wa-table .wa-total th,.wa-table .wa-total td{font-weight:600}
+.wa-table .wa-total th,.wa-table .wa-total td{border-bottom:0;border-top:2px solid var(--rule-strong,#1F3A2E)}
+.wa-sign{display:inline-block;min-width:1em;color:var(--ink-soft)}
+.wa-note{display:block;padding-left:1em;font-size:.8rem;color:var(--ink-soft)}
+.wa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wa-fields{margin:0;padding:0;border:0;min-width:0}
+.wa-legend{padding:0;margin:0 0 .35rem;font-weight:600}
+.wa-field{margin:0 0 .6rem;min-width:0}
+.wa-field label{display:block;margin:0 0 .2rem;font-weight:600;font-size:.86rem}
+.wa-input{display:flex;align-items:center;border:1px solid var(--rule-strong,#1F3A2E);border-radius:3px;background:var(--paper-white,#fff)}
+.wa-input:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.wa-unit{padding:0 .1rem 0 .55rem;color:var(--ink-soft)}
+.wa-suffix .wa-unit{padding:0 .55rem 0 .1rem}
+.wa-input input{flex:1;min-width:0;min-height:44px;padding:.35rem .55rem;border:0;background:transparent;color:var(--ink);font:500 1rem var(--font-sans);outline:none}
+.wa-help{margin:.2rem 0 0;font-size:.8rem;color:var(--ink-soft)}
+.wa-group{margin:.2rem 0 .6rem}
+.wa-group-t{margin:0 0 .3rem;font-weight:600}
+.wa-row3{display:grid;grid-template-columns:minmax(0,1fr);gap:0 .6rem}
+.wa-switch{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin:0 0 .4rem}
+.wa-switch label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;cursor:pointer}
+.wa-switch input{width:20px;height:20px;margin:0;accent-color:var(--ok)}
+.wa-switch input:focus-visible,.wa-math summary:focus-visible,.wa-reset:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wa-premium{margin:.2rem 0 .6rem;font-size:.86rem}
+.wa-premium a,.wa-card a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.wa-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;margin:.2rem 0 .5rem}
+.wa-saved{font-size:.8rem;color:var(--ink-soft)}
+.wa-foot{margin:.3rem 0 0;font-size:.8rem;color:var(--ink-soft)}
+@media (min-width:480px){.wa-row3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{.wa-card .wa-fields,.wa-card .wa-actions{display:none}}
