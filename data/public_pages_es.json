@@ -1,5 +1,5 @@
 {
-"same_in_spanish": ["TAXACQ", "Alabama", "Arizona", "Colorado", "Florida", "Michigan", "Minnesota", "Missouri", "Oklahoma", "Tennessee", "Texas", "Wisconsin", "Wyoming", "St. Louis City", "Español", "© 2026 TAXACQ"],
+"same_in_spanish": ["TAXACQ", "Alabama", "Arizona", "Colorado", "Florida", "Michigan", "Minnesota", "Missouri", "Oklahoma", "Tennessee", "Texas", "Wisconsin", "Wyoming", "St. Louis City", "Español", "© 2026 TAXACQ", "TAXACQ Pro"],
 "patterns": {
 "(.+) County": "Condado de \\1",
 "(.+) Parish": "Parroquia de \\1",
@@ -12,6 +12,16 @@
 "(.+) <0>Not verified yet</0>": "\\1 <0>Aún sin verificar</0>"
 },
 "strings": {
+"Auctions: Find it": "Subastas: Encontrarla",
+"Liens & Certificates: Find it": "Gravámenes y certificados: Encontrarla",
+"Available: Find it": "Disponibles: Encontrarla",
+"How to use TAXACQ: Search, filters and sorts": "Cómo usar TAXACQ: Búsqueda, filtros y orden",
+"Auctions: Risks": "Subastas: Riesgos",
+"Available: Risks": "Disponibles: Riesgos",
+"Auctions: How to buy": "Subastas: Cómo comprar",
+"Available: How to buy": "Disponibles: Cómo comprar",
+"Liens & Certificates: How to buy": "Gravámenes y certificados: Cómo comprar",
+"Liens & Certificates: Risks": "Gravámenes y certificados: Riesgos",
 "Tax sale calendar": "Calendario de ventas por impuestos",
 "Tax sale calendar: upcoming sale dates, by state": "Calendario de ventas por impuestos: próximas fechas de venta, por estado (en inglés)",
 "Louisiana": "Luisiana",
@@ -189,6 +199,33 @@
 "The difference between buying a tax deed and buying a tax lien certificate.": "La diferencia entre comprar una escritura fiscal y comprar un certificado de gravamen fiscal.",
 "County tax auctions: real properties, real bidding, and every county's auction dates in one search.": "Subastas fiscales del condado: propiedades reales, pujas reales y las fechas de subasta de cada condado en una sola búsqueda.",
 "10 seconds left on a county tax auction": "Quedan 10 segundos en una subasta fiscal del condado",
-"The last seconds of a county tax auction, and where to find the next sale dates.": "Los últimos segundos de una subasta fiscal del condado, y dónde encontrar las próximas fechas de venta."
+"The last seconds of a county tax auction, and where to find the next sale dates.": "Los últimos segundos de una subasta fiscal del condado, y dónde encontrar las próximas fechas de venta.",
+"Zero to your first county purchase in # steps": "De cero a tu primera compra al condado en # pasos",
+"Each step links the free lessons that cover it. Lessons you open are ticked on this device.": "Cada paso enlaza las lecciones gratuitas que lo cubren (en inglés). Las lecciones que abras quedan marcadas en este dispositivo.",
+"Step #: Find a sale": "Paso #: Encontrar una venta",
+"Where county tax sales and county lists are published, and when they happen.": "Dónde se publican las ventas por impuestos y las listas del condado, y cuándo se hacen.",
+"# min": "# min",
+"Which kind of sale your state uses": "Qué tipo de venta usa tu estado",
+"Step #: Read the county list": "Paso #: Leer la lista del condado",
+"What a list's figure means, how fresh it is, and how to search it.": "Qué significa la cifra de una lista, qué tan reciente es y cómo buscar en ella.",
+"Step #: Check title and liens": "Paso #: Revisar el título y los gravámenes",
+"What can survive the sale, and what to check before you pay.": "Qué puede sobrevivir a la venta y qué revisar antes de pagar.",
+"<0>Lesson coming</0> Until it is ready, start with the closest lessons below and your county guide.": "<0>Lección en camino</0> Mientras tanto, empieza con las lecciones más cercanas de abajo y la guía de tu condado.",
+"Check the property before you pay": "Revisa la propiedad antes de pagar",
+"Step #: Set your walk-away bid": "Paso #: Fijar tu oferta máxima",
+"Add up what the county publishes, then decide the most you will pay.": "Suma lo que publica el condado y decide lo máximo que vas a pagar.",
+"Step #: Register and pay the deposit": "Paso #: Registrarte y pagar el depósito",
+"Registration, deposits and the payment rules each office sets.": "El registro, los depósitos y las reglas de pago que fija cada oficina.",
+"Register and pay a deposit": "Regístrate y paga un depósito",
+"Step #: Bid": "Paso #: Ofertar",
+"How bidding works at auctions and certificate sales.": "Cómo se oferta en las subastas y en las ventas de certificados.",
+"Step #: After you win": "Paso #: Después de ganar",
+"Deed, redemption, quiet title and your way out.": "La escritura, el rescate, la acción para sanear el título y cómo salir de la propiedad.",
+"Can the owner take it back?": "¿Puede el dueño recuperarla?",
+"Know what happens after": "Qué pasa después",
+"Free tracks": "Cursos gratuitos",
+"# lessons · about # min": "# lecciones · unos # min",
+"# lesson · about # min": "# lección · unos # min",
+"Want the full course library, county alerts and a bid plan? <0>See TAXACQ Pro</0> (opening soon).": "¿Quieres la biblioteca completa de cursos, alertas del condado y un plan de oferta? <0>Mira TAXACQ Pro</0> (abre pronto, en inglés)."
 }
 }

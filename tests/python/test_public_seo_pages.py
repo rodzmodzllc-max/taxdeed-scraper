@@ -154,6 +154,8 @@ def test_new_pages_are_well_formed_indexable_and_linked(p):
     allowed = {"application/ld+json", "/boot.js", "https://static.cloudflareinsights.com/beacon.min.js"}
     if p == COMPANY:
         allowed.add("/list-your-company.js")
+    if LEARN in p.parents:
+        allowed.add("/learn/progress.js")      # 2027-01-02: lesson ticks in localStorage (no inline script)
     assert set(c.scripts) <= allowed and "/boot.js" in c.scripts
     assert "<script>" not in text                                 # no inline script
     for href in c.hrefs:

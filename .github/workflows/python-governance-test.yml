@@ -96,3 +96,5 @@ jobs:
         run: node --test tests/boundary/parcel_boundary.test.mjs
       - name: Tax sale calendar rows
         run: node --test tests/calendar/calendar.test.mjs
+      - name: Learn hub progress and /pro/ read helpers
+        run: node --test tests/learn/learn_progress.test.mjs

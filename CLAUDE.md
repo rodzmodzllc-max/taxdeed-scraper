@@ -4562,3 +4562,17 @@ Full description and every refusal: `docs/new-sources-2026-10-26.md`. Stable fac
   `countyAlertButtonHtml()` = one tap on the List / Map county filter and on a property page. The first offer reads
   "Pick your counties for free alerts" (the e-mail question after saving stays unticked). Frequency select has "Right away, after each update".
   The Alerts list groups per county from the "(County, ST)" title suffix.
+
+## Learn course hub and /pro/ (2027-01-02, PR open, no migration, no sw change)
+
+- **`/learn/`** is a course hub: "Zero to your first county purchase in 7 steps" (`HUB_STEPS` in
+  `build_public_guides.py`: each step lists EXISTING learn.json lesson ids - the build stops on an unknown id - plus
+  public pages; steps 3, 4 and 7 say "Lesson coming" until they have their own lesson), then one card per track with
+  lesson count and read time (~200 words/min, `lesson_minutes`), the short videos and the locked catalog.
+- **Progress** is `learn/progress.js` (copied from `scripts/public_js/learn-progress.js`; edit the source and rebuild):
+  a lesson page marks itself read in localStorage `tdw_learn_done_v1` (the same key as the in-app `learn.js`); a hub
+  step is done when every lesson it lists is read. Node test: `tests/learn/learn_progress.test.mjs`.
+- **`/pro/`** (`pro_page`, root-only, in the sitemap, footer "TAXACQ Pro"): sales page with every price shown; paid
+  plans are NOT open - only founding-list mailtos, no checkout or payment link, no free content gated. Live counts
+  (stats-v1.json) and up to 6 results (`get_public_recent_results`) are read by `pro/pro.js` (copied from
+  `scripts/public_js/pro.js`, needs `/config.js`) and stay hidden on any failure. Pinned by `tests/python/test_pro_page.py`.
